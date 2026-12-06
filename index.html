@@ -1,0 +1,479 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>APES GAME CENTER</title>
+
+<style>
+:root {
+  --bg: #101827;
+  --panel: #1b293b;
+  --green: #35d07f;
+  --white: #f4f7fb;
+  --muted: #a7b3c4;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, Tahoma, sans-serif;
+  background: var(--bg);
+  color: var(--white);
+}
+header {
+  padding: 18px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #0b1220;
+  border-bottom: 1px solid #29364a;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.logo {
+  font-size: 23px;
+  font-weight: 900;
+  color: var(--green);
+  letter-spacing: 1px;
+}
+.logo span { color: white; }
+nav { display: flex; gap: 20px; flex-wrap: wrap; }
+nav a {
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+}
+nav a:hover { color: var(--green); }
+
+.hero {
+  padding: 65px 7%;
+  background: linear-gradient(120deg,#172a40,#101827 70%);
+  text-align: center;
+}
+.hero h1 {
+  font-size: clamp(30px,5vw,55px);
+  margin: 0 0 15px;
+}
+.hero h1 span { color: var(--green); }
+.hero p { color: var(--muted); line-height: 1.8; }
+.hero button, .play-btn {
+  border: 0;
+  background: var(--green);
+  color: #092015;
+  padding: 13px 25px;
+  border-radius: 9px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 15px;
+}
+.container { padding: 35px 7%; }
+.section-title {
+  font-size: 25px;
+  margin-bottom: 20px;
+}
+.section-title span { color: var(--green); }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 15px;
+  margin-bottom: 35px;
+}
+.stat, .game-card, .info-card {
+  background: var(--panel);
+  border: 1px solid #2b3b50;
+  border-radius: 14px;
+  padding: 20px;
+}
+.stat { text-align: center; }
+.stat strong {
+  display: block;
+  font-size: 25px;
+  color: var(--green);
+}
+.stat small { color: var(--muted); }
+
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 18px;
+}
+.game-card { transition: .2s; }
+.game-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--green);
+}
+.game-icon { font-size: 42px; }
+.game-card h3 { margin: 12px 0 7px; }
+.game-card p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 42px;
+}
+.status {
+  display: inline-block;
+  color: var(--green);
+  font-size: 12px;
+  margin-top: 5px;
+}
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+  gap: 15px;
+}
+.info-card h3 { color: var(--green); }
+.info-card p {
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 14px;
+}
+footer {
+  text-align: center;
+  padding: 25px;
+  color: var(--muted);
+  background: #0b1220;
+  font-size: 13px;
+}
+
+/* Game area */
+#gameArea {
+  display: none;
+  background: #080e18;
+  border: 1px solid #34445a;
+  padding: 18px;
+  border-radius: 14px;
+  margin-top: 25px;
+  text-align: center;
+}
+#gameCanvas {
+  width: 100%;
+  max-width: 500px;
+  background: #050a12;
+  border: 1px solid #35465b;
+  border-radius: 8px;
+  touch-action: none;
+}
+.game-controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.game-controls button {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+#scoreText { color: var(--green); font-weight: bold; }
+
+@media(max-width:600px) {
+  header { justify-content: center; }
+  nav { justify-content: center; gap: 13px; }
+  .stats { grid-template-columns: 1fr; }
+  .hero { padding: 45px 6%; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">APES <span>GAME CENTER</span></div>
+  <nav>
+    <a href="#home">หน้าแรก</a>
+    <a href="#games">เกมทั้งหมด</a>
+    <a href="#ranking">คะแนน</a>
+    <a href="#rewards">รางวัล</a>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <h1>WELCOME TO <span>APES</span></h1>
+  <p>
+    ศูนย์รวมเกมออนไลน์ สนุก แข่งขัน สะสมคะแนน<br>
+    พิชิตภารกิจและรับสิทธิพิเศษจากร้านคอม APES
+  </p>
+  <button onclick="document.getElementById('games').scrollIntoView({behavior:'smooth'})">
+    เริ่มเล่นเกม
+  </button>
+</section>
+
+<main class="container">
+
+  <section class="stats">
+    <div class="stat">
+      <strong>APES</strong>
+      <small>Gaming Community</small>
+    </div>
+    <div class="stat">
+      <strong>ONLINE</strong>
+      <small>เล่นผ่านมือถือและคอมพิวเตอร์</small>
+    </div>
+    <div class="stat">
+      <strong>FREE</strong>
+      <small>เริ่มต้นเล่นได้ฟรี</small>
+    </div>
+  </section>
+
+  <section id="games">
+    <h2 class="section-title">🎮 GAME <span>ZONE</span></h2>
+
+    <div class="games">
+
+      <div class="game-card">
+        <div class="game-icon">🚀</div>
+        <h3>NEO METEOR DODGE</h3>
+        <p>ขับยานหลบอุกกาบาต เอาชีวิตรอดและทำคะแนนให้สูงที่สุด</p>
+        <span class="status">● PLAYABLE</span><br>
+        <button class="play-btn" onclick="openGame()">เล่นเกม</button>
+      </div>
+
+      <div class="game-card">
+        <div class="game-icon">♟️</div>
+        <h3>OTHELLO BATTLE</h3>
+        <p>เกมวางแผนพลิกกระดาน ประลองไหวพริบกับคู่แข่ง</p>
+        <span class="status">COMING SOON</span>
+      </div>
+
+      <div class="game-card">
+        <div class="game-icon">🚜</div>
+        <h3>TANK BATTLE</h3>
+        <p>เกมต่อสู้รถถัง วางแผนและแข่งขันเพื่อชัยชนะ</p>
+        <span class="status">COMING SOON</span>
+      </div>
+
+      <div class="game-card">
+        <div class="game-icon">🎯</div>
+        <h3>PRECISION CHALLENGE</h3>
+        <p>ท้าทายความแม่นยำ ทำคะแนนแข่งกับผู้เล่นคนอื่น</p>
+        <span class="status">COMING SOON</span>
+      </div>
+
+    </div>
+
+    <div id="gameArea">
+      <h2>🚀 NEO METEOR DODGE</h2>
+      <p>ใช้ปุ่มลูกศรหรือ WASD เพื่อเคลื่อนที่</p>
+      <p id="scoreText">คะแนน: 0</p>
+      <canvas id="gameCanvas" width="500" height="420"></canvas>
+      <div class="game-controls">
+        <button onclick="startGame()">เริ่มใหม่</button>
+        <button onclick="closeGame()">ปิดเกม</button>
+      </div>
+      <p style="color:#a7b3c4;font-size:12px">
+        คะแนนในเวอร์ชันทดลองนี้บันทึกไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น
+      </p>
+    </div>
+  </section>
+
+  <section id="ranking" style="margin-top:50px">
+    <h2 class="section-title">🏆 APES <span>RANKING</span></h2>
+    <div class="info-card">
+      <h3>ระบบจัดอันดับผู้เล่น</h3>
+      <p>
+        เตรียมพบกับตารางคะแนนรวม ผู้เล่นยอดเยี่ยม
+        และการแข่งขันประจำสัปดาห์
+      </p>
+      <span class="status">ระบบฐานข้อมูลกำลังพัฒนา</span>
+    </div>
+  </section>
+
+  <section id="rewards" style="margin-top:35px">
+    <h2 class="section-title">🪙 APES <span>REWARDS</span></h2>
+    <div class="info-grid">
+      <div class="info-card">
+        <h3>🪙 APES COINS</h3>
+        <p>สะสมเหรียญจากการเล่นเกมและทำภารกิจ</p>
+      </div>
+      <div class="info-card">
+        <h3>🎁 REWARDS</h3>
+        <p>นำเหรียญมาแลกรางวัลและสิทธิพิเศษจากร้าน</p>
+      </div>
+      <div class="info-card">
+        <h3>👤 PLAYER</h3>
+        <p>ระบบสมาชิกและประวัติการเล่นเกม</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  APES GAME CENTER © 2026<br>
+  Powered by APESCom
+</footer>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const scoreText = document.getElementById("scoreText");
+
+let player, meteors, score, running, animation;
+let keys = {};
+let lastTime = 0;
+let spawnTimer = 0;
+
+function openGame() {
+  document.getElementById("gameArea").style.display = "block";
+  document.getElementById("gameArea").scrollIntoView({behavior:"smooth"});
+  startGame();
+}
+
+function closeGame() {
+  running = false;
+  cancelAnimationFrame(animation);
+  document.getElementById("gameArea").style.display = "none";
+}
+
+function startGame() {
+  cancelAnimationFrame(animation);
+  player = {x:230,y:350,w:34,h:34,speed:5};
+  meteors = [];
+  score = 0;
+  spawnTimer = 0;
+  lastTime = 0;
+  running = true;
+  scoreText.textContent = "คะแนน: 0";
+  animation = requestAnimationFrame(loop);
+}
+
+function drawPlayer() {
+  ctx.fillStyle = "#35d07f";
+  ctx.beginPath();
+  ctx.moveTo(player.x + 17, player.y);
+  ctx.lineTo(player.x + 34, player.y + 34);
+  ctx.lineTo(player.x + 17, player.y + 26);
+  ctx.lineTo(player.x, player.y + 34);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function spawnMeteor() {
+  meteors.push({
+    x: Math.random() * 460 + 10,
+    y: -30,
+    r: 10 + Math.random() * 13,
+    speed: 2 + Math.random() * 2
+  });
+}
+
+function loop(time) {
+  if (!running) return;
+
+  const delta = Math.min((time - (lastTime || time)) / 16.67, 2);
+  lastTime = time;
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // Background stars
+  ctx.fillStyle = "#fff";
+  for(let i=0;i<35;i++) {
+    const x = (i*79)%500;
+    const y = (i*113 + Math.floor(time/35))%420;
+    ctx.fillRect(x,y,2,2);
+  }
+
+  if(keys["ArrowLeft"] || keys["a"] || keys["A"])
+    player.x -= player.speed * delta;
+  if(keys["ArrowRight"] || keys["d"] || keys["D"])
+    player.x += player.speed * delta;
+  if(keys["ArrowUp"] || keys["w"] || keys["W"])
+    player.y -= player.speed * delta;
+  if(keys["ArrowDown"] || keys["s"] || keys["S"])
+    player.y += player.speed * delta;
+
+  player.x = Math.max(0,Math.min(466,player.x));
+  player.y = Math.max(0,Math.min(386,player.y));
+
+  spawnTimer += delta;
+  if(spawnTimer > 28) {
+    spawnMeteor();
+    spawnTimer = 0;
+  }
+
+  drawPlayer();
+
+  for(let i=meteors.length-1;i>=0;i--) {
+    const m = meteors[i];
+    m.y += m.speed * delta;
+
+    ctx.fillStyle = "#ff704d";
+    ctx.beginPath();
+    ctx.arc(m.x,m.y,m.r,0,Math.PI*2);
+    ctx.fill();
+
+    const dx = player.x+17-m.x;
+    const dy = player.y+17-m.y;
+
+    if(Math.sqrt(dx*dx+dy*dy) < m.r+15) {
+      gameOver();
+      return;
+    }
+
+    if(m.y > 450) {
+      meteors.splice(i,1);
+      score++;
+      scoreText.textContent = "คะแนน: " + score;
+    }
+  }
+
+  animation = requestAnimationFrame(loop);
+}
+
+function gameOver() {
+  running = false;
+  cancelAnimationFrame(animation);
+  ctx.fillStyle = "rgba(0,0,0,.75)";
+  ctx.fillRect(0,0,500,420);
+  ctx.fillStyle = "#fff";
+  ctx.textAlign = "center";
+  ctx.font = "bold 32px Arial";
+  ctx.fillText("GAME OVER",250,190);
+  ctx.font = "20px Arial";
+  ctx.fillText("คะแนนของคุณ: " + score,250,230);
+  ctx.font = "15px Arial";
+  ctx.fillText("กดเริ่มใหม่เพื่อเล่นอีกครั้ง",250,270);
+}
+
+document.addEventListener("keydown",e=>{
+  keys[e.key] = true;
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key))
+    e.preventDefault();
+});
+
+document.addEventListener("keyup",e=>{
+  keys[e.key] = false;
+});
+
+// Touch controls: drag on the game screen
+let dragging = false;
+
+canvas.addEventListener("pointerdown",e=>{
+  dragging = true;
+  canvas.setPointerCapture(e.pointerId);
+  movePlayer(e);
+});
+
+canvas.addEventListener("pointermove",e=>{
+  if(dragging) movePlayer(e);
+});
+
+canvas.addEventListener("pointerup",()=>dragging=false);
+canvas.addEventListener("pointercancel",()=>dragging=false);
+
+function movePlayer(e) {
+  const rect = canvas.getBoundingClientRect();
+  player.x = (e.clientX-rect.left) * canvas.width/rect.width - 17;
+  player.y = (e.clientY-rect.top) * canvas.height/rect.height - 17;
+  player.x = Math.max(0,Math.min(466,player.x));
+  player.y = Math.max(0,Math.min(386,player.y));
+}
+</script>
+
+</body>
+</html>
