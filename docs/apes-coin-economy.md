@@ -96,7 +96,7 @@ This is a conservative launch setting, not a permanent exchange valuation. Revie
 ## Verification completed
 
 - Database wallet totals satisfy the component sum constraint.
-- The active game rule was read back from the database and verified as 10 points/coin, 10/run, 30/day, enabled.
+- The active game rule was read back from the database and verified as 10 points/coin, 100/run, 2,500/day, enabled.
 - A rollback-only integration test passed for simulated payment credit, duplicate provider-event protection, reward redemption/coupon generation, and wallet balance invariants. No test transactions or coins were retained.
 - A rollback-only game reward test passed for two runs, two earned coins, and two distinct score-ledger references. No test transactions or coins were retained.
 - Supabase security checks reported no coin-ledger public policies; the remaining warning is the pre-existing disabled leaked-password protection setting.
