@@ -126,7 +126,8 @@ select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radi
         <div class="dir-panel">
           <div class="dir-title">เลือกรูปแบบการวางสมการ</div>
           <div class="dir">
-            <label><input type="radio" name="direction" value="h" checked> ↔ แนวนอน</label>
+            <label><input type="radio" name="direction" value="auto" checked> ✨ อัตโนมัติ</label>
+            <label><input type="radio" name="direction" value="h"> ↔ แนวนอน</label>
             <label><input type="radio" name="direction" value="v"> ↕ แนวตั้ง</label>
           </div>
           <div class="dir-hint" id="directionHint" role="status" aria-live="polite">↔ แนวนอน: วางหมากในแถวเดียวกัน</div>
@@ -227,7 +228,16 @@ function setStatus(message, kind = "") {
   }
 }
 function direction() {
-  return document.querySelector('input[name="direction"]:checked')?.value === "v" ? "v" : "h";
+  const selected = document.querySelector('input[name="direction"]:checked')?.value;
+  return selected === "h" || selected === "v" ? selected : "auto";
+}
+function stagedDirection() {
+  if (state.staged.length < 2) return direction() === "auto" ? null : direction();
+  const first = state.staged[0];
+  const second = state.staged[1];
+  if (first.row === second.row) return "h";
+  if (first.col === second.col) return "v";
+  return null;
 }
 
 function fmt(n) { return Number(n).toLocaleString("th-TH"); }
@@ -244,30 +254,37 @@ function bonusAt(row,col) { return BONUS_LAYOUT.get(row + ":" + col) || ""; }
 
 function getDirectionGuideCells() {
   if (!state.staged.length) return [];
-  const dir = direction();
   const guides = [];
   const stagedRows = state.staged.map(item => item.row);
   const stagedCols = state.staged.map(item => item.col);
-  if (dir === "h") {
-    const row = stagedRows[0];
-    const minCol = Math.min(...stagedCols);
-    const maxCol = Math.max(...stagedCols);
-    let left = minCol - 1;
-    while (left >= 0 && state.board[row][left] !== null) left--;
-    if (left >= 0) guides.push({row,col:left,arrow:"←"});
-    let right = maxCol + 1;
-    while (right < BOARD_SIZE && state.board[row][right] !== null) right++;
-    if (right < BOARD_SIZE) guides.push({row,col:right,arrow:"→"});
-  } else {
-    const col = stagedCols[0];
-    const minRow = Math.min(...stagedRows);
-    const maxRow = Math.max(...stagedRows);
-    let up = minRow - 1;
-    while (up >= 0 && state.board[up][col] !== null) up--;
-    if (up >= 0) guides.push({row:up,col,arrow:"↑"});
-    let down = maxRow + 1;
-    while (down < BOARD_SIZE && state.board[down][col] !== null) down++;
-    if (down < BOARD_SIZE) guides.push({row:down,col,arrow:"↓"});
+  const selected = direction();
+  const effective = stagedDirection();
+  const guideDirections = selected === "auto" && state.staged.length === 1
+    ? ["h", "v"]
+    : effective ? [effective] : [];
+
+  for (const dir of guideDirections) {
+    if (dir === "h") {
+      const row = stagedRows[0];
+      const minCol = Math.min(...stagedCols);
+      const maxCol = Math.max(...stagedCols);
+      let left = minCol - 1;
+      while (left >= 0 && state.board[row][left] !== null) left--;
+      if (left >= 0) guides.push({row,col:left,arrow:"←"});
+      let right = maxCol + 1;
+      while (right < BOARD_SIZE && state.board[row][right] !== null) right++;
+      if (right < BOARD_SIZE) guides.push({row,col:right,arrow:"→"});
+    } else {
+      const col = stagedCols[0];
+      const minRow = Math.min(...stagedRows);
+      const maxRow = Math.max(...stagedRows);
+      let up = minRow - 1;
+      while (up >= 0 && state.board[up][col] !== null) up--;
+      if (up >= 0) guides.push({row:up,col,arrow:"↑"});
+      let down = maxRow + 1;
+      while (down < BOARD_SIZE && state.board[down][col] !== null) down++;
+      if (down < BOARD_SIZE) guides.push({row:down,col,arrow:"↓"});
+    }
   }
   return guides;
 }
@@ -359,18 +376,25 @@ function updateDirectionHint() {
   const hint = $("directionHint");
   if (!hint) return;
   const selected = direction();
+  const effective = stagedDirection();
   const radios = document.querySelectorAll('input[name="direction"]');
   radios.forEach(radio => { radio.disabled = state.staged.length > 1; });
+
   if (!state.staged.length) {
-    hint.textContent = selected === "h"
-      ? "↔ แนวนอน: แตะวางหมากในแถวเดียวกัน เรียงซ้าย–ขวา"
-      : "↕ แนวตั้ง: แตะวางหมากในคอลัมน์เดียวกัน เรียงบน–ล่าง";
+    hint.textContent = selected === "auto"
+      ? "✨ อัตโนมัติ: วางหมากตัวแรก แล้วตัวที่สองจะกำหนดแนวให้เอง"
+      : selected === "h"
+        ? "↔ แนวนอน: แตะวางหมากในแถวเดียวกัน เรียงซ้าย–ขวา"
+        : "↕ แนวตั้ง: แตะวางหมากในคอลัมน์เดียวกัน เรียงบน–ล่าง";
   } else if (state.staged.length === 1) {
-    hint.textContent = selected === "h"
-      ? "วางหมากตัวแรกแล้ว • ยังเปลี่ยนแนวได้ • เลือกช่องที่มีลูกศร ← หรือ → เพื่อวางต่อในแถวเดียวกัน"
-      : "วางหมากตัวแรกแล้ว • ยังเปลี่ยนแนวได้ • เลือกช่องที่มีลูกศร ↑ หรือ ↓ เพื่อวางต่อในคอลัมน์เดียวกัน";
+    hint.textContent = selected === "auto"
+      ? "วางตัวแรกแล้ว • ตัวที่สองอยู่แถวเดียวกัน = แนวนอน หรือคอลัมน์เดียวกัน = แนวตั้ง"
+      : selected === "h"
+        ? "เลือกแนวนอน • วางตัวที่สองในแถวเดียวกัน (← →)"
+        : "เลือกแนวตั้ง • วางตัวที่สองในคอลัมน์เดียวกัน (↑ ↓)";
   } else {
-    hint.textContent = "วางเตรียมไว้ " + state.staged.length + " ตัว • ล็อกแนวแล้ว ต้องวางต่อในแนวเดิม (กดยกเลิกเพื่อเริ่มใหม่)";
+    const label = effective === "h" ? "แนวนอน ↔" : effective === "v" ? "แนวตั้ง ↕" : "ยังระบุแนวไม่ได้";
+    hint.textContent = "✨ ระบบเลือก " + label + " อัตโนมัติ • วางเตรียมไว้ " + state.staged.length + " ตัว • ล็อกแนวแล้ว";
   }
 }
 function render() { renderBoard(); renderRack(); renderMeta(); renderLog(); updateDirectionHint(); }
@@ -391,19 +415,41 @@ function clickCell(row, col) {
   }
   const rackIndex = state.selectedRackIndex;
   if (state.staged.some(item => item.rackIndex === rackIndex)) return;
-  const dir = direction();
-  if (state.staged.length) {
-    const first = state.staged[0];
+
+  const candidate = [...state.staged, { row, col, value: state.humanRack[rackIndex], rackIndex }];
+  const mode = direction();
+  let dir = mode === "auto" ? stagedDirection() : mode;
+
+  if (candidate.length === 2 && mode === "auto") {
+    const first = candidate[0];
+    const second = candidate[1];
+    if (first.row === second.row && first.col !== second.col) {
+      dir = "h";
+    } else if (first.col === second.col && first.row !== second.row) {
+      dir = "v";
+    } else {
+      setStatus("เลือกแนวอัตโนมัติไม่ได้ — วางหมากตัวที่สองให้อยู่แถวเดียวกันหรือคอลัมน์เดียวกับตัวแรก", "bad");
+      return;
+    }
+  } else if (candidate.length > 2 && mode === "auto") {
+    const first = candidate[0];
+    if (dir === "h" && row !== first.row || dir === "v" && col !== first.col || !dir) {
+      setStatus("ระบบล็อกแนว " + (dir === "h" ? "แนวนอน" : dir === "v" ? "แนวตั้ง" : "") + " แล้ว กรุณาวางหมากในแนวเดิม", "bad");
+      return;
+    }
+  } else if (candidate.length > 1 && mode !== "auto") {
+    const first = candidate[0];
     if (dir === "h" && row !== first.row || dir === "v" && col !== first.col) {
       setStatus("หมากทั้งหมดในตานี้ต้องอยู่ในแถวหรือคอลัมน์เดียวกัน", "bad");
       return;
     }
   }
 
-  // Do not allow a newly staged line to jump over an empty square.
-  // Existing board tiles may bridge the line; staged tiles may fill a gap.
-  const candidate = [...state.staged, { row, col, value: state.humanRack[rackIndex], rackIndex }];
   if (candidate.length > 1) {
+    if (!dir) {
+      setStatus("ระบบยังระบุแนวไม่ได้ — เลือกแนวนอนหรือแนวตั้งก่อน", "bad");
+      return;
+    }
     const fixed = dir === "h" ? candidate[0].row : candidate[0].col;
     const positions = new Set(candidate.map(item => dir === "h" ? item.col : item.row));
     const values = candidate.map(item => dir === "h" ? item.col : item.row);
@@ -419,13 +465,16 @@ function clickCell(row, col) {
       }
     }
     if (gapAt !== null) {
-      setStatus("มีช่องว่างคั่นกลาง — กรุณาวางหมากให้ติดกัน หรือเติมช่องว่างก่อน", "bad");
+      setStatus("มีช่องว่างคั่นกลาง — กรุณาวางหมากให้ต่อเนื่อง หรือเติมช่องว่างก่อน", "bad");
       return;
     }
   }
 
   state.staged.push({ row, col, value: state.humanRack[rackIndex], rackIndex });
   state.selectedRackIndex = null;
+  if (state.staged.length === 2 && mode === "auto") {
+    setStatus("ระบบเลือกแนว" + (dir === "h" ? "นอน ↔" : "ตั้ง ↕") + "ให้อัตโนมัติแล้ว", "good");
+  }
   render();
 }
 function undoStaged() {
@@ -565,9 +614,12 @@ $("difficulty").addEventListener("change", () => setStatus("เปลี่ย�
 document.querySelectorAll('input[name="direction"]').forEach(input => {
   input.addEventListener("change", () => {
     render();
-    setStatus(direction() === "h"
-      ? "เลือกแนวนอนแล้ว — วางหมากในแถวเดียวกัน"
-      : "เลือกแนวตั้งแล้ว — วางหมากในคอลัมน์เดียวกัน", "good");
+    const selected = direction();
+    setStatus(selected === "auto"
+      ? "เปิดระบบอัตโนมัติ — หมายตัวที่สองจะกำหนดแนวให้เอง"
+      : selected === "h"
+        ? "เลือกแนวนอนแล้ว — วางหมากในแถวเดียวกัน"
+        : "เลือกแนวตั้งแล้ว — วางหมากในคอลัมน์เดียวกัน", "good");
   });
 });
 
