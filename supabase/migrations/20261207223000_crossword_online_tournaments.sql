@@ -920,3 +920,73 @@ $function$
 ;
 revoke all on function public.crossword_finalize_tournament(uuid) from public, anon, authenticated;
 grant execute on function public.crossword_finalize_tournament(uuid) to service_role;
+
+-- Matchmaking housekeeping removes stale player locks left by completed matches.
+CREATE OR REPLACE FUNCTION public.crossword_join_queue(p_user_id uuid, p_tournament_id uuid DEFAULT NULL::uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare
+  v_opponent uuid; v_board jsonb; v_bag text[]; v_match uuid; v_turn uuid;
+  v_queue_status text; v_queue_tournament uuid; v_event_status text; v_match_status text;
+begin
+  if p_user_id is null then raise exception 'invalid_player'; end if;
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(coalesce(p_tournament_id::text,'casual') || ':crossword_queue',0));
+  delete from public.crossword_player_locks l using public.crossword_matches m
+  where l.match_id=m.id and m.status<>'active';
+  if not exists(select 1 from public.profiles p where p.id=p_user_id) then raise exception 'invalid_player_profile'; end if;
+  if exists(select 1 from public.crossword_player_locks l join public.crossword_matches m on m.id=l.match_id
+            where l.user_id=p_user_id and m.status='active') then raise exception 'already_in_match'; end if;
+  if p_tournament_id is not null then
+    select t.status into v_event_status from public.crossword_tournaments t where t.id=p_tournament_id for update;
+    if v_event_status is distinct from 'in_progress' then raise exception 'tournament_not_running'; end if;
+    if not exists(select 1 from public.crossword_tournament_entries e where e.tournament_id=p_tournament_id and e.user_id=p_user_id and e.status='registered') then
+      raise exception 'tournament_registration_required';
+    end if;
+  end if;
+  select q.status,q.tournament_id,q.match_id into v_queue_status,v_queue_tournament,v_match
+  from public.crossword_queue q where q.user_id=p_user_id for update;
+  if v_queue_status='waiting' then
+    if v_queue_tournament is distinct from p_tournament_id then raise exception 'already_waiting_in_other_queue'; end if;
+    return pg_catalog.jsonb_build_object('status','waiting');
+  elsif v_queue_status='matched' and v_match is not null then
+    select m.status into v_match_status from public.crossword_matches m where m.id=v_match;
+    if v_match_status='active' then return pg_catalog.jsonb_build_object('status','matched','match_id',v_match); end if;
+    update public.crossword_queue set status='cancelled',match_id=null,updated_at=pg_catalog.clock_timestamp() where user_id=p_user_id;
+  end if;
+  select q.user_id into v_opponent from public.crossword_queue q
+  where q.status='waiting' and q.tournament_id is not distinct from p_tournament_id and q.user_id<>p_user_id
+    and not exists(select 1 from public.crossword_player_locks l where l.user_id=q.user_id)
+    and (p_tournament_id is null or not exists(
+      select 1 from public.crossword_matches m where m.tournament_id=p_tournament_id
+      and ((m.player1_user_id=p_user_id and m.player2_user_id=q.user_id) or (m.player1_user_id=q.user_id and m.player2_user_id=p_user_id))
+    ))
+  order by q.queued_at for update skip locked limit 1;
+  if v_opponent is null then
+    insert into public.crossword_queue(user_id,tournament_id,status,match_id,queued_at,updated_at)
+    values(p_user_id,p_tournament_id,'waiting',null,pg_catalog.clock_timestamp(),pg_catalog.clock_timestamp())
+    on conflict(user_id) do update set tournament_id=excluded.tournament_id,status='waiting',match_id=null,queued_at=excluded.queued_at,updated_at=excluded.updated_at;
+    return pg_catalog.jsonb_build_object('status','waiting');
+  end if;
+  select pg_catalog.jsonb_agg(q.row_data order by q.row_number) into v_board
+  from (select r as row_number,pg_catalog.jsonb_agg(null::text order by c) as row_data
+    from pg_catalog.generate_series(0,14) r cross join pg_catalog.generate_series(0,14) c group by r) q;
+  select pg_catalog.array_agg(counts.letter order by pg_catalog.random()) into v_bag
+  from (values ('A',9),('B',2),('C',2),('D',4),('E',12),('F',2),('G',3),('H',2),('I',9),('J',1),('K',1),('L',4),('M',2),
+    ('N',6),('O',8),('P',2),('Q',1),('R',6),('S',4),('T',6),('U',4),('V',2),('W',2),('X',1),('Y',2),('Z',1)) as counts(letter,n)
+  cross join lateral pg_catalog.generate_series(1,counts.n) as copies(i);
+  v_turn:=case when pg_catalog.random()<0.5 then v_opponent else p_user_id end;
+  insert into public.crossword_matches(player1_user_id,player2_user_id,tournament_id,status,current_turn_user_id,game_state)
+  values(v_opponent,p_user_id,p_tournament_id,'active',v_turn,
+    pg_catalog.jsonb_build_object('board',v_board,'player1_rack',to_jsonb(v_bag[1:7]),'player2_rack',to_jsonb(v_bag[8:14]),
+      'bag',to_jsonb(v_bag[15:98]),'consecutive_passes',0,'history','[]'::jsonb))
+  returning id into v_match;
+  update public.crossword_queue set status='matched',match_id=v_match,updated_at=pg_catalog.clock_timestamp() where user_id in (v_opponent,p_user_id);
+  insert into public.crossword_player_locks(user_id,match_id) values(v_opponent,v_match),(p_user_id,v_match);
+  return pg_catalog.jsonb_build_object('status','matched','match_id',v_match);
+end;
+$function$
+;
+revoke all on function public.crossword_join_queue(uuid,uuid) from public, anon, authenticated;
+grant execute on function public.crossword_join_queue(uuid,uuid) to service_role;
