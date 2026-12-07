@@ -128,6 +128,7 @@ import {
   BOARD_SIZE, RACK_SIZE, CENTER, TILE_VALUES,
   createEmptyBoard, createTileBag, drawTiles, validatePlacement
 } from "./assets/js/amath-engine.mjs";
+import { findAIMove } from "./assets/js/amath-ai.mjs";
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -137,43 +138,6 @@ const state = {
   history: []
 };
 
-const DIRECTIONS = [[0,1],[1,0]];
-const EQUATIONS = (() => {
-  const set = new Set();
-  for (let a = 0; a <= 9; a++) for (let b = 0; b <= 9; b++) {
-    const candidates = [
-      a + "+" + b + "=" + (a + b),
-      a + "-" + b + "=" + (a - b),
-      a + "×" + b + "=" + (a * b),
-    ];
-    if (a >= b) candidates.push(a + "-" + b + "=" + (a - b));
-    if (b !== 0 && a % b === 0) candidates.push(a + "÷" + b + "=" + (a / b));
-    for (const item of candidates) if (!item.includes("=-")) set.add(item);
-  }
-  return [...set].filter(item => item.length <= RACK_SIZE);
-})();
-
-function setStatus(message, kind = "") {
-  $("gameStatus").textContent = message;
-  $("gameStatus").className = "status" + (kind ? " " + kind : "");
-}
-function direction() {
-  return document.querySelector('input[name="direction"]:checked').value === "v" ? "v" : "h";
-}
-function counts(items) {
-  const result = new Map();
-  for (const item of items) result.set(item, (result.get(item) || 0) + 1);
-  return result;
-}
-function hasTiles(rack, needed) {
-  const available = counts(rack);
-  for (const value of needed) {
-    const count = available.get(value) || 0;
-    if (!count) return false;
-    available.set(value, count - 1);
-  }
-  return true;
-}
 function fmt(n) { return Number(n).toLocaleString("th-TH"); }
 
 function renderBoard() {
@@ -344,82 +308,10 @@ function submitHumanMove() {
   window.setTimeout(runAiTurn, 250);
 }
 
-function candidateMove(board, rack) {
-  const moves = new Map();
-  const occupied = [];
-  for (let r = 0; r < BOARD_SIZE; r++) for (let c = 0; c < BOARD_SIZE; c++) {
-    if (board[r][c] !== null) occupied.push({ row:r, col:c, value:board[r][c] });
-  }
-  const consider = (placements) => {
-    const result = validatePlacement(board, rack, placements);
-    if (!result.valid) return;
-    const key = placements.map(p => p.row + ":" + p.col + ":" + p.value).sort().join("|");
-    if (!moves.has(key)) moves.set(key, { placements, result });
-  };
-  for (const equation of EQUATIONS) {
-    const chars = [...equation];
-    if (occupied.length === 0) {
-      for (const [dr,dc] of DIRECTIONS) for (let i = 0; i < chars.length; i++) {
-        const startRow = CENTER.row - dr*i;
-        const startCol = CENTER.col - dc*i;
-        const placements = [];
-        let fits = true;
-        for (let k = 0; k < chars.length; k++) {
-          const row = startRow + dr*k, col = startCol + dc*k;
-          if (row < 0 || row >= BOARD_SIZE || col < 0 || col >= BOARD_SIZE) { fits = false; break; }
-          placements.push({ row, col, value: chars[k] });
-        }
-        if (fits && placements.length <= RACK_SIZE && hasTiles(rack, chars)) consider(placements);
-      }
-      continue;
-    }
-    for (const anchor of occupied) {
-      for (let i = 0; i < chars.length; i++) {
-        if (chars[i] !== anchor.value) continue;
-        for (const [dr,dc] of DIRECTIONS) {
-          const startRow = anchor.row - dr*i, startCol = anchor.col - dc*i;
-          if (startRow < 0 || startCol < 0 ||
-              startRow + dr*(chars.length-1) >= BOARD_SIZE ||
-              startCol + dc*(chars.length-1) >= BOARD_SIZE) continue;
-          const placements = [];
-          const needed = [];
-          let fits = true;
-          for (let k = 0; k < chars.length; k++) {
-            const row = startRow + dr*k, col = startCol + dc*k;
-            const cell = board[row][col];
-            if (cell !== null) {
-              if (cell !== chars[k]) { fits = false; break; }
-            } else {
-              placements.push({ row, col, value: chars[k] });
-              needed.push(chars[k]);
-            }
-          }
-          if (fits && placements.length > 0 && placements.length <= RACK_SIZE && hasTiles(rack, needed)) {
-            consider(placements);
-          }
-        }
-      }
-    }
-  }
-  if (!moves.size) return null;
-  const ranked = [...moves.values()].sort((a,b) => b.result.score - a.result.score);
-  const difficulty = $("difficulty").value;
-  let pool;
-  if (difficulty === "beginner") {
-    pool = ranked.slice(Math.max(0, Math.floor(ranked.length * 0.55)));
-  } else if (difficulty === "intermediate") {
-    pool = ranked.slice(0, Math.max(1, Math.ceil(ranked.length * 0.6)));
-  } else if (difficulty === "advanced") {
-    pool = ranked.slice(0, Math.min(5, ranked.length));
-  } else {
-    return ranked[0];
-  }
-  if (!pool.length) return ranked[ranked.length - 1];
-  return pool[Math.floor(Math.random() * pool.length)];
-}
+
 function runAiTurn() {
   if (state.finished) { state.busy = false; render(); return; }
-  const move = candidateMove(state.board, state.aiRack);
+  const move = findAIMove(state.board, state.aiRack, $("difficulty").value);
   if (!move) {
     state.consecutivePasses += 1;
     state.history.push("AI ผ่านตา — ไม่มีสมการที่วางได้");
