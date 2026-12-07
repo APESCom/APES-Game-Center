@@ -587,3 +587,119 @@ $function$
 revoke all on function public.crossword_register_tournament(p_tournament_id uuid, p_user_id uuid) from public, anon, authenticated;
 
 grant execute on function public.crossword_register_tournament(p_tournament_id uuid, p_user_id uuid) to service_role;
+
+-- Final ranking protections: ignore unplayed entries and calculate the complete TOP 10 in SQL.
+CREATE OR REPLACE FUNCTION public.crossword_finalize_tournament(p_tournament_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare
+  v_tournament public.crossword_tournaments%rowtype;
+  v_active integer;
+  v_count integer;
+  v_payout_count integer;
+  v_results jsonb;
+begin
+  select * into v_tournament from public.crossword_tournaments where id=p_tournament_id for update;
+  if not found then raise exception 'tournament_not_found'; end if;
+  if v_tournament.status='completed' then
+    select pg_catalog.count(*)::integer into v_payout_count
+    from public.crossword_tournament_payouts p where p.tournament_id=p_tournament_id;
+    return pg_catalog.jsonb_build_object('ok',true,'already_finalized',true,'payouts',v_payout_count);
+  end if;
+  if v_tournament.status<>'in_progress' then raise exception 'tournament_not_running'; end if;
+  select pg_catalog.count(*)::integer into v_active
+  from public.crossword_matches m where m.tournament_id=p_tournament_id and m.status='active';
+  if v_active>0 then raise exception 'active_matches_remaining'; end if;
+  select pg_catalog.count(distinct p.user_id)::integer into v_count
+  from public.crossword_matches m
+  cross join lateral (values (m.player1_user_id),(m.player2_user_id)) as p(user_id)
+  where m.tournament_id=p_tournament_id and m.status='completed';
+  if v_count<2 then raise exception 'not_enough_played_players'; end if;
+
+  with sides as (
+    select m.player1_user_id as user_id,m.player1_score as score_for,m.player2_score as score_against,
+      case when m.winner_user_id=m.player1_user_id then 1 else 0 end as wins,
+      case when m.winner_user_id is null then 1 else 0 end as draws,
+      case when m.winner_user_id=m.player2_user_id then 1 else 0 end as losses
+    from public.crossword_matches m where m.tournament_id=p_tournament_id and m.status='completed'
+    union all
+    select m.player2_user_id,m.player2_score,m.player1_score,
+      case when m.winner_user_id=m.player2_user_id then 1 else 0 end,
+      case when m.winner_user_id is null then 1 else 0 end,
+      case when m.winner_user_id=m.player1_user_id then 1 else 0 end
+    from public.crossword_matches m where m.tournament_id=p_tournament_id and m.status='completed'
+  ), totals as (
+    select e.id as entry_id,e.user_id,
+      coalesce(pg_catalog.sum(s.wins),0)::integer as wins,
+      coalesce(pg_catalog.sum(s.draws),0)::integer as draws,
+      coalesce(pg_catalog.sum(s.losses),0)::integer as losses,
+      coalesce(pg_catalog.count(s.user_id),0)::integer as matches_played,
+      coalesce(pg_catalog.sum(s.score_for),0)::bigint as score_for,
+      coalesce(pg_catalog.sum(s.score_against),0)::bigint as score_against
+    from public.crossword_tournament_entries e
+    left join sides s on s.user_id=e.user_id
+    where e.tournament_id=p_tournament_id and e.status='registered'
+    group by e.id,e.user_id
+    having pg_catalog.count(s.user_id)>0
+  ), ranked as (
+    select t.*,(t.wins*3+t.draws)::integer as ranking_points,
+      (t.score_for-t.score_against)::bigint as score_difference,
+      pg_catalog.row_number() over(order by (t.wins*3+t.draws) desc,t.wins desc,
+        (t.score_for-t.score_against) desc,t.score_for desc,t.user_id asc)::integer as placement
+    from totals t
+  )
+  insert into public.crossword_tournament_results(
+    tournament_id,entry_id,user_id,placement,ranking_points,wins,draws,losses,matches_played,score_for,score_against,score_difference
+  )
+  select p_tournament_id,r.entry_id,r.user_id,r.placement,r.ranking_points,r.wins,r.draws,r.losses,r.matches_played,
+    r.score_for,r.score_against,r.score_difference
+  from ranked r order by r.placement;
+
+  insert into public.crossword_tournament_payouts(tournament_id,entry_id,user_id,placement,amount_silver,idempotency_key)
+  select p_tournament_id,r.entry_id,r.user_id,r.placement,(prize->>'silver')::bigint,
+    'crossword-tournament:'||p_tournament_id::text||':'||r.placement::text
+  from public.crossword_tournament_results r
+  cross join lateral pg_catalog.jsonb_array_elements(v_tournament.prize_distribution) prize
+  where r.tournament_id=p_tournament_id
+    and (prize->>'place')::integer=r.placement
+    and (prize->>'silver')::bigint>0;
+
+  update public.crossword_tournaments
+  set status='completed',finalized_at=pg_catalog.clock_timestamp(),updated_at=pg_catalog.clock_timestamp()
+  where id=p_tournament_id;
+
+  select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
+    'placement',r.placement,'user_id',r.user_id,'display_name',e.display_name,
+    'ranking_points',r.ranking_points,'wins',r.wins,'draws',r.draws,'losses',r.losses,
+    'matches_played',r.matches_played,'score_for',r.score_for,'score_difference',r.score_difference
+  ) order by r.placement) into v_results
+  from public.crossword_tournament_results r
+  join public.crossword_tournament_entries e on e.id=r.entry_id
+  where r.tournament_id=p_tournament_id and r.placement<=10;
+  select pg_catalog.count(*)::integer into v_payout_count
+  from public.crossword_tournament_payouts p where p.tournament_id=p_tournament_id;
+  return pg_catalog.jsonb_build_object('ok',true,'already_finalized',false,'payouts',v_payout_count,'top10',coalesce(v_results,'[]'::jsonb));
+end;
+$function$
+;
+revoke all on function public.crossword_finalize_tournament(p_tournament_id uuid) from public, anon, authenticated;
+grant execute on function public.crossword_finalize_tournament(p_tournament_id uuid) to service_role;
+
+CREATE OR REPLACE FUNCTION public.crossword_get_leaderboard()
+ RETURNS TABLE(user_id uuid, matches_played integer, wins integer, losses integer, draws integer, score_for bigint, score_against bigint, ranking_points integer, score_difference bigint)
+ LANGUAGE sql
+ SET search_path TO ''
+AS $function$
+  select s.user_id,s.matches_played,s.wins,s.losses,s.draws,s.score_for,s.score_against,
+    (s.wins*3+s.draws)::integer as ranking_points,
+    (s.score_for-s.score_against)::bigint as score_difference
+  from public.crossword_player_stats s
+  order by (s.wins*3+s.draws) desc,s.wins desc,
+    (s.score_for-s.score_against) desc,s.score_for desc,s.user_id asc
+  limit 10;
+$function$
+;
+revoke all on function public.crossword_get_leaderboard() from public, anon, authenticated;
+grant execute on function public.crossword_get_leaderboard() to service_role;
