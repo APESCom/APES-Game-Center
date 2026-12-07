@@ -223,7 +223,14 @@ export function validatePlacement(board, rack, placements) {
     for (let n = primary[i - 1] + 1; n < primary[i]; n++) {
       const r = horizontal ? orderedPlacements[0].row : n;
       const c = horizontal ? n : orderedPlacements[0].col;
-      if (boardCell(board, r, c) === null) return { valid: false, error: "placement_has_gap" };
+      if (boardCell(board, r, c) === null) {
+        return {
+          valid: false,
+          error: "placement_has_gap",
+          gap: { row: r, col: c },
+          axis: horizontal ? "horizontal" : "vertical",
+        };
+      }
     }
   }
 
