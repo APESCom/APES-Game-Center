@@ -250,7 +250,7 @@ export function validatePlacement(board, rack, placements) {
   for (const p of placements) {
     for (const [dr, dc] of [[0,1],[1,0]]) {
       const line = lineFrom(next, p.row, p.col, dr, dc);
-      if (line.text.includes("=")) equations.set(dr + ":" + dc + ":" + line.cells[0].row + ":" + line.cells[0].col, line.text);
+      if (line.cells.length > 1 && line.text.includes("=")) equations.set(dr + ":" + dc + ":" + line.cells[0].row + ":" + line.cells[0].col, line.text);
     }
   }
   if (equations.size === 0) return { valid: false, error: "move_must_form_equation" };
