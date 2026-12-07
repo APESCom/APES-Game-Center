@@ -727,7 +727,7 @@ footer {
           </div>
           <div class="coin-economy-panel">
             <div class="coin-section-head">
-              <div><h4>🪙 APES COIN WALLET</h4><p>เล่นเกมรับ Silver • แลก 100 Silver เป็น 1 Gold • ใช้ Gold ซื้ออาหารและของใช้ APES</p></div>
+              <div><h4>🪙 APES COIN WALLET</h4><p>เล่นเกมรับ Silver • แลกกับผู้ถือ Gold หรือแอดมิน • ใช้ Gold ซื้ออาหารและของใช้ APES</p></div>
               <button class="coin-refresh" id="refreshCoinCenter" type="button">รีเฟรชกระเป๋า</button>
             </div>
             <div class="coin-buckets">
@@ -739,14 +739,14 @@ footer {
             <div class="coin-subpanels">
               <section class="coin-subpanel">
                 <h4>🔄 แลกเหรียญเงินเป็นเหรียญทอง</h4>
-                <p>ทุก 100 เหรียญเงิน แลกได้ 1 เหรียญทอง • 1 เหรียญทองใช้เป็นเครดิตซื้อสินค้า APES มูลค่าอ้างอิง 1 บาท</p>
+                <p>อัตราแลกเปลี่ยน 100 Silver ต่อ 1 Gold ต้องมีผู้เล่นที่ถือ Gold เสนอแลก หรือแอดมินปล่อยจากโควตาประจำวัน</p>
                 <form id="coinConvertForm" class="coin-convert-form">
                   <label for="coinConvertAmount">จำนวนเหรียญเงินที่ต้องการแลก (ต้องเป็นจำนวนเท่าของ 100)</label>
                   <input id="coinConvertAmount" type="number" min="100" max="1000000" step="100" value="100" required>
                   <div class="coin-convert-preview">จะได้รับ <strong id="coinConvertPreview">1</strong> เหรียญทอง</div>
-                  <button id="coinConvertButton" type="submit">แลกเป็นเหรียญทอง</button>
+                  <button id="coinConvertButton" type="submit" disabled>รอระบบจับคู่แลกเปลี่ยน</button>
                 </form>
-                <p id="coinConvertStatus" class="coin-status-note" role="status">เหรียญทองใช้ได้เฉพาะซื้อสินค้าภายใน APES ไม่สามารถถอนเป็นเงินสดหรือโอนให้สมาชิกอื่น</p>
+                <p id="coinConvertStatus" class="coin-status-note" role="status">การแลก Gold จะเปิดผ่านข้อเสนอจากผู้เล่นที่มี Gold หรือโควตาแอดมินเท่านั้น ขณะนี้กำลังจัดทำระบบจับคู่แลกเปลี่ยน</p>
               </section>
               <section class="coin-subpanel"><h4>🎁 แลกส่วนลดและรางวัล</h4><p>ใช้เหรียญเงินแลกรางวัลหรือสิทธิ์จาก APES COMPUTER</p><div id="coinRewardList" class="coin-empty">กำลังโหลดรายการรางวัล...</div></section>
             </div>
