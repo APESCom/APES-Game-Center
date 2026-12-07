@@ -912,24 +912,38 @@ footer {
             </div>
             <div class="coin-buckets">
               <div class="coin-bucket"><small>🪙 เหรียญเงิน • จากการเล่นเกม</small><strong id="coinEarnedBalance">—</strong></div>
-              <div class="coin-bucket"><small>🟡 เหรียญทอง • เครดิตร้านจากการแลก Silver</small><strong id="coinPaidBalance">—</strong></div>
+              <div class="coin-bucket"><small>🟡 เหรียญทอง • รางวัลและเครดิตร้าน APES</small><strong id="coinPaidBalance">—</strong></div>
               <div class="coin-bucket"><small>โบนัสพิเศษ • แยกจาก 2 สกุลหลัก</small><strong id="coinPromoBalance">—</strong></div>
               <div class="coin-bucket"><small>ยอดเดิม • แยกตรวจสอบ</small><strong id="coinLegacyBalance">—</strong></div>
             </div>
             <div class="coin-subpanels">
               <section class="coin-subpanel">
                 <h4>🔄 แลกเหรียญเงินเป็นเหรียญทอง</h4>
-                <p>อัตราแลกเปลี่ยน 100 Silver ต่อ 1 Gold ต้องมีผู้เล่นที่ถือ Gold เสนอแลก หรือแอดมินปล่อยจากโควตาประจำวัน</p>
+                <p>อัตรา 100 Silver ต่อ 1 Gold แลกได้จากคลัง Gold ส่วนกลางเท่านั้น ปริมาณที่แลกได้ขึ้นอยู่กับยอดสำรองในคลัง</p>
+                <p>Gold สำรองคงเหลือ: <strong id="coinTreasuryGoldBalance">—</strong> เหรียญ</p>
                 <form id="coinConvertForm" class="coin-convert-form">
                   <label for="coinConvertAmount">จำนวนเหรียญเงินที่ต้องการแลก (ต้องเป็นจำนวนเท่าของ 100)</label>
                   <input id="coinConvertAmount" type="number" min="100" max="1000000" step="100" value="100" required>
                   <div class="coin-convert-preview">จะได้รับ <strong id="coinConvertPreview">1</strong> เหรียญทอง</div>
-                  <button id="coinConvertButton" type="submit" disabled>รอระบบจับคู่แลกเปลี่ยน</button>
+                  <button id="coinConvertButton" type="submit" disabled>แลกเป็น Gold จากคลังกลาง</button>
                 </form>
-                <p id="coinConvertStatus" class="coin-status-note" role="status">การแลก Gold จะเปิดผ่านข้อเสนอจากผู้เล่นที่มี Gold หรือโควตาแอดมินเท่านั้น ขณะนี้กำลังจัดทำระบบจับคู่แลกเปลี่ยน</p>
+                <p id="coinConvertStatus" class="coin-status-note" role="status">ระบบจะจ่าย Gold จากคลังส่วนกลางตามเรท 100 Silver = 1 Gold และจะปฏิเสธเมื่อคลังมี Gold ไม่พอ</p>
               </section>
               <section class="coin-subpanel"><h4>🎁 แลกส่วนลดและรางวัล</h4><p>ใช้เหรียญเงินแลกรางวัลหรือสิทธิ์จาก APES COMPUTER</p><div id="coinRewardList" class="coin-empty">กำลังโหลดรายการรางวัล...</div></section>
             </div>
+            <section class="coin-subpanel" style="margin-top:12px">
+              <h4>💬 ขอขายคืนเหรียญทองให้แอดมินผ่าน LINE</h4>
+              <p>ส่งคำขอจำนวน Gold ที่ต้องการขายคืน จากนั้นติดต่อแอดมินทาง LINE เพื่อยืนยันราคาและการชำระเงิน แอดมินจะหัก Gold จากกระเป๋าและเพิ่มเข้า Treasury หลังชำระเงินเรียบร้อยแล้วเท่านั้น</p>
+              <form id="coinBuybackForm" class="coin-convert-form">
+                <label for="coinBuybackAmount">จำนวน Gold ที่ต้องการขายคืน</label>
+                <input id="coinBuybackAmount" type="number" min="1" max="1000000" step="1" value="1" required>
+                <label for="coinBuybackNote">ข้อความถึงแอดมิน (ไม่บังคับ)</label>
+                <input id="coinBuybackNote" type="text" maxlength="160" placeholder="เช่น ขอขายคืน Gold จากรางวัล A-Math Cup">
+                <button id="coinBuybackButton" type="submit">ส่งคำขอขายคืนผ่าน LINE</button>
+              </form>
+              <p id="coinBuybackStatus" class="coin-status-note" role="status">ยังไม่หักเหรียญจากกระเป๋าในขั้นตอนส่งคำขอ</p>
+              <div id="coinBuybackHistory" class="coin-history-list"><div class="coin-empty">ยังไม่มีคำขอขายคืน</div></div>
+            </section>
             <section class="coin-subpanel" style="margin-top:12px">
               <h4>🛍️ ร้าน APES — อาหารและของใช้</h4>
               <p>ใช้เหรียญทองเป็นเครดิตร้าน APES (1 เหรียญทอง = 1 บาทสำหรับซื้ออาหารและของใช้ในเว็บเท่านั้น)</p>
@@ -1646,6 +1660,18 @@ function renderCoinRedemptions(redemptions) {
     row.append(code,status);coinRedemptionList.append(row);
   }
 }
+function renderGoldBuybackRequests(rows) {
+  const root=document.getElementById("coinBuybackHistory");if(!root)return;
+  root.replaceChildren();
+  if(!rows.length){const empty=document.createElement("div");empty.className="coin-empty";empty.textContent="ยังไม่มีคำขอขายคืน";root.append(empty);return;}
+  const labels={pending:"รอแอดมินยืนยัน",completed:"รับซื้อคืนสำเร็จ",rejected:"คำขอถูกปฏิเสธ",cancelled:"ยกเลิก"};
+  for(const item of rows){
+    const row=document.createElement("div");row.className="coin-history-item";
+    const title=document.createElement("strong");title.textContent=formatCoins(item.amount_gold)+" Gold • "+(labels[item.status]||item.status);
+    const detail=document.createElement("small");detail.textContent="เลขคำขอ "+item.id+" • "+new Date(item.created_at).toLocaleString("th-TH");
+    row.append(title,detail);root.append(row);
+  }
+}
 async function loadCoinCenter(requestId=memberRequestId) {
   if (!apesSupabase) return;
   const {data,error}=await apesSupabase.functions.invoke("apes-coins",{body:{action:"wallet"}});
@@ -1658,11 +1684,14 @@ async function loadCoinCenter(requestId=memberRequestId) {
   const wallet=data.wallet;
   if (!wallet) {walletBalance.textContent="—";walletNote.textContent="ยังไม่พบกระเป๋าเหรียญ ติดต่อผู้ดูแลระบบ";return;}
   walletBalance.textContent=formatCoins(wallet.earned_balance)+" เงิน  |  "+formatCoins(wallet.paid_balance)+" ทอง";
-  walletNote.textContent="100 เหรียญเงิน = 1 เหรียญทอง • Gold เป็นเครดิตซื้อสินค้า APES เท่านั้น";
+  walletNote.textContent="100 เหรียญเงิน = 1 เหรียญทอง • Gold ใช้ซื้อสินค้า APES หรือขอขายคืนให้แอดมินผ่าน LINE";
   coinEarnedBalance.textContent=formatCoins(wallet.earned_balance);
   coinPaidBalance.textContent=formatCoins(wallet.paid_balance);
   coinPromoBalance.textContent=formatCoins(wallet.promo_balance);
   coinLegacyBalance.textContent=formatCoins(wallet.legacy_balance);
+  const treasuryNode=document.getElementById("coinTreasuryGoldBalance");
+  if(treasuryNode)treasuryNode.textContent=formatCoins(data.treasury?.gold_balance||0);
+  renderGoldBuybackRequests(data.buybacks||[]);
   renderCoinHistory(data.ledger||[]);
   renderCoinRewards(data.rewards||[]);renderCoinRedemptions(data.redemptions||[]);
   renderCoinProducts(data.products||[]);renderCoinPurchases(data.purchases||[]);
@@ -1686,7 +1715,7 @@ async function convertSilverToGold(event) {
     coinConvertStatus.textContent = "กรุณาใส่จำนวนเหรียญเงินที่หาร 100 ลงตัว ตั้งแต่ 100 ถึง 1,000,000 เหรียญ";
     return;
   }
-  if (!window.confirm("ยืนยันแลก "+formatCoins(amount)+" เหรียญเงิน เป็น "+formatCoins(amount/100)+" เหรียญทอง?\\nเหรียญทองใช้ซื้อสินค้า APES เท่านั้นและถอนเป็นเงินสดไม่ได้")) return;
+  if (!window.confirm("ยืนยันแลก "+formatCoins(amount)+" เหรียญเงิน เป็น "+formatCoins(amount/100)+" เหรียญทอง?\\nระบบจะจ่าย Gold จากคลังส่วนกลางตามเรท 100:1")) return;
   coinConversionBusy = true;
   coinConvertAmount.disabled = true;
   coinConvertButton.disabled = true;
@@ -1708,7 +1737,8 @@ async function convertSilverToGold(event) {
         invalid_conversion_request:"จำนวนเหรียญไม่ถูกต้อง ต้องแลกทีละ 100 เหรียญ",
         insufficient_silver:"เหรียญเงินของคุณไม่เพียงพอ",
         wallet_not_found:"ไม่พบกระเป๋าเหรียญของบัญชีนี้",
-        idempotency_key_reused:"คำขอนี้ซ้ำกับรายการเดิม กรุณารีเฟรชกระเป๋า"
+        idempotency_key_reused:"คำขอนี้ซ้ำกับรายการเดิม กรุณารีเฟรชกระเป๋า",
+        treasury_gold_insufficient:"คลัง Gold ส่วนกลางมีเหรียญไม่พอสำหรับแลกรอบนี้ กรุณาลองใหม่ภายหลัง"
       };
       throw new Error(messages[code]||"แลกเหรียญไม่สำเร็จ กรุณาลองใหม่");
     }
@@ -1722,7 +1752,7 @@ async function convertSilverToGold(event) {
   } finally {
     coinConversionBusy = false;
     coinConvertAmount.disabled = false;
-    coinConvertButton.textContent="แลกเป็นเหรียญทอง";
+    coinConvertButton.textContent="แลกเป็น Gold จากคลังกลาง";
     updateCoinConvertPreview();
   }
 }
@@ -1988,6 +2018,32 @@ authForm.addEventListener("submit", async event => {
 
 coinConvertAmount.addEventListener("input", updateCoinConvertPreview);
 coinConvertForm.addEventListener("submit", convertSilverToGold);
+document.getElementById("coinBuybackForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!apesSupabase)return;
+  const amount=Number(document.getElementById("coinBuybackAmount").value);
+  const note=document.getElementById("coinBuybackNote").value.trim();
+  const status=document.getElementById("coinBuybackStatus");
+  const button=document.getElementById("coinBuybackButton");
+  if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){status.textContent="จำนวน Gold ไม่ถูกต้อง";return;}
+  if(!window.confirm("ยืนยันส่งคำขอขายคืน "+formatCoins(amount)+" Gold? ขั้นตอนนี้ยังไม่หักเหรียญ และต้องติดต่อแอดมินทาง LINE เพื่อยืนยันการชำระเงิน"))return;
+  button.disabled=true;button.textContent="กำลังส่งคำขอ...";
+  try{
+    const {data,error}=await apesSupabase.functions.invoke("apes-coins",{
+      body:{action:"request_gold_buyback",amount_gold:amount,note,idempotency_key:crypto.randomUUID()}
+    });
+    let code=data?.error||"";
+    if(error){try{const response=error.context;if(response&&typeof response.clone==="function")code=(await response.clone().json())?.error||code;}catch(_){}}
+    if(error||!data?.ok){
+      const messages={insufficient_gold:"ยอด Gold ที่มีไม่พอ",buyback_already_pending_or_duplicate:"คุณมีคำขอขายคืนที่ยังรออยู่แล้ว",invalid_buyback_request:"จำนวน Gold หรือข้อมูลคำขอไม่ถูกต้อง"};
+      throw new Error(messages[code]||"ส่งคำขอขายคืนไม่สำเร็จ");
+    }
+    status.textContent="บันทึกคำขอแล้ว • รหัส "+data.request.id+" • ติดต่อแอดมิน LINE: taaglom เพื่อยืนยันราคาและการชำระเงิน";
+    document.getElementById("coinBuybackNote").value="";
+    await loadCoinCenter(memberRequestId);
+  }catch(error){status.textContent=error.message||"ส่งคำขอขายคืนไม่สำเร็จ";}
+  finally{button.disabled=false;button.textContent="ส่งคำขอขายคืนผ่าน LINE";}
+});
 updateCoinConvertPreview();
 refreshCoinCenterButton.addEventListener("click", () => loadCoinCenter(memberRequestId));
 logoutButton.addEventListener("click", async () => {
