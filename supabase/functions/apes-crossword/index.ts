@@ -501,7 +501,7 @@ Deno.serve(async (req:Request)=>{
         .eq("id",body.tournament_id).in("status",["draft","open","in_progress"]).select("*").maybeSingle();
       if(error)throw error;if(!data)return json({error:"tournament_not_cancellable"},409);
       const {error:queueError}=await admin.from("crossword_queue").update({status:"cancelled",match_id:null,updated_at:new Date().toISOString()})
-        .eq("tournament_id",body.tournament_id).eq("status","waiting");
+        .eq("tournament_id",body.tournament_id).in("status",["waiting","matched"]);
       if(queueError)throw queueError;
       await audit(admin,data.id,user.id,"tournament_cancelled",{});
       return json({ok:true,tournament:data});
