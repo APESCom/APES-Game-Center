@@ -379,19 +379,14 @@ async function randomMatchmaking() {
   }
   actionBusy = true; $("randomButton").disabled = true;
   try {
-    const lobby = await api("lobby");
-    currentSilver = Number(lobby.silver_balance || 0);
-    const waiting = lobby.waiting_matches || [];
-    if (waiting.length) {
-      const chosen = waiting[Math.floor(Math.random() * waiting.length)];
-      setStatus("lobbyStatus", "สุ่มพบห้องของ " + chosen.player1_name + " กำลังเข้าร่วม...", "good");
-      await api("join_match", { match_id: chosen.id });
-      await loadMatch(chosen.id, true);
-      setStatus("lobbyStatus", "จับคู่สำเร็จ! คุณเล่นฝั่งขาว", "good");
+    const result = await api("quick_match");
+    const matchId = result.result.match_id;
+    if (result.result.queue_action === "joined") {
+      await loadMatch(matchId, true);
+      setStatus("lobbyStatus", "จับคู่สำเร็จ! เริ่มการแข่งขันได้เลย", "good");
     } else {
-      const created = await api("create_match");
-      currentMatch = { id: created.result.match_id, status: "waiting" };
-      setStatus("lobbyStatus", "เข้าคิวสุ่มแล้ว กำลังรอสมาชิกคนอื่นที่กดสุ่มคู่แข่ง...", "good");
+      currentMatch = { id: matchId, status: "waiting" };
+      setStatus("lobbyStatus", "เข้าคิวสุ่มแล้ว ระบบจะจับคู่กับสมาชิกคนถัดไปที่กดสุ่มโดยอัตโนมัติ", "good");
     }
     await refreshLobby(true);
   } catch (error) { setStatus("lobbyStatus", error.message, "bad"); }
