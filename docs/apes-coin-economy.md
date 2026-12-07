@@ -34,7 +34,7 @@ Existing `rewards` and `reward_redemptions` include discount and coupon fields. 
 Edge Functions:
 - `apes-coins` (JWT verification enabled): authenticated wallet/history/rewards view and reward redemption. The public web client does not query the financial ledger directly.
 - `apes-game-score` (JWT verification enabled): starts game sessions and submits scores to the server-side finalizer.
-- `apes-admin` v3 (JWT verification enabled): verifies the signed-in user and checks `coin_admins` on every request. Owner-only operations manage game reward rules, rewards, packages, and administrator roles. All management changes are written to `coin_admin_audit_logs`.
+- `apes-admin` v4 (JWT verification enabled): verifies the signed-in user and checks `coin_admins` on every request. Dashboard data and privileged operations are restricted to the `owner` role; owners manage game reward rules, rewards, packages, and administrator roles. All management changes are written to `coin_admin_audit_logs`.
 
 The score finalizer creates the leaderboard score and earned-coin credit in the same database transaction. It serializes daily reward calculations per player using a wallet row lock.
 
