@@ -375,6 +375,31 @@ function clickCell(row, col) {
       return;
     }
   }
+
+  // Do not allow a newly staged line to jump over an empty square.
+  // Existing board tiles may bridge the line; staged tiles may fill a gap.
+  const candidate = [...state.staged, { row, col, value: state.humanRack[rackIndex], rackIndex }];
+  if (candidate.length > 1) {
+    const fixed = dir === "h" ? candidate[0].row : candidate[0].col;
+    const positions = new Set(candidate.map(item => dir === "h" ? item.col : item.row));
+    const values = candidate.map(item => dir === "h" ? item.col : item.row);
+    const start = Math.min(...values);
+    const end = Math.max(...values);
+    let gapAt = null;
+    for (let n = start + 1; n < end; n++) {
+      const r = dir === "h" ? fixed : n;
+      const c = dir === "h" ? n : fixed;
+      if (state.board[r][c] === null && !positions.has(n)) {
+        gapAt = n;
+        break;
+      }
+    }
+    if (gapAt !== null) {
+      setStatus("มีช่องว่างคั่นกลาง — กรุณาวางหมากให้ติดกัน หรือเติมช่องว่างก่อน", "bad");
+      return;
+    }
+  }
+
   state.staged.push({ row, col, value: state.humanRack[rackIndex], rackIndex });
   state.selectedRackIndex = null;
   render();
