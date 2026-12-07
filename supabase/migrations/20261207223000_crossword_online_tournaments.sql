@@ -1,156 +1,6 @@
--- APES CROSSWORD online matches, rankings, tournaments and owner-approved Silver payouts.
+-- APES CROSSWORD: online matches, leaderboards, tournaments and owner-approved Silver prizes.
 
--- Idempotent schema snapshot. Supabase project: kjnhcsyknsmaxvhylzup.
-
-create table if not exists public.crossword_match_result_events (
-  match_id uuid not null,
-  tournament_id uuid,
-  recorded_at timestamp with time zone default now() not null,
-  constraint crossword_match_result_events_match_id_fkey FOREIGN KEY (match_id) REFERENCES crossword_matches(id) ON DELETE RESTRICT,
-  constraint crossword_match_result_events_pkey PRIMARY KEY (match_id),
-  constraint crossword_match_result_events_tournament_id_fkey FOREIGN KEY (tournament_id) REFERENCES crossword_tournaments(id) ON DELETE RESTRICT
-);
-
-create table if not exists public.crossword_matches (
-  id uuid default gen_random_uuid() not null,
-  player1_user_id uuid not null,
-  player2_user_id uuid not null,
-  tournament_id uuid,
-  status text default 'active'::text not null,
-  current_turn_user_id uuid,
-  game_state jsonb not null,
-  player1_score integer default 0 not null,
-  player2_score integer default 0 not null,
-  winner_user_id uuid,
-  version bigint default 1 not null,
-  last_move_at timestamp with time zone default now() not null,
-  created_at timestamp with time zone default now() not null,
-  finished_at timestamp with time zone,
-  constraint crossword_matches_current_turn_user_id_fkey FOREIGN KEY (current_turn_user_id) REFERENCES auth.users(id) ON DELETE SET NULL,
-  constraint crossword_matches_distinct_players CHECK ((player1_user_id <> player2_user_id)),
-  constraint crossword_matches_pkey PRIMARY KEY (id),
-  constraint crossword_matches_player1_user_id_fkey FOREIGN KEY (player1_user_id) REFERENCES auth.users(id) ON DELETE RESTRICT,
-  constraint crossword_matches_player2_user_id_fkey FOREIGN KEY (player2_user_id) REFERENCES auth.users(id) ON DELETE RESTRICT,
-  constraint crossword_matches_status_check CHECK ((status = ANY (ARRAY['active'::text, 'completed'::text, 'cancelled'::text]))),
-  constraint crossword_matches_tournament_id_fkey FOREIGN KEY (tournament_id) REFERENCES crossword_tournaments(id) ON DELETE RESTRICT,
-  constraint crossword_matches_winner_check CHECK (((winner_user_id IS NULL) OR ((winner_user_id = player1_user_id) OR (winner_user_id = player2_user_id)))),
-  constraint crossword_matches_winner_user_id_fkey FOREIGN KEY (winner_user_id) REFERENCES auth.users(id) ON DELETE SET NULL
-);
-
-create table if not exists public.crossword_player_locks (
-  user_id uuid not null,
-  match_id uuid not null,
-  created_at timestamp with time zone default now() not null,
-  constraint crossword_player_locks_match_id_fkey FOREIGN KEY (match_id) REFERENCES crossword_matches(id) ON DELETE CASCADE,
-  constraint crossword_player_locks_pkey PRIMARY KEY (user_id),
-  constraint crossword_player_locks_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
-);
-
-create table if not exists public.crossword_player_stats (
-  user_id uuid not null,
-  matches_played integer default 0 not null,
-  wins integer default 0 not null,
-  losses integer default 0 not null,
-  draws integer default 0 not null,
-  score_for bigint default 0 not null,
-  score_against bigint default 0 not null,
-  last_played_at timestamp with time zone,
-  updated_at timestamp with time zone default now() not null,
-  constraint crossword_player_stats_counts_nonnegative CHECK (((matches_played >= 0) AND (wins >= 0) AND (losses >= 0) AND (draws >= 0))),
-  constraint crossword_player_stats_pkey PRIMARY KEY (user_id),
-  constraint crossword_player_stats_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
-);
-
-create table if not exists public.crossword_queue (
-  user_id uuid not null,
-  tournament_id uuid,
-  status text default 'waiting'::text not null,
-  match_id uuid,
-  queued_at timestamp with time zone default now() not null,
-  updated_at timestamp with time zone default now() not null,
-  constraint crossword_queue_match_id_fkey FOREIGN KEY (match_id) REFERENCES crossword_matches(id) ON DELETE SET NULL,
-  constraint crossword_queue_pkey PRIMARY KEY (user_id),
-  constraint crossword_queue_status_check CHECK ((status = ANY (ARRAY['waiting'::text, 'matched'::text, 'cancelled'::text]))),
-  constraint crossword_queue_tournament_id_fkey FOREIGN KEY (tournament_id) REFERENCES crossword_tournaments(id) ON DELETE CASCADE,
-  constraint crossword_queue_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
-);
-
-create table if not exists public.crossword_tournament_audit (
-  id uuid default gen_random_uuid() not null,
-  tournament_id uuid,
-  actor_user_id uuid,
-  action text not null,
-  details jsonb default '{}'::jsonb not null,
-  created_at timestamp with time zone default now() not null,
-  constraint crossword_tournament_audit_actor_user_id_fkey FOREIGN KEY (actor_user_id) REFERENCES auth.users(id) ON DELETE SET NULL,
-  constraint crossword_tournament_audit_pkey PRIMARY KEY (id),
-  constraint crossword_tournament_audit_tournament_id_fkey FOREIGN KEY (tournament_id) REFERENCES crossword_tournaments(id) ON DELETE SET NULL
-);
-
-create table if not exists public.crossword_tournament_entries (
-  id uuid default gen_random_uuid() not null,
-  tournament_id uuid not null,
-  user_id uuid not null,
-  display_name text not null,
-  status text default 'registered'::text not null,
-  seed integer,
-  registered_at timestamp with time zone default now() not null,
-  constraint crossword_tournament_entries_pkey PRIMARY KEY (id),
-  constraint crossword_tournament_entries_status_check CHECK ((status = ANY (ARRAY['registered'::text, 'withdrawn'::text, 'disqualified'::text]))),
-  constraint crossword_tournament_entries_tournament_id_fkey FOREIGN KEY (tournament_id) REFERENCES crossword_tournaments(id) ON DELETE CASCADE,
-  constraint crossword_tournament_entries_tournament_id_id_key UNIQUE (tournament_id, id),
-  constraint crossword_tournament_entries_tournament_id_user_id_key UNIQUE (tournament_id, user_id),
-  constraint crossword_tournament_entries_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE RESTRICT
-);
-
-create table if not exists public.crossword_tournament_payouts (
-  id uuid default gen_random_uuid() not null,
-  tournament_id uuid not null,
-  entry_id uuid not null,
-  user_id uuid not null,
-  placement integer not null,
-  amount_silver bigint not null,
-  coin_ledger_id uuid,
-  idempotency_key text not null,
-  status text default 'pending'::text not null,
-  created_at timestamp with time zone default now() not null,
-  paid_at timestamp with time zone,
-  constraint crossword_tournament_payouts_amount_silver_check CHECK ((amount_silver > 0)),
-  constraint crossword_tournament_payouts_coin_ledger_id_fkey FOREIGN KEY (coin_ledger_id) REFERENCES coin_ledger(id) ON DELETE RESTRICT,
-  constraint crossword_tournament_payouts_entry_id_fkey FOREIGN KEY (entry_id) REFERENCES crossword_tournament_entries(id) ON DELETE RESTRICT,
-  constraint crossword_tournament_payouts_idempotency_key_key UNIQUE (idempotency_key),
-  constraint crossword_tournament_payouts_pkey PRIMARY KEY (id),
-  constraint crossword_tournament_payouts_placement_check CHECK (((placement >= 1) AND (placement <= 10))),
-  constraint crossword_tournament_payouts_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'paid'::text, 'void'::text]))),
-  constraint crossword_tournament_payouts_tournament_id_entry_id_key UNIQUE (tournament_id, entry_id),
-  constraint crossword_tournament_payouts_tournament_id_fkey FOREIGN KEY (tournament_id) REFERENCES crossword_tournaments(id) ON DELETE RESTRICT,
-  constraint crossword_tournament_payouts_tournament_id_placement_key UNIQUE (tournament_id, placement),
-  constraint crossword_tournament_payouts_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE RESTRICT
-);
-
-create table if not exists public.crossword_tournament_results (
-  id uuid default gen_random_uuid() not null,
-  tournament_id uuid not null,
-  entry_id uuid not null,
-  user_id uuid not null,
-  placement integer not null,
-  ranking_points integer default 0 not null,
-  wins integer default 0 not null,
-  draws integer default 0 not null,
-  losses integer default 0 not null,
-  matches_played integer default 0 not null,
-  score_for bigint default 0 not null,
-  score_against bigint default 0 not null,
-  score_difference bigint default 0 not null,
-  created_at timestamp with time zone default now() not null,
-  constraint crossword_tournament_results_entry_id_fkey FOREIGN KEY (entry_id) REFERENCES crossword_tournament_entries(id) ON DELETE RESTRICT,
-  constraint crossword_tournament_results_pkey PRIMARY KEY (id),
-  constraint crossword_tournament_results_placement_check CHECK ((placement >= 1)),
-  constraint crossword_tournament_results_tournament_id_entry_id_key UNIQUE (tournament_id, entry_id),
-  constraint crossword_tournament_results_tournament_id_fkey FOREIGN KEY (tournament_id) REFERENCES crossword_tournaments(id) ON DELETE RESTRICT,
-  constraint crossword_tournament_results_tournament_id_placement_key UNIQUE (tournament_id, placement),
-  constraint crossword_tournament_results_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE RESTRICT
-);
+-- Reproducible, idempotent schema snapshot for Supabase project kjnhcsyknsmaxvhylzup.
 
 create table if not exists public.crossword_tournaments (
   id uuid default gen_random_uuid() not null,
@@ -181,6 +31,156 @@ create table if not exists public.crossword_tournaments (
   constraint crossword_tournaments_title_check CHECK (((char_length(title) >= 3) AND (char_length(title) <= 120)))
 );
 
+create table if not exists public.crossword_tournament_entries (
+  id uuid default gen_random_uuid() not null,
+  tournament_id uuid not null,
+  user_id uuid not null,
+  display_name text not null,
+  status text default 'registered'::text not null,
+  seed integer,
+  registered_at timestamp with time zone default now() not null,
+  constraint crossword_tournament_entries_pkey PRIMARY KEY (id),
+  constraint crossword_tournament_entries_status_check CHECK ((status = ANY (ARRAY['registered'::text, 'withdrawn'::text, 'disqualified'::text]))),
+  constraint crossword_tournament_entries_tournament_id_fkey FOREIGN KEY (tournament_id) REFERENCES crossword_tournaments(id) ON DELETE CASCADE,
+  constraint crossword_tournament_entries_tournament_id_id_key UNIQUE (tournament_id, id),
+  constraint crossword_tournament_entries_tournament_id_user_id_key UNIQUE (tournament_id, user_id),
+  constraint crossword_tournament_entries_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE RESTRICT
+);
+
+create table if not exists public.crossword_matches (
+  id uuid default gen_random_uuid() not null,
+  player1_user_id uuid not null,
+  player2_user_id uuid not null,
+  tournament_id uuid,
+  status text default 'active'::text not null,
+  current_turn_user_id uuid,
+  game_state jsonb not null,
+  player1_score integer default 0 not null,
+  player2_score integer default 0 not null,
+  winner_user_id uuid,
+  version bigint default 1 not null,
+  last_move_at timestamp with time zone default now() not null,
+  created_at timestamp with time zone default now() not null,
+  finished_at timestamp with time zone,
+  constraint crossword_matches_current_turn_user_id_fkey FOREIGN KEY (current_turn_user_id) REFERENCES auth.users(id) ON DELETE SET NULL,
+  constraint crossword_matches_distinct_players CHECK ((player1_user_id <> player2_user_id)),
+  constraint crossword_matches_pkey PRIMARY KEY (id),
+  constraint crossword_matches_player1_user_id_fkey FOREIGN KEY (player1_user_id) REFERENCES auth.users(id) ON DELETE RESTRICT,
+  constraint crossword_matches_player2_user_id_fkey FOREIGN KEY (player2_user_id) REFERENCES auth.users(id) ON DELETE RESTRICT,
+  constraint crossword_matches_status_check CHECK ((status = ANY (ARRAY['active'::text, 'completed'::text, 'cancelled'::text]))),
+  constraint crossword_matches_tournament_id_fkey FOREIGN KEY (tournament_id) REFERENCES crossword_tournaments(id) ON DELETE RESTRICT,
+  constraint crossword_matches_winner_check CHECK (((winner_user_id IS NULL) OR ((winner_user_id = player1_user_id) OR (winner_user_id = player2_user_id)))),
+  constraint crossword_matches_winner_user_id_fkey FOREIGN KEY (winner_user_id) REFERENCES auth.users(id) ON DELETE SET NULL
+);
+
+create table if not exists public.crossword_queue (
+  user_id uuid not null,
+  tournament_id uuid,
+  status text default 'waiting'::text not null,
+  match_id uuid,
+  queued_at timestamp with time zone default now() not null,
+  updated_at timestamp with time zone default now() not null,
+  constraint crossword_queue_match_id_fkey FOREIGN KEY (match_id) REFERENCES crossword_matches(id) ON DELETE SET NULL,
+  constraint crossword_queue_pkey PRIMARY KEY (user_id),
+  constraint crossword_queue_status_check CHECK ((status = ANY (ARRAY['waiting'::text, 'matched'::text, 'cancelled'::text]))),
+  constraint crossword_queue_tournament_id_fkey FOREIGN KEY (tournament_id) REFERENCES crossword_tournaments(id) ON DELETE CASCADE,
+  constraint crossword_queue_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+);
+
+create table if not exists public.crossword_player_locks (
+  user_id uuid not null,
+  match_id uuid not null,
+  created_at timestamp with time zone default now() not null,
+  constraint crossword_player_locks_match_id_fkey FOREIGN KEY (match_id) REFERENCES crossword_matches(id) ON DELETE CASCADE,
+  constraint crossword_player_locks_pkey PRIMARY KEY (user_id),
+  constraint crossword_player_locks_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+);
+
+create table if not exists public.crossword_match_result_events (
+  match_id uuid not null,
+  tournament_id uuid,
+  recorded_at timestamp with time zone default now() not null,
+  constraint crossword_match_result_events_match_id_fkey FOREIGN KEY (match_id) REFERENCES crossword_matches(id) ON DELETE RESTRICT,
+  constraint crossword_match_result_events_pkey PRIMARY KEY (match_id),
+  constraint crossword_match_result_events_tournament_id_fkey FOREIGN KEY (tournament_id) REFERENCES crossword_tournaments(id) ON DELETE RESTRICT
+);
+
+create table if not exists public.crossword_player_stats (
+  user_id uuid not null,
+  matches_played integer default 0 not null,
+  wins integer default 0 not null,
+  losses integer default 0 not null,
+  draws integer default 0 not null,
+  score_for bigint default 0 not null,
+  score_against bigint default 0 not null,
+  last_played_at timestamp with time zone,
+  updated_at timestamp with time zone default now() not null,
+  constraint crossword_player_stats_counts_nonnegative CHECK (((matches_played >= 0) AND (wins >= 0) AND (losses >= 0) AND (draws >= 0))),
+  constraint crossword_player_stats_pkey PRIMARY KEY (user_id),
+  constraint crossword_player_stats_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+);
+
+create table if not exists public.crossword_tournament_results (
+  id uuid default gen_random_uuid() not null,
+  tournament_id uuid not null,
+  entry_id uuid not null,
+  user_id uuid not null,
+  placement integer not null,
+  ranking_points integer default 0 not null,
+  wins integer default 0 not null,
+  draws integer default 0 not null,
+  losses integer default 0 not null,
+  matches_played integer default 0 not null,
+  score_for bigint default 0 not null,
+  score_against bigint default 0 not null,
+  score_difference bigint default 0 not null,
+  created_at timestamp with time zone default now() not null,
+  constraint crossword_tournament_results_entry_id_fkey FOREIGN KEY (entry_id) REFERENCES crossword_tournament_entries(id) ON DELETE RESTRICT,
+  constraint crossword_tournament_results_pkey PRIMARY KEY (id),
+  constraint crossword_tournament_results_placement_check CHECK ((placement >= 1)),
+  constraint crossword_tournament_results_tournament_id_entry_id_key UNIQUE (tournament_id, entry_id),
+  constraint crossword_tournament_results_tournament_id_fkey FOREIGN KEY (tournament_id) REFERENCES crossword_tournaments(id) ON DELETE RESTRICT,
+  constraint crossword_tournament_results_tournament_id_placement_key UNIQUE (tournament_id, placement),
+  constraint crossword_tournament_results_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE RESTRICT
+);
+
+create table if not exists public.crossword_tournament_payouts (
+  id uuid default gen_random_uuid() not null,
+  tournament_id uuid not null,
+  entry_id uuid not null,
+  user_id uuid not null,
+  placement integer not null,
+  amount_silver bigint not null,
+  coin_ledger_id uuid,
+  idempotency_key text not null,
+  status text default 'pending'::text not null,
+  created_at timestamp with time zone default now() not null,
+  paid_at timestamp with time zone,
+  constraint crossword_tournament_payouts_amount_silver_check CHECK ((amount_silver > 0)),
+  constraint crossword_tournament_payouts_coin_ledger_id_fkey FOREIGN KEY (coin_ledger_id) REFERENCES coin_ledger(id) ON DELETE RESTRICT,
+  constraint crossword_tournament_payouts_entry_id_fkey FOREIGN KEY (entry_id) REFERENCES crossword_tournament_entries(id) ON DELETE RESTRICT,
+  constraint crossword_tournament_payouts_idempotency_key_key UNIQUE (idempotency_key),
+  constraint crossword_tournament_payouts_pkey PRIMARY KEY (id),
+  constraint crossword_tournament_payouts_placement_check CHECK (((placement >= 1) AND (placement <= 10))),
+  constraint crossword_tournament_payouts_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'paid'::text, 'void'::text]))),
+  constraint crossword_tournament_payouts_tournament_id_entry_id_key UNIQUE (tournament_id, entry_id),
+  constraint crossword_tournament_payouts_tournament_id_fkey FOREIGN KEY (tournament_id) REFERENCES crossword_tournaments(id) ON DELETE RESTRICT,
+  constraint crossword_tournament_payouts_tournament_id_placement_key UNIQUE (tournament_id, placement),
+  constraint crossword_tournament_payouts_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE RESTRICT
+);
+
+create table if not exists public.crossword_tournament_audit (
+  id uuid default gen_random_uuid() not null,
+  tournament_id uuid,
+  actor_user_id uuid,
+  action text not null,
+  details jsonb default '{}'::jsonb not null,
+  created_at timestamp with time zone default now() not null,
+  constraint crossword_tournament_audit_actor_user_id_fkey FOREIGN KEY (actor_user_id) REFERENCES auth.users(id) ON DELETE SET NULL,
+  constraint crossword_tournament_audit_pkey PRIMARY KEY (id),
+  constraint crossword_tournament_audit_tournament_id_fkey FOREIGN KEY (tournament_id) REFERENCES crossword_tournaments(id) ON DELETE SET NULL
+);
+
 CREATE INDEX IF NOT EXISTS crossword_matches_created_idx ON public.crossword_matches USING btree (created_at DESC);
 
 CREATE INDEX IF NOT EXISTS crossword_matches_players_idx ON public.crossword_matches USING btree (player1_user_id, player2_user_id, status);
@@ -197,25 +197,25 @@ CREATE INDEX IF NOT EXISTS crossword_tournament_audit_idx ON public.crossword_to
 
 CREATE INDEX IF NOT EXISTS crossword_entries_tournament_idx ON public.crossword_tournament_entries USING btree (tournament_id, status, registered_at);
 
-alter table public.crossword_match_result_events enable row level security;
-
-alter table public.crossword_matches enable row level security;
-
-alter table public.crossword_player_locks enable row level security;
-
-alter table public.crossword_player_stats enable row level security;
-
-alter table public.crossword_queue enable row level security;
-
-alter table public.crossword_tournament_audit enable row level security;
+alter table public.crossword_tournaments enable row level security;
 
 alter table public.crossword_tournament_entries enable row level security;
 
-alter table public.crossword_tournament_payouts enable row level security;
+alter table public.crossword_matches enable row level security;
+
+alter table public.crossword_queue enable row level security;
+
+alter table public.crossword_player_locks enable row level security;
+
+alter table public.crossword_match_result_events enable row level security;
+
+alter table public.crossword_player_stats enable row level security;
 
 alter table public.crossword_tournament_results enable row level security;
 
-alter table public.crossword_tournaments enable row level security;
+alter table public.crossword_tournament_payouts enable row level security;
+
+alter table public.crossword_tournament_audit enable row level security;
 
 drop policy if exists crossword_result_events_deny_client on public.crossword_match_result_events;
 
@@ -257,27 +257,27 @@ drop policy if exists crossword_tournaments_deny_client on public.crossword_tour
 
 create policy crossword_tournaments_deny_client on public.crossword_tournaments for ALL to anon, authenticated using (false) with check (false);
 
-revoke all on public.crossword_match_result_events,
-  public.crossword_matches,
-  public.crossword_player_locks,
-  public.crossword_player_stats,
-  public.crossword_queue,
-  public.crossword_tournament_audit,
+revoke all on public.crossword_tournaments,
   public.crossword_tournament_entries,
-  public.crossword_tournament_payouts,
+  public.crossword_matches,
+  public.crossword_queue,
+  public.crossword_player_locks,
+  public.crossword_match_result_events,
+  public.crossword_player_stats,
   public.crossword_tournament_results,
-  public.crossword_tournaments from anon, authenticated;
+  public.crossword_tournament_payouts,
+  public.crossword_tournament_audit from anon, authenticated;
 
-grant select, insert, update, delete on public.crossword_match_result_events,
-  public.crossword_matches,
-  public.crossword_player_locks,
-  public.crossword_player_stats,
-  public.crossword_queue,
-  public.crossword_tournament_audit,
+grant select, insert, update, delete on public.crossword_tournaments,
   public.crossword_tournament_entries,
-  public.crossword_tournament_payouts,
+  public.crossword_matches,
+  public.crossword_queue,
+  public.crossword_player_locks,
+  public.crossword_match_result_events,
+  public.crossword_player_stats,
   public.crossword_tournament_results,
-  public.crossword_tournaments to service_role;
+  public.crossword_tournament_payouts,
+  public.crossword_tournament_audit to service_role;
 
 CREATE OR REPLACE FUNCTION public.crossword_finalize_tournament(p_tournament_id uuid)
  RETURNS jsonb
