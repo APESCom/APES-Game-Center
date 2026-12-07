@@ -177,6 +177,44 @@ let currentSilver = 0;
 let presenceRefreshTimer = null;
 let onlineRefreshBusy = false;
 
+// Board render state must exist before the first renderBoard() call.
+let lastRenderedBoard = null;
+let lastRenderedMatchId = null;
+
+// Cute flip sound (gracefully disabled when Web Audio is unavailable).
+let soundEnabled = true;
+let audioContext = null;
+
+function playFlipSound(flips = 1) {
+  if (!soundEnabled) return;
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!audioContext) audioContext = new AudioContextClass();
+    const ctx = audioContext;
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    const notes = [660, 880, 990, 1320];
+    const count = Math.max(1, Math.min(4, Number(flips) || 1));
+    const now = ctx.currentTime;
+    for (let i = 0; i < count; i++) {
+      const start = now + i * 0.055;
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(notes[i], start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.075, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.18);
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start(start);
+      oscillator.stop(start + 0.19);
+    }
+  } catch (_) {
+    // Sound must never interrupt board rendering or gameplay.
+  }
+}
+
 function setStatus(id, message, kind = "") {
   const node = $(id); node.textContent = message || ""; node.className = "status" + (kind ? " " + kind : "");
 }
