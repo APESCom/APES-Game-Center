@@ -199,6 +199,26 @@ nav a:hover, nav a:focus-visible { color: var(--green); }
     radial-gradient(circle at 20% 80%, rgba(255,167,84,.12), transparent 35%),
     linear-gradient(115deg,#29253a,#101827 72%);
 }
+.ad-rental-slide {
+  background:
+    radial-gradient(circle at 82% 18%, rgba(53,208,127,.18), transparent 36%),
+    linear-gradient(115deg,#102b3b,#101827 72%);
+}
+.ad-rental-visual {
+  width: 100%;
+  max-width: 400px;
+  justify-self: center;
+}
+.ad-rental-visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid rgba(91,205,255,.45);
+  border-radius: 15px;
+  box-shadow: 0 18px 35px rgba(0,0,0,.4), 0 0 26px rgba(53,208,127,.12);
+}
 .shop-copy { max-width: 540px; position: relative; z-index: 1; }
 .shop-eyebrow {
   color: var(--green);
@@ -569,7 +589,7 @@ footer {
     padding: 25px 22px 18px;
     text-align: center;
   }
-  .shop-art { grid-row: 1; max-width: 300px; }
+  .shop-art, .ad-rental-visual { grid-row: 1; max-width: 300px; }
   .shop-copy { grid-row: 2; }
   .shop-copy h3 { font-size: 27px; }
   .shop-copy p { font-size: 13px; }
@@ -676,7 +696,7 @@ footer {
     </div>
 
     <div class="shop-carousel" id="shopCarousel">
-      <div class="shop-track" id="shopTrack" tabindex="0" aria-label="เลื่อนดูสินค้าแนะนำ ใช้ปุ่มลูกศรซ้ายขวาได้">
+      <div class="shop-track" id="shopTrack" tabindex="0" aria-label="เลื่อนดูสินค้าและพื้นที่โฆษณา ใช้ปุ่มลูกศรซ้ายขวาได้">
 
         <article class="shop-slide" aria-label="สินค้าแนะนำ โน้ตบุ๊กและคอมพิวเตอร์">
           <div class="shop-copy">
@@ -782,6 +802,22 @@ footer {
           </div>
         </article>
 
+        <article class="shop-slide ad-rental-slide" aria-label="ติดต่อเช่าพื้นที่โฆษณา APES">
+          <div class="shop-copy">
+            <span class="shop-eyebrow">APES ADVERTISING • PARTNER WITH US</span>
+            <h3>เช่าพื้นที่<br>โฆษณาบน APES</h3>
+            <p>ประชาสัมพันธ์สินค้า บริการ หรือธุรกิจของคุณบนเว็บไซต์ APES GAME CENTER</p>
+            <div class="shop-price-note">สอบถามตำแหน่ง รูปแบบ และค่าเช่าพื้นที่</div>
+            <a class="order-btn" href="https://line.me/R/ti/p/~taaglom" target="_blank" rel="noopener" aria-label="ติดต่อทีมงาน APES เพื่อเช่าพื้นที่โฆษณาทาง LINE">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 11.2c0 4.5-4.3 8.1-9.6 8.1-1 0-2-.1-2.9-.4l-3.8 1 1.1-3.2c-1.4-1.4-2.2-3.3-2.2-5.5 0-4.5 4.3-8.1 9.6-8.1s7.8 3.6 7.8 8.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 11.2h7.8M7.5 14.2h5.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              ติดต่อทีมงานเพื่อเช่าพื้นที่
+            </a>
+          </div>
+          <div class="ad-rental-visual">
+            <img src="assets/apes-ad-rental.webp" alt="ภาพประกอบการประชาสัมพันธ์และเช่าพื้นที่โฆษณาบน APES">
+          </div>
+        </article>
+
       </div>
       <div class="shop-controls" aria-label="ควบคุมแถบสินค้า">
         <button class="shop-arrow" id="shopPrev" type="button" aria-label="สินค้าก่อนหน้า">‹</button>
@@ -789,11 +825,12 @@ footer {
           <button class="shop-dot" type="button" aria-label="ดูสินค้า 1" aria-current="true" data-slide="0"></button>
           <button class="shop-dot" type="button" aria-label="ดูสินค้า 2" aria-current="false" data-slide="1"></button>
           <button class="shop-dot" type="button" aria-label="ดูสินค้า 3" aria-current="false" data-slide="2"></button>
+          <button class="shop-dot" type="button" aria-label="ดูพื้นที่โฆษณา" aria-current="false" data-slide="3"></button>
         </div>
         <button class="shop-arrow" id="shopNext" type="button" aria-label="สินค้าถัดไป">›</button>
       </div>
     </div>
-    <p class="shop-disclaimer">หมายเหตุ: ภาพสินค้าในแถบนี้เป็นภาพประกอบตัวอย่าง ยังไม่ใช่ภาพถ่ายสินค้าจริงและยังไม่แสดงราคาขายจริง กรุณาสอบถามรายละเอียดกับร้านก่อนสั่งซื้อ</p>
+    <p class="shop-disclaimer">หมายเหตุ: ภาพสินค้าและภาพพื้นที่โฆษณาเป็นภาพประกอบตัวอย่าง รายละเอียด ตำแหน่ง และอัตราค่าเช่าจริง กรุณาสอบถามทีมงาน APES ผ่าน LINE</p>
   </section>
 
 
