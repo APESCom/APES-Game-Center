@@ -161,8 +161,8 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
       </section>
 
       <section class="panel">
-        <h2>กำหนดแพ็กเกจเติมเหรียญทอง</h2>
-        <p class="small">เหรียญหลักและเหรียญโบนัสของแพ็กเกจจะเป็นเหรียญทองทั้งหมด บันทึกเป็นแบบร่างเท่านั้นจนกว่าจะเชื่อมระบบชำระเงินและ Webhook ที่ตรวจสอบลายเซ็นได้</p>
+        <h2>แพ็กเกจเติมเงินเดิม (ปิดใช้งาน)</h2>
+        <p class="small">APES เปลี่ยนเป็นระบบเล่นเกมรับ Silver แล้วแลกเป็น Gold เพื่อซื้อสินค้าในร้าน จึงไม่เปิดขายแพ็กเกจเติม Gold ล่วงหน้า ส่วนข้อมูลแพ็กเกจเดิมเก็บไว้เพื่ออ้างอิงเท่านั้น</p>
         <form id="packageForm">
           <input id="packageId" type="hidden">
           <div class="field-grid">
@@ -184,11 +184,19 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
 
       <section class="panel">
         <h2>จัดการสินค้าในร้าน APES</h2>
-        <p class="small">ตั้งราคาเป็นเหรียญทองเท่านั้น (1 เหรียญทอง = 100 เหรียญเงิน) การซื้อจะหักจากกระเป๋าเหรียญทองโดยตรง</p>
+        <p class="small">ลงรายการอาหาร ของใช้ประจำวัน สินค้าไอที และสินค้าอื่น ๆ ตั้งราคาเป็น Gold (1 Gold เป็นเครดิตร้าน APES มูลค่าอ้างอิง 1 บาท) สมาชิกแลก 100 Silver เป็น 1 Gold ได้จากหน้าเว็บสมาชิก</p>
         <form id="storeProductForm">
           <input id="storeProductId" type="hidden">
           <div><label for="storeProductTitle">ชื่อสินค้า</label><input id="storeProductTitle" maxlength="120" required></div>
           <div><label for="storeProductDescription">รายละเอียดสินค้า</label><textarea id="storeProductDescription" maxlength="1000"></textarea></div>
+          <div><label for="storeProductCategory">ประเภทสินค้า</label>
+            <select id="storeProductCategory" required>
+              <option value="food">อาหารและเครื่องดื่ม</option>
+              <option value="household">ของใช้ประจำวัน</option>
+              <option value="it">สินค้าไอที</option>
+              <option value="other">สินค้าอื่น ๆ</option>
+            </select>
+          </div>
           <div><label for="storeProductImage">URL รูปสินค้า (HTTPS)</label><input id="storeProductImage" type="url" placeholder="https://..."></div>
           <div class="field-grid">
             <div><label for="storeProductPrice">ราคา (เหรียญทอง)</label><input id="storeProductPrice" type="number" min="1" max="1000000" step="1" required></div>
@@ -427,9 +435,10 @@ function renderProducts(rows) {
     const info = document.createElement("div"); info.className = "item-main";
     const name = document.createElement("strong"); name.textContent = item.title;
     const detail = document.createElement("small");
-    const silverEquivalent = Number(item.price_gold) * 100;
-    detail.textContent = fmt(item.price_gold) + " เหรียญทอง (= " + fmt(silverEquivalent) +
-      " เหรียญเงินตามอัตราอ้างอิง) • " + (item.stock == null ? "ไม่จำกัดสต็อก" : "คงเหลือ " + fmt(item.stock)) +
+    const categories = { food: "อาหารและเครื่องดื่ม", household: "ของใช้ประจำวัน", it: "สินค้าไอที", other: "สินค้าอื่น ๆ" };
+    detail.textContent = (categories[item.category] || categories.other) + " • " +
+      fmt(item.price_gold) + " Gold (= " + fmt(item.price_gold) + " บาทเครดิตร้าน APES) • " +
+      (item.stock == null ? "ไม่จำกัดสต็อก" : "คงเหลือ " + fmt(item.stock)) +
       " • " + (item.is_active ? "เปิดขาย" : "ปิดขาย");
     info.append(name, detail);
     const actions = document.createElement("div"); actions.className = "item-actions";
@@ -445,6 +454,7 @@ function editStoreProduct(item) {
   el("storeProductId").value = item.id;
   el("storeProductTitle").value = item.title || "";
   el("storeProductDescription").value = item.description || "";
+  el("storeProductCategory").value = item.category || "other";
   el("storeProductImage").value = item.image_url || "";
   el("storeProductPrice").value = item.price_gold;
   el("storeProductStock").value = item.stock ?? "";
@@ -639,6 +649,7 @@ el("storeProductForm").addEventListener("submit", async event => {
       id: el("storeProductId").value || null,
       title: el("storeProductTitle").value,
       description: el("storeProductDescription").value,
+      category: el("storeProductCategory").value,
       image_url: el("storeProductImage").value,
       price_gold: Number(el("storeProductPrice").value),
       stock: el("storeProductStock").value,
