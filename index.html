@@ -550,7 +550,7 @@ footer {
       <a href="#shop">ร้าน APES</a>
       <a href="#games">เกมทั้งหมด</a>
       <a href="#ranking">คะแนน</a>
-      <a href="#rewards">รางวัล</a>\n      <a href="owner.html">เจ้าของระบบ</a>
+      <a href="#rewards">รางวัล</a>\n      <a href="owner.html" id="ownerNavLink" hidden>เจ้าของระบบ</a>
     </nav>
     <a class="header-shop-link" href="https://line.me/R/ti/p/~taaglom" target="_blank" rel="noopener">ติดต่อร้าน</a>
   </div>
@@ -1003,8 +1003,25 @@ function formatCoins(value) {
   catch { return text; }
 }
 
+async function updateOwnerNav(session) {
+  const link = document.getElementById("ownerNavLink");
+  if (!link) return;
+  link.hidden = true;
+  if (!session?.access_token || !apesSupabase) return;
+  try {
+    const { data, error } = await apesSupabase.functions.invoke("apes-admin", {
+      body: { action: "dashboard" }
+    });
+    if (error || !data?.ok || data.role !== "owner") return;
+    link.hidden = false;
+  } catch (_) {
+    link.hidden = true;
+  }
+}
+
 async function showMemberSession(session) {
   const requestId = ++memberRequestId;
+  updateOwnerNav(session);
   const user = session?.user || null;
   memberLoading.hidden = true;
   authPanel.hidden = Boolean(user);
