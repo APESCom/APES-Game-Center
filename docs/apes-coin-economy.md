@@ -19,7 +19,7 @@ Supabase project: `kjnhcsyknsmaxvhylzup`
 
 Applied migrations:
 - `20261207063728_apes_coin_economy_v1`
-- `20261207065100_serialize_daily_game_coin_rewards`
+- `20261207064322_serialize_daily_game_coin_rewards`
 
 Tables added:
 - `coin_ledger`: append-only source-aware coin movements with unique idempotency keys.
