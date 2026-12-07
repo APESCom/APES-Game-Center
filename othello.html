@@ -600,6 +600,7 @@ async function initialize() {
   }
   $("gameContent").classList.remove("hidden");
   await refreshLobby();
+  await startPresence();
   pollTimer = window.setInterval(async () => {
     await refreshState();
     await refreshLobby(true);
