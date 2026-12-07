@@ -181,7 +181,7 @@ async function getTournamentStandings(admin:any,tournamentId:string){
     }
   }
   const sorted=[...rows.values()].map(r=>({...r,ranking_points:r.wins*3+r.draws,score_difference:r.score_for-r.score_against}))
-    .sort((a,b)=>b.ranking_points-a.ranking_points||b.wins-a.wins||b.score_difference-a.score_difference||b.score_for-a.score_for||a.user_id.localeCompare(b.user_id));
+    .filter(r=>r.matches_played>0).sort((a,b)=>b.ranking_points-a.ranking_points||b.wins-a.wins||b.score_difference-a.score_difference||b.score_for-a.score_for||a.user_id.localeCompare(b.user_id));
   return sorted.map((r,i)=>({...r,placement:i+1}));
 }
 async function audit(admin:any,tournamentId:string|null,actor:string,action:string,details:Record<string,unknown>={}){
@@ -205,16 +205,14 @@ async function requireOwner(admin:any,userId:string){
   if(data?.admin_role!=="owner")throw new Error("owner_access_required");
 }
 async function leaderboard(admin:any){
-  const {data,error}=await admin.from("crossword_player_stats").select("*")
-    .order("wins",{ascending:false}).order("score_for",{ascending:false}).limit(500);
+  const {data,error}=await admin.rpc("crossword_get_leaderboard");
   if(error)throw error;
   const ids=(data||[]).map((x:any)=>x.user_id);
   const profiles=ids.length?await admin.from("profiles").select("id,display_name,username").in("id",ids):{data:[],error:null};
   if(profiles.error)throw profiles.error;
   const names=new Map((profiles.data||[]).map((p:any)=>[p.id,profileName(p)]));
-  return (data||[]).map((row:any)=>({...row,display_name:names.get(row.user_id)||"ผู้เล่น",ranking_points:row.wins*3+row.draws,score_difference:row.score_for-row.score_against}))
-    .sort((a:any,b:any)=>b.ranking_points-a.ranking_points||b.wins-a.wins||b.score_difference-a.score_difference||b.score_for-a.score_for)
-    .slice(0,10).map((row:any,i:number)=>({...row,rank:i+1}));
+  return (data||[]).map((row:any)=>({...row,display_name:names.get(row.user_id)||"ผู้เล่น"}))
+    .map((row:any,i:number)=>({...row,rank:i+1}));
 }
 
 Deno.serve(async (req:Request)=>{
@@ -490,7 +488,7 @@ Deno.serve(async (req:Request)=>{
       const {data,error}=await admin.rpc("crossword_finalize_tournament",{p_tournament_id:body.tournament_id});
       if(error){
         const m=String(error.message||"");
-        const known=["tournament_not_found","tournament_not_running","active_matches_remaining","not_enough_players"];
+        const known=["tournament_not_found","tournament_not_running","active_matches_remaining","not_enough_players","not_enough_played_players"];
         const reason=known.find(x=>m.includes(x));if(reason)return json({error:reason},409);
         throw error;
       }
