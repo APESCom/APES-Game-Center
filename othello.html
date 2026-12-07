@@ -93,7 +93,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <main class="shell">
   <section class="hero">
     <div><div class="kicker">ONLINE 1 VS 1 STRATEGY</div><h1>♟ OTHELLO BATTLE</h1><p>วางแผน พลิกหมาก ยึดพื้นที่ และเอาชนะคู่แข่งแบบเรียลไทม์</p></div>
-    <div class="rules-chip"><strong>2 SILVER</strong><small>ผู้แพ้เสีย 2 Silver ต่อแมตช์ • ผู้ชนะได้คืนเงินที่กันไว้</small></div>
+    <div class="rules-chip"><strong>2 SILVER</strong><small>ผู้แพ้เสีย 2 Silver • ผู้ชนะรับรวม 4 Silver</small></div>
   </section>
 
   <div id="loginNotice" class="login hidden">
@@ -111,7 +111,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
         <button class="secondary" id="createButton">＋ สร้างห้องแข่งขันเอง</button>
         <button class="secondary" id="refreshButton">↻ รีเฟรชห้อง</button>
       </div>
-      <p class="note" style="margin:12px 0 0">เมื่อสร้างหรือเข้าห้อง ระบบจะกันไว้ 2 Silver ต่อคนชั่วคราว เมื่อจบเกมผู้ชนะได้คืน 2 Silver ส่วนผู้แพ้เสีย 2 Silver เหรียญที่ถูกหักจะออกจากระบบ ไม่ได้โอนให้ผู้ชนะ หากเสมอหรือยกเลิกห้องก่อนเริ่ม จะคืนให้ทั้งสองฝ่าย/เจ้าของห้อง</p>
+      <p class="note" style="margin:12px 0 0">เมื่อเริ่มเกม ระบบกันไว้ 2 Silver ต่อคน เมื่อจบเกมผู้ชนะได้คืนเงินประกัน 2 Silver และรับรางวัลอีก 2 Silver จากผู้แพ้ ส่วนผู้แพ้เสีย 2 Silver หากเสมอหรือยกเลิกห้องก่อนเริ่ม จะคืนเงินประกันให้ทั้งสองฝ่าย/เจ้าของห้อง</p>
       <details class="rules">
         <summary>วิธีเล่น Othello</summary>
         <ul>
@@ -120,7 +120,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
           <li>ต้องพลิกหมากฝ่ายตรงข้ามได้อย่างน้อย 1 ตัวจึงจะวางได้</li>
           <li>หากไม่มีช่องที่เดินได้ ระบบจะข้ามตาให้อัตโนมัติ</li>
           <li>เมื่อไม่มีฝ่ายใดเดินได้หรือกระดานเต็ม ผู้ที่มีหมากมากกว่าจะชนะ</li>
-          <li>เสมอคืน 2 Silver ให้ทั้งสองฝ่าย ผู้แพ้เสีย 2 Silver ผู้ชนะได้ 2 Silver ที่กันไว้คืน</li>
+          <li>เสมอคืนเงินประกัน 2 Silver ให้ทั้งสองฝ่าย ผู้ชนะได้คืน 2 Silver และรับรางวัล 2 Silver จากผู้แพ้</li>
         </ul>
       </details>
       <p id="lobbyStatus" class="status" aria-live="polite"></p>
@@ -251,7 +251,7 @@ function yourColor() {
 }
 function renderBoard() {
   const board = currentMatch?.board || "...........................WB......BW...........................";
-  const previousBoard = lastRenderedBoard;
+  const previousBoard = lastRenderedMatchId === currentMatch?.id ? lastRenderedBoard : null;
   const changedCells = previousBoard
     ? [...board].filter((piece, index) => (piece === "B" || piece === "W") &&
         previousBoard[index] !== "." && previousBoard[index] !== piece).length
@@ -289,6 +289,7 @@ function renderBoard() {
   $("resignButton").classList.toggle("hidden", currentMatch?.status !== "active");
   if (changedCells > 0) playFlipSound(changedCells);
   lastRenderedBoard = board;
+  lastRenderedMatchId = currentMatch?.id || null;
 }
 function renderMatch() {
   if (!currentMatch) {
@@ -315,7 +316,7 @@ function renderMatch() {
       const draw = result === "draw";
       $("resultBox").classList.remove("hidden");
       $("resultBox").textContent = draw ? "เสมอกัน! คืนเงินประกัน 2 Silver ให้ทั้งสองคน" :
-        won ? "🏆 คุณชนะ! คืนเงินประกัน 2 Silver ให้คุณแล้ว" :
+        won ? "🏆 คุณชนะ! รับคืน 2 Silver + รางวัล 2 Silver รวม 4 Silver แล้ว" :
         "จบการแข่งขัน — คุณแพ้และเสีย 2 Silver ตามกติกา";
       $("resignButton").classList.add("hidden");
     } else {
