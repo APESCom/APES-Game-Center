@@ -204,6 +204,13 @@ async function requireOwner(admin:any,userId:string){
   if(error)throw error;
   if(data?.admin_role!=="owner")throw new Error("owner_access_required");
 }
+async function ensureSponsorBudget(admin:any,userId:string,amount:number){
+  if(amount<=0)return;
+  const {data,error}=await admin.from("wallets").select("earned_balance").eq("user_id",userId).maybeSingle();
+  if(error)throw error;
+  if(!data)throw new Error("sponsor_wallet_not_found");
+  if(Number(data.earned_balance||0)<amount)throw new Error("insufficient_sponsor_silver");
+}
 async function leaderboard(admin:any){
   const {data,error}=await admin.rpc("crossword_get_leaderboard");
   if(error)throw error;
@@ -439,6 +446,7 @@ Deno.serve(async (req:Request)=>{
       if(title.length<3||![8,16,32,64].includes(capacity)||Number.isNaN(opens.getTime())||Number.isNaN(closes.getTime())||Number.isNaN(starts.getTime())||
          closes<=opens||starts<closes||!prizes)return json({error:"invalid_tournament_settings"},400);
       const prizePool=prizes.reduce((sum:any,p:any)=>sum+p.silver,0);
+      try{await ensureSponsorBudget(admin,user.id,prizePool)}catch(e){return json({error:(e as Error).message},409)}
       const values={title,description,capacity,registration_opens_at:opens.toISOString(),registration_closes_at:closes.toISOString(),
         starts_at:starts.toISOString(),prize_distribution:prizes,prize_pool_silver:prizePool,updated_at:new Date().toISOString()};
       if(id){
@@ -455,6 +463,11 @@ Deno.serve(async (req:Request)=>{
 
     if(body.action==="open_registration"){
       if(!isUuid(body.tournament_id))return json({error:"invalid_tournament_id"},400);
+      const {data:current,error:readError}=await admin.from("crossword_tournaments").select("id,status,prize_pool_silver")
+        .eq("id",body.tournament_id).maybeSingle();
+      if(readError)throw readError;if(!current)return json({error:"tournament_not_found"},404);
+      if(current.status!=="draft")return json({error:"tournament_not_draft"},409);
+      try{await ensureSponsorBudget(admin,user.id,Number(current.prize_pool_silver||0))}catch(e){return json({error:(e as Error).message},409)}
       const {data,error}=await admin.from("crossword_tournaments").update({status:"open",updated_at:new Date().toISOString()})
         .eq("id",body.tournament_id).eq("status","draft").select("*").maybeSingle();
       if(error)throw error;if(!data)return json({error:"tournament_not_draft"},409);
@@ -464,6 +477,10 @@ Deno.serve(async (req:Request)=>{
 
     if(body.action==="start_tournament"){
       if(!isUuid(body.tournament_id))return json({error:"invalid_tournament_id"},400);
+      const {data:current,error:currentError}=await admin.from("crossword_tournaments").select("prize_pool_silver,status")
+        .eq("id",body.tournament_id).maybeSingle();
+      if(currentError)throw currentError;if(!current)return json({error:"tournament_not_found"},404);
+      try{await ensureSponsorBudget(admin,user.id,Number(current.prize_pool_silver||0))}catch(e){return json({error:(e as Error).message},409)}
       const {count,error:countError}=await admin.from("crossword_tournament_entries").select("id",{count:"exact",head:true})
         .eq("tournament_id",body.tournament_id).eq("status","registered");
       if(countError)throw countError;if((count||0)<2)return json({error:"not_enough_players"},409);
@@ -518,7 +535,7 @@ Deno.serve(async (req:Request)=>{
     return json({error:"unknown_action"},400);
   }catch(error){
     const message=error instanceof Error?error.message:"unknown_error";
-    const known=["match_not_found","match_access_denied","match_already_finished","not_your_turn","owner_access_required","tournament_not_found"];
+    const known=["match_not_found","match_access_denied","match_already_finished","not_your_turn","owner_access_required","tournament_not_found","sponsor_wallet_not_found","insufficient_sponsor_silver","not_enough_played_players","active_matches_remaining"];
     if(known.includes(message))return json({error:message},message==="owner_access_required"?403:409);
     console.error("apes-crossword error:",message);
     return json({error:"server_error"},500);
