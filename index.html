@@ -657,7 +657,7 @@ footer {
               <div class="coin-bucket"><small>ยอดเดิม • แยกตรวจสอบ</small><strong id="coinLegacyBalance">—</strong></div>
             </div>
             <div class="coin-subpanels">
-              <section class="coin-subpanel"><h4>💳 ซื้อ APES Coins</h4><p>เติมเหรียญผ่านช่องทางชำระเงินที่ร้านอนุมัติ</p><div id="coinPackageList" class="coin-empty">ยังไม่มีแพ็กเกจที่เปิดขาย</div><p id="coinPurchaseStatus" class="coin-status-note">ระบบชำระเงินจริงยังไม่เปิดใช้งาน ระหว่างเตรียมผู้ให้บริการและตรวจสอบเงื่อนไข</p></section>
+              <section class="coin-subpanel"><h4>🟡 เติมเหรียญทอง</h4><p>แพ็กเกจเติมเงินจะเพิ่มเหรียญทองเข้ากระเป๋าเท่านั้น</p><div id="coinPackageList" class="coin-empty">ยังไม่มีแพ็กเกจที่เปิดขาย</div><p id="coinPurchaseStatus" class="coin-status-note">ระบบชำระเงินจริงยังไม่เปิดใช้งาน จึงยังเติมเหรียญทองไม่ได้</p></section>
               <section class="coin-subpanel"><h4>🎁 แลกส่วนลดและรางวัล</h4><p>ใช้เหรียญแลกรางวัลหรือสิทธิ์จาก APES COMPUTER</p><div id="coinRewardList" class="coin-empty">กำลังโหลดรายการรางวัล...</div></section>
             </div>
             <section class="coin-subpanel" style="margin-top:12px">
@@ -1243,7 +1243,7 @@ async function purchaseGoldProduct(productId,idempotencyKey,button) {
 
 async function redeemCoinReward(rewardId,idempotencyKey,button) {
   const reward=coinRewardCache.find(item=>item.id===rewardId);if(!reward)return;
-  if(!window.confirm("ยืนยันใช้ "+formatCoins(reward.coin_cost)+" APES Coins เพื่อแลกรางวัล “"+reward.title+"” หรือไม่?"))return;
+  if(!window.confirm("ยืนยันใช้ "+formatCoins(reward.coin_cost)+" เหรียญเงิน เพื่อแลกรางวัล/ส่วนลด “"+reward.title+"” หรือไม่?"))return;
   button.disabled=true;button.textContent="กำลังแลก...";
   try {
     const {data,error}=await apesSupabase.functions.invoke("apes-coins",{
