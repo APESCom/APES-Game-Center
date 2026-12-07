@@ -497,12 +497,26 @@ function escapeHtml(value){
 }
 async function crosswordInvoke(action,extra={}){
   if(!apesSupabase)throw new Error("โหลดระบบเชื่อมต่อไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ");
+  const friendly={
+    insufficient_sponsor_silver:"ยอด Silver ของ Owner ไม่เพียงพอสำหรับเงินรางวัลที่ตั้งไว้",
+    sponsor_wallet_not_found:"ไม่พบกระเป๋า Silver ของ Owner ผู้สนับสนุน",
+    active_matches_remaining:"ยังมีแมตช์ที่กำลังแข่งขัน ต้องให้จบก่อน",
+    not_enough_played_players:"ต้องมีผู้เล่นอย่างน้อย 2 คนที่ลงแข่งจริงก่อนสรุปอันดับ",
+    not_enough_players:"ต้องมีผู้สมัครอย่างน้อย 2 คน",
+    owner_access_required:"เฉพาะเจ้าของระบบเท่านั้นที่จัดการทัวร์นาเมนต์ได้",
+    registration_closed:"ปิดรับสมัครแล้ว",
+    tournament_full:"ทัวร์นาเมนต์เต็มจำนวนผู้สมัคร"
+  };
   const {data:sessionData,error:sessionError}=await apesSupabase.auth.getSession();
   if(sessionError)throw sessionError;
   if(!sessionData?.session)throw new Error("กรุณาเข้าสู่ระบบสมาชิก APES ก่อนใช้งานระบบนี้");
   const {data,error}=await apesSupabase.functions.invoke("apes-crossword",{body:{action,...extra}});
-  if(data?.error)throw new Error(data.message||data.error);
-  if(error)throw new Error(error.message||"crossword_request_failed");
+  if(data?.error)throw new Error(data.message||friendly[data.error]||data.error);
+  if(error){
+    let detail=null;
+    try{if(error.context?.clone)detail=await error.context.clone().json()}catch(_){}
+    throw new Error(detail?.message||friendly[detail?.error]||error.message||"crossword_request_failed");
+  }
   if(!data?.ok)throw new Error(data?.error||"crossword_request_failed");
   return data;
 }
