@@ -525,7 +525,9 @@ Deno.serve(async (req:Request)=>{
       const {data,error}=await admin.rpc("crossword_pay_tournament_prizes",{p_tournament_id:body.tournament_id});
       if(error){
         const m=String(error.message||"");
-        if(m.includes("tournament_not_finalized"))return json({error:"tournament_not_finalized"},409);
+        if(m.includes("tournament_not_finalized"))return json({error:"tournament_not_finalized",message:"ต้องสรุปผลการแข่งขันก่อนจ่ายรางวัล"},409);
+        if(m.includes("insufficient_sponsor_silver"))return json({error:"insufficient_sponsor_silver",message:"ยอด Silver ของ Owner ไม่เพียงพอสำหรับจ่ายเงินรางวัล"},409);
+        if(m.includes("sponsor_wallet_not_found"))return json({error:"sponsor_wallet_not_found",message:"ไม่พบกระเป๋า Silver ของ Owner ผู้สนับสนุน"},409);
         throw error;
       }
       await audit(admin,body.tournament_id,user.id,"tournament_prizes_paid",data||{});
