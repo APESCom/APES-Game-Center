@@ -217,12 +217,12 @@ export function validatePlacement(board, rack, placements) {
   }
 
   const horizontal = rows.size === 1;
-  placements.sort((a, b) => horizontal ? a.col - b.col : a.row - b.row);
-  const primary = placements.map((p) => horizontal ? p.col : p.row);
+  const orderedPlacements = placements.slice().sort((a, b) => horizontal ? a.col - b.col : a.row - b.row);
+  const primary = orderedPlacements.map((p) => horizontal ? p.col : p.row);
   for (let i = 1; i < primary.length; i++) {
     for (let n = primary[i - 1] + 1; n < primary[i]; n++) {
-      const r = horizontal ? placements[0].row : n;
-      const c = horizontal ? n : placements[0].col;
+      const r = horizontal ? orderedPlacements[0].row : n;
+      const c = horizontal ? n : orderedPlacements[0].col;
       if (boardCell(board, r, c) === null) return { valid: false, error: "placement_has_gap" };
     }
   }
