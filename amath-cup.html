@@ -103,8 +103,7 @@ function renderBracket(item,entries,matches,payouts){
  return section;
 }
 async function startMatch(matchId){
- try{setStatus("กำลังเปิดเกมทัวร์นาเมนต์...");const r=await api("start_tournament_match",{tournament_match_id:matchId});location.href="amath.html?cupMatch="+encodeURIComponent(matchId);}
- catch(error){setStatus(error.message,"bad");}
+ location.href="amath.html?cupMatch="+encodeURIComponent(matchId);
 }
 async function register(item){
  try{
