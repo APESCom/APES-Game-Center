@@ -379,7 +379,7 @@ function render(){
   $("playMove").disabled=state.turn!=="player"||state.busy||state.finished||!state.staged.length;
   $("undoMove").disabled=state.turn!=="player"||state.busy||state.finished||!state.staged.length;
   $("passTurn").disabled=state.turn!=="player"||state.busy||state.finished;
-  $("newGame").disabled=false;
+  $("newGame").disabled=false;$("newGame").hidden=onlineMode;
 }
 function previewMove(){
   if(!state.staged.length)return;
@@ -544,6 +544,7 @@ function setOnlineMode(tournamentId=null,requestedMode="online"){
 }
 function syncOnlineMatch(match){
   if(!match||!Array.isArray(match.board))return;
+  onlineMode=true;onlineTournamentId=match.tournament_id||null;setModeButtons(onlineTournamentId?"tournament":"online");
   onlineMatchId=match.id;currentOnlineMatch=match;onlineQueueActive=false;
   state.board=match.board.map(row=>row.map(letter=>letter?{letter,points:TILE_POINTS[letter]||1}:null));
   state.bag=Array(Math.max(0,Number(match.bag_count||0))).fill(null);
@@ -754,7 +755,7 @@ async function initializeOnlineFeatures(){
     if(data?.session){
       try{
         const result=await crosswordInvoke("queue_status");
-        if(result.queue?.status==="waiting"){onlineQueueActive=true;setOnlineMode(result.queue.tournament_id||null);setOnlineStatus("พบคิวแข่งขันเดิม กำลังค้นหาคู่แข่งต่อ...");updateOnlineButtons();onlinePollTimer=window.setInterval(()=>{void pollQueue()},1800)}
+        if(result.queue?.status==="waiting"){onlineQueueActive=true;setOnlineMode(result.queue.tournament_id||null,result.queue.tournament_id?"tournament":"online");setOnlineStatus("พบคิวแข่งขันเดิม กำลังค้นหาคู่แข่งต่อ...");updateOnlineButtons();onlinePollTimer=window.setInterval(()=>{void pollQueue()},1800)}
         else if(result.queue?.status==="matched"&&result.match)await activateOnlineMatch(result.match);
       }catch(_){}
     }
