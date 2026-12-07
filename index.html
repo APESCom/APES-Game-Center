@@ -1760,7 +1760,7 @@ async function submitGameScore(){
     const coinsAwarded=Number(data?.result?.coins_awarded||0);
     scoreSaveText.textContent=coinsAwarded>0
       ? "บันทึกคะแนน "+formatCoins(score)+" สำเร็จ และได้รับ "+formatCoins(coinsAwarded)+" APES Coins!"
-      : "บันทึกคะแนน "+formatCoins(score)+" คะแนนลง Ranking สำเร็จ! ระบบแลกคะแนนเป็นเหรียญยังอยู่ระหว่างตั้งค่า";
+      : "บันทึกคะแนน "+formatCoins(score)+" คะแนนลง Ranking สำเร็จ! รอบนี้ยังไม่ได้รับเหรียญ (10 คะแนนต่อ 1 เหรียญ และมีเพดาน 30 เหรียญต่อวัน)";
     await loadLeaderboard();
     if(apesSupabase)await loadCoinCenter(memberRequestId);
   }catch(error){
