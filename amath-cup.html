@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>APES A-Math Cup</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#18283b;--line:#324a63;--text:#f3f7fc;--muted:#9eb0c5;--green:#49df98;--gold:#ffd36d;--red:#ff8e8e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#203a51 0,#101827 58%);color:var(--text);font:15px Arial,Tahoma,sans-serif}
+a{color:var(--green);text-decoration:none}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px max(4%,calc((100% - 1180px)/2));background:#09111c;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:900;font-size:20px;letter-spacing:1px;color:var(--green)}.brand span{color:white}.nav{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+main{max-width:1180px;margin:auto;padding:28px 18px 60px}.hero{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.kicker{font-size:11px;letter-spacing:2px;font-weight:900;color:var(--green)}h1{font-size:clamp(28px,4vw,42px);margin:7px 0}h1 span{color:var(--green)}p{color:var(--muted);line-height:1.65}
+.panel{background:linear-gradient(145deg,#1c3047,#142338);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:15px;box-shadow:0 12px 28px #0002}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}.status{min-height:24px;font-size:13px;color:var(--muted);line-height:1.6}.status.good{color:var(--green)}.status.bad{color:var(--red)}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--green);color:#092417;font-weight:800;cursor:pointer}button.secondary{background:#263e57;border:1px solid #46617c;color:var(--text)}button:disabled{opacity:.4;cursor:not-allowed}
+.pill{display:inline-block;border:1px solid #3c5875;border-radius:99px;background:#102136;color:#dbe9f5;padding:5px 9px;font-size:11px;margin:2px}.pill.good{border-color:#3a9b75;color:#a5f6ce}.pill.warn{border-color:#9b7a3c;color:#ffe2a0}
+.tournaments{display:grid;gap:14px}.event{border:1px solid var(--line);border-radius:14px;padding:15px;background:#0f1d2e}.event-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}.event h2{margin:3px 0 8px;font-size:20px}.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.meta div{border:1px solid #293f57;background:#102035;border-radius:9px;padding:9px}.meta small{display:block;color:var(--muted);font-size:11px}.meta strong{display:block;margin-top:4px;font-size:14px}
+.prizes{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.prize{padding:7px 10px;border:1px solid #6e5a32;background:#2a271d;border-radius:9px;color:#ffe6ab;font-size:12px}
+.bracket{display:grid;gap:9px;margin-top:12px}.round{border:1px solid #2f4862;background:#102035;border-radius:10px;padding:11px}.round h3{margin:0 0 8px;font-size:14px;color:var(--green)}.match{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #293c51;padding:8px 0;font-size:12px}.match:first-of-type{border-top:0}.match strong{font-size:13px}.match small{display:block;color:var(--muted)}.match button{padding:7px 10px;font-size:12px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.podium div{background:#102035;border:1px solid #59617b;border-radius:10px;text-align:center;padding:12px}.podium strong{display:block;font-size:18px;color:var(--gold)}.podium small{display:block;color:var(--muted);margin-top:5px}
+.empty{padding:18px;border:1px dashed #49617a;border-radius:10px;color:var(--muted);text-align:center}
+@media(max-width:650px){main{padding:18px 11px 40px}.panel{padding:12px}.meta{grid-template-columns:1fr}.podium{grid-template-columns:1fr}.match{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">APES <span>A-MATH CUP</span></a><nav class="nav"><a href="amath.html">เข้าเกม A-Math</a><a href="games.html">APES Game Center</a><a href="owner.html">Owner Center</a></nav></header>
+<main>
+  <section class="hero">
+    <div><div class="kicker">APES GAME CENTER • OFFICIAL TOURNAMENT</div><h1>APES <span>A-MATH CUP</span></h1><p>สมัครแข่งขัน A-Math ออนไลน์แบบแพ้คัดออก มีรอบชิงอันดับ 3 และประกาศรางวัล Silver จากกองรางวัลของร้าน</p></div>
+    <div><span class="pill">8 / 16 / 32 PLAYERS</span><span class="pill">TOP 3 PRIZES</span></div>
+  </section>
+  <section class="panel">
+    <div class="toolbar"><div><strong>สถานะสมาชิก</strong><div id="accountStatus" class="status">กำลังตรวจสอบบัญชี...</div></div><div><button id="refreshButton" class="secondary">รีเฟรชรายการแข่งขัน</button></div></div>
+    <div id="pageStatus" class="status" role="status" aria-live="polite"></div>
+  </section>
+  <section class="panel">
+    <div class="toolbar"><h2 style="margin:0">รายการแข่งขัน</h2><span id="eventCount" class="pill">0 รายการ</span></div>
+    <div id="tournamentList" class="tournaments" style="margin-top:14px"><div class="empty">กำลังโหลดรายการแข่งขัน...</div></div>
+  </section>
+</main>
+<script>
+"use strict";
+const SUPABASE_URL="https://kjnhcsyknsmaxvhylzup.supabase.co";
+const SUPABASE_KEY="sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const el=id=>document.getElementById(id);
+let currentUser=null, tournamentData=null;
+const fmt=n=>Number(n||0).toLocaleString("th-TH");
+const dateTime=value=>value?new Date(value).toLocaleString("th-TH",{dateStyle:"medium",timeStyle:"short"}):"—";
+const statusNames={open:"เปิดรับสมัคร",registration_closed:"ปิดรับสมัคร",bracket_ready:"รอเริ่มแข่งขัน",in_progress:"กำลังแข่งขัน",completed:"เสร็จสิ้น",cancelled:"ยกเลิก"};
+function setStatus(message,kind=""){el("pageStatus").textContent=message;el("pageStatus").className="status "+kind;}
+async function api(action,extra={}){
+ const {data:sessionData,error:sessionError}=await client.auth.getSession();
+ if(sessionError)throw sessionError;
+ if(!sessionData?.session)throw new Error("กรุณาเข้าสู่ระบบสมาชิก APES ก่อนดูหรือสมัครแข่งขัน");
+ const {data,error}=await client.functions.invoke("apes-amath",{body:{action,...extra}});
+ if(data?.error)throw new Error(data.message||data.error);
+ if(error)throw new Error(error.message||"เชื่อมต่อระบบแข่งขันไม่สำเร็จ");
+ if(!data?.ok)throw new Error(data?.error||"คำสั่งไม่สำเร็จ");
+ return data;
+}
+function make(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
+function entryName(entries,id){return (entries||[]).find(e=>e.id===id)?.display_name||"รอผู้เล่น";}
+function renderPodium(item,entries,payouts){
+ const wrap=make("div","podium");
+ const labels=[["1","🥇 อันดับ 1"],["2","🥈 อันดับ 2"],["3","🥉 อันดับ 3"]];
+ for(const [place,label] of labels){
+  const payout=(payouts||[]).find(p=>p.tournament_id===item.id&&String(p.placement)===place);
+  const cell=make("div");
+  cell.append(make("small","",label),make("strong","",payout?entryName(entries,payout.entry_id):"—"),make("small","",payout?fmt(payout.amount_silver)+" Silver • "+(payout.status==="paid"?"จ่ายแล้ว":"รอจ่าย"):"ยังไม่มีผล"));
+  wrap.append(cell);
+ }
+ return wrap;
+}
+function renderBracket(item,entries,matches,payouts){
+ const section=make("div","bracket");
+ const rounds=[...new Set((matches||[]).filter(m=>m.tournament_id===item.id).map(m=>m.round_number))].sort((a,b)=>a-b);
+ for(const roundNo of rounds){
+  const round=make("div","round");
+  const rows=matches.filter(m=>m.tournament_id===item.id&&m.round_number===roundNo).sort((a,b)=>a.match_number-b.match_number);
+  round.append(make("h3","",roundNo===Math.max(...rounds)? "รอบชิงชนะเลิศ / ชิงอันดับ 3" : "รอบ "+roundNo));
+  for(const m of rows){
+   const row=make("div","match");
+   const first=entryName(entries,m.player1_entry_id),second=entryName(entries,m.player2_entry_id);
+   const names=make("div");
+   const title=make("strong","",first+"  vs  "+second);
+   const score=m.status==="completed"?make("small","",fmt(m.player1_score)+" : "+fmt(m.player2_score)+" • ผู้ชนะ "+entryName(entries,m.winner_entry_id)):make("small","",m.status==="active"?"กำลังเล่น":"รอเริ่ม");
+   names.append(title,score);row.append(names);
+   const myEntry=(tournamentData.myEntries||[]).find(e=>e.tournament_id===item.id);
+   const isMine=myEntry&&(myEntry.id===m.player1_entry_id||myEntry.id===m.player2_entry_id);
+   if(isMine&&item.status==="in_progress"&&(m.status==="pending"||m.status==="active")){
+    const button=make("button","",m.status==="active"?"กลับเข้าเกม":"เริ่มแข่งขัน");
+    button.addEventListener("click",()=>startMatch(m.id));row.append(button);
+   }
+   round.append(row);
+  }
+  section.append(round);
+ }
+ if(item.status==="completed")section.append(renderPodium(item,entries,payouts));
+ return section;
+}
+async function startMatch(matchId){
+ try{setStatus("กำลังเปิดเกมทัวร์นาเมนต์...");const r=await api("start_tournament_match",{tournament_match_id:matchId});location.href="amath.html?cupMatch="+encodeURIComponent(matchId);}
+ catch(error){setStatus(error.message,"bad");}
+}
+async function register(item){
+ try{
+  const ok=window.confirm("สมัครเข้าร่วม "+item.title+" หรือไม่?\nการแข่งขันไม่มีค่าธรรมเนียม และรางวัลจ่ายจากกอง Silver ที่ Owner กันไว้");
+  if(!ok)return;
+  setStatus("กำลังสมัครแข่งขัน...");
+  await api("register",{tournament_id:item.id});
+  setStatus("สมัครแข่งขันเรียบร้อยแล้ว","good");await load();
+ }catch(error){setStatus(error.message,"bad");}
+}
+function render(){
+ const data=tournamentData||{tournaments:[],entries:[],matches:[],payouts:[],myEntries:[]};
+ const root=el("tournamentList");root.replaceChildren();
+ el("eventCount").textContent=(data.tournaments||[]).length+" รายการ";
+ if(!(data.tournaments||[]).length){root.append(make("div","empty","ยังไม่มีรายการแข่งขันที่เปิดเผยในขณะนี้"));return;}
+ for(const item of data.tournaments){
+  const card=make("article","event");
+  const head=make("div","event-head"),left=make("div");
+  left.append(make("span","pill "+(item.status==="open"?"good":"warn"),statusNames[item.status]||item.status),make("h2","",item.title),make("p","",item.description||"การแข่งขัน A-Math แบบแพ้คัดออก"));
+  head.append(left,make("span","pill",fmt(item.registered_count)+"/"+fmt(item.capacity)+" คน"));card.append(head);
+  const meta=make("div","meta");
+  for(const [label,value] of [["เริ่มเปิดสมัคร",dateTime(item.registration_opens_at)],["ปิดรับสมัคร",dateTime(item.registration_closes_at)],["เริ่มแข่ง",dateTime(item.starts_at)]]){
+   const box=make("div");box.append(make("small","",label),make("strong","",value));meta.append(box);
+  }
+  card.append(meta);
+  const prize=make("div","prizes");
+  for(const p of item.prize_distribution||[])prize.append(make("span","prize","อันดับ "+p.place+" • "+fmt(p.silver)+" Silver"));
+  if(!prize.children.length)prize.append(make("span","prize","ไม่มีการตั้งรางวัล"));card.append(prize);
+  const mine=(data.myEntries||[]).find(e=>e.tournament_id===item.id);
+  if(item.status==="open"){
+   const button=make("button","",mine?"สมัครแล้ว":"สมัครแข่งขัน");
+   button.disabled=!!mine||item.registered_count>=item.capacity;
+   if(!mine)button.addEventListener("click",()=>register(item));
+   card.append(button);
+  }else if(item.status==="registration_closed")card.append(make("p","","ปิดรับสมัครแล้ว • รอ Owner จัดสายแข่งขัน"));
+  else if(item.status==="bracket_ready")card.append(make("p","","จัดสายแล้ว • รอถึงเวลาแข่งขันและ Owner เปิดสนาม"));
+  if(mine)card.append(make("span","pill good","คุณสมัครรายการนี้แล้ว"));
+  const matches=(data.matches||[]).filter(m=>m.tournament_id===item.id);
+  if(matches.length)card.append(renderBracket(item,(data.entries||[]).filter(e=>e.tournament_id===item.id),matches,data.payouts||[]));
+  root.append(card);
+ }
+}
+async function load(){
+ try{
+  setStatus("กำลังโหลดรายการแข่งขัน...");
+  const [publicData,myData,session]=await Promise.all([api("public_tournaments"),api("my_entries"),client.auth.getSession()]);
+  currentUser=session.data?.session?.user||null;
+  tournamentData={...publicData,myEntries:myData.entries||[]};
+  el("accountStatus").textContent=currentUser?"เข้าสู่ระบบแล้ว: "+(currentUser.email||"สมาชิก APES"):"ยังไม่ได้เข้าสู่ระบบ";
+  render();setStatus("อัปเดตรายการล่าสุดแล้ว","good");
+ }catch(error){
+  el("accountStatus").textContent="ยังไม่พบเซสชันสมาชิก";
+  setStatus(error.message,"bad");
+  el("tournamentList").replaceChildren(make("div","empty","กรุณาเข้าสู่ระบบผ่านหน้าเว็บไซต์ APES แล้วกลับมารีเฟรชหน้านี้"));
+ }
+}
+el("refreshButton").addEventListener("click",load);
+void load();
+</script>
+</body>
+</html>
