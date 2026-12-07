@@ -100,7 +100,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
       <h2>⚔️ ห้องแข่งขัน</h2>
       <div class="wallet"><div><small>เหรียญเงินที่ใช้แข่งขันได้</small><span class="note">ต้องมีอย่างน้อย 2 Silver</span></div><strong id="silverBalance">—</strong></div>
       <div class="actions">
-        <button class="primary" id="randomButton">🎲 สุ่มคู่แข่ง / เข้าคิวอัตโนมัติ</button>\n        <button class="secondary" id="createButton">＋ สร้างห้องแข่งขันเอง</button>
+        <button class="primary" id="randomButton">🎲 สุ่มคู่แข่ง / เข้าคิวอัตโนมัติ</button>
+        <button class="secondary" id="createButton">＋ สร้างห้องแข่งขันเอง</button>
         <button class="secondary" id="refreshButton">↻ รีเฟรชห้อง</button>
       </div>
       <p class="note" style="margin:12px 0 0">เมื่อสร้างหรือเข้าห้อง ระบบจะกันไว้ 2 Silver ต่อคนชั่วคราว เมื่อจบเกมผู้ชนะได้คืน 2 Silver ส่วนผู้แพ้เสีย 2 Silver เหรียญที่ถูกหักจะออกจากระบบ ไม่ได้โอนให้ผู้ชนะ หากเสมอหรือยกเลิกห้องก่อนเริ่ม จะคืนให้ทั้งสองฝ่าย/เจ้าของห้อง</p>
@@ -164,7 +165,11 @@ let currentMoves = [];
 let pollBusy = false;
 let actionBusy = false;
 let pollTimer = null;
-let currentSilver = 0;\nlet presenceChannel = null;\nlet presenceRefreshTimer = null;\nlet onlineRefreshBusy = false;\nlet onlineUserIds = [];
+let currentSilver = 0;
+let presenceChannel = null;
+let presenceRefreshTimer = null;
+let onlineRefreshBusy = false;
+let onlineUserIds = [];
 
 function setStatus(id, message, kind = "") {
   const node = $(id); node.textContent = message || ""; node.className = "status" + (kind ? " " + kind : "");
@@ -346,13 +351,15 @@ async function refreshLobby(quiet = false) {
         renderMatch();
         $("turnBadge").textContent = "ห้องของคุณกำลังรอคู่แข่ง";
       }
-      $("createButton").disabled = true;\n      $("randomButton").disabled = true;
+      $("createButton").disabled = true;
+      $("randomButton").disabled = true;
     } else {
       $("myWaitingPanel").classList.add("hidden");
       if (currentMatch && ["waiting","active"].includes(currentMatch.status)) currentMatch = null;
       if (!currentMatch || ["cancelled","expired"].includes(currentMatch.status)) currentMatch = null;
       if (!currentMatch) renderMatch();
-      $("createButton").disabled = currentSilver < 2;\n      $("randomButton").disabled = currentSilver < 2;
+      $("createButton").disabled = currentSilver < 2;
+      $("randomButton").disabled = currentSilver < 2;
     }
     if (!quiet) setStatus("lobbyStatus", "อัปเดตสนามแข่งขันแล้ว", "good");
   } catch (error) {
@@ -566,7 +573,8 @@ async function startPresence() {
   presenceRefreshTimer = window.setInterval(() => { refreshOnlinePlayers(); refreshIncomingInvites(); }, 5000);
   await refreshIncomingInvites();
 }
-\nasync function initialize() {
+
+async function initialize() {
   const { data, error } = await client.auth.getSession();
   if (error) throw error;
   session = data.session;
@@ -581,7 +589,8 @@ async function startPresence() {
     await refreshLobby(true);
   }, 2500);
 }
-$("createButton").addEventListener("click", createMatch);\n$("randomButton").addEventListener("click", randomMatchmaking);
+$("createButton").addEventListener("click", createMatch);
+$("randomButton").addEventListener("click", randomMatchmaking);
 $("refreshButton").addEventListener("click", () => refreshLobby());
 $("stateButton").addEventListener("click", () => currentMatch?.id && loadMatch(currentMatch.id));
 $("cancelButton").addEventListener("click", cancelMatch);
@@ -590,7 +599,9 @@ client.auth.onAuthStateChange((_event, nextSession) => {
   window.setTimeout(() => {
     session = nextSession;
     if (!session) {
-      if (pollTimer) clearInterval(pollTimer);\n      if (presenceRefreshTimer) clearInterval(presenceRefreshTimer);\n      if (presenceChannel) { client.removeChannel(presenceChannel); presenceChannel = null; }
+      if (pollTimer) clearInterval(pollTimer);
+      if (presenceRefreshTimer) clearInterval(presenceRefreshTimer);
+      if (presenceChannel) { client.removeChannel(presenceChannel); presenceChannel = null; }
       $("gameContent").classList.add("hidden");
       $("loginNotice").classList.remove("hidden");
     } else if ($("loginNotice").classList.contains("hidden") === false) {
