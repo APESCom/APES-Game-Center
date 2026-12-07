@@ -225,7 +225,7 @@ function validateMove(board,rack,placements,wordSet=WORDS){
   };
   for(const p of placements){addWord(0,1,p.row,p.col);addWord(1,0,p.row,p.col)}
   if(!words.size)return fail("การวางครั้งนี้ยังไม่เกิดคำที่สมบูรณ์");
-  for(const found of words.values())if(!wordSet.has(found.word))return fail("ไม่พบคำ ""+found.word+"" ในพจนานุกรมเกม");
+  for(const found of words.values())if(!wordSet.has(found.word))return fail("ไม่พบคำ \""+found.word+"\" ในพจนานุกรมเกม");
   let score=0;for(const found of words.values())score+=scoreWord(found,board,overlay);
   if(placements.length===RACK_SIZE)score+=50;
   return {valid:true,score,words:[...words.values()].map(w=>w.word),placements:placements.map(p=>({...p}))};
