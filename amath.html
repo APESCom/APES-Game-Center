@@ -336,17 +336,17 @@ function updateDirectionHint() {
   if (!hint) return;
   const selected = direction();
   const radios = document.querySelectorAll('input[name="direction"]');
-  radios.forEach(radio => { radio.disabled = state.staged.length > 0; });
+  radios.forEach(radio => { radio.disabled = state.staged.length > 1; });
   if (!state.staged.length) {
     hint.textContent = selected === "h"
       ? "↔ แนวนอน: แตะวางหมากในแถวเดียวกัน เรียงซ้าย–ขวา"
       : "↕ แนวตั้ง: แตะวางหมากในคอลัมน์เดียวกัน เรียงบน–ล่าง";
   } else if (state.staged.length === 1) {
     hint.textContent = selected === "h"
-      ? "วางหมากตัวแรกแล้ว • เลือกช่องที่มีลูกศร ← หรือ → เพื่อวางต่อในแถวเดียวกัน"
-      : "วางหมากตัวแรกแล้ว • เลือกช่องที่มีลูกศร ↑ หรือ ↓ เพื่อวางต่อในคอลัมน์เดียวกัน";
+      ? "วางหมากตัวแรกแล้ว • ยังเปลี่ยนแนวได้ • เลือกช่องที่มีลูกศร ← หรือ → เพื่อวางต่อในแถวเดียวกัน"
+      : "วางหมากตัวแรกแล้ว • ยังเปลี่ยนแนวได้ • เลือกช่องที่มีลูกศร ↑ หรือ ↓ เพื่อวางต่อในคอลัมน์เดียวกัน";
   } else {
-    hint.textContent = "วางเตรียมไว้ " + state.staged.length + " ตัว • เพิ่มหมากได้เฉพาะแนวเดียวกัน (กดยกเลิกเพื่อเริ่มทิศทางใหม่)";
+    hint.textContent = "วางเตรียมไว้ " + state.staged.length + " ตัว • ล็อกแนวแล้ว ต้องวางต่อในแนวเดิม (กดยกเลิกเพื่อเริ่มใหม่)";
   }
 }
 function render() { renderBoard(); renderRack(); renderMeta(); renderLog(); updateDirectionHint(); }
