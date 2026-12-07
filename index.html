@@ -1238,7 +1238,7 @@ function startWorldChatRealtime(userId) {
   worldChatChannel = apesSupabase
     .channel("apes-world-chat-" + userId)
     .on("postgres_changes", {
-      event: "INSERT", schema: "public", table: "world_chat_messages"
+      event: "*", schema: "public", table: "world_chat_messages"
     }, () => loadWorldChat())
     .subscribe((status) => {
       if (status === "SUBSCRIBED") worldChatStatus.textContent = "เชื่อมต่อแล้ว • ข้อความใหม่จะแสดงอัตโนมัติ";
