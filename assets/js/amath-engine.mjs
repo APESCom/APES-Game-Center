@@ -264,3 +264,24 @@ export function validatePlacement(board, rack, placements) {
   const score = placements.reduce((sum, p) => sum + getTileScore(p.value), 0);
   return { valid: true, board: next, equations: checked, score };
 }
+
+/** Returns a shuffled, independent tile bag. Pass rng for deterministic tests. */
+export function createTileBag(rng = Math.random) {
+  const bag = [...DEFAULT_TILE_DISTRIBUTION];
+  for (let i = bag.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [bag[i], bag[j]] = [bag[j], bag[i]];
+  }
+  return bag;
+}
+
+/** Draws up to count tiles from the front of a bag; does not mutate inputs. */
+export function drawTiles(bag, count) {
+  if (!Array.isArray(bag) || !Number.isInteger(count) || count < 0) {
+    throw new Error("invalid_draw_request");
+  }
+  return {
+    drawn: bag.slice(0, count),
+    remaining: bag.slice(count),
+  };
+}
