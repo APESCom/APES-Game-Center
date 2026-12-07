@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="OTHELLO BATTLE — เกมโอเทลโลออนไลน์ 1 ต่อ 1 ของ APES GAME CENTER">
+<title>OTHELLO BATTLE | APES GAME CENTER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#0b1422;--panel:#142235;--panel2:#1b2b40;--line:#30445d;--green:#35d07f;--green2:#9bf0c0;--white:#f4f7fb;--muted:#a7b3c4;--red:#fb7185;--gold:#f5c85b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% -15%,#1e3a4e 0,#0b1422 52%);color:var(--white);font-family:Arial,Tahoma,sans-serif;min-height:100vh}
+button,a{font:inherit}
+a{color:var(--green2)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px clamp(14px,4vw,48px);border-bottom:1px solid #26384f;background:#08111e;position:sticky;top:0;z-index:5}
+.brand{font-weight:900;letter-spacing:1px;color:var(--green);text-decoration:none}.brand span{color:white}
+.back{color:var(--white);text-decoration:none;font-size:13px;border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+.shell{width:min(1200px,94vw);margin:24px auto 50px}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.kicker{font-size:11px;letter-spacing:3px;color:var(--green);font-weight:900}
+h1{font-size:clamp(28px,5vw,48px);margin:7px 0 8px;letter-spacing:1px}
+.hero p{color:var(--muted);margin:0;line-height:1.65}
+.rules-chip{border:1px solid #476078;border-radius:14px;background:#142638;padding:13px 16px;min-width:210px}
+.rules-chip strong{display:block;font-size:24px;color:var(--gold)}.rules-chip small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(255px,.8fr) minmax(0,1.4fr);gap:18px;align-items:start}
+.panel{background:linear-gradient(155deg,#182a3e,#101d2f);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 50px #0003}
+.panel h2{font-size:17px;margin:0 0 14px}
+.wallet{display:flex;justify-content:space-between;align-items:center;background:#0d1b2c;border:1px solid #32475e;border-radius:13px;padding:13px;margin-bottom:14px;gap:10px}
+.wallet small{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}.wallet strong{font-size:25px;color:var(--green2)}
+.actions{display:grid;gap:9px}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 13px;font-weight:800}
+.primary{background:var(--green);color:#062316}.secondary{background:#263b53;color:var(--white);border:1px solid #405771}.danger{background:#572738;color:#ffdce2;border:1px solid #8f3e56}
+button:disabled{opacity:.45;cursor:not-allowed}
+.note{color:var(--muted);font-size:12px;line-height:1.65}
+.status{font-size:13px;color:var(--muted);line-height:1.6;margin:12px 0 0;min-height:22px}
+.status.good{color:var(--green2)}.status.bad{color:#ff9cac}
+.room-list{display:grid;gap:9px;margin-top:12px}
+.room{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid #32475e;border-radius:12px;background:#0d1a2a}
+.room strong{display:block;font-size:13px}.room small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.room button{padding:8px 11px;white-space:nowrap}
+.arena{display:grid;gap:14px}
+.match-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.turn-badge{border-radius:999px;background:#173b2b;border:1px solid #2c8d5c;color:#a8ffd0;padding:7px 12px;font-size:12px;font-weight:800}
+.players{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.player{background:#0d1a2a;border:1px solid #32475e;border-radius:13px;padding:11px}
+.player.active{border-color:var(--green);box-shadow:0 0 0 1px #35d07f33}
+.player .name{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;overflow-wrap:anywhere}
+.disc{width:15px;height:15px;display:inline-block;border-radius:50%;flex:0 0 15px;box-shadow:inset 0 1px 3px #0008}
+.disc.black{background:radial-gradient(circle at 35% 28%,#777,#12151b 55%,#000)}
+.disc.white{background:radial-gradient(circle at 35% 28%,#fff,#d8e2ea 70%,#82909c);border:1px solid #9daab4}
+.player small{display:block;color:var(--muted);font-size:11px;margin-top:6px}
+.vs{font-size:11px;color:var(--muted);font-weight:900}
+.board-wrap{background:#0a281e;border:7px solid #785333;border-radius:16px;box-shadow:inset 0 0 0 2px #264b3b,0 12px 28px #0005;padding:7px;max-width:620px;width:100%;margin:auto}
+.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;background:#1d7853;border:1px solid #8aa99a;gap:1px}
+.cell{padding:0;border-radius:0;background:#18734e;border:1px solid #a1bcae33;position:relative;display:grid;place-items:center;min-width:0;min-height:0}
+.cell:focus-visible{outline:3px solid #fff;outline-offset:-4px;z-index:2}
+.cell.legal:after{content:"";width:22%;height:22%;border-radius:50%;background:#d8ffe5;opacity:.48;box-shadow:0 0 12px #d8ffe5;position:absolute}
+.cell:disabled{cursor:default;opacity:1}
+.piece{width:78%;height:78%;border-radius:50%;position:relative;z-index:1;box-shadow:0 4px 6px #0019,inset -3px -4px 7px #0005,inset 3px 3px 6px #fff4}
+.piece.black{background:radial-gradient(circle at 33% 25%,#707782,#242a33 45%,#080b10 82%)}
+.piece.white{background:radial-gradient(circle at 33% 25%,#fff,#e6edf2 55%,#9baab5 100%);border:1px solid #9eabb5}
+.board-foot{display:flex;justify-content:space-between;gap:10px;max-width:620px;margin:0 auto;color:var(--muted);font-size:11px}
+.arena-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+.arena-actions button{min-width:130px}
+.empty{padding:20px;border:1px dashed #40566e;border-radius:12px;color:var(--muted);font-size:13px;text-align:center;line-height:1.6}
+.hidden{display:none!important}
+.result{border-radius:13px;padding:13px;background:#112d21;border:1px solid #2a8152;color:#c9ffde;font-weight:800;text-align:center;line-height:1.6}
+.login{margin-top:22px;text-align:center;padding:20px;border:1px solid var(--line);border-radius:14px;background:#142235}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.shell{width:min(700px,94vw)}}
+@media(max-width:480px){.panel{padding:13px}.players{gap:6px}.player{padding:8px}.player .name{font-size:11px}.vs{font-size:10px}.board-wrap{border-width:5px;padding:4px}.rules-chip{width:100%}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">APES <span>GAME CENTER</span></a>
+  <a class="back" href="index.html#games">← กลับหน้าเกม</a>
+</header>
+<main class="shell">
+  <section class="hero">
+    <div><div class="kicker">ONLINE 1 VS 1 STRATEGY</div><h1>♟ OTHELLO BATTLE</h1><p>วางแผน พลิกหมาก ยึดพื้นที่ และเอาชนะคู่แข่งแบบเรียลไทม์</p></div>
+    <div class="rules-chip"><strong>2 SILVER</strong><small>ผู้แพ้เสีย 2 Silver ต่อแมตช์ • ผู้ชนะได้คืนเงินที่กันไว้</small></div>
+  </section>
+
+  <div id="loginNotice" class="login hidden">
+    <h2>ต้องเข้าสู่ระบบสมาชิกก่อนลงสนาม</h2>
+    <p class="note">ใช้บัญชี APES GAME CENTER ของคุณเพื่อเชื่อมกระเป๋าเหรียญเงิน</p>
+    <a class="back" href="index.html#authPanel">เข้าสู่ระบบ / สมัครสมาชิก</a>
+  </div>
+
+  <section id="gameContent" class="grid hidden">
+    <aside class="panel">
+      <h2>⚔️ ห้องแข่งขัน</h2>
+      <div class="wallet"><div><small>เหรียญเงินที่ใช้แข่งขันได้</small><span class="note">ต้องมีอย่างน้อย 2 Silver</span></div><strong id="silverBalance">—</strong></div>
+      <div class="actions">
+        <button class="primary" id="createButton">＋ สร้างห้องแข่งขัน</button>
+        <button class="secondary" id="refreshButton">↻ รีเฟรชห้อง</button>
+      </div>
+      <p class="note" style="margin:12px 0 0">เมื่อสร้างหรือเข้าห้อง ระบบจะกันไว้ 2 Silver ต่อคนชั่วคราว เมื่อจบเกมผู้ชนะได้คืน 2 Silver ส่วนผู้แพ้เสีย 2 Silver หากเสมอหรือยกเลิกห้องก่อนเริ่ม จะคืนให้ทั้งสองฝ่าย/เจ้าของห้อง</p>
+      <p id="lobbyStatus" class="status" aria-live="polite"></p>
+      <h2 style="margin-top:20px">🌐 ห้องที่รอคู่แข่ง</h2>
+      <div id="waitingRooms" class="room-list"><div class="empty">กำลังค้นหาห้อง...</div></div>
+      <div id="myWaitingPanel" class="hidden" style="margin-top:15px">
+        <div class="empty"><strong>ห้องของคุณกำลังรอผู้เล่น</strong><br>ห้องจะหมดอายุภายใน 10 นาทีหากยังไม่มีคู่แข่ง</div>
+        <button class="danger" id="cancelButton" style="width:100%;margin-top:9px">ยกเลิกห้องและรับ 2 Silver คืน</button>
+      </div>
+    </aside>
+
+    <section class="panel arena">
+      <div class="match-head"><h2 style="margin:0">🟩 กระดาน Othello</h2><span class="turn-badge" id="turnBadge">รอเริ่มแมตช์</span></div>
+      <div id="noMatch" class="empty">สร้างห้องใหม่ หรือเลือกเข้าร่วมห้องของสมาชิกคนอื่นเพื่อเริ่มแข่งขัน</div>
+      <div id="matchArea" class="hidden">
+        <div class="players">
+          <div class="player" id="blackPlayer"><div class="name"><span class="disc black"></span><span id="blackName">ผู้เล่นดำ</span></div><small id="blackScore">2 หมาก</small></div>
+          <div class="vs">VS</div>
+          <div class="player" id="whitePlayer"><div class="name"><span class="disc white"></span><span id="whiteName">ผู้เล่นขาว</span></div><small id="whiteScore">2 หมาก</small></div>
+        </div>
+        <div class="board-wrap"><div id="board" class="board" role="grid" aria-label="กระดาน Othello 8 คูณ 8"></div></div>
+        <div class="board-foot"><span>● ดำเดินก่อน</span><span id="moveCount">เดินแล้ว 0 ครั้ง</span><span>64 ช่อง</span></div>
+        <div id="matchMessage" class="status" role="status"></div>
+        <div id="resultBox" class="result hidden"></div>
+        <div class="arena-actions">
+          <button class="secondary" id="stateButton">รีเฟรชกระดาน</button>
+          <button class="danger hidden" id="resignButton">ยอมแพ้ (เสีย 2 Silver)</button>
+        </div>
+      </div>
+    </section>
+  </section>
+</main>
+<script>
+"use strict";
+const SUPABASE_URL = "https://kjnhcsyknsmaxvhylzup.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+const $ = (id) => document.getElementById(id);
+let session = null;
+let currentMatch = null;
+let currentMoves = [];
+let pollBusy = false;
+let actionBusy = false;
+let pollTimer = null;
+let currentSilver = 0;
+
+function setStatus(id, message, kind = "") {
+  const node = $(id); node.textContent = message || ""; node.className = "status" + (kind ? " " + kind : "");
+}
+function showMessage(message, kind = "") {
+  setStatus("matchMessage", message, kind);
+}
+function formatCoins(value) {
+  return Number(value || 0).toLocaleString("th-TH");
+}
+async function api(action, data = {}) {
+  const { data: result, error } = await client.functions.invoke("apes-othello", {
+    body: { action, ...data }
+  });
+  if (error || !result?.ok) {
+    let code = result?.error || "";
+    try {
+      const response = error?.context;
+      if (response && typeof response.clone === "function") {
+        const payload = await response.clone().json(); code = payload?.error || code;
+      }
+    } catch (_) {}
+    const errors = {
+      insufficient_silver: "เหรียญเงินไม่พอ ต้องมีอย่างน้อย 2 เหรียญ",
+      existing_match: "คุณมีห้องรอหรือแมตช์ที่กำลังเล่นอยู่แล้ว",
+      match_not_found: "ไม่พบห้องแข่งขันนี้",
+      match_not_waiting: "ห้องนี้มีคนเข้าร่วมหรือปิดไปแล้ว",
+      match_expired: "ห้องหมดเวลาแล้ว",
+      self_join_not_allowed: "ไม่สามารถเข้าห้องของตัวเองได้",
+      not_match_owner: "คุณไม่มีสิทธิ์ยกเลิกห้องนี้",
+      match_not_active: "แมตช์นี้ไม่ได้กำลังเล่น",
+      not_a_player: "บัญชีนี้ไม่ได้อยู่ในแมตช์ดังกล่าว",
+      not_your_turn: "ตอนนี้ยังไม่ถึงตาคุณ",
+      illegal_move: "ตำแหน่งนี้วางหมากไม่ได้ ต้องพลิกหมากฝั่งตรงข้ามอย่างน้อย 1 ตัว",
+      invalid_move: "ตำแหน่งเดินไม่ถูกต้อง"
+    };
+    throw new Error(errors[code] || result?.error || error?.message || "เชื่อมต่อสนามแข่งขันไม่สำเร็จ");
+  }
+  return result;
+}
+function legalFlips(board, cell, color) {
+  if (!board || board.length !== 64 || board[cell] !== ".") return [];
+  const opponent = color === "B" ? "W" : "B";
+  const row = Math.floor(cell / 8), col = cell % 8;
+  const flips = [];
+  for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+    if (!dr && !dc) continue;
+    let r = row + dr, c = col + dc, line = [];
+    while (r >= 0 && r < 8 && c >= 0 && c < 8) {
+      const at = r * 8 + c;
+      if (board[at] === opponent) line.push(at);
+      else if (board[at] === color) { if (line.length) flips.push(...line); break; }
+      else break;
+      r += dr; c += dc;
+    }
+  }
+  return flips;
+}
+function playerName(id) {
+  if (!currentMatch) return "ผู้เล่น";
+  return id === currentMatch.player1_id ? currentMatch.player1_name :
+    id === currentMatch.player2_id ? currentMatch.player2_name : "ผู้เล่น";
+}
+function yourColor() {
+  if (!currentMatch || !session) return null;
+  return currentMatch.player1_id === session.user.id ? "B" :
+    currentMatch.player2_id === session.user.id ? "W" : null;
+}
+function renderBoard() {
+  const board = currentMatch?.board || "...........................WB......BW...........................";
+  const color = yourColor();
+  const yourTurn = currentMatch?.status === "active" && currentMatch.current_turn_user_id === session?.user?.id;
+  const el = $("board"); el.replaceChildren();
+  for (let cell = 0; cell < 64; cell++) {
+    const button = document.createElement("button");
+    button.type = "button"; button.className = "cell"; button.setAttribute("role", "gridcell");
+    const row = Math.floor(cell / 8) + 1, col = cell % 8 + 1;
+    button.setAttribute("aria-label", "แถว " + row + " คอลัมน์ " + col);
+    const piece = board[cell];
+    if (piece === "B" || piece === "W") {
+      const disc = document.createElement("span"); disc.className = "piece " + (piece === "B" ? "black" : "white");
+      button.append(disc);
+    } else if (yourTurn && color && legalFlips(board, cell, color).length) {
+      button.classList.add("legal");
+      button.addEventListener("click", () => makeMove(cell));
+    }
+    button.disabled = !yourTurn || piece !== "." || !button.classList.contains("legal") || actionBusy;
+    el.append(button);
+  }
+  const black = [...board].filter(x => x === "B").length;
+  const white = [...board].filter(x => x === "W").length;
+  $("blackScore").textContent = formatCoins(black) + " หมาก";
+  $("whiteScore").textContent = formatCoins(white) + " หมาก";
+  $("moveCount").textContent = "เดินแล้ว " + formatCoins(currentMatch?.move_number || 0) + " ครั้ง";
+  $("blackPlayer").classList.toggle("active", currentMatch?.current_turn_user_id === currentMatch?.player1_id && currentMatch?.status === "active");
+  $("whitePlayer").classList.toggle("active", currentMatch?.current_turn_user_id === currentMatch?.player2_id && currentMatch?.status === "active");
+  $("blackName").textContent = currentMatch?.player1_name || "ผู้เล่นดำ";
+  $("whiteName").textContent = currentMatch?.player2_name || "รอคู่แข่ง";
+  $("resignButton").classList.toggle("hidden", currentMatch?.status !== "active");
+}
+function renderMatch() {
+  if (!currentMatch) {
+    $("noMatch").classList.remove("hidden"); $("matchArea").classList.add("hidden");
+    $("turnBadge").textContent = "รอเริ่มแมตช์"; return;
+  }
+  const status = currentMatch.status;
+  $("noMatch").classList.toggle("hidden", status === "active" || status === "finished");
+  $("matchArea").classList.toggle("hidden", status !== "active" && status !== "finished");
+  if (status === "waiting") {
+    $("turnBadge").textContent = "รอคู่แข่ง";
+  } else if (status === "active") {
+    const isTurn = currentMatch.current_turn_user_id === session.user.id;
+    $("turnBadge").textContent = isTurn ? "ตาคุณเดิน" : "รอ " + playerName(currentMatch.current_turn_user_id) + " เดิน";
+  } else {
+    $("turnBadge").textContent = "จบการแข่งขัน";
+  }
+  if (status === "active" || status === "finished") {
+    renderBoard();
+    if (status === "finished") {
+      const result = currentMatch.result;
+      const won = currentMatch.winner_user_id === session.user.id;
+      const draw = result === "draw";
+      $("resultBox").classList.remove("hidden");
+      $("resultBox").textContent = draw ? "เสมอกัน! คืนเงินประกัน 2 Silver ให้ทั้งสองคน" :
+        won ? "🏆 คุณชนะ! คืนเงินประกัน 2 Silver ให้คุณแล้ว" :
+        "จบการแข่งขัน — คุณแพ้และเสีย 2 Silver ตามกติกา";
+      $("resignButton").classList.add("hidden");
+    } else {
+      $("resultBox").classList.add("hidden");
+      const color = yourColor() === "B" ? "ดำ" : "ขาว";
+      const isTurn = currentMatch.current_turn_user_id === session.user.id;
+      showMessage("คุณเล่นฝั่ง" + color + (isTurn ? " • ถึงตาคุณแล้ว วางหมากในช่องที่มีจุดสีอ่อน" : " • รอคู่แข่งเดิน"));
+    }
+  }
+}
+async function loadMatch(matchId, quiet = false) {
+  const result = await api("state", { match_id: matchId });
+  currentMatch = result.match; currentMoves = result.moves || [];
+  renderMatch();
+  if (!quiet) setStatus("lobbyStatus", "โหลดแมตช์แล้ว", "good");
+}
+function renderWaitingRooms(rows) {
+  const root = $("waitingRooms"); root.replaceChildren();
+  if (!rows.length) {
+    const empty = document.createElement("div"); empty.className = "empty";
+    empty.textContent = "ยังไม่มีห้องรอคู่แข่ง สร้างห้องใหม่เพื่อเริ่มประลองได้เลย";
+    root.append(empty); return;
+  }
+  for (const room of rows) {
+    const item = document.createElement("div"); item.className = "room";
+    const info = document.createElement("div");
+    const name = document.createElement("strong"); name.textContent = room.player1_name + " • ฝั่งดำ";
+    const sub = document.createElement("small"); sub.textContent = "วางเงินประกัน 2 Silver • รอคู่แข่ง";
+    info.append(name, sub);
+    const button = document.createElement("button"); button.className = "primary"; button.textContent = "เข้าร่วม";
+    button.disabled = actionBusy || currentSilver < 2 || !!currentMatch;
+    button.addEventListener("click", () => joinMatch(room.id));
+    item.append(info, button); root.append(item);
+  }
+}
+async function refreshLobby(quiet = false) {
+  if (!session || pollBusy) return;
+  pollBusy = true;
+  try {
+    const result = await api("lobby");
+    currentSilver = Number(result.silver_balance || 0);
+    $("silverBalance").textContent = formatCoins(currentSilver);
+    renderWaitingRooms(result.waiting_matches || []);
+    const mine = result.my_match;
+    if (mine) {
+      if (currentMatch?.id !== mine.id || currentMatch?.status !== mine.status || mine.status === "active") {
+        await loadMatch(mine.id, true);
+      }
+      $("myWaitingPanel").classList.toggle("hidden", mine.status !== "waiting");
+      $("noMatch").classList.toggle("hidden", mine.status === "waiting");
+      if (mine.status === "waiting") {
+        currentMatch = { ...mine };
+        $("turnBadge").textContent = "ห้องของคุณกำลังรอคู่แข่ง";
+        $("matchArea").classList.add("hidden");
+        $("noMatch").classList.remove("hidden");
+        $("noMatch").textContent = "ห้องเปิดรอคู่แข่งแล้ว ระบบกันไว้ 2 Silver และจะคืนให้เมื่อยกเลิกหรือหมดเวลา";
+      }
+      $("createButton").disabled = true;
+    } else {
+      $("myWaitingPanel").classList.add("hidden");
+      if (currentMatch && ["waiting","active"].includes(currentMatch.status)) currentMatch = null;
+      if (!currentMatch || ["cancelled","expired"].includes(currentMatch.status)) currentMatch = null;
+      if (!currentMatch) renderMatch();
+      $("createButton").disabled = currentSilver < 2;
+    }
+    if (!quiet) setStatus("lobbyStatus", "อัปเดตสนามแข่งขันแล้ว", "good");
+  } catch (error) {
+    if (!quiet) setStatus("lobbyStatus", error.message, "bad");
+  } finally {
+    pollBusy = false;
+  }
+}
+async function createMatch() {
+  if (actionBusy) return;
+  actionBusy = true; $("createButton").disabled = true;
+  try {
+    const result = await api("create_match");
+    currentMatch = { id: result.result.match_id, status: "waiting" };
+    setStatus("lobbyStatus", "เปิดห้องแล้ว รอผู้เล่นอีก 1 คน", "good");
+    await refreshLobby(true);
+  } catch (error) { setStatus("lobbyStatus", error.message, "bad"); }
+  finally { actionBusy = false; await refreshLobby(true); }
+}
+async function joinMatch(matchId) {
+  if (actionBusy) return;
+  if (!window.confirm("เข้าร่วมแมตช์นี้หรือไม่? ระบบจะกัน 2 Silver ไว้ก่อนเริ่ม ผู้แพ้เสีย 2 Silver ผู้ชนะได้คืน")) return;
+  actionBusy = true;
+  try {
+    await api("join_match", { match_id: matchId });
+    setStatus("lobbyStatus", "เข้าร่วมสำเร็จ! คุณเล่นฝั่งขาว", "good");
+    await loadMatch(matchId);
+    await refreshLobby(true);
+  } catch (error) { setStatus("lobbyStatus", error.message, "bad"); }
+  finally { actionBusy = false; await refreshLobby(true); }
+}
+async function cancelMatch() {
+  if (!currentMatch?.id || actionBusy) return;
+  if (!window.confirm("ยกเลิกห้องและรับ 2 Silver ที่กันไว้คืนหรือไม่?")) return;
+  actionBusy = true;
+  try {
+    await api("cancel_match", { match_id: currentMatch.id });
+    currentMatch = null; renderMatch();
+    setStatus("lobbyStatus", "ยกเลิกห้องแล้ว คืน 2 Silver ให้เรียบร้อย", "good");
+  } catch (error) { setStatus("lobbyStatus", error.message, "bad"); }
+  finally { actionBusy = false; await refreshLobby(true); }
+}
+async function makeMove(cell) {
+  if (!currentMatch || actionBusy) return;
+  actionBusy = true; renderBoard();
+  try {
+    await api("move", { match_id: currentMatch.id, cell });
+    await loadMatch(currentMatch.id, true);
+    await refreshLobby(true);
+  } catch (error) {
+    showMessage(error.message, "bad");
+    try { await loadMatch(currentMatch.id, true); } catch (_) {}
+  } finally { actionBusy = false; renderMatch(); }
+}
+async function resign() {
+  if (!currentMatch || actionBusy) return;
+  if (!window.confirm("ยืนยันยอมแพ้? คุณจะเสีย 2 Silver ตามกติกา")) return;
+  actionBusy = true;
+  try {
+    await api("resign", { match_id: currentMatch.id });
+    await loadMatch(currentMatch.id);
+    await refreshLobby(true);
+  } catch (error) { showMessage(error.message, "bad"); }
+  finally { actionBusy = false; renderMatch(); }
+}
+async function refreshState() {
+  if (!session || !currentMatch?.id || currentMatch.status !== "active" || actionBusy) return;
+  try {
+    const result = await api("state", { match_id: currentMatch.id });
+    if (result.match.move_number !== currentMatch.move_number ||
+        result.match.status !== currentMatch.status ||
+        result.match.current_turn_user_id !== currentMatch.current_turn_user_id ||
+        result.match.board !== currentMatch.board) {
+      currentMatch = result.match; currentMoves = result.moves || []; renderMatch();
+    } else {
+      currentMatch = result.match;
+    }
+  } catch (_) {}
+}
+async function initialize() {
+  const { data, error } = await client.auth.getSession();
+  if (error) throw error;
+  session = data.session;
+  if (!session) {
+    $("loginNotice").classList.remove("hidden");
+    return;
+  }
+  $("gameContent").classList.remove("hidden");
+  await refreshLobby();
+  pollTimer = window.setInterval(async () => {
+    await refreshState();
+    await refreshLobby(true);
+  }, 2500);
+}
+$("createButton").addEventListener("click", createMatch);
+$("refreshButton").addEventListener("click", () => refreshLobby());
+$("stateButton").addEventListener("click", () => currentMatch?.id && loadMatch(currentMatch.id));
+$("cancelButton").addEventListener("click", cancelMatch);
+$("resignButton").addEventListener("click", resign);
+client.auth.onAuthStateChange((_event, nextSession) => {
+  window.setTimeout(() => {
+    session = nextSession;
+    if (!session) {
+      if (pollTimer) clearInterval(pollTimer);
+      $("gameContent").classList.add("hidden");
+      $("loginNotice").classList.remove("hidden");
+    } else if ($("loginNotice").classList.contains("hidden") === false) {
+      $("loginNotice").classList.add("hidden");
+      $("gameContent").classList.remove("hidden");
+      initialize().catch(error => setStatus("lobbyStatus", error.message, "bad"));
+    }
+  }, 0);
+});
+initialize().catch(error => setStatus("lobbyStatus", error.message, "bad"));
+</script>
+</body>
+</html>
