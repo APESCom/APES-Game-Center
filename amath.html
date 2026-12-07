@@ -26,19 +26,27 @@ p{color:var(--muted);line-height:1.65;margin:8px 0}
 .scores{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
 .scorebox{padding:11px;border:1px solid var(--line);border-radius:11px;background:#0e1b2c;text-align:center}
 .scorebox strong{display:block;font-size:23px;color:var(--green)}.scorebox small{color:var(--muted);font-size:11px}
-.board-scroll{overflow:auto;padding:2px 2px 10px}
-.board{display:grid;grid-template-columns:repeat(15,minmax(27px,1fr));gap:3px;min-width:465px;max-width:690px;margin:0 auto;padding:5px;border:2px solid #71869c;border-radius:11px;background:#71869c;box-shadow:0 8px 22px #0004}
-.cell{display:block;aspect-ratio:1;width:100%;padding:0;min-width:0;border-radius:3px;border:1px solid #71869c;background:#e4ecdf;color:#15202b;font-weight:900;font-size:15px;position:relative;cursor:pointer;line-height:1}
+.board-scroll{overflow:auto;padding:8px 4px 14px;background:linear-gradient(145deg,#0e1d30,#0a1523);border:1px solid #36536c;border-radius:14px}
+.board{display:grid;grid-template-columns:repeat(15,minmax(28px,1fr));gap:2px;min-width:480px;max-width:700px;margin:0 auto;padding:7px;border:8px solid #1677b6;border-radius:8px;background:linear-gradient(135deg,#1882c1,#0b5797);box-shadow:0 9px 0 #084675,0 18px 30px #0006,inset 0 0 0 2px #76c5ec}
+.cell{display:flex;align-items:center;justify-content:center;aspect-ratio:1;width:100%;padding:0;min-width:0;position:relative;border:1px solid #b2d7e8;border-radius:1px;background:linear-gradient(145deg,#e6f5fb,#c9e4f1);color:#15334a;font-weight:900;font-size:clamp(11px,1.35vw,17px);cursor:pointer;line-height:1;box-shadow:inset 0 1px 0 #fff9}
 .cell:focus-visible,.tile:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #8ef0bd;outline-offset:2px}
-.cell.center{background:#f2d38b;border-color:#d1a84e}
-.cell.filled{background:#f5e7bd;border-color:#c8ae71;box-shadow:inset 0 -3px 0 #c9b27d}
-.cell.staged{background:#b7f0d0;border:2px solid #168b55}
-.cell small{position:absolute;bottom:1px;right:2px;font-size:7px;color:#56606a;font-weight:500}
-.rack-wrap{margin-top:14px;border-top:1px solid var(--line);padding-top:13px}
+.cell.bonus-te{background:linear-gradient(145deg,#ef6262,#c92d39);border-color:#ffb3aa;color:#fff}
+.cell.bonus-de{background:linear-gradient(145deg,#ffe66c,#e5b928);border-color:#fff0a6;color:#59420b}
+.cell.bonus-tp{background:linear-gradient(145deg,#72d5f7,#2694cd);border-color:#b3efff;color:#073e63}
+.cell.bonus-dp{background:linear-gradient(145deg,#ffbd67,#e88928);border-color:#ffdda7;color:#663306}
+.cell.center{background:linear-gradient(145deg,#f8e38d,#dda92f);border:2px solid #fff1ae;color:#533b0a}
+.cell.filled{background:linear-gradient(145deg,#1c5da3,#103e78);border:1px solid #8fb9e5;color:#fff;box-shadow:inset 0 1px 0 #ffffff55,inset 0 -3px 0 #082d5e}
+.cell.staged{background:linear-gradient(145deg,#55d99a,#1c9a69);border:2px solid #b4ffda;color:#062c1d;box-shadow:0 0 0 2px #a3ffd044}
+.cell-value{display:block;transform:translateY(-1px);text-shadow:0 1px 1px #0002}
+.cell-points{position:absolute;right:2px;bottom:1px;font-size:clamp(6px,.58vw,8px);font-weight:700;opacity:.9}
+.cell-bonus-label{font-size:clamp(7px,.7vw,9px);font-weight:900;letter-spacing:-.4px;text-shadow:0 1px 0 #fff6}
+.rack-wrap{margin-top:16px;border-top:1px solid var(--line);padding-top:13px}
 .rack-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
-.rack{display:flex;gap:7px;flex-wrap:wrap;min-height:54px;align-items:center}
-.tile{width:48px;height:48px;border-radius:9px;border:1px solid #c0a66d;background:linear-gradient(#fff0c6,#e7cb8c);color:#252d33;font-weight:900;font-size:23px;box-shadow:0 3px 0 #967b48;cursor:pointer}
-.tile.selected{outline:3px solid var(--green);transform:translateY(-4px)}
+.rack{display:flex;gap:8px;flex-wrap:wrap;min-height:67px;align-items:center;padding:11px 13px;border:1px solid #9c7844;border-radius:7px;background:linear-gradient(180deg,#b98b51,#80552e 68%,#674322);box-shadow:inset 0 2px 5px #42260b88,0 5px 0 #4f321d}
+.tile{width:47px;height:47px;position:relative;border-radius:5px;border:1px solid #8cb9e5;background:linear-gradient(145deg,#367ac0 0%,#1a5798 54%,#104179 100%);color:#fff;font-weight:900;font-size:23px;box-shadow:inset 0 1px 0 #ffffff88,inset 0 -3px 0 #082f5f,0 3px 0 #092d52;cursor:pointer;text-shadow:0 1px 2px #001b3d}
+.tile-face{display:block;line-height:1;transform:translateY(-2px)}
+.tile-points{position:absolute;right:4px;bottom:3px;color:#e8f4ff;font-size:9px;line-height:1;font-weight:800;text-shadow:none}
+.tile.selected{outline:3px solid #75f0ae;outline-offset:2px;transform:translateY(-5px)}
 .tile.used{opacity:.25;cursor:default;box-shadow:none}
 .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
 button,select{font:inherit}
@@ -58,7 +66,7 @@ select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radi
 .help{font-size:12px}.help strong{color:var(--text)}
 .hidden{display:none!important}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){main{padding:20px 11px 40px}.panel{padding:12px}.side{grid-template-columns:1fr}.board{min-width:450px}.scores{gap:6px}.scorebox{padding:8px}.scorebox strong{font-size:20px}.tile{width:42px;height:44px}.topbar{align-items:flex-start}}
+@media(max-width:600px){main{padding:20px 11px 40px}.panel{padding:12px}.side{grid-template-columns:1fr}.board{min-width:480px}.scores{gap:6px}.scorebox{padding:8px}.scorebox strong{font-size:20px}.tile{width:42px;height:44px}.rack{gap:6px;padding:9px 10px}.topbar{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -149,6 +157,16 @@ function direction() {
 
 function fmt(n) { return Number(n).toLocaleString("th-TH"); }
 
+// Symmetrical premium-square layout inspired by a physical A-Math board.
+const BONUS_LAYOUT = new Map();
+function markBonus(type, positions) { for (const [r,c] of positions) BONUS_LAYOUT.set(r + ":" + c, type); }
+markBonus("te", [[0,0],[0,7],[0,14],[7,0],[7,14],[14,0],[14,7],[14,14],[3,3],[3,11],[11,3],[11,11]]);
+markBonus("de", [[1,1],[1,13],[2,2],[2,12],[4,4],[4,10],[7,7],[10,4],[10,10],[12,2],[12,12],[13,1],[13,13]]);
+markBonus("tp", [[0,3],[0,11],[3,0],[3,14],[5,5],[5,9],[9,5],[9,9],[11,0],[11,14],[14,3],[14,11],[2,6],[2,8],[6,2],[6,12],[8,2],[8,12],[12,6],[12,8]]);
+markBonus("dp", [[0,5],[0,9],[1,6],[1,8],[2,4],[2,10],[3,6],[3,8],[4,2],[4,12],[5,0],[5,14],[6,1],[6,13],[8,1],[8,13],[9,0],[9,14],[10,2],[10,12],[11,6],[11,8],[12,4],[12,10],[13,6],[13,8],[14,5],[14,9]]);
+const BONUS_LABELS = {te:"3×E",de:"2×E",tp:"3×",dp:"2×"};
+function bonusAt(row,col) { return BONUS_LAYOUT.get(row + ":" + col) || ""; }
+
 function renderBoard() {
   const root = $("board");
   root.replaceChildren();
@@ -158,11 +176,28 @@ function renderBoard() {
     const staged = stagedByKey.get(row + ":" + col);
     const cell = document.createElement("button");
     cell.type = "button";
-    cell.className = "cell" + (row === CENTER.row && col === CENTER.col ? " center" : "") +
+    const bonus = bonusAt(row, col);
+    cell.className = "cell" + (bonus ? " bonus-" + bonus : "") +
+      (row === CENTER.row && col === CENTER.col ? " center" : "") +
       (value !== null ? " filled" : "") + (staged ? " staged" : "");
-    cell.textContent = staged ? staged.value : value || "";
-    if (row === CENTER.row && col === CENTER.col && value === null && !staged) cell.textContent = "★";
-    cell.setAttribute("aria-label", "แถว " + (row + 1) + " คอลัมน์ " + (col + 1) + (value ? " " + value : ""));
+    const shownValue = staged ? staged.value : value;
+    if (shownValue !== null && shownValue !== undefined && shownValue !== "") {
+      const face = document.createElement("span");
+      face.className = "cell-value";
+      face.textContent = shownValue;
+      const points = document.createElement("span");
+      points.className = "cell-points";
+      points.textContent = TILE_VALUES[shownValue] || 0;
+      cell.append(face, points);
+    } else if (row === CENTER.row && col === CENTER.col) {
+      cell.textContent = "★";
+    } else if (bonus) {
+      const label = document.createElement("span");
+      label.className = "cell-bonus-label";
+      label.textContent = BONUS_LABELS[bonus];
+      cell.append(label);
+    }
+    cell.setAttribute("aria-label", "แถว " + (row + 1) + " คอลัมน์ " + (col + 1) + (shownValue ? " " + shownValue : bonus ? " ช่องพิเศษ " + BONUS_LABELS[bonus] : ""));
     cell.addEventListener("click", () => clickCell(row, col));
     root.append(cell);
   }
@@ -175,7 +210,13 @@ function renderRack() {
     const tile = document.createElement("button");
     tile.type = "button";
     tile.className = "tile" + (state.selectedRackIndex === index ? " selected" : "") + (used.has(index) ? " used" : "");
-    tile.textContent = value;
+    const face = document.createElement("span");
+    face.className = "tile-face";
+    face.textContent = value;
+    const points = document.createElement("span");
+    points.className = "tile-points";
+    points.textContent = TILE_VALUES[value] || 0;
+    tile.append(face, points);
     tile.disabled = state.busy || state.finished || used.has(index);
     tile.title = "หมาก " + value + " • " + (TILE_VALUES[value] || 0) + " คะแนน";
     tile.addEventListener("click", () => {
