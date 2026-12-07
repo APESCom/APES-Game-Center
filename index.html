@@ -933,7 +933,7 @@ footer {
             </div>
             <section class="coin-subpanel" style="margin-top:12px">
               <h4>💬 ขอขายคืนเหรียญทองให้แอดมินผ่าน LINE</h4>
-              <p>ส่งคำขอจำนวน Gold ที่ต้องการขายคืน จากนั้นติดต่อแอดมินทาง LINE เพื่อยืนยันราคาและการชำระเงิน แอดมินจะหัก Gold จากกระเป๋าและเพิ่มเข้า Treasury หลังชำระเงินเรียบร้อยแล้วเท่านั้น</p>
+              <p>เมื่อส่งคำขอ ระบบจะกัน Gold จำนวนดังกล่าวไว้ชั่วคราวเพื่อไม่ให้ใช้ซ้ำ จากนั้นติดต่อแอดมินทาง LINE เพื่อตกลงราคาและการชำระเงิน หากแอดมินยืนยันการจ่ายเงินจริง Gold ที่กันไว้จะถูกโอนเข้าคลังกลาง หากปฏิเสธจะคืน Gold ให้สมาชิก</p>
               <form id="coinBuybackForm" class="coin-convert-form">
                 <label for="coinBuybackAmount">จำนวน Gold ที่ต้องการขายคืน</label>
                 <input id="coinBuybackAmount" type="number" min="1" max="1000000" step="1" value="1" required>
@@ -941,7 +941,7 @@ footer {
                 <input id="coinBuybackNote" type="text" maxlength="160" placeholder="เช่น ขอขายคืน Gold จากรางวัล A-Math Cup">
                 <button id="coinBuybackButton" type="submit">ส่งคำขอขายคืนผ่าน LINE</button>
               </form>
-              <p id="coinBuybackStatus" class="coin-status-note" role="status">ยังไม่หักเหรียญจากกระเป๋าในขั้นตอนส่งคำขอ</p>
+              <p id="coinBuybackStatus" class="coin-status-note" role="status">Gold จะถูกกันไว้ชั่วคราวเพื่อป้องกันการใช้ซ้ำ และจะคืนให้ทันทีหากคำขอถูกปฏิเสธ</p>
               <div id="coinBuybackHistory" class="coin-history-list"><div class="coin-empty">ยังไม่มีคำขอขายคืน</div></div>
             </section>
             <section class="coin-subpanel" style="margin-top:12px">
