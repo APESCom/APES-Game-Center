@@ -920,7 +920,7 @@ footer {
               <section class="coin-subpanel">
                 <h4>🔄 แลกเหรียญเงินเป็นเหรียญทอง</h4>
                 <p>อัตรา 100 Silver ต่อ 1 Gold แลกได้จากคลัง Gold ส่วนกลางเท่านั้น ปริมาณที่แลกได้ขึ้นอยู่กับยอดสำรองในคลัง</p>
-                <p>Gold สำรองคงเหลือ: <strong id="coinTreasuryGoldBalance">—</strong> เหรียญ</p>
+                <p>Gold ที่แลกได้ (หลังหักยอดกันรางวัล): <strong id="coinTreasuryGoldBalance">—</strong> เหรียญ</p>
                 <form id="coinConvertForm" class="coin-convert-form">
                   <label for="coinConvertAmount">จำนวนเหรียญเงินที่ต้องการแลก (ต้องเป็นจำนวนเท่าของ 100)</label>
                   <input id="coinConvertAmount" type="number" min="100" max="1000000" step="100" value="100" required>
@@ -1690,7 +1690,7 @@ async function loadCoinCenter(requestId=memberRequestId) {
   coinPromoBalance.textContent=formatCoins(wallet.promo_balance);
   coinLegacyBalance.textContent=formatCoins(wallet.legacy_balance);
   const treasuryNode=document.getElementById("coinTreasuryGoldBalance");
-  if(treasuryNode)treasuryNode.textContent=formatCoins(data.treasury?.gold_balance||0);
+  if(treasuryNode)treasuryNode.textContent=formatCoins(Math.max(0,Number(data.treasury?.gold_balance||0)-Number(data.treasury?.reserved_gold||0)));
   renderGoldBuybackRequests(data.buybacks||[]);
   renderCoinHistory(data.ledger||[]);
   renderCoinRewards(data.rewards||[]);renderCoinRedemptions(data.redemptions||[]);
