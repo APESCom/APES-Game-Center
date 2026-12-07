@@ -221,6 +221,47 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
         <div class="table-wrap"><table><thead><tr><th>อีเมล</th><th>บทบาท</th><th>กำหนดสิทธิ์</th><th>จัดการ</th></tr></thead><tbody id="adminTable"></tbody></table></div>
       </section>
 
+
+      <section class="panel full">
+        <h2>APES A-Math Tournament Center</h2>
+        <p class="small">สร้างรายการแข่งขัน กำหนดจำนวนผู้เล่น วันเวลา และงบเหรียญเงินรางวัล ตรวจสอบผู้สมัคร สายแข่งขัน และหลักฐานการจ่าย</p>
+        <div class="rule-summary" id="amathFeatureStatus">
+          <span class="pill warn">ระบบออนไลน์: ยังไม่เปิด</span>
+          <span class="pill warn">สมัครแข่งขัน: ล็อกไว้</span>
+          <span class="pill warn">จ่ายรางวัล: ยังไม่เปิด</span>
+        </div>
+        <div class="note">ระบบนี้สร้างและบริหารรายการแข่งขันแบบร่างได้แล้ว แต่จะยังไม่เปิดรับสมัครหรือจ่าย Silver จนกว่าระบบ A-Math ออนไลน์จะตรวจสอบกระดาน หมาก คะแนน และผลผู้ชนะจากเซิร์ฟเวอร์ได้จริง</div>
+        <form id="amathTournamentForm" style="margin-top:16px">
+          <div><label for="amathTitle">ชื่อทัวร์นาเมนต์</label><input id="amathTitle" maxlength="120" required placeholder="เช่น APES A-Math Open #1"></div>
+          <div><label for="amathDescription">รายละเอียด / เงื่อนไข</label><textarea id="amathDescription" maxlength="2000" placeholder="กติกาพิเศษหรือข้อมูลที่ผู้สมัครควรทราบ"></textarea></div>
+          <div class="field-grid three">
+            <div><label for="amathCapacity">จำนวนผู้เล่น</label><select id="amathCapacity"><option value="8">8 คน</option><option value="16">16 คน</option><option value="32">32 คน</option></select></div>
+            <div><label for="amathGrace">เวลารอผู้เล่น (นาที)</label><input id="amathGrace" type="number" min="5" max="60" value="10" required></div>
+            <div><label for="amathPrizeFirst">รางวัลอันดับ 1 (Silver)</label><input id="amathPrizeFirst" type="number" min="1" max="1000000" required placeholder="กรอกจำนวนเหรียญ"></div>
+          </div>
+          <div class="field-grid">
+            <div><label for="amathPrizeSecond">รางวัลอันดับ 2 (Silver)</label><input id="amathPrizeSecond" type="number" min="0" max="1000000" value="0"></div>
+            <div><label for="amathPrizeThird">รางวัลอันดับ 3 (Silver)</label><input id="amathPrizeThird" type="number" min="0" max="1000000" value="0"></div>
+          </div>
+          <div class="field-grid three">
+            <div><label for="amathRegOpens">เปิดรับสมัคร (เวลาไทย)</label><input id="amathRegOpens" type="datetime-local" required></div>
+            <div><label for="amathRegCloses">ปิดรับสมัคร (เวลาไทย)</label><input id="amathRegCloses" type="datetime-local" required></div>
+            <div><label for="amathStarts">เริ่มแข่งขัน (เวลาไทย)</label><input id="amathStarts" type="datetime-local" required></div>
+          </div>
+          <div class="top-actions">
+            <button id="amathSaveButton" type="submit">สร้างรายการแข่งขันแบบร่าง</button>
+            <button id="amathClearButton" type="button" class="secondary">ล้างฟอร์ม</button>
+          </div>
+        </form>
+        <div class="status" id="amathTournamentStatus" role="status"></div>
+        <div class="list" id="amathTournamentList"></div>
+        <h3 style="margin-top:22px">รายชื่อผู้สมัคร / สายการแข่งขัน</h3>
+        <div class="table-wrap"><table><thead><tr><th>ทัวร์นาเมนต์</th><th>ผู้เล่น</th><th>สถานะ</th><th>สมัครเมื่อ</th></tr></thead><tbody id="amathEntriesTable"></tbody></table></div>
+        <h3 style="margin-top:22px">ผลการแข่งขันและการจ่ายรางวัล</h3>
+        <div class="table-wrap"><table><thead><tr><th>ทัวร์นาเมนต์</th><th>รอบ</th><th>คู่ที่</th><th>ผู้เล่น</th><th>ผล</th><th>สถานะ</th></tr></thead><tbody id="amathMatchesTable"></tbody></table></div>
+        <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>ทัวร์นาเมนต์</th><th>อันดับ</th><th>ผู้รับ</th><th>Silver</th><th>สถานะ</th></tr></thead><tbody id="amathPayoutsTable"></tbody></table></div>
+      </section>
+
       <section class="panel full">
         <h2>ประวัติการจัดการ</h2>
         <div class="table-wrap"><table><thead><tr><th>เวลา</th><th>การกระทำ</th><th>ประเภท</th><th>รายละเอียด</th></tr></thead><tbody id="auditTable"></tbody></table></div>
@@ -331,6 +372,7 @@ async function loadDashboard() {
     renderStorePurchases(data.store_purchases || []);
     renderAdmins(data.admins || []);
     renderAudit(data.audit || []);
+    await loadAmathDashboard();
     setStatus("loginStatus", "ยืนยันสิทธิ์ Owner สำเร็จ", "good");
   } catch (error) {
     el("dashboard").classList.add("hidden");
@@ -686,6 +728,211 @@ el("assignRoleForm").addEventListener("submit", async event => {
     await loadDashboard();
   } catch (error) { setStatus("memberStatus", error.message, "bad"); }
 });
+
+let amathDashboard = null;
+let amathEditingId = null;
+
+async function amathApi(action, data = {}) {
+  const { data: result, error } = await client.functions.invoke("apes-amath", { body: { action, ...data } });
+  if (error) {
+    let code = "";
+    try {
+      const response = error.context;
+      if (response && typeof response.clone === "function") code = (await response.clone().json())?.error || "";
+    } catch (_) {}
+    const messages = {
+      owner_access_required: "คำสั่งนี้สำหรับ Owner เท่านั้น",
+      invalid_tournament_settings: "ตรวจสอบชื่อ จำนวนผู้เล่น วันเวลา และเงินรางวัลอีกครั้ง",
+      tournament_not_editable: "รายการนี้แก้ไขไม่ได้แล้ว",
+      tournament_not_cancellable: "รายการนี้ยกเลิกไม่ได้",
+      tournament_not_open: "รายการนี้ยังไม่ได้เปิดรับสมัคร",
+      tournament_requires_full_bracket: "ต้องมีผู้สมัครครบตามจำนวนที่กำหนดก่อนจัดสาย",
+      registration_not_released: "ระบบแข่งออนไลน์ยังไม่เปิด จึงยังไม่รับสมัครและจ่ายรางวัล"
+    };
+    throw new Error(messages[code] || result?.message || result?.error || error.message || "ระบบทัวร์นาเมนต์ขัดข้อง");
+  }
+  if (!result?.ok) throw new Error(result?.message || result?.error || "ไม่สามารถดำเนินการได้");
+  return result;
+}
+function localDateInput(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+}
+function clearAmathForm() {
+  el("amathTournamentForm").reset();
+  el("amathGrace").value = "10";
+  el("amathPrizeSecond").value = "0";
+  el("amathPrizeThird").value = "0";
+  amathEditingId = null;
+  el("amathSaveButton").textContent = "สร้างรายการแข่งขันแบบร่าง";
+  setStatus("amathTournamentStatus", "");
+}
+function editAmathTournament(item) {
+  amathEditingId = item.id;
+  el("amathTitle").value = item.title || "";
+  el("amathDescription").value = item.description || "";
+  el("amathCapacity").value = String(item.capacity);
+  el("amathGrace").value = String(item.no_show_grace_minutes || 10);
+  const distribution = Array.isArray(item.prize_distribution) ? item.prize_distribution : [];
+  const prize = place => distribution.find(x => Number(x.place) === place)?.silver || 0;
+  el("amathPrizeFirst").value = String(prize(1) || "");
+  el("amathPrizeSecond").value = String(prize(2));
+  el("amathPrizeThird").value = String(prize(3));
+  el("amathRegOpens").value = localDateInput(item.registration_opens_at);
+  el("amathRegCloses").value = localDateInput(item.registration_closes_at);
+  el("amathStarts").value = localDateInput(item.starts_at);
+  el("amathSaveButton").textContent = "บันทึกการแก้ไขรายการแบบร่าง";
+  setStatus("amathTournamentStatus", "กำลังแก้ไขรายการ: " + item.title, "warn");
+  el("amathTitle").focus();
+}
+function tournamentStatusLabel(status) {
+  const labels = {
+    draft:"แบบร่าง", open:"เปิดรับสมัคร", registration_closed:"ปิดรับสมัคร",
+    bracket_ready:"จัดสายแล้ว", in_progress:"กำลังแข่งขัน", completed:"เสร็จสิ้น", cancelled:"ยกเลิก"
+  };
+  return labels[status] || status;
+}
+function renderAmathDashboard(data) {
+  amathDashboard = data;
+  const feature = data.feature_status || {};
+  el("amathFeatureStatus").replaceChildren();
+  for (const [label, enabled] of [
+    ["เกมออนไลน์", feature.online_match_engine === true],
+    ["รับสมัคร", feature.registration === true],
+    ["จ่ายรางวัล", feature.prize_payout === true]
+  ]) {
+    const pill = document.createElement("span");
+    pill.className = "pill " + (enabled ? "good" : "warn");
+    pill.textContent = label + ": " + (enabled ? "เปิด" : "ล็อกไว้");
+    el("amathFeatureStatus").append(pill);
+  }
+  renderAmathTournaments(data.tournaments || []);
+  const tournamentNames = new Map((data.tournaments || []).map(item => [item.id, item.title]));
+  const entryBody = el("amathEntriesTable"); entryBody.replaceChildren();
+  for (const item of data.entries || []) {
+    const tr = document.createElement("tr");
+    for (const value of [
+      tournamentNames.get(item.tournament_id) || item.tournament_id,
+      item.display_name || item.user_id,
+      item.status,
+      dateTime(item.registered_at)
+    ]) { const td = document.createElement("td"); td.textContent = String(value); tr.append(td); }
+    entryBody.append(tr);
+  }
+  if (!entryBody.children.length) {
+    const tr=document.createElement("tr"),td=document.createElement("td");
+    td.colSpan=4;td.textContent="ยังไม่มีผู้สมัคร — ระบบรับสมัครยังปิดอยู่";tr.append(td);entryBody.append(tr);
+  }
+  const matchBody = el("amathMatchesTable"); matchBody.replaceChildren();
+  for (const item of data.matches || []) {
+    const tr=document.createElement("tr");
+    const first=(data.entries||[]).find(x=>x.id===item.player1_entry_id)?.display_name || "รอผู้เล่น";
+    const second=(data.entries||[]).find(x=>x.id===item.player2_entry_id)?.display_name || "รอผู้เล่น";
+    const winner=(data.entries||[]).find(x=>x.id===item.winner_entry_id)?.display_name || "—";
+    for (const value of [tournamentNames.get(item.tournament_id)||item.tournament_id,item.round_number,item.match_number,first+" vs "+second,winner,tournamentStatusLabel(item.status)]) {
+      const td=document.createElement("td");td.textContent=String(value);tr.append(td);
+    }
+    matchBody.append(tr);
+  }
+  if (!matchBody.children.length) {
+    const tr=document.createElement("tr"),td=document.createElement("td");
+    td.colSpan=6;td.textContent="ยังไม่มีสายการแข่งขัน";tr.append(td);matchBody.append(tr);
+  }
+  const payoutBody=el("amathPayoutsTable");payoutBody.replaceChildren();
+  for (const item of data.payouts || []) {
+    const tr=document.createElement("tr");
+    for (const value of [tournamentNames.get(item.tournament_id)||item.tournament_id,item.placement,item.user_id,fmt(item.amount_silver),item.status]) {
+      const td=document.createElement("td");td.textContent=String(value);tr.append(td);
+    }
+    payoutBody.append(tr);
+  }
+  if (!payoutBody.children.length) {
+    const tr=document.createElement("tr"),td=document.createElement("td");
+    td.colSpan=5;td.textContent="ยังไม่มีการจ่ายรางวัล";tr.append(td);payoutBody.append(tr);
+  }
+}
+function renderAmathTournaments(rows) {
+  const root=el("amathTournamentList");root.replaceChildren();
+  if (!rows.length) { const empty=document.createElement("div");empty.className="empty";empty.textContent="ยังไม่มีรายการแข่งขัน สร้างรายการแรกเป็นแบบร่างได้จากฟอร์มด้านบน";root.append(empty);return; }
+  for (const item of rows) {
+    const row=document.createElement("div");row.className="item";
+    const info=document.createElement("div");info.className="item-main";
+    const name=document.createElement("strong");name.textContent=item.title;
+    const prize=Array.isArray(item.prize_distribution)?item.prize_distribution.reduce((sum,x)=>sum+Number(x.silver||0),0):0;
+    const detail=document.createElement("small");
+    detail.textContent=tournamentStatusLabel(item.status)+" • "+item.capacity+" คน • รางวัลรวม "+fmt(prize)+" Silver • เริ่ม "+dateTime(item.starts_at);
+    info.append(name,detail);
+    const actions=document.createElement("div");actions.className="item-actions";
+    if(item.status==="draft"){
+      const edit=document.createElement("button");edit.className="secondary";edit.textContent="แก้ไข";edit.addEventListener("click",()=>editAmathTournament(item));
+      const cancel=document.createElement("button");cancel.className="danger";cancel.textContent="ยกเลิกร่าง";cancel.addEventListener("click",()=>cancelAmathTournament(item));
+      actions.append(edit,cancel);
+      const lock=document.createElement("button");lock.className="secondary";lock.textContent="เปิดรับสมัคร (ล็อกไว้)";lock.disabled=true;lock.title="รอระบบแมตช์ออนไลน์ผ่านการทดสอบ";actions.append(lock);
+    } else if(item.status==="open"){
+      const close=document.createElement("button");close.className="secondary";close.textContent="ปิดรับสมัคร";close.addEventListener("click",()=>closeAmathRegistration(item));actions.append(close);
+    } else if(item.status==="registration_closed"){
+      const bracket=document.createElement("button");bracket.className="secondary";bracket.textContent="จัดสายแข่งขัน";bracket.addEventListener("click",()=>generateAmathBracket(item));actions.append(bracket);
+    }
+    row.append(info,actions);root.append(row);
+  }
+}
+async function loadAmathDashboard() {
+  try {
+    const data=await amathApi("admin_dashboard");
+    renderAmathDashboard(data);
+    setStatus("amathTournamentStatus","โหลดข้อมูลทัวร์นาเมนต์เรียบร้อย","good");
+  } catch(error) {
+    setStatus("amathTournamentStatus",error.message,"bad");
+  }
+}
+async function cancelAmathTournament(item) {
+  if(!confirm("ยืนยันยกเลิกรายการ "+item.title+" ?"))return;
+  try {await amathApi("cancel_tournament",{tournament_id:item.id});await loadAmathDashboard();setStatus("amathTournamentStatus","ยกเลิกรายการแล้ว","good");}
+  catch(error){setStatus("amathTournamentStatus",error.message,"bad");}
+}
+async function closeAmathRegistration(item) {
+  if(!confirm("ปิดรับสมัคร "+item.title+" และเตรียมจัดสาย?"))return;
+  try {await amathApi("close_registration",{tournament_id:item.id});await loadAmathDashboard();}
+  catch(error){setStatus("amathTournamentStatus",error.message,"bad");}
+}
+async function generateAmathBracket(item) {
+  if(!confirm("จัดสายแข่งขันแบบสุ่มสำหรับ "+item.title+" ? ต้องมีผู้สมัครครบจำนวน"))return;
+  try {const result=await amathApi("generate_bracket",{tournament_id:item.id});await loadAmathDashboard();setStatus("amathTournamentStatus","สร้างสายการแข่งขันแล้ว จำนวน "+result.bracket.capacity+" คน","good");}
+  catch(error){setStatus("amathTournamentStatus",error.message,"bad");}
+}
+
+el("amathTournamentForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button=el("amathSaveButton");setBusy(button,true);
+  try {
+    const distribution=[
+      {place:1,silver:Number(el("amathPrizeFirst").value)},
+      {place:2,silver:Number(el("amathPrizeSecond").value)},
+      {place:3,silver:Number(el("amathPrizeThird").value)}
+    ].filter(item=>item.silver>0);
+    const values={
+      title:el("amathTitle").value,
+      description:el("amathDescription").value,
+      capacity:Number(el("amathCapacity").value),
+      no_show_grace_minutes:Number(el("amathGrace").value),
+      registration_opens_at:new Date(el("amathRegOpens").value).toISOString(),
+      registration_closes_at:new Date(el("amathRegCloses").value).toISOString(),
+      starts_at:new Date(el("amathStarts").value).toISOString(),
+      prize_distribution:distribution
+    };
+    if(!distribution.some(item=>item.place===1))throw new Error("กรอกรางวัลอันดับ 1 ก่อนสร้างรายการ");
+    if(amathEditingId) await amathApi("update_tournament",{...values,tournament_id:amathEditingId});
+    else await amathApi("create_tournament",values);
+    clearAmathForm();
+    setStatus("amathTournamentStatus","บันทึกทัวร์นาเมนต์แบบร่างเรียบร้อย — ยังไม่เปิดรับสมัคร","good");
+    await loadAmathDashboard();
+  } catch(error) {
+    setStatus("amathTournamentStatus",error.message||"บันทึกไม่สำเร็จ","bad");
+  } finally {setBusy(button,false);}
+});
+el("amathClearButton").addEventListener("click",clearAmathForm);
+
 </script>
 </body>
 </html>
