@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0d1725">
 <meta name="description" content="APES A-MATH BATTLE — เกมครอสเวิร์ดคณิตศาสตร์ ฝึกกับ AI">
 <title>APES A-MATH BATTLE</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0d1725;--panel:#17263a;--panel2:#102034;--green:#35d07f;--text:#f4f7fb;--muted:#9fb0c3;--line:#2b4058;--gold:#ffcf70;--red:#ff9389}
 *{box-sizing:border-box}
@@ -67,6 +68,16 @@ select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radi
 .hidden{display:none!important}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){main{padding:20px 11px 40px}.panel{padding:12px}.side{grid-template-columns:1fr}.board{min-width:480px}.scores{gap:6px}.scorebox{padding:8px}.scorebox strong{font-size:20px}.tile{width:42px;height:44px}.rack{gap:6px;padding:9px 10px}.topbar{align-items:flex-start}}
+
+.mode-switch{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:8px;border:1px solid #34516a;border-radius:12px;background:#0c1929}
+.mode-switch button{flex:1 1 180px;background:#223a54;border:1px solid #46627d;color:#eaf3fb}
+.mode-switch button[aria-pressed="true"]{background:linear-gradient(135deg,#4be394,#25bc72);border-color:#8af0b7;color:#082317}
+.online-lobby{display:grid;gap:11px;margin-bottom:16px;border-color:#367b68;background:linear-gradient(145deg,#153b38,#122a35)}
+.online-lobby h2{margin:0;font-size:17px}.online-lobby p{margin:0;font-size:12px}
+.online-actions{display:flex;gap:8px;flex-wrap:wrap}.online-status{min-height:22px;color:#aee8ca;font-size:13px;line-height:1.6}
+.online-playerbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.online-note{padding:9px 11px;border:1px solid #6d5732;border-radius:8px;background:#30291b;color:#f0dfb6;font-size:11px;line-height:1.6}
+#opponentRackCount{display:none}
 </style>
 </head>
 <body>
@@ -79,6 +90,22 @@ select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radi
     <div><div class="kicker">APES GAME CENTER • GAME 03</div><h1>APES <span>A-MATH</span> BATTLE</h1><p>ต่อสมการด้วยตัวเลขและเครื่องหมาย วางแผนให้ทุกสมการถูกต้อง แล้วทำคะแนนแข่งกับ AI</p></div>
     <div><span class="pill">15 × 15 BOARD</span><span class="pill">8 TILES</span><span class="pill">PRACTICE MODE</span></div>
   </section>
+  <section class="mode-switch" aria-label="โหมดเกม">
+    <button id="practiceModeBtn" type="button" aria-pressed="true">ฝึกกับ AI</button>
+    <button id="onlineModeBtn" type="button" aria-pressed="false">แข่งขันออนไลน์ 1 ต่อ 1</button>
+  </section>
+  <section class="panel online-lobby hidden" id="onlineLobby">
+    <div><div class="kicker">ONLINE ARENA • PLAYER VS PLAYER</div><h2>จับคู่ผู้เล่น A-Math</h2></div>
+    <p>กดจับคู่ด่วนเพื่อค้นหาผู้เล่นที่พร้อมแข่ง ระบบจะสลับตาและตรวจสอบการเดินหมากจากเซิร์ฟเวอร์</p>
+    <div class="online-actions">
+      <button id="matchmakeBtn" type="button">จับคู่ด่วน</button>
+      <button id="cancelQueueBtn" type="button" class="secondary" hidden>ยกเลิกการค้นหา</button>
+      <button id="resignMatchBtn" type="button" class="danger" hidden>ยอมแพ้ / จบแมตช์</button>
+    </div>
+    <div id="onlineStatus" class="online-status" role="status" aria-live="polite">เข้าสู่ระบบสมาชิกก่อน แล้วกดจับคู่ด่วน</div>
+    <div class="online-playerbar"><span class="pill" id="onlineYou">คุณ: —</span><span class="pill" id="onlineOpponent">คู่แข่ง: —</span></div>
+    <div class="online-note">ช่วงเปิดทดสอบนี้เป็นการแข่งขันฟรี ไม่มีการเดิมพัน Silver Coin และยังไม่มีการจ่ายรางวัลจากแมตช์ทั่วไป ส่วนทัวร์นาเมนต์จะเปิดแยกเมื่อระบบจัดการรางวัลผ่านการทดสอบ</div>
+  </section>
   <div class="layout">
     <section class="panel">
       <div class="topbar">
@@ -90,12 +117,12 @@ select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radi
       </div>
       <div class="scores">
         <div class="scorebox"><strong id="humanScore">0</strong><small>คะแนนของคุณ</small></div>
-        <div class="scorebox"><strong id="aiScore">0</strong><small>คะแนน AI</small></div>
+        <div class="scorebox"><strong id="aiScore">0</strong><small id="opponentScoreLabel">คะแนน AI</small></div>
         <div class="scorebox"><strong id="bagCount">94</strong><small>หมากในถุง</small></div>
       </div>
       <div class="board-scroll"><div class="board" id="board" aria-label="กระดาน A-Math 15 คูณ 15"></div></div>
       <div class="rack-wrap">
-        <div class="rack-head"><strong>หมากของคุณ</strong><span class="muted small" id="rackCount">8 / 8</span></div>
+        <div class="rack-head"><strong id="rackTitle">หมากของคุณ</strong><span class="muted small" id="rackCount">8 / 8</span><span class="pill" id="opponentRackCount"></span></div>
         <div class="rack" id="humanRack"></div>
       </div>
       <div class="controls">
@@ -106,7 +133,7 @@ select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radi
       </div>
     </section>
     <aside class="side">
-      <section class="panel">
+      <section class="panel" id="practiceSettingsPanel">
         <h2>ตั้งค่าการฝึก</h2>
         <label for="difficulty" class="muted small">ระดับความสามารถ AI</label>
         <select id="difficulty" style="width:100%;margin:7px 0 10px">
@@ -139,6 +166,17 @@ import {
 import { findAIMove } from "./assets/js/amath-ai.mjs";
 
 const $ = (id) => document.getElementById(id);
+const APES_SUPABASE_URL = "https://kjnhcsyknsmaxvhylzup.supabase.co";
+const APES_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
+const apesSupabase = window.supabase?.createClient
+  ? window.supabase.createClient(APES_SUPABASE_URL, APES_SUPABASE_PUBLISHABLE_KEY)
+  : null;
+let onlineMode = false;
+let onlineMatchId = null;
+let currentOnlineMatch = null;
+let onlineQueueActive = false;
+let onlinePollTimer = null;
+let onlinePollBusy = false;
 const state = {
   board: createEmptyBoard(), bag: [], humanRack: [], aiRack: [],
   staged: [], humanScore: 0, aiScore: 0, consecutivePasses: 0,
@@ -239,7 +277,9 @@ function renderMeta() {
 function renderLog() {
   const root = $("moveLog"); root.replaceChildren();
   for (const item of state.history.slice(-24).reverse()) {
-    const node = document.createElement("div"); node.className = "log-item"; node.textContent = item; root.append(node);
+    const node = document.createElement("div"); node.className = "log-item";
+    node.textContent = typeof item === "string" ? item : (item.label || "การเดินหมากออนไลน์");
+    root.append(node);
   }
   if (!state.history.length) {
     const node = document.createElement("div"); node.className = "log-item"; node.textContent = "ยังไม่มีการเดิน"; root.append(node);
@@ -325,6 +365,7 @@ function commitMove(who, placements, result, rack) {
   recordMove(who, result.equations.map(item => item.normalized).join(" • "), result.score);
 }
 function submitHumanMove() {
+  if (onlineMode) { void submitOnlineMove(); return; }
   if (!state.staged.length || state.turn !== "human" || state.busy || state.finished) return;
   const placements = state.staged.map(({row,col,value}) => ({row,col,value}));
   const result = validatePlacement(state.board, state.humanRack, placements);
@@ -376,6 +417,7 @@ function runAiTurn() {
   finishIfNeeded(); render();
 }
 function passHumanTurn() {
+  if (onlineMode) { void passOnlineTurn(); return; }
   if (state.busy || state.finished || state.turn !== "human") return;
   if (state.staged.length) undoStaged();
   state.consecutivePasses += 1;
@@ -402,7 +444,268 @@ $("undoMove").addEventListener("click", undoStaged);
 $("passTurn").addEventListener("click", passHumanTurn);
 $("newGame").addEventListener("click", newGame);
 $("difficulty").addEventListener("change", () => setStatus("เปลี่ยนระดับ AI แล้ว มีผลตั้งแต่ตาถัดไป"));
-newGame();
+
+function clearOnlinePolling() {
+  if (onlinePollTimer !== null) window.clearInterval(onlinePollTimer);
+  onlinePollTimer = null;
+  onlinePollBusy = false;
+}
+function setOnlineStatus(message) { $("onlineStatus").textContent = message; }
+function updateOnlineButtons() {
+  $("matchmakeBtn").hidden = onlineQueueActive || Boolean(currentOnlineMatch && currentOnlineMatch.status === "active");
+  $("cancelQueueBtn").hidden = !onlineQueueActive;
+  $("resignMatchBtn").hidden = !(currentOnlineMatch && currentOnlineMatch.status === "active");
+}
+function setGameMode(mode) {
+  const nextOnline = mode === "online";
+  if (!nextOnline && currentOnlineMatch?.status === "active") {
+    setStatus("กำลังแข่งออนไลน์อยู่ กรุณาจบแมตช์หรือยอมแพ้ก่อนกลับไปฝึกกับ AI", "warn");
+    return;
+  }
+  if (!nextOnline && onlineQueueActive) void cancelOnlineQueue();
+  onlineMode = nextOnline;
+  $("practiceModeBtn").setAttribute("aria-pressed", String(!nextOnline));
+  $("onlineModeBtn").setAttribute("aria-pressed", String(nextOnline));
+  $("practiceSettingsPanel").classList.toggle("hidden", nextOnline);
+  $("onlineLobby").classList.toggle("hidden", !nextOnline);
+  $("newGame").hidden = nextOnline;
+  $("opponentScoreLabel").textContent = nextOnline ? "คะแนนคู่แข่ง" : "คะแนน AI";
+  $("rackTitle").textContent = nextOnline ? "หมากในมือของคุณ" : "หมากของคุณ";
+  $("opponentRackCount").style.display = nextOnline ? "inline-block" : "none";
+  if (!nextOnline) {
+    onlineMatchId = null;
+    currentOnlineMatch = null;
+    state.staged = [];
+    newGame();
+    updateOnlineButtons();
+    return;
+  }
+  if (!currentOnlineMatch) {
+    state.board = createEmptyBoard();
+    state.bag = [];
+    state.humanRack = [];
+    state.aiRack = [];
+    state.staged = [];
+    state.humanScore = 0;
+    state.aiScore = 0;
+    state.turn = "opponent";
+    state.busy = false;
+    state.finished = true;
+    state.history = [];
+    render();
+    setStatus("โหมดแข่งขันออนไลน์ — รอจับคู่ผู้เล่น", "warn");
+    setOnlineStatus("กด “จับคู่ด่วน” เพื่อค้นหาคู่แข่ง ระบบจะเริ่มเกมเมื่อพบผู้เล่นอีกคน");
+  }
+  updateOnlineButtons();
+  void restoreOnlineSession();
+}
+async function onlineInvoke(action, extra = {}) {
+  if (!apesSupabase) throw new Error("ไม่สามารถเชื่อมต่อ Supabase ได้ กรุณารีเฟรชหน้าเว็บ");
+  const {data:sessionData,error:sessionError} = await apesSupabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (!sessionData?.session) throw new Error("กรุณาเข้าสู่ระบบสมาชิกก่อนแข่งขันออนไลน์");
+  const {data,error} = await apesSupabase.functions.invoke("apes-amath",{body:{action,...extra}});
+  if (data?.error) throw new Error(data.message || data.error);
+  if (error) throw new Error(error.message || "online_request_failed");
+  if (!data?.ok) throw new Error(data?.error || "online_request_failed");
+  return data;
+}
+function syncOnlineMatch(match) {
+  if (!match || !Array.isArray(match.board)) return;
+  onlineMatchId = match.id;
+  currentOnlineMatch = match;
+  onlineQueueActive = false;
+  state.board = match.board;
+  state.bag = Array(Math.max(0,Number(match.bag_count || 0))).fill(null);
+  state.humanRack = Array.isArray(match.own_rack) ? [...match.own_rack] : [];
+  state.aiRack = Array(Math.max(0,Number(match.opponent_rack_count || 0))).fill(null);
+  state.humanScore = Number(match.your_score || 0);
+  state.aiScore = Number(match.opponent_score || 0);
+  state.consecutivePasses = Number(match.consecutive_passes || 0);
+  state.turn = match.your_turn ? "human" : "opponent";
+  state.busy = false;
+  state.finished = match.status !== "active";
+  state.staged = [];
+  state.selectedRackIndex = null;
+  state.history = (match.history || []).map(item => {
+    const actor = item.player_user_id === match.player1_user_id || item.player_user_id === match.player2_user_id
+      ? (item.player_user_id === match.opponent_user_id ? match.opponent_name : "คุณ") : "ผู้เล่น";
+    if (item.kind === "pass") return {label:actor + " ผ่านตา"};
+    if (item.kind === "resign") return {label:actor + " ยอมแพ้"};
+    if (item.kind === "move") return {label:actor + " วาง " + (item.equations || []).join(" • ") + " ได้ " + Number(item.score || 0) + " คะแนน"};
+    return {label:"มีการเดินหมาก"};
+  });
+  $("onlineYou").textContent = "คุณ: " + (match.your_name || "ผู้เล่น");
+  $("onlineOpponent").textContent = "คู่แข่ง: " + (match.opponent_name || "ผู้เล่น");
+  $("opponentRackCount").textContent = "คู่แข่งเหลือ " + Number(match.opponent_rack_count || 0) + " ตัว";
+  if (match.status === "active") {
+    setStatus(match.your_turn ? "ตาของคุณ — วางสมการแล้วกดยืนยัน" : "รอ " + (match.opponent_name || "คู่แข่ง") + " เดินหมาก", match.your_turn ? "good" : "warn");
+    setOnlineStatus(match.your_turn ? "กำลังแข่งขันกับ " + match.opponent_name + " • ถึงตาคุณแล้ว" : "กำลังแข่งขันกับ " + match.opponent_name + " • รอคู่แข่งเดินหมาก");
+  } else {
+    const result = match.winner_user_id === null ? "เสมอกัน" :
+      match.winner_user_id === match.player1_user_id || match.winner_user_id === match.player2_user_id
+        ? (match.winner_user_id === (match.you_are_player1 ? match.player1_user_id : match.player2_user_id) ? "คุณชนะ!" : "คู่แข่งชนะ")
+        : "จบการแข่งขัน";
+    setStatus("จบแมตช์ออนไลน์ — " + result, match.winner_user_id ? (match.winner_user_id === (match.you_are_player1 ? match.player1_user_id : match.player2_user_id) ? "good" : "warn") : "");
+    setOnlineStatus("จบการแข่งขันแล้ว • " + result + " • คะแนน " + match.your_score + " ต่อ " + match.opponent_score);
+  }
+  render();
+  updateOnlineButtons();
+}
+async function activateOnlineMatch(match) {
+  clearOnlinePolling();
+  syncOnlineMatch(match);
+  if (match.status === "active") {
+    onlinePollTimer = window.setInterval(() => { void pollOnlineMatch(); }, 1300);
+  }
+}
+async function restoreOnlineSession() {
+  if (!onlineMode || onlineMatchId || onlineQueueActive) return;
+  try {
+    const result = await onlineInvoke("online_queue_status");
+    if (result.queue?.status === "matched" && result.match) {
+      await activateOnlineMatch(result.match);
+    } else if (result.queue?.status === "waiting") {
+      onlineQueueActive = true;
+      updateOnlineButtons();
+      setOnlineStatus("กำลังค้นหาคู่แข่งอยู่ — ระบบจะจับคู่ให้อัตโนมัติ");
+      onlinePollTimer = window.setInterval(() => { void pollOnlineQueue(); }, 1800);
+    }
+  } catch (error) {
+    setOnlineStatus(error.message || "กรุณาเข้าสู่ระบบก่อนเล่นออนไลน์");
+  }
+}
+async function startQuickMatch() {
+  clearOnlinePolling();
+  onlineMatchId = null;
+  currentOnlineMatch = null;
+  onlineQueueActive = true;
+  updateOnlineButtons();
+  setOnlineStatus("กำลังค้นหาผู้เล่นที่พร้อมแข่งขัน...");
+  try {
+    const result = await onlineInvoke("online_join_queue");
+    if (result.queue?.status === "matched" && result.match) {
+      await activateOnlineMatch(result.match);
+      return;
+    }
+    setOnlineStatus("กำลังรอคู่แข่ง • หน้านี้จะตรวจสอบการจับคู่ให้อัตโนมัติ");
+    onlinePollTimer = window.setInterval(() => { void pollOnlineQueue(); }, 1800);
+  } catch (error) {
+    onlineQueueActive = false;
+    updateOnlineButtons();
+    setOnlineStatus(error.message || "จับคู่ไม่สำเร็จ กรุณาลองอีกครั้ง");
+  }
+}
+async function pollOnlineQueue() {
+  if (onlinePollBusy || !onlineQueueActive) return;
+  onlinePollBusy = true;
+  try {
+    const result = await onlineInvoke("online_queue_status");
+    if (result.queue?.status === "matched" && result.match) {
+      await activateOnlineMatch(result.match);
+    } else if (result.queue?.status === "cancelled" || result.queue?.status === "idle") {
+      onlineQueueActive = false;
+      clearOnlinePolling();
+      updateOnlineButtons();
+      setOnlineStatus("ยกเลิกการค้นหาคู่แข่งแล้ว");
+    }
+  } catch (error) {
+    setOnlineStatus(error.message || "กำลังเชื่อมต่อระบบจับคู่ใหม่...");
+  } finally { onlinePollBusy = false; }
+}
+async function pollOnlineMatch() {
+  if (onlinePollBusy || !onlineMatchId) return;
+  onlinePollBusy = true;
+  try {
+    const result = await onlineInvoke("online_match_state",{match_id:onlineMatchId});
+    if (result.match && (!currentOnlineMatch || Number(result.match.version) > Number(currentOnlineMatch.version) || result.match.status !== currentOnlineMatch.status)) {
+      syncOnlineMatch(result.match);
+      if (result.match.status !== "active") clearOnlinePolling();
+    }
+  } catch (error) {
+    setOnlineStatus("เชื่อมต่อเกมไม่สำเร็จ กำลังลองใหม่: " + (error.message || ""));
+  } finally { onlinePollBusy = false; }
+}
+async function cancelOnlineQueue() {
+  clearOnlinePolling();
+  try { await onlineInvoke("online_leave_queue"); } catch (_) {}
+  onlineQueueActive = false;
+  updateOnlineButtons();
+  setOnlineStatus("ยกเลิกการค้นหาคู่แข่งแล้ว");
+}
+async function submitOnlineMove() {
+  if (!onlineMatchId || !currentOnlineMatch || !currentOnlineMatch.your_turn || !state.staged.length || state.busy || state.finished) return;
+  const placements = state.staged.map(({row,col,value}) => ({row,col,value}));
+  const local = validatePlacement(state.board,state.humanRack,placements);
+  if (!local.valid) {
+    const messages = {
+      opening_move_must_cover_center:"ตาแรกต้องวางหมากผ่านช่องกลางดาว",
+      move_must_connect_to_board:"หมากใหม่ต้องเชื่อมกับหมากเดิม",
+      move_must_form_equation:"ต้องทำให้เกิดสมการที่สมบูรณ์",
+      placement_has_gap:"มีช่องว่างคั่นกลางระหว่างหมาก",
+      tiles_must_be_in_one_line:"หมากทั้งหมดต้องอยู่แนวเดียวกัน",
+      equation_not_equal:"สมการสองข้างมีค่าไม่เท่ากัน",
+      incomplete_equation:"สมการยังไม่สมบูรณ์",
+      division_by_zero:"ห้ามหารด้วยศูนย์",
+      non_integer_result:"การหารต้องได้จำนวนเต็ม"
+    };
+    setStatus(messages[local.error] || "วางไม่ได้: " + local.error,"bad");
+    return;
+  }
+  state.busy = true;
+  renderMeta();
+  setStatus("กำลังส่งการเดินหมากให้เซิร์ฟเวอร์ตรวจสอบ...");
+  try {
+    const result = await onlineInvoke("online_move",{match_id:onlineMatchId,placements});
+    if (result.match) syncOnlineMatch(result.match);
+  } catch (error) {
+    state.busy = false;
+    renderMeta();
+    setStatus(error.message || "บันทึกการเดินหมากไม่สำเร็จ","bad");
+    await pollOnlineMatch();
+  }
+}
+async function passOnlineTurn() {
+  if (!onlineMatchId || !currentOnlineMatch?.your_turn || state.busy || state.finished) return;
+  state.busy = true;
+  renderMeta();
+  try {
+    const result = await onlineInvoke("online_pass",{match_id:onlineMatchId});
+    if (result.match) {
+      syncOnlineMatch(result.match);
+      if (result.match.status !== "active") clearOnlinePolling();
+    }
+  } catch (error) {
+    state.busy = false;
+    renderMeta();
+    setStatus(error.message || "ผ่านตาไม่สำเร็จ","bad");
+    await pollOnlineMatch();
+  }
+}
+async function resignOnlineMatch() {
+  if (!onlineMatchId || currentOnlineMatch?.status !== "active") return;
+  if (!window.confirm("ยืนยันยอมแพ้และจบการแข่งขันนี้หรือไม่?")) return;
+  state.busy = true;
+  renderMeta();
+  try {
+    const result = await onlineInvoke("online_resign",{match_id:onlineMatchId});
+    if (result.match) {
+      syncOnlineMatch(result.match);
+      clearOnlinePolling();
+    }
+  } catch (error) {
+    state.busy = false;
+    renderMeta();
+    setStatus(error.message || "ไม่สามารถยอมแพ้ได้","bad");
+  }
+}
+$("practiceModeBtn").addEventListener("click",() => setGameMode("practice"));
+$("onlineModeBtn").addEventListener("click",() => setGameMode("online"));
+$("matchmakeBtn").addEventListener("click",() => void startQuickMatch());
+$("cancelQueueBtn").addEventListener("click",() => void cancelOnlineQueue());
+$("resignMatchBtn").addEventListener("click",() => void resignOnlineMatch());
+
+setGameMode("practice");
 </script>
 </body>
 </html>
