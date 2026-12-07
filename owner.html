@@ -38,7 +38,7 @@ form{display:grid;gap:12px}
 .status{margin:10px 0 0;min-height:20px;font-size:13px;color:var(--muted)}
 .status.good{color:var(--green)}.status.bad{color:var(--red)}.status.warn{color:var(--amber)}
 .top-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0 22px}
+.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin:18px 0 22px}
 .metric{padding:17px;border-radius:13px;background:#142338;border:1px solid var(--line)}
 .metric strong{display:block;font-size:27px;color:var(--green);margin-bottom:4px}.metric span{font-size:12px;color:var(--muted)}
 .layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
@@ -95,6 +95,7 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
       <div class="metric"><strong id="metricPackages">0</strong><span>แพ็กเกจที่เปิดขาย</span></div>
       <div class="metric"><strong id="metricOrders">0</strong><span>คำสั่งซื้อทั้งหมด</span></div>
       <div class="metric"><strong id="metricRedemptions">0</strong><span>รายการแลกรางวัล</span></div>
+      <div class="metric"><strong id="metricProducts">0</strong><span>สินค้าที่เปิดขายด้วยเหรียญทอง</span></div>
     </div>
 
     <div class="layout">
@@ -181,6 +182,32 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
         <div class="note">ปุ่มสร้างคำสั่งซื้อยังปิดอยู่ จนกว่าจะติดตั้งผู้ให้บริการ PromptPay/Payment Gateway และยืนยันสถานะการชำระเงินจาก Webhook จริง</div>
       </section>
 
+      <section class="panel">
+        <h2>จัดการสินค้าในร้าน APES</h2>
+        <p class="small">ตั้งราคาเป็นเหรียญทองเท่านั้น (1 เหรียญทอง = 100 เหรียญเงิน) การซื้อจะหักจากกระเป๋าเหรียญทองโดยตรง</p>
+        <form id="storeProductForm">
+          <input id="storeProductId" type="hidden">
+          <div><label for="storeProductTitle">ชื่อสินค้า</label><input id="storeProductTitle" maxlength="120" required></div>
+          <div><label for="storeProductDescription">รายละเอียดสินค้า</label><textarea id="storeProductDescription" maxlength="1000"></textarea></div>
+          <div><label for="storeProductImage">URL รูปสินค้า (HTTPS)</label><input id="storeProductImage" type="url" placeholder="https://..."></div>
+          <div class="field-grid">
+            <div><label for="storeProductPrice">ราคา (เหรียญทอง)</label><input id="storeProductPrice" type="number" min="1" max="1000000" step="1" required></div>
+            <div><label for="storeProductStock">สต็อก (เว้นว่าง = ไม่จำกัด)</label><input id="storeProductStock" type="number" min="0" max="100000" step="1" placeholder="ไม่จำกัด"></div>
+          </div>
+          <div><label for="storeProductSort">ลำดับการแสดง</label><input id="storeProductSort" type="number" min="0" max="100000" value="100"></div>
+          <div class="checkbox-row"><input id="storeProductActive" type="checkbox"><label for="storeProductActive">เปิดขายให้สมาชิกซื้อได้</label></div>
+          <div class="top-actions"><button type="submit">บันทึกสินค้า</button><button type="button" class="secondary" id="clearStoreProductBtn">ล้างฟอร์ม</button></div>
+        </form>
+        <div class="status" id="storeProductStatus" role="status"></div>
+        <div class="list" id="storeProductList"></div>
+      </section>
+
+      <section class="panel">
+        <h2>คำสั่งซื้อสินค้าด้วยเหรียญทอง</h2>
+        <p class="small">ระบบหักเหรียญทองและตัดสต็อกเมื่อสมาชิกยืนยันซื้อ สถานะเริ่มต้นคือชำระแล้ว รอร้านจัดสินค้า</p>
+        <div class="table-wrap"><table><thead><tr><th>เวลา</th><th>สมาชิก</th><th>สินค้า</th><th>จำนวน</th><th>รวม (ทอง)</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="storePurchaseTable"></tbody></table></div>
+      </section>
+
       <section class="panel full">
         <h2>ผู้ดูแลระบบ</h2>
         <div class="table-wrap"><table><thead><tr><th>อีเมล</th><th>บทบาท</th><th>กำหนดสิทธิ์</th><th>จัดการ</th></tr></thead><tbody id="adminTable"></tbody></table></div>
@@ -243,6 +270,9 @@ async function api(action, data = {}) {
       invalid_game_rule: "ค่ากติกาไม่ถูกต้อง ตรวจสอบว่าเพดานต่อวันไม่น้อยกว่าเพดานต่อรอบ",
       invalid_reward: "ข้อมูลรางวัลไม่ครบหรือไม่ถูกต้อง",
       invalid_package: "ข้อมูลแพ็กเกจไม่ถูกต้อง",
+      invalid_product: "ข้อมูลสินค้าไม่ครบหรือไม่ถูกต้อง",
+      invalid_product_image_url: "URL รูปสินค้าต้องเป็น HTTPS",
+      purchase_not_pending: "คำสั่งซื้อนี้ถูกจัดการไปแล้ว",
       member_not_found: "ไม่พบบัญชีสมาชิกด้วยอีเมลนี้",
       last_owner_cannot_be_removed: "ไม่สามารถลบ Owner คนสุดท้ายของระบบได้"
     };
@@ -285,9 +315,12 @@ async function loadDashboard() {
     el("metricPackages").textContent = fmt(data.metrics?.active_packages);
     el("metricOrders").textContent = fmt(data.metrics?.order_count);
     el("metricRedemptions").textContent = fmt(data.metrics?.redemption_count);
+    el("metricProducts").textContent = fmt(data.metrics?.active_products);
     renderGames(data.games || []);
     renderRewards(data.rewards || []);
     renderPackages(data.packages || []);
+    renderProducts(data.products || []);
+    renderStorePurchases(data.store_purchases || []);
     renderAdmins(data.admins || []);
     renderAudit(data.audit || []);
     setStatus("loginStatus", "ยืนยันสิทธิ์ Owner สำเร็จ", "good");
@@ -381,6 +414,97 @@ function renderPackages(rows) {
     const edit = document.createElement("button"); edit.className = "secondary"; edit.textContent = "แก้ไข";
     edit.addEventListener("click", () => editPackage(item));
     actions.append(edit); row.append(info, actions); list.append(row);
+  }
+}
+function renderProducts(rows) {
+  const list = el("storeProductList"); list.replaceChildren();
+  if (!rows.length) {
+    list.innerHTML = '<div class="empty">ยังไม่มีสินค้า — เพิ่มรายการสินค้าและกำหนดราคาเหรียญทองได้ที่ฟอร์มด้านบน</div>';
+    return;
+  }
+  for (const item of rows) {
+    const row = document.createElement("div"); row.className = "item";
+    const info = document.createElement("div"); info.className = "item-main";
+    const name = document.createElement("strong"); name.textContent = item.title;
+    const detail = document.createElement("small");
+    const silverEquivalent = Number(item.price_gold) * 100;
+    detail.textContent = fmt(item.price_gold) + " เหรียญทอง (= " + fmt(silverEquivalent) +
+      " เหรียญเงินตามอัตราอ้างอิง) • " + (item.stock == null ? "ไม่จำกัดสต็อก" : "คงเหลือ " + fmt(item.stock)) +
+      " • " + (item.is_active ? "เปิดขาย" : "ปิดขาย");
+    info.append(name, detail);
+    const actions = document.createElement("div"); actions.className = "item-actions";
+    const edit = document.createElement("button"); edit.className = "secondary"; edit.textContent = "แก้ไข";
+    edit.addEventListener("click", () => editStoreProduct(item));
+    const toggle = document.createElement("button"); toggle.className = item.is_active ? "danger" : "";
+    toggle.textContent = item.is_active ? "ปิดขาย" : "เปิดขาย";
+    toggle.addEventListener("click", () => toggleStoreProduct(item, !item.is_active));
+    actions.append(edit, toggle); row.append(info, actions); list.append(row);
+  }
+}
+function editStoreProduct(item) {
+  el("storeProductId").value = item.id;
+  el("storeProductTitle").value = item.title || "";
+  el("storeProductDescription").value = item.description || "";
+  el("storeProductImage").value = item.image_url || "";
+  el("storeProductPrice").value = item.price_gold;
+  el("storeProductStock").value = item.stock ?? "";
+  el("storeProductSort").value = item.sort_order ?? 100;
+  el("storeProductActive").checked = item.is_active === true;
+  el("storeProductTitle").focus();
+  setStatus("storeProductStatus", "กำลังแก้ไขสินค้า: " + item.title, "warn");
+}
+function clearStoreProductForm() {
+  el("storeProductForm").reset();
+  el("storeProductId").value = "";
+  el("storeProductSort").value = "100";
+  el("storeProductActive").checked = false;
+  setStatus("storeProductStatus", "");
+}
+async function toggleStoreProduct(item, active) {
+  try {
+    await api("toggle_product", { product_id: item.id, is_active: active });
+    await loadDashboard();
+  } catch (error) {
+    setStatus("storeProductStatus", error.message, "bad");
+  }
+}
+function renderStorePurchases(rows) {
+  const body = el("storePurchaseTable"); body.replaceChildren();
+  for (const item of rows) {
+    const tr = document.createElement("tr");
+    const values = [
+      dateTime(item.created_at), item.email || item.user_id,
+      item.product_title, fmt(item.quantity), fmt(item.total_gold),
+      item.status === "fulfilled" ? "จัดส่ง/รับสินค้าแล้ว" : item.status === "paid" ? "ชำระแล้ว • รอจัดสินค้า" : item.status
+    ];
+    for (const value of values) {
+      const td = document.createElement("td"); td.textContent = String(value); tr.append(td);
+    }
+    const action = document.createElement("td");
+    if (item.status === "paid") {
+      const button = document.createElement("button"); button.className = "secondary";
+      button.textContent = "ยืนยันจัดสินค้าแล้ว";
+      button.addEventListener("click", async () => {
+        if (!confirm("ยืนยันว่าจัดส่งหรือส่งมอบสินค้า " + item.product_title + " แล้ว?")) return;
+        button.disabled = true;
+        try {
+          await api("fulfill_store_purchase", { purchase_id: item.id });
+          await loadDashboard();
+        } catch (error) {
+          button.disabled = false;
+          alert(error.message);
+        }
+      });
+      action.append(button);
+    } else {
+      action.textContent = "—";
+    }
+    tr.append(action); body.append(tr);
+  }
+  if (!rows.length) {
+    const tr = document.createElement("tr"); const td = document.createElement("td");
+    td.colSpan = 7; td.textContent = "ยังไม่มีคำสั่งซื้อสินค้า";
+    tr.append(td); body.append(tr);
   }
 }
 function editPackage(item) {
@@ -506,6 +630,31 @@ el("packageForm").addEventListener("submit", async event => {
   finally { setBusy(button, false); }
 });
 el("clearPackageBtn").addEventListener("click", () => { el("packageForm").reset(); el("packageId").value = ""; el("packageBonus").value = "0"; });
+
+el("storeProductForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = event.submitter; setBusy(button, true);
+  try {
+    await api("save_product", {
+      id: el("storeProductId").value || null,
+      title: el("storeProductTitle").value,
+      description: el("storeProductDescription").value,
+      image_url: el("storeProductImage").value,
+      price_gold: Number(el("storeProductPrice").value),
+      stock: el("storeProductStock").value,
+      sort_order: Number(el("storeProductSort").value || 100),
+      is_active: el("storeProductActive").checked
+    });
+    clearStoreProductForm();
+    setStatus("storeProductStatus", "บันทึกสินค้าเรียบร้อย", "good");
+    await loadDashboard();
+  } catch (error) {
+    setStatus("storeProductStatus", error.message, "bad");
+  } finally {
+    setBusy(button, false);
+  }
+});
+el("clearStoreProductBtn").addEventListener("click", clearStoreProductForm);
 
 el("findMemberForm").addEventListener("submit", async event => {
   event.preventDefault(); setStatus("memberStatus", "กำลังค้นหาบัญชีสมาชิก...");
