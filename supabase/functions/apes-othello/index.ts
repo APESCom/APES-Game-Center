@@ -175,7 +175,7 @@ Deno.serve(async (req: Request) => {
       const busy = new Set((matchesResult.data || []).flatMap((m) => [m.player1_id,m.player2_id].filter(Boolean)));
       const profiles = new Map((profilesResult.data || []).map((p) => [p.id,p]));
       const players = (walletsResult.data || [])
-        .filter((w) => Number(w.earned_balance || 0) >= 2 && !busy.has(w.user_id))
+        .filter((w) => Number(w.earned_balance || 0) >= 5 && !busy.has(w.user_id))
         .map((w) => {
           const p = profiles.get(w.user_id);
           return { user_id: w.user_id, display_name: p?.display_name || p?.username || "สมาชิก" };
@@ -218,7 +218,7 @@ Deno.serve(async (req: Request) => {
       ]);
       if (myWallet.error || targetWallet.error || targetProfile.error || myMatch.error || targetMatch.error)
         throw myWallet.error || targetWallet.error || targetProfile.error || myMatch.error || targetMatch.error;
-      if (Number(myWallet.data?.earned_balance || 0) < 2 || Number(targetWallet.data?.earned_balance || 0) < 2 || !targetProfile.data)
+      if (Number(myWallet.data?.earned_balance || 0) < 5 || Number(targetWallet.data?.earned_balance || 0) < 5 || !targetProfile.data)
         return jsonResponse({ error: "invite_player_not_eligible" }, 422);
       if (myMatch.data?.length || targetMatch.data?.length)
         return jsonResponse({ error: "invite_player_busy" }, 409);
