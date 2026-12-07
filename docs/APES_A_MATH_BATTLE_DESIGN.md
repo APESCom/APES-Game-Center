@@ -1,7 +1,7 @@
 # APES A-MATH BATTLE — Game Design
 
 Version: 0.1 — Initial design
-Status: Core rules engine implemented; playable prototype and online/tournament systems not yet released
+Status: Local practice prototype and tournament-management foundation implemented; online multiplayer and prize issuance remain locked
 Project: APES GAME CENTER
 
 ## 1. Game identity
@@ -90,8 +90,8 @@ Initial supported operators: addition (+), subtraction (−), multiplication (×
 ## 9. Delivery phases
 
 1. **Rules and math engine — initial core implemented:** expression parsing, precedence-aware integer arithmetic, equation validation, 15 × 15 board placement checks, rack tile checks, opening-center rule, connection/continuity checks, basic tile scoring, and shuffled tile-bag/draw helpers. Automated test cases are added; execution status is tracked separately from source review.
-2. **Playable local prototype — next:** board UI, rack, legal moves, tile draw, turn flow, and basic computer opponent; no Silver issuance yet.
-3. **Online matches:** secure match creation/joining, authoritative turns, reconnect, timeouts, and result finalization.
+2. **Playable local prototype — implemented:** `amath.html` provides a 15 × 15 board, rack selection, placement validation, tile draws, scoring, pass turns, and a legal-move computer opponent. Local practice does not issue Silver.
+3. **Online matches — not released:** secure match creation/joining, authoritative turns, reconnect, timeouts, and result finalization are still required before public competition.
 4. **Silver rewards:** server-side reward policy, daily caps, idempotency, audit trail, and owner configuration.
 5. **Polish and release:** mobile usability, accessibility, anti-abuse tests, leaderboard, and end-to-end verification.
 
