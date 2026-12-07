@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1725">
+<meta name="description" content="APES CROSSWORD BATTLE — เกมต่อคำภาษาอังกฤษบนกระดาน 15×15 ฝึกกับ AI">
+<title>APES CROSSWORD BATTLE</title>
+<style>
+:root{--bg:#0d1725;--panel:#17263a;--panel2:#102034;--green:#35d07f;--text:#f4f7fb;--muted:#9fb0c3;--line:#2b4058;--gold:#ffd276;--red:#ff9389}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#1b324b 0,#0d1725 56%);color:var(--text);font:15px Arial,Tahoma,sans-serif}
+a{color:var(--green);text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px max(4%,calc((100% - 1240px)/2));background:#09111c;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-size:20px;font-weight:900;letter-spacing:1px;color:var(--green)}.brand span{color:#fff}
+.nav{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+main{max-width:1240px;margin:auto;padding:26px 16px 60px}
+.hero{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.kicker{color:var(--green);font-size:11px;font-weight:900;letter-spacing:2px}
+h1{font-size:clamp(27px,4vw,42px);margin:7px 0}h1 span{color:var(--green)}
+.hero p{color:var(--muted);line-height:1.7;margin:6px 0;max-width:760px}
+.pill{border:1px solid #45617a;color:#a8bdd2;background:#14253a;border-radius:99px;padding:8px 12px;font-size:11px;font-weight:800;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.panel{background:linear-gradient(145deg,#1a2b41,#132238);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 12px 28px #0002;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.panel-head h2{font-size:17px;margin:0}.panel-head small{color:var(--muted);font-size:11px}
+.scorebar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:13px}
+.scorebox{background:#0d1a2a;border:1px solid #31465d;border-radius:11px;padding:11px;text-align:center;min-width:0}
+.scorebox small{display:block;color:var(--muted);font-size:10px;letter-spacing:.3px}
+.scorebox strong{display:block;color:#f5f8fc;font-size:22px;margin-top:5px;font-variant-numeric:tabular-nums}
+.scorebox.current{border-color:rgba(53,208,127,.55);box-shadow:inset 0 0 18px #35d07f0d}.scorebox.current strong{color:var(--green)}
+.board-scroll{overflow:auto;padding:2px 2px 9px;overscroll-behavior-x:contain}
+.board{display:grid;grid-template-columns:repeat(15,minmax(31px,1fr));gap:3px;width:100%;min-width:520px;max-width:840px;margin:auto;padding:7px;background:linear-gradient(145deg,#376b72,#20494f);border:3px solid #4f8290;border-radius:11px;box-shadow:0 12px 26px #0005,inset 0 1px #ffffff30}
+.cell{position:relative;aspect-ratio:1;min-width:0;padding:0;border:1px solid #b3d0c0;border-radius:4px;background:linear-gradient(145deg,#f0e6c8,#d7c99f);color:#132a31;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;box-shadow:0 1px 1px #0003;transition:filter .12s,transform .12s}
+.cell:hover{filter:brightness(1.12);z-index:1}.cell:focus-visible{outline:3px solid #fff;outline-offset:1px}
+.cell .letter{font-size:clamp(12px,1.8vw,20px);line-height:1}
+.cell .points{position:absolute;right:2px;bottom:1px;font-size:clamp(7px,.8vw,10px);font-weight:700;line-height:1}
+.cell.tw{background:linear-gradient(145deg,#ed8d87,#cd5f69);color:#fff;border-color:#ffb6aa}
+.cell.dw{background:linear-gradient(145deg,#f6c1a0,#e68d78);color:#572c2a;border-color:#ffc9a6}
+.cell.tl{background:linear-gradient(145deg,#82c8ed,#4c9ed0);color:#103c5b;border-color:#b4e5ff}
+.cell.dl{background:linear-gradient(145deg,#b8dfef,#86bfdc);color:#16435a;border-color:#ddf4ff}
+.cell.center{background:linear-gradient(145deg,#f7db86,#e8b946);color:#674609;border-color:#fff0ad}
+.cell .bonus-label{font-size:clamp(6px,.75vw,9px);font-weight:900;letter-spacing:-.2px}
+.cell.filled{background:linear-gradient(145deg,#fff1cb,#e7d6a7);border:1px solid #a68b57;color:#17212a;box-shadow:0 2px 0 #9d8656}
+.cell.staged{background:linear-gradient(145deg,#c5f4d6,#7bdb9f);border:2px solid #1e9455;color:#063c24}
+.cell.staged::after{content:"";position:absolute;inset:1px;border-radius:2px;box-shadow:inset 0 0 0 1px #ffffff88;pointer-events:none}
+.rack-wrap{margin-top:12px;padding:13px;border:1px solid #3b5268;border-radius:12px;background:linear-gradient(135deg,#815d3d,#5c412e);box-shadow:inset 0 2px 5px #0004}
+.rack-title{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#ffedcf;font-size:12px;font-weight:900;margin-bottom:10px}
+.rack{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;min-height:53px}
+.tile{width:43px;height:49px;position:relative;border-radius:6px;border:1px solid #b39a67;background:linear-gradient(145deg,#fff4d6,#d8c49a);color:#1c2933;box-shadow:0 3px 0 #8d734b,0 5px 8px #0003;cursor:pointer;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:23px;transition:transform .12s,outline .12s}
+.tile:hover{transform:translateY(-3px)}.tile.selected{outline:3px solid #68f0a0;transform:translateY(-5px);box-shadow:0 5px 0 #8d734b,0 7px 12px #0005}
+.tile small{position:absolute;right:4px;bottom:3px;font-size:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+button.action{border:1px solid #405b72;background:#20354b;color:#eef6ff;border-radius:9px;padding:10px 14px;font-size:12px;font-weight:900;cursor:pointer;transition:.15s}
+button.action:hover{border-color:var(--green);transform:translateY(-1px)}
+button.action.primary{background:linear-gradient(135deg,#4ae394,#24b96d);border-color:#58e9a1;color:#082317}
+button.action.warn{color:#ffd89a;border-color:#8a6840}button.action:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.status{padding:12px 13px;margin-top:12px;border-radius:10px;background:#0e1b2b;border:1px solid #364d64;color:#c5d3e1;font-size:12px;line-height:1.65;min-height:45px}
+.status.good{border-color:#347b58;color:#9ff0bb}.status.bad{border-color:#96504c;color:#ffb2a9}.status.warn{border-color:#826a3c;color:#ffe0a3}
+.side{display:grid;gap:14px}
+.side h3{font-size:15px;margin:0 0 10px}
+.turnline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border-radius:9px;background:#0e1b2b;margin-bottom:8px}
+.turnline span{color:var(--muted);font-size:11px}.turnline strong{font-size:13px}
+.settings{display:grid;gap:8px}.settings label{color:var(--muted);font-size:11px;font-weight:700}
+select{width:100%;padding:10px;border:1px solid #425c75;border-radius:9px;background:#0d1a2a;color:#fff;font:inherit}
+.history{display:grid;gap:7px;max-height:250px;overflow:auto}
+.history-item{display:flex;justify-content:space-between;gap:10px;padding:9px 10px;background:#0d1a2a;border:1px solid #263d55;border-radius:8px;font-size:11px}
+.history-item span{color:#dce8f5;line-height:1.5}.history-item b{color:var(--green);white-space:nowrap}
+.rules{color:var(--muted);font-size:12px;line-height:1.75;padding-left:18px;margin:0}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.legend span{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px}
+.swatch{width:17px;height:17px;border-radius:4px;border:1px solid #ffffff55;display:inline-block;flex:0 0 17px}
+.note{color:var(--muted);font-size:10px;line-height:1.6;margin:12px 0 0}
+footer{text-align:center;padding:22px;color:var(--muted);background:#09111c;font-size:12px}
+.footer-brand{color:var(--green);font-weight:900}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.side .history-panel{grid-column:1/-1}}
+@media(max-width:560px){main{padding:20px 9px 42px}.panel{padding:10px;border-radius:12px}.side{grid-template-columns:1fr}.side .history-panel{grid-column:auto}.scorebox{padding:9px 5px}.scorebox strong{font-size:19px}.board{min-width:480px;gap:2px;padding:5px}.tile{width:39px;height:45px}.nav{gap:10px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">APES <span>GAME CENTER</span></a>
+  <nav class="nav"><a href="index.html">หน้าแรก</a><a href="games.html">คลังเกม</a><a href="amath.html">A-Math</a><a href="owner.html">Owner Center</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <div><div class="kicker">APES WORD ARENA • CLASSIC WORD GAME</div><h1>APES <span>CROSSWORD</span> BATTLE</h1><p>วางตัวอักษรต่อคำภาษาอังกฤษบนกระดาน 15×15 สร้างคำให้ได้คะแนนสูง ใช้ช่องโบนัสให้คุ้ม และวางแผนเอาชนะ AI</p></div>
+    <span class="pill">● PRACTICE MODE • PLAY VS AI</span>
+  </section>
+  <div class="layout">
+    <section class="panel">
+      <div class="panel-head"><h2>⚔️ สนาม CROSSWORD</h2><small>15 × 15 • 7 ตัวอักษรต่อมือ</small></div>
+      <div class="scorebar">
+        <div class="scorebox current" id="playerScoreBox"><small>YOUR SCORE</small><strong id="playerScore">0</strong></div>
+        <div class="scorebox"><small>ตัวอักษรในถุง</small><strong id="bagCount">0</strong></div>
+        <div class="scorebox" id="aiScoreBox"><small>AI SCORE</small><strong id="aiScore">0</strong></div>
+      </div>
+      <div class="board-scroll"><div id="board" class="board" role="grid" aria-label="กระดาน Crossword 15 คูณ 15"></div></div>
+      <div class="rack-wrap">
+        <div class="rack-title"><span>🧩 ตัวอักษรของคุณ</span><span id="rackCount">7 / 7</span></div>
+        <div id="rack" class="rack" aria-label="ตัวอักษรในมือ"></div>
+      </div>
+      <div class="actions">
+        <button class="action primary" id="playMove">ยืนยันการวางคำ</button>
+        <button class="action" id="undoMove">คืนหมากที่วาง</button>
+        <button class="action warn" id="passTurn">ผ่านตา</button>
+        <button class="action" id="newGame">เริ่มเกมใหม่</button>
+      </div>
+      <div id="status" class="status good" role="status" aria-live="polite">เลือกตัวอักษรบนแท่น แล้วแตะช่องบนกระดานเพื่อวางคำ ตาแรกต้องผ่านช่องดาวกลางกระดาน</div>
+    </section>
+    <aside class="side">
+      <section class="panel">
+        <h3>🎮 สถานะการแข่งขัน</h3>
+        <div class="turnline"><span>ตาปัจจุบัน</span><strong id="turnLabel">ตาของคุณ</strong></div>
+        <div class="turnline"><span>คู่แข่ง</span><strong>NEO AI</strong></div>
+        <div class="settings"><label for="difficulty">ระดับความยากของ AI</label><select id="difficulty"><option value="easy">ง่าย — ฝึกพื้นฐาน</option><option value="normal" selected>ปกติ — สมดุล</option><option value="hard">ยาก — เลือกคะแนนสูง</option></select></div>
+        <div class="legend">
+          <span><i class="swatch" style="background:#cd5f69"></i>TW คูณคำ 3 เท่า</span>
+          <span><i class="swatch" style="background:#e68d78"></i>DW คูณคำ 2 เท่า</span>
+          <span><i class="swatch" style="background:#4c9ed0"></i>TL คูณอักษร 3 เท่า</span>
+          <span><i class="swatch" style="background:#86bfdc"></i>DL คูณอักษร 2 เท่า</span>
+        </div>
+      </section>
+      <section class="panel history-panel">
+        <h3>📜 ประวัติการเล่น</h3>
+        <div id="history" class="history"><div class="note">ยังไม่มีการเดินคำ</div></div>
+      </section>
+      <section class="panel">
+        <h3>📖 กติกาเบื้องต้น</h3>
+        <ol class="rules">
+          <li>ผู้เล่นและ AI ผลัดกันวางตัวอักษรเพื่อสร้างคำภาษาอังกฤษ</li>
+          <li>คำแรกต้องผ่านช่องดาวตรงกลาง</li>
+          <li>คำใหม่ต้องวางแนวนอนหรือแนวตั้ง และเชื่อมกับคำเดิม</li>
+          <li>คำหลักและคำไขว้ทุกคำต้องอยู่ในพจนานุกรมของเกม</li>
+          <li>ช่องโบนัสคูณคะแนนเฉพาะครั้งแรกที่มีการวางตัวอักษร</li>
+          <li>ใช้ครบทั้ง 7 ตัวในตาเดียว รับโบนัสเพิ่ม 50 คะแนน</li>
+        </ol>
+        <p class="note">เวอร์ชันนี้เป็นโหมดฝึกกับ AI และใช้พจนานุกรมภาษาอังกฤษออฟไลน์ชุดเริ่มต้น ยังไม่เชื่อมเหรียญหรือการแข่งขันออนไลน์</p>
+      </section>
+    </aside>
+  </div>
+</main>
+<footer><span class="footer-brand">APES</span> GAME CENTER © 2026 • APES CROSSWORD BATTLE</footer>
+<script>
+"use strict";
+const SIZE=15,RACK_SIZE=7;
+const WORDS=new Set((
+"aa ab ad ae ag ah ai al am an ar as at aw ax ay ba be bi bo by da de do ed ee ef eh el em en er es et ew ex fa fe go ha he hi hm ho id if in is it jo ka ki la li lo ma me mi mm mo mu my na ne no nu od oe of oh oi ok om on op or os ow ox oy pa pe pi po qi re sh si so st ta te ti to uh um un up us we wo xi xu ya ye yo za " +
+"ace act add ado age ago aid aim air ale all and ant any ape apt arc are ark arm art ash ask ate awe awl axe aye bad bag ban bar bat bay bed bee beg bet bid big bin bit boa bob bog boo bow box boy bra bud bug bun bus but buy cab can cap car cat cob cod cog con cop cot cow coy cry cub cue cup cut dab dad dam day den dew did die dig dim dip dog dot dry due dug ear eat eel egg ego elf elk ell elm end era err eve eye fad fan far fat fax fed fee few fig fin fir fit fix flu fly foe fog for fox fry fun fur gag gap gas gel gem get gin gnu got gum gun gut guy gym had hag ham has hat hay hem hen her hid him hip his hit hog hop hot how hub hue hug hum hut ice icy ill imp ink inn ion ire irk its ivy jam jar jaw jay jet jig job jog jot joy jug jut keg ken key kid kin kit lab lad lag lap law lay led leg let lid lie lip lit log lot low lug mad man map mat max may men met mid mix mob mod mop mow mud mug mum nag nap net new nil nip nit nod nor not now nut oak oat odd off oft ohm oil old one opt orb ore our out owe owl own pad pal pan pat paw pay pea peg pen per pet pew pie pig pin pip pit ply pod pop pot pro pry pub pug pun pup put rag ram ran rap rat raw ray red rib rid rig rim rip rob rod roe rot row rub rue rug rum run rut rye sad sag sap sat saw say sea see set sew she shy sic sin sip sir sit six ski sky sly sob sod son sop sow spa spy sub sue sum sun sup tab tad tag tan tap tar tea tee ten the thy tic tie tin tip toe tog ton too top tow toy try tub tug two use van vat vet vex via vie vim vow wad wag wan war was wax way web wed wee wet who why wig win wit woe won woo wow yak yam yap yea yen yep yes yet yin yip you zap zen zip zoo " +
+"able acid acre aged also area army away baby back bake bald ball band bank bare bark barn base bath beak bead beam bean bear beat beef been beer bell belt bend best bias bike bill bind bird bite blue blur boat body bold bolt bomb bond bone book boom boot born boss both bowl bulk bull burn bush busy cage cake calm came camp cape card care cart case cash cast cave cell cent chef chew chin chip chop city clad clam clay clip clog club clue coal coat code coil coin cold come cook cool cope copy cork corn cost cozy crab crew crop crow cube cure curl cute cycle daily dairy dance dark data date dawn dead deal dear debt deck deep deer deny desk dial dice diet dirt dish disk dive dock does doll dome door dose down draw drew drop drum dual duck duel dull dust duty each earn ease east easy echo edge edit else exam exit face fact fair fall fame farm fast fate fear feed feel feet fell felt file fill film find fine fire firm fish five flag flat flea fled flew flex flip flow foam fold folk font food fool foot fork form fort four free frog from fuel fund fuse gain gale game gate gave gear gene gift girl give glad glow glue goat gold golf gone good grab gray grow gulf hair half hall hand hang hard harm hate have head heal hear heat held hell help here hero hide high hill hint hire hold hole holy home hood hook hope horn host hour huge hunt hurt idea idle inch into iron item jack jail jazz join joke jump junk just keen keep key kill kind king knee knew knot know lace lack laid lake lame lamp land lane late lazy lead leaf lean leap left lens lent less lets levy liar lice lick lied lie life lift like lily limb lime limit line link lint lion list live load loaf loan lock logo lone long look loop lord lose lost love luck lung lure made mail main make male mall many mark mass mast mate math meal mean meat meet melt menu mere mesh mess mile milk mill mind mine mint miss mode mold mole mood moon more most move much mule must name navy near neck need nest news next nice nick nine none noon nose note noun obey once only onto open oral oval over pace pack page paid pain pair pale palm pane park part pass past path peak pear peck peer peer peel peep pest pick pile pill pine pink pint pipe pith pity plan play plea plot plug plus poem poet pole poll pool poor pope pork port pose post pour pray prey pull pulp pure push putt quad quail quake queen quest quick quiet quilt quiz race rack rail rain rake ramp rang rank rare rate read real rear reef rein rest rice rich ride ring rise risk road roam roar robe rock role roll roof room root rope rose rose rower rude rule rush sack safe said sail sake sale salt same sand sane sang save scan scar seat seed seek seem seen self sell send sent sets ship shoe shop shot show shut sick side silk sill silo silt sine sing sink site size skate skin skip slab slam slap slip slow slug snap snow soap soar sock soft soil sold sole some song soon sort soul soup sour south span spat spec spin spit spot star stay step stew stop such suit sure swap swim tail take tale talk tall tame tank tape task team tear tell tend tent term test text than that them then they thin this thus tide tidy tied tier tile till tilt time tiny tire told toll tone tool took top tor town trap tree trio trip true tune turn twin type unit upon urge used user vain valid vase vast veal verb very vest veto vice view visa void vote wage wait wake walk wall want ward warm warn wash wasp wave weak wear weed week well went were west what when whip wide wife wild will wind wine wing wink wise wish with wolf wood wool word work worm wrap yard yarn year yell yeti yoga your zone zoom "
+).trim().toUpperCase().split(/\s+/));
+const LETTERS={
+A:[9,1],B:[2,3],C:[2,3],D:[4,2],E:[12,1],F:[2,4],G:[3,2],H:[2,4],I:[9,1],J:[1,8],K:[1,5],L:[4,1],M:[2,3],N:[6,1],O:[8,1],P:[2,3],Q:[1,10],R:[6,1],S:[4,1],T:[6,1],U:[4,1],V:[2,4],W:[2,4],X:[1,8],Y:[2,4],Z:[1,10]
+};
+const VALUES=Object.fromEntries(Object.entries(LETTERS).map(([letter,data])=>[letter,data[1]]));
+const BONUS=new Map();
+function addBonus(type,coords){for(const [r,c] of coords)BONUS.set(r+","+c,type)}
+const tw=[[0,0],[0,7],[0,14],[7,0],[7,14],[14,0],[14,7],[14,14]];
+const dw=[[1,1],[2,2],[3,3],[4,4],[7,7],[10,10],[11,11],[12,12],[13,13],[1,13],[2,12],[3,11],[4,10],[10,4],[11,3],[12,2],[13,1]];
+const tl=[[1,5],[1,9],[5,1],[5,5],[5,9],[5,13],[9,1],[9,5],[9,9],[9,13],[13,5],[13,9]];
+const dl=[[0,3],[0,11],[2,6],[2,8],[3,0],[3,7],[3,14],[6,2],[6,6],[6,8],[6,12],[7,3],[7,11],[8,2],[8,6],[8,8],[8,12],[11,0],[11,7],[11,14],[12,6],[12,8],[14,3],[14,11]];
+addBonus("tw",tw);addBonus("dw",dw);addBonus("tl",tl);addBonus("dl",dl);BONUS.set("7,7","center");
+const $=id=>document.getElementById(id);
+let nextTileId=1;
+function shuffle(array){for(let i=array.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[array[i],array[j]]=[array[j],array[i]]}return array}
+function emptyBoard(){return Array.from({length:SIZE},()=>Array(SIZE).fill(null))}
+function makeBag(){const bag=[];for(const [letter,[count,points]] of Object.entries(LETTERS)){for(let i=0;i<count;i++)bag.push({id:nextTileId++,letter,points})}return shuffle(bag)}
+function drawTiles(rack,bag,count){for(let i=0;i<count&&bag.length;i++)rack.push(bag.pop())}
+function cloneBoard(board){return board.map(row=>row.map(tile=>tile?{...tile}:null))}
+function key(r,c){return r+","+c}
+function inBounds(r,c){return r>=0&&r<SIZE&&c>=0&&c<SIZE}
+function readWord(board,overlay,r,c,dr,dc){
+  let sr=r,sc=c;
+  while(inBounds(sr-dr,sc-dc)&&(overlay.has(key(sr-dr,sc-dc))||board[sr-dr][sc-dc])){sr-=dr;sc-=dc}
+  const cells=[],letters=[];let rr=sr,cc=sc;
+  while(inBounds(rr,cc)){
+    const tile=overlay.get(key(rr,cc))||board[rr][cc];if(!tile)break;
+    cells.push([rr,cc]);letters.push(tile.letter);rr+=dr;cc+=dc;
+  }
+  return {word:letters.join(""),cells,start:[sr,sc]};
+}
+function bonusFor(r,c){return BONUS.get(key(r,c))||""}
+function scoreWord(word,board,overlay){
+  let base=0,wordMult=1;
+  for(const [r,c] of word.cells){
+    const staged=overlay.has(key(r,c)),tile=overlay.get(key(r,c))||board[r][c];
+    let letterMult=1;
+    if(staged){const bonus=bonusFor(r,c);if(bonus==="dl")letterMult=2;if(bonus==="tl")letterMult=3;if(bonus==="dw"||bonus==="center")wordMult*=2;if(bonus==="tw")wordMult*=3}
+    base+=tile.points*letterMult;
+  }
+  return base*wordMult;
+}
+function validateMove(board,rack,placements,wordSet=WORDS){
+  const fail=error=>({valid:false,error});
+  if(!Array.isArray(placements)||!placements.length)return fail("ยังไม่ได้วางตัวอักษร");
+  const overlay=new Map(),used=new Set();
+  for(const p of placements){
+    if(!inBounds(p.row,p.col)||!p.letter||!/^[A-Z]$/.test(p.letter))return fail("ตำแหน่งหรือตัวอักษรไม่ถูกต้อง");
+    const k=key(p.row,p.col);if(overlay.has(k)||board[p.row][p.col])return fail("ช่องนี้มีตัวอักษรอยู่แล้ว");
+    const tile=rack.find(t=>t.id===p.tileId);
+    if(!tile||used.has(tile.id)||tile.letter!==p.letter)return fail("ตัวอักษรที่เลือกไม่อยู่บนแท่น");
+    used.add(tile.id);overlay.set(k,{letter:tile.letter,points:tile.points,tileId:tile.id});
+  }
+  const sameRow=placements.every(p=>p.row===placements[0].row),sameCol=placements.every(p=>p.col===placements[0].col);
+  if(placements.length>1&&!sameRow&&!sameCol)return fail("วางคำได้เพียงแนวนอนหรือแนวตั้งในหนึ่งตา");
+  const horizontal=placements.length===1?true:sameRow;
+  const axis=horizontal?[0,1]:[1,0];
+  const ordered=[...placements].sort((a,b)=>horizontal?a.col-b.col:a.row-b.row);
+  for(let i=ordered[0][horizontal?"col":"row"];i<=ordered.at(-1)[horizontal?"col":"row"];i++){
+    const r=horizontal?ordered[0].row:i,c=horizontal?i:ordered[0].col;
+    if(!overlay.has(key(r,c))&&!board[r][c])return fail("มีช่องว่างคั่นระหว่างตัวอักษร");
+  }
+  const boardHasTiles=board.some(row=>row.some(Boolean));
+  if(!boardHasTiles){
+    if(!placements.some(p=>p.row===7&&p.col===7))return fail("คำแรกต้องผ่านช่องดาวตรงกลางกระดาน");
+  }else{
+    let connected=false;
+    for(const p of placements)for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]])if(inBounds(p.row+dr,p.col+dc)&&board[p.row+dr][p.col+dc])connected=true;
+    if(!connected)return fail("คำใหม่ต้องเชื่อมกับตัวอักษรที่อยู่บนกระดาน");
+  }
+  const words=new Map();
+  const addWord=(dr,dc,r,c)=>{
+    const found=readWord(board,overlay,r,c,dr,dc);
+    if(found.word.length>1)words.set(found.word+"@"+found.start.join(","),found);
+  };
+  for(const p of placements){addWord(0,1,p.row,p.col);addWord(1,0,p.row,p.col)}
+  if(!words.size)return fail("การวางครั้งนี้ยังไม่เกิดคำที่สมบูรณ์");
+  for(const found of words.values())if(!wordSet.has(found.word))return fail("ไม่พบคำ ""+found.word+"" ในพจนานุกรมเกม");
+  let score=0;for(const found of words.values())score+=scoreWord(found,board,overlay);
+  if(placements.length===RACK_SIZE)score+=50;
+  return {valid:true,score,words:[...words.values()].map(w=>w.word),placements:placements.map(p=>({...p}))};
+}
+function finishResult(s){
+  const playerLeft=s.playerRack.reduce((a,t)=>a+t.points,0),aiLeft=s.aiRack.reduce((a,t)=>a+t.points,0);
+  if(s.bag.length===0&&(s.playerRack.length===0||s.aiRack.length===0)){
+    s.playerScore+=aiLeft-playerLeft;s.aiScore+=playerLeft-aiLeft;
+    return true;
+  }
+  if(s.passes>=4){s.playerScore-=playerLeft;s.aiScore-=aiLeft;return true}
+  return false;
+}
+let state;
+function status(message,kind="good"){$("status").textContent=message;$("status").className="status "+kind}
+function newState(){
+  const bag=makeBag(),playerRack=[],aiRack=[];drawTiles(playerRack,bag,RACK_SIZE);drawTiles(aiRack,bag,RACK_SIZE);
+  state={board:emptyBoard(),bag,playerRack,aiRack,playerScore:0,aiScore:0,turn:"player",staged:[],selected:null,passes:0,history:[],busy:false,finished:false};
+  status("เริ่มเกมใหม่แล้ว — เลือกตัวอักษร แล้ววางคำแรกให้ผ่านช่องดาวกลางกระดาน");render();
+}
+function bonusLabel(type){return ({tw:"TW",dw:"DW",tl:"TL",dl:"DL",center:"★"})[type]||""}
+function renderBoard(){
+  let html="";
+  for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){
+    const staged=state.staged.find(p=>p.row===r&&p.col===c),tile=staged||state.board[r][c],bonus=bonusFor(r,c);
+    const classes=["cell",tile?"filled":"",staged?"staged":"",!tile?bonus:""].filter(Boolean).join(" ");
+    const inner=tile?'<span class="letter">'+tile.letter+'</span><span class="points">'+tile.points+'</span>':'<span class="bonus-label">'+bonusLabel(bonus)+'</span>';
+    html+='<button class="'+classes+'" type="button" role="gridcell" data-cell="'+r+','+c+'" aria-label="แถว '+(r+1)+' คอลัมน์ '+(c+1)+(tile?", "+tile.letter:"")+'">'+inner+'</button>';
+  }
+  $("board").innerHTML=html;
+}
+function renderRack(){
+  $("rack").innerHTML=state.playerRack.map(tile=>'<button type="button" class="tile '+(state.selected===tile.id?"selected":"")+'" data-rack="'+tile.id+'" aria-label="ตัวอักษร '+tile.letter+' คะแนน '+tile.points+'">'+tile.letter+'<small>'+tile.points+'</small></button>').join("");
+  $("rackCount").textContent=state.playerRack.length+" / "+RACK_SIZE;
+}
+function renderHistory(){
+  $("history").innerHTML=state.history.length?state.history.slice().reverse().map(item=>'<div class="history-item"><span>'+item.label+'</span><b>+'+item.score+'</b></div>').join(""):'<div class="note">ยังไม่มีการเดินคำ</div>';
+}
+function render(){
+  renderBoard();renderRack();renderHistory();
+  $("playerScore").textContent=state.playerScore;$("aiScore").textContent=state.aiScore;$("bagCount").textContent=state.bag.length;
+  $("playerScoreBox").classList.toggle("current",state.turn==="player"&&!state.finished);
+  $("aiScoreBox").classList.toggle("current",state.turn==="ai"&&!state.finished);
+  $("turnLabel").textContent=state.finished?"จบเกม":state.turn==="player"?"ตาของคุณ":state.busy?"AI กำลังคิด...":"ตาของ AI";
+  $("playMove").disabled=state.turn!=="player"||state.busy||state.finished||!state.staged.length;
+  $("undoMove").disabled=state.turn!=="player"||state.busy||state.finished||!state.staged.length;
+  $("passTurn").disabled=state.turn!=="player"||state.busy||state.finished;
+  $("newGame").disabled=false;
+}
+function previewMove(){
+  if(!state.staged.length)return;
+  const result=validateMove(state.board,state.playerRack,state.staged);
+  if(result.valid)status("คำถูกต้อง: "+result.words.join(" • ")+" | คะแนนที่จะได้รับ "+result.score+" คะแนน","good");
+  else status(result.error,"warn");
+}
+function placeAt(row,col){
+  if(state.turn!=="player"||state.busy||state.finished)return;
+  const stagedIndex=state.staged.findIndex(p=>p.row===row&&p.col===col);
+  if(stagedIndex>=0){const [removed]=state.staged.splice(stagedIndex,1);state.selected=removed.tileId;render();previewMove();return}
+  if(state.board[row][col]||!state.selected)return;
+  const tile=state.playerRack.find(t=>t.id===state.selected);if(!tile)return;
+  state.staged.push({row,col,letter:tile.letter,points:tile.points,tileId:tile.id});state.selected=null;render();previewMove();
+}
+function undoStaged(){
+  if(!state.staged.length)return;
+  state.staged=[];state.selected=null;render();status("ตัวอักษรที่วางค้างไว้ถูกคืนทั้งหมด");
+}
+function addHistory(label,score){state.history.push({label,score});if(state.history.length>30)state.history.shift()}
+function commitMove(who,move){
+  const s=state,rack=who==="player"?s.playerRack:s.aiRack;
+  for(const p of move.placements){s.board[p.row][p.col]={letter:p.letter,points:p.points};}
+  const used=new Set(move.placements.map(p=>p.tileId));
+  for(let i=rack.length-1;i>=0;i--)if(used.has(rack[i].id))rack.splice(i,1);
+  drawTiles(rack,s.bag,Math.min(move.placements.length,s.bag.length));
+  if(who==="player")s.playerScore+=move.score;else s.aiScore+=move.score;
+  s.passes=0;addHistory((who==="player"?"คุณ":"NEO AI")+" ต่อคำ "+move.words.join(" • "),move.score);
+}
+function endGame(){
+  state.finished=true;state.busy=false;
+  const winner=state.playerScore>state.aiScore?"คุณชนะ!":state.playerScore<state.aiScore?"NEO AI ชนะ":"เสมอกัน";
+  status("จบเกม — "+winner+" | คะแนนสุดท้าย "+state.playerScore+" : "+state.aiScore,"good");
+  render();
+}
+function submitMove(){
+  if(state.turn!=="player"||state.busy||state.finished||!state.staged.length)return;
+  const result=validateMove(state.board,state.playerRack,state.staged);
+  if(!result.valid){status(result.error,"bad");return}
+  const placed=state.staged.map(p=>({...p}));
+  commitMove("player",result);state.staged=[];state.selected=null;
+  if(finishResult(state)){endGame();return}
+  state.turn="ai";state.busy=true;status("คุณวาง "+result.words.join(" • ")+" ได้ "+result.score+" คะแนน — NEO AI กำลังคิด...","good");render();
+  window.setTimeout(runAI,120);
+}
+function findAIMove(level){
+  const board=state.board,rack=state.aiRack,candidates=[];
+  const existing=board.some(row=>row.some(Boolean));
+  for(const word of WORDS){
+    if(word.length<2||word.length>7)continue;
+    for(const vertical of [false,true]){
+      for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){
+        const endR=r+(vertical?word.length-1:0),endC=c+(vertical?0:word.length-1);
+        if(endR>=SIZE||endC>=SIZE)continue;
+        if(!existing&&!(r<=7&&endR>=7&&c<=7&&endC>=7))continue;
+        const placements=[],used=new Set();let fits=true;
+        for(let i=0;i<word.length;i++){
+          const rr=r+(vertical?i:0),cc=c+(vertical?0:i),cell=board[rr][cc];
+          if(cell){if(cell.letter!==word[i]){fits=false;break}continue}
+          const tile=rack.find(t=>t.letter===word[i]&&!used.has(t.id));
+          if(!tile){fits=false;break}
+          used.add(tile.id);placements.push({row:rr,col:cc,letter:tile.letter,points:tile.points,tileId:tile.id});
+        }
+        if(!fits||!placements.length)continue;
+        const checked=validateMove(board,rack,placements);
+        if(checked.valid)candidates.push(checked);
+      }
+    }
+  }
+  if(!candidates.length)return null;
+  candidates.sort((a,b)=>b.score-a.score);
+  if(level==="hard")return candidates[0];
+  if(level==="normal")return candidates[Math.floor(Math.random()*Math.min(6,candidates.length))];
+  const pool=candidates.slice(0,Math.min(18,candidates.length));
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function runAI(){
+  if(state.finished)return;
+  let move;
+  try{move=findAIMove($("difficulty").value)}catch(error){console.error(error);move=null}
+  if(move){
+    commitMove("ai",move);
+    status("NEO AI ต่อคำ "+move.words.join(" • ")+" ได้ "+move.score+" คะแนน — ตาของคุณ","warn");
+  }else{
+    state.passes++;addHistory("NEO AI ผ่านตา",0);status("NEO AI ไม่มีคำที่วางได้ จึงผ่านตา — ตาของคุณ","warn");
+  }
+  if(finishResult(state)){endGame();return}
+  state.turn="player";state.busy=false;render();
+}
+function passTurn(){
+  if(state.turn!=="player"||state.busy||state.finished)return;
+  if(state.staged.length)undoStaged();
+  state.passes++;addHistory("คุณผ่านตา",0);
+  if(finishResult(state)){endGame();return}
+  state.turn="ai";state.busy=true;status("คุณผ่านตา — NEO AI กำลังคิด...","warn");render();window.setTimeout(runAI,100);
+}
+$("board").addEventListener("click",event=>{
+  const cell=event.target.closest("[data-cell]");if(!cell)return;
+  const [row,col]=cell.dataset.cell.split(",").map(Number);placeAt(row,col);
+});
+$("rack").addEventListener("click",event=>{
+  const tileButton=event.target.closest("[data-rack]");if(!tileButton||state.turn!=="player"||state.busy||state.finished)return;
+  const id=Number(tileButton.dataset.rack);state.selected=state.selected===id?null:id;render();
+});
+$("playMove").addEventListener("click",submitMove);
+$("undoMove").addEventListener("click",undoStaged);
+$("passTurn").addEventListener("click",passTurn);
+$("newGame").addEventListener("click",()=>{if(!state.finished&&state.history.length&&!window.confirm("เริ่มเกมใหม่และยกเลิกเกมปัจจุบันหรือไม่?"))return;newState()});
+newState();
+</script>
+</body>
+</html>
