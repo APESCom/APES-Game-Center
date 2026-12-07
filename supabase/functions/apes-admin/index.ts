@@ -88,7 +88,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const ownerOnly = new Set([
-      "update_game_rule", "save_reward", "toggle_reward",
+      "dashboard", "update_game_rule", "save_reward", "toggle_reward",
       "save_package", "set_admin_role", "find_member",
     ]);
     if (ownerOnly.has(body.action) && adminRow.admin_role !== "owner") {
