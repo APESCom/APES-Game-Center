@@ -174,10 +174,8 @@ let pollBusy = false;
 let actionBusy = false;
 let pollTimer = null;
 let currentSilver = 0;
-let presenceChannel = null;
 let presenceRefreshTimer = null;
 let onlineRefreshBusy = false;
-let onlineUserIds = [];
 
 function setStatus(id, message, kind = "") {
   const node = $(id); node.textContent = message || ""; node.className = "status" + (kind ? " " + kind : "");
@@ -486,17 +484,11 @@ async function refreshState() {
   } catch (_) {}
 }
  
-function presenceIds() {
-  if (!presenceChannel) return [];
-  const state = presenceChannel.presenceState();
-  return [...new Set(Object.values(state).flat().map(x => x.user_id).filter(id => typeof id === "string" && id !== session?.user?.id))];
-}
 async function refreshOnlinePlayers() {
   if (!session || onlineRefreshBusy) return;
   onlineRefreshBusy = true;
   try {
-    onlineUserIds = presenceIds();
-    const result = await api("online_players", { user_ids: onlineUserIds });
+    const result = await api("online_players");
     const root = $("onlinePlayers"); root.replaceChildren();
     if (!result.players.length) {
       const empty = document.createElement("div"); empty.className = "empty";
@@ -572,23 +564,33 @@ async function respondChallenge(inviteId, accept) {
   } catch (error) { setStatus("lobbyStatus", error.message, "bad"); }
   finally { actionBusy = false; await refreshIncomingInvites(); await refreshOnlinePlayers(); }
 }
+async function heartbeatOnline() {
+  try {
+    await api("presence_heartbeat");
+    await refreshOnlinePlayers();
+  } catch (error) {
+    const root = $("onlinePlayers");
+    root.replaceChildren();
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "เชื่อมต่อสถานะออนไลน์ไม่สำเร็จ: " + error.message;
+    root.append(empty);
+  }
+}
 async function startPresence() {
   if (!session) return;
-  if (presenceChannel) await client.removeChannel(presenceChannel);
-  presenceChannel = client.channel("othello-online", { config: { presence: { key: session.user.id } } });
-  presenceChannel.on("presence", { event: "sync" }, () => refreshOnlinePlayers());
-  presenceChannel.subscribe(async status => {
-    if (status === "SUBSCRIBED") {
-      const name = session.user.user_metadata?.display_name || session.user.user_metadata?.username ||
-        session.user.email?.split("@")[0] || "สมาชิก";
-      await presenceChannel.track({ user_id: session.user.id, display_name: name, online_at: new Date().toISOString() });
-      await refreshOnlinePlayers();
-    }
-  });
   if (presenceRefreshTimer) clearInterval(presenceRefreshTimer);
-  presenceRefreshTimer = window.setInterval(() => { refreshOnlinePlayers(); refreshIncomingInvites(); }, 5000);
+
+  await heartbeatOnline();
   await refreshIncomingInvites();
+
+  presenceRefreshTimer = window.setInterval(() => {
+    if (!session) return;
+    heartbeatOnline();
+    refreshIncomingInvites();
+  }, 10000);
 }
+
 
 async function initialize() {
   const { data, error } = await client.auth.getSession();
@@ -624,7 +626,6 @@ client.auth.onAuthStateChange((_event, nextSession) => {
     if (!session) {
       if (pollTimer) clearInterval(pollTimer);
       if (presenceRefreshTimer) clearInterval(presenceRefreshTimer);
-      if (presenceChannel) { client.removeChannel(presenceChannel); presenceChannel = null; }
       $("gameContent").classList.add("hidden");
       $("loginNotice").classList.remove("hidden");
     } else if ($("loginNotice").classList.contains("hidden") === false) {
