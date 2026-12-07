@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   validateEquation, tokenizeExpression, evaluateTokens,
   createEmptyBoard, validatePlacement, DEFAULT_TILE_DISTRIBUTION,
-} from "../assets/js/amath-engine.js";
+} from "../assets/js/amath-engine.mjs";
 
 test("validates basic arithmetic equations", () => {
   assert.equal(validateEquation("2+3=5").valid, true);
