@@ -169,7 +169,7 @@ footer{text-align:center;padding:22px;color:var(--muted);background:#09111c;font
       <div class="admin-field"><label for="newRegOpen">เปิดรับสมัคร</label><input id="newRegOpen" type="datetime-local" required></div>
       <div class="admin-field"><label for="newRegClose">ปิดรับสมัคร</label><input id="newRegClose" type="datetime-local" required></div>
       <div class="admin-field"><label for="newTournamentStart">วันเริ่มแข่งขัน</label><input id="newTournamentStart" type="datetime-local" required></div>
-      <div class="admin-field full"><label>รางวัล Silver Coin ของแต่ละอันดับ (ตั้ง 0 เพื่อไม่จ่ายรางวัล)</label><div class="prize-inputs" id="prizeInputs"></div><p class="muted-note">รางวัลรวมต่อทัวร์นาเมนต์ไม่เกิน 100,000 Silver • เจ้าของต้องยืนยันการจ่ายหลังตรวจผลการแข่งขัน</p></div>
+      <div class="admin-field full"><label>รางวัล Silver Coin ของแต่ละอันดับ (ตั้ง 0 เพื่อไม่จ่ายรางวัล)</label><div class="prize-inputs" id="prizeInputs"></div><p class="muted-note">รางวัลรวมไม่เกิน 100,000 Silver • ใช้ Silver ที่ได้รับจริงในกระเป๋า Owner ผู้สนับสนุน • เจ้าของต้องยืนยันจ่ายหลังตรวจผล</p></div>
       <div class="admin-field full"><button class="action primary" type="submit">สร้างทัวร์นาเมนต์ฉบับร่าง</button></div>
     </form>
     <div id="ownerTournamentMessage" class="status" role="status" aria-live="polite" style="margin-top:10px">กำลังตรวจสอบสิทธิ์เจ้าของระบบ...</div>
@@ -672,7 +672,7 @@ function setDefaultDateInputs(){
 }
 function drawPrizeInputs(){
   const count=Number($("newPrizePlaces").value);
-  const defaults=[1000,500,250,150,100,75,50,40,30,20];
+  const defaults=count===3?[8,4,2]:[5,3,2,1,1,1,1,0,0,0];
   $("prizeInputs").innerHTML=Array.from({length:10},(_,i)=>'<label>อันดับ '+(i+1)+'<input type="number" id="prize'+(i+1)+'" min="0" max="100000" step="1" value="'+(i<count?defaults[i]:0)+'" '+(i<count?"":"disabled")+'></label>').join("");
 }
 async function refreshOwnerDashboard(){
