@@ -252,6 +252,7 @@ function renderMatch() {
   $("matchArea").classList.toggle("hidden", status !== "active" && status !== "finished");
   if (status === "waiting") {
     $("turnBadge").textContent = "รอคู่แข่ง";
+    $("noMatch").textContent = "ห้องเปิดรอคู่แข่งแล้ว ระบบกันไว้ 2 Silver และจะคืนให้เมื่อยกเลิกหรือหมดเวลา";
   } else if (status === "active") {
     const isTurn = currentMatch.current_turn_user_id === session.user.id;
     $("turnBadge").textContent = isTurn ? "ตาคุณเดิน" : "รอ " + playerName(currentMatch.current_turn_user_id) + " เดิน";
@@ -297,7 +298,7 @@ function renderWaitingRooms(rows) {
     const sub = document.createElement("small"); sub.textContent = "วางเงินประกัน 2 Silver • รอคู่แข่ง";
     info.append(name, sub);
     const button = document.createElement("button"); button.className = "primary"; button.textContent = "เข้าร่วม";
-    button.disabled = actionBusy || currentSilver < 2 || !!currentMatch;
+    button.disabled = actionBusy || currentSilver < 2 || !!(currentMatch && ["waiting","active"].includes(currentMatch.status));
     button.addEventListener("click", () => joinMatch(room.id));
     item.append(info, button); root.append(item);
   }
@@ -316,13 +317,10 @@ async function refreshLobby(quiet = false) {
         await loadMatch(mine.id, true);
       }
       $("myWaitingPanel").classList.toggle("hidden", mine.status !== "waiting");
-      $("noMatch").classList.toggle("hidden", mine.status === "waiting");
       if (mine.status === "waiting") {
         currentMatch = { ...mine };
+        renderMatch();
         $("turnBadge").textContent = "ห้องของคุณกำลังรอคู่แข่ง";
-        $("matchArea").classList.add("hidden");
-        $("noMatch").classList.remove("hidden");
-        $("noMatch").textContent = "ห้องเปิดรอคู่แข่งแล้ว ระบบกันไว้ 2 Silver และจะคืนให้เมื่อยกเลิกหรือหมดเวลา";
       }
       $("createButton").disabled = true;
     } else {
