@@ -100,7 +100,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
       <h2>⚔️ ห้องแข่งขัน</h2>
       <div class="wallet"><div><small>เหรียญเงินที่ใช้แข่งขันได้</small><span class="note">ต้องมีอย่างน้อย 2 Silver</span></div><strong id="silverBalance">—</strong></div>
       <div class="actions">
-        <button class="primary" id="createButton">＋ สร้างห้องแข่งขัน</button>
+        <button class="primary" id="randomButton">🎲 สุ่มคู่แข่ง / เข้าคิวอัตโนมัติ</button>\n        <button class="secondary" id="createButton">＋ สร้างห้องแข่งขันเอง</button>
         <button class="secondary" id="refreshButton">↻ รีเฟรชห้อง</button>
       </div>
       <p class="note" style="margin:12px 0 0">เมื่อสร้างหรือเข้าห้อง ระบบจะกันไว้ 2 Silver ต่อคนชั่วคราว เมื่อจบเกมผู้ชนะได้คืน 2 Silver ส่วนผู้แพ้เสีย 2 Silver เหรียญที่ถูกหักจะออกจากระบบ ไม่ได้โอนให้ผู้ชนะ หากเสมอหรือยกเลิกห้องก่อนเริ่ม จะคืนให้ทั้งสองฝ่าย/เจ้าของห้อง</p>
@@ -346,19 +346,49 @@ async function refreshLobby(quiet = false) {
         renderMatch();
         $("turnBadge").textContent = "ห้องของคุณกำลังรอคู่แข่ง";
       }
-      $("createButton").disabled = true;
+      $("createButton").disabled = true;\n      $("randomButton").disabled = true;
     } else {
       $("myWaitingPanel").classList.add("hidden");
       if (currentMatch && ["waiting","active"].includes(currentMatch.status)) currentMatch = null;
       if (!currentMatch || ["cancelled","expired"].includes(currentMatch.status)) currentMatch = null;
       if (!currentMatch) renderMatch();
-      $("createButton").disabled = currentSilver < 2;
+      $("createButton").disabled = currentSilver < 2;\n      $("randomButton").disabled = currentSilver < 2;
     }
     if (!quiet) setStatus("lobbyStatus", "อัปเดตสนามแข่งขันแล้ว", "good");
   } catch (error) {
     if (!quiet) setStatus("lobbyStatus", error.message, "bad");
   } finally {
     pollBusy = false;
+  }
+}
+async function randomMatchmaking() {
+  if (actionBusy) return;
+  if (currentSilver < 2) { setStatus("lobbyStatus", "คุณต้องมีอย่างน้อย 2 Silver เพื่อเข้าคิว", "bad"); return; }
+  if (currentMatch && ["waiting","active"].includes(currentMatch.status)) {
+    setStatus("lobbyStatus", "คุณมีห้องหรือแมตช์ที่กำลังดำเนินอยู่แล้ว", "bad"); return;
+  }
+  actionBusy = true; $("randomButton").disabled = true;
+  try {
+    const lobby = await api("lobby");
+    currentSilver = Number(lobby.silver_balance || 0);
+    const waiting = lobby.waiting_matches || [];
+    if (waiting.length) {
+      const chosen = waiting[Math.floor(Math.random() * waiting.length)];
+      setStatus("lobbyStatus", "สุ่มพบห้องของ " + chosen.player1_name + " กำลังเข้าร่วม...", "good");
+      await api("join_match", { match_id: chosen.id });
+      await loadMatch(chosen.id, true);
+      setStatus("lobbyStatus", "จับคู่สำเร็จ! คุณเล่นฝั่งขาว", "good");
+    } else {
+      const created = await api("create_match");
+      currentMatch = { id: created.result.match_id, status: "waiting" };
+      setStatus("lobbyStatus", "เข้าคิวสุ่มแล้ว กำลังรอสมาชิกคนอื่นที่กดสุ่มคู่แข่ง...", "good");
+    }
+    await refreshLobby(true);
+  } catch (error) { setStatus("lobbyStatus", error.message, "bad"); }
+  finally {
+    actionBusy = false;
+    await refreshLobby(true);
+    $("randomButton").disabled = currentSilver < 2 || !!(currentMatch && ["waiting","active"].includes(currentMatch.status));
   }
 }
 async function createMatch() {
@@ -551,7 +581,7 @@ async function startPresence() {
     await refreshLobby(true);
   }, 2500);
 }
-$("createButton").addEventListener("click", createMatch);
+$("createButton").addEventListener("click", createMatch);\n$("randomButton").addEventListener("click", randomMatchmaking);
 $("refreshButton").addEventListener("click", () => refreshLobby());
 $("stateButton").addEventListener("click", () => currentMatch?.id && loadMatch(currentMatch.id));
 $("cancelButton").addEventListener("click", cancelMatch);
