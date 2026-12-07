@@ -1453,7 +1453,27 @@ async function submitGameScore() {
     await loadLeaderboard();
   } catch (error) {
     console.error("Game score submission failed:", error);
-    scoreSaveText.textContent = "บันทึกคะแนนไม่สำเร็จ รอบนี้จะไม่ถูกนำไปจัดอันดับ กรุณาลองใหม่";
+
+    let errorCode = "";
+    try {
+      const response = error?.context;
+      if (response && typeof response.clone === "function") {
+        const responseBody = await response.clone().json();
+        errorCode = responseBody?.error || "";
+      }
+    } catch (_) {
+      // Keep the generic message when the response body is unavailable.
+    }
+
+    const messages = {
+      score_exceeds_time_limit: "คะแนนสูงเกินกว่าเวลารอบแข่งขันที่บันทึกไว้ รอบนี้ยังไม่ถูกจัดอันดับ กรุณาเล่นใหม่",
+      run_too_short: "รอบแข่งขันสั้นเกินไป กรุณาเริ่มเกมใหม่",
+      run_expired: "รอบแข่งขันหมดเวลาแล้ว กรุณาเริ่มเกมใหม่",
+      run_not_found_or_already_finished: "รอบแข่งขันนี้ถูกใช้ไปแล้ว กรุณาเริ่มเกมใหม่"
+    };
+
+    scoreSaveText.textContent = messages[errorCode]
+      || "บันทึกคะแนนไม่สำเร็จ รอบนี้จะไม่ถูกนำไปจัดอันดับ กรุณาลองใหม่";
   }
 }
 
