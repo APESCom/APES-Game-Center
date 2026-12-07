@@ -89,6 +89,15 @@ select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radi
 .online-actions{display:flex;gap:8px;flex-wrap:wrap}.online-status{min-height:22px;color:#aee8ca;font-size:13px;line-height:1.6}
 .online-playerbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .online-note{padding:9px 11px;border:1px solid #6d5732;border-radius:8px;background:#30291b;color:#f0dfb6;font-size:11px;line-height:1.6}
+.online-duel-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:12px 0}
+.duel-tool-card{padding:12px;border:1px solid var(--line);border-radius:10px;background:#0e1b2c;min-width:0}
+.duel-tool-card h3{font-size:14px;margin:0 0 8px}
+.duel-tool-card input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#091522;color:var(--text);margin:6px 0}
+.duel-tool-card button{margin:5px 5px 0 0}
+.duel-invite-item{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}
+.duel-invite-item:last-child{border-bottom:0}
+.duel-invite-item .secondary{background:#40566d}
+@media(max-width:720px){.online-duel-tools{grid-template-columns:1fr}}
 #opponentRackCount{display:none}
 </style>
 </head>
@@ -99,7 +108,7 @@ select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radi
 </header>
 <main>
   <section class="hero">
-    <div><div class="kicker">APES GAME CENTER • GAME 03</div><h1>APES <span>A-MATH</span> BATTLE</h1><p>ฝึกกับ AI ดวลออนไลน์ หรือสมัคร A-Math Cup เพื่อแข่งขันชิงรางวัล Silver</p></div>
+    <div><div class="kicker">APES GAME CENTER • GAME 03</div><h1>APES <span>A-MATH</span> BATTLE</h1><p>ฝึกกับ AI ดวลออนไลน์แบบวาง Silver หรือสมัคร A-Math Cup ฟรีเพื่อชิง Gold</p></div>
     <div><span class="pill">15 × 15 BOARD</span><span class="pill">8 TILES</span><span class="pill">PRACTICE + ONLINE BETA</span></div>
   </section>
   <section class="mode-switch" aria-label="โหมดเกม">
@@ -109,15 +118,30 @@ select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radi
   </section>
   <section class="panel online-lobby hidden" id="onlineLobby">
     <div><div class="kicker">ONLINE ARENA • PLAYER VS PLAYER</div><h2>จับคู่ผู้เล่น A-Math</h2></div>
-    <p>กดจับคู่ด่วนเพื่อค้นหาผู้เล่นที่พร้อมแข่ง ระบบจะสลับตาและตรวจสอบการเดินหมากจากเซิร์ฟเวอร์</p>
+    <p>ดวลทั่วไปใช้เงินประกัน 5 เหรียญเงินต่อคน หักเมื่อจับคู่สำเร็จเท่านั้น ผู้ชนะได้ 9 เหรียญ ผู้เสมอได้รับคืนคนละ 5 เหรียญ ส่วน A-Math Cup เล่นฟรีและแจก Gold เฉพาะ 3 อันดับแรก</p>
     <div class="online-actions">
-      <button id="matchmakeBtn" type="button">จับคู่ด่วน</button>
+      <button id="matchmakeBtn" type="button">🎲 จับคู่สุ่ม • 5 Silver</button>
       <button id="cancelQueueBtn" type="button" class="secondary" hidden>ยกเลิกการค้นหา</button>
       <button id="resignMatchBtn" type="button" class="danger" hidden>ยอมแพ้ / จบแมตช์</button>
     </div>
-    <div id="onlineStatus" class="online-status" role="status" aria-live="polite">เข้าสู่ระบบสมาชิกก่อน แล้วกดจับคู่ด่วน</div>
+    <div class="online-duel-tools">
+      <div class="duel-tool-card">
+        <h3>⚔️ นัดดวลกับเพื่อน</h3>
+        <label for="duelOpponentUsername">APES Username ของเพื่อน</label>
+        <input id="duelOpponentUsername" maxlength="21" placeholder="เช่น friend_apes" autocomplete="off">
+        <button id="challengeOpponentBtn" type="button">ส่งคำท้า • คนละ 5 Silver</button>
+        <div id="duelInviteStatus" class="online-status" role="status" aria-live="polite">ใส่ username ของเพื่อนเพื่อส่งคำท้า</div>
+      </div>
+      <div class="duel-tool-card">
+        <h3>📨 คำท้าดวลที่ได้รับ</h3>
+        <div id="duelIncomingInvites" class="online-status">กำลังตรวจสอบคำเชิญ...</div>
+        <div id="duelOutgoingInvites" class="online-status" style="margin-top:8px"></div>
+        <button id="refreshDuelInvitesBtn" type="button" class="secondary">รีเฟรชคำเชิญ</button>
+      </div>
+    </div>
+    <div id="onlineStatus" class="online-status" role="status" aria-live="polite">เข้าสู่ระบบสมาชิกก่อน แล้วเลือกจับคู่สุ่มหรือท้าดวลเพื่อน</div>
     <div class="online-playerbar"><span class="pill" id="onlineYou">คุณ: —</span><span class="pill" id="onlineOpponent">คู่แข่ง: —</span></div>
-    <div class="online-note">ONLINE BETA: การเดินหมากและคิดคะแนนตรวจสอบโดยเซิร์ฟเวอร์ ช่องคะแนนตัวคูณ 2×/3× มีผลกับคะแนนของหมากใหม่ในสมการที่เกิดขึ้นจริง ส่วนการแข่งขันชิงรางวัลจะเปิดตามกำหนดการของ A-Math Cup</div>
+    <div class="online-note">ดวลทั่วไปคิด Silver 5 เหรียญต่อคน: ผู้ชนะรับ 9 เหรียญ (หักค่าระบบ 1 เหรียญ) และกรณีเสมอคืนเต็มจำนวน • A-Math Cup ไม่เก็บค่าเข้าสนามและไม่มีการหัก Silver</div>
   </section>
   <div class="layout">
     <section class="panel">
@@ -196,6 +220,8 @@ let currentOnlineMatch = null;
 let onlineQueueActive = false;
 let onlinePollTimer = null;
 let onlinePollBusy = false;
+let duelInvitePollTimer = null;
+let lastAcceptedInviteId = null;
 const state = {
   board: createEmptyBoard(), bag: [], humanRack: [], aiRack: [],
   staged: [], humanScore: 0, aiScore: 0, consecutivePasses: 0,
@@ -631,9 +657,12 @@ function clearOnlinePolling() {
 }
 function setOnlineStatus(message) { $("onlineStatus").textContent = message; }
 function updateOnlineButtons() {
-  $("matchmakeBtn").hidden = onlineQueueActive || Boolean(currentOnlineMatch && currentOnlineMatch.status === "active");
+  const inMatch = Boolean(currentOnlineMatch && currentOnlineMatch.status === "active");
+  $("matchmakeBtn").hidden = onlineQueueActive || inMatch;
   $("cancelQueueBtn").hidden = !onlineQueueActive;
-  $("resignMatchBtn").hidden = !(currentOnlineMatch && currentOnlineMatch.status === "active");
+  $("resignMatchBtn").hidden = !inMatch;
+  $("challengeOpponentBtn").disabled = onlineQueueActive || inMatch;
+  $("duelOpponentUsername").disabled = onlineQueueActive || inMatch;
 }
 function setGameMode(mode) {
   const nextOnline = mode === "online";
@@ -841,6 +870,84 @@ async function cancelOnlineQueue() {
   updateOnlineButtons();
   setOnlineStatus("ยกเลิกการค้นหาคู่แข่งแล้ว");
 }
+
+async function refreshDuelInvites(quiet = true) {
+  const incomingRoot=$("duelIncomingInvites");
+  const outgoingRoot=$("duelOutgoingInvites");
+  try {
+    const data=await onlineInvoke("pending_duel_invites");
+    incomingRoot.replaceChildren();
+    if(!(data.invites||[]).length){
+      incomingRoot.textContent="ยังไม่มีคำท้าดวลเข้ามา";
+    } else {
+      for(const invite of data.invites){
+        const row=document.createElement("div");row.className="duel-invite-item";
+        const label=document.createElement("span");
+        label.textContent=(invite.challenger_name||"สมาชิก")+" (@"+(invite.challenger_username||"—")+") • เดิมพัน 5 Silver";
+        const actions=document.createElement("span");
+        const accept=document.createElement("button");accept.type="button";accept.textContent="รับคำท้า";
+        accept.addEventListener("click",()=>void respondDuelInvite(invite.id,true));
+        const decline=document.createElement("button");decline.type="button";decline.className="secondary";decline.textContent="ปฏิเสธ";
+        decline.addEventListener("click",()=>void respondDuelInvite(invite.id,false));
+        actions.append(accept,decline);row.append(label,actions);incomingRoot.append(row);
+      }
+    }
+    outgoingRoot.replaceChildren();
+    for(const sent of data.sent||[]){
+      const row=document.createElement("div");row.className="duel-invite-item";
+      const status=sent.status==="pending"?"รอตอบรับ":sent.status==="accepted"?"รับคำท้าแล้ว":sent.status==="declined"?"ปฏิเสธแล้ว":sent.status==="expired"?"หมดอายุ":"ยกเลิก";
+      const label=document.createElement("span");label.textContent="คำท้าถึง @"+(sent.opponent_username||sent.opponent_name||"เพื่อน")+" • "+status;
+      row.append(label);outgoingRoot.append(row);
+      if(sent.status==="accepted"&&sent.match_id&&lastAcceptedInviteId!==sent.id&&!currentOnlineMatch){
+        lastAcceptedInviteId=sent.id;
+        try{
+          const matchResult=await onlineInvoke("online_match_state",{match_id:sent.match_id});
+          if(matchResult.match)await activateOnlineMatch(matchResult.match);
+          setOnlineStatus("เพื่อนรับคำท่าแล้ว • เริ่มดวล 5 Silver");
+        }catch(error){if(!quiet)setOnlineStatus(error.message||"เปิดแมตช์จากคำท่าไม่สำเร็จ");}
+      }
+    }
+  } catch(error) {
+    if(!quiet){
+      incomingRoot.textContent=error.message||"กรุณาเข้าสู่ระบบก่อนตรวจสอบคำเชิญ";
+      outgoingRoot.textContent="";
+    }
+  }
+}
+
+async function sendDuelInvite() {
+  const username=$("duelOpponentUsername").value.trim().replace(/^@/,"").toLowerCase();
+  if(!/^[a-z0-9_]{3,20}$/.test(username)){
+    $("duelInviteStatus").textContent="กรุณาใส่ Username 3–20 ตัว (a-z, 0-9 หรือ _)";return;
+  }
+  const button=$("challengeOpponentBtn");button.disabled=true;
+  $("duelInviteStatus").textContent="กำลังส่งคำท้า...";
+  try{
+    await onlineInvoke("send_duel_invite",{opponent_username:username});
+    $("duelInviteStatus").textContent="ส่งคำท่าไปยัง @"+username+" แล้ว • รอเพื่อนตอบรับภายใน 2 นาที";
+    await refreshDuelInvites(true);
+  }catch(error){
+    $("duelInviteStatus").textContent=error.message||"ส่งคำท่าไม่สำเร็จ";
+  }finally{
+    button.disabled=Boolean(currentOnlineMatch&&currentOnlineMatch.status==="active")||onlineQueueActive;
+  }
+}
+
+async function respondDuelInvite(inviteId,accept) {
+  try{
+    const result=await onlineInvoke("respond_duel_invite",{invite_id:inviteId,accept});
+    if(result.match){
+      await activateOnlineMatch(result.match);
+      setOnlineStatus("เริ่มดวลกับเพื่อนแล้ว • วางเดิมพันคนละ 5 Silver");
+    }else{
+      $("duelInviteStatus").textContent=accept?"รับคำท้าแล้ว":"ปฏิเสธคำท้าแล้ว";
+    }
+    await refreshDuelInvites(true);
+  }catch(error){
+    $("duelInviteStatus").textContent=error.message||"ตอบรับคำท้าไม่สำเร็จ";
+    await refreshDuelInvites(true);
+  }
+}
 async function submitOnlineMove() {
   if (!onlineMatchId || !currentOnlineMatch || !currentOnlineMatch.your_turn || !state.staged.length || state.busy || state.finished) return;
   const placements = state.staged.map(({row,col,value}) => ({row,col,value}));
@@ -913,8 +1020,10 @@ async function resignOnlineMatch() {
   }
 }
 $("practiceModeBtn").addEventListener("click",() => setGameMode("practice"));
-$("onlineModeBtn").addEventListener("click",() => setGameMode("online"));
+$("onlineModeBtn").addEventListener("click",() => {setGameMode("online");void refreshDuelInvites(false);});
 $("matchmakeBtn").addEventListener("click",() => void startQuickMatch());
+$("challengeOpponentBtn").addEventListener("click",() => void sendDuelInvite());
+$("refreshDuelInvitesBtn").addEventListener("click",() => void refreshDuelInvites(false));
 $("cancelQueueBtn").addEventListener("click",() => void cancelOnlineQueue());
 $("resignMatchBtn").addEventListener("click",() => void resignOnlineMatch());
 
@@ -939,6 +1048,7 @@ async function openTournamentMatchFromUrl() {
 
 setGameMode("practice");
 void openTournamentMatchFromUrl();
+duelInvitePollTimer=window.setInterval(()=>{if(onlineMode)void refreshDuelInvites(true);},12000);
 </script>
 </body>
 </html>
