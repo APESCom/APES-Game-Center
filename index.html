@@ -1664,7 +1664,7 @@ function renderGoldBuybackRequests(rows) {
   const root=document.getElementById("coinBuybackHistory");if(!root)return;
   root.replaceChildren();
   if(!rows.length){const empty=document.createElement("div");empty.className="coin-empty";empty.textContent="ยังไม่มีคำขอขายคืน";root.append(empty);return;}
-  const labels={pending:"รอแอดมินยืนยัน",completed:"รับซื้อคืนสำเร็จ",rejected:"คำขอถูกปฏิเสธ",cancelled:"ยกเลิก"};
+  const labels={pending:"รอแอดมินยืนยัน • Gold ถูกกันไว้",completed:"รับซื้อคืนสำเร็จ",rejected:"ปฏิเสธแล้ว • คืน Gold แล้ว",cancelled:"ยกเลิก"};
   for(const item of rows){
     const row=document.createElement("div");row.className="coin-history-item";
     const title=document.createElement("strong");title.textContent=formatCoins(item.amount_gold)+" Gold • "+(labels[item.status]||item.status);
