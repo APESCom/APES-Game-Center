@@ -261,7 +261,41 @@ export function validatePlacement(board, rack, placements) {
     checked.push(result);
   }
 
-  const score = placements.reduce((sum, p) => sum + getTileScore(p.value), 0);
+  const premiums = new Map();
+  const mark = (type, positions) => positions.forEach(([r,c]) => premiums.set(r + ":" + c, type));
+  mark("te",[[0,0],[0,7],[0,14],[7,0],[7,14],[14,0],[14,7],[14,14],[3,3],[3,11],[11,3],[11,11]]);
+  mark("de",[[1,1],[1,13],[2,2],[2,12],[4,4],[4,10],[7,7],[10,4],[10,10],[12,2],[12,12],[13,1],[13,13]]);
+  mark("tp",[[0,3],[0,11],[3,0],[3,14],[5,5],[5,9],[9,5],[9,9],[11,0],[11,14],[14,3],[14,11],[2,6],[2,8],[6,2],[6,12],[8,2],[8,12],[12,6],[12,8]]);
+  mark("dp",[[0,5],[0,9],[1,6],[1,8],[2,4],[2,10],[3,6],[3,8],[4,2],[4,12],[5,0],[5,14],[6,1],[6,13],[8,1],[8,13],[9,0],[9,14],[10,2],[10,12],[11,6],[11,8],[12,4],[12,10],[13,6],[13,8],[14,5],[14,9]]);
+  const newlyPlaced = new Set(placements.map(p => p.row + ":" + p.col));
+  const equationScore = (cells) => {
+    let subtotal = 0;
+    let wordMultiplier = 1;
+    for (const cell of cells) {
+      let points = getTileScore(cell.value);
+      const key = cell.row + ":" + cell.col;
+      if (newlyPlaced.has(key)) {
+        const premium = premiums.get(key);
+        if (premium === "dp") points *= 2;
+        if (premium === "tp") points *= 3;
+        if (premium === "de") wordMultiplier *= 2;
+        if (premium === "te") wordMultiplier *= 3;
+      }
+      subtotal += points;
+    }
+    return subtotal * wordMultiplier;
+  };
+  const scoreLines = new Map();
+  for (const p of placements) {
+    for (const [dr,dc] of [[0,1],[1,0]]) {
+      const line = lineFrom(next,p.row,p.col,dr,dc);
+      if (line.cells.length > 1 && line.text.includes("=")) {
+        const key = dr + ":" + dc + ":" + line.cells[0].row + ":" + line.cells[0].col;
+        scoreLines.set(key,line.cells.map(cell => ({...cell,value:next[cell.row][cell.col]})));
+      }
+    }
+  }
+  const score = [...scoreLines.values()].reduce((sum,cells) => sum + equationScore(cells),0);
   return { valid: true, board: next, equations: checked, score };
 }
 
