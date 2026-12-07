@@ -1,99 +1,274 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101827">
+<meta name="description" content="APES GAME CENTER — ศูนย์รวมเกมออนไลน์ และสินค้าไอทีจาก APES COMPUTER">
 <title>APES GAME CENTER</title>
 
 <style>
 :root {
   --bg: #101827;
   --panel: #1b293b;
+  --panel-2: #142235;
   --green: #35d07f;
+  --green-dark: #092015;
   --white: #f4f7fb;
   --muted: #a7b3c4;
+  --line: #2b3b50;
+  --radius: 16px;
 }
 * { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
   margin: 0;
   font-family: Arial, Tahoma, sans-serif;
   background: var(--bg);
   color: var(--white);
 }
+a { color: inherit; }
+button { font: inherit; }
+
+/* Header and temporary APES monkey line-art mark */
 header {
-  padding: 18px 7%;
+  padding: 14px 7%;
   display: flex;
   justify-content: space-between;
   align-items: center;
   background: #0b1220;
   border-bottom: 1px solid #29364a;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 14px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
 }
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 220px;
+  text-decoration: none;
+}
+.brand-mark {
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  color: var(--green);
+  display: block;
+}
+.brand-copy { display: flex; flex-direction: column; gap: 2px; }
 .logo {
-  font-size: 23px;
+  font-size: 22px;
+  line-height: 1;
   font-weight: 900;
   color: var(--green);
-  letter-spacing: 1px;
+  letter-spacing: 1.2px;
 }
 .logo span { color: white; }
-nav { display: flex; gap: 20px; flex-wrap: wrap; }
+.brand-subtitle {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+.header-right { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+nav { display: flex; gap: 18px; flex-wrap: wrap; }
 nav a {
   color: white;
   text-decoration: none;
   font-size: 14px;
+  transition: color .2s;
 }
-nav a:hover { color: var(--green); }
+nav a:hover, nav a:focus-visible { color: var(--green); }
+.header-shop-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--green);
+  color: var(--green-dark);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 10px 14px;
+  border-radius: 9px;
+}
 
 .hero {
   padding: 65px 7%;
   background: linear-gradient(120deg,#172a40,#101827 70%);
   text-align: center;
 }
-.hero h1 {
-  font-size: clamp(30px,5vw,55px);
-  margin: 0 0 15px;
-}
+.hero h1 { font-size: clamp(30px,5vw,55px); margin: 0 0 15px; }
 .hero h1 span { color: var(--green); }
 .hero p { color: var(--muted); line-height: 1.8; }
 .hero button, .play-btn {
   border: 0;
   background: var(--green);
-  color: #092015;
+  color: var(--green-dark);
   padding: 13px 25px;
   border-radius: 9px;
   font-weight: bold;
   cursor: pointer;
   margin-top: 15px;
 }
+.hero button:hover, .play-btn:hover, .header-shop-link:hover,
+.order-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .container { padding: 35px 7%; }
-.section-title {
-  font-size: 25px;
-  margin-bottom: 20px;
-}
+.section-title { font-size: 25px; margin-bottom: 20px; }
 .section-title span { color: var(--green); }
 
 .stats {
   display: grid;
   grid-template-columns: repeat(3,1fr);
   gap: 15px;
-  margin-bottom: 35px;
+  margin-bottom: 42px;
 }
 .stat, .game-card, .info-card {
   background: var(--panel);
-  border: 1px solid #2b3b50;
+  border: 1px solid var(--line);
   border-radius: 14px;
   padding: 20px;
 }
 .stat { text-align: center; }
-.stat strong {
-  display: block;
-  font-size: 25px;
-  color: var(--green);
-}
+.stat strong { display: block; font-size: 25px; color: var(--green); }
 .stat small { color: var(--muted); }
+
+/* APES COMPUTER product advertisement carousel */
+.shop-section { margin: 4px 0 48px; }
+.shop-heading-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.shop-heading-row .section-title { margin: 0 0 6px; }
+.shop-kicker { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 0; }
+.shop-brand-tag {
+  color: var(--green);
+  border: 1px solid rgba(53,208,127,.4);
+  background: rgba(53,208,127,.08);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.shop-carousel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #30425a;
+  border-radius: 18px;
+  background: #0c1524;
+  box-shadow: 0 16px 40px rgba(0,0,0,.18);
+}
+.shop-track {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.shop-track::-webkit-scrollbar { display: none; }
+.shop-slide {
+  flex: 0 0 100%;
+  min-width: 100%;
+  min-height: 310px;
+  scroll-snap-align: start;
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  align-items: center;
+  gap: 20px;
+  padding: clamp(22px,4vw,42px);
+  background:
+    radial-gradient(circle at 18% 25%, rgba(53,208,127,.12), transparent 34%),
+    linear-gradient(115deg,#172a40,#101827 72%);
+}
+.shop-slide:nth-child(2) {
+  background:
+    radial-gradient(circle at 80% 20%, rgba(77,147,255,.15), transparent 34%),
+    linear-gradient(115deg,#1b2a43,#101827 72%);
+}
+.shop-slide:nth-child(3) {
+  background:
+    radial-gradient(circle at 20% 80%, rgba(255,167,84,.12), transparent 35%),
+    linear-gradient(115deg,#29253a,#101827 72%);
+}
+.shop-copy { max-width: 540px; position: relative; z-index: 1; }
+.shop-eyebrow {
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.shop-copy h3 {
+  font-size: clamp(25px,3.4vw,39px);
+  line-height: 1.15;
+  margin: 12px 0;
+}
+.shop-copy p { color: var(--muted); line-height: 1.75; margin: 0 0 14px; }
+.shop-price-note { color: #fff; font-size: 14px; font-weight: 800; margin-bottom: 14px; }
+.order-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: var(--green);
+  color: var(--green-dark);
+  text-decoration: none;
+  border-radius: 10px;
+  padding: 12px 17px;
+  font-weight: 900;
+  font-size: 14px;
+  transition: .2s;
+}
+.order-btn svg { width: 18px; height: 18px; }
+.shop-art {
+  width: 100%;
+  max-width: 470px;
+  justify-self: center;
+  filter: drop-shadow(0 18px 25px rgba(0,0,0,.34));
+}
+.shop-art svg { width: 100%; height: auto; display: block; }
+.shop-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 13px 16px;
+  background: rgba(5,10,18,.65);
+  border-top: 1px solid rgba(255,255,255,.07);
+}
+.shop-arrow {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #3b4c61;
+  background: #18263a;
+  color: white;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+.shop-arrow:hover { border-color: var(--green); color: var(--green); }
+.shop-dots { display: flex; align-items: center; gap: 8px; }
+.shop-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #64748b;
+  cursor: pointer;
+}
+.shop-dot[aria-current="true"] { width: 22px; border-radius: 8px; background: var(--green); }
+.shop-disclaimer { color: var(--muted); font-size: 11px; line-height: 1.6; margin: 10px 2px 0; }
 
 .games {
   display: grid;
@@ -101,10 +276,7 @@ nav a:hover { color: var(--green); }
   gap: 18px;
 }
 .game-card { transition: .2s; }
-.game-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--green);
-}
+.game-card:hover { transform: translateY(-4px); border-color: var(--green); }
 .game-icon { font-size: 42px; }
 .game-card h3 { margin: 12px 0 7px; }
 .game-card p {
@@ -113,23 +285,14 @@ nav a:hover { color: var(--green); }
   line-height: 1.6;
   min-height: 42px;
 }
-.status {
-  display: inline-block;
-  color: var(--green);
-  font-size: 12px;
-  margin-top: 5px;
-}
+.status { display: inline-block; color: var(--green); font-size: 12px; margin-top: 5px; }
 .info-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
   gap: 15px;
 }
 .info-card h3 { color: var(--green); }
-.info-card p {
-  color: var(--muted);
-  line-height: 1.7;
-  font-size: 14px;
-}
+.info-card p { color: var(--muted); line-height: 1.7; font-size: 14px; }
 footer {
   text-align: center;
   padding: 25px;
@@ -137,6 +300,7 @@ footer {
   background: #0b1220;
   font-size: 13px;
 }
+.footer-brand { color: var(--green); font-weight: 800; }
 
 /* Game area */
 #gameArea {
@@ -156,12 +320,7 @@ footer {
   border-radius: 8px;
   touch-action: none;
 }
-.game-controls {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
+.game-controls { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
 .game-controls button {
   padding: 12px 20px;
   border: 0;
@@ -171,11 +330,36 @@ footer {
 }
 #scoreText { color: var(--green); font-weight: bold; }
 
+@media(max-width:800px) {
+  header { padding-left: 5%; padding-right: 5%; }
+  .header-right { width: 100%; justify-content: space-between; }
+  .shop-slide { min-height: 290px; }
+}
 @media(max-width:600px) {
-  header { justify-content: center; }
+  header { justify-content: center; position: static; }
+  .brand { justify-content: center; }
+  .header-right { justify-content: center; gap: 13px; }
   nav { justify-content: center; gap: 13px; }
+  nav a { font-size: 13px; }
+  .header-shop-link { padding: 9px 12px; }
   .stats { grid-template-columns: 1fr; }
   .hero { padding: 45px 6%; }
+  .container { padding: 30px 5%; }
+  .shop-slide {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 25px 22px 18px;
+    text-align: center;
+  }
+  .shop-art { grid-row: 1; max-width: 300px; }
+  .shop-copy { grid-row: 2; }
+  .shop-copy h3 { font-size: 27px; }
+  .shop-copy p { font-size: 13px; }
+  .shop-controls { padding: 11px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
 }
 </style>
 </head>
@@ -183,13 +367,38 @@ footer {
 <body>
 
 <header>
-  <div class="logo">APES <span>GAME CENTER</span></div>
-  <nav>
-    <a href="#home">หน้าแรก</a>
-    <a href="#games">เกมทั้งหมด</a>
-    <a href="#ranking">คะแนน</a>
-    <a href="#rewards">รางวัล</a>
-  </nav>
+  <a class="brand" href="#home" aria-label="APES GAME CENTER หน้าแรก">
+    <!-- โลโก้หัวลิงลายเส้นแบบร่างชั่วคราว รอเปลี่ยนเป็นไฟล์โลโก้ต้นฉบับของร้าน -->
+    <svg class="brand-mark" viewBox="0 0 80 80" role="img" aria-label="โลโก้หัวลิง APES แบบร่าง">
+      <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 27 C10 21 5 29 8 39 C10 47 16 50 22 46"/>
+        <path d="M61 27 C70 21 75 29 72 39 C70 47 64 50 58 46"/>
+        <path d="M19 31 C19 16 28 8 40 8 C52 8 61 16 61 31 C66 38 64 56 55 64 C49 70 45 72 40 72 C35 72 31 70 25 64 C16 56 14 38 19 31Z"/>
+        <path d="M25 37 C28 33 34 32 38 36"/>
+        <path d="M42 36 C46 32 52 33 55 37"/>
+        <path d="M29 42 C29 45 31 47 34 47 C37 47 38 45 38 42"/>
+        <path d="M42 42 C42 45 43 47 46 47 C49 47 51 45 51 42"/>
+        <path d="M31 55 C35 51 45 51 49 55 C47 61 43 64 40 64 C37 64 33 61 31 55Z"/>
+        <path d="M36 56 L40 58 L44 56"/>
+      </g>
+      <path d="M36 56 L40 58 L44 56" fill="none" stroke="#35d07f" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+    <span class="brand-copy">
+      <span class="logo">APES <span>GAME CENTER</span></span>
+      <span class="brand-subtitle">PLAY • COMPETE • REWARD</span>
+    </span>
+  </a>
+
+  <div class="header-right">
+    <nav aria-label="เมนูหลัก">
+      <a href="#home">หน้าแรก</a>
+      <a href="#shop">ร้าน APES</a>
+      <a href="#games">เกมทั้งหมด</a>
+      <a href="#ranking">คะแนน</a>
+      <a href="#rewards">รางวัล</a>
+    </nav>
+    <a class="header-shop-link" href="https://line.me/R/ti/p/~taaglom" target="_blank" rel="noopener">ติดต่อร้าน</a>
+  </div>
 </header>
 
 <section class="hero" id="home">
@@ -205,7 +414,7 @@ footer {
 
 <main class="container">
 
-  <section class="stats">
+  <section class="stats" aria-label="จุดเด่นของ APES GAME CENTER">
     <div class="stat">
       <strong>APES</strong>
       <small>Gaming Community</small>
@@ -220,11 +429,141 @@ footer {
     </div>
   </section>
 
+  <!-- APES COMPUTER SHOP: ตัวอย่างแถบโฆษณาแบบภาพเลื่อน -->
+  <section id="shop" class="shop-section" aria-label="สินค้าแนะนำจาก APES COMPUTER">
+    <div class="shop-heading-row">
+      <div>
+        <h2 class="section-title">🛒 APES <span>COMPUTER SHOP</span></h2>
+        <p class="shop-kicker">สินค้าไอที อุปกรณ์คอมพิวเตอร์ และบริการจากร้าน APES</p>
+      </div>
+      <span class="shop-brand-tag">APES SHOP ZONE</span>
+    </div>
+
+    <div class="shop-carousel" id="shopCarousel">
+      <div class="shop-track" id="shopTrack" tabindex="0" aria-label="เลื่อนดูสินค้าแนะนำ ใช้ปุ่มลูกศรซ้ายขวาได้">
+
+        <article class="shop-slide" aria-label="สินค้าแนะนำ โน้ตบุ๊กและคอมพิวเตอร์">
+          <div class="shop-copy">
+            <span class="shop-eyebrow">APES COMPUTER • PRODUCT 01</span>
+            <h3>NOTEBOOK &amp;<br>COMPUTER</h3>
+            <p>มองหาเครื่องใหม่สำหรับทำงาน เรียน เล่นเกม หรือใช้งานทั่วไป สอบถามรุ่นที่เหมาะกับคุณได้จากร้าน APES</p>
+            <div class="shop-price-note">สอบถามสินค้าและราคา</div>
+            <a class="order-btn" href="https://line.me/R/ti/p/~taaglom" target="_blank" rel="noopener" aria-label="สอบถามและสั่งซื้อโน้ตบุ๊กหรือคอมพิวเตอร์ทาง LINE">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 11.2c0 4.5-4.3 8.1-9.6 8.1-1 0-2-.1-2.9-.4l-3.8 1 1.1-3.2c-1.4-1.4-2.2-3.3-2.2-5.5 0-4.5 4.3-8.1 9.6-8.1s7.8 3.6 7.8 8.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 11.2h7.8M7.5 14.2h5.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              สอบถาม / สั่งซื้อทาง LINE
+            </a>
+          </div>
+          <div class="shop-art" aria-hidden="true">
+            <svg viewBox="0 0 520 330" role="img">
+              <defs>
+                <linearGradient id="laptopScreen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#263c59"/><stop offset="1" stop-color="#0a1321"/></linearGradient>
+                <linearGradient id="laptopBody" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d9e3ee"/><stop offset="1" stop-color="#73849a"/></linearGradient>
+              </defs>
+              <ellipse cx="265" cy="284" rx="190" ry="20" fill="#02060d" opacity=".48"/>
+              <g transform="translate(74 26) rotate(-5 185 130)">
+                <rect x="91" y="18" width="286" height="194" rx="15" fill="#63758a" stroke="#d3dfeb" stroke-width="4"/>
+                <rect x="101" y="28" width="266" height="174" rx="8" fill="url(#laptopScreen)"/>
+                <path d="M119 181 L191 89 L231 130 L278 69 L349 181Z" fill="#35d07f" opacity=".78"/>
+                <path d="M120 181 L199 126 L238 160 L281 111 L350 181Z" fill="#78efae" opacity=".52"/>
+                <circle cx="234" cy="43" r="3" fill="#1a2636"/>
+                <path d="M55 217 L413 217 L446 247 Q449 254 435 257 L35 257 Q23 254 29 247Z" fill="url(#laptopBody)" stroke="#e2eaf2" stroke-width="2"/>
+                <path d="M171 222 H297 L309 239 H160Z" fill="#66768b" opacity=".9"/>
+                <path d="M50 249 H425" stroke="#f4f7fb" stroke-width="2" opacity=".55"/>
+              </g>
+              <circle cx="415" cy="70" r="28" fill="#35d07f" opacity=".13"/>
+              <path d="M410 70h10M415 65v10" stroke="#35d07f" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </article>
+
+        <article class="shop-slide" aria-label="สินค้าแนะนำ คอมพิวเตอร์ตั้งโต๊ะ">
+          <div class="shop-copy">
+            <span class="shop-eyebrow">APES COMPUTER • PRODUCT 02</span>
+            <h3>DESKTOP<br>PC &amp; GAMING</h3>
+            <p>คอมพิวเตอร์ตั้งโต๊ะสำหรับทำงานและความบันเทิง เลือกสเปกให้เหมาะกับงบและการใช้งานของคุณ</p>
+            <div class="shop-price-note">สอบถามสเปกและราคา</div>
+            <a class="order-btn" href="https://line.me/R/ti/p/~taaglom" target="_blank" rel="noopener" aria-label="สอบถามและสั่งซื้อคอมพิวเตอร์ตั้งโต๊ะทาง LINE">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 11.2c0 4.5-4.3 8.1-9.6 8.1-1 0-2-.1-2.9-.4l-3.8 1 1.1-3.2c-1.4-1.4-2.2-3.3-2.2-5.5 0-4.5 4.3-8.1 9.6-8.1s7.8 3.6 7.8 8.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 11.2h7.8M7.5 14.2h5.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              สอบถาม / สั่งซื้อทาง LINE
+            </a>
+          </div>
+          <div class="shop-art" aria-hidden="true">
+            <svg viewBox="0 0 520 330" role="img">
+              <defs>
+                <linearGradient id="caseGlass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#304761"/><stop offset="1" stop-color="#0a1422"/></linearGradient>
+                <linearGradient id="caseFront" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#25394f"/><stop offset="1" stop-color="#111d2d"/></linearGradient>
+              </defs>
+              <ellipse cx="275" cy="290" rx="145" ry="17" fill="#02060d" opacity=".52"/>
+              <g transform="translate(143 17)">
+                <path d="M52 12 H232 L252 32 V253 H32 V32Z" fill="#111d2c" stroke="#93a6ba" stroke-width="4"/>
+                <path d="M54 25 H216 V236 H54Z" fill="url(#caseGlass)" stroke="#4b627b" stroke-width="2"/>
+                <path d="M226 25 H240 V236 H226Z" fill="url(#caseFront)"/>
+                <circle cx="137" cy="126" r="69" fill="#101d2d" stroke="#35d07f" stroke-width="5"/>
+                <circle cx="137" cy="126" r="53" fill="none" stroke="#72e6a8" stroke-width="3" opacity=".8"/>
+                <circle cx="137" cy="126" r="13" fill="#35d07f"/>
+                <path d="M137 74 V111 M137 141 V178 M85 126 H122 M152 126 H189" stroke="#35d07f" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="137" cy="126" r="32" fill="none" stroke="#4ca9ff" stroke-width="3" opacity=".8"/>
+                <rect x="232" y="56" width="8" height="8" rx="4" fill="#35d07f"/>
+                <rect x="232" y="72" width="8" height="8" rx="4" fill="#4ca9ff"/>
+                <path d="M17 253 H267 L250 270 H34Z" fill="#64768b"/>
+              </g>
+              <circle cx="390" cy="69" r="34" fill="#4ca9ff" opacity=".1"/>
+              <path d="M377 69h26M390 56v26" stroke="#4ca9ff" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </article>
+
+        <article class="shop-slide" aria-label="สินค้าแนะนำ จอภาพและอุปกรณ์คอมพิวเตอร์">
+          <div class="shop-copy">
+            <span class="shop-eyebrow">APES COMPUTER • PRODUCT 03</span>
+            <h3>MONITOR &amp;<br>ACCESSORIES</h3>
+            <p>จอภาพ คีย์บอร์ด เมาส์ และอุปกรณ์เสริมสำหรับโต๊ะคอม เติมชุดทำงานหรือชุดเล่นเกมให้ครบ</p>
+            <div class="shop-price-note">สอบถามสินค้าและราคา</div>
+            <a class="order-btn" href="https://line.me/R/ti/p/~taaglom" target="_blank" rel="noopener" aria-label="สอบถามและสั่งซื้อจอภาพและอุปกรณ์คอมพิวเตอร์ทาง LINE">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 11.2c0 4.5-4.3 8.1-9.6 8.1-1 0-2-.1-2.9-.4l-3.8 1 1.1-3.2c-1.4-1.4-2.2-3.3-2.2-5.5 0-4.5 4.3-8.1 9.6-8.1s7.8 3.6 7.8 8.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 11.2h7.8M7.5 14.2h5.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              สอบถาม / สั่งซื้อทาง LINE
+            </a>
+          </div>
+          <div class="shop-art" aria-hidden="true">
+            <svg viewBox="0 0 520 330" role="img">
+              <defs>
+                <linearGradient id="monitorScreen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#28465b"/><stop offset="1" stop-color="#101827"/></linearGradient>
+              </defs>
+              <ellipse cx="265" cy="286" rx="192" ry="17" fill="#02060d" opacity=".5"/>
+              <g transform="translate(55 25)">
+                <rect x="54" y="17" width="286" height="184" rx="12" fill="#090f19" stroke="#93a6ba" stroke-width="4"/>
+                <rect x="65" y="28" width="264" height="162" rx="5" fill="url(#monitorScreen)"/>
+                <path d="M66 166 L149 91 L203 140 L249 70 L329 166Z" fill="#35d07f" opacity=".8"/>
+                <path d="M66 166 L166 122 L207 155 L263 113 L329 166Z" fill="#74e9aa" opacity=".48"/>
+                <path d="M198 201 V235 M146 244 H250 L230 235 H166Z" fill="#8294a8" stroke="#a9b9c9" stroke-width="2"/>
+                <rect x="104" y="257" width="220" height="18" rx="7" fill="#aab8c8"/>
+                <path d="M120 263 H308" stroke="#64768b" stroke-width="2" stroke-dasharray="4 5"/>
+                <path d="M375 213 C391 192 419 195 428 219 C437 242 421 259 401 257 C382 255 363 237 375 213Z" fill="#263c55" stroke="#9bacbf" stroke-width="3"/>
+                <path d="M401 211 V240" stroke="#35d07f" stroke-width="3" stroke-linecap="round"/>
+                <rect x="357" y="265" width="92" height="8" rx="4" fill="#73849a"/>
+              </g>
+            </svg>
+          </div>
+        </article>
+
+      </div>
+      <div class="shop-controls" aria-label="ควบคุมแถบสินค้า">
+        <button class="shop-arrow" id="shopPrev" type="button" aria-label="สินค้าก่อนหน้า">‹</button>
+        <div class="shop-dots" id="shopDots">
+          <button class="shop-dot" type="button" aria-label="ดูสินค้า 1" aria-current="true" data-slide="0"></button>
+          <button class="shop-dot" type="button" aria-label="ดูสินค้า 2" aria-current="false" data-slide="1"></button>
+          <button class="shop-dot" type="button" aria-label="ดูสินค้า 3" aria-current="false" data-slide="2"></button>
+        </div>
+        <button class="shop-arrow" id="shopNext" type="button" aria-label="สินค้าถัดไป">›</button>
+      </div>
+    </div>
+    <p class="shop-disclaimer">หมายเหตุ: ภาพสินค้าในแถบนี้เป็นภาพประกอบตัวอย่าง ยังไม่ใช่ภาพถ่ายสินค้าจริงและยังไม่แสดงราคาขายจริง กรุณาสอบถามรายละเอียดกับร้านก่อนสั่งซื้อ</p>
+  </section>
+
   <section id="games">
     <h2 class="section-title">🎮 GAME <span>ZONE</span></h2>
 
     <div class="games">
-
       <div class="game-card">
         <div class="game-icon">🚀</div>
         <h3>NEO METEOR DODGE</h3>
@@ -253,7 +592,6 @@ footer {
         <p>ท้าทายความแม่นยำ ทำคะแนนแข่งกับผู้เล่นคนอื่น</p>
         <span class="status">COMING SOON</span>
       </div>
-
     </div>
 
     <div id="gameArea">
@@ -304,11 +642,95 @@ footer {
 </main>
 
 <footer>
-  APES GAME CENTER © 2026<br>
-  Powered by APESCom
+  <span class="footer-brand">APES</span> GAME CENTER © 2026<br>
+  Powered by APESCom • APES COMPUTER
 </footer>
 
 <script>
+/* -------------------------------------------------------
+   APES COMPUTER SHOP carousel
+   - Swipe/scroll on touch screens
+   - Previous/next and dot navigation
+   - Auto-advance pauses while hovered/focused or tab hidden
+------------------------------------------------------- */
+(function initShopCarousel() {
+  const track = document.getElementById("shopTrack");
+  const slides = Array.from(track.querySelectorAll(".shop-slide"));
+  const dots = Array.from(document.querySelectorAll(".shop-dot"));
+  const prev = document.getElementById("shopPrev");
+  const next = document.getElementById("shopNext");
+  const carousel = document.getElementById("shopCarousel");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let activeIndex = 0;
+  let autoTimer = null;
+  let paused = false;
+
+  function setActive(index, shouldScroll = true) {
+    activeIndex = (index + slides.length) % slides.length;
+    dots.forEach((dot, i) => {
+      dot.setAttribute("aria-current", i === activeIndex ? "true" : "false");
+    });
+    if (shouldScroll) {
+      track.scrollTo({ left: slides[activeIndex].offsetLeft, behavior: reduceMotion ? "auto" : "smooth" });
+    }
+  }
+
+  function moveNext() { setActive(activeIndex + 1); }
+  function movePrev() { setActive(activeIndex - 1); }
+
+  function stopAuto() {
+    if (autoTimer) window.clearInterval(autoTimer);
+    autoTimer = null;
+  }
+  function startAuto() {
+    stopAuto();
+    if (reduceMotion) return;
+    autoTimer = window.setInterval(() => {
+      if (!paused && !document.hidden) moveNext();
+    }, 6000);
+  }
+
+  prev.addEventListener("click", () => { movePrev(); startAuto(); });
+  next.addEventListener("click", () => { moveNext(); startAuto(); });
+  dots.forEach(dot => {
+    dot.addEventListener("click", () => {
+      setActive(Number(dot.dataset.slide));
+      startAuto();
+    });
+  });
+
+  let scrollFrame = null;
+  track.addEventListener("scroll", () => {
+    if (scrollFrame) cancelAnimationFrame(scrollFrame);
+    scrollFrame = requestAnimationFrame(() => {
+      const width = track.clientWidth || 1;
+      const index = Math.round(track.scrollLeft / width);
+      if (index !== activeIndex && index >= 0 && index < slides.length) {
+        activeIndex = index;
+        dots.forEach((dot, i) => dot.setAttribute("aria-current", i === activeIndex ? "true" : "false"));
+      }
+    });
+  }, { passive: true });
+
+  carousel.addEventListener("mouseenter", () => { paused = true; });
+  carousel.addEventListener("mouseleave", () => { paused = false; });
+  carousel.addEventListener("focusin", () => { paused = true; });
+  carousel.addEventListener("focusout", event => {
+    if (!carousel.contains(event.relatedTarget)) paused = false;
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopAuto();
+    else startAuto();
+  });
+
+  window.addEventListener("resize", () => setActive(activeIndex, true));
+  setActive(0, false);
+  startAuto();
+})();
+
+/* -------------------------------------------------------
+   NEO METEOR DODGE — original local demo game retained
+------------------------------------------------------- */
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const scoreText = document.getElementById("scoreText");
@@ -337,6 +759,7 @@ function startGame() {
   score = 0;
   spawnTimer = 0;
   lastTime = 0;
+  keys = {};
   running = true;
   scoreText.textContent = "คะแนน: 0";
   animation = requestAnimationFrame(loop);
@@ -454,13 +877,14 @@ document.addEventListener("keyup",e=>{
 let dragging = false;
 
 canvas.addEventListener("pointerdown",e=>{
+  if (!player || !running) return;
   dragging = true;
   canvas.setPointerCapture(e.pointerId);
   movePlayer(e);
 });
 
 canvas.addEventListener("pointermove",e=>{
-  if(dragging) movePlayer(e);
+  if(dragging && player && running) movePlayer(e);
 });
 
 canvas.addEventListener("pointerup",()=>dragging=false);
