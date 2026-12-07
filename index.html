@@ -330,6 +330,117 @@ footer {
 }
 #scoreText { color: var(--green); font-weight: bold; }
 
+
+/* APES Player Center and Supabase Auth */
+[hidden] { display: none !important; }
+.member-section { margin: 0 0 44px; }
+.member-shell {
+  display: grid;
+  grid-template-columns: .82fr 1.18fr;
+  overflow: hidden;
+  border: 1px solid #30425a;
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: 0 14px 34px rgba(0,0,0,.16);
+}
+.member-intro {
+  padding: clamp(22px,4vw,34px);
+  background:
+    radial-gradient(circle at 15% 20%,rgba(53,208,127,.16),transparent 38%),
+    linear-gradient(145deg,#172a40,#101827);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.member-eyebrow { color: var(--green); font-size: 11px; font-weight: 900; letter-spacing: 2px; }
+.member-intro h2 { margin: 12px 0 9px; font-size: clamp(23px,3vw,32px); }
+.member-intro p { color: var(--muted); font-size: 14px; line-height: 1.75; margin: 0; }
+.member-benefits { display: grid; gap: 9px; margin-top: 20px; color: #dce6f1; font-size: 13px; }
+.member-benefits span::before { content: "✓"; color: var(--green); font-weight: 900; margin-right: 9px; }
+.member-main { padding: clamp(20px,3vw,30px); min-width: 0; }
+.member-main h3 { margin: 0 0 7px; font-size: 20px; }
+.member-subtext { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 0 0 17px; }
+.auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.auth-tab {
+  border: 1px solid #3b4c61;
+  background: #142235;
+  color: var(--muted);
+  padding: 9px 15px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.auth-tab[aria-pressed="true"] { background: rgba(53,208,127,.13); border-color: var(--green); color: var(--green); }
+.auth-form { display: grid; gap: 12px; }
+.auth-field { display: grid; gap: 6px; }
+.auth-field label { color: #dce6f1; font-size: 12px; font-weight: 700; }
+.auth-field input {
+  width: 100%;
+  min-height: 43px;
+  border: 1px solid #3b4c61;
+  border-radius: 9px;
+  background: #0e1928;
+  color: var(--white);
+  padding: 10px 12px;
+  outline: none;
+}
+.auth-field input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(53,208,127,.12); }
+.auth-submit, .auth-logout {
+  border: 0;
+  background: var(--green);
+  color: var(--green-dark);
+  padding: 12px 16px;
+  border-radius: 9px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.auth-submit:disabled, .auth-logout:disabled { opacity: .6; cursor: wait; }
+.auth-hint { color: var(--muted); font-size: 11px; line-height: 1.6; margin: 0; }
+.auth-message {
+  min-height: 20px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.auth-message[data-kind="success"] { color: var(--green); }
+.auth-message[data-kind="error"] { color: #ff9a8c; }
+.auth-message[data-kind="warning"] { color: #ffd27d; }
+.member-dashboard { display: grid; gap: 14px; }
+.member-welcome {
+  border: 1px solid rgba(53,208,127,.32);
+  background: rgba(53,208,127,.07);
+  border-radius: 12px;
+  padding: 15px;
+}
+.member-welcome small { color: var(--muted); display: block; margin-bottom: 5px; }
+.member-welcome strong { font-size: 20px; color: var(--green); overflow-wrap: anywhere; }
+.member-email { color: var(--muted); font-size: 12px; margin-top: 5px; overflow-wrap: anywhere; }
+.member-wallet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #3b4c61;
+  background: #142235;
+  border-radius: 12px;
+  padding: 15px;
+}
+.member-wallet span { color: var(--muted); font-size: 13px; }
+.member-wallet strong { color: var(--green); font-size: 25px; white-space: nowrap; }
+.member-wallet-note { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.auth-logout { justify-self: start; background: #26384e; color: var(--white); border: 1px solid #40536b; }
+.member-loading { color: var(--muted); font-size: 13px; }
+@media(max-width:720px) {
+  .member-shell { grid-template-columns: 1fr; }
+  .member-intro { padding: 22px; }
+  .member-benefits { grid-template-columns: 1fr 1fr; }
+}
+@media(max-width:420px) {
+  .member-benefits { grid-template-columns: 1fr; }
+  .member-wallet { align-items: flex-start; flex-direction: column; }
+}
+
 @media(max-width:800px) {
   header { padding-left: 5%; padding-right: 5%; }
   .header-right { width: 100%; justify-content: space-between; }
@@ -392,6 +503,7 @@ footer {
   <div class="header-right">
     <nav aria-label="เมนูหลัก">
       <a href="#home">หน้าแรก</a>
+      <a href="#player">สมาชิก</a>
       <a href="#shop">ร้าน APES</a>
       <a href="#games">เกมทั้งหมด</a>
       <a href="#ranking">คะแนน</a>
@@ -426,6 +538,78 @@ footer {
     <div class="stat">
       <strong>FREE</strong>
       <small>เริ่มต้นเล่นได้ฟรี</small>
+    </div>
+  </section>
+
+
+  <!-- APES PLAYER CENTER: signup, login, profile and personal wallet -->
+  <section id="player" class="member-section" aria-label="ระบบสมาชิก APES">
+    <h2 class="section-title">👤 APES <span>PLAYER CENTER</span></h2>
+    <div class="member-shell">
+      <div class="member-intro">
+        <span class="member-eyebrow">WELCOME TO THE COMMUNITY</span>
+        <h2>เข้าร่วมครอบครัว APES</h2>
+        <p>สมัครสมาชิกเพื่อเก็บข้อมูลผู้เล่น ดูยอด APES Coins และเตรียมเข้าร่วมการแข่งขันออนไลน์</p>
+        <div class="member-benefits">
+          <span>บัญชีผู้เล่นส่วนตัว</span>
+          <span>กระเป๋า APES Coins</span>
+          <span>เตรียมเชื่อม Ranking</span>
+          <span>รับข่าวสารกิจกรรมร้าน</span>
+        </div>
+      </div>
+
+      <div class="member-main">
+        <div id="memberLoading" class="member-loading" role="status">กำลังตรวจสอบสถานะสมาชิก...</div>
+
+        <div id="authPanel" hidden>
+          <h3 id="authHeading">เข้าสู่ระบบสมาชิก</h3>
+          <p class="member-subtext" id="authSubtext">เข้าสู่ระบบเพื่อดูโปรไฟล์และยอดเหรียญของคุณ</p>
+
+          <div class="auth-tabs" role="group" aria-label="เลือกรูปแบบบัญชี">
+            <button class="auth-tab" id="loginTab" type="button" aria-pressed="true">เข้าสู่ระบบ</button>
+            <button class="auth-tab" id="signupTab" type="button" aria-pressed="false">สมัครสมาชิก</button>
+          </div>
+
+          <form id="authForm" class="auth-form">
+            <div class="auth-field" id="displayNameField" hidden>
+              <label for="authDisplayName">ชื่อที่แสดงในเกม</label>
+              <input id="authDisplayName" name="displayName" type="text" maxlength="40" autocomplete="nickname" placeholder="เช่น APES Player">
+            </div>
+            <div class="auth-field">
+              <label for="authEmail">อีเมล</label>
+              <input id="authEmail" name="email" type="email" maxlength="254" autocomplete="email" required placeholder="name@example.com">
+            </div>
+            <div class="auth-field">
+              <label for="authPassword">รหัสผ่าน</label>
+              <input id="authPassword" name="password" type="password" minlength="8" autocomplete="current-password" required placeholder="อย่างน้อย 8 ตัวอักษร">
+            </div>
+            <button class="auth-submit" id="authSubmit" type="submit">เข้าสู่ระบบ</button>
+            <p class="auth-hint" id="authHint">การเข้าสู่ระบบใช้บัญชีสมาชิก APES ที่สมัครไว้</p>
+          </form>
+        </div>
+
+        <div id="memberDashboard" class="member-dashboard" hidden>
+          <div>
+            <h3>บัญชีผู้เล่นของคุณ</h3>
+            <p class="member-subtext">เข้าสู่ระบบ APES GAME CENTER แล้ว</p>
+          </div>
+          <div class="member-welcome">
+            <small>PLAYER</small>
+            <strong id="playerDisplayName">Player</strong>
+            <div class="member-email" id="playerEmail"></div>
+          </div>
+          <div class="member-wallet">
+            <div>
+              <span>🪙 APES COINS</span>
+              <div class="member-wallet-note" id="walletNote">ยอดเหรียญในกระเป๋าของคุณ</div>
+            </div>
+            <strong id="walletBalance">—</strong>
+          </div>
+          <button class="auth-logout" id="logoutButton" type="button">ออกจากระบบ</button>
+        </div>
+
+        <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+      </div>
     </div>
   </section>
 
@@ -646,7 +830,268 @@ footer {
   Powered by APESCom • APES COMPUTER
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/* -------------------------------------------------------
+   APES PLAYER CENTER — Supabase Auth
+   Public client key only. Database access is restricted by RLS.
+------------------------------------------------------- */
+const APES_SUPABASE_URL = "https://kjnhcsyknsmaxvhylzup.supabase.co";
+const APES_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
+
+const authPanel = document.getElementById("authPanel");
+const memberDashboard = document.getElementById("memberDashboard");
+const memberLoading = document.getElementById("memberLoading");
+const authForm = document.getElementById("authForm");
+const authMessage = document.getElementById("authMessage");
+const authHeading = document.getElementById("authHeading");
+const authSubtext = document.getElementById("authSubtext");
+const authHint = document.getElementById("authHint");
+const displayNameField = document.getElementById("displayNameField");
+const authDisplayName = document.getElementById("authDisplayName");
+const authEmail = document.getElementById("authEmail");
+const authPassword = document.getElementById("authPassword");
+const authSubmit = document.getElementById("authSubmit");
+const loginTab = document.getElementById("loginTab");
+const signupTab = document.getElementById("signupTab");
+const playerDisplayName = document.getElementById("playerDisplayName");
+const playerEmail = document.getElementById("playerEmail");
+const walletBalance = document.getElementById("walletBalance");
+const walletNote = document.getElementById("walletNote");
+const logoutButton = document.getElementById("logoutButton");
+
+let apesSupabase = null;
+let authMode = "login";
+let memberRequestId = 0;
+
+function setAuthMessage(message, kind = "info") {
+  authMessage.textContent = message || "";
+  authMessage.dataset.kind = kind;
+}
+
+function setAuthBusy(busy, label) {
+  authSubmit.disabled = busy;
+  loginTab.disabled = busy;
+  signupTab.disabled = busy;
+  logoutButton.disabled = busy;
+  if (busy && label) authSubmit.textContent = label;
+  else setAuthMode(authMode, false);
+}
+
+function setAuthMode(mode, updateMessage = true) {
+  authMode = mode;
+  const isSignup = mode === "signup";
+  displayNameField.hidden = !isSignup;
+  authDisplayName.required = isSignup;
+  authPassword.autocomplete = isSignup ? "new-password" : "current-password";
+  authHeading.textContent = isSignup ? "สมัครสมาชิก APES" : "เข้าสู่ระบบสมาชิก";
+  authSubtext.textContent = isSignup
+    ? "สร้างบัญชีเพื่อเริ่มสะสมคะแนนและ APES Coins"
+    : "เข้าสู่ระบบเพื่อดูโปรไฟล์และยอดเหรียญของคุณ";
+  authSubmit.textContent = isSignup ? "สร้างบัญชีสมาชิก" : "เข้าสู่ระบบ";
+  authHint.textContent = isSignup
+    ? "ใช้รหัสผ่านอย่างน้อย 8 ตัวอักษร หากเปิดยืนยันอีเมล ระบบจะส่งข้อความไปยังอีเมลของคุณ"
+    : "เข้าสู่ระบบด้วยอีเมลและรหัสผ่านที่ลงทะเบียนไว้";
+  loginTab.setAttribute("aria-pressed", isSignup ? "false" : "true");
+  signupTab.setAttribute("aria-pressed", isSignup ? "true" : "false");
+  if (updateMessage) setAuthMessage("");
+}
+
+function friendlyAuthError(error) {
+  const message = String(error?.message || "").toLowerCase();
+  if (message.includes("invalid login credentials")) return "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
+  if (message.includes("email not confirmed")) return "กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ";
+  if (message.includes("password should be") || message.includes("password is")) return "รหัสผ่านไม่ผ่านเงื่อนไขของระบบ กรุณาตรวจสอบอีกครั้ง";
+  if (message.includes("rate limit") || message.includes("too many")) return "ทำรายการบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่";
+  if (message.includes("failed to fetch") || message.includes("network")) return "เชื่อมต่อ Supabase ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต";
+  return "ดำเนินการไม่สำเร็จ: " + (error?.message || "กรุณาลองใหม่อีกครั้ง");
+}
+
+function formatCoins(value) {
+  if (value === null || value === undefined) return "—";
+  const text = String(value);
+  if (!/^-?\d+$/.test(text)) return text;
+  try { return BigInt(text).toLocaleString("th-TH"); }
+  catch { return text; }
+}
+
+async function showMemberSession(session) {
+  const requestId = ++memberRequestId;
+  const user = session?.user || null;
+
+  memberLoading.hidden = true;
+  authPanel.hidden = Boolean(user);
+  memberDashboard.hidden = !user;
+
+  if (!user) {
+    playerDisplayName.textContent = "Player";
+    playerEmail.textContent = "";
+    walletBalance.textContent = "—";
+    walletNote.textContent = "เข้าสู่ระบบเพื่อดูกระเป๋าเหรียญ";
+    return;
+  }
+
+  playerDisplayName.textContent = user.user_metadata?.display_name || user.email?.split("@")[0] || "Player";
+  playerEmail.textContent = user.email || "";
+  walletBalance.textContent = "…";
+  walletNote.textContent = "กำลังโหลดกระเป๋าเหรียญ";
+
+  const [profileResult, walletResult] = await Promise.all([
+    apesSupabase
+      .from("profiles")
+      .select("display_name, username, avatar_url")
+      .eq("id", user.id)
+      .maybeSingle(),
+    apesSupabase
+      .from("wallets")
+      .select("balance")
+      .eq("user_id", user.id)
+      .maybeSingle()
+  ]);
+
+  if (requestId !== memberRequestId) return;
+
+  if (profileResult.data) {
+    const displayName = profileResult.data.display_name || profileResult.data.username;
+    if (displayName) playerDisplayName.textContent = displayName;
+  }
+
+  if (walletResult.error) {
+    walletBalance.textContent = "—";
+    walletNote.textContent = "โหลดกระเป๋าไม่สำเร็จ กรุณาลองใหม่";
+  } else if (!walletResult.data) {
+    walletBalance.textContent = "—";
+    walletNote.textContent = "ยังไม่พบกระเป๋าเหรียญ ติดต่อผู้ดูแลระบบ";
+  } else {
+    walletBalance.textContent = formatCoins(walletResult.data.balance);
+    walletNote.textContent = "ยอดเหรียญ APES Coins ของคุณ";
+  }
+}
+
+function initializeMemberCenter() {
+  if (!window.supabase?.createClient) {
+    memberLoading.textContent = "โหลดระบบสมาชิกไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ";
+    setAuthMessage("ระบบสมาชิกยังไม่พร้อม แต่ส่วนเกมและร้านค้ายังใช้งานได้", "warning");
+    return;
+  }
+
+  try {
+    apesSupabase = window.supabase.createClient(
+      APES_SUPABASE_URL,
+      APES_SUPABASE_PUBLISHABLE_KEY,
+      {
+        auth: {
+          autoRefreshToken: true,
+          persistSession: true,
+          detectSessionInUrl: true
+        }
+      }
+    );
+  } catch (error) {
+    memberLoading.textContent = "ตั้งค่าระบบสมาชิกไม่สำเร็จ";
+    setAuthMessage(friendlyAuthError(error), "error");
+    return;
+  }
+
+  memberLoading.hidden = true;
+  authPanel.hidden = false;
+  setAuthMode("login", false);
+
+  // Keep the auth callback synchronous; perform data queries after it returns.
+  apesSupabase.auth.onAuthStateChange((event, session) => {
+    window.setTimeout(() => {
+      showMemberSession(session);
+      if (event === "SIGNED_IN") setAuthMessage("เข้าสู่ระบบสำเร็จ", "success");
+      if (event === "SIGNED_OUT") setAuthMessage("ออกจากระบบแล้ว", "success");
+    }, 0);
+  });
+
+  apesSupabase.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      setAuthMessage(friendlyAuthError(error), "error");
+      return;
+    }
+    showMemberSession(data.session);
+  });
+}
+
+loginTab.addEventListener("click", () => setAuthMode("login"));
+signupTab.addEventListener("click", () => setAuthMode("signup"));
+
+authForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!apesSupabase) {
+    setAuthMessage("ระบบสมาชิกยังเชื่อมต่อไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ", "error");
+    return;
+  }
+
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+  setAuthMessage("");
+  setAuthBusy(true, authMode === "signup" ? "กำลังสร้างบัญชี..." : "กำลังเข้าสู่ระบบ...");
+
+  try {
+    if (authMode === "signup") {
+      const displayName = authDisplayName.value.trim();
+      if (!displayName) {
+        setAuthMessage("กรุณากรอกชื่อที่ต้องการแสดง", "error");
+        return;
+      }
+
+      const { data, error } = await apesSupabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { display_name: displayName }
+        }
+      });
+
+      if (error) {
+        setAuthMessage(friendlyAuthError(error), "error");
+        return;
+      }
+
+      authForm.reset();
+      if (data.session) {
+        setAuthMessage("สมัครสมาชิกสำเร็จ ยินดีต้อนรับสู่ APES!", "success");
+        await showMemberSession(data.session);
+      } else {
+        setAuthMessage("ส่งคำขอสมัครสมาชิกแล้ว กรุณาตรวจอีเมลและกดยืนยันก่อนเข้าสู่ระบบ", "success");
+        setAuthMode("login", false);
+      }
+    } else {
+      const { data, error } = await apesSupabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        setAuthMessage(friendlyAuthError(error), "error");
+        return;
+      }
+      setAuthMessage("เข้าสู่ระบบสำเร็จ", "success");
+      await showMemberSession(data.session);
+      authPassword.value = "";
+    }
+  } catch (error) {
+    setAuthMessage(friendlyAuthError(error), "error");
+  } finally {
+    setAuthBusy(false);
+  }
+});
+
+logoutButton.addEventListener("click", async () => {
+  if (!apesSupabase) return;
+  logoutButton.disabled = true;
+  try {
+    const { error } = await apesSupabase.auth.signOut();
+    if (error) setAuthMessage(friendlyAuthError(error), "error");
+    else setAuthMessage("ออกจากระบบแล้ว", "success");
+  } catch (error) {
+    setAuthMessage(friendlyAuthError(error), "error");
+  } finally {
+    logoutButton.disabled = false;
+  }
+});
+
+initializeMemberCenter();
+
 /* -------------------------------------------------------
    APES COMPUTER SHOP carousel
    - Swipe/scroll on touch screens
