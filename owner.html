@@ -231,7 +231,7 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
           <span class="pill warn">สมัครแข่งขัน: ล็อกไว้</span>
           <span class="pill warn">จ่ายรางวัล: ยังไม่เปิด</span>
         </div>
-        <div class="note">ขณะนี้เปิดทดสอบจับคู่และผลัดกันเดินหมากออนไลน์แบบ BETA แล้ว แต่ยังไม่เปิดรับสมัครทัวร์นาเมนต์หรือจ่าย Silver จนกว่าจะทดสอบผ่านผู้เล่นสองบัญชี ปรับคะแนนช่องโบนัสให้ตรงกติกา และตรวจสอบระบบจ่ายรางวัลครบถ้วน</div>
+        <div class="note">A-Math Cup รองรับสมัคร 8 / 16 / 32 คน สายแพ้คัดออกพร้อมแมตช์ชิงอันดับ 3 คะแนนช่องโบนัส 2×/3× คิดจากเซิร์ฟเวอร์ และรางวัลใช้ Silver earned ของ Owner เท่านั้น ก่อนเปิดรายการจริงควรทดสอบแมตช์ด้วยบัญชีสมาชิก 2 บัญชี</div>
         <form id="amathTournamentForm" style="margin-top:16px">
           <div><label for="amathTitle">ชื่อทัวร์นาเมนต์</label><input id="amathTitle" maxlength="120" required placeholder="เช่น APES A-Math Open #1"></div>
           <div><label for="amathDescription">รายละเอียด / เงื่อนไข</label><textarea id="amathDescription" maxlength="2000" placeholder="กติกาพิเศษหรือข้อมูลที่ผู้สมัครควรทราบ"></textarea></div>
@@ -748,7 +748,14 @@ async function amathApi(action, data = {}) {
       tournament_not_cancellable: "รายการนี้ยกเลิกไม่ได้",
       tournament_not_open: "รายการนี้ยังไม่ได้เปิดรับสมัคร",
       tournament_requires_full_bracket: "ต้องมีผู้สมัครครบตามจำนวนที่กำหนดก่อนจัดสาย",
-      registration_not_released: "ระบบแข่งออนไลน์ยังไม่เปิด จึงยังไม่รับสมัครและจ่ายรางวัล"
+      registration_not_released: "ระบบแข่งออนไลน์ยังไม่เปิด จึงยังไม่รับสมัครและจ่ายรางวัล",
+      tournament_not_draft: "รายการนี้ไม่ได้อยู่ในสถานะร่าง",
+      invalid_registration_window: "ตรวจสอบกำหนดการรับสมัครและเวลาเริ่มแข่งขัน",
+      owner_silver_insufficient: "ยอด Silver earned ของ Owner ไม่เพียงพอสำหรับกองรางวัล",
+      tournament_requires_full_capacity: "ผู้สมัครยังไม่ครบตามจำนวนที่กำหนด",
+      tournament_start_time_not_reached: "ยังไม่ถึงเวลาเริ่มแข่งขันที่ตั้งไว้",
+      tournament_bracket_not_ready: "ยังไม่ได้จัดสายแข่งขัน",
+      tournament_not_completed: "ทัวร์นาเมนต์ยังไม่เสร็จสิ้น"
     };
     throw new Error(messages[code] || result?.message || result?.error || error.message || "ระบบทัวร์นาเมนต์ขัดข้อง");
   }
@@ -868,16 +875,46 @@ function renderAmathTournaments(rows) {
     if(item.status==="draft"){
       const edit=document.createElement("button");edit.className="secondary";edit.textContent="แก้ไข";edit.addEventListener("click",()=>editAmathTournament(item));
       const cancel=document.createElement("button");cancel.className="danger";cancel.textContent="ยกเลิกร่าง";cancel.addEventListener("click",()=>cancelAmathTournament(item));
-      actions.append(edit,cancel);
-      const lock=document.createElement("button");lock.className="secondary";lock.textContent="เปิดรับสมัคร (ล็อกไว้)";lock.disabled=true;lock.title="รอระบบแมตช์ออนไลน์ผ่านการทดสอบ";actions.append(lock);
+      const open=document.createElement("button");open.textContent="เปิดรับสมัคร";open.addEventListener("click",()=>openAmathRegistration(item));
+      actions.append(edit,cancel,open);
     } else if(item.status==="open"){
       const close=document.createElement("button");close.className="secondary";close.textContent="ปิดรับสมัคร";close.addEventListener("click",()=>closeAmathRegistration(item));actions.append(close);
     } else if(item.status==="registration_closed"){
       const bracket=document.createElement("button");bracket.className="secondary";bracket.textContent="จัดสายแข่งขัน";bracket.addEventListener("click",()=>generateAmathBracket(item));actions.append(bracket);
+    } else if(item.status==="bracket_ready"){
+      const start=document.createElement("button");start.textContent="เริ่มทัวร์นาเมนต์";start.addEventListener("click",()=>startAmathTournament(item));actions.append(start);
+    } else if(item.status==="completed"){
+      const pending=(amathDashboard?.payouts||[]).some(p=>p.tournament_id===item.id&&p.status==="pending");
+      if(pending){const pay=document.createElement("button");pay.textContent="จ่ายรางวัล Silver";pay.addEventListener("click",()=>payAmathTournamentPrizes(item));actions.append(pay);}
     }
     row.append(info,actions);root.append(row);
   }
 }
+async function openAmathRegistration(item) {
+  if(!confirm("เปิดรับสมัคร "+item.title+" ? ระบบจะตรวจสอบยอด Silver earned ของ Owner ก่อนเปิด"))return;
+  try {
+    await amathApi("open_registration",{tournament_id:item.id});
+    await loadAmathDashboard();
+    setStatus("amathTournamentStatus","เปิดรับสมัครเรียบร้อยแล้ว","good");
+  } catch(error) { setStatus("amathTournamentStatus",error.message,"bad"); }
+}
+async function startAmathTournament(item) {
+  if(!confirm("เริ่มการแข่งขัน "+item.title+" ? เมื่อเปิดสนาม ผู้สมัครจะเริ่มเล่นตามสายที่จัดไว้"))return;
+  try {
+    await amathApi("start_tournament",{tournament_id:item.id});
+    await loadAmathDashboard();
+    setStatus("amathTournamentStatus","เปิดสนามแข่งขันแล้ว สมาชิกเข้าเล่นจากหน้า A-Math Cup ได้","good");
+  } catch(error) { setStatus("amathTournamentStatus",error.message,"bad"); }
+}
+async function payAmathTournamentPrizes(item) {
+  if(!confirm("ยืนยันจ่ายรางวัลของ "+item.title+" จากยอด Silver earned ของ Owner? การจ่ายมีระบบป้องกันรายการซ้ำ"))return;
+  try {
+    const result=await amathApi("pay_tournament_prizes",{tournament_id:item.id});
+    await loadAmathDashboard();
+    setStatus("amathTournamentStatus","จ่ายรางวัลแล้ว "+fmt(result.payout?.paid||0)+" รายการ • "+fmt(result.payout?.total_silver||0)+" Silver","good");
+  } catch(error) { setStatus("amathTournamentStatus",error.message,"bad"); }
+}
+
 async function loadAmathDashboard() {
   try {
     const data=await amathApi("admin_dashboard");
