@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0d1725">
 <meta name="description" content="APES CROSSWORD BATTLE — เกมต่อคำภาษาอังกฤษบนกระดาน 15×15 ฝึกกับ AI">
 <title>APES CROSSWORD BATTLE</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0d1725;--panel:#17263a;--panel2:#102034;--green:#35d07f;--text:#f4f7fb;--muted:#9fb0c3;--line:#2b4058;--gold:#ffd276;--red:#ff9389}
 *{box-sizing:border-box}
@@ -73,6 +74,48 @@ select{width:100%;padding:10px;border:1px solid #425c75;border-radius:9px;backgr
 .note{color:var(--muted);font-size:10px;line-height:1.6;margin:12px 0 0}
 footer{text-align:center;padding:22px;color:var(--muted);background:#09111c;font-size:12px}
 .footer-brand{color:var(--green);font-weight:900}
+
+.mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.mode-tab{border:1px solid #405b72;background:#14253a;color:#c8d8e8;border-radius:10px;padding:11px 15px;font-size:12px;font-weight:900;cursor:pointer}
+.mode-tab[aria-pressed="true"]{background:linear-gradient(135deg,#4ae394,#24b96d);border-color:#58e9a1;color:#082317}
+.online-panel,.feature-panel{margin-bottom:15px}
+.lobby-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lobby-copy{min-width:180px;flex:1}.lobby-copy strong{display:block;color:#fff;font-size:14px}.lobby-copy span{display:block;color:var(--muted);font-size:11px;line-height:1.6;margin-top:4px}
+#onlineStatus{margin:10px 0 0;color:#b7c9da;font-size:12px;line-height:1.6}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:15px}
+.leader-list{display:grid;gap:7px}
+.leader-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 9px;background:#0d1a2a;border:1px solid #263d55;border-radius:8px}
+.leader-rank{color:var(--gold);font-weight:900;text-align:center}
+.leader-name{font-size:11px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.leader-meta{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+.leader-points{color:var(--green);font-size:11px;font-weight:900;white-space:nowrap}
+.tournament-list{display:grid;gap:9px}
+.tournament-card{padding:11px;border:1px solid #334b64;border-radius:10px;background:#0d1a2a}
+.tournament-card h4{margin:0 0 5px;font-size:13px}
+.tournament-card p{font-size:10px;line-height:1.6;margin:4px 0;color:var(--muted)}
+.tournament-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.tournament-actions button{padding:7px 9px;font-size:10px}
+.tournament-status{display:inline-block;padding:4px 7px;border-radius:99px;font-size:9px;font-weight:900;background:#22384d;color:#a9d0e8}
+.standings-table{width:100%;border-collapse:collapse;min-width:450px;font-size:10px}
+.standings-table th,.standings-table td{padding:8px 6px;border-bottom:1px solid #2a4058;text-align:left}
+.standings-table th{color:var(--muted);font-weight:700;white-space:nowrap}
+.standings-table td:first-child{color:var(--gold);font-weight:900}
+.standings-wrap{overflow:auto;margin-top:9px}
+.admin-form{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.admin-field{display:grid;gap:4px}.admin-field.full{grid-column:1/-1}
+.admin-field label{color:var(--muted);font-size:10px;font-weight:800}
+.admin-field input,.admin-field textarea,.admin-field select{width:100%;background:#0d1a2a;border:1px solid #405b72;color:#fff;border-radius:8px;padding:9px;font:inherit;font-size:11px}
+.prize-inputs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.prize-inputs label{display:grid;gap:3px;color:var(--muted);font-size:9px}
+.prize-inputs input{width:100%;min-width:0}
+.admin-event{padding:11px;border:1px solid #334b64;border-radius:10px;background:#0d1a2a;margin-top:8px}
+.admin-event strong{font-size:12px}.admin-event small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.admin-event-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.admin-event-actions button{padding:7px 9px;font-size:10px}
+.muted-note{color:var(--muted);font-size:10px;line-height:1.6}
+@media(max-width:900px){.feature-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.feature-grid{grid-template-columns:1fr}.admin-form{grid-template-columns:1fr}.admin-field.full{grid-column:auto}.prize-inputs{grid-template-columns:repeat(3,minmax(0,1fr))}.mode-tab{flex:1}}
+
 @media(max-width:900px){.layout{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.side .history-panel{grid-column:1/-1}}
 @media(max-width:560px){main{padding:20px 9px 42px}.panel{padding:10px;border-radius:12px}.side{grid-template-columns:1fr}.side .history-panel{grid-column:auto}.scorebox{padding:9px 5px}.scorebox strong{font-size:19px}.board{min-width:480px;gap:2px;padding:5px}.tile{width:39px;height:45px}.nav{gap:10px}}
 </style>
@@ -86,6 +129,54 @@ footer{text-align:center;padding:22px;color:var(--muted);background:#09111c;font
   <section class="hero">
     <div><div class="kicker">APES WORD ARENA • CLASSIC WORD GAME</div><h1>APES <span>CROSSWORD</span> BATTLE</h1><p>วางตัวอักษรต่อคำภาษาอังกฤษบนกระดาน 15×15 สร้างคำให้ได้คะแนนสูง ใช้ช่องโบนัสให้คุ้ม และวางแผนเอาชนะ AI</p></div>
     <span class="pill">● PRACTICE MODE • PLAY VS AI</span>
+  </section>
+  <div class="mode-tabs" role="group" aria-label="เลือกรูปแบบการเล่น">
+    <button class="mode-tab" id="practiceModeBtn" aria-pressed="true">🧠 ฝึกกับ NEO AI</button>
+    <button class="mode-tab" id="onlineModeBtn" aria-pressed="false">🌐 แข่งออนไลน์ 1 ต่อ 1</button>
+    <button class="mode-tab" id="tournamentModeBtn" aria-pressed="false">🏆 ทัวร์นาเมนต์</button>
+  </div>
+  <section class="panel online-panel" id="onlineLobby" hidden>
+    <div class="lobby-row">
+      <div class="lobby-copy"><strong id="lobbyTitle">จับคู่แข่งขัน CROSSWORD</strong><span id="lobbyHint">แข่งขันกับสมาชิก APES แบบผลัดกันเล่น ระบบตรวจคำและคะแนนที่เซิร์ฟเวอร์</span></div>
+      <div class="actions" style="margin:0">
+        <button class="action primary" id="matchmakeBtn">จับคู่ด่วน</button>
+        <button class="action" id="cancelQueueBtn" hidden>ยกเลิกคิว</button>
+        <button class="action warn" id="resignMatchBtn" hidden>ยอมแพ้</button>
+      </div>
+    </div>
+    <p id="onlineStatus" role="status" aria-live="polite">เข้าสู่ระบบสมาชิกก่อนเริ่มแข่งขันออนไลน์</p>
+  </section>
+  <section class="feature-grid" id="tournamentFeaturePanels" hidden>
+    <div class="panel feature-panel">
+      <div class="panel-head"><h2>🏆 ทัวร์นาเมนต์</h2><small>สมัครและแข่งชิง Silver</small></div>
+      <div id="tournamentList" class="tournament-list"><p class="muted-note">กำลังโหลดรายการแข่งขัน...</p></div>
+      <div class="actions"><button class="action" id="refreshTournaments">รีเฟรชรายการ</button></div>
+    </div>
+    <div class="panel feature-panel">
+      <div class="panel-head"><h2>🥇 ตารางคะแนนทัวร์นาเมนต์</h2><small>แสดง 10 อันดับแรก</small></div>
+      <label class="muted-note" for="standingsSelect">เลือกทัวร์นาเมนต์</label>
+      <select id="standingsSelect"><option value="">เลือกทัวร์นาเมนต์</option></select>
+      <div id="tournamentStandings" class="standings-wrap"><p class="muted-note">เลือกทัวร์นาเมนต์เพื่อดูอันดับ</p></div>
+    </div>
+  </section>
+  <section class="panel feature-panel" id="ownerTournamentPanel" hidden>
+    <div class="panel-head"><h2>🛠️ CROSSWORD OWNER CENTER</h2><small>เฉพาะเจ้าของระบบ</small></div>
+    <form id="createTournamentForm" class="admin-form">
+      <div class="admin-field full"><label for="newTournamentTitle">ชื่อทัวร์นาเมนต์</label><input id="newTournamentTitle" required minlength="3" maxlength="120" placeholder="เช่น APES CROSSWORD CUP #1"></div>
+      <div class="admin-field full"><label for="newTournamentDescription">รายละเอียด</label><textarea id="newTournamentDescription" rows="2" maxlength="2000" placeholder="กติกาและเงื่อนไขการแข่งขัน"></textarea></div>
+      <div class="admin-field"><label for="newTournamentCapacity">จำนวนผู้เข้าแข่งขัน</label><select id="newTournamentCapacity"><option value="8">8 คน</option><option value="16">16 คน</option><option value="32">32 คน</option><option value="64">64 คน</option></select></div>
+      <div class="admin-field"><label for="newPrizePlaces">จำนวนอันดับที่ได้รับรางวัล</label><select id="newPrizePlaces"><option value="3">อันดับ 1–3</option><option value="10">อันดับ 1–10</option></select></div>
+      <div class="admin-field"><label for="newRegOpen">เปิดรับสมัคร</label><input id="newRegOpen" type="datetime-local" required></div>
+      <div class="admin-field"><label for="newRegClose">ปิดรับสมัคร</label><input id="newRegClose" type="datetime-local" required></div>
+      <div class="admin-field"><label for="newTournamentStart">วันเริ่มแข่งขัน</label><input id="newTournamentStart" type="datetime-local" required></div>
+      <div class="admin-field full"><label>รางวัล Silver Coin ของแต่ละอันดับ (ตั้ง 0 เพื่อไม่จ่ายรางวัล)</label><div class="prize-inputs" id="prizeInputs"></div><p class="muted-note">รางวัลรวมต่อทัวร์นาเมนต์ไม่เกิน 100,000 Silver • เจ้าของต้องยืนยันการจ่ายหลังตรวจผลการแข่งขัน</p></div>
+      <div class="admin-field full"><button class="action primary" type="submit">สร้างทัวร์นาเมนต์ฉบับร่าง</button></div>
+    </form>
+    <div id="ownerTournamentMessage" class="status" role="status" aria-live="polite" style="margin-top:10px">กำลังตรวจสอบสิทธิ์เจ้าของระบบ...</div>
+    <h3 style="margin:16px 0 7px">จัดการรายการแข่งขัน</h3>
+    <div id="ownerTournamentList" class="tournament-list"><p class="muted-note">ยังไม่มีรายการ</p></div>
+    <h3 style="margin:16px 0 7px">ตรวจรายการจ่ายรางวัล</h3>
+    <div id="ownerPayoutList" class="tournament-list"><p class="muted-note">ยังไม่มีรายการจ่าย</p></div>
   </section>
   <div class="layout">
     <section class="panel">
@@ -124,6 +215,10 @@ footer{text-align:center;padding:22px;color:var(--muted);background:#09111c;font
       <section class="panel history-panel">
         <h3>📜 ประวัติการเล่น</h3>
         <div id="history" class="history"><div class="note">ยังไม่มีการเดินคำ</div></div>
+      </section>
+      <section class="panel" id="leaderboardPanel">
+        <div class="panel-head"><h3>🏅 TOP 10 CROSSWORD</h3><button class="action" id="refreshLeaderboard" type="button" style="margin:0;padding:6px 8px;font-size:9px">รีเฟรช</button></div>
+        <div id="leaderboardList" class="leader-list"><p class="muted-note">เข้าสู่ระบบเพื่อดูอันดับผู้เล่น 10 อันดับแรก</p></div>
       </section>
       <section class="panel">
         <h3>📖 กติกาเบื้องต้น</h3>
