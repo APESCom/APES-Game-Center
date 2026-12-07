@@ -703,3 +703,115 @@ $function$
 ;
 revoke all on function public.crossword_get_leaderboard() from public, anon, authenticated;
 grant execute on function public.crossword_get_leaderboard() to service_role;
+
+-- Owner-funded Silver payout: debit sponsor and credit winners atomically with idempotency.
+CREATE OR REPLACE FUNCTION public.crossword_pay_tournament_prizes(p_tournament_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare
+  v_tournament public.crossword_tournaments%rowtype;
+  v_payout public.crossword_tournament_payouts%rowtype;
+  v_owner_wallet public.wallets%rowtype;
+  v_debit_id uuid;
+  v_credit_id uuid;
+  v_group_id uuid;
+  v_required bigint;
+  v_paid integer:=0;
+  v_existing integer:=0;
+begin
+  select * into v_tournament from public.crossword_tournaments where id=p_tournament_id for update;
+  if not found then raise exception 'tournament_not_found'; end if;
+  if v_tournament.status<>'completed' then raise exception 'tournament_not_finalized'; end if;
+
+  select coalesce(pg_catalog.sum(p.amount_silver),0)::bigint into v_required
+  from public.crossword_tournament_payouts p
+  where p.tournament_id=p_tournament_id and p.status='pending';
+
+  if v_required=0 then
+    return pg_catalog.jsonb_build_object('ok',true,'paid_now',0,'already_recorded',0,'required_silver',0);
+  end if;
+
+  select * into v_owner_wallet from public.wallets w where w.user_id=v_tournament.owner_user_id for update;
+  if not found then raise exception 'sponsor_wallet_not_found'; end if;
+  if v_owner_wallet.earned_balance<v_required then
+    raise exception 'insufficient_sponsor_silver';
+  end if;
+
+  for v_payout in
+    select * from public.crossword_tournament_payouts
+    where tournament_id=p_tournament_id and status='pending'
+    order by placement
+    for update
+  loop
+    v_group_id:=pg_catalog.gen_random_uuid();
+    v_debit_id:=null;
+    insert into public.coin_ledger(
+      transaction_group_id,user_id,bucket,amount,entry_type,reference_type,reference_id,idempotency_key,description,metadata
+    ) values (
+      v_group_id,v_tournament.owner_user_id,'earned',-v_payout.amount_silver,'tournament_prize','crossword_tournament',
+      p_tournament_id::text,v_payout.idempotency_key||':sponsor-debit',
+      'สนับสนุนรางวัล APES Crossword อันดับ '||v_payout.placement::text,
+      pg_catalog.jsonb_build_object('tournament_id',p_tournament_id,'placement',v_payout.placement,'recipient_user_id',v_payout.user_id)
+    ) on conflict(idempotency_key) do nothing
+    returning id into v_debit_id;
+
+    if v_debit_id is not null then
+      update public.wallets
+      set balance=balance-v_payout.amount_silver,
+          earned_balance=earned_balance-v_payout.amount_silver,
+          updated_at=pg_catalog.clock_timestamp()
+      where user_id=v_tournament.owner_user_id and earned_balance>=v_payout.amount_silver;
+      if not found then raise exception 'insufficient_sponsor_silver'; end if;
+      insert into public.coin_transactions(user_id,amount,transaction_type,description)
+      values(v_tournament.owner_user_id,-v_payout.amount_silver,'tournament_prize',
+        'สนับสนุนรางวัล APES Crossword อันดับ '||v_payout.placement::text);
+    else
+      select l.id into v_debit_id from public.coin_ledger l
+      where l.idempotency_key=v_payout.idempotency_key||':sponsor-debit'
+        and l.user_id=v_tournament.owner_user_id and l.amount=-v_payout.amount_silver;
+      if v_debit_id is null then raise exception 'payout_debit_idempotency_conflict'; end if;
+    end if;
+
+    v_credit_id:=null;
+    insert into public.coin_ledger(
+      transaction_group_id,user_id,bucket,amount,entry_type,reference_type,reference_id,idempotency_key,description,metadata
+    ) values (
+      v_group_id,v_payout.user_id,'earned',v_payout.amount_silver,'tournament_prize','crossword_tournament',
+      p_tournament_id::text,v_payout.idempotency_key,
+      'ได้รับรางวัลทัวร์นาเมนต์ APES Crossword อันดับ '||v_payout.placement::text,
+      pg_catalog.jsonb_build_object('tournament_id',p_tournament_id,'placement',v_payout.placement,'sponsor_user_id',v_tournament.owner_user_id)
+    ) on conflict(idempotency_key) do nothing
+    returning id into v_credit_id;
+
+    if v_credit_id is not null then
+      insert into public.wallets(user_id,balance,earned_balance,updated_at)
+      values(v_payout.user_id,v_payout.amount_silver,v_payout.amount_silver,pg_catalog.clock_timestamp())
+      on conflict(user_id) do update set
+        balance=public.wallets.balance+excluded.balance,
+        earned_balance=public.wallets.earned_balance+excluded.earned_balance,
+        updated_at=pg_catalog.clock_timestamp();
+      insert into public.coin_transactions(user_id,amount,transaction_type,description)
+      values(v_payout.user_id,v_payout.amount_silver,'tournament_prize',
+        'ได้รับรางวัลทัวร์นาเมนต์ APES Crossword อันดับ '||v_payout.placement::text);
+      v_paid:=v_paid+1;
+    else
+      select l.id into v_credit_id from public.coin_ledger l
+      where l.idempotency_key=v_payout.idempotency_key
+        and l.user_id=v_payout.user_id and l.amount=v_payout.amount_silver;
+      if v_credit_id is null then raise exception 'payout_credit_idempotency_conflict'; end if;
+      v_existing:=v_existing+1;
+    end if;
+
+    update public.crossword_tournament_payouts
+    set status='paid',coin_ledger_id=v_credit_id,paid_at=coalesce(paid_at,pg_catalog.clock_timestamp())
+    where id=v_payout.id;
+  end loop;
+
+  return pg_catalog.jsonb_build_object('ok',true,'paid_now',v_paid,'already_recorded',v_existing,'required_silver',v_required);
+end;
+$function$
+;
+revoke all on function public.crossword_pay_tournament_prizes(p_tournament_id uuid) from public, anon, authenticated;
+grant execute on function public.crossword_pay_tournament_prizes(p_tournament_id uuid) to service_role;
