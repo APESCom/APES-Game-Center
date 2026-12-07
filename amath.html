@@ -463,7 +463,9 @@ function submitHumanMove() {
       opening_move_must_cover_center: "ตาแรกต้องวางหมากผ่านช่องกลางดาว",
       move_must_connect_to_board: "หมากใหม่ต้องเชื่อมกับหมากที่อยู่บนกระดาน",
       move_must_form_equation: "หมากที่วางต้องทำให้เกิดสมการที่สมบูรณ์",
-      placement_has_gap: "มีช่องว่างคั่นกลางระหว่างหมากที่วาง",
+      placement_has_gap: result.gap
+        ? `ช่อง ${result.gap.row + 1}, ${result.gap.col + 1} ยังว่างอยู่ — หมากเดิมจะช่วยเชื่อมสมการได้ก็ต่อเมื่ออยู่ในช่องนี้และอยู่แนวเดียวกัน`
+        : "มีช่องว่างคั่นกลางระหว่างหมากที่วาง",
       tiles_must_be_in_one_line: "วางหมากได้เพียงแนวนอนหรือแนวตั้งในหนึ่งตา",
       tile_not_in_rack: "หมากที่ใช้ไม่มีอยู่ในแถบหมาก",
       equation_not_equal: "สมการสองข้างมีค่าไม่เท่ากัน",
@@ -739,7 +741,9 @@ async function submitOnlineMove() {
       opening_move_must_cover_center:"ตาแรกต้องวางหมากผ่านช่องกลางดาว",
       move_must_connect_to_board:"หมากใหม่ต้องเชื่อมกับหมากเดิม",
       move_must_form_equation:"ต้องทำให้เกิดสมการที่สมบูรณ์",
-      placement_has_gap:"มีช่องว่างคั่นกลางระหว่างหมาก",
+      placement_has_gap: local.gap
+        ? `ช่อง ${local.gap.row + 1}, ${local.gap.col + 1} ยังว่างอยู่ — หมากเดิมต้องอยู่ในช่องที่คั่นและแนวเดียวกันจึงจะเชื่อมได้`
+        : "มีช่องว่างคั่นกลางระหว่างหมาก",
       tiles_must_be_in_one_line:"หมากทั้งหมดต้องอยู่แนวเดียวกัน",
       equation_not_equal:"สมการสองข้างมีค่าไม่เท่ากัน",
       incomplete_equation:"สมการยังไม่สมบูรณ์",
