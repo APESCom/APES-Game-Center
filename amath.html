@@ -83,16 +83,17 @@ select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radi
 <body>
 <header>
   <a class="brand" href="index.html">APES <span>A-MATH BATTLE</span></a>
-  <nav class="nav"><a href="index.html">หน้าเกมหลัก</a><a href="owner.html">Owner Center</a></nav>
+  <nav class="nav"><a href="index.html">หน้าเกมหลัก</a><a href="amath-cup.html">A-Math Cup</a><a href="owner.html">Owner Center</a></nav>
 </header>
 <main>
   <section class="hero">
-    <div><div class="kicker">APES GAME CENTER • GAME 03</div><h1>APES <span>A-MATH</span> BATTLE</h1><p>ต่อสมการด้วยตัวเลขและเครื่องหมาย วางแผนให้ทุกสมการถูกต้อง แล้วทำคะแนนแข่งกับ AI</p></div>
+    <div><div class="kicker">APES GAME CENTER • GAME 03</div><h1>APES <span>A-MATH</span> BATTLE</h1><p>ฝึกกับ AI ดวลออนไลน์ หรือสมัคร A-Math Cup เพื่อแข่งขันชิงรางวัล Silver</p></div>
     <div><span class="pill">15 × 15 BOARD</span><span class="pill">8 TILES</span><span class="pill">PRACTICE + ONLINE BETA</span></div>
   </section>
   <section class="mode-switch" aria-label="โหมดเกม">
     <button id="practiceModeBtn" type="button" aria-pressed="true">ฝึกกับ AI</button>
     <button id="onlineModeBtn" type="button" aria-pressed="false">แข่งขันออนไลน์ 1 ต่อ 1</button>
+    <a class="mode-link" href="amath-cup.html" style="flex:1 1 180px;display:flex;align-items:center;justify-content:center;border:1px solid #46627d;border-radius:9px;background:#243d57;color:#eaf3fb;padding:10px 14px;font-weight:800">🏆 A-Math Cup / สมัครแข่ง</a>
   </section>
   <section class="panel online-lobby hidden" id="onlineLobby">
     <div><div class="kicker">ONLINE ARENA • PLAYER VS PLAYER</div><h2>จับคู่ผู้เล่น A-Math</h2></div>
@@ -104,7 +105,7 @@ select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radi
     </div>
     <div id="onlineStatus" class="online-status" role="status" aria-live="polite">เข้าสู่ระบบสมาชิกก่อน แล้วกดจับคู่ด่วน</div>
     <div class="online-playerbar"><span class="pill" id="onlineYou">คุณ: —</span><span class="pill" id="onlineOpponent">คู่แข่ง: —</span></div>
-    <div class="online-note">ONLINE BETA: ทดลองจับคู่และผลัดกันเดินหมากได้ฟรี ไม่มีการเดิมพัน Silver Coin หรือการจ่ายรางวัล ขณะนี้คะแนนยังใช้ค่าหมากพื้นฐาน ไม่คูณช่องโบนัส และยังต้องทดสอบผ่านบัญชีผู้เล่นสองคนก่อนเปิดเป็นการแข่งขันเต็มรูปแบบ</div>
+    <div class="online-note">ONLINE BETA: การเดินหมากและคิดคะแนนตรวจสอบโดยเซิร์ฟเวอร์ ช่องคะแนนตัวคูณ 2×/3× มีผลกับคะแนนของหมากใหม่ในสมการที่เกิดขึ้นจริง ส่วนการแข่งขันชิงรางวัลจะเปิดตามกำหนดการของ A-Math Cup</div>
   </section>
   <div class="layout">
     <section class="panel">
@@ -705,7 +706,27 @@ $("matchmakeBtn").addEventListener("click",() => void startQuickMatch());
 $("cancelQueueBtn").addEventListener("click",() => void cancelOnlineQueue());
 $("resignMatchBtn").addEventListener("click",() => void resignOnlineMatch());
 
+async function openTournamentMatchFromUrl() {
+  const tournamentMatchId = new URLSearchParams(window.location.search).get("cupMatch");
+  if (!tournamentMatchId) return;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tournamentMatchId)) {
+    setOnlineStatus("ลิงก์แมตช์ทัวร์นาเมนต์ไม่ถูกต้อง");
+    return;
+  }
+  setGameMode("online");
+  setOnlineStatus("กำลังเปิดแมตช์ใน A-Math Cup...");
+  try {
+    const result = await onlineInvoke("start_tournament_match",{tournament_match_id:tournamentMatchId});
+    await activateOnlineMatch(result.match);
+    setOnlineStatus("กำลังแข่งขัน A-Math Cup • "+(result.match.opponent_name||"คู่แข่ง"));
+  } catch (error) {
+    setOnlineStatus(error.message||"ไม่สามารถเปิดแมตช์ทัวร์นาเมนต์ได้");
+    setStatus(error.message||"ไม่สามารถเปิดแมตช์ทัวร์นาเมนต์ได้","bad");
+  }
+}
+
 setGameMode("practice");
+void openTournamentMatchFromUrl();
 </script>
 </body>
 </html>
