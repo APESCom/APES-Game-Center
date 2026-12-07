@@ -472,6 +472,60 @@ footer {
 .coin-redemption-list { display:grid; gap:7px; margin-top:10px; }
 .coin-coupon-row { display:flex; justify-content:space-between; gap:10px; padding:9px 10px; background:rgba(255,255,255,.035); border-radius:8px; font-size:11px; }
 .coin-coupon-code { color:#8ff0b8; font-weight:900; letter-spacing:.6px; }
+/* APES World Chat and peer-to-peer coin assistance */
+.world-chat-handle {
+  display:grid;gap:9px;padding:13px;border:1px solid #31465d;border-radius:12px;background:#102034;
+}
+.world-chat-handle strong { display:block;color:#eaf5ff;font-size:13px; }
+.world-chat-handle small { display:block;color:var(--muted);font-size:11px;line-height:1.5;margin-top:4px; }
+.world-chat-handle form { display:flex;gap:8px;flex-wrap:wrap; }
+.world-chat-handle input,.world-chat-form input,.world-chat-form select,.world-chat-form textarea {
+  min-width:0;width:100%;border:1px solid #40536b;border-radius:8px;background:#0d1a2a;color:var(--white);padding:10px 11px;font:inherit;
+}
+.world-chat-handle form input { flex:1 1 180px; }
+.world-chat-handle button,.world-chat-form button {
+  border:0;border-radius:8px;background:var(--green);color:#082317;padding:10px 13px;font-weight:800;cursor:pointer;
+}
+.world-chat-panel {
+  display:grid;gap:14px;margin:18px 0;padding:16px;border:1px solid #35516b;border-radius:15px;
+  background:linear-gradient(145deg,#13243a,#0e1a2b 78%);box-shadow:0 12px 28px rgba(0,0,0,.18);
+}
+.world-chat-heading { display:flex;justify-content:space-between;align-items:center;gap:12px; }
+.world-chat-kicker { color:var(--green);font-size:10px;font-weight:900;letter-spacing:2px; }
+.world-chat-heading h4 { margin:4px 0;color:#f2f7fc;font-size:20px;letter-spacing:.5px; }
+.world-chat-heading p { margin:0;color:var(--muted);font-size:12px;line-height:1.6; }
+.world-chat-live { color:#75e6a6;font-size:10px;font-weight:900;white-space:nowrap; }
+.world-chat-columns { display:grid;grid-template-columns:minmax(220px,.82fr) minmax(0,1.18fr);gap:13px;align-items:start; }
+.world-chat-tools { display:grid;gap:12px; }
+.world-chat-form { display:grid;gap:8px;padding:13px;border:1px solid #344a62;border-radius:11px;background:rgba(7,17,29,.55); }
+.world-chat-form h5 { margin:0 0 3px;color:#eaf5ff;font-size:14px; }
+.world-chat-form label { color:#c7d5e5;font-size:11px;font-weight:700; }
+.world-chat-form textarea { min-height:76px;resize:vertical; }
+.world-chat-form button:disabled,.world-chat-handle button:disabled { opacity:.55;cursor:wait; }
+.world-chat-form small { color:var(--muted);font-size:10px;line-height:1.5; }
+.world-chat-request-fields { display:grid;gap:8px;padding:10px;border:1px solid #40536b;border-radius:9px;background:#122238; }
+.world-chat-request-fields[hidden] { display:none !important; }
+.world-chat-feed { min-width:0;padding:12px;border:1px solid #344a62;border-radius:11px;background:rgba(7,17,29,.55); }
+.world-chat-feed-head { display:flex;justify-content:space-between;align-items:center;gap:10px; }
+.world-chat-feed-head strong { color:#eaf5ff;font-size:13px; }
+.world-chat-status { margin:2px 0;color:var(--muted);font-size:11px;line-height:1.5;min-height:15px; }
+.world-chat-messages { display:grid;gap:9px;max-height:620px;overflow:auto;padding:4px 2px 2px; }
+.world-chat-message { padding:11px;border:1px solid #2f435b;border-radius:10px;background:#112137;min-width:0; }
+.world-chat-message.transfer { border-color:rgba(53,208,127,.4);background:rgba(53,208,127,.07); }
+.world-chat-message.request { border-color:rgba(255,210,125,.42);background:rgba(255,210,125,.055); }
+.world-chat-message-head { display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px; }
+.world-chat-message-head strong { color:#eaf5ff;font-size:12px;overflow-wrap:anywhere; }
+.world-chat-message-head time { color:var(--muted);font-size:9px;white-space:nowrap; }
+.world-chat-message-content { color:#d7e2ef;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere; }
+.world-chat-chip { display:inline-flex;align-items:center;margin:0 0 7px;padding:4px 8px;border-radius:999px;background:#1c3850;color:#cfe3f6;font-size:9px;font-weight:800; }
+.world-chat-chip.help { background:#4a3a1d;color:#ffe0a3; }
+.world-chat-chip.transfer { background:#16432f;color:#a3f4c3; }
+.world-chat-progress { margin-top:8px;color:#d8e6f4;font-size:10px;line-height:1.5; }
+.world-chat-help-action { display:flex;gap:7px;align-items:center;margin-top:9px; }
+.world-chat-help-action input { min-width:0;width:100px;flex:1;border:1px solid #40536b;border-radius:7px;background:#0b1929;color:#fff;padding:8px;font-size:12px; }
+.world-chat-help-action button { border:1px solid #8e7136;border-radius:7px;background:#5a451e;color:#ffe0a3;padding:8px 10px;font-size:11px;font-weight:800;cursor:pointer; }
+.world-chat-footnote { margin:0;color:#91a1b5;font-size:10px;line-height:1.6; }
+@media(max-width:980px) { .world-chat-columns { grid-template-columns:1fr; } }
 @media(max-width:720px) {
   .member-shell { grid-template-columns: 1fr; }
   .member-intro { padding: 22px; }
@@ -641,6 +695,17 @@ footer {
             <strong id="playerDisplayName">Player</strong>
             <div class="member-email" id="playerEmail"></div>
           </div>
+          <div class="world-chat-handle">
+            <div>
+              <strong>ชื่อผู้ใช้สำหรับรับและส่งเหรียญ</strong>
+              <small>ตั้งชื่อเฉพาะ เช่น @art_apes เพื่อให้สมาชิกค้นหาคุณได้ โดยไม่ต้องเปิดเผยอีเมล</small>
+            </div>
+            <form id="memberUsernameForm">
+              <input id="memberUsername" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="ตั้งชื่อผู้ใช้ 3–20 ตัวอักษร" required>
+              <button type="submit">บันทึกชื่อผู้ใช้</button>
+            </form>
+            <p id="memberUsernameStatus" class="world-chat-status" role="status"></p>
+          </div>
           <div class="member-wallet">
             <div><span>🪙 กระเป๋า APES — เหรียญเงิน / เหรียญทอง</span><div class="member-wallet-note" id="walletNote">100 เหรียญเงิน = 1 เหรียญทอง • แยกประเภทการใช้จ่าย</div></div>
             <strong id="walletBalance">—</strong>
@@ -658,7 +723,7 @@ footer {
             </div>
             <div class="coin-subpanels">
               <section class="coin-subpanel"><h4>🟡 เติมเหรียญทอง</h4><p>แพ็กเกจเติมเงินจะเพิ่มเหรียญทองเข้ากระเป๋าเท่านั้น</p><div id="coinPackageList" class="coin-empty">ยังไม่มีแพ็กเกจที่เปิดขาย</div><p id="coinPurchaseStatus" class="coin-status-note">ระบบชำระเงินจริงยังไม่เปิดใช้งาน จึงยังเติมเหรียญทองไม่ได้</p></section>
-              <section class="coin-subpanel"><h4>🎁 แลกส่วนลดและรางวัล</h4><p>ใช้เหรียญแลกรางวัลหรือสิทธิ์จาก APES COMPUTER</p><div id="coinRewardList" class="coin-empty">กำลังโหลดรายการรางวัล...</div></section>
+              <section class="coin-subpanel"><h4>🎁 แลกส่วนลดและรางวัล</h4><p>ใช้เหรียญเงินแลกรางวัลหรือสิทธิ์จาก APES COMPUTER</p><div id="coinRewardList" class="coin-empty">กำลังโหลดรายการรางวัล...</div></section>
             </div>
             <section class="coin-subpanel" style="margin-top:12px">
               <h4>🛍️ ร้าน APES — ซื้อสินค้าด้วยเหรียญทอง</h4>
@@ -669,6 +734,71 @@ footer {
             <section class="coin-subpanel"><h4>🎟️ คูปองของฉัน</h4><p>แสดงรหัสที่ใช้ยืนยันสิทธิ์กับร้าน</p><div id="coinRedemptionList" class="coin-redemption-list"><div class="coin-empty">ยังไม่มีคูปอง</div></div></section>
             <section class="coin-subpanel" style="margin-top:12px"><h4>🧾 ประวัติการซื้อสินค้าด้วยเหรียญทอง</h4><div id="coinPurchaseHistoryList" class="coin-redemption-list"><div class="coin-empty">ยังไม่มีคำสั่งซื้อ</div></div></section>
           </div>
+          <section class="world-chat-panel" id="worldChatPanel" aria-label="APES World Chat">
+            <div class="world-chat-heading">
+              <div>
+                <span class="world-chat-kicker">APES COMMUNITY</span>
+                <h4>🌍 WORLD CHAT</h4>
+                <p>พูดคุย ประกาศขอรับความช่วยเหลือ และแบ่งปันเหรียญให้สมาชิก</p>
+              </div>
+              <span class="world-chat-live">● LIVE</span>
+            </div>
+            <div class="world-chat-columns">
+              <div class="world-chat-tools">
+                <form id="worldChatForm" class="world-chat-form">
+                  <h5>📣 เขียนประกาศ</h5>
+                  <label for="worldChatType">ประเภทประกาศ</label>
+                  <select id="worldChatType">
+                    <option value="message">ข้อความทั่วไป</option>
+                    <option value="help_request">ขอรับเหรียญช่วยเหลือ</option>
+                  </select>
+                  <div id="worldChatRequestFields" class="world-chat-request-fields" hidden>
+                    <label for="worldChatCoinType">เหรียญที่ต้องการ</label>
+                    <select id="worldChatCoinType">
+                      <option value="silver">เหรียญเงิน (จากการเล่นเกม)</option>
+                      <option value="gold">เหรียญทอง (จากการเติมเงิน)</option>
+                    </select>
+                    <label for="worldChatCoinAmount">จำนวนที่ต้องการ</label>
+                    <input id="worldChatCoinAmount" type="number" min="1" max="100000" step="1" value="10">
+                  </div>
+                  <label for="worldChatContent">ข้อความ</label>
+                  <textarea id="worldChatContent" rows="3" maxlength="400" required placeholder="เขียนข้อความถึงสมาชิก APES..."></textarea>
+                  <button id="worldChatPostButton" type="submit">โพสต์ลง World Chat</button>
+                  <p id="worldChatPostStatus" class="world-chat-status" role="status"></p>
+                </form>
+
+                <form id="coinTransferForm" class="world-chat-form coin-transfer-form">
+                  <h5>🤝 ส่งเหรียญช่วยเหลือสมาชิก</h5>
+                  <label for="transferRecipient">ชื่อผู้รับ (@username)</label>
+                  <input id="transferRecipient" type="text" maxlength="21" placeholder="@username" required>
+                  <label for="transferCoinType">เลือกเหรียญ</label>
+                  <select id="transferCoinType">
+                    <option value="silver">เหรียญเงิน</option>
+                    <option value="gold">เหรียญทอง</option>
+                  </select>
+                  <label for="transferAmount">จำนวนเหรียญ</label>
+                  <input id="transferAmount" type="number" min="1" step="1" required>
+                  <label for="transferNote">หมายเหตุ (ไม่บังคับ)</label>
+                  <input id="transferNote" type="text" maxlength="160" placeholder="ส่งกำลังใจให้กัน">
+                  <button id="transferSubmitButton" type="submit">ยืนยันส่งเหรียญ</button>
+                  <p id="coinTransferStatus" class="world-chat-status" role="status"></p>
+                  <small>โอนให้สมาชิกโดยตรง ไม่มีค่าธรรมเนียม ระบบจะประกาศรายการโอนใน World Chat</small>
+                </form>
+              </div>
+
+              <div class="world-chat-feed">
+                <div class="world-chat-feed-head">
+                  <strong>ข้อความจากชุมชน</strong>
+                  <button id="refreshWorldChat" type="button" class="coin-refresh">รีเฟรช</button>
+                </div>
+                <p id="worldChatStatus" class="world-chat-status" role="status">กำลังเชื่อมต่อ World Chat...</p>
+                <div id="worldChatMessages" class="world-chat-messages" aria-live="polite">
+                  <div class="coin-empty">กำลังโหลดข้อความ...</div>
+                </div>
+              </div>
+            </div>
+            <p class="world-chat-footnote">กรุณาใช้ด้วยความสุจริต อย่าเปิดเผยรหัสผ่านหรือข้อมูลส่วนตัวในแชต • การโอนเหรียญเป็นการโอนระหว่างสมาชิกและย้อนกลับอัตโนมัติไม่ได้</p>
+          </section>
           <button class="auth-logout" id="logoutButton" type="button">ออกจากระบบ</button>
         </div>
 
@@ -947,6 +1077,23 @@ const coinPurchaseHistoryList = document.getElementById("coinPurchaseHistoryList
 const coinHistoryList = document.getElementById("coinHistoryList");
 const coinRedemptionList = document.getElementById("coinRedemptionList");
 const refreshCoinCenterButton = document.getElementById("refreshCoinCenter");
+const memberUsernameForm = document.getElementById("memberUsernameForm");
+const memberUsername = document.getElementById("memberUsername");
+const memberUsernameStatus = document.getElementById("memberUsernameStatus");
+const worldChatForm = document.getElementById("worldChatForm");
+const worldChatType = document.getElementById("worldChatType");
+const worldChatRequestFields = document.getElementById("worldChatRequestFields");
+const worldChatCoinType = document.getElementById("worldChatCoinType");
+const worldChatCoinAmount = document.getElementById("worldChatCoinAmount");
+const worldChatContent = document.getElementById("worldChatContent");
+const worldChatPostButton = document.getElementById("worldChatPostButton");
+const worldChatPostStatus = document.getElementById("worldChatPostStatus");
+const worldChatStatus = document.getElementById("worldChatStatus");
+const worldChatMessages = document.getElementById("worldChatMessages");
+const coinTransferForm = document.getElementById("coinTransferForm");
+const transferSubmitButton = document.getElementById("transferSubmitButton");
+const coinTransferStatus = document.getElementById("coinTransferStatus");
+const refreshWorldChatButton = document.getElementById("refreshWorldChat");
 let coinRewardCache = [];
 let coinProductCache = [];
 const logoutButton = document.getElementById("logoutButton");
@@ -954,6 +1101,10 @@ const logoutButton = document.getElementById("logoutButton");
 let apesSupabase = null;
 let authMode = "login";
 let memberRequestId = 0;
+let currentMemberUserId = null;
+let worldChatChannel = null;
+let worldChatChannelUserId = null;
+let worldChatMessageCache = [];
 
 function setAuthMessage(message, kind = "info") {
   authMessage.textContent = message || "";
@@ -1032,6 +1183,9 @@ async function showMemberSession(session) {
   const requestId = ++memberRequestId;
   updateOwnerNav(session);
   const user = session?.user || null;
+  currentMemberUserId = user?.id || null;
+  if (user) startWorldChatRealtime(user.id);
+  else stopWorldChatRealtime();
   memberLoading.hidden = true;
   authPanel.hidden = Boolean(user);
   memberDashboard.hidden = !user;
@@ -1048,6 +1202,9 @@ async function showMemberSession(session) {
     coinHistoryList.textContent = "เข้าสู่ระบบเพื่อดูประวัติ";
     coinRewardList.textContent = "เข้าสู่ระบบเพื่อแลกรางวัล";
     coinRedemptionList.textContent = "เข้าสู่ระบบเพื่อดูคูปอง";
+    memberUsername.value = "";
+    memberUsernameStatus.textContent = "";
+    worldChatMessages.replaceChildren();
     return;
   }
 
@@ -1062,8 +1219,178 @@ async function showMemberSession(session) {
   if (profileResult.data) {
     const displayName = profileResult.data.display_name || profileResult.data.username;
     if (displayName) playerDisplayName.textContent = displayName;
+    memberUsername.value = profileResult.data.username || "";
+    memberUsernameStatus.textContent = profileResult.data.username
+      ? "ชื่อผู้ใช้ของคุณคือ @" + profileResult.data.username
+      : "ตั้งชื่อผู้ใช้ก่อนส่งเหรียญให้สมาชิกคนอื่น";
   }
-  await loadCoinCenter(requestId);
+  await Promise.all([loadCoinCenter(requestId), loadWorldChat(requestId)]);
+}
+
+function coinTypeLabel(bucket) {
+  return bucket === "paid" ? "เหรียญทอง" : "เหรียญเงิน";
+}
+function startWorldChatRealtime(userId) {
+  if (!apesSupabase || !userId) return;
+  if (worldChatChannel && worldChatChannelUserId === userId) return;
+  stopWorldChatRealtime();
+  worldChatChannelUserId = userId;
+  worldChatChannel = apesSupabase
+    .channel("apes-world-chat-" + userId)
+    .on("postgres_changes", {
+      event: "INSERT", schema: "public", table: "world_chat_messages"
+    }, () => loadWorldChat())
+    .subscribe((status) => {
+      if (status === "SUBSCRIBED") worldChatStatus.textContent = "เชื่อมต่อแล้ว • ข้อความใหม่จะแสดงอัตโนมัติ";
+      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        worldChatStatus.textContent = "การเชื่อมต่อสดขัดข้อง กดรีเฟรชเพื่อโหลดข้อความล่าสุด";
+      }
+    });
+  loadWorldChat();
+}
+function stopWorldChatRealtime() {
+  if (apesSupabase && worldChatChannel) {
+    apesSupabase.removeChannel(worldChatChannel);
+  }
+  worldChatChannel = null;
+  worldChatChannelUserId = null;
+}
+async function loadWorldChat(requestId = memberRequestId) {
+  if (!apesSupabase || !currentMemberUserId) return;
+  const { data, error } = await apesSupabase.functions.invoke("apes-coins", {
+    body: { action: "world_chat" }
+  });
+  if (requestId !== memberRequestId) return;
+  if (error || !data?.ok) {
+    worldChatStatus.textContent = "โหลด World Chat ไม่สำเร็จ กรุณารีเฟรช";
+    return;
+  }
+  worldChatMessageCache = data.messages || [];
+  renderWorldChat(worldChatMessageCache);
+  worldChatStatus.textContent = worldChatMessageCache.length
+    ? "แสดงข้อความล่าสุด " + worldChatMessageCache.length + " รายการ"
+    : "ยังไม่มีข้อความ เริ่มประกาศเป็นคนแรกได้เลย";
+}
+function renderWorldChat(messages) {
+  worldChatMessages.replaceChildren();
+  if (!messages.length) {
+    const empty = document.createElement("div");
+    empty.className = "coin-empty";
+    empty.textContent = "ยังไม่มีข้อความใน World Chat";
+    worldChatMessages.append(empty);
+    return;
+  }
+  for (const item of messages) {
+    const card = document.createElement("article");
+    card.className = "world-chat-message" +
+      (item.message_type === "transfer_notice" ? " transfer" : item.message_type === "help_request" ? " request" : "");
+    const head = document.createElement("div"); head.className = "world-chat-message-head";
+    const name = document.createElement("strong");
+    name.textContent = item.message_type === "transfer_notice"
+      ? "ระบบ APES" : (item.sender_name || "สมาชิก") + (item.sender_username ? " • @" + item.sender_username : "");
+    const time = document.createElement("time");
+    time.textContent = coinDate(item.created_at);
+    head.append(name,time); card.append(head);
+
+    if (item.message_type === "help_request") {
+      const chip = document.createElement("span"); chip.className = "world-chat-chip help";
+      chip.textContent = "ขอรับความช่วยเหลือ • " + coinTypeLabel(item.coin_bucket);
+      card.append(chip);
+    } else if (item.message_type === "transfer_notice") {
+      const chip = document.createElement("span"); chip.className = "world-chat-chip transfer";
+      chip.textContent = "ยืนยันการโอนเหรียญ";
+      card.append(chip);
+    }
+
+    const content = document.createElement("div");
+    content.className = "world-chat-message-content";
+    content.textContent = item.content;
+    card.append(content);
+
+    if (item.message_type === "help_request") {
+      const target = Number(item.coin_amount || 0);
+      const received = Number(item.amount_received || 0);
+      const remaining = Math.max(0,target-received);
+      const progress = document.createElement("div"); progress.className = "world-chat-progress";
+      progress.textContent = "ได้รับแล้ว " + formatCoins(received) + " / " + formatCoins(target) +
+        " " + coinTypeLabel(item.coin_bucket) + (item.request_status === "fulfilled" ? " • ได้รับครบแล้ว" : "");
+      card.append(progress);
+
+      if (item.request_status === "open" && item.user_id !== currentMemberUserId && remaining > 0) {
+        const action = document.createElement("div"); action.className = "world-chat-help-action";
+        const amount = document.createElement("input");
+        amount.type = "number"; amount.min = "1"; amount.max = String(remaining);
+        amount.step = "1"; amount.value = String(remaining);
+        amount.setAttribute("aria-label","จำนวนเหรียญที่ต้องการช่วยเหลือ");
+        const help = document.createElement("button");
+        help.type = "button"; help.textContent = "ช่วยเหลือ";
+        help.addEventListener("click", () => {
+          const n = Number(amount.value);
+          if (!Number.isSafeInteger(n) || n < 1 || n > remaining) {
+            worldChatStatus.textContent = "จำนวนเหรียญต้องไม่เกินยอดที่ยังขอรับ";
+            return;
+          }
+          sendCoins({
+            coin_type: item.coin_bucket === "paid" ? "gold" : "silver",
+            amount: n,
+            request_post_id: item.id
+          }, help);
+        });
+        action.append(amount,help); card.append(action);
+      }
+    }
+    worldChatMessages.append(card);
+  }
+}
+async function sendCoins(payload, button = null) {
+  if (!apesSupabase || !currentMemberUserId) return;
+  if (button) { button.disabled = true; button.textContent = "กำลังโอน..."; }
+  try {
+    const currency = payload.coin_type === "gold" ? "เหรียญทอง" : "เหรียญเงิน";
+    const destination = payload.request_post_id ? "เพื่อช่วยเหลือสมาชิก" : "ให้ @" + payload.recipient_username;
+    if (!window.confirm("ยืนยันส่ง " + formatCoins(payload.amount) + " " + currency + " " + destination + " หรือไม่?\nการโอนสำเร็จแล้วจะย้อนกลับอัตโนมัติไม่ได้")) {
+      if (button) { button.disabled = false; button.textContent = "ช่วยเหลือ"; }
+      return;
+    }
+    const { data, error } = await apesSupabase.functions.invoke("apes-coins", {
+      body: {
+        action: "send_coins",
+        ...payload,
+        idempotency_key: crypto.randomUUID()
+      }
+    });
+    if (error || !data?.ok) {
+      let code = data?.error || "";
+      try {
+        const response = error?.context;
+        if (response && typeof response.clone === "function") {
+          const body = await response.clone().json(); code = body?.error || code;
+        }
+      } catch (_) {}
+      const messages = {
+        insufficient_silver: "เหรียญเงินของคุณไม่เพียงพอ",
+        insufficient_gold: "เหรียญทองของคุณไม่เพียงพอ",
+        recipient_not_found: "ไม่พบชื่อผู้รับ ตรวจสอบ @username อีกครั้ง",
+        self_transfer_not_allowed: "ไม่สามารถโอนเหรียญให้ตัวเองได้",
+        transfer_rate_limited: "คุณโอนเหรียญบ่อยเกินไป กรุณาลองใหม่ภายหลัง",
+        request_not_open: "คำขอรับความช่วยเหลือนี้ปิดแล้ว",
+        request_bucket_mismatch: "ชนิดเหรียญไม่ตรงกับคำขอ",
+        amount_exceeds_request: "จำนวนเหรียญเกินกว่ายอดที่ยังขอรับ",
+        invalid_recipient_username: "รูปแบบ @username ไม่ถูกต้อง"
+      };
+      throw new Error(messages[code] || "โอนเหรียญไม่สำเร็จ กรุณาลองใหม่");
+    }
+    coinTransferStatus.textContent = "โอนเหรียญสำเร็จ";
+    worldChatPostStatus.textContent = "ประกาศการโอนลง World Chat แล้ว";
+    await Promise.all([loadCoinCenter(memberRequestId),loadWorldChat(memberRequestId)]);
+    return true;
+  } catch (error) {
+    if (payload.request_post_id) worldChatStatus.textContent = error.message;
+    else coinTransferStatus.textContent = error.message;
+    return false;
+  } finally {
+    if (button) { button.disabled = false; button.textContent = payload.request_post_id ? "ช่วยเหลือ" : "ยืนยันส่งเหรียญ"; }
+  }
 }
 
 function coinDate(value) {
@@ -1260,6 +1587,107 @@ async function redeemCoinReward(rewardId,idempotencyKey,button) {
     await loadCoinCenter(memberRequestId);
   }catch(error){setAuthMessage(error.message||"แลกรางวัลไม่สำเร็จ","error");button.disabled=false;button.textContent="แลก";}
 }
+
+memberUsernameForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const username = memberUsername.value.trim().replace(/^@/,"");
+  const button = memberUsernameForm.querySelector("button");
+  button.disabled = true;
+  memberUsernameStatus.textContent = "กำลังบันทึกชื่อผู้ใช้...";
+  try {
+    const { data, error } = await apesSupabase.functions.invoke("apes-coins", {
+      body: { action: "set_username", username }
+    });
+    if (error || !data?.ok) {
+      let code = data?.error || "";
+      try {
+        const response = error?.context;
+        if (response && typeof response.clone === "function") {
+          const body = await response.clone().json(); code = body?.error || code;
+        }
+      } catch (_) {}
+      throw new Error(code === "username_taken"
+        ? "ชื่อนี้มีสมาชิกใช้แล้ว กรุณาเลือกชื่ออื่น"
+        : code === "invalid_username"
+          ? "ใช้ตัวอักษรภาษาอังกฤษ ตัวเลข หรือ _ จำนวน 3–20 ตัว"
+          : "บันทึกชื่อผู้ใช้ไม่สำเร็จ");
+    }
+    memberUsername.value = data.profile.username;
+    memberUsernameStatus.textContent = "บันทึกแล้ว • ชื่อผู้ใช้ของคุณคือ @" + data.profile.username;
+    coinTransferStatus.textContent = "";
+  } catch (error) {
+    memberUsernameStatus.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+worldChatType.addEventListener("change", () => {
+  const isRequest = worldChatType.value === "help_request";
+  worldChatRequestFields.hidden = !isRequest;
+  worldChatCoinAmount.required = isRequest;
+});
+worldChatForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!apesSupabase) return;
+  worldChatPostButton.disabled = true;
+  worldChatPostStatus.textContent = "กำลังโพสต์...";
+  try {
+    const body = {
+      action: "post_chat",
+      message_type: worldChatType.value,
+      content: worldChatContent.value.trim()
+    };
+    if (worldChatType.value === "help_request") {
+      body.coin_type = worldChatCoinType.value;
+      body.coin_amount = Number(worldChatCoinAmount.value);
+    }
+    const { data, error } = await apesSupabase.functions.invoke("apes-coins", { body });
+    if (error || !data?.ok) {
+      let code = data?.error || "";
+      try {
+        const response = error?.context;
+        if (response && typeof response.clone === "function") {
+          const result = await response.clone().json(); code = result?.error || code;
+        }
+      } catch (_) {}
+      throw new Error(code === "chat_rate_limited"
+        ? "คุณโพสต์บ่อยเกินไป กรุณารอสักครู่"
+        : code === "invalid_help_request"
+          ? "จำนวนเหรียญที่ขอไม่ถูกต้อง"
+          : "โพสต์ไม่สำเร็จ กรุณาลองใหม่");
+    }
+    worldChatContent.value = "";
+    worldChatPostStatus.textContent = "โพสต์แล้ว";
+    await loadWorldChat(memberRequestId);
+  } catch (error) {
+    worldChatPostStatus.textContent = error.message;
+  } finally {
+    worldChatPostButton.disabled = false;
+  }
+});
+coinTransferForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const username = document.getElementById("transferRecipient").value.trim().replace(/^@/,"");
+  const amount = Number(document.getElementById("transferAmount").value);
+  const coinType = document.getElementById("transferCoinType").value;
+  if (!/^[a-zA-Z0-9_]{3,20}$/.test(username) || !Number.isSafeInteger(amount) || amount < 1) {
+    coinTransferStatus.textContent = "กรุณาตรวจสอบ @username และจำนวนเหรียญ";
+    return;
+  }
+  const ok = await sendCoins({
+    recipient_username: username,
+    coin_type: coinType,
+    amount,
+    note: document.getElementById("transferNote").value.trim()
+  }, transferSubmitButton);
+  if (ok) {
+    document.getElementById("transferAmount").value = "";
+    document.getElementById("transferNote").value = "";
+    coinTransferStatus.textContent = "ส่งเหรียญสำเร็จ และประกาศใน World Chat แล้ว";
+  }
+});
+refreshWorldChatButton.addEventListener("click", () => loadWorldChat(memberRequestId));
 
 function initializeMemberCenter() {
   if (!window.supabase?.createClient) {
