@@ -81,6 +81,11 @@ This is a conservative launch setting, not a permanent exchange valuation. Revie
 - Every credit, debit, redemption, and owner action must be idempotent or traceable in the ledger/audit history.
 - Historical ledger rows should not be edited or deleted; corrections should be compensating entries.
 
+## Exchange market status
+
+- The old self-service `convert_silver_to_gold` mint path has been blocked and its direct RPC execution revoked for `anon` and `authenticated`.
+- The player-to-player Gold-backed exchange offer flow and the shared 100-Gold/day admin release quota are not deployed yet. The member-page conversion control is intentionally disabled until those counterparty-backed flows are implemented.
+
 ## Remaining go-live checklist
 
 1. Collect real player activity and redemption-cost data; review the game rate and caps after an initial observation period.
