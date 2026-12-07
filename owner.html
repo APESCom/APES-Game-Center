@@ -161,8 +161,8 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
       </section>
 
       <section class="panel">
-        <h2>กำหนดแพ็กเกจ APES Coins</h2>
-        <p class="small">บันทึกเป็นแบบร่างเท่านั้น แพ็กเกจจะยังไม่เปิดขายจนกว่าจะเชื่อมระบบชำระเงินและ Webhook ที่ตรวจสอบลายเซ็นได้</p>
+        <h2>กำหนดแพ็กเกจเติมเหรียญทอง</h2>
+        <p class="small">เหรียญหลักและเหรียญโบนัสของแพ็กเกจจะเป็นเหรียญทองทั้งหมด บันทึกเป็นแบบร่างเท่านั้นจนกว่าจะเชื่อมระบบชำระเงินและ Webhook ที่ตรวจสอบลายเซ็นได้</p>
         <form id="packageForm">
           <input id="packageId" type="hidden">
           <div class="field-grid">
@@ -172,8 +172,8 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
           <div><label for="packageDescription">คำอธิบาย</label><textarea id="packageDescription" maxlength="1000"></textarea></div>
           <div class="field-grid three">
             <div><label for="packagePrice">ราคา (บาท)</label><input id="packagePrice" type="number" min="0.01" step="0.01" required></div>
-            <div><label for="packageCoins">เหรียญหลัก</label><input id="packageCoins" type="number" min="1" max="1000000" required></div>
-            <div><label for="packageBonus">เหรียญโบนัส</label><input id="packageBonus" type="number" min="0" max="1000000" value="0" required></div>
+            <div><label for="packageCoins">เหรียญทองหลัก</label><input id="packageCoins" type="number" min="1" max="1000000" required></div>
+            <div><label for="packageBonus">โบนัสเหรียญทอง</label><input id="packageBonus" type="number" min="0" max="1000000" value="0" required></div>
           </div>
           <div class="top-actions"><button type="submit">บันทึกแพ็กเกจแบบปิดขาย</button><button type="button" class="secondary" id="clearPackageBtn">ล้างฟอร์ม</button></div>
         </form>
@@ -408,7 +408,7 @@ function renderPackages(rows) {
     const info = document.createElement("div"); info.className = "item-main";
     const name = document.createElement("strong"); name.textContent = item.title + " (" + item.package_code + ")";
     const detail = document.createElement("small");
-    detail.textContent = "฿" + fmt(item.price_thb) + " • " + fmt(item.paid_coins) + " เหรียญ + โบนัส " + fmt(item.bonus_coins) + " • " + (item.is_active ? "เปิดขาย" : "ปิดขาย");
+    detail.textContent = "฿" + fmt(item.price_thb) + " • " + fmt(item.paid_coins) + " เหรียญทอง + โบนัส " + fmt(item.bonus_coins) + " เหรียญทอง" + " • " + (item.is_active ? "เปิดขาย" : "ปิดขาย");
     info.append(name, detail);
     const actions = document.createElement("div"); actions.className = "item-actions";
     const edit = document.createElement("button"); edit.className = "secondary"; edit.textContent = "แก้ไข";
