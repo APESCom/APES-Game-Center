@@ -10,7 +10,7 @@ const corsHeaders = {
 // Keep both release gates false until the server-authoritative A-Math match engine
 // and its end-to-end tests are deployed. Draft tournament management remains available.
 const AMATH_ONLINE_RELEASE_ENABLED = true;
-const AMATH_TOURNAMENT_REGISTRATION_ENABLED = false;
+const AMATH_TOURNAMENT_REGISTRATION_ENABLED = true;
 const MAX_TOURNAMENT_PRIZE_POOL = 1_000_000;
 
 function json(body: unknown, status = 200) {
@@ -142,6 +142,15 @@ function validateOnlineEquation(source: string): { valid:boolean; normalized:str
   return {valid:left.value === right.value,normalized:compact,error:left.value === right.value ? null : "equation_not_equal"};
 }
 
+const ONLINE_BONUS = new Map<string,string>();
+function markOnlineBonus(type:string, positions:number[][]) {
+  for (const [row,col] of positions) ONLINE_BONUS.set(row + ":" + col,type);
+}
+markOnlineBonus("te",[[0,0],[0,7],[0,14],[7,0],[7,14],[14,0],[14,7],[14,14],[3,3],[3,11],[11,3],[11,11]]);
+markOnlineBonus("de",[[1,1],[1,13],[2,2],[2,12],[4,4],[4,10],[7,7],[10,4],[10,10],[12,2],[12,12],[13,1],[13,13]]);
+markOnlineBonus("tp",[[0,3],[0,11],[3,0],[3,14],[5,5],[5,9],[9,5],[9,9],[11,0],[11,14],[14,3],[14,11],[2,6],[2,8],[6,2],[6,12],[8,2],[8,12],[12,6],[12,8]]);
+markOnlineBonus("dp",[[0,5],[0,9],[1,6],[1,8],[2,4],[2,10],[3,6],[3,8],[4,2],[4,12],[5,0],[5,14],[6,1],[6,13],[8,1],[8,13],[9,0],[9,14],[10,2],[10,12],[11,6],[11,8],[12,4],[12,10],[13,6],[13,8],[14,5],[14,9]]);
+
 function validateOnlinePlacement(board: any, rack: any, placements: any): any {
   if (!Array.isArray(board) || board.length !== 15 || board.some((row:any) => !Array.isArray(row) || row.length !== 15)) {
     return {valid:false,error:"invalid_board"};
@@ -201,31 +210,49 @@ function validateOnlinePlacement(board: any, rack: any, placements: any): any {
     }
     if (!connected) return {valid:false,error:"move_must_connect_to_board"};
   }
-  const equations = new Map<string,string>();
+  const equations = new Map<string,{equation:string,cells:{row:number,col:number,value:string}[]}>();
   for (const item of placements) {
     for (const [dr,dc] of [[0,1],[1,0]]) {
       let row=item.row,col=item.col;
       while (row-dr>=0 && row-dr<15 && col-dc>=0 && col-dc<15 && next[row-dr][col-dc] !== null) {
         row-=dr; col-=dc;
       }
+      const startRow=row,startCol=col;
       let equation="";
-      let length=0;
+      const cells:{row:number,col:number,value:string}[]=[];
       while (row>=0 && row<15 && col>=0 && col<15 && next[row][col] !== null) {
-        equation += next[row][col];
-        length++;
+        const value=next[row][col] as string;
+        equation+=value;
+        cells.push({row,col,value});
         row+=dr; col+=dc;
       }
-      if (length>1 && equation.includes("=")) equations.set(dr+":"+dc+":"+item.row+":"+item.col,equation);
+      if (cells.length>1 && equation.includes("=")) equations.set(dr+":"+dc+":"+startRow+":"+startCol,{equation,cells});
     }
   }
   if (equations.size===0) return {valid:false,error:"move_must_form_equation"};
   const checked:string[]=[];
-  for (const equation of equations.values()) {
-    const result=validateOnlineEquation(equation);
-    if (!result.valid) return {valid:false,error:result.error,equation};
+  for (const item of equations.values()) {
+    const result=validateOnlineEquation(item.equation);
+    if (!result.valid) return {valid:false,error:result.error,equation:item.equation};
     checked.push(result.normalized);
   }
-  const score=placements.reduce((sum:number,item:any)=>sum+(ONLINE_TILE_POINTS[item.value] || 0),0);
+  const newlyPlaced=new Set(placements.map((item:any)=>item.row+":"+item.col));
+  const score=[...equations.values()].reduce((total,item)=>{
+    let subtotal=0,wordMultiplier=1;
+    for(const cell of item.cells){
+      let points=ONLINE_TILE_POINTS[cell.value] || 0;
+      const key=cell.row+":"+cell.col;
+      if(newlyPlaced.has(key)){
+        const premium=ONLINE_BONUS.get(key);
+        if(premium==="dp")points*=2;
+        else if(premium==="tp")points*=3;
+        else if(premium==="de")wordMultiplier*=2;
+        else if(premium==="te")wordMultiplier*=3;
+      }
+      subtotal+=points;
+    }
+    return total+subtotal*wordMultiplier;
+  },0);
   return {valid:true,board:next,equations:checked,score};
 }
 
@@ -262,7 +289,9 @@ async function onlineMatchPayload(admin:any, match:any, userId:string) {
     opponent_score:isPlayer1 ? match.player2_score : match.player1_score,
     winner_user_id:match.winner_user_id,
     finished_at:match.finished_at,
-    last_move_at:match.last_move_at
+    last_move_at:match.last_move_at,
+    tournament_id:match.tournament_id || null,
+    tournament_match_id:match.tournament_match_id || null
   };
 }
 
@@ -293,7 +322,7 @@ Deno.serve(async (req: Request) => {
 
     const adminActions = new Set([
       "admin_dashboard", "create_tournament", "update_tournament", "cancel_tournament",
-      "open_registration", "close_registration", "generate_bracket",
+      "open_registration", "close_registration", "generate_bracket", "start_tournament", "pay_tournament_prizes",
     ]);
     let adminRole: string | null = null;
     if (adminActions.has(body.action)) {
@@ -350,6 +379,25 @@ Deno.serve(async (req: Request) => {
       }).eq("user_id",user.id).eq("status","waiting").select("id").maybeSingle();
       if (error) throw error;
       return json({ok:true,cancelled:Boolean(data)});
+    }
+
+    if (body.action === "start_tournament_match") {
+      if (!AMATH_ONLINE_RELEASE_ENABLED || !AMATH_TOURNAMENT_REGISTRATION_ENABLED) return json({error:"tournament_not_released"},423);
+      if (!uuid(body.tournament_match_id)) return json({error:"invalid_tournament_match_id"},400);
+      const {data:started,error:startError}=await admin.rpc("amath_start_tournament_match",{
+        p_tournament_match_id:body.tournament_match_id,p_user_id:user.id,
+      });
+      if(startError){
+        const message=String(startError.message || "");
+        const known=["tournament_match_not_found","tournament_not_in_progress","tournament_match_players_missing","tournament_match_access_denied","tournament_match_not_startable","tournament_player_already_in_match"];
+        const code=known.find(item=>message.includes(item));
+        if(code)return json({error:code},code==="tournament_match_not_found"?404:409);
+        throw startError;
+      }
+      const {data:match,error:matchError}=await admin.from("amath_online_matches").select("*").eq("id",started.match_id).maybeSingle();
+      if(matchError)throw matchError;
+      if(!match)return json({error:"match_not_found"},404);
+      return json({ok:true,match:await onlineMatchPayload(admin,match,user.id),tournament_match_id:body.tournament_match_id});
     }
 
     if (body.action === "online_match_state") {
@@ -442,11 +490,29 @@ Deno.serve(async (req: Request) => {
         .select("*").maybeSingle();
       if (updateError) throw updateError;
       if (!updated) return json({error:"match_state_conflict",message:"สถานะเกมเปลี่ยนไปแล้ว กรุณาโหลดกระดานอีกครั้ง"},409);
+      let tournamentResult:any=null;
       if (nextStatus !== "active") {
         const {error:lockError}=await admin.from("amath_online_player_locks").delete().eq("match_id",match.id);
         if (lockError) throw lockError;
+        if(updated.tournament_match_id){
+          const {data:finishData,error:finishError}=await admin.rpc("amath_finish_tournament_match",{p_online_match_id:updated.id});
+          if(finishError)throw finishError;
+          tournamentResult=finishData;
+          if(finishData?.tournament_status==="completed"){
+            const {data:paid,error:payError}=await admin.rpc("amath_pay_tournament_prizes",{p_tournament_id:updated.tournament_id});
+            if(payError){
+              const message=String(payError.message || "");
+              if(!message.includes("owner_silver_insufficient"))throw payError;
+              tournamentResult={...tournamentResult,prizes_pending:true,payout_error:"owner_silver_insufficient"};
+            } else {
+              tournamentResult={...tournamentResult,payout:paid};
+            }
+          }
+        }
       }
-      return json({ok:true,match:await onlineMatchPayload(admin,updated,user.id)});
+      const {data:latest,error:latestError}=await admin.from("amath_online_matches").select("*").eq("id",updated.id).single();
+      if(latestError)throw latestError;
+      return json({ok:true,match:await onlineMatchPayload(admin,latest,user.id),tournament:tournamentResult});
     }
 
     if (body.action === "public_tournaments") {
@@ -455,15 +521,20 @@ Deno.serve(async (req: Request) => {
         .in("status", ["open", "registration_closed", "bracket_ready", "in_progress", "completed"])
         .order("starts_at", { ascending: true }).limit(25);
       if (error) throw error;
-      const ids = (data || []).map((item) => item.id);
-      const { data: entries, error: entryError } = ids.length
-        ? await admin.from("amath_tournament_entries").select("tournament_id,user_id,status").in("tournament_id", ids).eq("status", "registered")
-        : { data: [], error: null };
-      if (entryError) throw entryError;
-      const counts = new Map<string, number>();
-      for (const row of entries || []) counts.set(row.tournament_id, (counts.get(row.tournament_id) || 0) + 1);
-      return json({ ok: true, online_ready: AMATH_ONLINE_RELEASE_ENABLED, registration_ready: AMATH_TOURNAMENT_REGISTRATION_ENABLED,
-        tournaments: (data || []).map((item) => ({ ...item, registered_count: counts.get(item.id) || 0 })) });
+      const ids=(data||[]).map((item)=>item.id);
+      const [entries,matches,payouts]=ids.length?await Promise.all([
+        admin.from("amath_tournament_entries").select("id,tournament_id,display_name,status,seed").in("tournament_id",ids).eq("status","registered").order("registered_at"),
+        admin.from("amath_tournament_matches").select("id,tournament_id,round_number,match_number,player1_entry_id,player2_entry_id,winner_entry_id,status,player1_score,player2_score,source_match_id,starts_at,finished_at").in("tournament_id",ids).order("round_number").order("match_number"),
+        admin.from("amath_tournament_payouts").select("id,tournament_id,entry_id,placement,amount_silver,status,paid_at").in("tournament_id",ids).order("placement")
+      ]):[{data:[],error:null},{data:[],error:null},{data:[],error:null}];
+      if(entries.error||matches.error||payouts.error)throw entries.error||matches.error||payouts.error;
+      const counts=new Map<string,number>();
+      for(const row of entries.data||[])counts.set(row.tournament_id,(counts.get(row.tournament_id)||0)+1);
+      return json({
+        ok:true,online_ready:AMATH_ONLINE_RELEASE_ENABLED,registration_ready:AMATH_TOURNAMENT_REGISTRATION_ENABLED,
+        tournaments:(data||[]).map(item=>({...item,registered_count:counts.get(item.id)||0})),
+        entries:entries.data||[],matches:matches.data||[],payouts:payouts.data||[]
+      });
     }
 
     if (body.action === "my_entries") {
@@ -508,7 +579,7 @@ Deno.serve(async (req: Request) => {
       if (entries.error || matches.error || payouts.error) throw entries.error || matches.error || payouts.error;
       return json({
         ok: true, role: adminRole,
-        feature_status: { online_match_engine: AMATH_ONLINE_RELEASE_ENABLED, registration: AMATH_TOURNAMENT_REGISTRATION_ENABLED, prize_payout: false },
+        feature_status: { online_match_engine: AMATH_ONLINE_RELEASE_ENABLED, registration: AMATH_TOURNAMENT_REGISTRATION_ENABLED, prize_payout: true },
         tournaments: tournaments.data || [], entries: entries.data || [], matches: matches.data || [],
         payouts: payouts.data || [], audit: auditRows.data || [],
       });
@@ -565,21 +636,68 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "open_registration") {
-      if (!AMATH_ONLINE_RELEASE_ENABLED || !AMATH_TOURNAMENT_REGISTRATION_ENABLED) {
-        return json({ error: "registration_not_released", message: "ยังไม่เปิดรับสมัครจนกว่าระบบเกมออนไลน์และการตรวจสอบผลจะผ่านการทดสอบ" }, 423);
-      }
-      return json({ error: "registration_opening_not_configured" }, 501);
+      if (!AMATH_ONLINE_RELEASE_ENABLED || !AMATH_TOURNAMENT_REGISTRATION_ENABLED) return json({error:"registration_not_released"},423);
+      if (!uuid(body.tournament_id)) return json({error:"invalid_tournament_id"},400);
+      const {data:tournament,error:tError}=await admin.from("amath_tournaments").select("*").eq("id",body.tournament_id).eq("status","draft").maybeSingle();
+      if(tError)throw tError;
+      if(!tournament)return json({error:"tournament_not_draft"},409);
+      const now=new Date();
+      if(new Date(tournament.registration_closes_at)<=now||new Date(tournament.registration_opens_at)>=new Date(tournament.registration_closes_at)||new Date(tournament.starts_at)<new Date(tournament.registration_closes_at))
+        return json({error:"invalid_registration_window"},409);
+      const {data:wallet,error:walletError}=await admin.from("wallets").select("earned_balance").eq("user_id",tournament.owner_user_id).maybeSingle();
+      if(walletError)throw walletError;
+      if(Number(wallet?.earned_balance||0)<Number(tournament.prize_pool_silver||0))return json({error:"owner_silver_insufficient"},409);
+      const {data,error}=await admin.from("amath_tournaments").update({status:"open",updated_at:now.toISOString()}).eq("id",tournament.id).eq("status","draft").select("*").maybeSingle();
+      if(error)throw error;
+      if(!data)return json({error:"tournament_not_draft"},409);
+      await audit(data.id,"registration_opened",{capacity:data.capacity,prize_pool_silver:data.prize_pool_silver});
+      return json({ok:true,tournament:data});
     }
 
     if (body.action === "close_registration") {
       if (!uuid(body.tournament_id)) return json({ error: "invalid_tournament_id" }, 400);
-      const { data, error } = await admin.from("amath_tournaments").update({
-        status: "registration_closed", updated_at: new Date().toISOString(),
-      }).eq("id", body.tournament_id).eq("status", "open").select("id,title,status").maybeSingle();
-      if (error) throw error;
-      if (!data) return json({ error: "tournament_not_open" }, 409);
-      await audit(data.id, "registration_closed", {});
-      return json({ ok: true, tournament: data });
+      const {data:tournament,error:tError}=await admin.from("amath_tournaments").select("id,title,capacity,status").eq("id",body.tournament_id).maybeSingle();
+      if(tError)throw tError;
+      if(!tournament||tournament.status!=="open")return json({error:"tournament_not_open"},409);
+      const {count,error:countError}=await admin.from("amath_tournament_entries").select("id",{count:"exact",head:true}).eq("tournament_id",tournament.id).eq("status","registered");
+      if(countError)throw countError;
+      if(count!==tournament.capacity)return json({error:"tournament_requires_full_capacity",message:"ต้องมีผู้สมัครครบ "+tournament.capacity+" คนก่อนปิดรับสมัคร"},409);
+      const {data,error}=await admin.from("amath_tournaments").update({status:"registration_closed",updated_at:new Date().toISOString()})
+        .eq("id",tournament.id).eq("status","open").select("id,title,status").maybeSingle();
+      if(error)throw error;
+      if(!data)return json({error:"tournament_not_open"},409);
+      await audit(data.id,"registration_closed",{registered_count:count});
+      return json({ok:true,tournament:data});
+    }
+
+    if (body.action === "start_tournament") {
+      if(!uuid(body.tournament_id))return json({error:"invalid_tournament_id"},400);
+      const {data:tournament,error:tError}=await admin.from("amath_tournaments").select("*").eq("id",body.tournament_id).maybeSingle();
+      if(tError)throw tError;
+      if(!tournament||tournament.status!=="bracket_ready")return json({error:"tournament_bracket_not_ready"},409);
+      if(new Date(tournament.starts_at)>new Date())return json({error:"tournament_start_time_not_reached"},409);
+      const {data:wallet,error:walletError}=await admin.from("wallets").select("earned_balance").eq("user_id",tournament.owner_user_id).maybeSingle();
+      if(walletError)throw walletError;
+      if(Number(wallet?.earned_balance||0)<Number(tournament.prize_pool_silver||0))return json({error:"owner_silver_insufficient"},409);
+      const {data,error}=await admin.from("amath_tournaments").update({status:"in_progress",updated_at:new Date().toISOString()})
+        .eq("id",tournament.id).eq("status","bracket_ready").select("*").maybeSingle();
+      if(error)throw error;
+      if(!data)return json({error:"tournament_bracket_not_ready"},409);
+      await audit(data.id,"tournament_started",{capacity:data.capacity});
+      return json({ok:true,tournament:data});
+    }
+
+    if (body.action === "pay_tournament_prizes") {
+      if(!uuid(body.tournament_id))return json({error:"invalid_tournament_id"},400);
+      const {data,error}=await admin.rpc("amath_pay_tournament_prizes",{p_tournament_id:body.tournament_id});
+      if(error){
+        const message=String(error.message||"");
+        if(message.includes("owner_silver_insufficient"))return json({error:"owner_silver_insufficient",message:"ยอด Silver ที่ใช้ได้ของ Owner ไม่เพียงพอสำหรับจ่ายรางวัล"},409);
+        if(message.includes("tournament_not_completed"))return json({error:"tournament_not_completed"},409);
+        throw error;
+      }
+      await audit(body.tournament_id,"tournament_prizes_paid",data||{});
+      return json({ok:true,payout:data});
     }
 
     if (body.action === "generate_bracket") {
@@ -598,7 +716,7 @@ Deno.serve(async (req: Request) => {
         p_tournament_id: tournament.id, p_entry_ids: entryIds,
       });
       if (error) throw error;
-      await audit(tournament.id, "bracket_generated", { capacity: tournament.capacity, rounds: data?.rounds });
+      await audit(tournament.id, "bracket_generated", { capacity: tournament.capacity, rounds: data?.rounds, third_place_match: true });
       return json({ ok: true, bracket: data });
     }
 
