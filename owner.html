@@ -225,24 +225,24 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
 
       <section class="panel full">
         <h2>APES A-Math Tournament Center</h2>
-        <p class="small">จัดการรายการทัวร์นาเมนต์ ตรวจสอบผู้สมัคร สายแข่งขัน ผลการแข่งขัน และสถานะการจ่าย Silver โดยแยกระบบแมตช์ออนไลน์ทั่วไปออกจากการแข่งขันชิงรางวัล</p>
+        <p class="small">จัดการรายการทัวร์นาเมนต์ ตรวจสอบผู้สมัคร สายแข่งขัน ผลการแข่งขัน และสถานะการจ่าย Gold จากคลังส่วนกลาง โดยแยกการดวลทั่วไปที่ใช้ Silver ออกจากทัวร์นาเมนต์ฟรี</p>
         <div class="rule-summary" id="amathFeatureStatus">
           <span class="pill warn">ระบบออนไลน์: ยังไม่เปิด</span>
           <span class="pill warn">สมัครแข่งขัน: ล็อกไว้</span>
           <span class="pill warn">จ่ายรางวัล: ยังไม่เปิด</span>
         </div>
-        <div class="note">A-Math Cup รองรับสมัคร 8 / 16 / 32 คน สายแพ้คัดออกพร้อมแมตช์ชิงอันดับ 3 คะแนนช่องโบนัส 2×/3× คิดจากเซิร์ฟเวอร์ และรางวัลใช้ Silver earned ของ Owner เท่านั้น ก่อนเปิดรายการจริงควรทดสอบแมตช์ด้วยบัญชีสมาชิก 2 บัญชี</div>
+        <div class="note">A-Math Cup รองรับสมัคร 8 / 16 / 32 คน สายแพ้คัดออกพร้อมแมตช์ชิงอันดับ 3 คะแนนช่องโบนัส 2×/3× คิดจากเซิร์ฟเวอร์ และรางวัล 3 อันดับเป็น Gold ที่กันสำรองจากคลังส่วนกลางก่อนเปิดรับสมัคร ก่อนเปิดรายการจริงควรทดสอบแมตช์ด้วยบัญชีสมาชิก 2 บัญชี</div>
         <form id="amathTournamentForm" style="margin-top:16px">
           <div><label for="amathTitle">ชื่อทัวร์นาเมนต์</label><input id="amathTitle" maxlength="120" required placeholder="เช่น APES A-Math Open #1"></div>
           <div><label for="amathDescription">รายละเอียด / เงื่อนไข</label><textarea id="amathDescription" maxlength="2000" placeholder="กติกาพิเศษหรือข้อมูลที่ผู้สมัครควรทราบ"></textarea></div>
           <div class="field-grid three">
             <div><label for="amathCapacity">จำนวนผู้เล่น</label><select id="amathCapacity"><option value="8">8 คน</option><option value="16">16 คน</option><option value="32">32 คน</option></select></div>
             <div><label for="amathGrace">เวลารอผู้เล่น (นาที)</label><input id="amathGrace" type="number" min="5" max="60" value="10" required></div>
-            <div><label for="amathPrizeFirst">รางวัลอันดับ 1 (Silver)</label><input id="amathPrizeFirst" type="number" min="1" max="1000000" required placeholder="กรอกจำนวนเหรียญ"></div>
+            <div><label for="amathPrizeFirst">รางวัลอันดับ 1 (Gold)</label><input id="amathPrizeFirst" type="number" min="1" max="1000000" required placeholder="กรอกจำนวนเหรียญ"></div>
           </div>
           <div class="field-grid">
-            <div><label for="amathPrizeSecond">รางวัลอันดับ 2 (Silver)</label><input id="amathPrizeSecond" type="number" min="0" max="1000000" value="0"></div>
-            <div><label for="amathPrizeThird">รางวัลอันดับ 3 (Silver)</label><input id="amathPrizeThird" type="number" min="0" max="1000000" value="0"></div>
+            <div><label for="amathPrizeSecond">รางวัลอันดับ 2 (Gold)</label><input id="amathPrizeSecond" type="number" min="0" max="1000000" value="0"></div>
+            <div><label for="amathPrizeThird">รางวัลอันดับ 3 (Gold)</label><input id="amathPrizeThird" type="number" min="0" max="1000000" value="0"></div>
           </div>
           <div class="field-grid three">
             <div><label for="amathRegOpens">เปิดรับสมัคร (เวลาไทย)</label><input id="amathRegOpens" type="datetime-local" required></div>
@@ -260,7 +260,18 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
         <div class="table-wrap"><table><thead><tr><th>ทัวร์นาเมนต์</th><th>ผู้เล่น</th><th>สถานะ</th><th>สมัครเมื่อ</th></tr></thead><tbody id="amathEntriesTable"></tbody></table></div>
         <h3 style="margin-top:22px">ผลการแข่งขันและการจ่ายรางวัล</h3>
         <div class="table-wrap"><table><thead><tr><th>ทัวร์นาเมนต์</th><th>รอบ</th><th>คู่ที่</th><th>ผู้เล่น</th><th>ผล</th><th>สถานะ</th></tr></thead><tbody id="amathMatchesTable"></tbody></table></div>
-        <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>ทัวร์นาเมนต์</th><th>อันดับ</th><th>ผู้รับ</th><th>Silver</th><th>สถานะ</th></tr></thead><tbody id="amathPayoutsTable"></tbody></table></div>
+        <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>ทัวร์นาเมนต์</th><th>อันดับ</th><th>ผู้รับ</th><th>Gold</th><th>สถานะ</th></tr></thead><tbody id="amathPayoutsTable"></tbody></table></div>
+      </section>
+
+      <section class="panel full">
+        <h2>🟡 Gold Treasury — คลังเหรียญทองส่วนกลาง</h2>
+        <p class="small">คลังนี้รับ Gold จากการรับซื้อคืนสมาชิกผ่าน LINE หลังแอดมินยืนยันการจ่ายเงินจริง และใช้เป็นแหล่งแลก Silver กับ Gold / จ่ายรางวัลทัวร์นาเมนต์ โดย Gold ที่กันไว้สำหรับรางวัลจะไม่ถูกนำไปแลกให้สมาชิกคนอื่น</p>
+        <div class="rule-summary" id="coinTreasurySummary">กำลังโหลดคลังส่วนกลาง...</div>
+        <h3 style="margin-top:18px">คำขอขายคืน Gold ที่รอการยืนยัน</h3>
+        <div class="table-wrap"><table><thead><tr><th>สมาชิก</th><th>จำนวน</th><th>หมายเหตุ</th><th>ส่งเมื่อ</th><th>ดำเนินการ</th></tr></thead><tbody id="coinBuybackRequestsTable"></tbody></table></div>
+        <h3 style="margin-top:18px">บัญชีรับ–จ่าย Treasury ล่าสุด</h3>
+        <div class="table-wrap"><table><thead><tr><th>เวลา</th><th>รายการ</th><th>จำนวน Gold</th><th>รายละเอียด</th></tr></thead><tbody id="coinTreasuryLedgerTable"></tbody></table></div>
+        <div class="status" id="coinTreasuryStatus" role="status"></div>
       </section>
 
       <section class="panel full">
@@ -374,6 +385,7 @@ async function loadDashboard() {
     renderAdmins(data.admins || []);
     renderAudit(data.audit || []);
     await loadAmathDashboard();
+    await loadTreasuryDashboard();
     setStatus("loginStatus", "ยืนยันสิทธิ์ Owner สำเร็จ", "good");
   } catch (error) {
     el("dashboard").classList.add("hidden");
@@ -733,6 +745,62 @@ el("assignRoleForm").addEventListener("submit", async event => {
 let amathDashboard = null;
 let amathEditingId = null;
 
+
+async function coinApi(action,data={}) {
+  const {data:result,error}=await client.functions.invoke("apes-coins",{body:{action,...data}});
+  if(error){
+    let payload={};
+    try{const response=error.context;if(response&&typeof response.clone==="function")payload=await response.clone().json();}catch(_){}
+    const messages={owner_access_required:"คำสั่งนี้สำหรับ Owner เท่านั้น",treasury_gold_insufficient:"คลัง Gold ที่ยังว่างไม่พอ",insufficient_gold:"ยอด Gold ของสมาชิกไม่เพียงพอ",buyback_request_not_pending:"คำขอนี้ไม่ได้อยู่ในสถานะรอยืนยัน"};
+    throw new Error(messages[payload.error]||payload.message||error.message||"ระบบ Treasury ขัดข้อง");
+  }
+  if(!result?.ok)throw new Error(result?.message||result?.error||"ไม่สามารถดำเนินการได้");
+  return result;
+}
+function renderTreasuryDashboard(data){
+  const summary=el("coinTreasurySummary");summary.replaceChildren();
+  const total=Number(data.treasury?.gold_balance||0),reserved=Number(data.treasury?.reserved_gold||0);
+  for(const [label,value] of [["Gold ในคลังทั้งหมด",total],["กันไว้สำหรับรางวัล",reserved],["Gold ที่แลก/ใช้ได้",total-reserved]]){
+    const node=document.createElement("span");node.className="pill good";node.textContent=label+": "+fmt(value)+" Gold";summary.append(node);
+  }
+  const requests=el("coinBuybackRequestsTable");requests.replaceChildren();
+  for(const item of data.requests||[]){
+    const tr=document.createElement("tr");
+    for(const value of [item.display_name+" (@"+(item.username||"—")+")",fmt(item.amount_gold)+" Gold",item.member_note||"—",dateTime(item.created_at)]){
+      const td=document.createElement("td");td.textContent=String(value);tr.append(td);
+    }
+    const actions=document.createElement("td");
+    const approve=document.createElement("button");approve.textContent="ยืนยันจ่ายแล้ว / รับเข้า Treasury";
+    approve.addEventListener("click",async()=>{
+      if(!confirm("ยืนยันว่าจ่ายเงินให้สมาชิกทาง LINE เรียบร้อยแล้วจริงหรือไม่?\\nระบบจะหัก "+fmt(item.amount_gold)+" Gold จากสมาชิกและเพิ่มเข้าคลังกลาง"))return;
+      approve.disabled=true;
+      try{await coinApi("process_gold_buyback",{request_id:item.id,decision:"approve"});await loadTreasuryDashboard();}
+      catch(error){setStatus("coinTreasuryStatus",error.message,"bad");approve.disabled=false;}
+    });
+    const reject=document.createElement("button");reject.className="secondary";reject.textContent="ปฏิเสธ";
+    reject.addEventListener("click",async()=>{
+      if(!confirm("ยืนยันปฏิเสธคำขอขายคืนนี้หรือไม่? จะไม่มีการหัก Gold จากสมาชิก"))return;
+      reject.disabled=true;
+      try{await coinApi("process_gold_buyback",{request_id:item.id,decision:"reject"});await loadTreasuryDashboard();}
+      catch(error){setStatus("coinTreasuryStatus",error.message,"bad");reject.disabled=false;}
+    });
+    actions.append(approve,reject);tr.append(actions);requests.append(tr);
+  }
+  if(!(data.requests||[]).length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="ไม่มีคำขอขายคืนที่รอการยืนยัน";tr.append(td);requests.append(tr);}
+  const ledger=el("coinTreasuryLedgerTable");ledger.replaceChildren();
+  for(const item of data.ledger||[]){
+    const tr=document.createElement("tr");
+    for(const value of [dateTime(item.created_at),item.entry_type,(Number(item.amount_gold)>0?"+":"")+fmt(item.amount_gold)+" Gold",item.description]){
+      const td=document.createElement("td");td.textContent=String(value);tr.append(td);
+    }
+    ledger.append(tr);
+  }
+  if(!(data.ledger||[]).length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=4;td.textContent="ยังไม่มีรายการเข้า–ออก Treasury";tr.append(td);ledger.append(tr);}
+}
+async function loadTreasuryDashboard(){
+  try{const data=await coinApi("owner_treasury_dashboard");renderTreasuryDashboard(data);setStatus("coinTreasuryStatus","อัปเดตคลัง Gold และประวัติการรับซื้อคืนแล้ว","good");}
+  catch(error){setStatus("coinTreasuryStatus",error.message,"bad");}
+}
 async function amathApi(action, data = {}) {
   const { data: result, error } = await client.functions.invoke("apes-amath", { body: { action, ...data } });
   if (error) {
@@ -749,9 +817,12 @@ async function amathApi(action, data = {}) {
       tournament_not_open: "รายการนี้ยังไม่ได้เปิดรับสมัคร",
       tournament_requires_full_bracket: "ต้องมีผู้สมัครครบตามจำนวนที่กำหนดก่อนจัดสาย",
       registration_not_released: "ระบบแข่งออนไลน์ยังไม่เปิด จึงยังไม่รับสมัครและจ่ายรางวัล",
+      treasury_gold_insufficient: "คลัง Gold ส่วนกลางไม่พอสำหรับกันรางวัล 3 อันดับ ต้องเติมคลังผ่านการซื้อคืนก่อนเปิดรับสมัคร",
       tournament_not_draft: "รายการนี้ไม่ได้อยู่ในสถานะร่าง",
       invalid_registration_window: "ตรวจสอบกำหนดการรับสมัครและเวลาเริ่มแข่งขัน",
-      owner_silver_insufficient: "ยอด Silver earned ของ Owner ไม่เพียงพอสำหรับกองรางวัล",
+      treasury_gold_insufficient: "Gold ที่ยังไม่ถูกกันสำรองในคลังส่วนกลางไม่เพียงพอสำหรับรายการนี้",
+      tournament_top_three_gold_prizes_required: "ต้องกำหนดรางวัล Gold ให้ครบอันดับ 1, 2 และ 3 ก่อนเปิดรับสมัคร",
+      tournament_gold_reserve_missing: "รายการนี้ไม่มี Gold สำรองครบตามยอดรางวัล กรุณาตรวจสอบ Treasury",
       tournament_requires_full_capacity: "ผู้สมัครยังไม่ครบตามจำนวนที่กำหนด",
       tournament_start_time_not_reached: "ยังไม่ถึงเวลาเริ่มแข่งขันที่ตั้งไว้",
       tournament_bracket_not_ready: "ยังไม่ได้จัดสายแข่งขัน",
@@ -783,7 +854,7 @@ function editAmathTournament(item) {
   el("amathCapacity").value = String(item.capacity);
   el("amathGrace").value = String(item.no_show_grace_minutes || 10);
   const distribution = Array.isArray(item.prize_distribution) ? item.prize_distribution : [];
-  const prize = place => distribution.find(x => Number(x.place) === place)?.silver || 0;
+  const prize = place => distribution.find(x => Number(x.place) === place)?.gold || 0;
   el("amathPrizeFirst").value = String(prize(1) || "");
   el("amathPrizeSecond").value = String(prize(2));
   el("amathPrizeThird").value = String(prize(3));
@@ -850,7 +921,7 @@ function renderAmathDashboard(data) {
   const payoutBody=el("amathPayoutsTable");payoutBody.replaceChildren();
   for (const item of data.payouts || []) {
     const tr=document.createElement("tr");
-    for (const value of [tournamentNames.get(item.tournament_id)||item.tournament_id,item.placement,item.user_id,fmt(item.amount_silver),item.status]) {
+    for (const value of [tournamentNames.get(item.tournament_id)||item.tournament_id,item.placement,item.user_id,fmt(item.amount_gold ?? item.amount_silver ?? 0),item.status]) {
       const td=document.createElement("td");td.textContent=String(value);tr.append(td);
     }
     payoutBody.append(tr);
@@ -867,9 +938,15 @@ function renderAmathTournaments(rows) {
     const row=document.createElement("div");row.className="item";
     const info=document.createElement("div");info.className="item-main";
     const name=document.createElement("strong");name.textContent=item.title;
-    const prize=Array.isArray(item.prize_distribution)?item.prize_distribution.reduce((sum,x)=>sum+Number(x.silver||0),0):0;
+    const prizeRows=Array.isArray(item.prize_distribution)?item.prize_distribution:[];
+    const goldRows=prizeRows.filter(x=>Number(x.gold||0)>0);
+    const isLegacy=goldRows.length!==3 || prizeRows.some(x=>x.silver!=null);
+    const prize=goldRows.reduce((sum,x)=>sum+Number(x.gold||0),0);
+    const reserve=Number(item.prize_pool_gold_reserved||0);
     const detail=document.createElement("small");
-    detail.textContent=tournamentStatusLabel(item.status)+" • "+item.capacity+" คน • รางวัลรวม "+fmt(prize)+" Silver • เริ่ม "+dateTime(item.starts_at);
+    detail.textContent=tournamentStatusLabel(item.status)+" • "+item.capacity+" คน • "+
+      (isLegacy?"รางวัลเดิม Silver — ต้องแก้ไขเป็น Gold 3 อันดับก่อนเปิด":"รางวัล "+fmt(prize)+" Gold • กันคลังแล้ว "+fmt(reserve)+" Gold")+
+      " • เริ่ม "+dateTime(item.starts_at);
     info.append(name,detail);
     const actions=document.createElement("div");actions.className="item-actions";
     if(item.status==="draft"){
@@ -885,7 +962,7 @@ function renderAmathTournaments(rows) {
       const start=document.createElement("button");start.textContent="เริ่มทัวร์นาเมนต์";start.addEventListener("click",()=>startAmathTournament(item));actions.append(start);
     } else if(item.status==="completed"){
       const pending=(amathDashboard?.payouts||[]).some(p=>p.tournament_id===item.id&&p.status==="pending");
-      if(pending){const pay=document.createElement("button");pay.textContent="จ่ายรางวัล Silver";pay.addEventListener("click",()=>payAmathTournamentPrizes(item));actions.append(pay);}
+      if(pending){const pay=document.createElement("button");pay.textContent="จ่ายรางวัล Gold";pay.addEventListener("click",()=>payAmathTournamentPrizes(item));actions.append(pay);}
     }
     row.append(info,actions);root.append(row);
   }
@@ -907,11 +984,11 @@ async function startAmathTournament(item) {
   } catch(error) { setStatus("amathTournamentStatus",error.message,"bad"); }
 }
 async function payAmathTournamentPrizes(item) {
-  if(!confirm("ยืนยันจ่ายรางวัลของ "+item.title+" จากยอด Silver earned ของ Owner? การจ่ายมีระบบป้องกันรายการซ้ำ"))return;
+  if(!confirm("ยืนยันจ่ายรางวัล 3 อันดับของ "+item.title+" จาก Gold ที่กันสำรองใน Treasury? ระบบจะจ่ายให้ผู้ชนะตามยอดที่ตั้งไว้"))return;
   try {
     const result=await amathApi("pay_tournament_prizes",{tournament_id:item.id});
     await loadAmathDashboard();
-    setStatus("amathTournamentStatus","จ่ายรางวัลแล้ว "+fmt(result.payout?.paid||0)+" รายการ • "+fmt(result.payout?.total_silver||0)+" Silver","good");
+    setStatus("amathTournamentStatus","จ่ายรางวัลจากคลังกลางแล้ว "+fmt(result.payout?.paid||0)+" รายการ • "+fmt(result.payout?.total_gold||0)+" Gold","good");
   } catch(error) { setStatus("amathTournamentStatus",error.message,"bad"); }
 }
 
@@ -945,10 +1022,10 @@ el("amathTournamentForm").addEventListener("submit", async event => {
   const button=el("amathSaveButton");setBusy(button,true);
   try {
     const distribution=[
-      {place:1,silver:Number(el("amathPrizeFirst").value)},
-      {place:2,silver:Number(el("amathPrizeSecond").value)},
-      {place:3,silver:Number(el("amathPrizeThird").value)}
-    ].filter(item=>item.silver>0);
+      {place:1,gold:Number(el("amathPrizeFirst").value)},
+      {place:2,gold:Number(el("amathPrizeSecond").value)},
+      {place:3,gold:Number(el("amathPrizeThird").value)}
+    ];
     const values={
       title:el("amathTitle").value,
       description:el("amathDescription").value,
@@ -959,7 +1036,7 @@ el("amathTournamentForm").addEventListener("submit", async event => {
       starts_at:new Date(el("amathStarts").value).toISOString(),
       prize_distribution:distribution
     };
-    if(!distribution.some(item=>item.place===1))throw new Error("กรอกรางวัลอันดับ 1 ก่อนสร้างรายการ");
+    if(distribution.some(item=>!Number.isSafeInteger(item.gold)||item.gold<1))throw new Error("กรอกรางวัล Gold ให้ครบทั้งอันดับ 1, 2 และ 3");
     if(amathEditingId) await amathApi("update_tournament",{...values,tournament_id:amathEditingId});
     else await amathApi("create_tournament",values);
     clearAmathForm();
