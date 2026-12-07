@@ -740,7 +740,15 @@ async function onlineInvoke(action, extra = {}) {
       non_integer_result: "การหารต้องได้ผลลัพธ์เป็นจำนวนเต็ม",
       leading_zero: "ไม่อนุญาตให้เขียนเลขศูนย์นำหน้า",
       not_your_turn: "ยังไม่ถึงตาของคุณ",
-      match_state_conflict: "สถานะเกมเปลี่ยนไปแล้ว กรุณาโหลดกระดานอีกครั้ง"
+      match_state_conflict: "สถานะเกมเปลี่ยนไปแล้ว กรุณาโหลดกระดานอีกครั้ง",
+      insufficient_silver: "ดวล A-Math ต้องมี Silver อย่างน้อย 5 เหรียญต่อคน",
+      opponent_not_found: "ไม่พบ Username นี้ กรุณาตรวจสอบชื่อผู้เล่น",
+      invalid_opponent_username: "Username ต้องมี 3–20 ตัว ใช้ a-z, 0-9 หรือ _",
+      self_invite_not_allowed: "ไม่สามารถท้าดวลบัญชีของตัวเองได้",
+      invite_already_pending: "คุณหรือเพื่อนมีคำท้าที่ยังรอการตอบรับอยู่",
+      player_already_in_match: "คุณหรือเพื่อนกำลังแข่งเกมอื่นอยู่",
+      invite_expired: "คำท้าหมดอายุแล้ว กรุณาส่งคำท้าใหม่",
+      invite_not_pending: "คำท้านี้ถูกตอบรับหรือหมดอายุไปแล้ว"
     };
     throw new Error(messages[code] || serverError?.message || error?.message || code);
   }
