@@ -903,8 +903,8 @@ async function refreshDuelInvites(quiet = true) {
         try{
           const matchResult=await onlineInvoke("online_match_state",{match_id:sent.match_id});
           if(matchResult.match)await activateOnlineMatch(matchResult.match);
-          setOnlineStatus("เพื่อนรับคำท่าแล้ว • เริ่มดวล 5 Silver");
-        }catch(error){if(!quiet)setOnlineStatus(error.message||"เปิดแมตช์จากคำท่าไม่สำเร็จ");}
+          setOnlineStatus("เพื่อนรับคำท้าแล้ว • เริ่มดวล 5 Silver");
+        }catch(error){if(!quiet)setOnlineStatus(error.message||"เปิดแมตช์จากคำท้าไม่สำเร็จ");}
       }
     }
   } catch(error) {
@@ -924,10 +924,10 @@ async function sendDuelInvite() {
   $("duelInviteStatus").textContent="กำลังส่งคำท้า...";
   try{
     await onlineInvoke("send_duel_invite",{opponent_username:username});
-    $("duelInviteStatus").textContent="ส่งคำท่าไปยัง @"+username+" แล้ว • รอเพื่อนตอบรับภายใน 2 นาที";
+    $("duelInviteStatus").textContent="ส่งคำท้าไปยัง @"+username+" แล้ว • รอเพื่อนตอบรับภายใน 2 นาที";
     await refreshDuelInvites(true);
   }catch(error){
-    $("duelInviteStatus").textContent=error.message||"ส่งคำท่าไม่สำเร็จ";
+    $("duelInviteStatus").textContent=error.message||"ส่งคำท้าไม่สำเร็จ";
   }finally{
     button.disabled=Boolean(currentOnlineMatch&&currentOnlineMatch.status==="active")||onlineQueueActive;
   }
