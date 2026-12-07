@@ -921,7 +921,8 @@ function renderAmathDashboard(data) {
   const payoutBody=el("amathPayoutsTable");payoutBody.replaceChildren();
   for (const item of data.payouts || []) {
     const tr=document.createElement("tr");
-    for (const value of [tournamentNames.get(item.tournament_id)||item.tournament_id,item.placement,item.user_id,fmt(item.amount_gold ?? item.amount_silver ?? 0),item.status]) {
+    const payoutValue=item.amount_gold!=null?fmt(item.amount_gold)+" Gold":item.amount_silver!=null?fmt(item.amount_silver)+" Silver (ระบบเดิม)":"—";
+    for (const value of [tournamentNames.get(item.tournament_id)||item.tournament_id,item.placement,item.user_id,payoutValue,item.status]) {
       const td=document.createElement("td");td.textContent=String(value);tr.append(td);
     }
     payoutBody.append(tr);
