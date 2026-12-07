@@ -468,6 +468,9 @@ function submitHumanMove() {
         : "มีช่องว่างคั่นกลางระหว่างหมากที่วาง",
       tiles_must_be_in_one_line: "วางหมากได้เพียงแนวนอนหรือแนวตั้งในหนึ่งตา",
       tile_not_in_rack: "หมากที่ใช้ไม่มีอยู่ในแถบหมาก",
+      exactly_one_equals_required: result.equation
+        ? `แถวนี้มีเครื่องหมาย = มากกว่า 1 ตัว (${result.equation}) — หนึ่งสมการต่อเนื่องต้องมี = เพียงตัวเดียว`
+        : "หนึ่งสมการต่อเนื่องต้องมีเครื่องหมาย = เพียงตัวเดียว",
       equation_not_equal: "สมการสองข้างมีค่าไม่เท่ากัน",
       incomplete_equation: "สมการยังไม่สมบูรณ์",
       division_by_zero: "ห้ามหารด้วยศูนย์",
@@ -618,6 +621,9 @@ async function onlineInvoke(action, extra = {}) {
         ? `ช่องแถว ${serverError.gap.row + 1} คอลัมน์ ${serverError.gap.col + 1} ว่างอยู่ กรุณาวางให้ต่อเนื่อง หรือให้หมากเดิมคั่นในช่องนั้น`
         : "มีช่องว่างคั่นระหว่างหมากที่วาง",
       move_must_form_equation: "หมากที่วางยังไม่ทำให้เกิดสมการที่สมบูรณ์",
+      exactly_one_equals_required: serverError?.equation
+        ? `แถวนี้มีเครื่องหมาย = มากกว่า 1 ตัว (${serverError.equation}) — หนึ่งสมการต่อเนื่องต้องมี = เพียงตัวเดียว`
+        : "หนึ่งสมการต่อเนื่องต้องมีเครื่องหมาย = เพียงตัวเดียว",
       equation_not_equal: "สมการมีค่าซ้ายและขวาไม่เท่ากัน",
       incomplete_equation: "สมการยังไม่สมบูรณ์",
       tiles_must_be_in_one_line: "หมากใหม่ในหนึ่งตาต้องอยู่แนวเดียวกัน",
@@ -771,6 +777,9 @@ async function submitOnlineMove() {
         ? `ช่อง ${local.gap.row + 1}, ${local.gap.col + 1} ยังว่างอยู่ — หมากเดิมต้องอยู่ในช่องที่คั่นและแนวเดียวกันจึงจะเชื่อมได้`
         : "มีช่องว่างคั่นกลางระหว่างหมาก",
       tiles_must_be_in_one_line:"หมากทั้งหมดต้องอยู่แนวเดียวกัน",
+      exactly_one_equals_required: local.equation
+        ? `แถวนี้มีเครื่องหมาย = มากกว่า 1 ตัว (${local.equation}) — หนึ่งสมการต่อเนื่องต้องมี = เพียงตัวเดียว`
+        : "หนึ่งสมการต่อเนื่องต้องมีเครื่องหมาย = เพียงตัวเดียว",
       equation_not_equal:"สมการสองข้างมีค่าไม่เท่ากัน",
       incomplete_equation:"สมการยังไม่สมบูรณ์",
       division_by_zero:"ห้ามหารด้วยศูนย์",
