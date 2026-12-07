@@ -642,26 +642,32 @@ footer {
             <div class="member-email" id="playerEmail"></div>
           </div>
           <div class="member-wallet">
-            <div><span>🪙 APES COINS — ยอดรวม</span><div class="member-wallet-note" id="walletNote">ยอดเหรียญในกระเป๋าของคุณ</div></div>
+            <div><span>🪙 กระเป๋า APES — เหรียญเงิน / เหรียญทอง</span><div class="member-wallet-note" id="walletNote">100 เหรียญเงิน = 1 เหรียญทอง • แยกประเภทการใช้จ่าย</div></div>
             <strong id="walletBalance">—</strong>
           </div>
           <div class="coin-economy-panel">
             <div class="coin-section-head">
-              <div><h4>🪙 APES COIN WALLET</h4><p>บัญชีแยกตามแหล่งที่มาและตรวจสอบย้อนหลังได้</p></div>
+              <div><h4>🪙 APES COIN WALLET</h4><p>เหรียญเงินใช้แลกส่วนลด/รางวัล • เหรียญทองใช้ซื้อสินค้า • 100 เงิน = 1 ทอง</p></div>
               <button class="coin-refresh" id="refreshCoinCenter" type="button">รีเฟรชกระเป๋า</button>
             </div>
             <div class="coin-buckets">
-              <div class="coin-bucket"><small>GAME EARNED</small><strong id="coinEarnedBalance">—</strong></div>
-              <div class="coin-bucket"><small>PAID COINS</small><strong id="coinPaidBalance">—</strong></div>
-              <div class="coin-bucket"><small>PROMO COINS</small><strong id="coinPromoBalance">—</strong></div>
-              <div class="coin-bucket"><small>LEGACY BALANCE</small><strong id="coinLegacyBalance">—</strong></div>
+              <div class="coin-bucket"><small>🪙 เหรียญเงิน • จากการเล่นเกม</small><strong id="coinEarnedBalance">—</strong></div>
+              <div class="coin-bucket"><small>🟡 เหรียญทอง • จากการเติมเงิน</small><strong id="coinPaidBalance">—</strong></div>
+              <div class="coin-bucket"><small>โบนัสพิเศษ • แยกจาก 2 สกุลหลัก</small><strong id="coinPromoBalance">—</strong></div>
+              <div class="coin-bucket"><small>ยอดเดิม • แยกตรวจสอบ</small><strong id="coinLegacyBalance">—</strong></div>
             </div>
             <div class="coin-subpanels">
               <section class="coin-subpanel"><h4>💳 ซื้อ APES Coins</h4><p>เติมเหรียญผ่านช่องทางชำระเงินที่ร้านอนุมัติ</p><div id="coinPackageList" class="coin-empty">ยังไม่มีแพ็กเกจที่เปิดขาย</div><p id="coinPurchaseStatus" class="coin-status-note">ระบบชำระเงินจริงยังไม่เปิดใช้งาน ระหว่างเตรียมผู้ให้บริการและตรวจสอบเงื่อนไข</p></section>
               <section class="coin-subpanel"><h4>🎁 แลกส่วนลดและรางวัล</h4><p>ใช้เหรียญแลกรางวัลหรือสิทธิ์จาก APES COMPUTER</p><div id="coinRewardList" class="coin-empty">กำลังโหลดรายการรางวัล...</div></section>
             </div>
+            <section class="coin-subpanel" style="margin-top:12px">
+              <h4>🛍️ ร้าน APES — ซื้อสินค้าด้วยเหรียญทอง</h4>
+              <p>ชำระสินค้าโดยใช้เหรียญทองเท่านั้น (1 ทอง = 100 เงิน ตามอัตราอ้างอิง)</p>
+              <div id="coinProductList" class="coin-empty">กำลังโหลดสินค้า...</div>
+            </section>
             <section class="coin-subpanel"><h4>📜 ประวัติ APES Coins</h4><p>รายการเพิ่มและใช้เหรียญล่าสุด</p><div id="coinHistoryList" class="coin-history-list"><div class="coin-empty">กำลังโหลดประวัติ...</div></div></section>
             <section class="coin-subpanel"><h4>🎟️ คูปองของฉัน</h4><p>แสดงรหัสที่ใช้ยืนยันสิทธิ์กับร้าน</p><div id="coinRedemptionList" class="coin-redemption-list"><div class="coin-empty">ยังไม่มีคูปอง</div></div></section>
+            <section class="coin-subpanel" style="margin-top:12px"><h4>🧾 ประวัติการซื้อสินค้าด้วยเหรียญทอง</h4><div id="coinPurchaseHistoryList" class="coin-redemption-list"><div class="coin-empty">ยังไม่มีคำสั่งซื้อ</div></div></section>
           </div>
           <button class="auth-logout" id="logoutButton" type="button">ออกจากระบบ</button>
         </div>
@@ -936,10 +942,13 @@ const coinLegacyBalance = document.getElementById("coinLegacyBalance");
 const coinPackageList = document.getElementById("coinPackageList");
 const coinPurchaseStatus = document.getElementById("coinPurchaseStatus");
 const coinRewardList = document.getElementById("coinRewardList");
+const coinProductList = document.getElementById("coinProductList");
+const coinPurchaseHistoryList = document.getElementById("coinPurchaseHistoryList");
 const coinHistoryList = document.getElementById("coinHistoryList");
 const coinRedemptionList = document.getElementById("coinRedemptionList");
 const refreshCoinCenterButton = document.getElementById("refreshCoinCenter");
 let coinRewardCache = [];
+let coinProductCache = [];
 const logoutButton = document.getElementById("logoutButton");
 
 let apesSupabase = null;
@@ -1083,7 +1092,7 @@ function renderCoinHistory(entries) {
     const left=document.createElement("div");
     const label=document.createElement("div");label.className="coin-history-label";label.textContent=coinEntryLabel(entry);
     const date=document.createElement("div");date.className="coin-history-date";
-    date.textContent=coinDate(entry.created_at)+" • "+String(entry.bucket||"").toUpperCase();
+    date.textContent=coinDate(entry.created_at)+" • "+(({earned:"เหรียญเงิน",paid:"เหรียญทอง",promo:"โบนัส",legacy:"ยอดเดิม"})[entry.bucket]||String(entry.bucket||"").toUpperCase());
     left.append(label,date);
     const amount=document.createElement("strong");const value=BigInt(entry.amount||0);
     amount.className=value>=0?"coin-positive":"coin-negative";
@@ -1100,7 +1109,7 @@ function renderCoinPackages(packages) {
     return;
   }
   const note=document.createElement("div");note.className="coin-empty";
-  note.textContent="พบแพ็กเกจ แต่ระบบชำระเงินยังไม่พร้อม จึงยังไม่สามารถสั่งซื้อหรือรับเหรียญได้";
+  note.textContent="แพ็กเกจนี้เป็นเหรียญทอง แต่ระบบชำระเงินจริงยังไม่พร้อม จึงยังไม่สามารถเติมทองได้";
   coinPackageList.append(note);
 }
 function renderCoinRewards(rewards) {
@@ -1116,10 +1125,57 @@ function renderCoinRewards(rewards) {
     const detail=document.createElement("small");
     const discount=reward.reward_kind==="discount_percent"?"ส่วนลด "+reward.discount_amount+"%":
       reward.reward_kind==="discount_fixed"?"ส่วนลด ฿"+reward.discount_amount:"ของรางวัลจากร้าน";
-    detail.textContent=discount+" • "+formatCoins(reward.coin_cost)+" Coins";copy.append(name,detail);
+    detail.textContent=discount+" • ใช้ "+formatCoins(reward.coin_cost)+" เหรียญเงิน";copy.append(name,detail);
     const button=document.createElement("button");button.type="button";button.className="coin-redeem-btn";button.textContent="แลก";
     const key=crypto.randomUUID();button.addEventListener("click",()=>redeemCoinReward(reward.id,key,button));
     row.append(copy,button);coinRewardList.append(row);
+  }
+}
+function renderCoinProducts(products) {
+  coinProductCache=products;coinProductList.replaceChildren();
+  if(!products.length) {
+    const empty=document.createElement("div");empty.className="coin-empty";
+    empty.textContent="ร้านยังไม่ได้ลงรายการสินค้าที่เปิดขายด้วยเหรียญทอง";
+    coinProductList.append(empty);return;
+  }
+  for(const product of products) {
+    const row=document.createElement("div");row.className="coin-reward-card";
+    const copy=document.createElement("div");
+    const name=document.createElement("strong");name.textContent=product.title||"APES Product";
+    const detail=document.createElement("small");
+    const silverEquivalent=Number(product.price_gold)*100;
+    const stock=product.stock==null?"ไม่จำกัดสต็อก":"คงเหลือ "+formatCoins(product.stock);
+    detail.textContent="ราคา "+formatCoins(product.price_gold)+" เหรียญทอง • เทียบค่า "+formatCoins(silverEquivalent)+" เหรียญเงิน • "+stock;
+    copy.append(name,detail);
+    if(product.description) {
+      const description=document.createElement("small");description.textContent=product.description;copy.append(description);
+    }
+    if(product.image_url) {
+      const image=document.createElement("img");image.src=product.image_url;image.alt=product.title||"สินค้า APES";
+      image.loading="lazy";image.referrerPolicy="no-referrer";
+      image.style.cssText="display:block;width:76px;height:76px;object-fit:cover;border-radius:9px;margin-top:8px;border:1px solid #31465d";
+      copy.append(image);
+    }
+    const button=document.createElement("button");button.type="button";button.className="coin-redeem-btn";
+    button.textContent="ซื้อด้วยทอง";
+    const key=crypto.randomUUID();
+    button.addEventListener("click",()=>purchaseGoldProduct(product.id,key,button));
+    row.append(copy,button);coinProductList.append(row);
+  }
+}
+function renderCoinPurchases(purchases) {
+  coinPurchaseHistoryList.replaceChildren();
+  if(!purchases.length) {
+    const empty=document.createElement("div");empty.className="coin-empty";
+    empty.textContent="ยังไม่มีประวัติการซื้อสินค้า";coinPurchaseHistoryList.append(empty);return;
+  }
+  for(const item of purchases) {
+    const row=document.createElement("div");row.className="coin-coupon-row";
+    const name=document.createElement("strong");name.textContent=item.product_title+" × "+formatCoins(item.quantity);
+    const detail=document.createElement("span");
+    const state=item.status==="fulfilled"?"จัดสินค้าแล้ว":item.status==="paid"?"ชำระแล้ว • รอร้านจัดสินค้า":item.status;
+    detail.textContent=formatCoins(item.total_gold)+" เหรียญทอง • "+state+" • "+coinDate(item.created_at);
+    row.append(name,detail);coinPurchaseHistoryList.append(row);
   }
 }
 function renderCoinRedemptions(redemptions) {
@@ -1146,14 +1202,45 @@ async function loadCoinCenter(requestId=memberRequestId) {
   }
   const wallet=data.wallet;
   if (!wallet) {walletBalance.textContent="—";walletNote.textContent="ยังไม่พบกระเป๋าเหรียญ ติดต่อผู้ดูแลระบบ";return;}
-  walletBalance.textContent=formatCoins(wallet.balance);walletNote.textContent="ยอดรวม APES Coins ของคุณ";
+  walletBalance.textContent=formatCoins(wallet.earned_balance)+" เงิน  |  "+formatCoins(wallet.paid_balance)+" ทอง";
+  walletNote.textContent="100 เหรียญเงิน = 1 เหรียญทอง • เงินใช้แลกส่วนลด/รางวัล • ทองใช้ซื้อสินค้า";
   coinEarnedBalance.textContent=formatCoins(wallet.earned_balance);
   coinPaidBalance.textContent=formatCoins(wallet.paid_balance);
   coinPromoBalance.textContent=formatCoins(wallet.promo_balance);
   coinLegacyBalance.textContent=formatCoins(wallet.legacy_balance);
   renderCoinHistory(data.ledger||[]);renderCoinPackages(data.packages||[]);
   renderCoinRewards(data.rewards||[]);renderCoinRedemptions(data.redemptions||[]);
+  renderCoinProducts(data.products||[]);renderCoinPurchases(data.purchases||[]);
 }
+async function purchaseGoldProduct(productId,idempotencyKey,button) {
+  const product=coinProductCache.find(item=>item.id===productId);if(!product)return;
+  const price=Number(product.price_gold||0);
+  if(!Number.isSafeInteger(price)||price<1)return;
+  if(!window.confirm("ยืนยันซื้อ “"+product.title+"” ในราคา "+formatCoins(price)+" เหรียญทอง?\nการซื้อใช้เหรียญทองเท่านั้น ไม่สามารถใช้เหรียญเงินแทนได้"))return;
+  button.disabled=true;button.textContent="กำลังซื้อ...";
+  try {
+    const {data,error}=await apesSupabase.functions.invoke("apes-coins",{
+      body:{action:"purchase_product",product_id:productId,quantity:1,idempotency_key:idempotencyKey}
+    });
+    if(error) {
+      let code="";
+      try{const response=error.context;if(response&&typeof response.clone==="function"){const payload=await response.clone().json();code=payload?.error||""}}catch(_){}
+      const messages={
+        insufficient_gold:"เหรียญทองของคุณไม่เพียงพอ",
+        product_unavailable:"สินค้านี้ปิดขายหรือถูกนำออกแล้ว",
+        product_out_of_stock:"สินค้าหมดชั่วคราว"
+      };
+      throw new Error(messages[code]||"ซื้อสินค้าไม่สำเร็จ กรุณาลองใหม่");
+    }
+    if(!data?.ok)throw new Error("ซื้อสินค้าไม่สำเร็จ กรุณาลองใหม่");
+    setAuthMessage("ซื้อ "+product.title+" สำเร็จ หัก "+formatCoins(data.result?.total_gold||price)+" เหรียญทองแล้ว • รอร้านจัดสินค้า","success");
+    await loadCoinCenter(memberRequestId);
+  }catch(error){
+    setAuthMessage(error.message||"ซื้อสินค้าไม่สำเร็จ","error");
+    button.disabled=false;button.textContent="ซื้อด้วยทอง";
+  }
+}
+
 async function redeemCoinReward(rewardId,idempotencyKey,button) {
   const reward=coinRewardCache.find(item=>item.id===rewardId);if(!reward)return;
   if(!window.confirm("ยืนยันใช้ "+formatCoins(reward.coin_cost)+" APES Coins เพื่อแลกรางวัล “"+reward.title+"” หรือไม่?"))return;
@@ -1165,7 +1252,7 @@ async function redeemCoinReward(rewardId,idempotencyKey,button) {
     if(error){
       let code="";
       try{const response=error.context;if(response&&typeof response.clone==="function"){const payload=await response.clone().json();code=payload?.error||""}}catch(_){}
-      const messages={insufficient_coins:"เหรียญของคุณไม่เพียงพอ",reward_unavailable:"รายการนี้ปิดแลกแล้ว",reward_out_of_stock:"รางวัลหมดชั่วคราว"};
+      const messages={insufficient_silver:"เหรียญเงินของคุณไม่เพียงพอ",insufficient_coins:"เหรียญเงินของคุณไม่เพียงพอ",reward_unavailable:"รายการนี้ปิดแลกแล้ว",reward_out_of_stock:"รางวัลหมดชั่วคราว"};
       throw new Error(messages[code]||"แลกรางวัลไม่สำเร็จ กรุณาลองใหม่");
     }
     if(!data?.ok)throw new Error("แลกรางวัลไม่สำเร็จ กรุณาลองใหม่");
