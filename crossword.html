@@ -533,9 +533,9 @@ function setPracticeMode(){
   $("aiScoreBox").querySelector("small").textContent="AI SCORE";
   newState();
 }
-function setOnlineMode(tournamentId=null){
+function setOnlineMode(tournamentId=null,requestedMode="online"){
   if(currentHasActiveMatch()&&onlineTournamentId!==tournamentId){status("กำลังแข่งขันอยู่ในแมตช์นี้ ให้จบแมตช์ก่อนเปลี่ยนสนาม","warn");return}
-  onlineMode=true;onlineTournamentId=tournamentId;setModeButtons(tournamentId?"tournament":"online");
+  onlineMode=true;onlineTournamentId=tournamentId;setModeButtons(tournamentId||requestedMode==="tournament"?"tournament":"online");
   $("lobbyTitle").textContent=tournamentId?"สนามทัวร์นาเมนต์ CROSSWORD":"จับคู่แข่งขัน CROSSWORD";
   $("lobbyHint").textContent=tournamentId?"แมตช์นี้นับผลในตารางทัวร์นาเมนต์ที่เลือก":"แข่งขันกับสมาชิก APES แบบ 1 ต่อ 1 ไม่มีเดิมพันเหรียญ";
   if(!currentOnlineMatch){state.board=emptyBoard();state.bag=[];state.playerRack=[];state.aiRack=[];state.staged=[];state.playerScore=0;state.aiScore=0;state.turn="ai";state.busy=false;state.finished=true;state.history=[];render()}
@@ -735,7 +735,7 @@ async function initializeOnlineFeatures(){
   $("resignMatchBtn").addEventListener("click",()=>void resignOnlineMatch());
   $("practiceModeBtn").addEventListener("click",setPracticeMode);
   $("onlineModeBtn").addEventListener("click",()=>setOnlineMode(null));
-  $("tournamentModeBtn").addEventListener("click",()=>setOnlineMode(null));
+  $("tournamentModeBtn").addEventListener("click",()=>{setOnlineMode(null,"tournament");void loadTournaments()});
   $("refreshLeaderboard").addEventListener("click",()=>void loadLeaderboard());
   $("refreshTournaments").addEventListener("click",()=>void loadTournaments());
   $("standingsSelect").addEventListener("change",()=>void loadTournamentStandings($("standingsSelect").value));
