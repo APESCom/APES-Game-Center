@@ -1316,6 +1316,14 @@ function renderWorldChat(messages) {
         " " + coinTypeLabel(item.coin_bucket) + (item.request_status === "fulfilled" ? " • ได้รับครบแล้ว" : "");
       card.append(progress);
 
+      if (item.request_status === "open" && item.user_id === currentMemberUserId) {
+        const action = document.createElement("div"); action.className = "world-chat-help-action";
+        const close = document.createElement("button");
+        close.type = "button"; close.textContent = "ปิดประกาศ";
+        close.addEventListener("click", () => closeHelpRequest(item.id,close));
+        action.append(close); card.append(action);
+      }
+
       if (item.request_status === "open" && item.user_id !== currentMemberUserId && remaining > 0) {
         const action = document.createElement("div"); action.className = "world-chat-help-action";
         const amount = document.createElement("input");
@@ -1342,6 +1350,21 @@ function renderWorldChat(messages) {
     worldChatMessages.append(card);
   }
 }
+async function closeHelpRequest(messageId,button) {
+  if(!window.confirm("ยืนยันปิดประกาศขอรับความช่วยเหลือนี้หรือไม่?"))return;
+  button.disabled=true;button.textContent="กำลังปิด...";
+  try {
+    const {data,error}=await apesSupabase.functions.invoke("apes-coins",{
+      body:{action:"close_help_request",message_id:messageId}
+    });
+    if(error||!data?.ok)throw new Error("ปิดประกาศไม่สำเร็จ หรือประกาศนี้ปิดไปแล้ว");
+    await loadWorldChat(memberRequestId);
+  }catch(error){
+    worldChatStatus.textContent=error.message;
+    button.disabled=false;button.textContent="ปิดประกาศ";
+  }
+}
+
 async function sendCoins(payload, button = null) {
   if (!apesSupabase || !currentMemberUserId) return;
   if (button) { button.disabled = true; button.textContent = "กำลังโอน..."; }
