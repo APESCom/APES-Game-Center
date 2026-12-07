@@ -27,7 +27,11 @@ p{color:var(--muted);line-height:1.65;margin:8px 0}
 .scores{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
 .scorebox{padding:11px;border:1px solid var(--line);border-radius:11px;background:#0e1b2c;text-align:center}
 .scorebox strong{display:block;font-size:23px;color:var(--green)}.scorebox small{color:var(--muted);font-size:11px}
-.board-scroll{overflow:auto;padding:8px 4px 14px;background:linear-gradient(145deg,#0e1d30,#0a1523);border:1px solid #36536c;border-radius:14px}
+.board-scroll{position:relative;overflow:auto;padding:8px 4px 14px;background:linear-gradient(145deg,#0e1d30,#0a1523);border:1px solid #36536c;border-radius:14px}
+.board-alert{position:absolute;z-index:20;left:50%;top:50%;width:min(88%,520px);padding:20px 24px;transform:translate(-50%,-42%) scale(.94);opacity:0;visibility:hidden;pointer-events:none;border:2px solid #ffc86b;border-radius:16px;background:rgba(8,19,32,.96);box-shadow:0 16px 42px #000b,0 0 0 5px #ffc86b22;color:#fff;text-align:center;font-size:clamp(17px,2.1vw,27px);font-weight:900;line-height:1.45;backdrop-filter:blur(5px);transition:opacity .42s ease,transform .42s ease,visibility 0s linear .42s}
+.board-alert.is-visible{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1);transition:opacity .24s ease,transform .24s ease,visibility 0s}
+.board-alert-title{display:block;margin-bottom:7px;color:#ffd27b;font-size:clamp(12px,1.2vw,15px);letter-spacing:.4px}
+@media(prefers-reduced-motion:reduce){.board-alert,.board-alert.is-visible{transition:none}}
 .board{display:grid;grid-template-columns:repeat(15,minmax(28px,1fr));gap:2px;min-width:480px;max-width:700px;margin:0 auto;padding:7px;border:8px solid #1677b6;border-radius:8px;background:linear-gradient(135deg,#1882c1,#0b5797);box-shadow:0 9px 0 #084675,0 18px 30px #0006,inset 0 0 0 2px #76c5ec}
 .cell{display:flex;align-items:center;justify-content:center;aspect-ratio:1;width:100%;padding:0;min-width:0;position:relative;border:1px solid #b2d7e8;border-radius:1px;background:linear-gradient(145deg,#e6f5fb,#c9e4f1);color:#15334a;font-weight:900;font-size:clamp(11px,1.35vw,17px);cursor:pointer;line-height:1;box-shadow:inset 0 1px 0 #fff9}
 .cell:focus-visible,.tile:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #8ef0bd;outline-offset:2px}
@@ -133,7 +137,7 @@ select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radi
         <div class="scorebox"><strong id="aiScore">0</strong><small id="opponentScoreLabel">คะแนน AI</small></div>
         <div class="scorebox"><strong id="bagCount">94</strong><small>หมากในถุง</small></div>
       </div>
-      <div class="board-scroll"><div class="board" id="board" aria-label="กระดาน A-Math 15 คูณ 15"></div></div>
+      <div class="board-scroll"><div class="board" id="board" aria-label="กระดาน A-Math 15 คูณ 15"></div><div class="board-alert" id="boardAlert" role="alert" aria-live="assertive" aria-hidden="true"><span class="board-alert-title">แจ้งเตือนการวางหมาก</span><span id="boardAlertMessage"></span></div></div>
       <div class="rack-wrap">
         <div class="rack-head"><strong id="rackTitle">หมากของคุณ</strong><span class="muted small" id="rackCount">8 / 8</span><span class="pill" id="opponentRackCount"></span></div>
         <div class="rack" id="humanRack"></div>
@@ -198,9 +202,29 @@ const state = {
 };
 
 // UI helpers must be defined before newGame() performs the first render.
+let boardAlertTimer = null;
 function setStatus(message, kind = "") {
   $("gameStatus").textContent = message;
   $("gameStatus").className = "status" + (kind ? " " + kind : "");
+
+  // Important move errors are repeated in a large, temporary alert over the board.
+  if (kind === "bad") {
+    const alert = $("boardAlert");
+    const alertMessage = $("boardAlertMessage");
+    if (alert && alertMessage) {
+      alertMessage.textContent = message;
+      alert.setAttribute("aria-hidden", "false");
+      alert.classList.remove("is-visible");
+      void alert.offsetWidth;
+      alert.classList.add("is-visible");
+      if (boardAlertTimer !== null) window.clearTimeout(boardAlertTimer);
+      boardAlertTimer = window.setTimeout(() => {
+        alert.classList.remove("is-visible");
+        alert.setAttribute("aria-hidden", "true");
+        boardAlertTimer = null;
+      }, 2800);
+    }
+  }
 }
 function direction() {
   return document.querySelector('input[name="direction"]:checked')?.value === "v" ? "v" : "h";
