@@ -64,13 +64,24 @@ async function api(action,extra={}){
 }
 function make(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
 function entryName(entries,id){return (entries||[]).find(e=>e.id===id)?.display_name||"รอผู้เล่น";}
-function renderPodium(item,entries,payouts){
+function renderPodium(item,entries,matches,payouts){
  const wrap=make("div","podium");
+ const eventMatches=(matches||[]).filter(m=>m.tournament_id===item.id);
+ const finalRound=Math.max(0,...eventMatches.map(m=>Number(m.round_number||0)));
+ const finalMatch=eventMatches.find(m=>Number(m.round_number)===finalRound&&Number(m.match_number)===1);
+ const bronzeMatch=eventMatches.find(m=>Number(m.round_number)===finalRound&&Number(m.match_number)===2);
+ const places={
+  "1":finalMatch?.winner_entry_id||null,
+  "2":finalMatch?.winner_entry_id?(finalMatch.winner_entry_id===finalMatch.player1_entry_id?finalMatch.player2_entry_id:finalMatch.player1_entry_id):null,
+  "3":bronzeMatch?.winner_entry_id||null
+ };
  const labels=[["1","🥇 อันดับ 1"],["2","🥈 อันดับ 2"],["3","🥉 อันดับ 3"]];
  for(const [place,label] of labels){
   const payout=(payouts||[]).find(p=>p.tournament_id===item.id&&String(p.placement)===place);
+  const entryId=places[place]||payout?.entry_id||null;
   const cell=make("div");
-  cell.append(make("small","",label),make("strong","",payout?entryName(entries,payout.entry_id):"—"),make("small","",payout?fmt(payout.amount_silver)+" Silver • "+(payout.status==="paid"?"จ่ายแล้ว":"รอจ่าย"):"ยังไม่มีผล"));
+  cell.append(make("small","",label),make("strong","",entryId?entryName(entries,entryId):"—"),
+    make("small","",payout?fmt(payout.amount_silver)+" Silver • "+(payout.status==="paid"?"จ่ายแล้ว":"รอจ่าย"):"ไม่มีเงินรางวัลกำหนด"));
   wrap.append(cell);
  }
  return wrap;
@@ -99,7 +110,7 @@ function renderBracket(item,entries,matches,payouts){
   }
   section.append(round);
  }
- if(item.status==="completed")section.append(renderPodium(item,entries,payouts));
+ if(item.status==="completed")section.append(renderPodium(item,entries,matches,payouts));
  return section;
 }
 async function startMatch(matchId){
