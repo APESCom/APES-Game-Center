@@ -1,7 +1,7 @@
 # APES A-MATH BATTLE — Game Design
 
 Version: 0.1 — Initial design
-Status: Design approved for implementation planning
+Status: Core rules engine implemented; playable prototype and online/tournament systems not yet released
 Project: APES GAME CENTER
 
 ## 1. Game identity
