@@ -463,7 +463,7 @@ async function createMatch() {
 }
 async function joinMatch(matchId) {
   if (actionBusy) return;
-  if (!window.confirm("เข้าร่วมแมตช์นี้หรือไม่? ระบบจะกัน 2 Silver ไว้ก่อนเริ่ม ผู้แพ้เสีย 5 Silver ผู้ชนะได้คืน")) return;
+  if (!window.confirm("เข้าร่วมแมตช์นี้หรือไม่? ระบบจะกัน 5 Silver ไว้ก่อนเริ่ม ผู้แพ้เสีย 5 Silver ผู้ชนะได้คืนเงินประกัน 5 และรับ 4 จากผู้แพ้")) return;
   actionBusy = true;
   try {
     await api("join_match", { match_id: matchId });
@@ -475,7 +475,7 @@ async function joinMatch(matchId) {
 }
 async function cancelMatch() {
   if (!currentMatch?.id || actionBusy) return;
-  if (!window.confirm("ยกเลิกห้องและรับ 2 Silver ที่กันไว้คืนหรือไม่?")) return;
+  if (!window.confirm("ยกเลิกห้องและรับ 5 Silver ที่กันไว้คืนหรือไม่?")) return;
   actionBusy = true;
   try {
     await api("cancel_match", { match_id: currentMatch.id });
