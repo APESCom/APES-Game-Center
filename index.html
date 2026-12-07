@@ -441,6 +441,37 @@ footer {
 .ranking-table th { color:var(--muted); font-weight:700; white-space:nowrap; }
 .ranking-table td:first-child { color:var(--green); font-weight:900; width:64px; }
 .ranking-table td:last-child { color:var(--muted); white-space:nowrap; }
+
+/* APES Coin Wallet */
+.coin-economy-panel { display:grid; gap:15px; margin-top:4px; padding:16px; border:1px solid rgba(53,208,127,.25); border-radius:14px; background:rgba(8,18,31,.5); }
+.coin-section-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.coin-section-head h4, .coin-subpanel h4 { margin:0 0 5px; color:#eaf5ff; }
+.coin-section-head p, .coin-subpanel p { margin:0; color:var(--muted); font-size:12px; line-height:1.6; }
+.coin-refresh { border:1px solid #40536b; background:#142235; color:var(--white); border-radius:8px; padding:8px 12px; cursor:pointer; font-weight:700; }
+.coin-buckets { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+.coin-bucket { min-width:0; padding:12px; border:1px solid #31465d; border-radius:11px; background:#142235; }
+.coin-bucket small { display:block; color:var(--muted); font-size:10px; line-height:1.4; }
+.coin-bucket strong { display:block; margin-top:7px; color:var(--green); font-size:19px; overflow-wrap:anywhere; }
+.coin-subpanels { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.coin-subpanel { min-width:0; padding:14px; border:1px solid #31465d; border-radius:11px; background:#142235; }
+.coin-status-note { margin-top:10px !important; color:#ffd27d !important; }
+.coin-empty { padding:12px; border:1px dashed #40536b; border-radius:9px; color:var(--muted); font-size:12px; line-height:1.6; margin-top:10px; }
+.coin-history-list { display:grid; gap:7px; margin-top:10px; }
+.coin-history-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 10px; border-radius:8px; background:rgba(255,255,255,.035); }
+.coin-history-row strong { white-space:nowrap; font-size:13px; }
+.coin-history-row .coin-positive { color:#6ee7a4; }
+.coin-history-row .coin-negative { color:#ff9b9b; }
+.coin-history-label { color:#e4edf7; font-size:12px; }
+.coin-history-date { color:var(--muted); font-size:10px; margin-top:3px; }
+.coin-reward-card { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+.coin-reward-card:last-child { border-bottom:0; }
+.coin-reward-card strong { display:block; font-size:13px; }
+.coin-reward-card small { color:var(--muted); font-size:11px; line-height:1.5; display:block; }
+.coin-redeem-btn { border:1px solid rgba(53,208,127,.5); border-radius:8px; background:rgba(53,208,127,.12); color:#8ff0b8; padding:8px 10px; cursor:pointer; font-weight:800; white-space:nowrap; }
+.coin-redeem-btn:disabled { opacity:.5; cursor:wait; }
+.coin-redemption-list { display:grid; gap:7px; margin-top:10px; }
+.coin-coupon-row { display:flex; justify-content:space-between; gap:10px; padding:9px 10px; background:rgba(255,255,255,.035); border-radius:8px; font-size:11px; }
+.coin-coupon-code { color:#8ff0b8; font-weight:900; letter-spacing:.6px; }
 @media(max-width:720px) {
   .member-shell { grid-template-columns: 1fr; }
   .member-intro { padding: 22px; }
@@ -449,6 +480,8 @@ footer {
 @media(max-width:420px) {
   .member-benefits { grid-template-columns: 1fr; }
   .member-wallet { align-items: flex-start; flex-direction: column; }
+  .coin-buckets { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .coin-subpanels { grid-template-columns:1fr; }
 }
 
 @media(max-width:800px) {
@@ -609,11 +642,26 @@ footer {
             <div class="member-email" id="playerEmail"></div>
           </div>
           <div class="member-wallet">
-            <div>
-              <span>🪙 APES COINS</span>
-              <div class="member-wallet-note" id="walletNote">ยอดเหรียญในกระเป๋าของคุณ</div>
-            </div>
+            <div><span>🪙 APES COINS — ยอดรวม</span><div class="member-wallet-note" id="walletNote">ยอดเหรียญในกระเป๋าของคุณ</div></div>
             <strong id="walletBalance">—</strong>
+          </div>
+          <div class="coin-economy-panel">
+            <div class="coin-section-head">
+              <div><h4>🪙 APES COIN WALLET</h4><p>บัญชีแยกตามแหล่งที่มาและตรวจสอบย้อนหลังได้</p></div>
+              <button class="coin-refresh" id="refreshCoinCenter" type="button">รีเฟรชกระเป๋า</button>
+            </div>
+            <div class="coin-buckets">
+              <div class="coin-bucket"><small>GAME EARNED</small><strong id="coinEarnedBalance">—</strong></div>
+              <div class="coin-bucket"><small>PAID COINS</small><strong id="coinPaidBalance">—</strong></div>
+              <div class="coin-bucket"><small>PROMO COINS</small><strong id="coinPromoBalance">—</strong></div>
+              <div class="coin-bucket"><small>LEGACY BALANCE</small><strong id="coinLegacyBalance">—</strong></div>
+            </div>
+            <div class="coin-subpanels">
+              <section class="coin-subpanel"><h4>💳 ซื้อ APES Coins</h4><p>เติมเหรียญผ่านช่องทางชำระเงินที่ร้านอนุมัติ</p><div id="coinPackageList" class="coin-empty">ยังไม่มีแพ็กเกจที่เปิดขาย</div><p id="coinPurchaseStatus" class="coin-status-note">ระบบชำระเงินจริงยังไม่เปิดใช้งาน ระหว่างเตรียมผู้ให้บริการและตรวจสอบเงื่อนไข</p></section>
+              <section class="coin-subpanel"><h4>🎁 แลกส่วนลดและรางวัล</h4><p>ใช้เหรียญแลกรางวัลหรือสิทธิ์จาก APES COMPUTER</p><div id="coinRewardList" class="coin-empty">กำลังโหลดรายการรางวัล...</div></section>
+            </div>
+            <section class="coin-subpanel"><h4>📜 ประวัติ APES Coins</h4><p>รายการเพิ่มและใช้เหรียญล่าสุด</p><div id="coinHistoryList" class="coin-history-list"><div class="coin-empty">กำลังโหลดประวัติ...</div></div></section>
+            <section class="coin-subpanel"><h4>🎟️ คูปองของฉัน</h4><p>แสดงรหัสที่ใช้ยืนยันสิทธิ์กับร้าน</p><div id="coinRedemptionList" class="coin-redemption-list"><div class="coin-empty">ยังไม่มีคูปอง</div></div></section>
           </div>
           <button class="auth-logout" id="logoutButton" type="button">ออกจากระบบ</button>
         </div>
@@ -881,6 +929,17 @@ const playerDisplayName = document.getElementById("playerDisplayName");
 const playerEmail = document.getElementById("playerEmail");
 const walletBalance = document.getElementById("walletBalance");
 const walletNote = document.getElementById("walletNote");
+const coinEarnedBalance = document.getElementById("coinEarnedBalance");
+const coinPaidBalance = document.getElementById("coinPaidBalance");
+const coinPromoBalance = document.getElementById("coinPromoBalance");
+const coinLegacyBalance = document.getElementById("coinLegacyBalance");
+const coinPackageList = document.getElementById("coinPackageList");
+const coinPurchaseStatus = document.getElementById("coinPurchaseStatus");
+const coinRewardList = document.getElementById("coinRewardList");
+const coinHistoryList = document.getElementById("coinHistoryList");
+const coinRedemptionList = document.getElementById("coinRedemptionList");
+const refreshCoinCenterButton = document.getElementById("refreshCoinCenter");
+let coinRewardCache = [];
 const logoutButton = document.getElementById("logoutButton");
 
 let apesSupabase = null;
@@ -947,7 +1006,6 @@ function formatCoins(value) {
 async function showMemberSession(session) {
   const requestId = ++memberRequestId;
   const user = session?.user || null;
-
   memberLoading.hidden = true;
   authPanel.hidden = Boolean(user);
   memberDashboard.hidden = !user;
@@ -957,6 +1015,13 @@ async function showMemberSession(session) {
     playerEmail.textContent = "";
     walletBalance.textContent = "—";
     walletNote.textContent = "เข้าสู่ระบบเพื่อดูกระเป๋าเหรียญ";
+    coinEarnedBalance.textContent = "—";
+    coinPaidBalance.textContent = "—";
+    coinPromoBalance.textContent = "—";
+    coinLegacyBalance.textContent = "—";
+    coinHistoryList.textContent = "เข้าสู่ระบบเพื่อดูประวัติ";
+    coinRewardList.textContent = "เข้าสู่ระบบเพื่อแลกรางวัล";
+    coinRedemptionList.textContent = "เข้าสู่ระบบเพื่อดูคูปอง";
     return;
   }
 
@@ -964,37 +1029,132 @@ async function showMemberSession(session) {
   playerEmail.textContent = user.email || "";
   walletBalance.textContent = "…";
   walletNote.textContent = "กำลังโหลดกระเป๋าเหรียญ";
-
-  const [profileResult, walletResult] = await Promise.all([
-    apesSupabase
-      .from("profiles")
-      .select("display_name, username, avatar_url")
-      .eq("id", user.id)
-      .maybeSingle(),
-    apesSupabase
-      .from("wallets")
-      .select("balance")
-      .eq("user_id", user.id)
-      .maybeSingle()
-  ]);
+  const profileResult = await apesSupabase.from("profiles")
+    .select("display_name, username, avatar_url").eq("id", user.id).maybeSingle();
 
   if (requestId !== memberRequestId) return;
-
   if (profileResult.data) {
     const displayName = profileResult.data.display_name || profileResult.data.username;
     if (displayName) playerDisplayName.textContent = displayName;
   }
+  await loadCoinCenter(requestId);
+}
 
-  if (walletResult.error) {
-    walletBalance.textContent = "—";
-    walletNote.textContent = "โหลดกระเป๋าไม่สำเร็จ กรุณาลองใหม่";
-  } else if (!walletResult.data) {
-    walletBalance.textContent = "—";
-    walletNote.textContent = "ยังไม่พบกระเป๋าเหรียญ ติดต่อผู้ดูแลระบบ";
-  } else {
-    walletBalance.textContent = formatCoins(walletResult.data.balance);
-    walletNote.textContent = "ยอดเหรียญ APES Coins ของคุณ";
+function coinDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" });
+}
+function coinEntryLabel(entry) {
+  const labels = {
+    game_reward:"รางวัลจากการเล่นเกม",purchase_credit:"ซื้อ APES Coins",
+    purchase_bonus:"โบนัสจากแพ็กเกจ",reward_redemption:"แลกรางวัล/ส่วนลด",
+    reward_refund:"คืนเหรียญจากรางวัล",purchase_reversal:"ย้อนรายการซื้อเหรียญ",
+    admin_adjustment:"ปรับยอดโดยผู้ดูแล"
+  };
+  return labels[entry.entry_type] || entry.description || "รายการเหรียญ";
+}
+function renderCoinHistory(entries) {
+  coinHistoryList.replaceChildren();
+  if (!entries.length) {
+    const empty=document.createElement("div");empty.className="coin-empty";
+    empty.textContent="ยังไม่มีประวัติการเคลื่อนไหวของเหรียญ";coinHistoryList.append(empty);return;
   }
+  for (const entry of entries) {
+    const row=document.createElement("div");row.className="coin-history-row";
+    const left=document.createElement("div");
+    const label=document.createElement("div");label.className="coin-history-label";label.textContent=coinEntryLabel(entry);
+    const date=document.createElement("div");date.className="coin-history-date";
+    date.textContent=coinDate(entry.created_at)+" • "+String(entry.bucket||"").toUpperCase();
+    left.append(label,date);
+    const amount=document.createElement("strong");const value=BigInt(entry.amount||0);
+    amount.className=value>=0?"coin-positive":"coin-negative";
+    amount.textContent=(value>0?"+":"")+formatCoins(value.toString());
+    row.append(left,amount);coinHistoryList.append(row);
+  }
+}
+function renderCoinPackages(packages) {
+  coinPackageList.replaceChildren();
+  if (!packages.length) {
+    const empty=document.createElement("div");empty.className="coin-empty";
+    empty.textContent="ยังไม่มีแพ็กเกจที่เปิดขาย";coinPackageList.append(empty);
+    coinPurchaseStatus.textContent="ยังไม่เปิดรับชำระเงินจริง จนกว่าจะเชื่อมผู้ให้บริการและยืนยันเงื่อนไขการรับชำระเรียบร้อย";
+    return;
+  }
+  const note=document.createElement("div");note.className="coin-empty";
+  note.textContent="พบแพ็กเกจ แต่ระบบชำระเงินยังไม่พร้อม จึงยังไม่สามารถสั่งซื้อหรือรับเหรียญได้";
+  coinPackageList.append(note);
+}
+function renderCoinRewards(rewards) {
+  coinRewardCache=rewards;coinRewardList.replaceChildren();
+  if (!rewards.length) {
+    const empty=document.createElement("div");empty.className="coin-empty";
+    empty.textContent="ร้านยังไม่ได้เปิดรายการแลกรางวัลหรือส่วนลด";coinRewardList.append(empty);return;
+  }
+  for (const reward of rewards) {
+    const row=document.createElement("div");row.className="coin-reward-card";
+    const copy=document.createElement("div");
+    const name=document.createElement("strong");name.textContent=reward.title||"APES Reward";
+    const detail=document.createElement("small");
+    const discount=reward.reward_kind==="discount_percent"?"ส่วนลด "+reward.discount_amount+"%":
+      reward.reward_kind==="discount_fixed"?"ส่วนลด ฿"+reward.discount_amount:"ของรางวัลจากร้าน";
+    detail.textContent=discount+" • "+formatCoins(reward.coin_cost)+" Coins";copy.append(name,detail);
+    const button=document.createElement("button");button.type="button";button.className="coin-redeem-btn";button.textContent="แลก";
+    const key=crypto.randomUUID();button.addEventListener("click",()=>redeemCoinReward(reward.id,key,button));
+    row.append(copy,button);coinRewardList.append(row);
+  }
+}
+function renderCoinRedemptions(redemptions) {
+  coinRedemptionList.replaceChildren();
+  if (!redemptions.length) {
+    const empty=document.createElement("div");empty.className="coin-empty";
+    empty.textContent="ยังไม่มีคูปองจากการแลกเหรียญ";coinRedemptionList.append(empty);return;
+  }
+  for (const item of redemptions) {
+    const row=document.createElement("div");row.className="coin-coupon-row";
+    const code=document.createElement("span");code.className="coin-coupon-code";code.textContent=item.coupon_code||"รอออกคูปอง";
+    const status=document.createElement("span");status.textContent=item.status+" • "+coinDate(item.expires_at);
+    row.append(code,status);coinRedemptionList.append(row);
+  }
+}
+async function loadCoinCenter(requestId=memberRequestId) {
+  if (!apesSupabase) return;
+  const {data,error}=await apesSupabase.functions.invoke("apes-coins",{body:{action:"wallet"}});
+  if (requestId!==memberRequestId) return;
+  if (error||!data?.ok) {
+    walletBalance.textContent="—";walletNote.textContent="โหลดกระเป๋าไม่สำเร็จ กรุณาลองรีเฟรช";
+    coinHistoryList.textContent="โหลดประวัติไม่สำเร็จ";coinPurchaseStatus.textContent="ระบบกระเป๋าไม่พร้อม กรุณาลองใหม่";
+    return;
+  }
+  const wallet=data.wallet;
+  if (!wallet) {walletBalance.textContent="—";walletNote.textContent="ยังไม่พบกระเป๋าเหรียญ ติดต่อผู้ดูแลระบบ";return;}
+  walletBalance.textContent=formatCoins(wallet.balance);walletNote.textContent="ยอดรวม APES Coins ของคุณ";
+  coinEarnedBalance.textContent=formatCoins(wallet.earned_balance);
+  coinPaidBalance.textContent=formatCoins(wallet.paid_balance);
+  coinPromoBalance.textContent=formatCoins(wallet.promo_balance);
+  coinLegacyBalance.textContent=formatCoins(wallet.legacy_balance);
+  renderCoinHistory(data.ledger||[]);renderCoinPackages(data.packages||[]);
+  renderCoinRewards(data.rewards||[]);renderCoinRedemptions(data.redemptions||[]);
+}
+async function redeemCoinReward(rewardId,idempotencyKey,button) {
+  const reward=coinRewardCache.find(item=>item.id===rewardId);if(!reward)return;
+  if(!window.confirm("ยืนยันใช้ "+formatCoins(reward.coin_cost)+" APES Coins เพื่อแลกรางวัล “"+reward.title+"” หรือไม่?"))return;
+  button.disabled=true;button.textContent="กำลังแลก...";
+  try {
+    const {data,error}=await apesSupabase.functions.invoke("apes-coins",{
+      body:{action:"redeem_reward",reward_id:rewardId,quantity:1,idempotency_key:idempotencyKey}
+    });
+    if(error){
+      let code="";
+      try{const response=error.context;if(response&&typeof response.clone==="function"){const payload=await response.clone().json();code=payload?.error||""}}catch(_){}
+      const messages={insufficient_coins:"เหรียญของคุณไม่เพียงพอ",reward_unavailable:"รายการนี้ปิดแลกแล้ว",reward_out_of_stock:"รางวัลหมดชั่วคราว"};
+      throw new Error(messages[code]||"แลกรางวัลไม่สำเร็จ กรุณาลองใหม่");
+    }
+    if(!data?.ok)throw new Error("แลกรางวัลไม่สำเร็จ กรุณาลองใหม่");
+    setAuthMessage("แลกรางวัลสำเร็จ! รหัสคูปอง "+(data.result?.coupon_code||"ถูกสร้างแล้ว"),"success");
+    await loadCoinCenter(memberRequestId);
+  }catch(error){setAuthMessage(error.message||"แลกรางวัลไม่สำเร็จ","error");button.disabled=false;button.textContent="แลก";}
 }
 
 function initializeMemberCenter() {
@@ -1106,6 +1266,7 @@ authForm.addEventListener("submit", async event => {
   }
 });
 
+refreshCoinCenterButton.addEventListener("click", () => loadCoinCenter(memberRequestId));
 logoutButton.addEventListener("click", async () => {
   if (!apesSupabase) return;
   logoutButton.disabled = true;
@@ -1596,8 +1757,12 @@ async function submitGameScore(){
     const {data,error}=await apesSupabase.functions.invoke("apes-game-score",{body:{action:"submit",run_id:runId,score}});
     if(error)throw error;
     if(!data?.ok)throw new Error(data?.error||"score_save_failed");
-    scoreSaveText.textContent="บันทึกคะแนน "+formatCoins(score)+" คะแนนลง Ranking สำเร็จ!";
+    const coinsAwarded=Number(data?.result?.coins_awarded||0);
+    scoreSaveText.textContent=coinsAwarded>0
+      ? "บันทึกคะแนน "+formatCoins(score)+" สำเร็จ และได้รับ "+formatCoins(coinsAwarded)+" APES Coins!"
+      : "บันทึกคะแนน "+formatCoins(score)+" คะแนนลง Ranking สำเร็จ! ระบบแลกคะแนนเป็นเหรียญยังอยู่ระหว่างตั้งค่า";
     await loadLeaderboard();
+    if(apesSupabase)await loadCoinCenter(memberRequestId);
   }catch(error){
     console.error("Game score submission failed:",error);
     let errorCode="";
