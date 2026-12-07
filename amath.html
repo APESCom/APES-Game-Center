@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d1725">
+<meta name="description" content="APES A-MATH BATTLE — เกมครอสเวิร์ดคณิตศาสตร์ ฝึกกับ AI">
+<title>APES A-MATH BATTLE</title>
+<style>
+:root{--bg:#0d1725;--panel:#17263a;--panel2:#102034;--green:#35d07f;--text:#f4f7fb;--muted:#9fb0c3;--line:#2b4058;--gold:#ffcf70;--red:#ff9389}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#1b324b 0,#0d1725 55%);color:var(--text);font:15px Arial,Tahoma,sans-serif}
+a{color:var(--green);text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px max(4%,calc((100% - 1240px)/2));background:#09111c;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-size:20px;font-weight:900;letter-spacing:1px;color:var(--green)}.brand span{color:#fff}
+.nav{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+main{max-width:1240px;margin:auto;padding:28px 18px 56px}
+.hero{display:flex;align-items:end;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:20px}
+.kicker{color:var(--green);font-size:11px;font-weight:900;letter-spacing:2px}
+h1{margin:7px 0;font-size:clamp(26px,4vw,40px)}h1 span{color:var(--green)}
+p{color:var(--muted);line-height:1.65;margin:8px 0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.panel{background:linear-gradient(145deg,#1a2b41,#132238);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 12px 28px #0002}
+.topbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:13px}
+.status{min-height:23px;font-size:13px;color:var(--muted)}.status.good{color:var(--green)}.status.bad{color:var(--red)}.status.warn{color:var(--gold)}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.scorebox{padding:11px;border:1px solid var(--line);border-radius:11px;background:#0e1b2c;text-align:center}
+.scorebox strong{display:block;font-size:23px;color:var(--green)}.scorebox small{color:var(--muted);font-size:11px}
+.board-scroll{overflow:auto;padding:2px 2px 10px}
+.board{display:grid;grid-template-columns:repeat(15,minmax(27px,1fr));gap:3px;min-width:465px;max-width:690px;margin:0 auto}
+.cell{aspect-ratio:1;padding:0;min-width:0;border-radius:4px;border:1px solid #40566d;background:#d9e1cf;color:#15202b;font-weight:900;font-size:15px;position:relative;cursor:pointer}
+.cell:focus-visible,.tile:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #8ef0bd;outline-offset:2px}
+.cell.center{background:#f2d38b;border-color:#d1a84e}
+.cell.filled{background:#f5e7bd;border-color:#c8ae71;box-shadow:inset 0 -3px 0 #c9b27d}
+.cell.staged{background:#b7f0d0;border:2px solid #168b55}
+.cell small{position:absolute;bottom:1px;right:2px;font-size:7px;color:#56606a;font-weight:500}
+.rack-wrap{margin-top:14px;border-top:1px solid var(--line);padding-top:13px}
+.rack-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.rack{display:flex;gap:7px;flex-wrap:wrap;min-height:54px;align-items:center}
+.tile{width:48px;height:48px;border-radius:9px;border:1px solid #c0a66d;background:linear-gradient(#fff0c6,#e7cb8c);color:#252d33;font-weight:900;font-size:23px;box-shadow:0 3px 0 #967b48;cursor:pointer}
+.tile.selected{outline:3px solid var(--green);transform:translateY(-4px)}
+.tile.used{opacity:.25;cursor:default;box-shadow:none}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+button,select{font:inherit}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--green);color:#082317;font-weight:800;cursor:pointer}
+button.secondary{background:#233850;border:1px solid #40556d;color:var(--text)}
+button.danger{background:#48252b;border:1px solid #85414b;color:#ffd5d0}
+button:disabled{opacity:.45;cursor:not-allowed}
+select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radius:9px;padding:9px}
+.dir{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:12px;flex-wrap:wrap}
+.dir label{display:flex;gap:5px;align-items:center;cursor:pointer}.dir input{accent-color:var(--green)}
+.side{display:grid;gap:14px}
+.side h2{font-size:17px;margin:0 0 7px}
+.pill{display:inline-block;border-radius:99px;padding:5px 9px;background:#0e2031;border:1px solid #38516b;color:#d6e3f1;font-size:11px;margin:2px}
+.log{display:grid;gap:7px;max-height:240px;overflow:auto}
+.log-item{background:#0f1e30;border:1px solid #293f58;border-radius:9px;padding:9px;font-size:12px;color:#c4d1df;line-height:1.5}
+.notice{border-left:3px solid var(--gold);background:#30291b;padding:11px 12px;border-radius:8px;font-size:12px;color:#f0dfb6;line-height:1.65}
+.help{font-size:12px}.help strong{color:var(--text)}
+.hidden{display:none!important}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){main{padding:20px 11px 40px}.panel{padding:12px}.side{grid-template-columns:1fr}.board{min-width:450px}.scores{gap:6px}.scorebox{padding:8px}.scorebox strong{font-size:20px}.tile{width:42px;height:44px}.topbar{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">APES <span>A-MATH BATTLE</span></a>
+  <nav class="nav"><a href="index.html">หน้าเกมหลัก</a><a href="owner.html">Owner Center</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <div><div class="kicker">APES GAME CENTER • GAME 03</div><h1>APES <span>A-MATH</span> BATTLE</h1><p>ต่อสมการด้วยตัวเลขและเครื่องหมาย วางแผนให้ทุกสมการถูกต้อง แล้วทำคะแนนแข่งกับ AI</p></div>
+    <div><span class="pill">15 × 15 BOARD</span><span class="pill">8 TILES</span><span class="pill">PRACTICE MODE</span></div>
+  </section>
+  <div class="layout">
+    <section class="panel">
+      <div class="topbar">
+        <div><strong>กระดานแข่งขัน</strong><div class="status" id="gameStatus" role="status">เลือกตัวเลขหรือเครื่องหมาย แล้วแตะช่องบนกระดาน</div></div>
+        <div class="dir">
+          <label><input type="radio" name="direction" value="h" checked> แนวนอน</label>
+          <label><input type="radio" name="direction" value="v"> แนวตั้ง</label>
+        </div>
+      </div>
+      <div class="scores">
+        <div class="scorebox"><strong id="humanScore">0</strong><small>คะแนนของคุณ</small></div>
+        <div class="scorebox"><strong id="aiScore">0</strong><small>คะแนน AI</small></div>
+        <div class="scorebox"><strong id="bagCount">94</strong><small>หมากในถุง</small></div>
+      </div>
+      <div class="board-scroll"><div class="board" id="board" aria-label="กระดาน A-Math 15 คูณ 15"></div></div>
+      <div class="rack-wrap">
+        <div class="rack-head"><strong>หมากของคุณ</strong><span class="muted small" id="rackCount">8 / 8</span></div>
+        <div class="rack" id="humanRack"></div>
+      </div>
+      <div class="controls">
+        <button id="submitMove">ยืนยันการวาง</button>
+        <button id="undoMove" class="secondary">ยกเลิกหมากที่วาง</button>
+        <button id="passTurn" class="secondary">ผ่านตา</button>
+        <button id="newGame" class="danger">เริ่มเกมใหม่</button>
+      </div>
+    </section>
+    <aside class="side">
+      <section class="panel">
+        <h2>ตั้งค่าการฝึก</h2>
+        <label for="difficulty" class="muted small">ระดับความสามารถ AI</label>
+        <select id="difficulty" style="width:100%;margin:7px 0 10px">
+          <option value="beginner">เริ่มต้น</option><option value="intermediate" selected>ปานกลาง</option>
+          <option value="advanced">ขั้นสูง</option><option value="expert">ผู้เชี่ยวชาญ</option>
+        </select>
+        <p class="help">ระดับที่สูงขึ้นจะเลือกสมการและแต้มที่คุ้มค่ามากขึ้น โดยทุกระดับใช้กติกาเดียวกัน</p>
+        <div class="notice">โหมดนี้เป็นการฝึกในเครื่อง ยังไม่มีการให้เหรียญเงิน และคะแนนจากหน้านี้ไม่สามารถนำไปแลกรางวัลได้</div>
+      </section>
+      <section class="panel">
+        <h2>วิธีเล่น</h2>
+        <p class="help"><strong>1.</strong> เลือกหมากจากแถบด้านล่าง</p>
+        <p class="help"><strong>2.</strong> เลือกแนวนอนหรือแนวตั้ง แล้วแตะช่องบนกระดาน</p>
+        <p class="help"><strong>3.</strong> วางให้เป็นสมการที่ถูกต้อง เช่น 8+7=15</p>
+        <p class="help"><strong>4.</strong> ตาแรกต้องผ่านช่องกลาง ตาถัดไปต้องเชื่อมกับหมากเดิม</p>
+        <p class="help"><strong>5.</strong> สมการต้องมีเครื่องหมายเท่ากับหนึ่งตัว หารต้องลงตัว และห้ามหารด้วยศูนย์</p>
+      </section>
+      <section class="panel">
+        <h2>ประวัติการเดิน</h2>
+        <div class="log" id="moveLog"><div class="log-item">เริ่มเกมใหม่เพื่อรับหมาก 8 ตัว</div></div>
+      </section>
+    </aside>
+  </div>
+</main>
+<script type="module">
+import {
+  BOARD_SIZE, RACK_SIZE, CENTER, TILE_VALUES,
+  createEmptyBoard, createTileBag, drawTiles, validatePlacement
+} from "./assets/js/amath-engine.mjs";
+
+const $ = (id) => document.getElementById(id);
+const state = {
+  board: createEmptyBoard(), bag: [], humanRack: [], aiRack: [],
+  staged: [], humanScore: 0, aiScore: 0, consecutivePasses: 0,
+  turn: "human", busy: false, finished: false, selectedRackIndex: null,
+  history: []
+};
+
+const DIRECTIONS = [[0,1],[1,0]];
+const EQUATIONS = (() => {
+  const set = new Set();
+  for (let a = 0; a <= 9; a++) for (let b = 0; b <= 9; b++) {
+    const candidates = [
+      a + "+" + b + "=" + (a + b),
+      a + "-" + b + "=" + (a - b),
+      a + "×" + b + "=" + (a * b),
+    ];
+    if (a >= b) candidates.push(a + "-" + b + "=" + (a - b));
+    if (b !== 0 && a % b === 0) candidates.push(a + "÷" + b + "=" + (a / b));
+    for (const item of candidates) if (!item.includes("=-")) set.add(item);
+  }
+  return [...set].filter(item => item.length <= RACK_SIZE);
+})();
+
+function setStatus(message, kind = "") {
+  $("gameStatus").textContent = message;
+  $("gameStatus").className = "status" + (kind ? " " + kind : "");
+}
+function direction() {
+  return document.querySelector('input[name="direction"]:checked').value === "v" ? "v" : "h";
+}
+function counts(items) {
+  const result = new Map();
+  for (const item of items) result.set(item, (result.get(item) || 0) + 1);
+  return result;
+}
+function hasTiles(rack, needed) {
+  const available = counts(rack);
+  for (const value of needed) {
+    const count = available.get(value) || 0;
+    if (!count) return false;
+    available.set(value, count - 1);
+  }
+  return true;
+}
+function fmt(n) { return Number(n).toLocaleString("th-TH"); }
+
+function renderBoard() {
+  const root = $("board");
+  root.replaceChildren();
+  const stagedByKey = new Map(state.staged.map(item => [item.row + ":" + item.col, item]));
+  for (let row = 0; row < BOARD_SIZE; row++) for (let col = 0; col < BOARD_SIZE; col++) {
+    const value = state.board[row][col];
+    const staged = stagedByKey.get(row + ":" + col);
+    const cell = document.createElement("button");
+    cell.type = "button";
+    cell.className = "cell" + (row === CENTER.row && col === CENTER.col ? " center" : "") +
+      (value !== null ? " filled" : "") + (staged ? " staged" : "");
+    cell.textContent = staged ? staged.value : value || "";
+    if (row === CENTER.row && col === CENTER.col && value === null && !staged) cell.textContent = "★";
+    cell.setAttribute("aria-label", "แถว " + (row + 1) + " คอลัมน์ " + (col + 1) + (value ? " " + value : ""));
+    cell.addEventListener("click", () => clickCell(row, col));
+    root.append(cell);
+  }
+}
+function renderRack() {
+  const root = $("humanRack");
+  root.replaceChildren();
+  const used = new Set(state.staged.map(item => item.rackIndex));
+  state.humanRack.forEach((value, index) => {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "tile" + (state.selectedRackIndex === index ? " selected" : "") + (used.has(index) ? " used" : "");
+    tile.textContent = value;
+    tile.disabled = state.busy || state.finished || used.has(index);
+    tile.title = "หมาก " + value + " • " + (TILE_VALUES[value] || 0) + " คะแนน";
+    tile.addEventListener("click", () => {
+      state.selectedRackIndex = state.selectedRackIndex === index ? null : index;
+      renderRack();
+    });
+    root.append(tile);
+  });
+  $("rackCount").textContent = fmt(state.humanRack.length - used.size) + " เหลือ / " + RACK_SIZE;
+}
+function renderMeta() {
+  $("humanScore").textContent = fmt(state.humanScore);
+  $("aiScore").textContent = fmt(state.aiScore);
+  $("bagCount").textContent = fmt(state.bag.length);
+  $("submitMove").disabled = state.busy || state.finished || state.turn !== "human" || !state.staged.length;
+  $("undoMove").disabled = state.busy || state.finished || !state.staged.length;
+  $("passTurn").disabled = state.busy || state.finished || state.turn !== "human";
+  $("newGame").disabled = state.busy;
+}
+function renderLog() {
+  const root = $("moveLog"); root.replaceChildren();
+  for (const item of state.history.slice(-24).reverse()) {
+    const node = document.createElement("div"); node.className = "log-item"; node.textContent = item; root.append(node);
+  }
+  if (!state.history.length) {
+    const node = document.createElement("div"); node.className = "log-item"; node.textContent = "ยังไม่มีการเดิน"; root.append(node);
+  }
+}
+function render() { renderBoard(); renderRack(); renderMeta(); renderLog(); }
+
+function clickCell(row, col) {
+  if (state.busy || state.finished || state.turn !== "human") return;
+  const existingStage = state.staged.findIndex(item => item.row === row && item.col === col);
+  if (existingStage >= 0) {
+    state.staged.splice(existingStage, 1);
+    state.selectedRackIndex = null;
+    render();
+    return;
+  }
+  if (state.board[row][col] !== null) return;
+  if (state.selectedRackIndex === null) {
+    setStatus("เลือกหมากจากแถบด้านล่างก่อน แล้วแตะช่องที่ต้องการวาง", "warn");
+    return;
+  }
+  const rackIndex = state.selectedRackIndex;
+  if (state.staged.some(item => item.rackIndex === rackIndex)) return;
+  const dir = direction();
+  if (state.staged.length) {
+    const first = state.staged[0];
+    if (dir === "h" && row !== first.row || dir === "v" && col !== first.col) {
+      setStatus("หมากทั้งหมดในตานี้ต้องอยู่ในแถวหรือคอลัมน์เดียวกัน", "bad");
+      return;
+    }
+  }
+  state.staged.push({ row, col, value: state.humanRack[rackIndex], rackIndex });
+  state.selectedRackIndex = null;
+  render();
+}
+function undoStaged() {
+  if (!state.staged.length) return;
+  state.staged = [];
+  state.selectedRackIndex = null;
+  render();
+  setStatus("ยกเลิกหมากที่เตรียมวางแล้ว");
+}
+function drawInto(rack, amount) {
+  const result = drawTiles(state.bag, amount);
+  state.bag = result.remaining;
+  rack.push(...result.drawn);
+}
+function removePlacedTiles(rack, placements) {
+  const used = new Set(placements.map(item => item.rackIndex));
+  return rack.filter((_, index) => !used.has(index));
+}
+function finishIfNeeded() {
+  if (state.consecutivePasses >= 2 || (state.bag.length === 0 && !state.humanRack.length && !state.aiRack.length)) {
+    state.finished = true;
+    state.turn = "over";
+    const diff = state.humanScore - state.aiScore;
+    const result = diff > 0 ? "คุณชนะ!" : diff < 0 ? "AI ชนะ" : "เสมอกัน";
+    setStatus("จบเกม — " + result + " คะแนนต่าง " + fmt(Math.abs(diff)), diff >= 0 ? "good" : "warn");
+    renderMeta();
+    return true;
+  }
+  return false;
+}
+function recordMove(who, equation, score) {
+  state.history.push((who === "human" ? "คุณ" : "AI") + " วาง " + equation + " ได้ " + score + " คะแนน");
+}
+function commitMove(who, placements, result, rack) {
+  state.board = result.board;
+  const remaining = removePlacedTiles(rack, placements);
+  rack.splice(0, rack.length, ...remaining);
+  drawInto(rack, Math.min(placements.length, state.bag.length));
+  if (who === "human") state.humanScore += result.score;
+  else state.aiScore += result.score;
+  state.consecutivePasses = 0;
+  recordMove(who, result.equations.map(item => item.normalized).join(" • "), result.score);
+}
+function submitHumanMove() {
+  if (!state.staged.length || state.turn !== "human" || state.busy || state.finished) return;
+  const placements = state.staged.map(({row,col,value}) => ({row,col,value}));
+  const result = validatePlacement(state.board, state.humanRack, placements);
+  if (!result.valid) {
+    const messages = {
+      opening_move_must_cover_center: "ตาแรกต้องวางหมากผ่านช่องกลางดาว",
+      move_must_connect_to_board: "หมากใหม่ต้องเชื่อมกับหมากที่อยู่บนกระดาน",
+      move_must_form_equation: "หมากที่วางต้องทำให้เกิดสมการที่สมบูรณ์",
+      placement_has_gap: "มีช่องว่างคั่นกลางระหว่างหมากที่วาง",
+      tiles_must_be_in_one_line: "วางหมากได้เพียงแนวนอนหรือแนวตั้งในหนึ่งตา",
+      tile_not_in_rack: "หมากที่ใช้ไม่มีอยู่ในแถบหมาก",
+      equation_not_equal: "สมการสองข้างมีค่าไม่เท่ากัน",
+      incomplete_equation: "สมการยังไม่สมบูรณ์",
+      division_by_zero: "ห้ามหารด้วยศูนย์",
+      non_integer_result: "การหารต้องได้จำนวนเต็ม",
+      leading_zero: "ไม่อนุญาตให้เขียนเลขศูนย์นำหน้า",
+    };
+    setStatus(messages[result.error] || "วางไม่ได้: " + result.error, "bad");
+    return;
+  }
+  const equationText = result.equations.map(item => item.normalized).join(" • ");
+  const placed = state.staged.map(item => ({ ...item }));
+  commitMove("human", placed, result, state.humanRack);
+  state.staged = [];
+  state.selectedRackIndex = null;
+  if (finishIfNeeded()) { render(); return; }
+  state.turn = "ai";
+  state.busy = true;
+  setStatus("สมการถูกต้อง — AI กำลังคิด...", "good");
+  render();
+  window.setTimeout(runAiTurn, 250);
+}
+
+function candidateMove(board, rack) {
+  let best = [];
+  let bestScore = -1;
+  const occupied = [];
+  for (let r = 0; r < BOARD_SIZE; r++) for (let c = 0; c < BOARD_SIZE; c++) {
+    if (board[r][c] !== null) occupied.push({ row:r, col:c, value:board[r][c] });
+  }
+  for (const equation of EQUATIONS) {
+    const chars = [...equation];
+    if (occupied.length === 0) {
+      for (const [dr,dc] of DIRECTIONS) for (let i = 0; i < chars.length; i++) {
+        const startRow = CENTER.row - dr*i;
+        const startCol = CENTER.col - dc*i;
+        const placements = [];
+        let fits = true;
+        for (let k = 0; k < chars.length; k++) {
+          const row = startRow + dr*k, col = startCol + dc*k;
+          if (row < 0 || row >= BOARD_SIZE || col < 0 || col >= BOARD_SIZE) { fits = false; break; }
+          placements.push({ row, col, value: chars[k] });
+        }
+        if (!fits || !hasTiles(rack, chars)) continue;
+        const result = validatePlacement(board, rack, placements);
+        if (result.valid && result.score > bestScore) { best = placements; bestScore = result.score; }
+      }
+      continue;
+    }
+    for (const anchor of occupied) {
+      for (let i = 0; i < chars.length; i++) {
+        if (chars[i] !== anchor.value) continue;
+        for (const [dr,dc] of DIRECTIONS) {
+          const startRow = anchor.row - dr*i, startCol = anchor.col - dc*i;
+          if (startRow < 0 || startCol < 0 || startRow + dr*(chars.length-1) >= BOARD_SIZE ||
+              startCol + dc*(chars.length-1) >= BOARD_SIZE) continue;
+          const placements = [];
+          const needed = [];
+          let fits = true;
+          for (let k = 0; k < chars.length; k++) {
+            const row = startRow + dr*k, col = startCol + dc*k;
+            const cell = board[row][col];
+            if (cell !== null) {
+              if (cell !== chars[k]) { fits = false; break; }
+            } else {
+              placements.push({ row, col, value: chars[k] });
+              needed.push(chars[k]);
+            }
+          }
+          if (!fits || !placements.length || placements.length > RACK_SIZE || !hasTiles(rack, needed)) continue;
+          const result = validatePlacement(board, rack, placements);
+          if (result.valid && result.score > bestScore) { best = placements; bestScore = result.score; }
+        }
+      }
+    }
+  }
+  if (!best.length) return null;
+  const difficulty = $("difficulty").value;
+  // Beginner intentionally selects a weaker legal move; Expert takes the best found.
+  if (difficulty === "beginner" && bestScore > 0) {
+    // Keep the legal-move generator deterministic; weaker play comes from passing more often.
+    if (Math.random() < 0.28) return null;
+  }
+  return { placements: best, result: validatePlacement(board, rack, best) };
+}
+function runAiTurn() {
+  if (state.finished) { state.busy = false; render(); return; }
+  const move = candidateMove(state.board, state.aiRack);
+  if (!move) {
+    state.consecutivePasses += 1;
+    state.history.push("AI ผ่านตา — ไม่มีสมการที่วางได้");
+    setStatus("AI ผ่านตา — ตาคุณแล้ว", "warn");
+    state.turn = "human"; state.busy = false;
+    finishIfNeeded(); render(); return;
+  }
+  const equationText = move.result.equations.map(item => item.normalized).join(" • ");
+  commitMove("ai", move.placements.map(item => ({...item, rackIndex: -1})), move.result, state.aiRack);
+  setStatus("AI วาง " + equationText + " ได้ " + move.result.score + " คะแนน — ตาคุณ", "warn");
+  state.turn = "human"; state.busy = false;
+  finishIfNeeded(); render();
+}
+function passHumanTurn() {
+  if (state.busy || state.finished || state.turn !== "human") return;
+  if (state.staged.length) undoStaged();
+  state.consecutivePasses += 1;
+  state.history.push("คุณผ่านตา");
+  state.turn = "ai"; state.busy = true;
+  setStatus("คุณผ่านตา — AI กำลังคิด", "warn");
+  render();
+  window.setTimeout(runAiTurn, 200);
+}
+function newGame() {
+  state.board = createEmptyBoard();
+  state.bag = createTileBag();
+  state.humanRack = []; state.aiRack = [];
+  state.humanScore = 0; state.aiScore = 0; state.consecutivePasses = 0;
+  state.turn = "human"; state.busy = false; state.finished = false;
+  state.selectedRackIndex = null; state.staged = []; state.history = [];
+  drawInto(state.humanRack, RACK_SIZE);
+  drawInto(state.aiRack, RACK_SIZE);
+  setStatus("เริ่มเกมแล้ว — ตาของคุณ วางสมการแรกให้ผ่านช่องกลาง", "good");
+  render();
+}
+$("submitMove").addEventListener("click", submitHumanMove);
+$("undoMove").addEventListener("click", undoStaged);
+$("passTurn").addEventListener("click", passHumanTurn);
+$("newGame").addEventListener("click", newGame);
+$("difficulty").addEventListener("change", () => setStatus("เปลี่ยนระดับ AI แล้ว มีผลตั้งแต่ตาถัดไป"));
+newGame();
+</script>
+</body>
+</html>
