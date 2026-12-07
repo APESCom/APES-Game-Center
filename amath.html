@@ -56,8 +56,16 @@ button.secondary{background:#233850;border:1px solid #40556d;color:var(--text)}
 button.danger{background:#48252b;border:1px solid #85414b;color:#ffd5d0}
 button:disabled{opacity:.45;cursor:not-allowed}
 select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radius:9px;padding:9px}
-.dir{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:12px;flex-wrap:wrap}
-.dir label{display:flex;gap:5px;align-items:center;cursor:pointer}.dir input{accent-color:var(--green)}
+.dir-panel{display:grid;gap:7px;justify-items:end;min-width:240px;max-width:100%}
+.dir-title{font-size:11px;font-weight:900;color:#d8e8f6;letter-spacing:.4px}
+.dir{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12px;flex-wrap:wrap}
+.dir label{display:flex;gap:6px;align-items:center;cursor:pointer;padding:7px 10px;border:1px solid #405a72;border-radius:8px;background:#0e2031;color:#d9e7f3;font-weight:800}
+.dir label:has(input:checked){border-color:#55d99a;background:#153b32;color:#baffd8;box-shadow:0 0 0 1px #55d99a44}
+.dir label:has(input:disabled){opacity:.72;cursor:not-allowed}
+.dir input{accent-color:var(--green)}
+.dir-hint{max-width:340px;color:#aee8ca;font-size:11px;line-height:1.45;text-align:right;padding:7px 9px;border:1px solid #315747;background:#102b29;border-radius:8px}
+.cell.direction-guide{outline:3px dashed #fff;outline-offset:-4px;z-index:3;box-shadow:0 0 0 3px #35d07f55,inset 0 0 0 2px #fff}
+.cell.direction-guide::after{content:attr(data-guide-arrow);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#08251de8;color:#baffd8;font-size:22px;font-weight:900;text-shadow:0 1px 2px #000;box-shadow:0 2px 8px #0008;pointer-events:none}
 .side{display:grid;gap:14px}
 .side h2{font-size:17px;margin:0 0 7px}
 .pill{display:inline-block;border-radius:99px;padding:5px 9px;background:#0e2031;border:1px solid #38516b;color:#d6e3f1;font-size:11px;margin:2px}
@@ -67,7 +75,7 @@ select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radi
 .help{font-size:12px}.help strong{color:var(--text)}
 .hidden{display:none!important}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){main{padding:20px 11px 40px}.panel{padding:12px}.side{grid-template-columns:1fr}.board{min-width:480px}.scores{gap:6px}.scorebox{padding:8px}.scorebox strong{font-size:20px}.tile{width:42px;height:44px}.rack{gap:6px;padding:9px 10px}.topbar{align-items:flex-start}}
+@media(max-width:600px){main{padding:20px 11px 40px}.panel{padding:12px}.side{grid-template-columns:1fr}.board{min-width:480px}.scores{gap:6px}.scorebox{padding:8px}.scorebox strong{font-size:20px}.tile{width:42px;height:44px}.rack{gap:6px;padding:9px 10px}.topbar{align-items:flex-start}.dir-panel{justify-items:start;min-width:0}.dir-hint{text-align:left}}
 
 .mode-switch{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:8px;border:1px solid #34516a;border-radius:12px;background:#0c1929}
 .mode-switch button{flex:1 1 180px;background:#223a54;border:1px solid #46627d;color:#eaf3fb}
@@ -111,9 +119,13 @@ select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radi
     <section class="panel">
       <div class="topbar">
         <div><strong>กระดานแข่งขัน</strong><div class="status" id="gameStatus" role="status">เลือกตัวเลขหรือเครื่องหมาย แล้วแตะช่องบนกระดาน</div></div>
-        <div class="dir">
-          <label><input type="radio" name="direction" value="h" checked> แนวนอน</label>
-          <label><input type="radio" name="direction" value="v"> แนวตั้ง</label>
+        <div class="dir-panel">
+          <div class="dir-title">เลือกรูปแบบการวางสมการ</div>
+          <div class="dir">
+            <label><input type="radio" name="direction" value="h" checked> ↔ แนวนอน</label>
+            <label><input type="radio" name="direction" value="v"> ↕ แนวตั้ง</label>
+          </div>
+          <div class="dir-hint" id="directionHint" role="status" aria-live="polite">↔ แนวนอน: วางหมากในแถวเดียวกัน</div>
         </div>
       </div>
       <div class="scores">
@@ -206,19 +218,52 @@ markBonus("dp", [[0,5],[0,9],[1,6],[1,8],[2,4],[2,10],[3,6],[3,8],[4,2],[4,12],[
 const BONUS_LABELS = {te:"3×E",de:"2×E",tp:"3×",dp:"2×"};
 function bonusAt(row,col) { return BONUS_LAYOUT.get(row + ":" + col) || ""; }
 
+function getDirectionGuideCells() {
+  if (!state.staged.length) return [];
+  const dir = direction();
+  const guides = [];
+  const stagedRows = state.staged.map(item => item.row);
+  const stagedCols = state.staged.map(item => item.col);
+  if (dir === "h") {
+    const row = stagedRows[0];
+    const minCol = Math.min(...stagedCols);
+    const maxCol = Math.max(...stagedCols);
+    let left = minCol - 1;
+    while (left >= 0 && state.board[row][left] !== null) left--;
+    if (left >= 0) guides.push({row,col:left,arrow:"←"});
+    let right = maxCol + 1;
+    while (right < BOARD_SIZE && state.board[row][right] !== null) right++;
+    if (right < BOARD_SIZE) guides.push({row,col:right,arrow:"→"});
+  } else {
+    const col = stagedCols[0];
+    const minRow = Math.min(...stagedRows);
+    const maxRow = Math.max(...stagedRows);
+    let up = minRow - 1;
+    while (up >= 0 && state.board[up][col] !== null) up--;
+    if (up >= 0) guides.push({row:up,col,arrow:"↑"});
+    let down = maxRow + 1;
+    while (down < BOARD_SIZE && state.board[down][col] !== null) down++;
+    if (down < BOARD_SIZE) guides.push({row:down,col,arrow:"↓"});
+  }
+  return guides;
+}
+
 function renderBoard() {
   const root = $("board");
   root.replaceChildren();
   const stagedByKey = new Map(state.staged.map(item => [item.row + ":" + item.col, item]));
+  const guideByKey = new Map(getDirectionGuideCells().map(item => [item.row + ":" + item.col, item]));
   for (let row = 0; row < BOARD_SIZE; row++) for (let col = 0; col < BOARD_SIZE; col++) {
     const value = state.board[row][col];
     const staged = stagedByKey.get(row + ":" + col);
+    const guide = guideByKey.get(row + ":" + col);
     const cell = document.createElement("button");
     cell.type = "button";
     const bonus = bonusAt(row, col);
     cell.className = "cell" + (bonus ? " bonus-" + bonus : "") +
       (row === CENTER.row && col === CENTER.col ? " center" : "") +
-      (value !== null ? " filled" : "") + (staged ? " staged" : "");
+      (value !== null ? " filled" : "") + (staged ? " staged" : "") + (guide ? " direction-guide" : "");
+    if (guide) cell.dataset.guideArrow = guide.arrow;
     const shownValue = staged ? staged.value : value;
     if (shownValue !== null && shownValue !== undefined && shownValue !== "") {
       const face = document.createElement("span");
@@ -236,7 +281,7 @@ function renderBoard() {
       label.textContent = BONUS_LABELS[bonus];
       cell.append(label);
     }
-    cell.setAttribute("aria-label", "แถว " + (row + 1) + " คอลัมน์ " + (col + 1) + (shownValue ? " " + shownValue : bonus ? " ช่องพิเศษ " + BONUS_LABELS[bonus] : ""));
+    cell.setAttribute("aria-label", "แถว " + (row + 1) + " คอลัมน์ " + (col + 1) + (shownValue ? " " + shownValue : bonus ? " ช่องพิเศษ " + BONUS_LABELS[bonus] : "") + (guide ? " ช่องวางถัดไปที่แนะนำ " + guide.arrow : ""));
     cell.addEventListener("click", () => clickCell(row, col));
     root.append(cell);
   }
@@ -286,7 +331,25 @@ function renderLog() {
     const node = document.createElement("div"); node.className = "log-item"; node.textContent = "ยังไม่มีการเดิน"; root.append(node);
   }
 }
-function render() { renderBoard(); renderRack(); renderMeta(); renderLog(); }
+function updateDirectionHint() {
+  const hint = $("directionHint");
+  if (!hint) return;
+  const selected = direction();
+  const radios = document.querySelectorAll('input[name="direction"]');
+  radios.forEach(radio => { radio.disabled = state.staged.length > 0; });
+  if (!state.staged.length) {
+    hint.textContent = selected === "h"
+      ? "↔ แนวนอน: แตะวางหมากในแถวเดียวกัน เรียงซ้าย–ขวา"
+      : "↕ แนวตั้ง: แตะวางหมากในคอลัมน์เดียวกัน เรียงบน–ล่าง";
+  } else if (state.staged.length === 1) {
+    hint.textContent = selected === "h"
+      ? "วางหมากตัวแรกแล้ว • เลือกช่องที่มีลูกศร ← หรือ → เพื่อวางต่อในแถวเดียวกัน"
+      : "วางหมากตัวแรกแล้ว • เลือกช่องที่มีลูกศร ↑ หรือ ↓ เพื่อวางต่อในคอลัมน์เดียวกัน";
+  } else {
+    hint.textContent = "วางเตรียมไว้ " + state.staged.length + " ตัว • เพิ่มหมากได้เฉพาะแนวเดียวกัน (กดยกเลิกเพื่อเริ่มทิศทางใหม่)";
+  }
+}
+function render() { renderBoard(); renderRack(); renderMeta(); renderLog(); updateDirectionHint(); }
 
 function clickCell(row, col) {
   if (state.busy || state.finished || state.turn !== "human") return;
@@ -445,6 +508,14 @@ $("undoMove").addEventListener("click", undoStaged);
 $("passTurn").addEventListener("click", passHumanTurn);
 $("newGame").addEventListener("click", newGame);
 $("difficulty").addEventListener("change", () => setStatus("เปลี่ยนระดับ AI แล้ว มีผลตั้งแต่ตาถัดไป"));
+document.querySelectorAll('input[name="direction"]').forEach(input => {
+  input.addEventListener("change", () => {
+    render();
+    setStatus(direction() === "h"
+      ? "เลือกแนวนอนแล้ว — วางหมากในแถวเดียวกัน"
+      : "เลือกแนวตั้งแล้ว — วางหมากในคอลัมน์เดียวกัน", "good");
+  });
+});
 
 function clearOnlinePolling() {
   if (onlinePollTimer !== null) window.clearInterval(onlinePollTimer);
