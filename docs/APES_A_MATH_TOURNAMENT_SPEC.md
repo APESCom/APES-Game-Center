@@ -1,7 +1,7 @@
 # APES A-MATH BATTLE — Tournament Specification
 
 Version: 0.1
-Status: Design specification; not live
+Status: Tournament database and Owner Center draft management implemented; registration, matches, and payouts not live
 Project: APES GAME CENTER
 
 ## 1. Purpose
