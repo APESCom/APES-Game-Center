@@ -89,8 +89,8 @@ Initial supported operators: addition (+), subtraction (−), multiplication (×
 
 ## 9. Delivery phases
 
-1. **Rules and math engine:** implement and test expression parsing, equation validation, tile placement, and scoring.
-2. **Playable local prototype:** board UI, rack, legal moves, tile draw, turn flow, and basic computer opponent; no Silver issuance yet.
+1. **Rules and math engine — initial core implemented:** expression parsing, precedence-aware integer arithmetic, equation validation, 15 × 15 board placement checks, rack tile checks, opening-center rule, connection/continuity checks, basic tile scoring, and shuffled tile-bag/draw helpers. Automated test cases are added; execution status is tracked separately from source review.
+2. **Playable local prototype — next:** board UI, rack, legal moves, tile draw, turn flow, and basic computer opponent; no Silver issuance yet.
 3. **Online matches:** secure match creation/joining, authoritative turns, reconnect, timeouts, and result finalization.
 4. **Silver rewards:** server-side reward policy, daily caps, idempotency, audit trail, and owner configuration.
 5. **Polish and release:** mobile usability, accessibility, anti-abuse tests, leaderboard, and end-to-end verification.
