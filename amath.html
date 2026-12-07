@@ -130,7 +130,7 @@ select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radi
             <label><input type="radio" name="direction" value="h"> ↔ แนวนอน</label>
             <label><input type="radio" name="direction" value="v"> ↕ แนวตั้ง</label>
           </div>
-          <div class="dir-hint" id="directionHint" role="status" aria-live="polite">↔ แนวนอน: วางหมากในแถวเดียวกัน</div>
+          <div class="dir-hint" id="directionHint" role="status" aria-live="polite">✨ อัตโนมัติ: วางหมากตัวแรก แล้วตัวที่สองจะกำหนดแนวให้เอง</div>
         </div>
       </div>
       <div class="scores">
@@ -164,10 +164,11 @@ select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radi
       <section class="panel">
         <h2>วิธีเล่น</h2>
         <p class="help"><strong>1.</strong> เลือกหมากจากแถบด้านล่าง</p>
-        <p class="help"><strong>2.</strong> เลือกแนวนอนหรือแนวตั้ง แล้วแตะช่องบนกระดาน</p>
-        <p class="help"><strong>3.</strong> วางให้เป็นสมการที่ถูกต้อง เช่น 8+7=15</p>
-        <p class="help"><strong>4.</strong> ตาแรกต้องผ่านช่องกลาง ตาถัดไปต้องเชื่อมกับหมากเดิม</p>
-        <p class="help"><strong>5.</strong> สมการต้องมีเครื่องหมายเท่ากับหนึ่งตัว หารต้องลงตัว และห้ามหารด้วยศูนย์</p>
+        <p class="help"><strong>2.</strong> เลือกอัตโนมัติ แล้ววางหมากตัวแรกบนกระดาน</p>
+        <p class="help"><strong>3.</strong> วางหมากตัวที่สองในแถวเดียวกันหรือคอลัมน์เดียวกัน ระบบจะเลือกแนวให้</p>
+        <p class="help"><strong>4.</strong> วางหมากที่เหลือในแนวเดียวกันให้เป็นสมการ เช่น 8+7=15</p>
+        <p class="help"><strong>5.</strong> ตาแรกต้องผ่านช่องกลาง ตาถัดไปต้องเชื่อมกับหมากเดิม</p>
+        <p class="help"><strong>6.</strong> สมการต้องมีเครื่องหมายเท่ากับหนึ่งตัว หารต้องลงตัว และห้ามหารด้วยศูนย์</p>
       </section>
       <section class="panel">
         <h2>ประวัติการเดิน</h2>
@@ -616,7 +617,7 @@ document.querySelectorAll('input[name="direction"]').forEach(input => {
     render();
     const selected = direction();
     setStatus(selected === "auto"
-      ? "เปิดระบบอัตโนมัติ — หมายตัวที่สองจะกำหนดแนวให้เอง"
+      ? "เปิดระบบอัตโนมัติ — หมากตัวที่สองจะกำหนดแนวให้เอง"
       : selected === "h"
         ? "เลือกแนวนอนแล้ว — วางหมากในแถวเดียวกัน"
         : "เลือกแนวตั้งแล้ว — วางหมากในคอลัมน์เดียวกัน", "good");
