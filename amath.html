@@ -604,8 +604,34 @@ async function onlineInvoke(action, extra = {}) {
   if (sessionError) throw sessionError;
   if (!sessionData?.session) throw new Error("กรุณาเข้าสู่ระบบสมาชิกก่อนแข่งขันออนไลน์");
   const {data,error} = await apesSupabase.functions.invoke("apes-amath",{body:{action,...extra}});
-  if (data?.error) throw new Error(data.message || data.error);
-  if (error) throw new Error(error.message || "online_request_failed");
+  if (error || data?.error) {
+    let serverError = data?.error ? data : null;
+    try {
+      const response = error?.context;
+      if (!serverError && response && typeof response.clone === "function") {
+        serverError = await response.clone().json();
+      }
+    } catch (_) {}
+    const code = serverError?.error || "online_request_failed";
+    const messages = {
+      placement_has_gap: serverError?.gap
+        ? `ช่องแถว ${serverError.gap.row + 1} คอลัมน์ ${serverError.gap.col + 1} ว่างอยู่ กรุณาวางให้ต่อเนื่อง หรือให้หมากเดิมคั่นในช่องนั้น`
+        : "มีช่องว่างคั่นระหว่างหมากที่วาง",
+      move_must_form_equation: "หมากที่วางยังไม่ทำให้เกิดสมการที่สมบูรณ์",
+      equation_not_equal: "สมการมีค่าซ้ายและขวาไม่เท่ากัน",
+      incomplete_equation: "สมการยังไม่สมบูรณ์",
+      tiles_must_be_in_one_line: "หมากใหม่ในหนึ่งตาต้องอยู่แนวเดียวกัน",
+      move_must_connect_to_board: "หมากใหม่ต้องเชื่อมกับหมากเดิมบนกระดาน",
+      tile_not_in_rack: "หมากที่ส่งไปไม่มีอยู่ในแถบหมากของคุณ",
+      occupied_cell: "ช่องที่เลือกมีหมากอยู่แล้ว",
+      division_by_zero: "ห้ามหารด้วยศูนย์",
+      non_integer_result: "การหารต้องได้ผลลัพธ์เป็นจำนวนเต็ม",
+      leading_zero: "ไม่อนุญาตให้เขียนเลขศูนย์นำหน้า",
+      not_your_turn: "ยังไม่ถึงตาของคุณ",
+      match_state_conflict: "สถานะเกมเปลี่ยนไปแล้ว กรุณาโหลดกระดานอีกครั้ง"
+    };
+    throw new Error(messages[code] || serverError?.message || error?.message || code);
+  }
   if (!data?.ok) throw new Error(data?.error || "online_request_failed");
   return data;
 }
