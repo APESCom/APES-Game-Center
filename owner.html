@@ -772,14 +772,14 @@ function renderTreasuryDashboard(data){
     const actions=document.createElement("td");
     const approve=document.createElement("button");approve.textContent="ยืนยันจ่ายแล้ว / รับเข้า Treasury";
     approve.addEventListener("click",async()=>{
-      if(!confirm("ยืนยันว่าจ่ายเงินให้สมาชิกทาง LINE เรียบร้อยแล้วจริงหรือไม่?\\nระบบจะหัก "+fmt(item.amount_gold)+" Gold จากสมาชิกและเพิ่มเข้าคลังกลาง"))return;
+      if(!confirm("ยืนยันว่าจ่ายเงินให้สมาชิกทาง LINE เรียบร้อยแล้วจริงหรือไม่?\\nGold จำนวนนี้ถูกกันไว้แล้ว ระบบจะนำเข้าคลังกลางหลังยืนยันว่าชำระเงินจริง"))return;
       approve.disabled=true;
       try{await coinApi("process_gold_buyback",{request_id:item.id,decision:"approve"});await loadTreasuryDashboard();}
       catch(error){setStatus("coinTreasuryStatus",error.message,"bad");approve.disabled=false;}
     });
     const reject=document.createElement("button");reject.className="secondary";reject.textContent="ปฏิเสธ";
     reject.addEventListener("click",async()=>{
-      if(!confirm("ยืนยันปฏิเสธคำขอขายคืนนี้หรือไม่? จะไม่มีการหัก Gold จากสมาชิก"))return;
+      if(!confirm("ยืนยันปฏิเสธคำขอขายคืนนี้หรือไม่? ระบบจะคืน Gold ที่กันไว้ให้สมาชิก"))return;
       reject.disabled=true;
       try{await coinApi("process_gold_buyback",{request_id:item.id,decision:"reject"});await loadTreasuryDashboard();}
       catch(error){setStatus("coinTreasuryStatus",error.message,"bad");reject.disabled=false;}
