@@ -431,6 +431,17 @@ footer {
 .member-wallet-note { color: var(--muted); font-size: 11px; line-height: 1.5; }
 .auth-logout { justify-self: start; background: #26384e; color: var(--white); border: 1px solid #40536b; }
 .member-loading { color: var(--muted); font-size: 13px; }
+.ranking-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+.ranking-head h3 { margin:0; }
+.ranking-refresh { border:1px solid #40536b; background:#142235; color:var(--white); border-radius:8px; padding:9px 13px; cursor:pointer; font-weight:700; }
+.ranking-refresh:hover { border-color:var(--green); color:var(--green); }
+.ranking-status { color:var(--muted); font-size:12px; line-height:1.6; min-height:18px; }
+.ranking-wrap { overflow-x:auto; }
+.ranking-table { width:100%; border-collapse:collapse; min-width:420px; font-size:13px; }
+.ranking-table th, .ranking-table td { padding:12px 10px; border-bottom:1px solid var(--line); text-align:left; }
+.ranking-table th { color:var(--muted); font-weight:700; white-space:nowrap; }
+.ranking-table td:first-child { color:var(--green); font-weight:900; width:64px; }
+.ranking-table td:last-child { color:var(--muted); white-space:nowrap; }
 @media(max-width:720px) {
   .member-shell { grid-template-columns: 1fr; }
   .member-intro { padding: 22px; }
@@ -787,8 +798,8 @@ footer {
         <button onclick="startGame()">เริ่มใหม่</button>
         <button onclick="closeGame()">ปิดเกม</button>
       </div>
-      <p style="color:#a7b3c4;font-size:12px">
-        คะแนนในเวอร์ชันทดลองนี้บันทึกไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น
+      <p id="scoreSaveText" class="ranking-status" aria-live="polite">
+        เข้าสู่ระบบก่อนเล่นเพื่อบันทึกคะแนนลงตาราง Ranking ออนไลน์
       </p>
     </div>
   </section>
@@ -796,12 +807,24 @@ footer {
   <section id="ranking" style="margin-top:50px">
     <h2 class="section-title">🏆 APES <span>RANKING</span></h2>
     <div class="info-card">
-      <h3>ระบบจัดอันดับผู้เล่น</h3>
-      <p>
-        เตรียมพบกับตารางคะแนนรวม ผู้เล่นยอดเยี่ยม
-        และการแข่งขันประจำสัปดาห์
-      </p>
-      <span class="status">ระบบฐานข้อมูลกำลังพัฒนา</span>
+      <div class="ranking-head">
+        <div>
+          <h3>NEO METEOR DODGE — TOP PLAYERS</h3>
+          <p class="member-subtext">คะแนนสูงสุดของสมาชิกแต่ละคน</p>
+        </div>
+        <button id="refreshRankingBtn" class="ranking-refresh" type="button">รีเฟรชคะแนน</button>
+      </div>
+      <p id="rankingStatus" class="ranking-status" role="status" aria-live="polite">กำลังโหลดตารางคะแนน...</p>
+      <div class="ranking-wrap">
+        <table class="ranking-table">
+          <thead>
+            <tr><th>อันดับ</th><th>ผู้เล่น</th><th>คะแนนสูงสุด</th><th>วันที่</th></tr>
+          </thead>
+          <tbody id="leaderboardBody">
+            <tr><td colspan="4">กำลังโหลด...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -1099,6 +1122,67 @@ logoutButton.addEventListener("click", async () => {
 
 initializeMemberCenter();
 
+const leaderboardBody = document.getElementById("leaderboardBody");
+const rankingStatus = document.getElementById("rankingStatus");
+const refreshRankingBtn = document.getElementById("refreshRankingBtn");
+
+async function loadLeaderboard() {
+  if (!apesSupabase) {
+    rankingStatus.textContent = "ระบบเชื่อมต่อฐานข้อมูลยังไม่พร้อม";
+    return;
+  }
+
+  rankingStatus.textContent = "กำลังโหลดคะแนน...";
+  try {
+    const { data, error } = await apesSupabase
+      .from("leaderboard")
+      .select("rank, display_name, score, created_at")
+      .eq("game_slug", "neo-meteor-dodge")
+      .order("rank", { ascending: true })
+      .limit(20);
+
+    if (error) throw error;
+
+    leaderboardBody.replaceChildren();
+    if (!data || data.length === 0) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 4;
+      cell.textContent = "ยังไม่มีคะแนนแข่งขัน มาเป็นคนแรกได้เลย!";
+      row.appendChild(cell);
+      leaderboardBody.appendChild(row);
+      rankingStatus.textContent = "ยังไม่มีคะแนนที่บันทึกไว้";
+      return;
+    }
+
+    for (const item of data) {
+      const row = document.createElement("tr");
+      const rankCell = document.createElement("td");
+      const nameCell = document.createElement("td");
+      const scoreCell = document.createElement("td");
+      const dateCell = document.createElement("td");
+
+      rankCell.textContent = String(item.rank);
+      nameCell.textContent = item.display_name || "Player";
+      scoreCell.textContent = formatCoins(item.score);
+      dateCell.textContent = item.created_at
+        ? new Date(item.created_at).toLocaleDateString("th-TH")
+        : "—";
+
+      row.append(rankCell, nameCell, scoreCell, dateCell);
+      leaderboardBody.appendChild(row);
+    }
+
+    rankingStatus.textContent = "แสดงคะแนนสูงสุดของผู้เล่น " + data.length + " คน";
+  } catch (error) {
+    console.error("Leaderboard load failed:", error);
+    rankingStatus.textContent = "โหลดตารางคะแนนไม่สำเร็จ กรุณากดรีเฟรช";
+  }
+}
+
+refreshRankingBtn.addEventListener("click", loadLeaderboard);
+loadLeaderboard();
+
 /* -------------------------------------------------------
    APES COMPUTER SHOP carousel
    - Swipe/scroll on touch screens
@@ -1191,6 +1275,8 @@ let player, meteors, score, running, animation;
 let keys = {};
 let lastTime = 0;
 let spawnTimer = 0;
+let activeRunId = null;
+let startingGame = false;
 
 function openGame() {
   document.getElementById("gameArea").style.display = "block";
@@ -1204,7 +1290,38 @@ function closeGame() {
   document.getElementById("gameArea").style.display = "none";
 }
 
-function startGame() {
+async function startGame() {
+  if (startingGame) return;
+  startingGame = true;
+  activeRunId = null;
+  const scoreSaveText = document.getElementById("scoreSaveText");
+  scoreSaveText.textContent = "กำลังเตรียมรอบแข่งขัน...";
+
+  try {
+    if (apesSupabase) {
+      const { data: sessionData } = await apesSupabase.auth.getSession();
+      if (sessionData?.session?.user) {
+        const { data, error } = await apesSupabase.functions.invoke("apes-game-score", {
+          body: { action: "start", game_slug: "neo-meteor-dodge" }
+        });
+        if (error) throw error;
+        if (data?.run_id) {
+          activeRunId = data.run_id;
+          scoreSaveText.textContent = "รอบแข่งขันออนไลน์พร้อมแล้ว คะแนนจะถูกส่งเมื่อจบเกม";
+        } else {
+          scoreSaveText.textContent = "เริ่มรอบออนไลน์ไม่สำเร็จ รอบนี้จะเล่นแบบไม่จัดอันดับ";
+        }
+      } else {
+        scoreSaveText.textContent = "เล่นได้ตามปกติ แต่ต้องเข้าสู่ระบบก่อนเริ่มรอบใหม่เพื่อบันทึกคะแนน";
+      }
+    } else {
+      scoreSaveText.textContent = "ระบบสมาชิกยังไม่พร้อม รอบนี้จะเล่นแบบไม่จัดอันดับ";
+    }
+  } catch (error) {
+    console.error("Game session start failed:", error);
+    scoreSaveText.textContent = "เริ่มรอบออนไลน์ไม่สำเร็จ รอบนี้จะเล่นแบบไม่จัดอันดับ";
+  }
+
   cancelAnimationFrame(animation);
   player = {x:230,y:350,w:34,h:34,speed:5};
   meteors = [];
@@ -1215,6 +1332,7 @@ function startGame() {
   running = true;
   scoreText.textContent = "คะแนน: 0";
   animation = requestAnimationFrame(loop);
+  startingGame = false;
 }
 
 function drawPlayer() {
@@ -1313,6 +1431,30 @@ function gameOver() {
   ctx.fillText("คะแนนของคุณ: " + score,250,230);
   ctx.font = "15px Arial";
   ctx.fillText("กดเริ่มใหม่เพื่อเล่นอีกครั้ง",250,270);
+  submitGameScore();
+}
+
+async function submitGameScore() {
+  const scoreSaveText = document.getElementById("scoreSaveText");
+  const runId = activeRunId;
+  activeRunId = null;
+
+  if (!runId) return;
+
+  scoreSaveText.textContent = "กำลังบันทึกคะแนนออนไลน์...";
+  try {
+    const { data, error } = await apesSupabase.functions.invoke("apes-game-score", {
+      body: { action: "submit", run_id: runId, score }
+    });
+    if (error) throw error;
+    if (!data?.ok) throw new Error(data?.error || "score_save_failed");
+
+    scoreSaveText.textContent = "บันทึกคะแนน " + formatCoins(score) + " คะแนนลง Ranking สำเร็จ!";
+    await loadLeaderboard();
+  } catch (error) {
+    console.error("Game score submission failed:", error);
+    scoreSaveText.textContent = "บันทึกคะแนนไม่สำเร็จ รอบนี้จะไม่ถูกนำไปจัดอันดับ กรุณาลองใหม่";
+  }
 }
 
 document.addEventListener("keydown",e=>{
