@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   validateEquation, tokenizeExpression, evaluateTokens,
-  createEmptyBoard, validatePlacement, DEFAULT_TILE_DISTRIBUTION,
+  createEmptyBoard, validatePlacement, DEFAULT_TILE_DISTRIBUTION, createTileBag, drawTiles,
 } from "../assets/js/amath-engine.mjs";
 
 test("validates basic arithmetic equations", () => {
@@ -68,4 +68,13 @@ test("rejects disconnected, invalid and unavailable tile placements", () => {
 test("tile distribution contains only supported tiles", () => {
   assert.equal(DEFAULT_TILE_DISTRIBUTION.length > 0, true);
   assert.equal(DEFAULT_TILE_DISTRIBUTION.every((tile) => /^[0-9+\-×÷=]$/.test(tile)), true);
+});
+
+test("creates and draws a shuffled tile bag without mutating the source", () => {
+  const bag = createTileBag(() => 0.5);
+  assert.equal(bag.length, DEFAULT_TILE_DISTRIBUTION.length);
+  const result = drawTiles(bag, 8);
+  assert.equal(result.drawn.length, 8);
+  assert.equal(result.remaining.length, bag.length - 8);
+  assert.equal(bag.length, DEFAULT_TILE_DISTRIBUTION.length);
 });
