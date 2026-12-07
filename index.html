@@ -1124,6 +1124,9 @@ const coinTransferForm = document.getElementById("coinTransferForm");
 const transferSubmitButton = document.getElementById("transferSubmitButton");
 const coinTransferStatus = document.getElementById("coinTransferStatus");
 const refreshWorldChatButton = document.getElementById("refreshWorldChat");
+let coinConversionBusy = false;
+let coinConversionKey = crypto.randomUUID();
+let coinConversionLastAmount = null;
 let coinRewardCache = [];
 let coinProductCache = [];
 const logoutButton = document.getElementById("logoutButton");
@@ -1595,11 +1598,16 @@ async function loadCoinCenter(requestId=memberRequestId) {
 function updateCoinConvertPreview() {
   const amount = Number(coinConvertAmount.value);
   const valid = Number.isSafeInteger(amount) && amount >= 100 && amount <= 1000000 && amount % 100 === 0;
+  if (coinConversionLastAmount !== null && amount !== coinConversionLastAmount) {
+    coinConversionKey = crypto.randomUUID();
+  }
+  coinConversionLastAmount = amount;
   coinConvertPreview.textContent = valid ? formatCoins(amount / 100) : "—";
-  coinConvertButton.disabled = !valid;
+  coinConvertButton.disabled = !valid || coinConversionBusy;
 }
 async function convertSilverToGold(event) {
   event.preventDefault();
+  if (coinConversionBusy) return;
   const amount = Number(coinConvertAmount.value);
   const valid = Number.isSafeInteger(amount) && amount >= 100 && amount <= 1000000 && amount % 100 === 0;
   if (!valid) {
@@ -1607,12 +1615,14 @@ async function convertSilverToGold(event) {
     return;
   }
   if (!window.confirm("ยืนยันแลก "+formatCoins(amount)+" เหรียญเงิน เป็น "+formatCoins(amount/100)+" เหรียญทอง?\\nเหรียญทองใช้ซื้อสินค้า APES เท่านั้นและถอนเป็นเงินสดไม่ได้")) return;
+  coinConversionBusy = true;
+  coinConvertAmount.disabled = true;
   coinConvertButton.disabled = true;
   coinConvertButton.textContent = "กำลังแลก...";
   coinConvertStatus.textContent = "กำลังตรวจสอบยอดเหรียญ...";
   try {
     const {data,error}=await apesSupabase.functions.invoke("apes-coins",{
-      body:{action:"convert_silver_to_gold",silver_amount:amount,idempotency_key:crypto.randomUUID()}
+      body:{action:"convert_silver_to_gold",silver_amount:amount,idempotency_key:coinConversionKey}
     });
     if (error || !data?.ok) {
       let code=data?.error||"";
@@ -1632,11 +1642,14 @@ async function convertSilverToGold(event) {
     }
     coinConvertStatus.textContent="แลกสำเร็จ ได้รับ "+formatCoins(data.result?.gold_received||amount/100)+" เหรียญทองแล้ว";
     coinConvertStatus.dataset.kind="success";
+    coinConversionKey = crypto.randomUUID();
     await loadCoinCenter(memberRequestId);
   } catch(error) {
     coinConvertStatus.textContent=error.message||"แลกเหรียญไม่สำเร็จ";
     coinConvertStatus.dataset.kind="error";
   } finally {
+    coinConversionBusy = false;
+    coinConvertAmount.disabled = false;
     coinConvertButton.textContent="แลกเป็นเหรียญทอง";
     updateCoinConvertPreview();
   }
