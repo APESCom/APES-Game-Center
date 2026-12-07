@@ -476,9 +476,16 @@ Deno.serve(async (req:Request)=>{
 
     if(body.action==="cancel_tournament"){
       if(!isUuid(body.tournament_id))return json({error:"invalid_tournament_id"},400);
+      const {count:activeCount,error:activeError}=await admin.from("crossword_matches").select("id",{count:"exact",head:true})
+        .eq("tournament_id",body.tournament_id).eq("status","active");
+      if(activeError)throw activeError;
+      if((activeCount||0)>0)return json({error:"active_matches_remaining",message:"ยังมีแมตช์ที่กำลังแข่งขัน ต้องให้จบก่อนยกเลิกทัวร์นาเมนต์"},409);
       const {data,error}=await admin.from("crossword_tournaments").update({status:"cancelled",cancelled_at:new Date().toISOString(),updated_at:new Date().toISOString()})
         .eq("id",body.tournament_id).in("status",["draft","open","in_progress"]).select("*").maybeSingle();
       if(error)throw error;if(!data)return json({error:"tournament_not_cancellable"},409);
+      const {error:queueError}=await admin.from("crossword_queue").update({status:"cancelled",match_id:null,updated_at:new Date().toISOString()})
+        .eq("tournament_id",body.tournament_id).eq("status","waiting");
+      if(queueError)throw queueError;
       await audit(admin,data.id,user.id,"tournament_cancelled",{});
       return json({ok:true,tournament:data});
     }
