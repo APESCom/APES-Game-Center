@@ -42,6 +42,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .room{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid #32475e;border-radius:12px;background:#0d1a2a}
 .room strong{display:block;font-size:13px}.room small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
 .room button{padding:8px 11px;white-space:nowrap}
+.online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#35d07f;margin-right:7px;box-shadow:0 0 8px #35d07f88}
+.section-mini{margin:20px 0 8px;font-size:15px}
+.invite-actions{display:flex;gap:6px;flex-wrap:wrap}.invite-actions button{padding:7px 9px;font-size:11px}
+.room .subtle{font-size:10px;color:var(--muted)}
 .arena{display:grid;gap:14px}
 .match-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .turn-badge{border-radius:999px;background:#173b2b;border:1px solid #2c8d5c;color:#a8ffd0;padding:7px 12px;font-size:12px;font-weight:800}
@@ -112,7 +116,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
         </ul>
       </details>
       <p id="lobbyStatus" class="status" aria-live="polite"></p>
-      <h2 style="margin-top:20px">🌐 ห้องที่รอคู่แข่ง</h2>
+      <h2 class="section-mini">🟢 สมาชิกออนไลน์ที่พร้อมดวล</h2>
+      <p class="note">แสดงเฉพาะสมาชิกออนไลน์ที่มีอย่างน้อย 2 Silver และยังไม่มีแมตช์</p>
+      <div id="onlinePlayers" class="room-list"><div class="empty">กำลังตรวจสอบสมาชิกออนไลน์...</div></div>
+      <h2 class="section-mini">📨 คำท้าดวลที่ได้รับ</h2>
+      <div id="incomingInvites" class="room-list"><div class="empty">ยังไม่มีคำท้าดวล</div></div>
+      <h2 class="section-mini">🌐 ห้องที่รอคู่แข่ง</h2>
       <div id="waitingRooms" class="room-list"><div class="empty">กำลังค้นหาห้อง...</div></div>
       <div id="myWaitingPanel" class="hidden" style="margin-top:15px">
         <div class="empty"><strong>ห้องของคุณกำลังรอผู้เล่น</strong><br>ห้องจะหมดอายุภายใน 10 นาทีหากยังไม่มีคู่แข่ง</div>
@@ -155,7 +164,7 @@ let currentMoves = [];
 let pollBusy = false;
 let actionBusy = false;
 let pollTimer = null;
-let currentSilver = 0;
+let currentSilver = 0;\nlet presenceChannel = null;\nlet presenceRefreshTimer = null;\nlet onlineRefreshBusy = false;\nlet onlineUserIds = [];
 
 function setStatus(id, message, kind = "") {
   const node = $(id); node.textContent = message || ""; node.className = "status" + (kind ? " " + kind : "");
@@ -423,7 +432,111 @@ async function refreshState() {
     }
   } catch (_) {}
 }
-async function initialize() {
+ 
+function presenceIds() {
+  if (!presenceChannel) return [];
+  const state = presenceChannel.presenceState();
+  return [...new Set(Object.values(state).flat().map(x => x.user_id).filter(id => typeof id === "string" && id !== session?.user?.id))];
+}
+async function refreshOnlinePlayers() {
+  if (!session || onlineRefreshBusy) return;
+  onlineRefreshBusy = true;
+  try {
+    onlineUserIds = presenceIds();
+    const result = await api("online_players", { user_ids: onlineUserIds });
+    const root = $("onlinePlayers"); root.replaceChildren();
+    if (!result.players.length) {
+      const empty = document.createElement("div"); empty.className = "empty";
+      empty.textContent = "ขณะนี้ยังไม่มีสมาชิกออนไลน์ที่พร้อมแข่งขัน";
+      root.append(empty); return;
+    }
+    for (const player of result.players) {
+      const item = document.createElement("div"); item.className = "room";
+      const info = document.createElement("div");
+      const name = document.createElement("strong");
+      const dot = document.createElement("span"); dot.className = "online-dot";
+      name.append(dot, document.createTextNode(player.display_name));
+      const sub = document.createElement("small"); sub.textContent = "ออนไลน์ • มี Silver อย่างน้อย 2 • พร้อมแข่งขัน";
+      info.append(name, sub);
+      const button = document.createElement("button"); button.className = "primary"; button.textContent = "ท้าดวล";
+      button.disabled = actionBusy || !!(currentMatch && ["waiting","active"].includes(currentMatch.status)) || currentSilver < 2;
+      button.addEventListener("click", () => sendChallenge(player.user_id, player.display_name));
+      item.append(info, button); root.append(item);
+    }
+  } catch (error) {
+    const root = $("onlinePlayers"); root.replaceChildren();
+    const empty = document.createElement("div"); empty.className = "empty";
+    empty.textContent = "โหลดรายชื่อออนไลน์ไม่สำเร็จ: " + error.message; root.append(empty);
+  } finally { onlineRefreshBusy = false; }
+}
+async function refreshIncomingInvites() {
+  if (!session) return;
+  try {
+    const result = await api("invite_list");
+    const root = $("incomingInvites"); root.replaceChildren();
+    if (!result.invites.length) {
+      const empty = document.createElement("div"); empty.className = "empty";
+      empty.textContent = "ยังไม่มีคำท้าดวล"; root.append(empty); return;
+    }
+    for (const invite of result.invites) {
+      const item = document.createElement("div"); item.className = "room";
+      const info = document.createElement("div");
+      const name = document.createElement("strong"); name.textContent = invite.challenger_name + " ท้าคุณดวล!";
+      const sub = document.createElement("small"); sub.textContent = "ต้องมี 2 Silver เพื่อเข้าร่วม • คำท้าหมดอายุใน 2 นาที";
+      info.append(name, sub);
+      const actions = document.createElement("div"); actions.className = "invite-actions";
+      const accept = document.createElement("button"); accept.className = "primary"; accept.textContent = "รับคำท้า";
+      accept.disabled = actionBusy || currentSilver < 2;
+      accept.addEventListener("click", () => respondChallenge(invite.id, true));
+      const decline = document.createElement("button"); decline.className = "secondary"; decline.textContent = "ปฏิเสธ";
+      decline.disabled = actionBusy;
+      decline.addEventListener("click", () => respondChallenge(invite.id, false));
+      actions.append(accept, decline); item.append(info, actions); root.append(item);
+    }
+  } catch (_) {}
+}
+async function sendChallenge(targetId, targetName) {
+  if (actionBusy) return;
+  if (currentSilver < 2) { setStatus("lobbyStatus", "คุณต้องมีอย่างน้อย 2 Silver ก่อนท้าดวล", "bad"); return; }
+  actionBusy = true;
+  try {
+    await api("send_invite", { target_user_id: targetId });
+    setStatus("lobbyStatus", "ส่งคำท้าดวลให้ " + targetName + " แล้ว รออีกฝ่ายตอบรับ (2 นาที)", "good");
+  } catch (error) { setStatus("lobbyStatus", error.message, "bad"); }
+  finally { actionBusy = false; await refreshLobby(true); await refreshOnlinePlayers(); }
+}
+async function respondChallenge(inviteId, accept) {
+  if (actionBusy) return;
+  if (accept && !window.confirm("รับคำท้าดวลหรือไม่? ระบบจะกัน 2 Silver ของคุณ และผู้ท้าดวลอีก 2 Silver")) return;
+  actionBusy = true;
+  try {
+    const result = await api("respond_invite", { invite_id: inviteId, accept });
+    if (accept && result.match_id) {
+      await loadMatch(result.match_id);
+      setStatus("lobbyStatus", "รับคำท้าสำเร็จ! เริ่มการแข่งขันได้เลย", "good");
+    } else setStatus("lobbyStatus", "ปฏิเสธคำท้าดวลแล้ว", "good");
+    await refreshLobby(true);
+  } catch (error) { setStatus("lobbyStatus", error.message, "bad"); }
+  finally { actionBusy = false; await refreshIncomingInvites(); await refreshOnlinePlayers(); }
+}
+async function startPresence() {
+  if (!session) return;
+  if (presenceChannel) await client.removeChannel(presenceChannel);
+  presenceChannel = client.channel("othello-online", { config: { presence: { key: session.user.id } } });
+  presenceChannel.on("presence", { event: "sync" }, () => refreshOnlinePlayers());
+  presenceChannel.subscribe(async status => {
+    if (status === "SUBSCRIBED") {
+      const name = session.user.user_metadata?.display_name || session.user.user_metadata?.username ||
+        session.user.email?.split("@")[0] || "สมาชิก";
+      await presenceChannel.track({ user_id: session.user.id, display_name: name, online_at: new Date().toISOString() });
+      await refreshOnlinePlayers();
+    }
+  });
+  if (presenceRefreshTimer) clearInterval(presenceRefreshTimer);
+  presenceRefreshTimer = window.setInterval(() => { refreshOnlinePlayers(); refreshIncomingInvites(); }, 5000);
+  await refreshIncomingInvites();
+}
+\nasync function initialize() {
   const { data, error } = await client.auth.getSession();
   if (error) throw error;
   session = data.session;
@@ -447,7 +560,7 @@ client.auth.onAuthStateChange((_event, nextSession) => {
   window.setTimeout(() => {
     session = nextSession;
     if (!session) {
-      if (pollTimer) clearInterval(pollTimer);
+      if (pollTimer) clearInterval(pollTimer);\n      if (presenceRefreshTimer) clearInterval(presenceRefreshTimer);\n      if (presenceChannel) { client.removeChannel(presenceChannel); presenceChannel = null; }
       $("gameContent").classList.add("hidden");
       $("loginNotice").classList.remove("hidden");
     } else if ($("loginNotice").classList.contains("hidden") === false) {
