@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>APES OWNER CENTER</title>
+<style>
+:root{--bg:#0c1422;--panel:#17263a;--panel2:#101d30;--green:#35d07f;--text:#f4f7fb;--muted:#a7b3c4;--line:#2b4058;--red:#ff958b;--amber:#ffd27d}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#101d30,#09111e 65%);color:var(--text);font:15px Arial,Tahoma,sans-serif}
+a{color:var(--green);text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px max(5%,calc((100% - 1240px)/2));background:#09111d;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:1px;color:var(--green);font-size:19px}.brand span{color:#fff}
+.header-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+main{max-width:1240px;margin:auto;padding:28px 22px 60px}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.eyebrow{color:var(--green);font-size:11px;font-weight:900;letter-spacing:2px}
+h1{font-size:clamp(27px,4vw,38px);margin:8px 0}
+h2{font-size:21px;margin:0 0 7px}
+h3{font-size:16px;margin:0 0 12px}
+p{color:var(--muted);line-height:1.65}
+.muted{color:var(--muted)}.small{font-size:12px}
+button,input,select,textarea{font:inherit}
+button{border:0;border-radius:9px;padding:10px 15px;background:var(--green);color:#082317;font-weight:800;cursor:pointer}
+button.secondary{background:#233850;color:var(--text);border:1px solid #3a526e}
+button.danger{background:#48252b;color:#ffd5d0;border:1px solid #85414b}
+button:disabled{opacity:.55;cursor:not-allowed}
+input,select,textarea{width:100%;border:1px solid #40556d;background:#0c192a;color:var(--text);border-radius:9px;padding:10px 11px;min-height:42px;outline:none}
+textarea{min-height:78px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #35d07f1b}
+label{display:block;font-size:12px;font-weight:700;color:#dce6f1;margin-bottom:6px}
+form{display:grid;gap:12px}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.panel{background:linear-gradient(145deg,#1a2a40,#142236);border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 12px 28px #0002}
+.login-wrap{max-width:480px;margin:45px auto}
+.status{margin:10px 0 0;min-height:20px;font-size:13px;color:var(--muted)}
+.status.good{color:var(--green)}.status.bad{color:var(--red)}.status.warn{color:var(--amber)}
+.top-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0 22px}
+.metric{padding:17px;border-radius:13px;background:#142338;border:1px solid var(--line)}
+.metric strong{display:block;font-size:27px;color:var(--green);margin-bottom:4px}.metric span{font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.full{grid-column:1/-1}
+.rule-summary{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#0d1d2f;border:1px solid #344b64;color:#d6e1ee;font-size:11px}
+.pill.good{color:var(--green);border-color:#2c7554}.pill.warn{color:var(--amber);border-color:#806536}
+.list{display:grid;gap:9px;margin-top:14px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid #314760;background:#102034;border-radius:10px}
+.item-main{min-width:0}.item-main strong{display:block;overflow-wrap:anywhere}.item-main small{display:block;color:var(--muted);line-height:1.5;margin-top:4px}
+.item-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:end}
+.item-actions button{font-size:12px;padding:8px 10px}
+.empty{padding:18px;border:1px dashed #40556d;border-radius:10px;text-align:center;color:var(--muted);margin-top:12px}
+.checkbox-row{display:flex;align-items:center;gap:9px;margin:2px 0}
+.checkbox-row input{width:18px;height:18px;min-height:18px;accent-color:var(--green)}
+.checkbox-row label{margin:0}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:520px}
+th,td{padding:10px 8px;border-bottom:1px solid #34475c;text-align:left;vertical-align:middle}
+th{color:var(--muted);font-weight:700}
+.role-cell{min-width:125px}
+.note{border-left:3px solid var(--amber);padding:10px 12px;background:#2a2519;border-radius:7px;color:#f4ddaa;font-size:12px;line-height:1.6;margin-top:12px}
+.hidden{display:none!important}
+footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.full{grid-column:auto}}
+@media(max-width:520px){main{padding:22px 13px 45px}.field-grid,.field-grid.three{grid-template-columns:1fr}.metrics{gap:8px}.metric{padding:13px}.metric strong{font-size:22px}.panel{padding:15px}.item{align-items:flex-start;flex-direction:column}.item-actions{justify-content:start}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">APES <span>OWNER CENTER</span></a>
+  <div class="header-right"><span id="signedInLabel">ยังไม่ได้เข้าสู่ระบบ</span><a href="index.html">กลับหน้าเกม</a><button class="secondary hidden" id="logoutBtn" type="button">ออกจากระบบ</button></div>
+</header>
+<main>
+  <section class="hero">
+    <div><div class="eyebrow">APES COMPUTER • MANAGEMENT</div><h1>ศูนย์จัดการเจ้าของระบบ</h1><p>จัดการกติกาเหรียญ รางวัล ส่วนลด แพ็กเกจ และสิทธิ์ผู้ดูแล</p></div>
+    <div class="top-actions"><button class="secondary hidden" id="refreshBtn" type="button">รีเฟรชข้อมูล</button></div>
+  </section>
+
+  <section class="panel login-wrap" id="loginPanel">
+    <h2>เข้าสู่ระบบเจ้าของ</h2>
+    <p class="small">ใช้บัญชีสมาชิก APES ที่ได้รับสิทธิ์ Owner เท่านั้น ระบบจะตรวจสิทธิ์จากฐานข้อมูลทุกครั้ง</p>
+    <form id="loginForm">
+      <div><label for="email">อีเมลสมาชิก</label><input id="email" type="email" autocomplete="username" required></div>
+      <div><label for="password">รหัสผ่าน</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <button id="loginBtn" type="submit">เข้าสู่ระบบ</button>
+    </form>
+    <div class="status" id="loginStatus" role="status"></div>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="metrics">
+      <div class="metric"><strong id="metricRewards">0</strong><span>รางวัลที่เปิดอยู่</span></div>
+      <div class="metric"><strong id="metricPackages">0</strong><span>แพ็กเกจที่เปิดขาย</span></div>
+      <div class="metric"><strong id="metricOrders">0</strong><span>คำสั่งซื้อทั้งหมด</span></div>
+      <div class="metric"><strong id="metricRedemptions">0</strong><span>รายการแลกรางวัล</span></div>
+    </div>
+
+    <div class="layout">
+      <section class="panel">
+        <h2>กติกาแลกคะแนนเป็นเหรียญ</h2>
+        <p class="small">ระบบคิดจากคะแนนที่เซิร์ฟเวอร์บันทึก และจำกัดเหรียญต่อรอบ/ต่อวัน (เวลาไทย)</p>
+        <form id="ruleForm">
+          <div><label for="gameSelect">เกม</label><select id="gameSelect" required></select></div>
+          <div class="field-grid three">
+            <div><label for="pointsPerCoin">คะแนนต่อ 1 เหรียญ</label><input id="pointsPerCoin" type="number" min="1" max="100000" required></div>
+            <div><label for="perRunLimit">สูงสุดต่อรอบ</label><input id="perRunLimit" type="number" min="1" max="100" required></div>
+            <div><label for="dailyLimit">สูงสุดต่อวัน</label><input id="dailyLimit" type="number" min="1" max="1000" required></div>
+          </div>
+          <div class="checkbox-row"><input id="ruleEnabled" type="checkbox"><label for="ruleEnabled">เปิดรับเหรียญจากเกมนี้</label></div>
+          <button type="submit">บันทึกกติกา</button>
+        </form>
+        <div class="status" id="ruleStatus" role="status"></div>
+      </section>
+
+      <section class="panel">
+        <h2>เพิ่มผู้ดูแลระบบ</h2>
+        <p class="small">ค้นหาจากอีเมลบัญชีสมาชิกที่ลงทะเบียนแล้วเท่านั้น</p>
+        <form id="findMemberForm">
+          <div><label for="memberEmail">อีเมลสมาชิก</label><input id="memberEmail" type="email" required></div>
+          <button type="submit" class="secondary">ค้นหาสมาชิก</button>
+        </form>
+        <div id="memberFound" class="hidden">
+          <div class="rule-summary"><span class="pill good" id="memberFoundLabel"></span></div>
+          <form id="assignRoleForm">
+            <div><label for="newAdminRole">สิทธิ์ที่ต้องการให้</label><select id="newAdminRole"><option value="moderator">Moderator — ดูแลชุมชน</option><option value="finance">Finance — งานการเงิน</option><option value="owner">Owner — เจ้าของระบบ</option></select></div>
+            <button type="submit">กำหนดสิทธิ์</button>
+          </form>
+        </div>
+        <div class="status" id="memberStatus" role="status"></div>
+        <div class="note">ให้สิทธิ์ Owner เฉพาะคนที่ไว้ใจได้ เพราะสามารถเปลี่ยนกติกาเหรียญและสิทธิ์ผู้ดูแลคนอื่นได้</div>
+      </section>
+
+      <section class="panel">
+        <h2>สร้างรางวัล / ส่วนลด</h2>
+        <p class="small">รายการใหม่จะปิดใช้งานไว้ก่อน จนกว่าจะตรวจสอบต้นทุนและรายละเอียดกับร้าน</p>
+        <form id="rewardForm">
+          <input id="rewardId" type="hidden">
+          <div><label for="rewardTitle">ชื่อรางวัล</label><input id="rewardTitle" maxlength="120" required placeholder="เช่น ส่วนลดค่าบริการคอมพิวเตอร์"></div>
+          <div><label for="rewardDescription">รายละเอียด / เงื่อนไข</label><textarea id="rewardDescription" maxlength="1000" placeholder="ระบุสินค้า บริการ หรือเงื่อนไขการใช้คูปอง"></textarea></div>
+          <div class="field-grid">
+            <div><label for="rewardKind">ประเภทรางวัล</label><select id="rewardKind"><option value="item">สิทธิ์แลกสินค้า / บริการ</option><option value="discount_fixed">ส่วนลดเป็นจำนวนเงินบาท</option></select></div>
+            <div><label for="rewardCoinCost">ใช้กี่เหรียญ</label><input id="rewardCoinCost" type="number" min="1" max="1000000" required></div>
+          </div>
+          <div class="field-grid" id="discountFields">
+            <div><label for="rewardDiscount">มูลค่าส่วนลด (บาท)</label><input id="rewardDiscount" type="number" min="0.01" step="0.01"></div>
+            <div><label for="rewardMinPurchase">ยอดซื้อขั้นต่ำ (บาท)</label><input id="rewardMinPurchase" type="number" min="0" step="0.01" value="0"></div>
+          </div>
+          <div class="field-grid">
+            <div><label for="rewardStock">จำนวนสิทธิ์ (เว้นว่าง = ไม่จำกัด)</label><input id="rewardStock" type="number" min="0" max="100000" placeholder="ไม่จำกัด"></div>
+            <div><label for="rewardDays">อายุคูปอง (วัน)</label><input id="rewardDays" type="number" min="1" max="365" value="30" required></div>
+          </div>
+          <div class="checkbox-row"><input id="rewardActive" type="checkbox"><label for="rewardActive">เปิดให้สมาชิกแลกได้ (ตรวจสอบข้อเสนอแล้ว)</label></div>
+          <div class="top-actions"><button type="submit">บันทึกรางวัล</button><button type="button" class="secondary" id="clearRewardBtn">ล้างฟอร์ม</button></div>
+        </form>
+        <div class="status" id="rewardStatus" role="status"></div>
+        <div class="note">ขณะนี้รองรับรางวัลสินค้า/บริการและส่วนลดเป็นเงินบาท ส่วนลดเปอร์เซ็นต์ยังไม่เปิด เพราะระบบยังไม่มีเพดานส่วนลดสูงสุดต่อคูปอง</div>
+        <div class="list" id="rewardList"></div>
+      </section>
+
+      <section class="panel">
+        <h2>กำหนดแพ็กเกจ APES Coins</h2>
+        <p class="small">บันทึกเป็นแบบร่างเท่านั้น แพ็กเกจจะยังไม่เปิดขายจนกว่าจะเชื่อมระบบชำระเงินและ Webhook ที่ตรวจสอบลายเซ็นได้</p>
+        <form id="packageForm">
+          <input id="packageId" type="hidden">
+          <div class="field-grid">
+            <div><label for="packageCode">รหัสแพ็กเกจ</label><input id="packageCode" maxlength="40" pattern="[a-zA-Z0-9-]{3,40}" required placeholder="เช่น starter-1"></div>
+            <div><label for="packageTitle">ชื่อแพ็กเกจ</label><input id="packageTitle" maxlength="120" required></div>
+          </div>
+          <div><label for="packageDescription">คำอธิบาย</label><textarea id="packageDescription" maxlength="1000"></textarea></div>
+          <div class="field-grid three">
+            <div><label for="packagePrice">ราคา (บาท)</label><input id="packagePrice" type="number" min="0.01" step="0.01" required></div>
+            <div><label for="packageCoins">เหรียญหลัก</label><input id="packageCoins" type="number" min="1" max="1000000" required></div>
+            <div><label for="packageBonus">เหรียญโบนัส</label><input id="packageBonus" type="number" min="0" max="1000000" value="0" required></div>
+          </div>
+          <div class="top-actions"><button type="submit">บันทึกแพ็กเกจแบบปิดขาย</button><button type="button" class="secondary" id="clearPackageBtn">ล้างฟอร์ม</button></div>
+        </form>
+        <div class="status" id="packageStatus" role="status"></div>
+        <div class="list" id="packageList"></div>
+        <div class="note">ปุ่มสร้างคำสั่งซื้อยังปิดอยู่ จนกว่าจะติดตั้งผู้ให้บริการ PromptPay/Payment Gateway และยืนยันสถานะการชำระเงินจาก Webhook จริง</div>
+      </section>
+
+      <section class="panel full">
+        <h2>ผู้ดูแลระบบ</h2>
+        <div class="table-wrap"><table><thead><tr><th>อีเมล</th><th>บทบาท</th><th>กำหนดสิทธิ์</th><th>จัดการ</th></tr></thead><tbody id="adminTable"></tbody></table></div>
+      </section>
+
+      <section class="panel full">
+        <h2>ประวัติการจัดการ</h2>
+        <div class="table-wrap"><table><thead><tr><th>เวลา</th><th>การกระทำ</th><th>ประเภท</th><th>รายละเอียด</th></tr></thead><tbody id="auditTable"></tbody></table></div>
+      </section>
+    </div>
+  </section>
+</main>
+<footer>APES COMPUTER • APES GAME CENTER — Secure owner console</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+const SUPABASE_URL = "https://kjnhcsyknsmaxvhylzup.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+const el = (id) => document.getElementById(id);
+let currentSession = null;
+let dashboardData = null;
+let selectedMember = null;
+
+function setStatus(id, message, kind = "") {
+  const node = el(id);
+  node.textContent = message;
+  node.className = "status" + (kind ? " " + kind : "");
+}
+function fmt(value) {
+  const n = Number(value || 0);
+  return Number.isFinite(n) ? n.toLocaleString("th-TH") : "—";
+}
+function dateTime(value) {
+  if (!value) return "—";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" });
+}
+function setBusy(button, busy, label) {
+  if (!button.dataset.original) button.dataset.original = button.textContent;
+  button.disabled = busy;
+  button.textContent = busy ? "กำลังบันทึก..." : (label || button.dataset.original);
+}
+async function api(action, data = {}) {
+  const { data: result, error } = await client.functions.invoke("apes-admin", { body: { action, ...data } });
+  if (error) {
+    let code = "";
+    try {
+      const response = error.context;
+      if (response && typeof response.clone === "function") {
+        const payload = await response.clone().json();
+        code = payload?.error || "";
+      }
+    } catch (_) {}
+    const messages = {
+      admin_access_required: "บัญชีนี้ยังไม่มีสิทธิ์ผู้ดูแล",
+      owner_access_required: "คำสั่งนี้สำหรับ Owner เท่านั้น",
+      invalid_game_rule: "ค่ากติกาไม่ถูกต้อง ตรวจสอบว่าเพดานต่อวันไม่น้อยกว่าเพดานต่อรอบ",
+      invalid_reward: "ข้อมูลรางวัลไม่ครบหรือไม่ถูกต้อง",
+      invalid_package: "ข้อมูลแพ็กเกจไม่ถูกต้อง",
+      member_not_found: "ไม่พบบัญชีสมาชิกด้วยอีเมลนี้",
+      last_owner_cannot_be_removed: "ไม่สามารถลบ Owner คนสุดท้ายของระบบได้"
+    };
+    throw new Error(messages[code] || result?.error || error.message || "ระบบจัดการขัดข้อง");
+  }
+  if (!result?.ok) {
+    const messages = {
+      admin_access_required: "บัญชีนี้ยังไม่มีสิทธิ์ผู้ดูแล",
+      owner_access_required: "คำสั่งนี้สำหรับ Owner เท่านั้น",
+      member_not_found: "ไม่พบบัญชีสมาชิกด้วยอีเมลนี้",
+      last_owner_cannot_be_removed: "ไม่สามารถลบ Owner คนสุดท้ายของระบบได้"
+    };
+    throw new Error(messages[result?.error] || result?.error || "ไม่สามารถดำเนินการได้");
+  }
+  return result;
+}
+function showSession(session) {
+  currentSession = session || null;
+  el("signedInLabel").textContent = session?.user?.email || "ยังไม่ได้เข้าสู่ระบบ";
+  el("logoutBtn").classList.toggle("hidden", !session);
+  el("refreshBtn").classList.toggle("hidden", !session);
+  if (!session) {
+    el("dashboard").classList.add("hidden");
+    el("loginPanel").classList.remove("hidden");
+    dashboardData = null;
+    return;
+  }
+  el("loginPanel").classList.add("hidden");
+  loadDashboard();
+}
+async function loadDashboard() {
+  if (!currentSession) return;
+  setStatus("loginStatus", "กำลังตรวจสอบสิทธิ์ Owner...");
+  try {
+    const data = await api("dashboard");
+    if (data.role !== "owner") throw new Error("บัญชีนี้ไม่ใช่ Owner จึงไม่สามารถเปิดหน้าจัดการเจ้าของได้");
+    dashboardData = data;
+    el("dashboard").classList.remove("hidden");
+    el("metricRewards").textContent = fmt(data.metrics?.active_rewards);
+    el("metricPackages").textContent = fmt(data.metrics?.active_packages);
+    el("metricOrders").textContent = fmt(data.metrics?.order_count);
+    el("metricRedemptions").textContent = fmt(data.metrics?.redemption_count);
+    renderGames(data.games || []);
+    renderRewards(data.rewards || []);
+    renderPackages(data.packages || []);
+    renderAdmins(data.admins || []);
+    renderAudit(data.audit || []);
+    setStatus("loginStatus", "ยืนยันสิทธิ์ Owner สำเร็จ", "good");
+  } catch (error) {
+    el("dashboard").classList.add("hidden");
+    el("loginPanel").classList.remove("hidden");
+    setStatus("loginStatus", error.message || "ไม่สามารถโหลดข้อมูล Owner ได้", "bad");
+    if ((error.message || "").includes("ไม่ใช่ Owner") || (error.message || "").includes("ไม่มีสิทธิ์")) {
+      await client.auth.signOut();
+    }
+  }
+}
+function selectedGame() {
+  return (dashboardData?.games || []).find(game => game.id === el("gameSelect").value) || null;
+}
+function fillRule(game) {
+  const rule = Array.isArray(game?.game_reward_rules) ? game.game_reward_rules[0] : game?.game_reward_rules;
+  el("pointsPerCoin").value = rule?.points_per_coin ?? 10;
+  el("perRunLimit").value = rule?.per_run_coin_limit ?? 10;
+  el("dailyLimit").value = rule?.daily_coin_limit ?? 30;
+  el("ruleEnabled").checked = rule?.is_enabled === true;
+  setStatus("ruleStatus", rule ? "โหลดกติกาปัจจุบันแล้ว" : "เกมนี้ยังไม่มีกติกา จะสร้างเมื่อกดบันทึก", rule ? "good" : "warn");
+}
+function renderGames(games) {
+  const select = el("gameSelect");
+  select.replaceChildren();
+  for (const game of games) {
+    const option = document.createElement("option");
+    option.value = game.id;
+    option.textContent = game.title + (game.is_active ? "" : " (ปิดเกม)");
+    select.append(option);
+  }
+  if (games.length) fillRule(games[0]);
+  else setStatus("ruleStatus", "ยังไม่มีข้อมูลเกม", "warn");
+}
+function renderRewards(rows) {
+  const list = el("rewardList"); list.replaceChildren();
+  if (!rows.length) { list.innerHTML = '<div class="empty">ยังไม่มีรางวัล — เพิ่มรางวัลหรือส่วนลดที่ร้านอนุมัติก่อนเปิดใช้</div>'; return; }
+  for (const item of rows) {
+    const row = document.createElement("div"); row.className = "item";
+    const info = document.createElement("div"); info.className = "item-main";
+    const name = document.createElement("strong"); name.textContent = item.title;
+    const detail = document.createElement("small");
+    const kind = item.reward_kind === "discount_fixed" ? "ส่วนลด ฿" + fmt(item.discount_amount) : "สินค้า / บริการ";
+    detail.textContent = kind + " • " + fmt(item.coin_cost) + " เหรียญ • " + (item.stock == null ? "ไม่จำกัดสิทธิ์" : "เหลือ " + fmt(item.stock)) + " • " + (item.is_active ? "เปิดใช้งาน" : "ปิดใช้งาน");
+    info.append(name, detail);
+    const actions = document.createElement("div"); actions.className = "item-actions";
+    const edit = document.createElement("button"); edit.className = "secondary"; edit.textContent = "แก้ไข";
+    edit.addEventListener("click", () => editReward(item));
+    const toggle = document.createElement("button"); toggle.className = item.is_active ? "danger" : "";
+    toggle.textContent = item.is_active ? "ปิดใช้งาน" : "เปิดใช้งาน";
+    toggle.addEventListener("click", () => changeRewardStatus(item, !item.is_active));
+    actions.append(edit, toggle); row.append(info, actions); list.append(row);
+  }
+}
+function editReward(item) {
+  el("rewardId").value = item.id;
+  el("rewardTitle").value = item.title || "";
+  el("rewardDescription").value = item.description || "";
+  el("rewardKind").value = item.reward_kind || "item";
+  el("rewardDiscount").value = item.discount_amount ?? "";
+  el("rewardMinPurchase").value = item.minimum_purchase ?? 0;
+  el("rewardCoinCost").value = item.coin_cost;
+  el("rewardStock").value = item.stock ?? "";
+  el("rewardDays").value = item.valid_days ?? 30;
+  el("rewardActive").checked = item.is_active === true;
+  el("rewardTitle").focus();
+  setStatus("rewardStatus", "กำลังแก้ไข: " + item.title, "warn");
+}
+function clearRewardForm() {
+  el("rewardForm").reset(); el("rewardId").value = "";
+  el("rewardMinPurchase").value = "0"; el("rewardDays").value = "30";
+  el("rewardActive").checked = false;
+  setStatus("rewardStatus", "");
+}
+async function changeRewardStatus(item, active) {
+  try { await api("toggle_reward", { reward_id: item.id, is_active: active }); await loadDashboard(); }
+  catch (error) { setStatus("rewardStatus", error.message, "bad"); }
+}
+function renderPackages(rows) {
+  const list = el("packageList"); list.replaceChildren();
+  if (!rows.length) { list.innerHTML = '<div class="empty">ยังไม่มีแพ็กเกจ — สามารถบันทึกแบบร่างเพื่อเตรียมไว้ได้</div>'; return; }
+  for (const item of rows) {
+    const row = document.createElement("div"); row.className = "item";
+    const info = document.createElement("div"); info.className = "item-main";
+    const name = document.createElement("strong"); name.textContent = item.title + " (" + item.package_code + ")";
+    const detail = document.createElement("small");
+    detail.textContent = "฿" + fmt(item.price_thb) + " • " + fmt(item.paid_coins) + " เหรียญ + โบนัส " + fmt(item.bonus_coins) + " • " + (item.is_active ? "เปิดขาย" : "ปิดขาย");
+    info.append(name, detail);
+    const actions = document.createElement("div"); actions.className = "item-actions";
+    const edit = document.createElement("button"); edit.className = "secondary"; edit.textContent = "แก้ไข";
+    edit.addEventListener("click", () => editPackage(item));
+    actions.append(edit); row.append(info, actions); list.append(row);
+  }
+}
+function editPackage(item) {
+  el("packageId").value = item.id; el("packageCode").value = item.package_code;
+  el("packageTitle").value = item.title; el("packageDescription").value = item.description || "";
+  el("packagePrice").value = item.price_thb; el("packageCoins").value = item.paid_coins;
+  el("packageBonus").value = item.bonus_coins || 0;
+  setStatus("packageStatus", "แก้ไขแพ็กเกจแบบปิดขาย: " + item.title, "warn");
+}
+function renderAdmins(rows) {
+  const body = el("adminTable"); body.replaceChildren();
+  for (const item of rows) {
+    const tr = document.createElement("tr");
+    const email = document.createElement("td"); email.textContent = item.email || item.user_id;
+    const role = document.createElement("td"); role.textContent = item.admin_role;
+    const roleCell = document.createElement("td"); roleCell.className = "role-cell";
+    const select = document.createElement("select");
+    for (const [value,label] of [["owner","Owner"],["finance","Finance"],["moderator","Moderator"],["none","ถอดสิทธิ์"]]) {
+      const opt = document.createElement("option"); opt.value = value; opt.textContent = label; select.append(opt);
+    }
+    select.value = item.admin_role; roleCell.append(select);
+    const action = document.createElement("td");
+    const save = document.createElement("button"); save.className = "secondary"; save.textContent = "บันทึก";
+    save.addEventListener("click", async () => {
+      if (!confirm("ยืนยันเปลี่ยนสิทธิ์ของ " + (item.email || item.user_id) + " ?")) return;
+      try { await api("set_admin_role", { user_id: item.user_id, admin_role: select.value }); await loadDashboard(); }
+      catch (error) { alert(error.message); }
+    });
+    action.append(save); tr.append(email, role, roleCell, action); body.append(tr);
+  }
+}
+function renderAudit(rows) {
+  const body = el("auditTable"); body.replaceChildren();
+  for (const item of rows) {
+    const tr = document.createElement("tr");
+    for (const value of [dateTime(item.created_at), item.action, item.target_type || "—", JSON.stringify(item.details || {})]) {
+      const td = document.createElement("td"); td.textContent = String(value).slice(0, 300); tr.append(td);
+    }
+    body.append(tr);
+  }
+  if (!rows.length) { const tr = document.createElement("tr"); const td = document.createElement("td"); td.colSpan = 4; td.textContent = "ยังไม่มีประวัติการจัดการ"; tr.append(td); body.append(tr); }
+}
+
+el("loginForm").addEventListener("submit", async event => {
+  event.preventDefault(); const btn = el("loginBtn"); setBusy(btn, true);
+  setStatus("loginStatus", "กำลังเข้าสู่ระบบ...");
+  try {
+    const { data, error } = await client.auth.signInWithPassword({ email: el("email").value.trim(), password: el("password").value });
+    if (error) throw error;
+    showSession(data.session);
+    el("password").value = "";
+  } catch (error) { setStatus("loginStatus", error.message || "เข้าสู่ระบบไม่สำเร็จ", "bad"); }
+  finally { setBusy(btn, false, "เข้าสู่ระบบ"); }
+});
+client.auth.onAuthStateChange((_event, session) => { window.setTimeout(() => showSession(session), 0); });
+client.auth.getSession().then(({ data }) => showSession(data.session));
+
+el("logoutBtn").addEventListener("click", async () => { await client.auth.signOut(); showSession(null); });
+el("refreshBtn").addEventListener("click", loadDashboard);
+el("gameSelect").addEventListener("change", () => fillRule(selectedGame()));
+
+el("ruleForm").addEventListener("submit", async event => {
+  event.preventDefault(); const game = selectedGame(); if (!game) return;
+  const button = event.submitter; setBusy(button, true);
+  try {
+    await api("update_game_rule", {
+      game_id: game.id,
+      points_per_coin: Number(el("pointsPerCoin").value),
+      per_run_coin_limit: Number(el("perRunLimit").value),
+      daily_coin_limit: Number(el("dailyLimit").value),
+      is_enabled: el("ruleEnabled").checked
+    });
+    setStatus("ruleStatus", "บันทึกกติกาเรียบร้อย มีผลกับรอบใหม่", "good");
+    await loadDashboard();
+  } catch (error) { setStatus("ruleStatus", error.message, "bad"); }
+  finally { setBusy(button, false); }
+});
+
+el("rewardForm").addEventListener("submit", async event => {
+  event.preventDefault(); const button = event.submitter; setBusy(button, true);
+  try {
+    const result = await api("save_reward", {
+      id: el("rewardId").value || null,
+      title: el("rewardTitle").value,
+      description: el("rewardDescription").value,
+      reward_kind: el("rewardKind").value,
+      discount_amount: el("rewardDiscount").value,
+      minimum_purchase: el("rewardMinPurchase").value,
+      coin_cost: Number(el("rewardCoinCost").value),
+      stock: el("rewardStock").value,
+      valid_days: Number(el("rewardDays").value),
+      is_active: el("rewardActive").checked
+    });
+    clearRewardForm();
+    setStatus("rewardStatus", result.reward.is_active ? "บันทึกและเปิดใช้รางวัลเรียบร้อย" : "บันทึกรางวัลแล้ว (ยังปิดใช้งาน)", "good");
+    await loadDashboard();
+  } catch (error) { setStatus("rewardStatus", error.message, "bad"); }
+  finally { setBusy(button, false); }
+});
+el("clearRewardBtn").addEventListener("click", clearRewardForm);
+el("rewardKind").addEventListener("change", () => {
+  const fixed = el("rewardKind").value === "discount_fixed";
+  el("discountFields").classList.toggle("hidden", !fixed);
+  el("rewardDiscount").required = fixed;
+});
+
+el("packageForm").addEventListener("submit", async event => {
+  event.preventDefault(); const button = event.submitter; setBusy(button, true);
+  try {
+    await api("save_package", {
+      id: el("packageId").value || null,
+      package_code: el("packageCode").value,
+      title: el("packageTitle").value,
+      description: el("packageDescription").value,
+      price_thb: el("packagePrice").value,
+      paid_coins: Number(el("packageCoins").value),
+      bonus_coins: Number(el("packageBonus").value)
+    });
+    el("packageForm").reset(); el("packageId").value = ""; el("packageBonus").value = "0";
+    setStatus("packageStatus", "บันทึกแพ็กเกจแบบปิดขายเรียบร้อย", "good");
+    await loadDashboard();
+  } catch (error) { setStatus("packageStatus", error.message, "bad"); }
+  finally { setBusy(button, false); }
+});
+el("clearPackageBtn").addEventListener("click", () => { el("packageForm").reset(); el("packageId").value = ""; el("packageBonus").value = "0"; });
+
+el("findMemberForm").addEventListener("submit", async event => {
+  event.preventDefault(); setStatus("memberStatus", "กำลังค้นหาบัญชีสมาชิก...");
+  try {
+    const result = await api("find_member", { email: el("memberEmail").value });
+    selectedMember = result.member;
+    el("memberFoundLabel").textContent = (selectedMember.display_name ? selectedMember.display_name + " • " : "") + selectedMember.email;
+    el("memberFound").classList.remove("hidden");
+    setStatus("memberStatus", "พบบัญชีสมาชิกแล้ว", "good");
+  } catch (error) { selectedMember = null; el("memberFound").classList.add("hidden"); setStatus("memberStatus", error.message, "bad"); }
+});
+el("assignRoleForm").addEventListener("submit", async event => {
+  event.preventDefault(); if (!selectedMember) return;
+  try {
+    await api("set_admin_role", { user_id: selectedMember.user_id, admin_role: el("newAdminRole").value });
+    setStatus("memberStatus", "กำหนดสิทธิ์ให้ " + selectedMember.email + " เรียบร้อย", "good");
+    selectedMember = null; el("memberFound").classList.add("hidden"); el("findMemberForm").reset();
+    await loadDashboard();
+  } catch (error) { setStatus("memberStatus", error.message, "bad"); }
+});
+</script>
+</body>
+</html>
