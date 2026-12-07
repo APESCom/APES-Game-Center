@@ -873,9 +873,15 @@ function setAuthBusy(busy, label) {
   authSubmit.disabled = busy;
   loginTab.disabled = busy;
   signupTab.disabled = busy;
-  logoutButton.disabled = busy;
-  if (busy && label) authSubmit.textContent = label;
-  else setAuthMode(authMode, false);
+  if (busy) {
+    logoutButton.disabled = true;
+    if (label) authSubmit.textContent = label;
+  } else {
+    logoutButton.disabled = false;
+    loginTab.disabled = false;
+    signupTab.disabled = false;
+    setAuthMode(authMode, false);
+  }
 }
 
 function setAuthMode(mode, updateMessage = true) {
