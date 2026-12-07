@@ -148,7 +148,7 @@ footer{text-align:center;padding:22px;color:var(--muted);background:#09111c;font
   </section>
   <section class="feature-grid" id="tournamentFeaturePanels" hidden>
     <div class="panel feature-panel">
-      <div class="panel-head"><h2>🏆 ทัวร์นาเมนต์</h2><small>สมัครและแข่งชิง Silver</small></div>
+      <div class="panel-head"><h2>🏆 ทัวร์นาเมนต์</h2><small>สมัครฟรี • แข่งชิง Silver</small></div>
       <div id="tournamentList" class="tournament-list"><p class="muted-note">กำลังโหลดรายการแข่งขัน...</p></div>
       <div class="actions"><button class="action" id="refreshTournaments">รีเฟรชรายการ</button></div>
     </div>
@@ -647,6 +647,11 @@ async function loadLeaderboard(){
   catch(error){$("leaderboardList").innerHTML='<p class="muted-note">'+escapeHtml(error.message||"กรุณาเข้าสู่ระบบเพื่อดูอันดับ")+'</p>'}
 }
 function tournamentStatusLabel(s){return ({draft:"ฉบับร่าง",open:"เปิดรับสมัคร",in_progress:"กำลังแข่งขัน",completed:"จบการแข่งขัน",cancelled:"ยกเลิก"})[s]||s}
+function formatTournamentDate(value){
+  const date=new Date(value);
+  if(Number.isNaN(date.getTime()))return "-";
+  return new Intl.DateTimeFormat("th-TH",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(date);
+}
 function renderTournaments(events){
   knownTournaments=events||[];
   $("tournamentList").innerHTML=knownTournaments.length?knownTournaments.map(e=>{
@@ -656,7 +661,7 @@ function renderTournaments(events){
     else if(e.status==="in_progress")action=joined?'<button class="action primary" data-event-queue="'+e.id+'">เข้าคิวแข่ง</button>':'<button class="action" disabled>ปิดรับสมัคร</button>';
     else if(e.status==="completed")action='<button class="action" data-standings="'+e.id+'">ดูอันดับ</button>';
     const prizes=(e.prize_distribution||[]).map(p=>'อันดับ '+p.place+': '+Number(p.silver).toLocaleString()+' Silver').join(" • ")||"ไม่มีรางวัล";
-    return '<article class="tournament-card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h4>'+escapeHtml(e.title)+'</h4><span class="tournament-status">'+tournamentStatusLabel(e.status)+'</span></div><p>'+escapeHtml(e.description||"")+'</p><p>ผู้สมัคร '+e.registered_count+'/'+e.capacity+' คน • เงินรางวัลรวม '+Number(e.prize_pool_silver||0).toLocaleString()+' Silver</p><p>'+escapeHtml(prizes)+'</p><div class="tournament-actions">'+action+'<button class="action" data-standings="'+e.id+'">ตาราง 10 อันดับ</button></div></article>';
+    return '<article class="tournament-card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h4>'+escapeHtml(e.title)+'</h4><span class="tournament-status">'+tournamentStatusLabel(e.status)+'</span></div><p>'+escapeHtml(e.description||"")+'</p><p>สมัครฟรี • ผู้สมัคร '+e.registered_count+'/'+e.capacity+' คน • เงินรางวัลรวม '+Number(e.prize_pool_silver||0).toLocaleString()+' Silver</p><p>เปิดรับ '+formatTournamentDate(e.registration_opens_at)+' • ปิดรับ '+formatTournamentDate(e.registration_closes_at)+' • เริ่ม '+formatTournamentDate(e.starts_at)+'</p><p>'+escapeHtml(prizes)+'</p><div class="tournament-actions">'+action+'<button class="action" data-standings="'+e.id+'">ตาราง 10 อันดับ</button></div></article>';
   }).join(""):'<p class="muted-note">ยังไม่มีทัวร์นาเมนต์ที่เปิดให้ดู</p>';
   const current=$("standingsSelect").value;
   $("standingsSelect").innerHTML='<option value="">เลือกทัวร์นาเมนต์</option>'+knownTournaments.map(e=>'<option value="'+e.id+'">'+escapeHtml(e.title)+'</option>').join("");
