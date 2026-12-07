@@ -148,8 +148,8 @@ footer{text-align:center;padding:22px;color:var(--muted);background:#09111c;font
   </section>
   <section class="feature-grid" id="tournamentFeaturePanels" hidden>
     <div class="panel feature-panel">
-      <div class="panel-head"><h2>🏆 ทัวร์นาเมนต์</h2><small>สมัครฟรี • แข่งชิง Silver</small></div>
-      <p class="muted-note">รูปแบบลีกสะสมคะแนน: แข่ง 1 ต่อ 1 • คู่เดิมพบกันได้ครั้งเดียวต่อรายการ • ชนะ 3 แต้ม เสมอ 1 แต้ม • จัดอันดับด้วยแต้ม ชนะ และผลต่างคะแนน</p>
+      <div class="panel-head"><h2>🏆 ทัวร์นาเมนต์</h2><small>สมัครฟรี • แข่งชิง Gold</small></div>
+      <p class="muted-note">ทัวร์นาเมนต์ไม่มีค่าเข้าและไม่หัก Silver • อันดับ 1–3 รับ Gold จากคลังส่วนกลาง • รูปแบบลีกสะสมคะแนน ชนะ 3 แต้ม เสมอ 1 แต้ม</p>
       <div id="tournamentList" class="tournament-list"><p class="muted-note">กำลังโหลดรายการแข่งขัน...</p></div>
       <div class="actions"><button class="action" id="refreshTournaments">รีเฟรชรายการ</button></div>
     </div>
@@ -166,11 +166,11 @@ footer{text-align:center;padding:22px;color:var(--muted);background:#09111c;font
       <div class="admin-field full"><label for="newTournamentTitle">ชื่อทัวร์นาเมนต์</label><input id="newTournamentTitle" required minlength="3" maxlength="120" placeholder="เช่น APES CROSSWORD CUP #1"></div>
       <div class="admin-field full"><label for="newTournamentDescription">รายละเอียด</label><textarea id="newTournamentDescription" rows="2" maxlength="2000" placeholder="กติกาและเงื่อนไขการแข่งขัน"></textarea></div>
       <div class="admin-field"><label for="newTournamentCapacity">จำนวนผู้เข้าแข่งขัน</label><select id="newTournamentCapacity"><option value="8">8 คน</option><option value="16">16 คน</option><option value="32">32 คน</option><option value="64">64 คน</option></select></div>
-      <div class="admin-field"><label for="newPrizePlaces">จำนวนอันดับที่ได้รับรางวัล</label><select id="newPrizePlaces"><option value="3">อันดับ 1–3</option><option value="10">อันดับ 1–10</option></select></div>
+      <div class="admin-field"><label>จำนวนอันดับที่ได้รับรางวัล</label><input value="3 อันดับ (1–3)" disabled></div>
       <div class="admin-field"><label for="newRegOpen">เปิดรับสมัคร</label><input id="newRegOpen" type="datetime-local" required></div>
       <div class="admin-field"><label for="newRegClose">ปิดรับสมัคร</label><input id="newRegClose" type="datetime-local" required></div>
       <div class="admin-field"><label for="newTournamentStart">วันเริ่มแข่งขัน</label><input id="newTournamentStart" type="datetime-local" required></div>
-      <div class="admin-field full"><label>รางวัล Silver Coin ของแต่ละอันดับ (ตั้ง 0 เพื่อไม่จ่ายรางวัล)</label><div class="prize-inputs" id="prizeInputs"></div><p class="muted-note">รางวัลรวมไม่เกิน 100,000 Silver • ใช้ Silver ที่ได้รับจริงในกระเป๋า Owner ผู้สนับสนุน • เจ้าของต้องยืนยันจ่ายหลังตรวจผล</p></div>
+      <div class="admin-field full"><label>รางวัล Gold สำหรับสามอันดับแรก</label><div class="prize-inputs" id="prizeInputs"></div><p class="muted-note">ต้องกำหนดรางวัลอันดับ 1, 2 และ 3 เป็น Gold ทั้งหมด รวมกันไม่เกิน 100,000 Gold • ระบบจะกัน Gold จาก Treasury ก่อนเปิดรับสมัคร • ผู้เข้าแข่งขันไม่เสีย Silver</p></div>
       <div class="admin-field full"><button class="action primary" type="submit">สร้างทัวร์นาเมนต์ฉบับร่าง</button></div>
     </form>
     <div id="ownerTournamentMessage" class="status" role="status" aria-live="polite" style="margin-top:10px">กำลังตรวจสอบสิทธิ์เจ้าของระบบ...</div>
@@ -499,8 +499,11 @@ function escapeHtml(value){
 async function crosswordInvoke(action,extra={}){
   if(!apesSupabase)throw new Error("โหลดระบบเชื่อมต่อไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ");
   const friendly={
-    insufficient_sponsor_silver:"ยอด Silver ของ Owner ไม่เพียงพอสำหรับเงินรางวัลที่ตั้งไว้",
-    sponsor_wallet_not_found:"ไม่พบกระเป๋า Silver ของ Owner ผู้สนับสนุน",
+    insufficient_silver:"การดวล Crossword ทั่วไปต้องมี 5 Silver ระบบจะหักเมื่อจับคู่สำเร็จเท่านั้น",
+    wallet_not_found:"ไม่พบกระเป๋าเหรียญของสมาชิก",
+    treasury_gold_insufficient:"คลัง Gold ส่วนกลางไม่พอสำหรับกันรางวัล 3 อันดับ",
+    tournament_top_three_gold_prizes_required:"ต้องกำหนดรางวัล Gold ให้ครบทั้ง 3 อันดับก่อนเปิดรับสมัคร",
+    tournament_gold_reserve_missing:"ไม่พบยอด Gold สำรองสำหรับรายการนี้",
     active_matches_remaining:"ยังมีแมตช์ที่กำลังแข่งขัน ต้องให้จบก่อน",
     not_enough_played_players:"ต้องมีผู้เล่นอย่างน้อย 2 คนที่ลงแข่งจริงก่อนสรุปอันดับ",
     not_enough_players:"ต้องมีผู้สมัครอย่างน้อย 2 คน",
@@ -544,7 +547,7 @@ function setPracticeMode(){
   if(onlineQueueActive)void cancelOnlineQueue();
   onlineMode=false;onlineTournamentId=null;onlineMatchId=null;currentOnlineMatch=null;stopOnlinePolling();
   setModeButtons("practice");$("lobbyTitle").textContent="จับคู่แข่งขัน CROSSWORD";
-  $("lobbyHint").textContent="แข่งขันกับสมาชิก APES แบบผลัดกันเล่น ระบบตรวจคำและคะแนนที่เซิร์ฟเวอร์";
+  $("lobbyHint").textContent="ดวลทั่วไปใช้เงินประกัน 5 Silver ต่อคน • หักเมื่อจับคู่สำเร็จ • ผู้ชนะรับ 9 Silver หรือเสมอคืนคนละ 5 Silver";
   $("aiScoreBox").querySelector("small").textContent="AI SCORE";
   newState();
 }
@@ -552,7 +555,7 @@ function setOnlineMode(tournamentId=null,requestedMode="online"){
   if(currentHasActiveMatch()&&onlineTournamentId!==tournamentId){status("กำลังแข่งขันอยู่ในแมตช์นี้ ให้จบแมตช์ก่อนเปลี่ยนสนาม","warn");return}
   onlineMode=true;onlineTournamentId=tournamentId;setModeButtons(tournamentId||requestedMode==="tournament"?"tournament":"online");
   $("lobbyTitle").textContent=tournamentId?"สนามทัวร์นาเมนต์ CROSSWORD":"จับคู่แข่งขัน CROSSWORD";
-  $("lobbyHint").textContent=tournamentId?"แมตช์นี้นับผลในตารางทัวร์นาเมนต์ที่เลือก":"แข่งขันกับสมาชิก APES แบบ 1 ต่อ 1 ไม่มีเดิมพันเหรียญ";
+  $("lobbyHint").textContent=tournamentId?"แมตช์นี้นับผลในตารางทัวร์นาเมนต์ที่เลือก • เล่นฟรี ไม่หัก Silver":"ดวลทั่วไปใช้เงินประกัน 5 Silver ต่อคน หักเมื่อจับคู่สำเร็จเท่านั้น • ผู้ชนะรับ 9 Silver เสมอคืนคนละ 5 Silver";
   if(!currentOnlineMatch){state.board=emptyBoard();state.bag=[];state.playerRack=[];state.aiRack=[];state.staged=[];state.playerScore=0;state.aiScore=0;state.turn="ai";state.busy=false;state.finished=true;state.history=[];render()}
   setOnlineStatus(tournamentId?"กดเข้าคิวเพื่อพบคู่แข่งในทัวร์นาเมนต์":"กดจับคู่ด่วนเพื่อค้นหาคู่แข่ง");
   updateOnlineButtons();
@@ -661,8 +664,8 @@ function renderTournaments(events){
     if(e.status==="open")action=joined?'<button class="action" disabled>สมัครแล้ว</button>':'<button class="action primary" data-register="'+e.id+'">สมัครแข่งขัน</button>';
     else if(e.status==="in_progress")action=joined?'<button class="action primary" data-event-queue="'+e.id+'">เข้าคิวแข่ง</button>':'<button class="action" disabled>ปิดรับสมัคร</button>';
     else if(e.status==="completed")action='<button class="action" data-standings="'+e.id+'">ดูอันดับ</button>';
-    const prizes=(e.prize_distribution||[]).map(p=>'อันดับ '+p.place+': '+Number(p.silver).toLocaleString()+' Silver').join(" • ")||"ไม่มีรางวัล";
-    return '<article class="tournament-card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h4>'+escapeHtml(e.title)+'</h4><span class="tournament-status">'+tournamentStatusLabel(e.status)+'</span></div><p>'+escapeHtml(e.description||"")+'</p><p>สมัครฟรี • ผู้สมัคร '+e.registered_count+'/'+e.capacity+' คน • เงินรางวัลรวม '+Number(e.prize_pool_silver||0).toLocaleString()+' Silver</p><p>เปิดรับ '+formatTournamentDate(e.registration_opens_at)+' • ปิดรับ '+formatTournamentDate(e.registration_closes_at)+' • เริ่ม '+formatTournamentDate(e.starts_at)+'</p><p>'+escapeHtml(prizes)+'</p><div class="tournament-actions">'+action+'<button class="action" data-standings="'+e.id+'">ตาราง 10 อันดับ</button></div></article>';
+    const prizes=(e.prize_distribution||[]).map(p=>'อันดับ '+p.place+': '+Number(p.gold||0).toLocaleString()+' Gold').join(" • ")||"ยังไม่กำหนดรางวัล Gold";
+    return '<article class="tournament-card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h4>'+escapeHtml(e.title)+'</h4><span class="tournament-status">'+tournamentStatusLabel(e.status)+'</span></div><p>'+escapeHtml(e.description||"")+'</p><p>สมัครฟรี • ผู้สมัคร '+e.registered_count+'/'+e.capacity+' คน • เงินรางวัลรวม '+Number(e.prize_pool_gold||0).toLocaleString()+' Gold</p><p>Gold กันสำรองแล้ว '+Number(e.prize_pool_gold_reserved||0).toLocaleString()+' • เปิดรับ '+formatTournamentDate(e.registration_opens_at)+' • ปิดรับ '+formatTournamentDate(e.registration_closes_at)+' • เริ่ม '+formatTournamentDate(e.starts_at)+'</p><p>'+escapeHtml(prizes)+'</p><div class="tournament-actions">'+action+'<button class="action" data-standings="'+e.id+'">ตาราง 10 อันดับ</button></div></article>';
   }).join(""):'<p class="muted-note">ยังไม่มีทัวร์นาเมนต์ที่เปิดให้ดู</p>';
   const current=$("standingsSelect").value;
   $("standingsSelect").innerHTML='<option value="">เลือกทัวร์นาเมนต์</option>'+knownTournaments.map(e=>'<option value="'+e.id+'">'+escapeHtml(e.title)+'</option>').join("");
@@ -691,9 +694,8 @@ function setDefaultDateInputs(){
   $("newRegOpen").value=local(now);$("newRegClose").value=local(plus(60*24));$("newTournamentStart").value=local(plus(60*24+5));
 }
 function drawPrizeInputs(){
-  const count=Number($("newPrizePlaces").value);
-  const defaults=count===3?[8,4,2]:[5,3,2,1,1,1,1,0,0,0];
-  $("prizeInputs").innerHTML=Array.from({length:10},(_,i)=>'<label>อันดับ '+(i+1)+'<input type="number" id="prize'+(i+1)+'" min="0" max="100000" step="1" value="'+(i<count?defaults[i]:0)+'" '+(i<count?"":"disabled")+'></label>').join("");
+  const defaults=[8,4,2];
+  $("prizeInputs").innerHTML=defaults.map((value,i)=>'<label>อันดับ '+(i+1)+' Gold<input type="number" id="prize'+(i+1)+'" min="1" max="100000" step="1" value="'+value+'" required></label>').join("");
 }
 async function refreshOwnerDashboard(){
   try{
@@ -712,29 +714,30 @@ function renderOwnerDashboard(data){
     if(t.status==="open")buttons='<button class="action primary" data-owner-action="start_tournament" data-id="'+t.id+'">ปิดรับสมัครและเริ่มแข่ง</button><button class="action warn" data-owner-action="cancel_tournament" data-id="'+t.id+'">ยกเลิก</button>';
     if(t.status==="in_progress")buttons='<button class="action primary" data-owner-action="finalize_tournament" data-id="'+t.id+'">สรุปอันดับและเตรียมรางวัล</button><button class="action warn" data-owner-action="cancel_tournament" data-id="'+t.id+'">ยกเลิก</button>';
     if(t.status==="completed"&&(data.payouts||[]).some(p=>p.tournament_id===t.id&&p.status==="pending"))buttons='<button class="action primary" data-owner-action="pay_tournament_prizes" data-id="'+t.id+'">ยืนยันจ่ายรางวัล</button>';
-    return '<div class="admin-event"><strong>'+escapeHtml(t.title)+'</strong><small>'+tournamentStatusLabel(t.status)+' • '+Number(t.prize_pool_silver||0).toLocaleString()+' Silver • ความจุ '+t.capacity+'</small><div class="admin-event-actions">'+buttons+'</div></div>';
+    return '<div class="admin-event"><strong>'+escapeHtml(t.title)+'</strong><small>'+tournamentStatusLabel(t.status)+' • '+Number(t.prize_pool_gold||0).toLocaleString()+' Gold • กันสำรอง '+Number(t.prize_pool_gold_reserved||0).toLocaleString()+' • ความจุ '+t.capacity+'</small><div class="admin-event-actions">'+buttons+'</div></div>';
   }).join(""):'<p class="muted-note">ยังไม่มีทัวร์นาเมนต์</p>';
   $("ownerPayoutList").innerHTML=(data.payouts||[]).length?data.payouts.map(p=>{
     const entry=(data.entries||[]).find(e=>e.id===p.entry_id);
-    return '<div class="admin-event"><strong>อันดับ '+p.placement+' • '+escapeHtml(entry?.display_name||"ผู้เล่น")+'</strong><small>'+Number(p.amount_silver).toLocaleString()+' Silver • '+(p.status==="paid"?"จ่ายแล้ว":"รออนุมัติ")+'</small></div>';
+    const amount=p.amount_gold!=null?Number(p.amount_gold).toLocaleString()+" Gold":Number(p.amount_silver||0).toLocaleString()+" Silver (ระบบเดิม)";
+    return '<div class="admin-event"><strong>อันดับ '+p.placement+' • '+escapeHtml(entry?.display_name||"ผู้เล่น")+'</strong><small>'+amount+' • '+(p.status==="paid"?"จ่ายแล้ว":"รอจ่าย")+'</small></div>';
   }).join(""):'<p class="muted-note">ยังไม่มีรายการรางวัลที่ต้องจ่าย</p>';
 }
 async function ownerAction(action,id){
-  const labels={open_registration:"เปิดรับสมัคร",start_tournament:"ปิดรับสมัครและเริ่มแข่งขัน",cancel_tournament:"ยกเลิกทัวร์นาเมนต์",finalize_tournament:"สรุปอันดับและเตรียมรางวัล",pay_tournament_prizes:"จ่ายรางวัล Silver"};
-  if(action==="pay_tournament_prizes"&&!window.confirm("ยืนยันจ่ายเหรียญเงินให้ผู้มีสิทธิ์ตามอันดับที่บันทึกไว้หรือไม่? ระบบนี้บันทึก ledger และป้องกันการจ่ายซ้ำ"))return;
+  const labels={open_registration:"เปิดรับสมัคร",start_tournament:"ปิดรับสมัครและเริ่มแข่งขัน",cancel_tournament:"ยกเลิกทัวร์นาเมนต์",finalize_tournament:"สรุปอันดับและเตรียมรางวัล",pay_tournament_prizes:"จ่ายรางวัล Gold"};
+  if(action==="pay_tournament_prizes"&&!window.confirm("ยืนยันจ่าย Gold จากคลังส่วนกลางให้ผู้ชนะตามอันดับที่บันทึกไว้หรือไม่?"))return;
   if(action==="cancel_tournament"&&!window.confirm("ยืนยันยกเลิกทัวร์นาเมนต์นี้หรือไม่?"))return;
   try{
     setOwnerMessage("กำลังดำเนินการ: "+labels[action]);
     const result=await crosswordInvoke(action,{tournament_id:id});
-    setOwnerMessage(action==="pay_tournament_prizes"?"จ่ายรางวัลสำเร็จ: "+(result.payout?.paid_now||0)+" รายการ":"ดำเนินการสำเร็จ: "+labels[action],"good");
+    setOwnerMessage(action==="pay_tournament_prizes"?"จ่ายรางวัล Gold จากคลังส่วนกลางสำเร็จ: "+(result.payout?.paid_now||0)+" รายการ":"ดำเนินการสำเร็จ: "+labels[action],"good");
     await refreshOwnerDashboard();await loadTournaments();
   }catch(error){setOwnerMessage(error.message||"ดำเนินการไม่สำเร็จ","bad")}
 }
 async function createTournament(event){
   event.preventDefault();
-  const placeCount=Number($("newPrizePlaces").value),prize_distribution=[];
-  for(let place=1;place<=placeCount;place++){
-    const silver=Number($("prize"+place)?.value||0);if(silver>0)prize_distribution.push({place,silver});
+  const prize_distribution=[1,2,3].map(place=>({place,gold:Number($("prize"+place)?.value)}));
+  if(prize_distribution.some(p=>!Number.isSafeInteger(p.gold)||p.gold<1)) {
+    setOwnerMessage("กรอกรางวัล Gold ให้ครบทั้งอันดับ 1, 2 และ 3","bad");return;
   }
   const toIso=id=>new Date($ (id).value).toISOString();
   try{
@@ -766,7 +769,6 @@ async function initializeOnlineFeatures(){
     const standings=event.target.closest("[data-standings]");if(standings){$("standingsSelect").value=standings.dataset.standings;void loadTournamentStandings(standings.dataset.standings)}
   });
   $("createTournamentForm").addEventListener("submit",createTournament);
-  $("newPrizePlaces").addEventListener("change",drawPrizeInputs);
   $("ownerTournamentList").addEventListener("click",event=>{const b=event.target.closest("[data-owner-action]");if(b)void ownerAction(b.dataset.ownerAction,b.dataset.id)});
   setDefaultDateInputs();drawPrizeInputs();setModeButtons("practice");
   await Promise.all([loadLeaderboard(),loadTournaments(),refreshOwnerDashboard()]);
