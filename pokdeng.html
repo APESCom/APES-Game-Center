@@ -191,15 +191,16 @@ function compareHands(a,b){
 function label(cards){return handInfo(cards).name;}
 function renderCards(target,cards,hide=false,animateIndex=-1){
  const root=$(target);root.replaceChildren();
- if(hide){for(let i=0;i<cards.length;i++){const back=document.createElement("div");back.className="card back";if(i<=animateIndex){back.classList.add("dealing");back.style.setProperty("--deal-x",(i===0?"-48px":"48px"));back.style.setProperty("--deal-y",target==="dealerCards"?"68px":"-68px");back.style.setProperty("--deal-rot",i===0?"-13deg":"13deg");back.style.setProperty("--deal-delay",(i*190)+"ms");}root.append(back);}return;}
+ if(hide){for(let i=0;i<cards.length;i++){const back=document.createElement("div");back.className="card back";if(animateIndex===-2||i===animateIndex){back.classList.add("dealing");back.style.setProperty("--deal-x",(i===0?"-48px":"48px"));back.style.setProperty("--deal-y",target==="dealerCards"?"68px":"-68px");back.style.setProperty("--deal-rot",i===0?"-13deg":"13deg");back.style.setProperty("--deal-delay",(i*190)+"ms");}root.append(back);}return;}
  for(let i=0;i<cards.length;i++){const c=cards[i];const el=document.createElement("div");el.className="card"+(c.red?" red":"");if(i<=animateIndex){el.classList.add("dealing");el.style.setProperty("--deal-x",(i===0?"-48px":"48px"));el.style.setProperty("--deal-y",target==="dealerCards"?"68px":"-68px");el.style.setProperty("--deal-rot",i===0?"-13deg":"13deg");el.style.setProperty("--deal-delay",(i*190)+"ms");}const top=document.createElement("span");top.className="rank";top.textContent=c.rank;const suit=document.createElement("span");suit.className="suit";suit.textContent=c.suit;el.append(top,suit);root.append(el);}
 }
-function animateDealerToss(){
+function animateDealerToss(mode=true){
  const source=$("dealerCards").closest(".table")?.querySelector(".deck-launch")||document.querySelector(".deck-launch");
  if(!source)return;
  const sr=source.getBoundingClientRect(),sx=sr.left+sr.width/2,sy=sr.top+sr.height/2;
- const targets=[...$("dealerCards").querySelectorAll(".card")].map((el,i)=>({el,delay:i*380,seat:0}));
- [...$("playerCards").querySelectorAll(".card")].forEach((el,i)=>targets.push({el,delay:190+i*380,seat:1}));
+ const targets=mode==="draw"?[]:[...$("dealerCards").querySelectorAll(".card")].map((el,i)=>({el,delay:i*380,seat:0}));
+ if(mode==="draw"){const cards=$("playerCards").querySelectorAll(".card");const el=cards[cards.length-1];if(el)targets.push({el,delay:0,seat:1});}
+ else [...$("playerCards").querySelectorAll(".card")].forEach((el,i)=>targets.push({el,delay:190+i*380,seat:1}));
  targets.forEach(({el,delay,seat})=>{
   const r=el.getBoundingClientRect(),dx=sx-(r.left+r.width/2),dy=sy-(r.top+r.height/2);
   el.classList.remove("dealing");el.style.setProperty("--deal-x",dx+"px");el.style.setProperty("--deal-y",dy+"px");
@@ -208,8 +209,8 @@ function animateDealerToss(){
  });
 }
 function render(showDealer=false,dealAnimation=false){
- renderCards("playerCards",player,false,dealAnimation?player.length-1:-1);renderCards("dealerCards",dealer,!showDealer,dealAnimation?dealer.length-1:-1);
- if(dealAnimation)requestAnimationFrame(()=>requestAnimationFrame(animateDealerToss));
+ renderCards("playerCards",player,false,dealAnimation===true?-2:dealAnimation==="draw"?player.length-1:-1);renderCards("dealerCards",dealer,!showDealer,dealAnimation===true?-2:-1);
+ if(dealAnimation)requestAnimationFrame(()=>requestAnimationFrame(()=>animateDealerToss(dealAnimation)));
  if(showDealer){
   const pType=handInfo(player).type,dType=handInfo(dealer).type;
   if(pType!=="normal")$("playerCards").querySelectorAll(".card").forEach(c=>c.classList.add("special-card"));
@@ -288,7 +289,7 @@ function start(){
 $("startBtn").addEventListener("click",start);
 $("musicBtn").addEventListener("click",()=>{const on=AudioFX.toggleMusic();$("musicBtn").textContent=on?"♫ ดนตรี: เปิด":"♫ ดนตรี: ปิด";$("musicBtn").setAttribute("aria-pressed",String(on));});
 $("soundBtn").addEventListener("click",()=>{const on=AudioFX.toggleSfx();$("soundBtn").textContent=on?"🔊 เอฟเฟกต์: เปิด":"🔇 เอฟเฟกต์: ปิด";$("soundBtn").setAttribute("aria-pressed",String(on));if(on){AudioFX.init();AudioFX.deal();}});
-$("drawBtn").addEventListener("click",()=>{if(finished||player.length>=3)return;player.push(deck.pop());AudioFX.draw();render(false,true);$("drawBtn").disabled=true;finish();});
+$("drawBtn").addEventListener("click",()=>{if(finished||player.length>=3)return;player.push(deck.pop());AudioFX.draw();render(false,"draw");$("drawBtn").disabled=true;finish();});
 $("standBtn").addEventListener("click",()=>{if(!finished){AudioFX.stand();finish();}});
 </script>
 </body>
