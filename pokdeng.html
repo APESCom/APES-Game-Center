@@ -76,7 +76,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .deck-counter small{display:block;color:#c5d9cd;font-size:10px;white-space:nowrap}
 .deck-counter strong{display:block;color:#ffe09a;font-size:19px;line-height:1.25;font-variant-numeric:tabular-nums}
 @media(max-width:560px){.deck-counter{margin:5px auto 0;min-width:145px;justify-content:center}}
-.deck-launch{position:absolute;left:50%;top:50%;width:34px;height:47px;transform:translate(-50%,-50%);pointer-events:none;z-index:4;filter:drop-shadow(0 5px 7px #0009)}
+.system-dealer-note{font-size:10px;color:#d7eadf;letter-spacing:.2px;white-space:nowrap}.middle b{font-size:12px;letter-spacing:.5px}@media(max-width:650px){.system-dealer-note{width:100%;text-align:center}}\n.deck-launch{position:absolute;left:50%;top:50%;width:34px;height:47px;transform:translate(-50%,-50%);pointer-events:none;z-index:4;filter:drop-shadow(0 5px 7px #0009)}
 .deck-launch::before,.deck-launch::after{content:"";position:absolute;inset:0;border:2px solid #f4ead2;border-radius:5px;background:repeating-linear-gradient(45deg,#173f70,#173f70 4px,#e8edf4 4px,#e8edf4 6px)}
 .deck-launch::before{transform:translate(-4px,-3px) rotate(-9deg)}
 .deck-launch::after{transform:translate(3px,1px) rotate(8deg);background:repeating-linear-gradient(135deg,#173f70,#173f70 4px,#e8edf4 4px,#e8edf4 6px)}
@@ -111,7 +111,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
  <div class="seat"><div class="seat-label">🤖 NEO AI • 02</div><div id="ai2Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai2Score">แต้ม: —</div><div class="seat-bankroll">ยอดคงเหลือ <strong id="ai2Balance">1,000</strong> 🟢</div></div>
  <div class="seat"><div class="seat-label">🤖 NEO AI • 03</div><div id="ai3Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai3Score">แต้ม: —</div><div class="seat-bankroll">ยอดคงเหลือ <strong id="ai3Balance">1,000</strong> 🟢</div></div>
 </div>
-<div class="middle"><div class="deck-launch" aria-hidden="true"></div><span>♠ ♥ ♦ ♣</span><b>POK DENG TABLE</b><span>♣ ♦ ♥ ♠</span><div class="deck-counter" role="status" aria-live="polite"><span class="deck-counter-icon">🂠</span><span><small>ไพ่คงเหลือในกอง</small><strong id="deckRemaining">52 ใบ</strong></span></div></div>
+<div class="middle"><div class="deck-launch" aria-hidden="true"></div><span>♠ ♥ ♦ ♣</span><b>🂠 SYSTEM DEALER • ระบบแจกไพ่</b><small class="system-dealer-note">สุ่มที่นั่งเริ่มต้นและแจกทีละใบ</small><span>♣ ♦ ♥ ♠</span><div class="deck-counter" role="status" aria-live="polite"><span class="deck-counter-icon">🂠</span><span><small>ไพ่คงเหลือในกอง</small><strong id="deckRemaining">52 ใบ</strong></span></div></div>
 <div class="seat human-seat"><div class="seat-label">👤 YOU • ผู้เล่น</div><div id="playerCards" class="cards"></div><div class="score" id="playerScore">แต้ม: —</div><div class="seat-bankroll">ยอดคงเหลือของคุณ <strong id="playerBalance">1,000</strong> 🟢</div></div>
 </div>
 <div class="audio-controls" aria-label="ตั้งค่าเสียง"><span class="audio-label">🎧 GAME AUDIO</span><button type="button" id="musicBtn" class="btn secondary audio-btn" aria-pressed="true">♫ ดนตรี: เปิด</button><button type="button" id="soundBtn" class="btn secondary audio-btn" aria-pressed="true">🔊 เอฟเฟกต์: เปิด</button></div>
@@ -150,7 +150,7 @@ function result(type,won){if(!ctx)return;if(type==="pok"&&won){[659,831,988,1318
 return{init,deal,draw,stand,reveal,result,toggleMusic,toggleSfx};})();
 const suits=[{s:"♠",red:false},{s:"♥",red:true},{s:"♦",red:true},{s:"♣",red:false}];
 const ranks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
-let deck=[],player=[],aiHands=[[],[],[]],betShares=[0,0,0],aiBalances=[1000,1000,1000],round=0,finished=true,playerDone=false,playerBalance=1000,currentBet=10;
+let deck=[],player=[],aiHands=[[],[],[]],betShares=[0,0,0],aiBalances=[1000,1000,1000],round=0,finished=true,playerDone=false,playerBalance=1000,currentBet=10,lastDealOrder=[];
 const $=id=>document.getElementById(id);
 function secureIndex(max){
   if(!Number.isInteger(max)||max<1||max>0x100000000)throw new Error("invalid_random_range");
@@ -206,6 +206,19 @@ function renderCards(target,cards,hide=false,animateIndex=-1){
  if(hide){for(let i=0;i<cards.length;i++){const back=document.createElement("div");back.className="card back";if(animateIndex===-2||i===animateIndex){back.classList.add("dealing");back.style.setProperty("--deal-x",(i===0?"-48px":"48px"));back.style.setProperty("--deal-y",target==="dealerCards"?"68px":"-68px");back.style.setProperty("--deal-rot",i===0?"-13deg":"13deg");back.style.setProperty("--deal-delay",(i*190)+"ms");}root.append(back);}return;}
  for(let i=0;i<cards.length;i++){const c=cards[i];const el=document.createElement("div");el.className="card"+(c.red?" red":"");if(i<=animateIndex){el.classList.add("dealing");el.style.setProperty("--deal-x",(i===0?"-48px":"48px"));el.style.setProperty("--deal-y",target==="dealerCards"?"68px":"-68px");el.style.setProperty("--deal-rot",i===0?"-13deg":"13deg");el.style.setProperty("--deal-delay",(i*190)+"ms");}const top=document.createElement("span");top.className="rank";top.textContent=c.rank;const suit=document.createElement("span");suit.className="suit";suit.textContent=c.suit;el.append(top,suit);root.append(el);}
 }
+function dealOpeningHands(){
+ const seatIds=["playerCards","ai1Cards","ai2Cards","ai3Cards"];
+ const hands=[player,...aiHands];
+ const firstSeat=secureIndex(seatIds.length);
+ lastDealOrder=[];
+ for(let pass=0;pass<2;pass++){
+  for(let step=0;step<seatIds.length;step++){
+   const seatIndex=(firstSeat+step)%seatIds.length;
+   hands[seatIndex].push(deck.pop());
+   lastDealOrder.push(seatIds[seatIndex]);
+  }
+ }
+}
 function animateDealerToss(mode=true){
  const source=document.querySelector(".deck-launch");if(!source)return;
  const sr=source.getBoundingClientRect(),sx=sr.left+sr.width/2,sy=sr.top+sr.height/2;
@@ -213,7 +226,14 @@ function animateDealerToss(mode=true){
  if(mode==="draw"){
   const cards=$("playerCards").querySelectorAll(".card");const el=cards[cards.length-1];if(el)targets.push({el,delay:0,seat:1});
  }else{
-  document.querySelectorAll(".table .cards .card").forEach((el,i)=>targets.push({el,delay:i*145,seat:el.closest("#playerCards")?1:0}));
+  const dealtCount={};
+  lastDealOrder.forEach((seatId,index)=>{
+   const cards=$(seatId).querySelectorAll(".card");
+   const cardIndex=dealtCount[seatId]||0;
+   dealtCount[seatId]=cardIndex+1;
+   const el=cards[cardIndex];
+   if(el)targets.push({el,delay:index*165,seat:seatId==="playerCards"?1:0});
+  });
  }
  targets.forEach(({el,delay,seat})=>{
   const r=el.getBoundingClientRect(),dx=sx-(r.left+r.width/2),dy=sy-(r.top+r.height/2);
@@ -312,13 +332,13 @@ function start(){
   betShares=[currentBet,currentBet,currentBet];
   const unable=aiBalances.findIndex(balance=>balance<currentBet);
   if(unable!==-1){$("gameStatus").textContent="NEO AI "+(unable+1)+" มีเหรียญไม่พอเดิมพัน "+currentBet+" เหรียญ กรุณาออกจากห้องแล้วเข้าใหม่เพื่อเริ่มยอดใหม่";$("gameStatus").className="status bad";return;}
-  playerBalance-=totalStake;aiBalances=aiBalances.map(balance=>balance-currentBet);deck=newDeck();player=[deck.pop(),deck.pop()];aiHands=[0,1,2].map(()=>[deck.pop(),deck.pop()]);
+  playerBalance-=totalStake;aiBalances=aiBalances.map(balance=>balance-currentBet);deck=newDeck();player=[];aiHands=[[],[],[]];dealOpeningHands();
   round++;finished=false;playerDone=false;
   aiHands.forEach(hand=>{if(handInfo(hand).type!=="pok"&&points(hand)<=5)hand.push(deck.pop());});
   AudioFX.deal();render(false,true);$("startBtn").disabled=true;
   if(handInfo(player).type==="pok"){finish();return;}
   $("drawBtn").disabled=false;$("standBtn").disabled=false;
-  $("gameStatus").textContent="เดิมพัน "+currentBet+" เหรียญต่อ AI • รวม "+totalStake+" เหรียญ • เลือกจั่วใบที่ 3 หรือกดพอ แล้วเทียบกับ NEO AI ทั้ง 3 คน";
+  $("gameStatus").textContent="ระบบสุ่มที่นั่งเริ่มแจกและแจกไพ่ทีละใบ • เดิมพัน "+currentBet+" เหรียญต่อ AI รวม "+totalStake+" เหรียญ • เลือกจั่วหรือพอ";
  }catch(e){$("gameStatus").textContent="เกิดข้อผิดพลาดในการแจกไพ่ กรุณาลองเริ่มรอบใหม่";$("gameStatus").className="status bad";}
 }
 $("startBtn").addEventListener("click",start);
