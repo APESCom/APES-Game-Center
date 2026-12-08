@@ -1786,13 +1786,25 @@ async function convertSilverToGold(event) {
 
 function qrTlv(tag,value){const v=String(value);return tag+String(v.length).padStart(2,"0")+v;}
 function promptPayPayload(proxy,amount,reference){
- let id=String(proxy||"").replace(/[^0-9]/g,"");
- if(id.length===10&&id.startsWith("0"))id="0066"+id.slice(1);
- if(!((id.length===13)||(id.length===13&&id.startsWith("0066"))))throw new Error("เลข PromptPay ต้องเป็นเบอร์มือถือ 10 หลักหรือเลขประจำตัว 13 หลัก");
- const proxyType=(id.startsWith("0066")&&id.length===13)?"01":"02";
- const merchant=qrTlv("00","A000000677010111")+qrTlv(proxyType,id);
- let payload=qrTlv("00","01")+qrTlv("01","12")+qrTlv("29",merchant)+qrTlv("53","764")+qrTlv("54",Number(amount).toFixed(2))+qrTlv("58","TH")+qrTlv("59","APES COMPUTER")+qrTlv("60","NAN")+qrTlv("62",qrTlv("05",String(reference).replace(/-/g,"").slice(0,20)))+"6304";
- let crc=0xFFFF;for(let i=0;i<payload.length;i++){crc^=payload.charCodeAt(i)<<8;for(let j=0;j<8;j++)crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);crc&=0xFFFF;}
+ const id=String(proxy||"").replace(/[^0-9]/g,"");
+ let proxyTag="";
+ if(id.length===10&&id.startsWith("0")){proxyTag="01";}
+ else if(id.length===13){proxyTag="02";}
+ else if(id.length===15){proxyTag="03";}
+ else throw new Error("เลข PromptPay ต้องเป็นเบอร์มือถือ 10 หลัก เลขประจำตัว 13 หลัก หรือ E-Wallet ID 15 หลัก");
+ const normalizedId=(proxyTag==="01")?"0066"+id.slice(1):id;
+ const value=Number(amount);
+ if(!Number.isFinite(value)||value<0.01||value>9999999999.99)throw new Error("ยอดชำระไม่ถูกต้อง");
+ const ref=String(reference||"").replace(/[^0-9a-f]/gi,"").slice(0,20).toUpperCase();
+ const merchant=qrTlv("00","A000000677010111")+qrTlv(proxyTag,normalizedId);
+ const additional=ref?qrTlv("62",qrTlv("05",ref)):"";
+ let payload=qrTlv("00","01")+qrTlv("01","12")+qrTlv("29",merchant)+qrTlv("52","0000")+qrTlv("53","764")+qrTlv("54",value.toFixed(2))+qrTlv("58","TH")+qrTlv("59","APES COMPUTER")+qrTlv("60","NAN")+additional+"6304";
+ let crc=0xFFFF;
+ for(let i=0;i<payload.length;i++){
+  crc^=payload.charCodeAt(i)<<8;
+  for(let j=0;j<8;j++)crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);
+  crc&=0xFFFF;
+ }
  return payload+crc.toString(16).toUpperCase().padStart(4,"0");
 }
 function showTopupQr(settings,amount,orderId){
@@ -1812,12 +1824,11 @@ function showTopupQr(settings,amount,orderId){
   const qrWrap=document.createElement("div");
   qrWrap.style.cssText="width:260px;max-width:100%;margin:0 auto";
   root.append(qrWrap);
-  // Exact static PromptPay QR payload decoded from the owner's supplied QR image.
-  const promptPayStaticPayload="00020101021129390016A000000677010111031500499909082238753037645802TH63047C99";
-  new QRCode(qrWrap,{text:promptPayStaticPayload,width:260,height:260,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+  const payload=promptPayPayload(settings.promptpay_id,amount,orderId);
+  new QRCode(qrWrap,{text:payload,width:260,height:260,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
   const note=document.createElement("p");
-  note.textContent="สแกน QR แล้วกรอกยอดโอนให้ตรงกับรายการเติม Gold ทุกบาท (QR นี้ไม่ได้ฝังยอดเงิน)";
-  note.style.cssText="color:#173b59;font-weight:700;text-align:center;max-width:300px;margin:10px auto 0";
+  note.textContent="QR นี้กำหนดยอด "+Number(amount).toLocaleString("th-TH",{minimumFractionDigits:2,maximumFractionDigits:2})+" บาทแล้ว โปรดตรวจชื่อผู้รับและยอดเงินในแอปธนาคารก่อนยืนยันโอน";
+  note.style.cssText="color:#173b59;font-weight:700;text-align:center;max-width:320px;margin:10px auto 0";
   root.append(note);root.style.display="block";
  }catch(error){
   const note=document.createElement("div");note.textContent=error.message;root.append(note);root.style.display="block";
