@@ -24,6 +24,7 @@
   document.body.appendChild(root);
   const $ = s => root.querySelector(s);
   const panel = $('.neo-panel'), launcher = $('.neo-launcher'), messages = $('.neo-messages'), input = $('.neo-form textarea');
+  root.querySelectorAll('.neo-avatar,.neo-mini-avatar').forEach(img=>img.addEventListener('error',()=>{img.style.display='none';const fallback=document.createElement('span');fallback.className='neo-avatar-fallback';fallback.textContent='🐒';img.parentNode.appendChild(fallback);},{once:true}));
   launcher.addEventListener('click', () => { panel.hidden = !panel.hidden; launcher.classList.toggle('neo-active',!panel.hidden); if(!panel.hidden) input.focus(); });
   $('.neo-close').addEventListener('click',()=>{panel.hidden=true;launcher.classList.remove('neo-active')});
   function addMessage(text, who) { const el=document.createElement('div');el.className='neo-msg '+(who==='user'?'neo-user':'neo-bot');el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el; }
