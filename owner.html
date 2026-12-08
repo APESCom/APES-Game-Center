@@ -264,6 +264,25 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
       </section>
 
       <section class="panel full">
+        <h2>💳 APES GOLD TOP-UP — ตั้งค่ารับเงินและตรวจสลิป</h2>
+        <p class="small">ระบบคิด 1 บาท = 1 Gold และโบนัสต่อรายการ: 100–999 บาท +2, 1,000–4,999 บาท +5, ตั้งแต่ 5,000 บาท +10 Gold • เติมเข้ากระเป๋าเมื่อผู้ดูแลตรวจยอดเงินจริงแล้วเท่านั้น</p>
+        <form id="topupSettingsForm" class="form-grid">
+          <div><label for="topupPaymentMethod">ช่องทางรับเงิน</label><select id="topupPaymentMethod"><option value="bank_transfer">โอนบัญชีธนาคาร</option><option value="promptpay">PromptPay</option></select></div>
+          <div><label for="topupBankName">ธนาคาร</label><input id="topupBankName" maxlength="80"></div>
+          <div><label for="topupAccountName">ชื่อบัญชี</label><input id="topupAccountName" maxlength="100"></div>
+          <div><label for="topupAccountNumber">เลขบัญชี</label><input id="topupAccountNumber" maxlength="40"></div>
+          <div><label for="topupPromptpayId">เลข PromptPay</label><input id="topupPromptpayId" maxlength="30"></div>
+          <div class="full"><label for="topupInstructions">คำแนะนำการโอน</label><textarea id="topupInstructions" rows="2" maxlength="500"></textarea></div>
+          <div class="full"><label><input id="topupEnabled" type="checkbox"> เปิดรับเติม Gold ผ่านระบบ</label></div>
+          <div class="full"><button type="submit" id="topupSettingsSave">บันทึกการตั้งค่ารับเงิน</button></div>
+        </form>
+        <div class="status" id="topupSettingsStatus" role="status"></div>
+        <h3 style="margin-top:20px">รายการแนบสลิปรอตรวจสอบ</h3>
+        <div class="table-wrap"><table><thead><tr><th>สมาชิก</th><th>ยอดโอน</th><th>Gold ที่จะได้รับ</th><th>สลิป</th><th>ตรวจสอบ</th></tr></thead><tbody id="topupReviewTable"></tbody></table></div>
+        <div class="status" id="topupReviewStatus" role="status"></div>
+      </section>
+
+      <section class="panel full">
         <h2>🟡 Gold Treasury — คลังเหรียญทองส่วนกลาง</h2>
         <p class="small">คลังนี้รับ Gold จากการรับซื้อคืนสมาชิกผ่าน LINE หลังแอดมินยืนยันการจ่ายเงินจริง และใช้เป็นแหล่งแลก Silver กับ Gold / จ่ายรางวัลทัวร์นาเมนต์ โดย Gold ที่กันไว้สำหรับรางวัลจะไม่ถูกนำไปแลกให้สมาชิกคนอื่น</p>
         <div class="rule-summary" id="coinTreasurySummary">กำลังโหลดคลังส่วนกลาง...</div>
@@ -386,6 +405,7 @@ async function loadDashboard() {
     renderAudit(data.audit || []);
     await loadAmathDashboard();
     await loadTreasuryDashboard();
+loadTopupDashboard();
     setStatus("loginStatus", "ยืนยันสิทธิ์ Owner สำเร็จ", "good");
   } catch (error) {
     el("dashboard").classList.add("hidden");
@@ -801,6 +821,61 @@ async function loadTreasuryDashboard(){
   try{const data=await coinApi("owner_treasury_dashboard");renderTreasuryDashboard(data);setStatus("coinTreasuryStatus","อัปเดตคลัง Gold และประวัติการรับซื้อคืนแล้ว","good");}
   catch(error){setStatus("coinTreasuryStatus",error.message,"bad");}
 }
+
+async function loadTopupDashboard(){
+ try{
+  const data=await coinApi("owner_topup_dashboard");
+  const s=data.settings||{};
+  el("topupPaymentMethod").value=s.payment_method||"bank_transfer";
+  el("topupBankName").value=s.bank_name||"";
+  el("topupAccountName").value=s.account_name||"";
+  el("topupAccountNumber").value=s.account_number||"";
+  el("topupPromptpayId").value=s.promptpay_id||"";
+  el("topupInstructions").value=s.instructions||"";
+  el("topupEnabled").checked=s.is_enabled===true;
+  const body=el("topupReviewTable");body.replaceChildren();
+  for(const item of data.orders||[]){
+   const tr=document.createElement("tr");
+   const member=document.createElement("td");member.textContent=item.display_name+" (@"+(item.username||"—")+")";
+   const amount=document.createElement("td");amount.textContent=fmt(item.amount_thb)+" บาท";
+   const gold=document.createElement("td");gold.textContent=fmt(item.total_gold)+" Gold (ฐาน "+fmt(item.base_gold)+" + โบนัส "+fmt(item.bonus_gold)+")";
+   const slip=document.createElement("td");
+   if(item.slip_url){const a=document.createElement("a");a.href=item.slip_url;a.target="_blank";a.rel="noopener";a.textContent="เปิดดูสลิป";slip.append(a);}else slip.textContent="ไม่พบไฟล์";
+   const actions=document.createElement("td");
+   const approve=document.createElement("button");approve.textContent="ยืนยันยอดเข้า / เติม Gold";
+   approve.addEventListener("click",async()=>{
+    if(!confirm("ตรวจสอบยอดเงินเข้าบัญชีจากธนาคารแล้วใช่หรือไม่? ระบบจะเติม "+fmt(item.total_gold)+" Gold ให้สมาชิกทันที"))return;
+    approve.disabled=true;
+    try{await coinApi("owner_process_topup",{order_id:item.id,decision:"approve"});await loadTopupDashboard();setStatus("topupReviewStatus","เติม Gold สำเร็จตามสลิปและยอดโอนที่ตรวจสอบแล้ว","good");}
+    catch(error){setStatus("topupReviewStatus",error.message,"bad");approve.disabled=false;}
+   });
+   const reject=document.createElement("button");reject.className="secondary";reject.textContent="ปฏิเสธสลิป";
+   reject.addEventListener("click",async()=>{
+    const note=prompt("ระบุเหตุผลที่ปฏิเสธสลิป (ไม่บังคับ)","");if(note===null)return;
+    reject.disabled=true;
+    try{await coinApi("owner_process_topup",{order_id:item.id,decision:"reject",review_note:note});await loadTopupDashboard();setStatus("topupReviewStatus","ปฏิเสธรายการแล้ว ไม่มีการเติม Gold","good");}
+    catch(error){setStatus("topupReviewStatus",error.message,"bad");reject.disabled=false;}
+   });
+   actions.append(approve,reject);tr.append(member,amount,gold,slip,actions);body.append(tr);
+  }
+  if(!(data.orders||[]).length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="ไม่มีสลิปรอตรวจสอบ";tr.append(td);body.append(tr);}
+  setStatus("topupSettingsStatus",s.is_enabled?"ระบบเติม Gold เปิดรับรายการ":"ระบบเติม Gold ยังปิดอยู่");
+ }catch(error){setStatus("topupSettingsStatus",error.message,"bad");}
+}
+el("topupSettingsForm").addEventListener("submit",async event=>{
+ event.preventDefault();const button=el("topupSettingsSave");setBusy(button,true);
+ try{
+  await coinApi("owner_save_topup_settings",{
+   payment_method:el("topupPaymentMethod").value,bank_name:el("topupBankName").value,
+   account_name:el("topupAccountName").value,account_number:el("topupAccountNumber").value,
+   promptpay_id:el("topupPromptpayId").value,instructions:el("topupInstructions").value,
+   is_enabled:el("topupEnabled").checked
+  });
+  setStatus("topupSettingsStatus","บันทึกการตั้งค่ารับเงินแล้ว","good");
+ }catch(error){setStatus("topupSettingsStatus",error.message,"bad");}
+ finally{setBusy(button,false);}
+});
+
 async function amathApi(action, data = {}) {
   const { data: result, error } = await client.functions.invoke("apes-amath", { body: { action, ...data } });
   if (error) {
