@@ -148,6 +148,11 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
    <button id="realLoginBtn">เข้าสู่ระบบ</button>
   </div>
  </div>
+ <div id="realInviteArea" class="panel" hidden style="margin:12px 0;background:#101d2e;border-color:#c99b42">
+  <b style="color:#ffe0a0">🔐 พื้นที่ทดสอบเฉพาะผู้ได้รับเชิญ</b>
+  <p class="note">กรอกรหัสเชิญที่เจ้าของห้องส่งให้ เพื่อปลดล็อกห้องแข่งขัน Gold</p>
+  <div class="real-auth"><input id="realInviteCode" type="text" maxlength="20" autocomplete="off" placeholder="รหัสเชิญ APES"><button id="realRedeemBtn">ยืนยันรหัสเชิญ</button></div>
+ </div>
  <div class="real-info"><span id="realMemberLabel">กรุณาเข้าสู่ระบบเพื่อดูห้องเงินจริง</span><span class="real-balance" id="realGoldBalance">Gold: —</span></div>
  <div class="real-custom" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px">
   <label for="realCustomStake">กำหนดเดิมพันเอง (Gold)</label>
@@ -451,7 +456,7 @@ updateDeckCounter();
  const SUPABASE_KEY="sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const API=SUPABASE_URL+"/functions/v1/apes-pokdeng-real";
- let session=null,currentMatchId=localStorage.getItem("apesPokdengRealMatch")||"",poller=null,lastState=null;
+ let session=null,currentMatchId=localStorage.getItem("apesPokdengRealMatch")||"",poller=null,lastState=null,hasRealAccess=false;
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const money=n=>Number(n||0).toFixed(2).replace(/\.00$/,"");
  function msg(t,bad=false){$("realGameMessage").textContent=t;$("realGameMessage").style.color=bad?"#ff9b9b":"#c8d6e5";}
@@ -461,7 +466,9 @@ updateDeckCounter();
    invalid_stake:"เดิมพันต้องอยู่ระหว่าง 10 ถึง 100,000 Gold และใช้ทศนิยมได้ไม่เกิน 2 ตำแหน่ง",
    not_your_turn:"ยังไม่ถึงตาของคุณ",player_already_stood:"คุณเลือกพอไปแล้ว",hand_already_full:"คุณมีไพ่ครบ 3 ใบแล้ว",
    match_not_active:"รอบนี้ไม่ได้อยู่ในสถานะกำลังเล่น",player_not_in_match:"ไม่พบที่นั่งของคุณในห้องนี้",
-   invalid_room_request:"ข้อมูลห้องไม่ถูกต้อง",real_wagering_paused:"ระบบพักการรับเดิมพันชั่วคราว",server_error:"เซิร์ฟเวอร์ขัดข้อง กรุณาลองใหม่"}[code]||code||"เกิดข้อผิดพลาด");
+   invalid_room_request:"ข้อมูลห้องไม่ถูกต้อง",real_wagering_paused:"ระบบพักการรับเดิมพันชั่วคราว",
+   invite_required:"ห้องนี้เปิดเฉพาะสมาชิกที่ได้รับรหัสเชิญ",invalid_invite_code:"รหัสเชิญไม่ถูกต้อง หมดอายุ หรือถูกใช้ครบจำนวนแล้ว",
+   server_error:"เซิร์ฟเวอร์ขัดข้อง กรุณาลองใหม่"}[code]||code||"เกิดข้อผิดพลาด");
  }
  async function call(action,extra={}){
   if(!session?.access_token)throw new Error("authentication_required");
@@ -479,8 +486,10 @@ updateDeckCounter();
    $("realMemberLabel").textContent="สมาชิก: "+(session.user.email||"เข้าสู่ระบบแล้ว");
    $("realLogoutBtn").onclick=async()=>{await sb.auth.signOut();session=null;currentMatchId="";localStorage.removeItem("apesPokdengRealMatch");await refreshSession();};
    await loadLobby();
-   if(currentMatchId){await loadState();if(lastState&&["waiting","active"].includes(lastState.match.status))startPolling();}
+   if(hasRealAccess&&currentMatchId){await loadState();if(lastState&&["waiting","active"].includes(lastState.match.status))startPolling();}
   }else{
+   hasRealAccess=false;
+   $("realInviteArea").hidden=true;
    $("realMemberLabel").textContent="กรุณาเข้าสู่ระบบเพื่อดูห้องเงินจริง";
    $("realGoldBalance").textContent="Gold: —";
    $("realRoomList").innerHTML="";
@@ -495,6 +504,8 @@ updateDeckCounter();
  async function loadLobby(){
   try{
    const d=await call("lobby");
+   hasRealAccess=true;
+   $("realInviteArea").hidden=true;
    $("realGoldBalance").textContent="Gold: "+money(d.gold_balance);
    $("realRoomList").innerHTML=(d.rooms||[]).map(r=>{
     const fixed=r.fixed_stake==null?"กำหนดเอง":money(r.fixed_stake)+" Gold";
@@ -504,6 +515,29 @@ updateDeckCounter();
    $("realRoomList").querySelectorAll("button[data-room]").forEach(b=>b.onclick=()=>joinRoom(b.dataset.room));
    const matches=(d.matches||[]).filter(m=>m.status==="waiting");
    $("realLobbyMatches").innerHTML=matches.length?'<div class="note">ห้องกำลังรอผู้เล่น: '+matches.map(m=>esc(m.room_key.toUpperCase())+" • "+esc(m.player_count)+"/4 คน • "+money(m.stake)+" Gold").join(" | ")+'</div>':"";
+  }catch(e){
+   if(e.message==="invite_required"){
+    hasRealAccess=false;
+    $("realGoldBalance").textContent="Gold: —";
+    $("realRoomList").innerHTML="";
+    $("realLobbyMatches").innerHTML="";
+    $("realCurrentMatch").innerHTML="";
+    $("realInviteArea").hidden=false;
+    msg("พื้นที่ทดสอบนี้จำกัดเฉพาะเพื่อนที่ได้รับรหัสเชิญ",true);
+   }else msg(translate(e.message),true);
+  }
+ }
+ async function redeemInvite(){
+  try{
+   const code=$("realInviteCode").value.trim().toUpperCase();
+   if(!code)throw new Error("invalid_invite_code");
+   await call("redeem",{invite_code:code});
+   $("realInviteCode").value="";
+   $("realInviteArea").hidden=true;
+   hasRealAccess=true;
+   msg("ยืนยันรหัสสำเร็จ ยินดีต้อนรับสู่สนามทดสอบ APES");
+   await loadLobby();
+   if(currentMatchId)await loadState();
   }catch(e){msg(translate(e.message),true);}
  }
  async function joinRoom(room){
@@ -550,6 +584,7 @@ updateDeckCounter();
  }
  function startPolling(){stopPolling();poller=setInterval(async()=>{await loadState();await loadLobby();},2500);}
  function stopPolling(){if(poller){clearInterval(poller);poller=null;}}
+ $("realRedeemBtn").onclick=redeemInvite;
  sb.auth.onAuthStateChange((_event,newSession)=>{session=newSession;});
  refreshSession();
 })();
