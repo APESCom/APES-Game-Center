@@ -66,7 +66,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .card.special-card{animation:cardLegend .9s ease-in-out 2;outline:2px solid #ffe27a;outline-offset:2px}
 @keyframes cardLegend{50%{transform:translateY(-9px) scale(1.07);box-shadow:0 0 25px #ffe27acc}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
-@media(max-width:650px){.rooms{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.card{width:59px;height:84px}.seat{min-height:115px}.table{border-width:5px}}
+@media(max-width:650px){.rooms{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.card{width:59px;height:84px}.seat{min-height:115px}.table{border-width:5px}}.practice-wallet{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.practice-balance{font-size:34px;font-weight:1000;color:#67efa5}.bet-control{display:grid;gap:6px;min-width:170px}.bet-control label{font-size:12px;color:var(--muted);font-weight:800}.bet-control select{padding:11px;border:1px solid #4a765e;border-radius:9px;background:#0b1728;color:#fff;font-weight:800}.ai-seat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ai-seat-row .seat{min-width:0}.human-seat{border-top:1px solid #ffffff35;margin-top:5px;padding-top:16px}.seat-label{font-size:11px}.ai-seat-row .cards{gap:5px}.ai-seat-row .card{width:clamp(43px,6vw,61px);height:84px}@media(max-width:560px){.ai-seat-row{grid-template-columns:1fr}.ai-seat-row .seat{min-height:100px}.ai-seat-row .cards{min-height:72px}.practice-balance{font-size:28px}}
 .audio-controls{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0 2px}.audio-label{font-size:11px;font-weight:900;letter-spacing:1.2px;color:#b8d8ce}.audio-btn{padding:9px 13px;font-size:12px}.audio-btn[aria-pressed="false"]{opacity:.58;border-style:dashed}@media(max-width:480px){.audio-controls{gap:7px}.audio-btn{flex:1;min-width:130px}}
 
 /* APES deal animation: cards launch from the center deck toward each seat */
@@ -97,59 +97,36 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 <body>
 <header><a class="brand" href="index.html">APES <span>GAME CENTER</span></a><nav class="nav"><a href="index.html">หน้าแรก</a><a href="games.html">รวมเกม</a><a href="othello.html">Othello</a></nav></header>
 <main>
-<section class="hero"><div class="kicker">APES CARD GAME • PRACTICE MODE</div><h1>🃏 POK <span>DENG</span> BATTLE</h1><p>แข่งขันออนไลน์ด้วย Green Test Coins หรือฝึกเล่นกับ NEO AI • ไพ่ 52 ใบ</p></section>
-<section class="panel" id="testRooms">
-<h2>🟢 ห้องแข่งขันทดสอบออนไลน์</h2>
-<p>ใช้ Green Test Coins เท่านั้น • สมาชิกเริ่มต้น 1,000 เหรียญ • ไม่เกี่ยวข้องกับ Gold / Silver และแลกเป็นสินค้าไม่ได้</p>
-<div id="testLogin">
-  <form id="testLoginForm" class="test-login">
-    <label for="testEmail">อีเมลสมาชิก</label><input id="testEmail" type="email" autocomplete="username" required placeholder="อีเมลที่ใช้เข้าสู่ระบบ APES">
-    <label for="testPassword">รหัสผ่าน</label><input id="testPassword" type="password" autocomplete="current-password" required placeholder="รหัสผ่านสมาชิก">
-    <button class="btn" type="submit">เข้าสู่ระบบเพื่อแข่งขัน</button>
-  </form>
-  <p class="note">ใช้บัญชีสมาชิก APES เดิม หากเข้าสู่ระบบในเว็บไซต์นี้อยู่แล้ว ระบบจะเชื่อมต่อให้อัตโนมัติ</p>
-</div>
-<div id="testLobby" hidden>
-  <div class="test-wallet"><span>ยอดเหรียญทดลองของคุณ</span><strong><span id="greenBalance">1,000</span> 🟢</strong><button type="button" id="testSignOut" class="btn secondary">ออกจากระบบ</button></div>
-  <div class="test-room-grid">
-    <div class="test-room"><b>BRONZE ROOM</b><strong>10 🟢</strong><small>ห้องเริ่มต้น</small><button class="btn" data-test-tier="bronze">ค้นหาคู่แข่ง</button></div>
-    <div class="test-room"><b>SILVER ROOM</b><strong>25 🟢</strong><small>ห้องระดับกลาง</small><button class="btn" data-test-tier="silver">ค้นหาคู่แข่ง</button></div>
-    <div class="test-room"><b>GOLD ROOM</b><strong>50 🟢</strong><small>ห้องระดับสูง</small><button class="btn" data-test-tier="gold">ค้นหาคู่แข่ง</button></div>
-  </div>
-  <div id="testRoomStatus" class="status" role="status" aria-live="polite">เลือกห้องเพื่อค้นหาคู่แข่งออนไลน์</div>
-  <div id="testWaiting" class="test-waiting" hidden></div>
-  <div id="testMatch" class="test-match" hidden>
-    <div class="test-match-head"><b>🃏 ป๊อกเด้งออนไลน์</b><span id="testMatchMeta"></span></div>
-    <div class="test-seats">
-      <div><small id="testOpponentName">คู่แข่ง</small><div id="testOpponentCards" class="test-cards"></div><span id="testOpponentState" class="note"></span></div>
-      <div class="test-vs">VS</div>
-      <div><small>คุณ</small><div id="testYourCards" class="test-cards"></div><span id="testYourState" class="note"></span></div>
-    </div>
-    <div id="testMatchStatus" class="status"></div>
-    <div class="actions"><button id="testDraw" class="btn" type="button">จั่วใบที่ 3</button><button id="testStand" class="btn secondary" type="button">พอ / อยู่</button></div>
-    <p class="note">ระบบแจกไพ่และตัดสินผลที่เซิร์ฟเวอร์ • เมื่อทั้งสองฝ่ายหยุดแล้ว ระบบสรุปผลและอัปเดตเฉพาะเหรียญทดลองสีเขียว</p>
-  </div>
-  <div id="testWaitingRooms" class="note"></div>
-</div>
+<section class="hero"><div class="kicker">APES CARD GAME • FREE PRACTICE</div><h1>🃏 POK <span>DENG</span> BATTLE</h1><p>ห้องฝึกฟรี 4 ที่นั่ง • คุณ 1 คน ปะทะ NEO AI 3 คน • ไพ่ 52 ใบ</p></section>
+<section class="panel practice-wallet">
+ <div><div class="note">GREEN TEST COINS • เครดิตจำลองเฉพาะเกมฝึกนี้</div><div class="practice-balance"><span id="greenBalance">1,000</span> 🟢</div></div>
+ <div class="bet-control"><label for="betAmount">เดิมพันต่อคู่แข่ง AI</label><select id="betAmount"><option value="10">10 เหรียญ</option><option value="25">25 เหรียญ</option><option value="50">50 เหรียญ</option><option value="100">100 เหรียญ</option></select></div>
+ <div class="note">เริ่มต้น 1,000 เหรียญทุกครั้งที่เข้าเกม • ไม่มีบัญชีกระเป๋า ไม่มีธุรกรรม และไม่เชื่อม Gold / Silver</div>
 </section>
 <section class="panel">
-<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">โต๊ะฝึกกับ NEO AI</h2><span id="roundNo" class="note">พร้อมเริ่มเกม</span></div>
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">โต๊ะฝึก 4 ที่นั่งกับ NEO AI</h2><span id="roundNo" class="note">พร้อมเริ่มเกม</span></div>
 <div class="table" style="margin-top:14px">
-<div class="seat"><div class="seat-label">🤖 NEO AI</div><div id="dealerCards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="dealerScore">แต้ม: —</div></div>
+<div class="ai-seat-row">
+ <div class="seat"><div class="seat-label">🤖 NEO AI • 01</div><div id="ai1Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai1Score">แต้ม: —</div></div>
+ <div class="seat"><div class="seat-label">🤖 NEO AI • 02</div><div id="ai2Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai2Score">แต้ม: —</div></div>
+ <div class="seat"><div class="seat-label">🤖 NEO AI • 03</div><div id="ai3Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai3Score">แต้ม: —</div></div>
+</div>
 <div class="middle"><div class="deck-launch" aria-hidden="true"></div><span>♠ ♥ ♦ ♣</span><b>POK DENG TABLE</b><span>♣ ♦ ♥ ♠</span><div class="deck-counter" role="status" aria-live="polite"><span class="deck-counter-icon">🂠</span><span><small>ไพ่คงเหลือในกอง</small><strong id="deckRemaining">52 ใบ</strong></span></div></div>
-<div class="seat"><div class="seat-label">👤 YOU</div><div id="playerCards" class="cards"></div><div class="score" id="playerScore">แต้ม: —</div></div>
+<div class="seat human-seat"><div class="seat-label">👤 YOU • ผู้เล่น</div><div id="playerCards" class="cards"></div><div class="score" id="playerScore">แต้ม: —</div></div>
 </div>
 <div class="audio-controls" aria-label="ตั้งค่าเสียง"><span class="audio-label">🎧 GAME AUDIO</span><button type="button" id="musicBtn" class="btn secondary audio-btn" aria-pressed="true">♫ ดนตรี: เปิด</button><button type="button" id="soundBtn" class="btn secondary audio-btn" aria-pressed="true">🔊 เอฟเฟกต์: เปิด</button></div>
 <div class="actions"><button id="startBtn" class="btn">🃏 เริ่มแจกไพ่</button><button id="drawBtn" class="btn secondary" disabled>จั่วใบที่ 3</button><button id="standBtn" class="btn secondary" disabled>พอ / อยู่</button></div>
-<div id="gameStatus" class="status" role="status" aria-live="polite">กดเริ่มแจกไพ่เพื่อเล่นรอบใหม่</div>
+<div id="gameStatus" class="status" role="status" aria-live="polite">กดเริ่มแจกไพ่เพื่อเล่นกับ NEO AI ทั้ง 3 คน</div>
 <div id="resultBanner" class="result-banner" aria-live="polite"><div class="result-title" id="resultTitle"></div><div class="result-sub" id="resultSub"></div></div>
 </section>
-<section class="panel"><h2>กติกาโหมดฝึก</h2><div class="rules">
+<section class="panel"><h2>กติกาห้องฝึก</h2><div class="rules">
+<div class="rule"><b>ผู้เล่น 4 ที่นั่ง</b>ผู้เล่นจริง 1 คน และ NEO AI 3 คน เล่นพร้อมกันในโต๊ะเดียว</div>
+<div class="rule"><b>เหรียญเขียวจำลอง</b>เริ่มต้น 1,000 เหรียญ เดิมพันแยกกับ AI แต่ละคน ไม่มีมูลค่าเงินจริง</div>
+<div class="rule"><b>การคิดผลเดิมพัน</b>เริ่มรอบหักเงินเดิมพัน 3 คู่ • ชนะคู่ใดรับคืน 2 เท่าของเดิมพันคู่นั้น • เสมอคืนเดิมพัน • แพ้เสียเดิมพัน</div>
+<div class="rule"><b>เริ่มใหม่เมื่อหมด</b>เมื่อเหรียญหมดให้ออกจากหน้าเกมแล้วเข้าใหม่ ยอดจะเริ่ม 1,000 เหรียญอีกครั้ง</div>
 <div class="rule"><b>การนับแต้ม</b>ไพ่ A นับ 1, ไพ่ 2–9 นับตามหน้า, 10/J/Q/K นับ 0 แล้วใช้เลขหลักหน่วย</div>
-<div class="rule"><b>ป๊อก 8 / ป๊อก 9</b>ไพ่สองใบแรกได้ 8 หรือ 9 แต้ม ถือว่าป๊อกและจบทันที ป๊อก 9 ชนะป๊อก 8</div>
-<div class="rule"><b>จั่วใบที่ 3</b>ผู้เล่นเลือกจั่วเพิ่มได้หนึ่งใบ หรือกดพอเพื่อหยุด</div>
-<div class="rule"><b>ลำดับไพ่พิเศษ</b>ป๊อก 9/8 &gt; ตอง &gt; เรียงสี &gt; สองเด้ง &gt; สามเด้ง &gt; เรียง &gt; เซียน &gt; แต้มธรรมดา</div><div class="rule"><b>ตัวคูณจำลอง</b>ธรรมดา/ป๊อก ×1 • สองเด้ง ×2 • สามเด้ง/เรียง/เซียน ×3 • ตอง/เรียงสี ×5</div><div class="rule"><b>AI จั่ว</b>หากไม่มีป๊อก NEO AI จั่วเมื่อแต้มสองใบแรกไม่เกิน 5 เป็นกติกาตัวอย่างเพื่อการฝึก</div>
-</div><p class="note">หมายเหตุ: ตัวคูณเป็นข้อมูลจำลองเพื่อเรียนรู้กติกาเท่านั้น ไม่ใช่การจ่ายเงินจริงหรือ Gold และไม่ถูกนำไปคำนวณการโอนเหรียญ กติกาป๊อกเด้งอาจต่างกันตามแต่ละวง ชุดนี้กำหนดเป็นกติกามาตรฐานของเกมฝึก ไม่มีการเดิมพัน ไม่มีการหัก Gold และไม่มีการจ่ายรางวัลตามผลแพ้ชนะ</p></section>
+<div class="rule"><b>ลำดับไพ่พิเศษ</b>ป๊อก 9/8 &gt; ตอง &gt; เรียงสี &gt; สองเด้ง &gt; สามเด้ง &gt; เรียง &gt; เซียน &gt; แต้มธรรมดา</div>
+</div><p class="note">เครดิตนี้อยู่ในหน่วยความจำของหน้าเกมเท่านั้น ไม่สร้างกระเป๋า ไม่บันทึกธุรกรรม ไม่ใช้บัญชีสมาชิก และไม่เกี่ยวข้องกับเหรียญทอง เหรียญเงิน หรือรางวัลใด ๆ</p></section>
 </main>
 <script>
 "use strict";
@@ -173,7 +150,7 @@ function result(type,won){if(!ctx)return;if(type==="pok"&&won){[659,831,988,1318
 return{init,deal,draw,stand,reveal,result,toggleMusic,toggleSfx};})();
 const suits=[{s:"♠",red:false},{s:"♥",red:true},{s:"♦",red:true},{s:"♣",red:false}];
 const ranks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
-let deck=[],player=[],dealer=[],round=0,finished=true,playerDone=false;
+let deck=[],player=[],aiHands=[[],[],[]],round=0,finished=true,playerDone=false,greenBalance=1000,currentBet=10;
 const $=id=>document.getElementById(id);
 function secureIndex(max){
   if(!Number.isInteger(max)||max<1||max>0x100000000)throw new Error("invalid_random_range");
@@ -244,18 +221,20 @@ function animateDealerToss(mode=true){
  });
 }
 function updateDeckCounter(){const el=$("deckRemaining");if(el)el.textContent=deck.length+" ใบ";}
-function render(showDealer=false,dealAnimation=false){
+function render(showAll=false,dealAnimation=false){
  updateDeckCounter();
- renderCards("playerCards",player,false,dealAnimation===true?-2:dealAnimation==="draw"?player.length-1:-1);renderCards("dealerCards",dealer,!showDealer,dealAnimation===true?-2:-1);
+ renderCards("playerCards",player,false,dealAnimation===true?-2:dealAnimation==="draw"?player.length-1:-1);
+ const aiIds=["ai1Cards","ai2Cards","ai3Cards"];
+ aiHands.forEach((hand,i)=>renderCards(aiIds[i],hand,!showAll,dealAnimation===true?-2:-1));
  if(dealAnimation)requestAnimationFrame(()=>requestAnimationFrame(()=>animateDealerToss(dealAnimation)));
- if(showDealer){
-  const pType=handInfo(player).type,dType=handInfo(dealer).type;
-  if(pType!=="normal")$("playerCards").querySelectorAll(".card").forEach(c=>c.classList.add("special-card"));
-  if(dType!=="normal")$("dealerCards").querySelectorAll(".card").forEach(c=>c.classList.add("special-card"));
+ if(showAll){
+  const all=[["playerCards",player],...aiHands.map((h,i)=>[aiIds[i],h])];
+  all.forEach(([id,hand])=>{if(handInfo(hand).type!=="normal")$(id).querySelectorAll(".card").forEach(c=>c.classList.add("special-card"));});
  }
  $("playerScore").textContent="แต้ม: "+(player.length?label(player):"—");
- $("dealerScore").textContent="แต้ม: "+(showDealer&&dealer.length?label(dealer):"—");
+ aiHands.forEach((hand,i)=>$(["ai1Score","ai2Score","ai3Score"][i]).textContent="แต้ม: "+(showAll&&hand.length?label(hand):"กำลังเล่น"));
  $("roundNo").textContent="รอบที่ "+round;
+ $("greenBalance").textContent=greenBalance.toLocaleString("en-US");
 }
 function clearResultFx(){
  const table=document.querySelector(".table");
@@ -299,29 +278,37 @@ function showResultFx(ph,dh,cmp){
 function effectSoundType(ph,dh,cmp){const h=cmp>0?ph:cmp<0?dh:(ph.type!=="normal"?ph:dh);return h.type;}
 function finish(){
  finished=true;playerDone=true;
- // ไพ่ป๊อกจากสองใบแรกจบเกมทันที; หากไม่มีป๊อก AI จั่วเมื่อแต้ม <= 5
- const dealerPok=dealer.length===2&&handInfo(dealer).type==="pok";
- if(!dealerPok)while(dealer.length<3&&points(dealer)<=5)dealer.push(deck.pop());
+ aiHands.forEach(hand=>{const pok=hand.length===2&&handInfo(hand).type==="pok";if(!pok)while(hand.length<3&&points(hand)<=5&&deck.length)hand.push(deck.pop());});
  render(true);
- const cmp=compareHands(player,dealer);
- const ph=handInfo(player),dh=handInfo(dealer);
- let result=cmp>0?"คุณชนะรอบฝึก! 🎉":cmp<0?"NEO AI ชนะรอบนี้ 🤖":"เสมอกัน 🤝";
- if(cmp>0)result+=" — "+ph.name+" ชนะ "+dh.name;
- else if(cmp<0)result+=" — "+dh.name+" ชนะ "+ph.name;
- else result+=" — "+ph.name+" เทียบ "+dh.name;
- $("gameStatus").textContent=result+" (แต้ม "+ph.points+" : "+dh.points+")";
- $("gameStatus").className="status "+(cmp>0?"good":cmp<0?"bad":"");
- showResultFx(ph,dh,cmp);AudioFX.reveal();AudioFX.result(effectSoundType(ph,dh,cmp),cmp===0?null:cmp>0);
+ const ph=handInfo(player),results=aiHands.map(hand=>({hand,info:handInfo(hand),cmp:compareHands(player,hand)}));
+ let wins=0,losses=0,ties=0,payout=0;
+ results.forEach(r=>{if(r.cmp>0){wins++;payout+=currentBet*2;}else if(r.cmp<0)losses++;else{ties++;payout+=currentBet;}});
+ greenBalance+=payout;
+ const net=payout-currentBet*3;
+ $("gameStatus").textContent="ผลรอบนี้: ชนะ "+wins+" • เสมอ "+ties+" • แพ้ "+losses+" | "+(net>0?"กำไรสุทธิ +":net<0?"ขาดทุนสุทธิ ":"เสมอตัว ")+Math.abs(net)+" เหรียญเขียว";
+ $("gameStatus").className="status "+(net>0?"good":net<0?"bad":"");
+ const best=results.reduce((a,b)=>b.cmp>a.cmp?b:a,results[0]);
+ showResultFx(ph,best.info,best.cmp);
+ $("resultTitle").textContent=wins===3?"🏆 PERFECT TABLE! ชนะ NEO AI ทั้ง 3 คน":wins>losses?"🎉 YOU WIN THE ROUND!":losses>wins?"🤖 NEO AI TAKES THE ROUND":"🤝 ROUND DRAW";
+ $("resultSub").textContent="คุณ: "+ph.name+" • AI 1: "+results[0].info.name+" • AI 2: "+results[1].info.name+" • AI 3: "+results[2].info.name+" • รับคืน "+payout+" เหรียญ";
+ AudioFX.reveal();AudioFX.result(effectSoundType(ph,best.info,best.cmp),best.cmp===0?null:best.cmp>0);
  $("drawBtn").disabled=true;$("standBtn").disabled=true;$("startBtn").disabled=false;
 }
 function start(){
- try{AudioFX.init();clearResultFx();$("resultBanner").className="result-banner";deck=newDeck();player=[deck.pop(),deck.pop()];dealer=[deck.pop(),deck.pop()];round++;finished=false;playerDone=false;AudioFX.deal();render(false,true);
- $("startBtn").disabled=true;
- const pp=points(player),dp=points(dealer);
- if(pp>=8||dp>=8){finish();return;}
- $("drawBtn").disabled=false;$("standBtn").disabled=false;
- $("gameStatus").textContent="เลือกจั่วไพ่ใบที่ 3 หรือกดพอ";
- }catch(e){$("gameStatus").textContent="เบราว์เซอร์ไม่รองรับตัวสุ่มที่ปลอดภัย กรุณาใช้เบราว์เซอร์รุ่นใหม่";$("gameStatus").className="status bad";}
+ try{
+  currentBet=Number($("betAmount").value)||10;
+  const totalStake=currentBet*3;
+  if(greenBalance<=0){$("gameStatus").textContent="เหรียญเขียวหมดแล้ว ออกจากหน้าเกมแล้วเข้าใหม่เพื่อเริ่มต้น 1,000 เหรียญ";$("gameStatus").className="status bad";return;}
+  if(greenBalance<totalStake){$("gameStatus").textContent="เหรียญไม่พอสำหรับเดิมพันทั้ง 3 คู่ ต้องมีอย่างน้อย "+totalStake+" เหรียญ";$("gameStatus").className="status bad";return;}
+  AudioFX.init();clearResultFx();$("resultBanner").className="result-banner";
+  greenBalance-=totalStake;deck=newDeck();player=[deck.pop(),deck.pop()];aiHands=[0,1,2].map(()=>[deck.pop(),deck.pop()]);
+  round++;finished=false;playerDone=false;
+  aiHands.forEach(hand=>{if(handInfo(hand).type!=="pok"&&points(hand)<=5)hand.push(deck.pop());});
+  AudioFX.deal();render(false,true);$("startBtn").disabled=true;
+  if(handInfo(player).type==="pok"){finish();return;}
+  $("drawBtn").disabled=false;$("standBtn").disabled=false;
+  $("gameStatus").textContent="เดิมพันรวม "+totalStake+" เหรียญ • เลือกจั่วใบที่ 3 หรือกดพอ แล้วเทียบกับ NEO AI ทั้ง 3 คน";
+ }catch(e){$("gameStatus").textContent="เกิดข้อผิดพลาดในการแจกไพ่ กรุณาลองเริ่มรอบใหม่";$("gameStatus").className="status bad";}
 }
 $("startBtn").addEventListener("click",start);
 $("musicBtn").addEventListener("click",()=>{const on=AudioFX.toggleMusic();$("musicBtn").textContent=on?"♫ ดนตรี: เปิด":"♫ ดนตรี: ปิด";$("musicBtn").setAttribute("aria-pressed",String(on));});
@@ -331,123 +318,6 @@ $("standBtn").addEventListener("click",()=>{if(!finished){AudioFX.stand();finish
 updateDeckCounter();
 </script>
 
-<script>
-(() => {
-  "use strict";
-  const URL="https://kjnhcsyknsmaxvhylzup.supabase.co";
-  const KEY="sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
-  const client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  const $=id=>document.getElementById(id);
-  let session=null,currentUser=null,currentMatchId=null,lobbyTimer=null,busy=false,lastCompletedId=null;
-  async function api(action,extra={}) {
-    const {data,error}=await client.functions.invoke("apes-pokdeng-test",{body:{action,...extra}});
-    if(error) {
-      let msg=error.message||"เชื่อมต่อระบบแข่งขันไม่สำเร็จ";
-      try{const body=await error.context.json();msg=body.error||msg}catch(_){}
-      throw new Error(msg);
-    }
-    if(data?.error)throw new Error(data.error);
-    return data;
-  }
-  function status(message,kind=""){$("testRoomStatus").textContent=message;$("testRoomStatus").className="status "+kind;}
-  function showLogin(){ $("testLogin").hidden=!!session; $("testLobby").hidden=!session; }
-  async function refreshLobby(){
-    if(!session||busy)return;
-    try{
-      const data=await api("lobby");
-      $("greenBalance").textContent=Number(data.green_balance||0).toLocaleString("en-US");
-      const m=data.my_match;
-      if(m){
-        currentMatchId=m.id;
-        $("testWaiting").hidden=m.status!=="waiting";
-        $("testMatch").hidden=m.status!=="active"&&m.status!=="completed";
-        if(m.status==="waiting"){
-          $("testWaiting").textContent="⏳ คุณอยู่ใน "+m.room_tier.toUpperCase()+" ROOM แล้ว กำลังรอคู่แข่งเข้าร่วม (ห้องจะหมดอายุใน 3 นาที)";
-          status("กำลังรอผู้เล่นอีกคนเข้าห้อง "+m.room_tier.toUpperCase(),"good");
-        }else{
-          status("พบคู่แข่งแล้ว! เริ่มแข่งขันได้เลย","good");
-          await refreshMatch();
-        }
-      }else{
-        currentMatchId=null;
-        $("testWaiting").hidden=true;
-        $("testMatch").hidden=true;
-        lastCompletedId=null;
-      }
-      const rooms=data.waiting_rooms||[];
-      $("testWaitingRooms").textContent=rooms.length
-        ?"ห้องที่กำลังรอคู่แข่ง: "+rooms.map(x=>x.room_tier.toUpperCase()+" ("+x.player1_name+")").join(" • ")
-        :"ขณะนี้ไม่มีห้องรอคู่แข่ง";
-    }catch(e){status(e.message,"bad");}
-  }
-  function makeCard(card,hidden=false){
-    const el=document.createElement("div");
-    el.className="test-card"+(hidden?" back":card?.red?" red":"");
-    if(!hidden&&card){const rank=document.createElement("strong"),suit=document.createElement("span");rank.textContent=card.rank;suit.textContent=card.suit;el.append(rank,suit);}
-    return el;
-  }
-  async function refreshMatch(){
-    if(!session||!currentMatchId)return;
-    const data=await api("state",{match_id:currentMatchId}),m=data.match;
-    $("testMatch").hidden=false;
-    $("testMatchMeta").textContent=m.room_tier.toUpperCase()+" • ค่ารอบ "+m.entry_fee+" 🟢";
-    $("testOpponentName").textContent="คู่แข่ง: "+m.opponent_name;
-    const opp=$("testOpponentCards");opp.replaceChildren();
-    if(m.opponent_hand){m.opponent_hand.forEach(c=>opp.append(makeCard(c)));}
-    else {opp.append(makeCard(null,true),makeCard(null,true));}
-    const mine=$("testYourCards");mine.replaceChildren();(m.your_hand||[]).forEach(c=>mine.append(makeCard(c)));
-    const myTurn=m.current_turn_user_id===currentUser.id;
-    $("testYourState").textContent=m.you_stood?"หยุดแล้ว":myTurn?"ตาของคุณ":"รอคุณเล่น";
-    $("testOpponentState").textContent=m.opponent_stood?"คู่แข่งหยุดแล้ว":"";
-    $("testDraw").disabled=m.status!=="active"||!myTurn||m.you_stood||(m.your_hand||[]).length!==2;
-    $("testStand").disabled=m.status!=="active"||!myTurn||m.you_stood;
-    if(m.status==="completed"){
-      $("testDraw").disabled=true;$("testStand").disabled=true;
-      const won=m.winner_user_id===currentUser.id,draw=!m.winner_user_id;
-      const amount=Number(m.result?.winner_payout||0);
-      $("testMatchStatus").textContent=draw?"เสมอกัน! คืนเหรียญทดลองให้ทั้งสองฝ่าย":won?"คุณชนะ! ได้รับ "+amount+" Green Test Coins":"รอบนี้คู่แข่งชนะ ลองใหม่ได้เลย";
-      $("testMatchStatus").className="status "+(won?"good":draw?"":"bad");
-      if(lastCompletedId!==m.id){lastCompletedId=m.id;const l=await api("lobby");$("greenBalance").textContent=Number(l.green_balance||0).toLocaleString("en-US");}
-    }else{
-      $("testMatchStatus").textContent=myTurn?"ถึงตาคุณแล้ว เลือกจั่วหรือพอ":"รอ "+m.opponent_name+" เล่นอยู่...";
-      $("testMatchStatus").className="status "+(myTurn?"good":"");
-    }
-  }
-  async function joinRoom(tier){
-    if(busy)return;busy=true;
-    try{
-      const data=await api("join_room",{tier});
-      currentMatchId=data.result.match_id;
-      status(data.result.status==="waiting"?"สร้างห้องแล้ว กำลังรอคู่แข่งเข้าร่วม":"จับคู่สำเร็จ กำลังแจกไพ่...","good");
-      await refreshLobby();
-    }catch(e){status(e.message,"bad");}
-    finally{busy=false;}
-  }
-  async function move(action){
-    if(busy||!currentMatchId)return;busy=true;
-    try{await api("act",{match_id:currentMatchId,move:action});await refreshMatch();}
-    catch(e){status(e.message,"bad");}
-    finally{busy=false;}
-  }
-  async function setSession(next){
-    session=next;currentUser=next?.user||null;showLogin();
-    if(lobbyTimer)clearInterval(lobbyTimer);
-    if(session){status("เข้าสู่ระบบแล้ว กำลังโหลดเหรียญทดลอง...","good");await refreshLobby();lobbyTimer=setInterval(refreshLobby,2500);}
-  }
-  $("testLoginForm").addEventListener("submit",async e=>{
-    e.preventDefault();const email=$("testEmail").value.trim(),password=$("testPassword").value;
-    const button=e.currentTarget.querySelector("button");button.disabled=true;
-    try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;await setSession(data.session);}
-    catch(err){status(err.message||"เข้าสู่ระบบไม่สำเร็จ","bad");}
-    finally{button.disabled=false;}
-  });
-  $("testSignOut").addEventListener("click",async()=>{await client.auth.signOut();currentMatchId=null;await setSession(null);});
-  document.querySelectorAll("[data-test-tier]").forEach(btn=>btn.addEventListener("click",()=>joinRoom(btn.dataset.testTier)));
-  $("testDraw").addEventListener("click",()=>move("draw"));
-  $("testStand").addEventListener("click",()=>move("stand"));
-  client.auth.onAuthStateChange((_event,next)=>{if(next?.user?.id!==currentUser?.id)setSession(next);});
-  client.auth.getSession().then(({data})=>setSession(data.session));
-})();
-</script>
+
 </body>
 </html>
