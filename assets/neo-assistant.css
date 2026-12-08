@@ -1,8 +1,8 @@
 #apes-neo-root{position:fixed;right:18px;bottom:18px;z-index:99990;font-family:Arial,Tahoma,sans-serif;color:#f5fbff}
 #apes-neo-root *{box-sizing:border-box}
-#apes-neo-root .neo-launcher{position:relative;width:224px;height:252px;border:0;border-radius:0;background:transparent;box-shadow:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:transform .2s}
-#apes-neo-root .neo-launcher:hover,#apes-neo-root .neo-launcher.neo-active{transform:translateY(-3px);border:0;box-shadow:none;background:transparent}
-#apes-neo-root .neo-avatar{width:224px;height:252px;display:block;background:transparent}
+#apes-neo-root .neo-launcher{appearance:none!important;-webkit-appearance:none!important;position:relative;width:224px;height:252px;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;outline:0!important;background:none!important;box-shadow:none!important;filter:none!important;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:transform .2s}
+#apes-neo-root .neo-launcher:hover,#apes-neo-root .neo-launcher.neo-active{transform:translateY(-3px);border:0!important;outline:0!important;box-shadow:none!important;background:none!important;filter:none!important}
+#apes-neo-root .neo-avatar{width:224px;height:252px;display:block;padding:0;margin:0;border:0;border-radius:0;background:none!important;box-shadow:none!important;filter:none!important}
 #apes-neo-root .neo-orbit,#apes-neo-root .neo-online-dot,#apes-neo-root .neo-launch-label{display:none}
 #apes-neo-root .neo-online-dot{position:absolute;right:10px;top:10px;width:9px;height:9px;background:#45ed9c;border-radius:50%;box-shadow:0 0 10px #45ed9c}
 #apes-neo-root .neo-launch-label{font-size:10px;font-weight:900;letter-spacing:2px;color:#9beeff;margin-top:-8px}
@@ -31,5 +31,5 @@
 #apes-neo-root .neo-form textarea:focus{border-color:#42cdeb}
 #apes-neo-root .neo-form button{width:40px;height:39px;border:0;border-radius:11px;background:#29c8e8;color:#04202c;font-size:20px;font-weight:bold;cursor:pointer}
 #apes-neo-root .neo-foot{text-align:center;color:#718b9e;font-size:9px;padding:0 8px 8px;background:#0b1b2b}
-#apes-neo-root canvas.neo-fallback{background:transparent;border-radius:0}
+#apes-neo-root canvas.neo-fallback{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 @media(max-width:600px){#apes-neo-root{right:10px;bottom:10px}#apes-neo-root .neo-launcher{width:184px;height:216px}#apes-neo-root .neo-avatar{width:184px;height:216px}#apes-neo-root .neo-panel{bottom:106px;right:0;width:min(350px,calc(100vw - 20px));height:min(520px,calc(100dvh - 140px))}}
