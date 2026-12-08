@@ -66,6 +66,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 @keyframes cardLegend{50%{transform:translateY(-9px) scale(1.07);box-shadow:0 0 25px #ffe27acc}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 @media(max-width:650px){.rooms{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.card{width:59px;height:84px}.seat{min-height:115px}.table{border-width:5px}}
+.audio-controls{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0 2px}.audio-label{font-size:11px;font-weight:900;letter-spacing:1.2px;color:#b8d8ce}.audio-btn{padding:9px 13px;font-size:12px}.audio-btn[aria-pressed="false"]{opacity:.58;border-style:dashed}@media(max-width:480px){.audio-controls{gap:7px}.audio-btn{flex:1;min-width:130px}}
 </style>
 </head>
 <body>
@@ -88,6 +89,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 <div class="middle"><span>♠ ♥ ♦ ♣</span><b>POK DENG TABLE</b><span>♣ ♦ ♥ ♠</span></div>
 <div class="seat"><div class="seat-label">👤 YOU</div><div id="playerCards" class="cards"></div><div class="score" id="playerScore">แต้ม: —</div></div>
 </div>
+<div class="audio-controls" aria-label="ตั้งค่าเสียง"><span class="audio-label">🎧 GAME AUDIO</span><button type="button" id="musicBtn" class="btn secondary audio-btn" aria-pressed="true">♫ ดนตรี: เปิด</button><button type="button" id="soundBtn" class="btn secondary audio-btn" aria-pressed="true">🔊 เอฟเฟกต์: เปิด</button></div>
 <div class="actions"><button id="startBtn" class="btn">🃏 เริ่มแจกไพ่</button><button id="drawBtn" class="btn secondary" disabled>จั่วใบที่ 3</button><button id="standBtn" class="btn secondary" disabled>พอ / อยู่</button></div>
 <div id="gameStatus" class="status" role="status" aria-live="polite">กดเริ่มแจกไพ่เพื่อเล่นรอบใหม่</div>
 <div id="resultBanner" class="result-banner" aria-live="polite"><div class="result-title" id="resultTitle"></div><div class="result-sub" id="resultSub"></div></div>
@@ -101,6 +103,16 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 </main>
 <script>
 "use strict";
+const AudioFX=(()=>{let ctx=null,master=null,musicGain=null,sfxGain=null,timer=null,musicOn=true,sfxOn=true,step=0;const chords=[[0,3,7,10],[0,4,7,11],[-2,2,5,9],[-5,-1,2,7]],hz=n=>440*Math.pow(2,(n-69)/12);
+function init(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;if(!ctx){ctx=new AC();master=ctx.createGain();master.gain.value=.78;master.connect(ctx.destination);musicGain=ctx.createGain();musicGain.gain.value=.0001;musicGain.connect(master);sfxGain=ctx.createGain();sfxGain.gain.value=.72;sfxGain.connect(master);}if(ctx.state==="suspended")ctx.resume();if(musicOn)startMusic();return true;}
+function tone(freq,dur,wave="sine",vol=.12,delay=0){if(!ctx||!sfxOn)return;const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();o.type=wave;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(sfxGain);o.start(t);o.stop(t+dur+.03);}
+function sweep(from,to,dur,wave="triangle",vol=.1){if(!ctx||!sfxOn)return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type=wave;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,to),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(sfxGain);o.start(t);o.stop(t+dur+.04);}
+function startMusic(){if(!ctx||timer||!musicOn)return;musicGain.gain.cancelScheduledValues(ctx.currentTime);musicGain.gain.setTargetAtTime(.16,ctx.currentTime,.8);step=0;const tick=()=>{if(!ctx||!musicOn)return;const c=chords[Math.floor(step/8)%4],base=48,n=base+c[step%4]+(step%8>=4?12:0),t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();o.type="sine";o.frequency.value=hz(n);f.type="lowpass";f.frequency.value=780;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.045,t+.22);g.gain.exponentialRampToValueAtTime(.0001,t+1.35);o.connect(f);f.connect(g);g.connect(musicGain);o.start(t);o.stop(t+1.4);if(step%4===0){const p=ctx.createOscillator(),pg=ctx.createGain();p.type="triangle";p.frequency.value=hz(base-12+c[0]);pg.gain.setValueAtTime(.0001,t);pg.gain.linearRampToValueAtTime(.018,t+.5);pg.gain.exponentialRampToValueAtTime(.0001,t+2.8);p.connect(pg);pg.connect(musicGain);p.start(t);p.stop(t+2.9);}step++;};tick();timer=setInterval(tick,620);}
+function stopMusic(){if(timer){clearInterval(timer);timer=null;}if(ctx&&musicGain){musicGain.gain.cancelScheduledValues(ctx.currentTime);musicGain.gain.setTargetAtTime(.0001,ctx.currentTime,.18);}}
+function toggleMusic(){musicOn=!musicOn;if(musicOn){init();startMusic();}else stopMusic();return musicOn;}function toggleSfx(){sfxOn=!sfxOn;return sfxOn;}
+function deal(){tone(740,.075,"triangle",.11);tone(520,.09,"sine",.07,.045);}function draw(){sweep(360,920,.19,"triangle",.16);tone(1046,.12,"sine",.07,.16);}function stand(){tone(523,.12,"sine",.08);tone(659,.18,"sine",.07,.11);}function reveal(){sweep(180,680,.42,"sawtooth",.10);tone(880,.24,"sine",.07,.28);}
+function result(type,won){if(!ctx)return;if(type==="pok"&&won){[659,831,988,1318].forEach((n,i)=>tone(n,.42,"sine",.15,i*.105));sweep(180,1450,.75,"triangle",.13);}else if(type==="pok"){[587,740,988].forEach((n,i)=>tone(n,.34,"sine",.12,i*.13));sweep(220,1100,.55,"triangle",.10);}else if(type==="triple"){sweep(95,780,.55,"sawtooth",.18);[110,165,220].forEach((n,i)=>tone(n,.34,"square",.055,i*.06));}else if(type==="straightFlush"){[523,659,784,1046,1318].forEach((n,i)=>tone(n,.48,"sine",.12,i*.09));}else if(type==="straight"){sweep(300,1200,.34,"triangle",.14);tone(988,.2,"sine",.09,.2);}else if(type==="face"){[440,554,659].forEach((n,i)=>tone(n,.48,"triangle",.09,i*.12));}else if(won){[523,659,784].forEach((n,i)=>tone(n,.32,"sine",.10,i*.12));}else if(won===false){sweep(520,145,.48,"triangle",.12);tone(130,.32,"sine",.08,.12);}else{tone(440,.3,"sine",.08);tone(440,.3,"sine",.08,.24);}}
+return{init,deal,draw,stand,reveal,result,toggleMusic,toggleSfx};})();
 const suits=[{s:"♠",red:false},{s:"♥",red:true},{s:"♦",red:true},{s:"♣",red:false}];
 const ranks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
 let deck=[],player=[],dealer=[],round=0,finished=true,playerDone=false;
@@ -212,6 +224,7 @@ function showResultFx(ph,dh,cmp){
   setTimeout(()=>p.remove(),1900);
  }
 }
+function effectSoundType(ph,dh,cmp){const h=cmp>0?ph:cmp<0?dh:(ph.type!=="normal"?ph:dh);return h.type;}
 function finish(){
  finished=true;playerDone=true;
  // ไพ่ป๊อกจากสองใบแรกจบเกมทันที; หากไม่มีป๊อก AI จั่วเมื่อแต้ม <= 5
@@ -226,11 +239,11 @@ function finish(){
  else result+=" — "+ph.name+" เทียบ "+dh.name;
  $("gameStatus").textContent=result+" (แต้ม "+ph.points+" : "+dh.points+")";
  $("gameStatus").className="status "+(cmp>0?"good":cmp<0?"bad":"");
- showResultFx(ph,dh,cmp);
+ showResultFx(ph,dh,cmp);AudioFX.reveal();AudioFX.result(effectSoundType(ph,dh,cmp),cmp>0);
  $("drawBtn").disabled=true;$("standBtn").disabled=true;$("startBtn").disabled=false;
 }
 function start(){
- try{clearResultFx();$("resultBanner").className="result-banner";deck=newDeck();player=[deck.pop(),deck.pop()];dealer=[deck.pop(),deck.pop()];round++;finished=false;playerDone=false;render(false);
+ try{AudioFX.init();AudioFX.deal();clearResultFx();$("resultBanner").className="result-banner";deck=newDeck();player=[deck.pop(),deck.pop()];dealer=[deck.pop(),deck.pop()];round++;finished=false;playerDone=false;render(false);
  $("startBtn").disabled=true;
  const pp=points(player),dp=points(dealer);
  if(pp>=8||dp>=8){finish();return;}
@@ -239,8 +252,10 @@ function start(){
  }catch(e){$("gameStatus").textContent="เบราว์เซอร์ไม่รองรับตัวสุ่มที่ปลอดภัย กรุณาใช้เบราว์เซอร์รุ่นใหม่";$("gameStatus").className="status bad";}
 }
 $("startBtn").addEventListener("click",start);
-$("drawBtn").addEventListener("click",()=>{if(finished||player.length>=3)return;player.push(deck.pop());render(false);$("drawBtn").disabled=true;finish();});
-$("standBtn").addEventListener("click",()=>{if(!finished)finish();});
+$("musicBtn").addEventListener("click",()=>{const on=AudioFX.toggleMusic();$("musicBtn").textContent=on?"♫ ดนตรี: เปิด":"♫ ดนตรี: ปิด";$("musicBtn").setAttribute("aria-pressed",String(on));});
+$("soundBtn").addEventListener("click",()=>{const on=AudioFX.toggleSfx();$("soundBtn").textContent=on?"🔊 เอฟเฟกต์: เปิด":"🔇 เอฟเฟกต์: ปิด";$("soundBtn").setAttribute("aria-pressed",String(on));if(on){AudioFX.init();AudioFX.deal();}});
+$("drawBtn").addEventListener("click",()=>{if(finished||player.length>=3)return;player.push(deck.pop());AudioFX.draw();render(false);$("drawBtn").disabled=true;finish();});
+$("standBtn").addEventListener("click",()=>{if(!finished){AudioFX.stand();finish();}});
 </script>
 </body>
 </html>
