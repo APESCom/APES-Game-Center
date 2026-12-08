@@ -66,7 +66,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .card.special-card{animation:cardLegend .9s ease-in-out 2;outline:2px solid #ffe27a;outline-offset:2px}
 @keyframes cardLegend{50%{transform:translateY(-9px) scale(1.07);box-shadow:0 0 25px #ffe27acc}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
-@media(max-width:650px){.rooms{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.card{width:59px;height:84px}.seat{min-height:115px}.table{border-width:5px}}.practice-wallet{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.practice-balance{font-size:34px;font-weight:1000;color:#67efa5}.bet-control{display:grid;gap:6px;min-width:170px}.bet-control label{font-size:12px;color:var(--muted);font-weight:800}.bet-control select{padding:11px;border:1px solid #4a765e;border-radius:9px;background:#0b1728;color:#fff;font-weight:800}.ai-seat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ai-seat-row .seat{min-width:0}.human-seat{border-top:1px solid #ffffff35;margin-top:5px;padding-top:16px}.seat-label{font-size:11px}.ai-seat-row .cards{gap:5px}.ai-seat-row .card{width:clamp(43px,6vw,61px);height:84px}@media(max-width:560px){.ai-seat-row{grid-template-columns:1fr}.ai-seat-row .seat{min-height:100px}.ai-seat-row .cards{min-height:72px}.practice-balance{font-size:28px}}
+@media(max-width:650px){.rooms{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.card{width:59px;height:84px}.seat{min-height:115px}.table{border-width:5px}}.practice-wallet{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.practice-balance{font-size:34px;font-weight:1000;color:#67efa5}.bet-control{display:grid;gap:6px;min-width:170px}.bet-control label{font-size:12px;color:var(--muted);font-weight:800}.bet-control select{padding:11px;border:1px solid #4a765e;border-radius:9px;background:#0b1728;color:#fff;font-weight:800}.ai-seat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ai-seat-row .seat{min-width:0}.seat-bankroll{margin-top:6px;padding:5px 8px;border-radius:8px;background:#071d16aa;border:1px solid #5eac7a66;color:#c8e8d2;font-size:11px;font-weight:700}.seat-bankroll strong{color:#74f3a9;font-size:17px;font-variant-numeric:tabular-nums;margin-left:4px}.practice-starting{font-size:23px;font-weight:900;color:#e8f5ec;margin-top:5px}.practice-starting strong{color:#74f3a9;font-variant-numeric:tabular-nums}human-seat{border-top:1px solid #ffffff35;margin-top:5px;padding-top:16px}.seat-label{font-size:11px}.ai-seat-row .cards{gap:5px}.ai-seat-row .card{width:clamp(43px,6vw,61px);height:84px}@media(max-width:560px){.ai-seat-row{grid-template-columns:1fr}.ai-seat-row .seat{min-height:100px}.ai-seat-row .cards{min-height:72px}.practice-balance{font-size:28px}}
 .audio-controls{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0 2px}.audio-label{font-size:11px;font-weight:900;letter-spacing:1.2px;color:#b8d8ce}.audio-btn{padding:9px 13px;font-size:12px}.audio-btn[aria-pressed="false"]{opacity:.58;border-style:dashed}@media(max-width:480px){.audio-controls{gap:7px}.audio-btn{flex:1;min-width:130px}}
 
 /* APES deal animation: cards launch from the center deck toward each seat */
@@ -99,20 +99,20 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 <main>
 <section class="hero"><div class="kicker">APES CARD GAME • FREE PRACTICE</div><h1>🃏 POK <span>DENG</span> BATTLE</h1><p>ห้องฝึกฟรี 4 ที่นั่ง • คุณ 1 คน ปะทะ NEO AI 3 คน • ไพ่ 52 ใบ</p></section>
 <section class="panel practice-wallet">
- <div><div class="note">GREEN TEST COINS • เครดิตจำลองเฉพาะเกมฝึกนี้</div><div class="practice-balance"><span id="greenBalance">1,000</span> 🟢</div></div>
+ <div><div class="note">GREEN TEST COINS • เครดิตจำลองเฉพาะห้องฝึกนี้</div><div class="practice-starting">ผู้เล่นทุกที่นั่งเริ่มต้นที่ <strong>1,000</strong> 🟢</div></div>
  <div class="bet-control"><label for="betAmount">เดิมพันรวมทั้งรอบ (เจอ AI 3 คน)</label><select id="betAmount"><option value="10">10 เหรียญ</option><option value="25">25 เหรียญ</option><option value="50">50 เหรียญ</option><option value="100">100 เหรียญ</option></select></div>
- <div class="note">ยอดที่เลือกคือเดิมพันรวมของทั้งรอบ ไม่ใช่ต่อ AI • ระบบแบ่งยอดนี้เป็น 3 ส่วนเพื่อเทียบกับ AI ทั้งสามคน • เริ่มต้น 1,000 เหรียญทุกครั้งที่เข้าเกม</div>
+ <div class="note">ยอดคงเหลือแสดงใต้ตำแหน่งของผู้เล่นแต่ละคน และเปลี่ยนตามผลการเดิมพัน • รีเฟรช/เข้าใหม่เพื่อเริ่มต้นใหม่ที่ 1,000 เหรียญทุกที่นั่ง</div>
 </section>
 <section class="panel">
 <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">โต๊ะฝึก 4 ที่นั่งกับ NEO AI</h2><span id="roundNo" class="note">พร้อมเริ่มเกม</span></div>
 <div class="table" style="margin-top:14px">
 <div class="ai-seat-row">
- <div class="seat"><div class="seat-label">🤖 NEO AI • 01</div><div id="ai1Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai1Score">แต้ม: —</div></div>
- <div class="seat"><div class="seat-label">🤖 NEO AI • 02</div><div id="ai2Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai2Score">แต้ม: —</div></div>
- <div class="seat"><div class="seat-label">🤖 NEO AI • 03</div><div id="ai3Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai3Score">แต้ม: —</div></div>
+ <div class="seat"><div class="seat-label">🤖 NEO AI • 01</div><div id="ai1Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai1Score">แต้ม: —</div><div class="seat-bankroll">ยอดคงเหลือ <strong id="ai1Balance">1,000</strong> 🟢</div></div>
+ <div class="seat"><div class="seat-label">🤖 NEO AI • 02</div><div id="ai2Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai2Score">แต้ม: —</div><div class="seat-bankroll">ยอดคงเหลือ <strong id="ai2Balance">1,000</strong> 🟢</div></div>
+ <div class="seat"><div class="seat-label">🤖 NEO AI • 03</div><div id="ai3Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai3Score">แต้ม: —</div><div class="seat-bankroll">ยอดคงเหลือ <strong id="ai3Balance">1,000</strong> 🟢</div></div>
 </div>
 <div class="middle"><div class="deck-launch" aria-hidden="true"></div><span>♠ ♥ ♦ ♣</span><b>POK DENG TABLE</b><span>♣ ♦ ♥ ♠</span><div class="deck-counter" role="status" aria-live="polite"><span class="deck-counter-icon">🂠</span><span><small>ไพ่คงเหลือในกอง</small><strong id="deckRemaining">52 ใบ</strong></span></div></div>
-<div class="seat human-seat"><div class="seat-label">👤 YOU • ผู้เล่น</div><div id="playerCards" class="cards"></div><div class="score" id="playerScore">แต้ม: —</div></div>
+<div class="seat human-seat"><div class="seat-label">👤 YOU • ผู้เล่น</div><div id="playerCards" class="cards"></div><div class="score" id="playerScore">แต้ม: —</div><div class="seat-bankroll">ยอดคงเหลือของคุณ <strong id="playerBalance">1,000</strong> 🟢</div></div>
 </div>
 <div class="audio-controls" aria-label="ตั้งค่าเสียง"><span class="audio-label">🎧 GAME AUDIO</span><button type="button" id="musicBtn" class="btn secondary audio-btn" aria-pressed="true">♫ ดนตรี: เปิด</button><button type="button" id="soundBtn" class="btn secondary audio-btn" aria-pressed="true">🔊 เอฟเฟกต์: เปิด</button></div>
 <div class="actions"><button id="startBtn" class="btn">🃏 เริ่มแจกไพ่</button><button id="drawBtn" class="btn secondary" disabled>จั่วใบที่ 3</button><button id="standBtn" class="btn secondary" disabled>พอ / อยู่</button></div>
@@ -150,7 +150,7 @@ function result(type,won){if(!ctx)return;if(type==="pok"&&won){[659,831,988,1318
 return{init,deal,draw,stand,reveal,result,toggleMusic,toggleSfx};})();
 const suits=[{s:"♠",red:false},{s:"♥",red:true},{s:"♦",red:true},{s:"♣",red:false}];
 const ranks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
-let deck=[],player=[],aiHands=[[],[],[]],betShares=[0,0,0],round=0,finished=true,playerDone=false,greenBalance=1000,currentBet=10;
+let deck=[],player=[],aiHands=[[],[],[]],betShares=[0,0,0],aiBalances=[1000,1000,1000],round=0,finished=true,playerDone=false,playerBalance=1000,currentBet=10;
 const $=id=>document.getElementById(id);
 function secureIndex(max){
   if(!Number.isInteger(max)||max<1||max>0x100000000)throw new Error("invalid_random_range");
@@ -223,6 +223,10 @@ function animateDealerToss(mode=true){
  });
 }
 function updateDeckCounter(){const el=$("deckRemaining");if(el)el.textContent=deck.length+" ใบ";}
+function renderBalances(){
+ $("playerBalance").textContent=playerBalance.toLocaleString("en-US");
+ aiBalances.forEach((balance,i)=>$([ "ai1Balance","ai2Balance","ai3Balance" ][i]).textContent=balance.toLocaleString("en-US"));
+}
 function render(showAll=false,dealAnimation=false){
  updateDeckCounter();
  renderCards("playerCards",player,false,dealAnimation===true?-2:dealAnimation==="draw"?player.length-1:-1);
@@ -236,7 +240,7 @@ function render(showAll=false,dealAnimation=false){
  $("playerScore").textContent="แต้ม: "+(player.length?label(player):"—");
  aiHands.forEach((hand,i)=>$(["ai1Score","ai2Score","ai3Score"][i]).textContent="แต้ม: "+(showAll&&hand.length?label(hand):"กำลังเล่น"));
  $("roundNo").textContent="รอบที่ "+round;
- $("greenBalance").textContent=greenBalance.toLocaleString("en-US");
+ renderBalances();
 }
 function clearResultFx(){
  const table=document.querySelector(".table");
@@ -284,9 +288,9 @@ function finish(){
  render(true);
  const ph=handInfo(player),results=aiHands.map(hand=>({hand,info:handInfo(hand),cmp:compareHands(player,hand)}));
  let wins=0,losses=0,ties=0,payout=0;
- results.forEach((r,i)=>{const share=betShares[i]||0;if(r.cmp>0){wins++;payout+=share*2;}else if(r.cmp<0)losses++;else{ties++;payout+=share;}});
- greenBalance+=payout;
- $("greenBalance").textContent=greenBalance.toLocaleString("en-US");
+ results.forEach((r,i)=>{const share=betShares[i]||0;if(r.cmp>0){wins++;payout+=share*2;}else if(r.cmp<0){losses++;aiBalances[i]+=share*2;}else{ties++;payout+=share;aiBalances[i]+=share;}});
+ playerBalance+=payout;
+ renderBalances();
  const net=payout-currentBet;
  $("gameStatus").textContent="ผลรอบนี้: ชนะ "+wins+" • เสมอ "+ties+" • แพ้ "+losses+" | "+(net>0?"กำไรสุทธิ +":net<0?"ขาดทุนสุทธิ ":"เสมอตัว ")+Math.abs(net)+" เหรียญเขียว";
  $("gameStatus").className="status "+(net>0?"good":net<0?"bad":"");
@@ -301,10 +305,13 @@ function start(){
  try{
   currentBet=Number($("betAmount").value)||10;
   const totalStake=currentBet;
-  if(greenBalance<=0){$("gameStatus").textContent="เหรียญเขียวหมดแล้ว ออกจากหน้าเกมแล้วเข้าใหม่เพื่อเริ่มต้น 1,000 เหรียญ";$("gameStatus").className="status bad";return;}
-  if(greenBalance<totalStake){$("gameStatus").textContent="เหรียญเขียวไม่พอ ต้องมีอย่างน้อย "+totalStake+" เหรียญ";$("gameStatus").className="status bad";return;}
+  if(playerBalance<=0){$("gameStatus").textContent="เหรียญเขียวหมดแล้ว ออกจากหน้าเกมแล้วเข้าใหม่เพื่อเริ่มต้น 1,000 เหรียญ";$("gameStatus").className="status bad";return;}
+  if(playerBalance<totalStake){$("gameStatus").textContent="เหรียญเขียวไม่พอ ต้องมีอย่างน้อย "+totalStake+" เหรียญ";$("gameStatus").className="status bad";return;}
   AudioFX.init();clearResultFx();$("resultBanner").className="result-banner";
-  greenBalance-=totalStake;const baseShare=Math.floor(totalStake/3),remainder=totalStake%3;betShares=[0,1,2].map(i=>baseShare+(i<remainder?1:0));deck=newDeck();player=[deck.pop(),deck.pop()];aiHands=[0,1,2].map(()=>[deck.pop(),deck.pop()]);
+  const baseShare=Math.floor(totalStake/3),remainder=totalStake%3;betShares=[0,1,2].map(i=>baseShare+(i<remainder?1:0));
+  const unable=betShares.findIndex((share,i)=>aiBalances[i]<share);
+  if(unable!==-1){$("gameStatus").textContent="NEO AI "+(unable+1)+" มีเหรียญไม่พอเดิมพัน กรุณาออกจากห้องแล้วเข้าใหม่เพื่อเริ่มยอดใหม่";$("gameStatus").className="status bad";return;}
+  playerBalance-=totalStake;aiBalances=aiBalances.map((balance,i)=>balance-betShares[i]);deck=newDeck();player=[deck.pop(),deck.pop()];aiHands=[0,1,2].map(()=>[deck.pop(),deck.pop()]);
   round++;finished=false;playerDone=false;
   aiHands.forEach(hand=>{if(handInfo(hand).type!=="pok"&&points(hand)<=5)hand.push(deck.pop());});
   AudioFX.deal();render(false,true);$("startBtn").disabled=true;
