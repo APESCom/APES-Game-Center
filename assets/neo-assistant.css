@@ -33,3 +33,5 @@
 #apes-neo-root .neo-foot{text-align:center;color:#718b9e;font-size:9px;padding:0 8px 8px;background:#0b1b2b}
 @keyframes neo-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1.5deg)}}@keyframes neo-mini-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}#apes-neo-root .neo-launcher.neo-active .neo-avatar{animation:neo-greet .65s ease-in-out 2}@keyframes neo-greet{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
 @media(max-width:600px){#apes-neo-root{right:10px;bottom:10px}#apes-neo-root .neo-launcher{width:184px;height:216px}#apes-neo-root .neo-avatar{width:184px;height:216px}#apes-neo-root .neo-panel{bottom:106px;right:0;width:min(350px,calc(100vw - 20px));height:min(520px,calc(100dvh - 140px))}}
+
+#apes-neo-root .neo-avatar-fallback{font-size:110px;line-height:1;filter:drop-shadow(0 8px 12px #0005);animation:neo-float 3s ease-in-out infinite}#apes-neo-root .neo-head-avatar .neo-avatar-fallback{font-size:34px;display:block;text-align:center;line-height:48px}
