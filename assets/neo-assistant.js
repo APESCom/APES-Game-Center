@@ -15,7 +15,7 @@
         <div class="neo-head-copy"><strong>NEO AI</strong><small><i></i> ผู้ช่วย APES พร้อมให้บริการ</small></div>
         <button class="neo-close" type="button" aria-label="ปิด">×</button>
       </header>
-      <div class="neo-welcome"><b>สวัสดีครับ! ผมหนุมาน ผู้ช่วย Neo 🙏</b><span>ถามเรื่อง APES เกม เทคโนโลยี หรือความรู้ทั่วไปได้เลยครับ</span></div>
+      <div class="neo-welcome"><b>สวัสดีครับ! ผมมาโมะหนุมาน ผู้ช่วย Neo 🙏</b><span>ถามเรื่อง APES เกม เทคโนโลยี หรือความรู้ทั่วไปได้เลยครับ</span></div>
       <div class="neo-messages" aria-live="polite"><div class="neo-msg neo-bot">ยินดีต้อนรับครับ มีอะไรให้ผมช่วยไหม?</div></div>
       <div class="neo-suggestions"><button type="button">วิธีเล่นเกมใน APES</button><button type="button">วิธีเติม Gold</button></div>
       <form class="neo-form"><textarea rows="1" maxlength="1200" placeholder="พิมพ์คำถามถึง Neo..." aria-label="ข้อความถึง Neo"></textarea><button type="submit" aria-label="ส่งข้อความ">➤</button></form>
@@ -48,130 +48,133 @@
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('.neo-form').requestSubmit()}});
   $('.neo-suggestions').addEventListener('click',e=>{if(e.target.tagName==='BUTTON')send(e.target.textContent)});
   async function mountRobot(canvas,mini=false){
-    try {
+    try{
       const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
       const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
       renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
-      const renderWidth=mini?66:224,renderHeight=mini?66:252;
-      renderer.setSize(renderWidth,renderHeight,false);
-      renderer.outputColorSpace=THREE.SRGBColorSpace;
-      renderer.setClearColor(0x000000,0);
+      const W=mini?66:224,H=mini?66:252;renderer.setSize(W,H,false);
+      renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x000000,0);
       const scene=new THREE.Scene();
-      const camera=new THREE.PerspectiveCamera(mini?35:29,renderWidth/renderHeight,.1,100);
-      camera.position.set(0,1.65,mini?8.5:7.8);
-      camera.lookAt(0,1.62,0);
-      scene.add(new THREE.HemisphereLight(0xfff2d5,0x49302b,2.2));
-      const key=new THREE.DirectionalLight(0xffedc5,3.4);key.position.set(3,5,5);scene.add(key);
-      const fill=new THREE.DirectionalLight(0xff6b50,1.4);fill.position.set(-4,2,3);scene.add(fill);
-      const rim=new THREE.PointLight(0xffc34d,5,12);rim.position.set(1,4,-3);scene.add(rim);
-
-      const hanuman=new THREE.Group();scene.add(hanuman);
-      const ivory=new THREE.MeshStandardMaterial({color:0xf5eee0,roughness:.72});
-      const faceMat=new THREE.MeshStandardMaterial({color:0xf0d9bd,roughness:.78});
-      const muzzleMat=new THREE.MeshStandardMaterial({color:0xd9b18e,roughness:.82});
-      const red=new THREE.MeshStandardMaterial({color:0xa91624,roughness:.48,metalness:.12});
-      const deepRed=new THREE.MeshStandardMaterial({color:0x650d1c,roughness:.42,metalness:.18});
-      const gold=new THREE.MeshStandardMaterial({color:0xe8ad32,metalness:.78,roughness:.24});
-      const brightGold=new THREE.MeshStandardMaterial({color:0xffdf79,metalness:.72,roughness:.2});
-      const darkGold=new THREE.MeshStandardMaterial({color:0x98601c,metalness:.7,roughness:.3});
-      const black=new THREE.MeshStandardMaterial({color:0x211719,roughness:.35});
-      const whiteEye=new THREE.MeshStandardMaterial({color:0xfff8e9,roughness:.3});
-      const gem=new THREE.MeshStandardMaterial({color:0x13a9a0,metalness:.35,roughness:.2,emissive:0x063c38,emissiveIntensity:.25});
-      const ruby=new THREE.MeshStandardMaterial({color:0xc71935,metalness:.35,roughness:.2,emissive:0x38000a,emissiveIntensity:.3});
-      function ball(parent,mat,pos,scale,seg=24){const m=new THREE.Mesh(new THREE.SphereGeometry(1,seg,18),mat);m.position.set(...pos);m.scale.set(...scale);parent.add(m);return m}
-      function rod(parent,mat,a,b,r1,r2=r1){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),16),mat);m.position.copy(A.add(B).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(m);return m}
-      function torus(parent,mat,pos,major,minor,rot=[Math.PI/2,0,0]){const m=new THREE.Mesh(new THREE.TorusGeometry(major,minor,10,48),mat);m.position.set(...pos);m.rotation.set(...rot);parent.add(m);return m}
-      function jewel(parent,pos,scale,mat=ruby){ball(parent,mat,pos,scale,16);ball(parent,brightGold,[pos[0],pos[1]+scale[1]*.8,pos[2]],[scale[0]*.55,scale[1]*.22,scale[2]*.55],12)}
-      // One single monkey head and a compact, heroic full-body silhouette.
-      ball(hanuman,ivory,[0,1.43,0],[.34,.49,.25]);
-      // red Thai royal tunic and chest ornaments
-      ball(hanuman,red,[0,1.46,.13],[.34,.37,.23]);
-      ball(hanuman,ivory,[0,1.79,.02],[.37,.34,.31]);
-      // face, cheek pads and muzzle
-      ball(hanuman,faceMat,[0,2.03,.12],[.31,.34,.27]);
-      ball(hanuman,faceMat,[-.29,2.02,.1],[.13,.17,.12]);
-      ball(hanuman,faceMat,[.29,2.02,.1],[.13,.17,.12]);
-      ball(hanuman,muzzleMat,[0,1.91,.345],[.205,.145,.105]);
-      ball(hanuman,black,[0,2.005,.443],[.055,.038,.025]);
-      ball(hanuman,whiteEye,[-.125,2.13,.355],[.075,.09,.035]);
-      ball(hanuman,whiteEye,[.125,2.13,.355],[.075,.09,.035]);
-      ball(hanuman,black,[-.112,2.13,.386],[.031,.052,.018]);
-      ball(hanuman,black,[.112,2.13,.386],[.031,.052,.018]);
-      // expressive brows and smile
-      rod(hanuman,darkGold,[-.2,2.245,.34],[-.055,2.27,.36],.018,.024);
-      rod(hanuman,darkGold,[.055,2.27,.36],[.2,2.245,.34],.024,.018);
-      torus(hanuman,deepRed,[0,1.84,.422],.075,.009,[0,0,0]);
-      // round ears with inner warm pink
-      ball(hanuman,ivory,[-.39,2.05,.015],[.13,.16,.075]);
-      ball(hanuman,ivory,[.39,2.05,.015],[.13,.16,.075]);
-      ball(hanuman,ruby,[-.405,2.05,.078],[.065,.09,.018]);
-      ball(hanuman,ruby,[.405,2.05,.078],[.065,.09,.018]);
-      // ornate tiered Thai chada crown
-      ball(hanuman,gold,[0,2.36,.02],[.29,.11,.24]);
-      const crownBase=new THREE.Mesh(new THREE.CylinderGeometry(.25,.32,.12,12),gold);crownBase.position.set(0,2.43,.02);hanuman.add(crownBase);
-      const crown1=new THREE.Mesh(new THREE.ConeGeometry(.245,.43,12),brightGold);crown1.position.set(0,2.69,.02);hanuman.add(crown1);
-      const crown2=new THREE.Mesh(new THREE.ConeGeometry(.15,.38,10),gold);crown2.position.set(0,2.98,.02);hanuman.add(crown2);
-      const crownTip=new THREE.Mesh(new THREE.ConeGeometry(.075,.34,8),brightGold);crownTip.position.set(0,3.31,.02);hanuman.add(crownTip);
-      torus(hanuman,brightGold,[0,2.48,.02],.255,.025);
-      for(let i=0;i<8;i++){const a=i*Math.PI/4; jewel(hanuman,[Math.sin(a)*.24,2.47+Math.cos(a)*.035,.205], [.035,.045,.025],i%2?gem:ruby)}
-      jewel(hanuman,[0,2.64,.245],[.055,.075,.025],ruby);
-      // layered shoulder epaulettes and chest sash
-      ball(hanuman,gold,[-.31,1.72,.08],[.16,.18,.17]);
-      ball(hanuman,gold,[.31,1.72,.08],[.16,.18,.17]);
-      for(let s of [-1,1]){
-        for(let i=0;i<3;i++) ball(hanuman,brightGold,[s*(.31+i*.025),1.79-i*.09,.19],[.075,.025,.045],16);
+      const camera=new THREE.PerspectiveCamera(mini?36:30,W/H,.1,100);
+      camera.position.set(0,1.72,mini?8.3:7.6);camera.lookAt(0,1.7,0);
+      scene.add(new THREE.HemisphereLight(0xfff2df,0x50333b,2.1));
+      const key=new THREE.DirectionalLight(0xffedcf,3.1);key.position.set(3,5,5);scene.add(key);
+      const fill=new THREE.DirectionalLight(0xffa0a8,1.15);fill.position.set(-4,2,3);scene.add(fill);
+      const rim=new THREE.PointLight(0xffc84f,4,12);rim.position.set(1,4,-3);scene.add(rim);
+      const ivory=new THREE.MeshStandardMaterial({color:0xfffaf2,roughness:.76});
+      const pink=new THREE.MeshStandardMaterial({color:0xf39aa9,roughness:.65});
+      const blush=new THREE.MeshStandardMaterial({color:0xffa6ad,roughness:.7});
+      const redEye=new THREE.MeshStandardMaterial({color:0xb51d32,roughness:.3});
+      const black=new THREE.MeshStandardMaterial({color:0x24161b,roughness:.25});
+      const white=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.25});
+      const red=new THREE.MeshStandardMaterial({color:0xa91428,roughness:.45,metalness:.12});
+      const blue=new THREE.MeshStandardMaterial({color:0x64b8df,roughness:.48,metalness:.08});
+      const gold=new THREE.MeshStandardMaterial({color:0xe8ad35,metalness:.75,roughness:.24});
+      const goldHi=new THREE.MeshStandardMaterial({color:0xffdf80,metalness:.72,roughness:.2});
+      const ruby=new THREE.MeshStandardMaterial({color:0xc51c3d,metalness:.35,roughness:.2});
+      const teal=new THREE.MeshStandardMaterial({color:0x16a7a0,metalness:.3,roughness:.22});
+      const root3d=new THREE.Group();scene.add(root3d);
+      function ell(parent,mat,pos,scale,seg=32){const o=new THREE.Mesh(new THREE.SphereGeometry(1,seg,24),mat);o.position.set(...pos);o.scale.set(...scale);parent.add(o);return o}
+      function bar(parent,mat,a,b,r){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const o=new THREE.Mesh(new THREE.CylinderGeometry(r*.82,r,d.length(),16),mat);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(o);return o}
+      function ring(parent,mat,pos,R,r){const o=new THREE.Mesh(new THREE.TorusGeometry(R,r,10,48),mat);o.position.set(...pos);parent.add(o);return o}
+      function gem(parent,pos,mat=ruby){ell(parent,mat,pos,[.045,.06,.025],20);ell(parent,goldHi,[pos[0],pos[1]+.045,pos[2]+.012],[.022,.012,.012],12)}
+      // Momo-inspired chibi albino monkey: one oversized heart-like face, huge ears and tiny body.
+      const body=new THREE.Group();root3d.add(body);
+      ell(body,ivory,[0,1.25,0],[.37,.43,.3]);
+      // Thai-inspired red and blue costume
+      ell(body,red,[0,1.34,.13],[.39,.39,.27]);
+      ell(body,blue,[0,1.48,.15],[.42,.28,.27]);
+      // front red ceremonial panel
+      ell(body,red,[0,1.31,.365],[.22,.32,.045]);
+      bar(body,goldHi,[-.18,1.56,.37],[.18,1.12,.37],.018);
+      // Large soft white head and cheek silhouette
+      ell(body,ivory,[0,2.12,.04],[.57,.59,.43],40);
+      ell(body,ivory,[-.31,1.99,.16],[.29,.3,.27]);
+      ell(body,ivory,[.31,1.99,.16],[.29,.3,.27]);
+      // ears - oversized, pink inner ear
+      ell(body,ivory,[-.66,2.2,0],[.23,.29,.15]);
+      ell(body,ivory,[.66,2.2,0],[.23,.29,.15]);
+      ell(body,pink,[-.68,2.2,.125],[.145,.2,.055]);
+      ell(body,pink,[.68,2.2,.125],[.145,.2,.055]);
+      // pink cheeks, gentle smile and small nose
+      ell(body,blush,[-.34,1.96,.405],[.15,.095,.035]);
+      ell(body,blush,[.34,1.96,.405],[.15,.095,.035]);
+      ell(body,pink,[0,2.015,.455],[.09,.06,.035]);
+      // red eyes with bright glints
+      const eyes=[];
+      for(const s of [-1,1]){
+        const eye=new THREE.Group();eye.position.set(s*.205,2.2,.405);body.add(eye);
+        ell(eye,white,[0,0,0],[.105,.135,.055],24);
+        ell(eye,redEye,[0,-.005,.047],[.061,.09,.025],24);
+        ell(eye,black,[0,-.008,.067],[.027,.052,.014],20);
+        ell(eye,white,[-.018,.03,.083],[.018,.022,.01],12);
+        eyes.push(eye);
       }
-      rod(hanuman,brightGold,[-.22,1.77,.31],[.2,1.34,.32],.035,.035);
-      jewel(hanuman,[0,1.52,.365],[.075,.095,.035],gem);
-      // belt and ornate front waist plate
-      torus(hanuman,gold,[0,1.13,.04],.29,.055);
-      ball(hanuman,brightGold,[0,1.12,.28],[.16,.15,.055]);
-      jewel(hanuman,[0,1.12,.34],[.055,.07,.025],ruby);
-      // red and gold traditional lower garment
-      ball(hanuman,deepRed,[0,.88,0],[.34,.28,.25]);
-      const frontCloth= new THREE.Mesh(new THREE.ConeGeometry(.33,.52,8),red);frontCloth.position.set(0,.72,.04);frontCloth.rotation.x=Math.PI;hanuman.add(frontCloth);
-      for(let i=-2;i<=2;i++) rod(hanuman,brightGold,[i*.105,1.02,.24],[i*.075,.53,.23],.012,.008);
-      // arms, bracelets and palms; one arm raised in a welcoming gesture
-      for(const side of [-1,1]){
-        const shoulder=[side*.38,1.73,0],elbow=side===1?[.58,1.95,.03]:[-.57,1.42,.04],wrist=side===1?[.66,2.2,.06]:[-.66,1.18,.08],hand=side===1?[.68,2.32,.09]:[-.68,1.08,.1];
-        ball(hanuman,ivory,shoulder,[.14,.16,.14]);
-        rod(hanuman,ivory,shoulder,elbow,.105,.085);
-        ball(hanuman,ivory,elbow,[.09,.095,.09]);
-        rod(hanuman,ivory,elbow,wrist,.078,.065);
-        ball(hanuman,ivory,hand,[.095,.105,.07]);
-        torus(hanuman,gold,[wrist[0],wrist[1],wrist[2]],.085,.022,[Math.PI/2,0,0]);
-        torus(hanuman,brightGold,[shoulder[0],shoulder[1]-.03,.02],.13,.025,[Math.PI/2,0,0]);
-        for(let k=0;k<3;k++) rod(hanuman,ivory,[hand[0]+side*(k-1)*.035,hand[1]-.035,.12],[hand[0]+side*(k-1)*.05,hand[1]-.12,.12],.018,.012);
+      // tiny curved smile
+      const smileCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.11,1.91,.47),new THREE.Vector3(0,1.875,.49),new THREE.Vector3(.11,1.91,.47)]);
+      body.add(new THREE.Mesh(new THREE.TubeGeometry(smileCurve,20,.012,8,false),black));
+      // Elaborate Thai chada crown, scaled to Momo's round head
+      ell(body,gold,[0,2.61,.02],[.42,.13,.31]);
+      const crownBase=new THREE.Mesh(new THREE.CylinderGeometry(.36,.44,.15,16),gold);crownBase.position.set(0,2.68,.02);body.add(crownBase);
+      const c1=new THREE.Mesh(new THREE.ConeGeometry(.34,.42,14),goldHi);c1.position.set(0,2.94,.02);body.add(c1);
+      const c2=new THREE.Mesh(new THREE.ConeGeometry(.22,.37,12),gold);c2.position.set(0,3.22,.02);body.add(c2);
+      const tip=new THREE.Mesh(new THREE.ConeGeometry(.09,.3,10),goldHi);tip.position.set(0,3.53,.02);body.add(tip);
+      ring(body,goldHi,[0,2.72,.02],.37,.027);
+      for(let i=0;i<9;i++){const a=i*Math.PI*2/9;gem(body,[Math.cos(a)*.34,2.72+Math.sin(a)*.04,.28],i%2?teal:ruby)}
+      gem(body,[0,2.93,.36],ruby);
+      // Shoulder ornaments, necklace and gold chest decorations
+      for(const s of [-1,1]){
+        ell(body,gold,[s*.36,1.59,.16],[.17,.17,.16]);
+        ell(body,goldHi,[s*.38,1.66,.25],[.12,.045,.045]);
       }
-      // sturdy legs and golden anklets
-      for(const side of [-1,1]){
-        const hip=[side*.17,.79,0],knee=[side*.19,.39,.02],ankle=[side*.2,.16,.04];
-        rod(hanuman,ivory,hip,knee,.12,.095);ball(hanuman,ivory,knee,[.105,.11,.1]);
-        rod(hanuman,ivory,knee,ankle,.085,.07);
-        ball(hanuman,ivory,[side*.2,.105,.13],[.12,.09,.19]);
-        torus(hanuman,gold,[side*.2,.2,.04],.078,.018);
+      ring(body,gold,[0,1.69,.25],.22,.025);
+      gem(body,[0,1.55,.43],teal);
+      for(let i=0;i<5;i++)gem(body,[-.16+i*.08,1.24,.42],i%2?teal:ruby);
+      // waist sash and ornate apron panel
+      ring(body,gold,[0,1.02,.02],.34,.045);
+      ell(body,red,[0,.91,.08],[.35,.28,.25]);
+      const apron=new THREE.Mesh(new THREE.ConeGeometry(.31,.48,10),red);apron.position.set(0,.78,.22);apron.rotation.x=Math.PI;body.add(apron);
+      for(let i=-2;i<=2;i++)bar(body,goldHi,[i*.09,.99,.39],[i*.07,.55,.37],.009);
+      // Animated pivoted arms: small waving greeting gesture
+      const arms=[];
+      for(const s of [-1,1]){
+        const pivot=new THREE.Group();pivot.position.set(s*.36,1.57,.03);body.add(pivot);
+        ell(pivot,ivory,[0,-.12,0],[.13,.19,.13]);
+        bar(pivot,ivory,[0,-.12,0],[s*.08,-.42,.04],.085);
+        ell(pivot,ivory,[s*.08,-.44,.05],[.105,.11,.1]);
+        bar(pivot,ivory,[s*.08,-.44,.05],[s*.12,-.64,.1],.065);
+        ell(pivot,ivory,[s*.12,-.69,.12],[.105,.105,.09]);
+        ring(pivot,gold,[s*.08,-.48,.05],.085,.018);
+        ring(pivot,goldHi,[0,-.2,0],.13,.02);
+        arms.push({pivot,side:s});
       }
-      // long curved monkey tail, clearly visible behind the body
-      const tailCurve=new THREE.CatmullRomCurve3([
-        new THREE.Vector3(.22,.93,-.12),new THREE.Vector3(.53,.78,-.2),
-        new THREE.Vector3(.72,1.02,-.24),new THREE.Vector3(.73,1.42,-.22),
-        new THREE.Vector3(.58,1.63,-.2),new THREE.Vector3(.43,1.53,-.18)
-      ]);
-      const tail=new THREE.Mesh(new THREE.TubeGeometry(tailCurve,40,.055,12,false),ivory);hanuman.add(tail);
-      ball(hanuman,ivory,[.43,1.53,-.18],[.07,.07,.07]);
-      // fine gold trim beads on costume
-      for(let i=0;i<7;i++){const x=-.24+i*.08; jewel(hanuman,[x,1.25,.285],[.018,.025,.018],i%2?gem:ruby)}
-      let t=0;
-      function frame(){
+      // Short legs and oversized cute feet
+      for(const s of [-1,1]){
+        bar(body,ivory,[s*.17,.79,0],[s*.2,.42,.02],.095);
+        ell(body,ivory,[s*.2,.35,.03],[.105,.12,.11]);
+        ell(body,ivory,[s*.21,.22,.13],[.16,.105,.22]);
+        ring(body,gold,[s*.2,.42,.02],.08,.016);
+      }
+      // Long curled white monkey tail, animated as a swaying curve
+      const tailPivot=new THREE.Group();tailPivot.position.set(.22,.99,-.16);body.add(tailPivot);
+      const tailPath=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(.28,-.12,-.04),new THREE.Vector3(.52,.12,-.06),new THREE.Vector3(.5,.48,-.06),new THREE.Vector3(.28,.57,-.04)]);
+      tailPivot.add(new THREE.Mesh(new THREE.TubeGeometry(tailPath,36,.065,12,false),ivory));
+      ell(tailPivot,ivory,[.28,.57,-.04],[.075,.075,.075]);
+      let t=0,last=0;
+      function frame(now){
         if(!document.documentElement.contains(canvas)){renderer.dispose();return}
-        requestAnimationFrame(frame);t+=.016;
-        hanuman.position.y=Math.sin(t*1.8)*.025;
-        hanuman.rotation.y=Math.sin(t*.65)*.09;
-        hanuman.rotation.z=Math.sin(t*1.1)*.012;
+        requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||.016);last=now;t+=dt;
+        body.position.y=Math.sin(t*2.3)*.035;
+        body.rotation.y=Math.sin(t*.8)*.09;
+        body.rotation.z=Math.sin(t*1.5)*.018;
+        arms.forEach(({pivot,side})=>{pivot.rotation.z=(side===1?-.18:.12)+Math.sin(t*2.6+(side===1?0:1.5))*.16});
+        tailPivot.rotation.x=Math.sin(t*2.1)*.22;tailPivot.rotation.z=Math.sin(t*1.7)*.2;
+        const blink=(Math.sin(t*1.35)+1)/2;
+        if(blink>.985){eyes.forEach(e=>e.scale.y=.12)}else{eyes.forEach(e=>e.scale.y=1)}
         renderer.render(scene,camera);
       }
-      frame();
-    } catch(e) { canvas.classList.add('neo-fallback'); console.error('Neo Hanuman renderer:',e); }
+      requestAnimationFrame(frame);
+    }catch(e){canvas.classList.add('neo-fallback');console.error('Neo Momo Hanuman 3D:',e)}
   }
   mountRobot($('.neo-avatar'));mountRobot($('.neo-mini-avatar'),true);
 })();
