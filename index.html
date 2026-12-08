@@ -525,8 +525,11 @@ footer {
 .world-chat-heading h4 { margin:4px 0;color:#f2f7fc;font-size:20px;letter-spacing:.5px; }
 .world-chat-heading p { margin:0;color:var(--muted);font-size:12px;line-height:1.6; }
 .world-chat-live { color:#75e6a6;font-size:10px;font-weight:900;white-space:nowrap; }
-.world-chat-columns { display:grid;grid-template-columns:minmax(220px,.82fr) minmax(0,1.18fr);gap:13px;align-items:start; }
+.world-chat-columns { display:grid;grid-template-columns:minmax(0,1fr);gap:13px;align-items:start; }
+.world-chat-conversation { display:grid;gap:12px;padding:12px;border:1px solid #344a62;border-radius:12px;background:rgba(7,17,29,.55);min-width:0; }
 .world-chat-tools { display:grid;gap:12px; }
+.world-chat-conversation .world-chat-form { background:rgba(17,33,55,.72); }
+.world-chat-conversation .world-chat-feed { border:0;padding:0;background:transparent; }
 .world-chat-form { display:grid;gap:8px;padding:13px;border:1px solid #344a62;border-radius:11px;background:rgba(7,17,29,.55); }
 .world-chat-form h5 { margin:0 0 3px;color:#eaf5ff;font-size:14px; }
 .world-chat-form label { color:#c7d5e5;font-size:11px;font-weight:700; }
@@ -982,9 +985,20 @@ footer {
               <span class="world-chat-live">● LIVE</span>
             </div>
             <div class="world-chat-columns">
-              <div class="world-chat-tools">
+              <div class="world-chat-conversation">
+                <div class="world-chat-feed">
+                  <div class="world-chat-feed-head">
+                    <strong>💬 ข้อความจากชุมชน</strong>
+                    <button id="refreshWorldChat" type="button" class="coin-refresh">รีเฟรช</button>
+                  </div>
+                  <p id="worldChatStatus" class="world-chat-status" role="status">กำลังเชื่อมต่อ World Chat...</p>
+                  <div id="worldChatMessages" class="world-chat-messages" aria-live="polite">
+                    <div class="coin-empty">กำลังโหลดข้อความ...</div>
+                  </div>
+                </div>
+
                 <form id="worldChatForm" class="world-chat-form">
-                  <h5>📣 เขียนประกาศ</h5>
+                  <h5>📣 เขียนข้อความถึงชุมชน</h5>
                   <label for="worldChatType">ประเภทประกาศ</label>
                   <select id="worldChatType">
                     <option value="message">ข้อความทั่วไป</option>
@@ -1004,7 +1018,9 @@ footer {
                   <button id="worldChatPostButton" type="submit">โพสต์ลง World Chat</button>
                   <p id="worldChatPostStatus" class="world-chat-status" role="status"></p>
                 </form>
+              </div>
 
+              <div class="world-chat-tools">
                 <form id="coinTransferForm" class="world-chat-form coin-transfer-form">
                   <h5>🤝 ส่งเหรียญช่วยเหลือสมาชิก</h5>
                   <label for="transferRecipient">ชื่อผู้รับ (@username)</label>
@@ -1022,17 +1038,6 @@ footer {
                   <p id="coinTransferStatus" class="world-chat-status" role="status"></p>
                   <small>โอนให้สมาชิกโดยตรง ไม่มีค่าธรรมเนียม ระบบจะประกาศรายการโอนใน World Chat</small>
                 </form>
-              </div>
-
-              <div class="world-chat-feed">
-                <div class="world-chat-feed-head">
-                  <strong>ข้อความจากชุมชน</strong>
-                  <button id="refreshWorldChat" type="button" class="coin-refresh">รีเฟรช</button>
-                </div>
-                <p id="worldChatStatus" class="world-chat-status" role="status">กำลังเชื่อมต่อ World Chat...</p>
-                <div id="worldChatMessages" class="world-chat-messages" aria-live="polite">
-                  <div class="coin-empty">กำลังโหลดข้อความ...</div>
-                </div>
               </div>
             </div>
             <p class="world-chat-footnote">กรุณาใช้ด้วยความสุจริต อย่าเปิดเผยรหัสผ่านหรือข้อมูลส่วนตัวในแชต • การโอนเหรียญเป็นการโอนระหว่างสมาชิกและย้อนกลับอัตโนมัติไม่ได้</p>
@@ -1488,6 +1493,7 @@ function renderWorldChat(messages) {
     }
     worldChatMessages.append(card);
   }
+  worldChatMessages.scrollTop = worldChatMessages.scrollHeight;
 }
 async function closeHelpRequest(messageId,button) {
   if(!window.confirm("ยืนยันปิดประกาศขอรับความช่วยเหลือนี้หรือไม่?"))return;
