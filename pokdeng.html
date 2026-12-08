@@ -52,10 +52,10 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 </section>
 <section class="panel"><h2>กติกาโหมดฝึก</h2><div class="rules">
 <div class="rule"><b>การนับแต้ม</b>ไพ่ A นับ 1, ไพ่ 2–9 นับตามหน้า, 10/J/Q/K นับ 0 แล้วใช้เลขหลักหน่วย</div>
-<div class="rule"><b>ป๊อก 8 / ป๊อก 9</b>ไพ่สองใบแรกได้ 8 หรือ 9 แต้ม ถือว่าป๊อกและจบทันที</div>
+<div class="rule"><b>ป๊อก 8 / ป๊อก 9</b>ไพ่สองใบแรกได้ 8 หรือ 9 แต้ม ถือว่าป๊อกและจบทันที ป๊อก 9 ชนะป๊อก 8</div>
 <div class="rule"><b>จั่วใบที่ 3</b>ผู้เล่นเลือกจั่วเพิ่มได้หนึ่งใบ หรือกดพอเพื่อหยุด</div>
-<div class="rule"><b>AI จั่ว</b>ในโหมดฝึกนี้ NEO AI จั่วเมื่อแต้มสองใบแรกไม่เกิน 5 เป็นกติกาตัวอย่างเพื่อการฝึก</div>
-</div><p class="note">หมายเหตุ: โหมดนี้เป็นเกมฝึกเล่นกับ AI เท่านั้น ใช้กติกาพื้นฐานและยังไม่รวมตัวคูณพิเศษ เช่น ไพ่คู่ ไพ่เรียง ไพ่สามใบเหมือน และอัตราจ่ายตามรูปแบบโต๊ะจริง ไม่มีการใช้ Gold ไม่มีการเดิมพัน และไม่มีรางวัลตามผลแพ้ชนะ</p></section>
+<div class="rule"><b>ลำดับไพ่พิเศษ</b>ป๊อก 9 &gt; ป๊อก 8 &gt; ตอง &gt; เรียงสี &gt; เรียง &gt; เซียน &gt; แต้มธรรมดา</div><div class="rule"><b>AI จั่ว</b>หากไม่มีป๊อก NEO AI จั่วเมื่อแต้มสองใบแรกไม่เกิน 5 เป็นกติกาตัวอย่างเพื่อการฝึก</div>
+</div><p class="note">หมายเหตุ: โหมดฝึกนี้ใช้ลำดับไพ่พิเศษเพื่อเปรียบเทียบผลแพ้ชนะ โดยตรวจป๊อกจากไพ่สองใบแรกก่อน แล้วจึงตรวจตอง เรียงสี เรียง เซียน และแต้มธรรมดา ไพ่สามเด้ง/คู่มีผลด้านตัวคูณในบางโต๊ะ แต่ไม่มีการคำนวณจ่ายในโหมดฝึกนี้ กติกาป๊อกเด้งอาจต่างกันตามแต่ละวง APES จึงกำหนดชุดกติกานี้เป็นมาตรฐานของเกมฝึก ไม่มีการใช้ Gold ไม่มีการเดิมพัน และไม่มีรางวัลตามผลแพ้ชนะ</p></section>
 </main>
 <script>
 "use strict";
@@ -73,7 +73,48 @@ function shuffle(cards){for(let i=cards.length-1;i>0;i--){const j=secureIndex(i+
 function newDeck(){const d=[];for(const suit of suits)for(const rank of ranks)d.push({suit:suit.s,red:suit.red,rank});return shuffle(d);}
 function value(c){if(c.rank==="A")return 1;if(["10","J","Q","K"].includes(c.rank))return 0;return Number(c.rank);}
 function points(cards){return cards.reduce((sum,c)=>sum+value(c),0)%10;}
-function label(cards){const p=points(cards);return cards.length===2&&p>=8?"ป๊อก "+p:p+" แต้ม";}
+
+// กติกาโหมดฝึก APES: ป๊อก 9 > ป๊อก 8 > ตอง > เรียงสี > เรียง > เซียน > แต้มธรรมดา
+// ป๊อกเกิดจากไพ่ 2 ใบแรกเท่านั้น และหยุดจั่วทันที
+function handInfo(cards){
+ const total=cards.reduce((n,c)=>n+value(c),0);
+ const pts=total%10;
+ const isPok=cards.length===2&&(pts===8||pts===9);
+ if(isPok) return {type:"pok",rank:pts,points:pts,name:"ป๊อก "+pts};
+ if(cards.length===3){
+  const rv=c=>c.rank==="A"?1:c.rank==="J"?11:c.rank==="Q"?12:c.rank==="K"?13:Number(c.rank);
+  const nums=cards.map(rv).sort((a,b)=>a-b);
+  const sameRank=cards.every(c=>c.rank===cards[0].rank);
+  if(sameRank){
+   // ลำดับตองตามกติกาโต๊ะที่เลือก: 3 > A > K > Q > J > 10 ... > 2
+   const strength={"3":15,"A":14,"K":13,"Q":12,"J":11,"10":10,"9":9,"8":8,"7":7,"6":6,"5":5,"4":4,"2":2};
+   return {type:"triple",rank:strength[cards[0].rank],points:pts,name:"ไพ่ตอง "+cards[0].rank};
+  }
+  const flush=cards.every(c=>c.suit===cards[0].suit);
+  const straight=nums[1]===nums[0]+1&&nums[2]===nums[1]+1;
+  if(straight&&flush)return {type:"straightFlush",rank:nums[2],points:pts,name:"เรียงสี"};
+  if(straight)return {type:"straight",rank:nums[2],points:pts,name:"ไพ่เรียง"};
+  if(cards.every(c=>["J","Q","K"].includes(c.rank)))return {type:"face",rank:0,points:pts,name:"ไพ่เซียน"};
+ }
+ return {type:"normal",rank:pts,points:pts,name:pts+" แต้ม"};
+}
+const handOrder={pok:7,triple:6,straightFlush:5,straight:4,face:3,normal:1};
+function compareHands(a,b){
+ const A=handInfo(a),B=handInfo(b);
+ const oa=handOrder[A.type],ob=handOrder[B.type];
+ if(oa!==ob)return oa>ob?1:-1;
+ if(A.type==="pok"||A.type==="triple"||A.type==="straightFlush"||A.type==="straight"){
+  if(A.rank!==B.rank)return A.rank>B.rank?1:-1;
+  return 0;
+ }
+ if(A.type==="normal"){
+  if(A.points!==B.points)return A.points>B.points?1:-1;
+  return 0;
+ }
+ // ไพ่เซียนชนิดเดียวกันถือว่าเสมอในกติกาโหมดฝึกนี้
+ return 0;
+}
+function label(cards){return handInfo(cards).name;}
 function renderCards(target,cards,hide=false){
  const root=$(target);root.replaceChildren();
  if(hide){for(let i=0;i<cards.length;i++){const back=document.createElement("div");back.className="card back";root.append(back);}return;}
@@ -87,14 +128,18 @@ function render(showDealer=false){
 }
 function finish(){
  finished=true;playerDone=true;
- while(dealer.length<3&&points(dealer)<=5)dealer.push(deck.pop());
+ // ไพ่ป๊อกจากสองใบแรกจบเกมทันที; หากไม่มีป๊อก AI จั่วเมื่อแต้ม <= 5
+ const dealerPok=dealer.length===2&&handInfo(dealer).type==="pok";
+ if(!dealerPok)while(dealer.length<3&&points(dealer)<=5)dealer.push(deck.pop());
  render(true);
- const pp=points(player),dp=points(dealer);
- let result=pp>dp?"คุณชนะรอบฝึก! 🎉":pp<dp?"NEO AI ชนะรอบนี้ 🤖":"เสมอกัน 🤝";
- if(player.length===2&&pp>=8)result="คุณได้ "+label(player)+"! 🎉";
- if(dealer.length===2&&dp>=8)result="NEO AI ได้ "+label(dealer)+"!";
- $("gameStatus").textContent=result+" (คุณ "+pp+" : "+dp+" NEO)";
- $("gameStatus").className="status "+(pp>=dp?"good":"");
+ const cmp=compareHands(player,dealer);
+ const ph=handInfo(player),dh=handInfo(dealer);
+ let result=cmp>0?"คุณชนะรอบฝึก! 🎉":cmp<0?"NEO AI ชนะรอบนี้ 🤖":"เสมอกัน 🤝";
+ if(cmp>0)result+=" — "+ph.name+" ชนะ "+dh.name;
+ else if(cmp<0)result+=" — "+dh.name+" ชนะ "+ph.name;
+ else result+=" — "+ph.name+" เทียบ "+dh.name;
+ $("gameStatus").textContent=result+" (แต้ม "+ph.points+" : "+dh.points+")";
+ $("gameStatus").className="status "+(cmp>0?"good":cmp<0?"bad":"");
  $("drawBtn").disabled=true;$("standBtn").disabled=true;$("startBtn").disabled=false;
 }
 function start(){
