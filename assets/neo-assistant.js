@@ -27,21 +27,44 @@
   launcher.addEventListener('click', () => { panel.hidden = !panel.hidden; launcher.classList.toggle('neo-active',!panel.hidden); if(!panel.hidden) input.focus(); });
   $('.neo-close').addEventListener('click',()=>{panel.hidden=true;launcher.classList.remove('neo-active')});
   function addMessage(text, who) { const el=document.createElement('div');el.className='neo-msg '+(who==='user'?'neo-user':'neo-bot');el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el; }
+  let neoSending=false;
   async function send(text) {
-    text=(text||'').trim(); if(!text) return;
-    addMessage(text,'user'); input.value=''; input.style.height='auto';
+    text=(text||'').trim(); if(!text||neoSending) return;
+    neoSending=true;
+    const userMessage=addMessage(text,'user');
+    input.value=''; input.style.height='auto';
     const wait=addMessage('Neo กำลังคิดคำตอบ…','bot');wait.classList.add('neo-thinking');
-    const history=Array.from(messages.querySelectorAll('.neo-msg')).filter(x=>x!==wait).slice(-12).map(x=>({role:x.classList.contains('neo-user')?'user':'assistant',content:x.textContent}));
+    const history=Array.from(messages.querySelectorAll('.neo-msg'))
+      .filter(x=>x!==wait&&x!==userMessage)
+      .slice(-12)
+      .map(x=>({role:x.classList.contains('neo-user')?'user':'assistant',content:x.textContent}));
+    const submitButton=$('.neo-form button');
+    submitButton.disabled=true;
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),30000);
     try {
-      const res=await fetch('https://kjnhcsyknsmaxvhylzup.supabase.co/functions/v1/apes-neo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history,page:location.pathname})});
+      const res=await fetch('https://kjnhcsyknsmaxvhylzup.supabase.co/functions/v1/apes-neo',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({message:text,history,page:location.pathname}),
+        signal:controller.signal
+      });
       const data=await res.json().catch(()=>({}));
-      if(!res.ok) throw new Error(data.error||'เชื่อมต่อสมอง AI ไม่สำเร็จ');
-      wait.textContent=data.reply||'ขออภัยครับ ผมยังไม่มีคำตอบในตอนนี้';wait.classList.remove('neo-thinking');
+      if(!res.ok) throw new Error(data.detail||data.error||'เชื่อมต่อสมอง AI ไม่สำเร็จ');
+      wait.textContent=data.reply||'ขออภัยครับ ผมยังไม่มีคำตอบในตอนนี้';
     } catch(err) {
-      wait.textContent=err.message==='neo_ai_not_configured'?'ระบบสมอง AI ยังไม่ได้ตั้งค่า API Key กรุณาแจ้งผู้ดูแล APES':(err.message||'ระบบขัดข้อง กรุณาลองใหม่');
+      wait.textContent=err.name==='AbortError'
+        ?'Neo ใช้เวลาตอบนานเกินไป กรุณาลองส่งอีกครั้งครับ'
+        :err.message==='neo_ai_not_configured'
+          ?'ระบบสมอง AI ยังไม่ได้ตั้งค่า API Key กรุณาแจ้งผู้ดูแล APES'
+          :(err.message||'ระบบขัดข้อง กรุณาลองใหม่');
+    } finally {
+      clearTimeout(timeout);
       wait.classList.remove('neo-thinking');
+      submitButton.disabled=false;
+      neoSending=false;
+      messages.scrollTop=messages.scrollHeight;
     }
-    messages.scrollTop=messages.scrollHeight;
   }
   $('.neo-form').addEventListener('submit',e=>{e.preventDefault();send(input.value)});
   input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,100)+'px'});
