@@ -87,3 +87,20 @@
 ## 8. ข้อกำกับและการเผยแพร่
 
 นโยบายนี้เป็นกติกาการทำงานของระบบ APES GAME CENTER ไม่ใช่ความเห็นทางกฎหมายหรือคำรับรองว่ารูปแบบเครดิตร้านและการรับซื้อคืนไม่อยู่ภายใต้กฎหมายใด ๆ ก่อนเปิดใช้งานในวงกว้าง APES ควรตรวจสอบข้อกำกับเกี่ยวกับเครดิตส่งเสริมการขาย คะแนนสะสม การรับซื้อคืน การคุ้มครองผู้บริโภค และการบันทึกบัญชี/ภาษีกับผู้เชี่ยวชาญที่เกี่ยวข้อง
+
+## APES GOLD TOP-UP — Bank / PromptPay Slip Flow
+
+- Members create a top-up order while signed in. Minimum order is 20 THB.
+- Base credit is exactly 1 Gold per 1 THB actually transferred.
+- Per-order bonus tiers are fixed by the database:
+  - Under 100 THB: +0 Gold
+  - 100–999 THB: +2 Gold
+  - 1,000–4,999 THB: +5 Gold
+  - 5,000 THB and above: +10 Gold
+- The amount and bonus are calculated server-side. The member cannot choose or edit the credited Gold amount.
+- The member uploads a payment slip to the private `apes-topup-slips` bucket. One order can submit only one slip. The Edge Function calculates SHA-256 server-side and rejects an identical slip file that has already been used.
+- An order remains pending review until an Owner/Admin checks the actual incoming bank transaction. A screenshot alone is not proof of funds received.
+- Only an authorized Owner/Admin can approve a pending review order. Approval credits base Gold to the paid wallet bucket and bonus Gold to the promo bucket in one database transaction, and writes ledger/audit references. No manual Gold amount is accepted.
+- Rejected slips do not credit Gold. The payment configuration is disabled by default until the Owner sets bank or PromptPay details and explicitly enables top-ups.
+- The private slip bucket is limited to JPEG/PNG/WEBP images up to 5 MB. Member uploads are restricted to their own user-ID folder; review links are short-lived signed URLs.
+- The Gold top-up flow is separate from Gold buyback into the central Treasury and separate from tournament prize payouts.
