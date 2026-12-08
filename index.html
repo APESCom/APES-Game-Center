@@ -2917,16 +2917,6 @@ function movePlayer(e){
 </script>
 
 
-<script>
-function openGoldPurchasePopup(event){
- if(event)event.preventDefault();
- const url=new URL('buy-gold.html',location.href).href;
- const features='popup=yes,width=520,height=760,resizable=yes,scrollbars=yes,left='+Math.max(0,Math.round((screen.availWidth-520)/2))+',top='+Math.max(0,Math.round((screen.availHeight-760)/2));
- const popup=window.open(url,'apesGoldPurchase',features);
- if(!popup){location.href=url;return false;}
- popup.focus();return false;
-}
-</script>
 
 <div id="goldPurchaseOverlay" hidden role="dialog" aria-modal="true" aria-label="ซื้อเหรียญทอง">
  <div id="goldPurchaseDialog"><button type="button" id="closeGoldPurchaseOverlay" aria-label="ปิดหน้าต่าง">×</button><iframe id="goldPurchaseFrame" title="ซื้อเหรียญทอง APES" loading="lazy"></iframe></div>
