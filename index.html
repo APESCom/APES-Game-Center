@@ -1854,24 +1854,83 @@ async function loadCoinTopupHistory(){
  if(!error&&data?.ok)renderCoinTopupHistory(data.orders||[]);
 }
 document.getElementById("coinTopupAmount").addEventListener("input",updateCoinTopupPreview);
-document.getElementById("coinTopupForm").addEventListener("submit",async event=>{
- event.preventDefault();const amount=Number(document.getElementById("coinTopupAmount").value);
- const status=document.getElementById("coinTopupStatus"),button=document.getElementById("coinTopupCreateButton");
- if(!Number.isSafeInteger(amount)||amount<20||amount>100000){status.textContent="ยอดเติมต้องอยู่ระหว่าง 20 ถึง 100,000 บาท";return;}
- button.disabled=true;status.textContent="กำลังสร้างรายการ...";
+const coinTopupForm=document.getElementById("coinTopupForm");
+const coinTopupCreateButton=document.getElementById("coinTopupCreateButton");
+let coinTopupCreateBusy=false;
+
+async function handleCoinTopupCreate(event){
+ if(event?.preventDefault)event.preventDefault();
+ if(coinTopupCreateBusy)return;
+ const amount=Number(document.getElementById("coinTopupAmount").value);
+ const status=document.getElementById("coinTopupStatus");
+ if(!Number.isSafeInteger(amount)||amount<20||amount>100000){
+  status.textContent="ยอดเติมต้องเป็นจำนวนเต็มตั้งแต่ 20 ถึง 100,000 บาท";
+  return;
+ }
+ if(!apesSupabase){
+  status.textContent="ระบบยังเชื่อมต่อฐานข้อมูลไม่สำเร็จ กรุณารีเฟรชหน้าและเข้าสู่ระบบอีกครั้ง";
+  return;
+ }
+ coinTopupCreateBusy=true;
+ coinTopupCreateButton.disabled=true;
+ status.textContent="กำลังสร้างรายการเติม Gold...";
  try{
-  const {data,error}=await apesSupabase.functions.invoke("apes-coins",{body:{action:"create_topup_order",amount_thb:amount,idempotency_key:crypto.randomUUID()}});
-  if(error||!data?.ok)throw new Error(data?.error==="topup_not_configured"?"ระบบรับชำระยังรอ Owner ตั้งค่าบัญชีธนาคารหรือ PromptPay":data?.message||data?.error||"สร้างรายการไม่สำเร็จ");
+  const {data,error}=await apesSupabase.functions.invoke("apes-coins",{
+   body:{action:"create_topup_order",amount_thb:amount,idempotency_key:crypto.randomUUID()}
+  });
+  let responseData=data;
+  if(error){
+   if(error.context&&typeof error.context.json==="function"){
+    try{responseData=await error.context.json();}catch{}
+   }
+   const code=responseData?.error||data?.error;
+   const messages={
+    topup_not_configured:"ระบบรับชำระยังไม่พร้อม กรุณาแจ้ง Owner ตรวจสอบการตั้งค่า",
+    invalid_topup_order:"ข้อมูลยอดเติมไม่ถูกต้อง กรุณาตรวจสอบจำนวนเงิน",
+    authentication_required:"กรุณาเข้าสู่ระบบก่อนสร้างรายการเติมเงิน",
+    invalid_session:"เซสชันหมดอายุ กรุณาออกจากระบบแล้วเข้าสู่ระบบใหม่",
+    server_error:"ระบบขัดข้องขณะสร้างรายการ กรุณาลองใหม่อีกครั้ง",
+    origin_not_allowed:"ไม่สามารถเรียกใช้ระบบจากที่อยู่นี้ได้ กรุณาเปิดเว็บไซต์ APES GAME CENTER"
+   };
+   throw new Error(messages[code]||code||error.message||"เชื่อมต่อระบบสร้างรายการไม่สำเร็จ");
+  }
+  if(!data?.ok||!data?.order?.id){
+   const code=data?.error||"create_topup_order_failed";
+   const messages={
+    topup_not_configured:"ระบบรับชำระยังไม่พร้อม กรุณาแจ้ง Owner ตรวจสอบการตั้งค่า",
+    invalid_topup_order:"ข้อมูลยอดเติมไม่ถูกต้อง กรุณาตรวจสอบจำนวนเงิน",
+    server_error:"ระบบขัดข้องขณะสร้างรายการ กรุณาลองใหม่อีกครั้ง"
+   };
+   throw new Error(messages[code]||code);
+  }
   coinTopupCurrentOrderId=data.order.id;
   const p=data.settings||{},box=document.getElementById("coinTopupPayment");box.replaceChildren();
-  const lines=[p.payment_method==="promptpay"?"โอนผ่าน PromptPay":"โอนผ่านธนาคาร",p.bank_name,p.account_name,p.account_number?"เลขบัญชี: "+p.account_number:"",p.promptpay_id?"PromptPay: "+p.promptpay_id:"","ยอดที่ต้องโอน: "+amount.toLocaleString("th-TH")+" บาท","รหัสรายการ: "+data.order.id,p.instructions].filter(Boolean);
+  const lines=[
+   p.payment_method==="promptpay"?"โอนผ่าน PromptPay":"โอนผ่านธนาคาร",
+   p.bank_name,p.account_name,p.account_number?"เลขบัญชี: "+p.account_number:"",
+   p.promptpay_id?"PromptPay: "+p.promptpay_id:"",
+   "ยอดที่ต้องโอน: "+amount.toLocaleString("th-TH")+" บาท",
+   "รหัสรายการ: "+data.order.id,p.instructions
+  ].filter(Boolean);
   for(const line of lines){const row=document.createElement("div");row.textContent=line;box.append(row);}
   showTopupQr(p,amount,data.order.id);
   document.getElementById("coinTopupSlipForm").hidden=false;
-  status.textContent="สร้างรายการแล้ว กรุณาโอนยอดให้ตรงและแนบสลิป • ได้รับ "+Number(data.order.total_gold).toLocaleString("th-TH")+" Gold หลังตรวจสอบ";
+  const bonus=amount>=5000?10:amount>=1000?5:amount>=100?2:0;
+  const totalGold=Number(data.order.total_gold??(amount+bonus));
+  status.textContent="สร้างรายการสำเร็จ กรุณาโอนยอดให้ตรงและแนบสลิป • รับ "+totalGold.toLocaleString("th-TH")+" Gold หลังแอดมินตรวจสอบยอดเงินจริง";
   await loadCoinTopupHistory();
- }catch(error){status.textContent=error.message;}finally{button.disabled=false;}
-});
+ }catch(error){
+  console.error("APES top-up create failed:",error);
+  status.textContent="สร้างรายการไม่สำเร็จ: "+(error?.message||"เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ");
+ }finally{
+  coinTopupCreateBusy=false;
+  coinTopupCreateButton.disabled=false;
+ }
+}
+
+// The click handler prevents a silent native form reload; submit also supports Enter-key use.
+coinTopupCreateButton.addEventListener("click",handleCoinTopupCreate);
+coinTopupForm.addEventListener("submit",handleCoinTopupCreate);
 document.getElementById("coinTopupSlipForm").addEventListener("submit",async event=>{
  event.preventDefault();const status=document.getElementById("coinTopupStatus"),button=document.getElementById("coinTopupSubmitSlip");
  const file=document.getElementById("coinTopupSlip").files[0];
