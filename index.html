@@ -617,6 +617,42 @@ footer {
 .coin-convert-form button:disabled { opacity:.45; cursor:not-allowed; }
 #coinConvertStatus[data-kind="success"] { color:var(--green); }
 #coinConvertStatus[data-kind="error"] { color:#ff9999; }
+
+/* APES HOME REORGANIZATION — compact mobile-first landing */
+.hero{padding:34px 5% 30px}
+.hero h1{font-size:clamp(27px,4vw,42px);margin-bottom:8px}
+.hero p{margin:8px auto;max-width:620px;font-size:14px;line-height:1.65}
+.hero-actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.hero-actions button,.hero-wallet-btn{margin:0;padding:11px 17px;border-radius:10px;font-weight:900;text-decoration:none}
+.hero-wallet-btn{display:inline-flex;align-items:center;background:#1d3148;border:1px solid #3b536b;color:#f4f7fb}
+.container{padding:22px 5% 38px}
+.stats{display:none}
+#player,#ranking,#rewards,#gameArea{display:none!important}
+.shop-section{margin:0 0 28px}
+.shop-slide{min-height:245px;padding:clamp(17px,3vw,28px)}
+#games{margin-top:22px}
+#games>.section-title{font-size:22px;margin-bottom:14px}
+#games .games{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+#games .game-card{padding:16px}
+#games .game-icon{font-size:32px}
+#games .game-card p{font-size:13px;min-height:0}
+@media(max-width:650px){
+ header{padding:10px 4%;gap:8px}
+ .brand{min-width:0}.brand-mark{width:42px;height:42px;flex-basis:42px}
+ .logo{font-size:17px}.brand-subtitle{font-size:8px}
+ .header-right{width:100%;justify-content:space-between;gap:8px}
+ nav{gap:12px;flex:1;overflow-x:auto;flex-wrap:nowrap;padding:3px 0}
+ nav a{white-space:nowrap;font-size:12px}
+ .header-shop-link{padding:8px 10px;font-size:11px;white-space:nowrap}
+ .hero{padding:25px 5% 22px}
+ .shop-slide{grid-template-columns:1fr;min-height:0;gap:12px}
+ .shop-art,.ad-rental-visual{max-width:270px;max-height:145px;overflow:hidden}
+ .shop-art svg{max-height:145px}
+ .shop-copy h3{font-size:25px}
+ .shop-copy p{font-size:13px}
+ .shop-controls{padding:9px}
+ .container{padding:16px 4% 30px}
+}
 </style>
 </head>
 
@@ -648,12 +684,10 @@ footer {
   <div class="header-right">
     <nav aria-label="เมนูหลัก">
       <a href="#home">หน้าแรก</a>
-      <a href="#player">สมาชิก</a>
+      <a href="wallet.html">กระเป๋าเหรียญ</a>
       <a href="#shop">ร้าน APES</a>
       <a href="#games">เกมแนะนำ</a>
-      <a href="games.html">รวมเกมทั้งหมด</a>
-      <a href="#ranking">คะแนน</a>
-      <a href="#rewards">รางวัล</a>\n      <a href="owner.html" id="ownerNavLink" hidden>เจ้าของระบบ</a>
+      <a href="games.html">รวมเกมทั้งหมด</a>\n      <a href="owner.html" id="ownerNavLink" hidden>เจ้าของระบบ</a>
     </nav>
     <a class="header-shop-link" href="https://line.me/R/ti/p/~taaglom" target="_blank" rel="noopener">ติดต่อร้าน</a>
   </div>
@@ -665,9 +699,10 @@ footer {
     ศูนย์รวมเกมออนไลน์ สนุก แข่งขัน สะสมคะแนน<br>
     พิชิตภารกิจและรับสิทธิพิเศษจากร้านคอม APES
   </p>
-  <button onclick="document.getElementById('games').scrollIntoView({behavior:'smooth'})">
-    เริ่มเล่นเกม
-  </button>
+  <div class="hero-actions">
+    <button onclick="document.getElementById('games').scrollIntoView({behavior:'smooth'})">🎮 เลือกเกม</button>
+    <a class="hero-wallet-btn" href="wallet.html">💰 กระเป๋าเหรียญ</a>
+  </div>
 </section>
 
 <main class="container">
