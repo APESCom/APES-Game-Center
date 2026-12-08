@@ -926,7 +926,7 @@ footer {
                   <label for="coinTopupAmount">จำนวนเงินที่ต้องการเติม (บาท)</label>
                   <input id="coinTopupAmount" type="number" min="20" max="100000" step="1" value="100" required>
                   <div class="coin-convert-preview">ได้รับ <strong id="coinTopupPreview">102</strong> Gold</div>
-                  <button id="coinTopupCreateButton" type="submit">สร้างรายการเติม Gold</button>
+                  <button id="coinTopupCreateButton" type="button" onclick="handleCoinTopupCreate(event)">สร้างรายการเติม Gold</button>
                 </form>
                 <div id="coinTopupPayment" class="coin-empty">หลังสร้างรายการเติม ระบบจะแสดง QR PromptPay สำหรับชำระเงิน กรุณาโอนยอดให้ตรงกับรายการ</div>
                 <div id="coinTopupQr" style="display:none;background:#fff;padding:14px;border-radius:12px;width:max-content;max-width:100%;margin:12px auto"></div>
@@ -1928,8 +1928,7 @@ async function handleCoinTopupCreate(event){
  }
 }
 
-// The click handler prevents a silent native form reload; submit also supports Enter-key use.
-coinTopupCreateButton.addEventListener("click",handleCoinTopupCreate);
+// The button invokes the handler directly; submit remains available for Enter-key use.
 coinTopupForm.addEventListener("submit",handleCoinTopupCreate);
 document.getElementById("coinTopupSlipForm").addEventListener("submit",async event=>{
  event.preventDefault();const status=document.getElementById("coinTopupStatus"),button=document.getElementById("coinTopupSubmitSlip");
