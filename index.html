@@ -1787,13 +1787,12 @@ async function convertSilverToGold(event) {
 function qrTlv(tag,value){const v=String(value);return tag+String(v.length).padStart(2,"0")+v;}
 function promptPayPayload(proxy,amount,reference){
  const id=String(proxy||"").replace(/[^0-9]/g,"");
- let proxyTag="";
- if(id.length===10&&id.startsWith("0")){proxyTag="01";}
- else if(id.length===13&&id.startsWith("0066")){proxyTag="01";}
+ let proxyTag="",normalizedId=id;
+ if(id.length===10&&id.startsWith("0")){proxyTag="01";normalizedId="0066"+id.slice(1);}
+ else if(id.length===13&&id.startsWith("0066")){proxyTag="01";normalizedId=id;}
  else if(id.length===13){proxyTag="02";}
  else if(id.length===15){proxyTag="03";}
  else throw new Error("เลข PromptPay ต้องเป็นเบอร์มือถือ 10 หลัก เลขประจำตัว 13 หลัก หรือ E-Wallet ID 15 หลัก");
- const normalizedId=(proxyTag==="01")?"0066"+id.slice(1):id;
  const value=Number(amount);
  if(!Number.isFinite(value)||value<0.01||value>9999999999.99)throw new Error("ยอดชำระไม่ถูกต้อง");
  const ref=String(reference||"").replace(/[^0-9a-f]/gi,"").slice(0,20).toUpperCase();
