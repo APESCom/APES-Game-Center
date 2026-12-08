@@ -184,7 +184,7 @@ function showResultFx(ph,dh,cmp){
  const table=document.querySelector(".table"),banner=$("resultBanner");
  const winner=cmp>0?ph:cmp<0?dh:null;
  const effectType=winner?winner.type:(ph.type!=="normal"?ph.type:dh.type);
- const fxClass=({pok:"pok8",triple:"triple",straightFlush:"straightFlush",straight:"straight",face:"face",normal:""})[effectType]||"";
+ const fxClass=effectType==="pok"?(winner&&winner.rank===9?"pok9":"pok8"):(({triple:"triple",straightFlush:"straightFlush",straight:"straight",face:"face",normal:""})[effectType]||"");
  let title="🤝 เสมอกัน!",sub=ph.name+" ปะทะ "+dh.name,emojis=["✨","⚡"];
  if(cmp>0){title="🏆 VICTORY! คุณชนะ";emojis=["🎉","⭐","💎","✨"];}
  if(cmp<0){title="🤖 NEO AI WINS";emojis=["💥","⚡","🌪️"];}
