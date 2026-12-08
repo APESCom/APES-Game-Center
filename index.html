@@ -1789,6 +1789,7 @@ function promptPayPayload(proxy,amount,reference){
  const id=String(proxy||"").replace(/[^0-9]/g,"");
  let proxyTag="";
  if(id.length===10&&id.startsWith("0")){proxyTag="01";}
+ else if(id.length===13&&id.startsWith("0066")){proxyTag="01";}
  else if(id.length===13){proxyTag="02";}
  else if(id.length===15){proxyTag="03";}
  else throw new Error("เลข PromptPay ต้องเป็นเบอร์มือถือ 10 หลัก เลขประจำตัว 13 หลัก หรือ E-Wallet ID 15 หลัก");
