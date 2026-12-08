@@ -653,10 +653,109 @@ footer {
  .shop-controls{padding:9px}
  .container{padding:16px 4% 30px}
 }
+
+/* APES GAME LOBBY — game-launcher layout */
+:root{--lobby-top:68px;--lobby-left:150px;--lobby-right:220px}
+body{padding-top:var(--lobby-top);background:radial-gradient(ellipse at 50% -15%,#1b3a4a 0%,#101827 48%,#080e18 100%);min-height:100vh}
+body>header,body>.hero{display:none!important}
+#apesLobbyTop{position:fixed;z-index:100;inset:0 0 auto;height:var(--lobby-top);display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 20px;background:rgba(7,13,23,.96);border-bottom:1px solid #2b4054;box-shadow:0 8px 26px #0005;backdrop-filter:blur(14px)}
+.lobby-brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:1000;letter-spacing:1px;color:#53e69a;font-size:18px;white-space:nowrap}
+.lobby-brand small{display:block;color:#8fa3b8;font-size:9px;letter-spacing:2px}
+.lobby-top-actions{display:flex;align-items:center;gap:9px;min-width:0}
+.lobby-chip{display:flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #31465d;border-radius:10px;background:#142235;color:#eaf2fa;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
+.lobby-chip.gold{color:#ffd56a;border-color:#755c28;background:#2a2415}
+.lobby-chip.silver{color:#c8d5e3}
+.lobby-chip.login{color:#8ff0b8;border-color:#2b7852}
+#apesLobbyLeft{position:fixed;z-index:40;left:12px;top:calc(var(--lobby-top) + 16px);bottom:14px;width:calc(var(--lobby-left) - 24px);display:flex;flex-direction:column;gap:8px;padding:12px 9px;border:1px solid #2a4055;border-radius:16px;background:linear-gradient(180deg,#142438ed,#0c1725ed);box-shadow:0 12px 34px #0004}
+.lobby-rail-title{font-size:9px;letter-spacing:2px;color:#71869d;padding:5px 8px 9px}
+.lobby-nav{display:flex;flex-direction:column;gap:7px}
+.lobby-nav a{display:flex;align-items:center;gap:10px;padding:11px 9px;border-radius:10px;text-decoration:none;color:#bdcad8;font-size:12px;font-weight:800;border:1px solid transparent;transition:.18s}
+.lobby-nav a:hover,.lobby-nav a:focus-visible{background:#1c3448;border-color:#3b6d5a;color:#8ff0b8;transform:translateX(2px)}
+.lobby-nav .nav-icon{font-size:18px;width:22px;text-align:center}
+.lobby-rail-foot{margin-top:auto;padding:10px 8px;color:#71869d;font-size:10px;line-height:1.6;border-top:1px solid #2a4055}
+#apesLobbyRight{position:fixed;z-index:35;right:12px;top:calc(var(--lobby-top) + 16px);bottom:14px;width:calc(var(--lobby-right) - 24px);display:flex;flex-direction:column;gap:11px;overflow:auto;padding:11px;border:1px solid #2a4055;border-radius:16px;background:linear-gradient(180deg,#142438ed,#0c1725ed);box-shadow:0 12px 34px #0004}
+.lobby-side-card{padding:13px;border:1px solid #30475d;border-radius:12px;background:linear-gradient(145deg,#1b3045,#111d2c)}
+.lobby-side-card .side-kicker{color:#57e69a;font-size:9px;font-weight:900;letter-spacing:1.6px}
+.lobby-side-card h3{font-size:14px;margin:7px 0;color:#f3f7fb}
+.lobby-side-card p{font-size:11px;line-height:1.6;color:#a7b7c8;margin:0}
+.lobby-side-link{display:inline-block;margin-top:10px;color:#8ff0b8;font-size:11px;font-weight:900;text-decoration:none}
+main.container{width:auto;max-width:none;margin:0 calc(var(--lobby-right) + 4px) 0 calc(var(--lobby-left) + 4px);padding:18px 18px 34px;min-height:calc(100vh - var(--lobby-top))}
+#shop.shop-section{margin:0 0 22px}
+.shop-heading-row{margin-bottom:10px}
+.shop-heading-row .section-title{font-size:18px}
+.shop-kicker{font-size:11px}
+.shop-carousel{border-radius:15px}
+.shop-slide{min-height:220px;padding:22px 26px}
+.shop-copy h3{font-size:clamp(23px,2.5vw,34px)}
+#games{margin-top:18px}
+#games>.section-title{font-size:20px}
+#games .games{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#games .game-card{padding:15px;background:linear-gradient(145deg,#1b2d41,#121e2e);box-shadow:0 8px 22px #0002}
+#games .game-icon{font-size:30px}
+#games .game-card h3{font-size:14px}
+#games .game-card p{font-size:12px;min-height:0}
+#games .play-btn{padding:9px 13px;font-size:12px}
+footer{margin-left:var(--lobby-left);margin-right:var(--lobby-right);background:transparent;border-top:1px solid #26384c}
+@media(max-width:900px){
+ :root{--lobby-left:112px;--lobby-right:0px}
+ #apesLobbyRight{display:none}
+ main.container{margin-right:12px}
+}
+@media(max-width:600px){
+ :root{--lobby-top:60px;--lobby-left:0px;--lobby-right:0px}
+ #apesLobbyTop{height:var(--lobby-top);padding:7px 10px}
+ .lobby-brand{font-size:14px}.lobby-brand small{font-size:7px}
+ .lobby-top-actions{gap:5px}.lobby-chip{padding:7px 8px;font-size:10px}
+ .lobby-chip.silver{display:none}
+ #apesLobbyLeft{position:sticky;top:var(--lobby-top);left:auto;bottom:auto;width:auto;height:auto;margin:0;padding:7px 8px;border-radius:0;border-left:0;border-right:0;display:block;overflow-x:auto;white-space:nowrap;background:#0c1725f5}
+ .lobby-rail-title,.lobby-rail-foot{display:none}
+ .lobby-nav{flex-direction:row;gap:5px;width:max-content}
+ .lobby-nav a{padding:8px 10px;font-size:10px;gap:6px}
+ .lobby-nav .nav-icon{font-size:15px;width:auto}
+ body{padding-top:var(--lobby-top)}
+ main.container{margin:0;padding:12px 12px 26px;min-height:0}
+ .shop-heading-row .section-title{font-size:16px}
+ .shop-brand-tag{font-size:9px;padding:6px 9px}
+ .shop-slide{grid-template-columns:1fr;min-height:0;gap:10px;padding:16px}
+ .shop-art,.ad-rental-visual{max-width:230px;max-height:120px;overflow:hidden}
+ .shop-art svg{max-height:120px}
+ .shop-copy h3{font-size:23px}
+ #games .games{grid-template-columns:1fr 1fr;gap:8px}
+ #games .game-card{padding:11px}
+ #games .game-card h3{font-size:11px;line-height:1.35}
+ #games .game-card p{font-size:10px}
+ #games .game-icon{font-size:25px}
+ #games .play-btn{font-size:10px;padding:8px 10px}
+ footer{margin:0}
+}
+@media(max-width:370px){.lobby-chip.gold{display:none}#games .games{grid-template-columns:1fr}}
+
 </style>
 </head>
 
 <body>
+
+<div id="apesLobbyTop">
+  <a class="lobby-brand" href="#apesLobbyTop">🐒 APES <span><small>GAME CENTER</small></span></a>
+  <div class="lobby-top-actions">
+    <a class="lobby-chip gold" href="wallet.html" aria-label="กระเป๋าเหรียญทอง">🟡 GOLD <span>กระเป๋า</span></a>
+    <a class="lobby-chip silver" href="wallet.html" aria-label="กระเป๋าเหรียญเงิน">⚪ SILVER <span>กระเป๋า</span></a>
+    <a class="lobby-chip login" href="wallet.html">👤 สมาชิก / เข้าสู่ระบบ</a>
+  </div>
+</div>
+<aside id="apesLobbyLeft" aria-label="เมนูเกม">
+  <div class="lobby-rail-title">MAIN MENU</div>
+  <nav class="lobby-nav">
+    <a href="#apesLobbyTop"><span class="nav-icon">🏠</span>หน้าแรก</a>
+    <a href="#games"><span class="nav-icon">🎮</span>เกมทั้งหมด</a>
+    <a href="games.html"><span class="nav-icon">🕹️</span>Game Hub</a>
+    <a href="wallet.html"><span class="nav-icon">👤</span>โปรไฟล์</a>
+    <a href="wallet.html"><span class="nav-icon">💰</span>กระเป๋าเหรียญ</a>
+    <a href="#shop"><span class="nav-icon">🛍️</span>ร้าน APES</a>
+  </nav>
+  <div class="lobby-rail-foot">PLAY • COMPETE<br>WIN • REPEAT<br><b style="color:#57e69a">POWERED BY APES</b></div>
+</aside>
+
 
 <header>
   <a class="brand" href="#home" aria-label="APES GAME CENTER หน้าแรก">
@@ -1203,6 +1302,13 @@ footer {
   </section>
 
 </main>
+
+<aside id="apesLobbyRight" aria-label="กิจกรรมและข่าวสาร">
+  <div class="lobby-side-card"><span class="side-kicker">APES PLAYER</span><h3>พร้อมลงสนามหรือยัง?</h3><p>เข้าสู่ระบบเพื่อดูโปรไฟล์ กระเป๋าเหรียญ และเข้าร่วมการแข่งขันออนไลน์</p><a class="lobby-side-link" href="wallet.html">เข้าสู่ PLAYER CENTER →</a></div>
+  <div class="lobby-side-card"><span class="side-kicker">TOURNAMENT</span><h3>สนามแข่งขัน</h3><p>ติดตามเกมแข่งขันและกิจกรรมชิงอันดับจาก APES GAME CENTER</p><a class="lobby-side-link" href="games.html">ดูสนามเกม →</a></div>
+  <div class="lobby-side-card"><span class="side-kicker">APES COMPUTER</span><h3>สินค้าและบริการ</h3><p>พื้นที่แสดงสินค้าไอที โปรโมชั่น และพื้นที่ประชาสัมพันธ์สำหรับผู้สนับสนุน</p><a class="lobby-side-link" href="#shop">ดูโปรโมชั่น →</a></div>
+  <div class="lobby-side-card"><span class="side-kicker">NEO SYSTEM</span><h3>อัปเดตจาก APES</h3><p>หน้า Lobby จะเป็นศูนย์รวมทางเข้าเกม กระเป๋าเหรียญ และข่าวสารของผู้เล่น</p></div>
+</aside>
 
 <footer>
   <span class="footer-brand">APES</span> GAME CENTER © 2026<br>
