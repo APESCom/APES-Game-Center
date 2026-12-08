@@ -70,6 +70,11 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 
 /* APES deal animation: cards launch from the center deck toward each seat */
 .middle{position:relative;overflow:visible}
+.deck-counter{display:flex;align-items:center;gap:9px;margin-left:8px;padding:7px 12px;border:1px solid #d6bd7b88;border-radius:12px;background:linear-gradient(135deg,#102b25dd,#071a17ee);box-shadow:0 4px 12px #0005;min-width:132px}
+.deck-counter-icon{font-size:23px;filter:drop-shadow(0 0 5px #9ce9ff88)}
+.deck-counter small{display:block;color:#c5d9cd;font-size:10px;white-space:nowrap}
+.deck-counter strong{display:block;color:#ffe09a;font-size:19px;line-height:1.25;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.deck-counter{margin:5px auto 0;min-width:145px;justify-content:center}}
 .deck-launch{position:absolute;left:50%;top:50%;width:34px;height:47px;transform:translate(-50%,-50%);pointer-events:none;z-index:4;filter:drop-shadow(0 5px 7px #0009)}
 .deck-launch::before,.deck-launch::after{content:"";position:absolute;inset:0;border:2px solid #f4ead2;border-radius:5px;background:repeating-linear-gradient(45deg,#173f70,#173f70 4px,#e8edf4 4px,#e8edf4 6px)}
 .deck-launch::before{transform:translate(-4px,-3px) rotate(-9deg)}
@@ -103,7 +108,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">โต๊ะฝึกกับ NEO AI</h2><span id="roundNo" class="note">พร้อมเริ่มเกม</span></div>
 <div class="table" style="margin-top:14px">
 <div class="seat"><div class="seat-label">🤖 NEO AI</div><div id="dealerCards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="dealerScore">แต้ม: —</div></div>
-<div class="middle"><div class="deck-launch" aria-hidden="true"></div><span>♠ ♥ ♦ ♣</span><b>POK DENG TABLE</b><span>♣ ♦ ♥ ♠</span></div>
+<div class="middle"><div class="deck-launch" aria-hidden="true"></div><span>♠ ♥ ♦ ♣</span><b>POK DENG TABLE</b><span>♣ ♦ ♥ ♠</span><div class="deck-counter" role="status" aria-live="polite"><span class="deck-counter-icon">🂠</span><span><small>ไพ่คงเหลือในกอง</small><strong id="deckRemaining">52 ใบ</strong></span></div></div>
 <div class="seat"><div class="seat-label">👤 YOU</div><div id="playerCards" class="cards"></div><div class="score" id="playerScore">แต้ม: —</div></div>
 </div>
 <div class="audio-controls" aria-label="ตั้งค่าเสียง"><span class="audio-label">🎧 GAME AUDIO</span><button type="button" id="musicBtn" class="btn secondary audio-btn" aria-pressed="true">♫ ดนตรี: เปิด</button><button type="button" id="soundBtn" class="btn secondary audio-btn" aria-pressed="true">🔊 เอฟเฟกต์: เปิด</button></div>
@@ -210,7 +215,9 @@ function animateDealerToss(mode=true){
   el.style.setProperty("--deal-delay",delay+"ms");void el.offsetWidth;el.classList.add("dealing");
  });
 }
+function updateDeckCounter(){const el=$("deckRemaining");if(el)el.textContent=deck.length+" ใบ";}
 function render(showDealer=false,dealAnimation=false){
+ updateDeckCounter();
  renderCards("playerCards",player,false,dealAnimation===true?-2:dealAnimation==="draw"?player.length-1:-1);renderCards("dealerCards",dealer,!showDealer,dealAnimation===true?-2:-1);
  if(dealAnimation)requestAnimationFrame(()=>requestAnimationFrame(()=>animateDealerToss(dealAnimation)));
  if(showDealer){
@@ -293,6 +300,7 @@ $("musicBtn").addEventListener("click",()=>{const on=AudioFX.toggleMusic();$("mu
 $("soundBtn").addEventListener("click",()=>{const on=AudioFX.toggleSfx();$("soundBtn").textContent=on?"🔊 เอฟเฟกต์: เปิด":"🔇 เอฟเฟกต์: ปิด";$("soundBtn").setAttribute("aria-pressed",String(on));if(on){AudioFX.init();AudioFX.deal();}});
 $("drawBtn").addEventListener("click",()=>{if(finished||player.length>=3)return;player.push(deck.pop());AudioFX.draw();render(false,"draw");$("drawBtn").disabled=true;finish();});
 $("standBtn").addEventListener("click",()=>{if(!finished){AudioFX.stand();finish();}});
+updateDeckCounter();
 </script>
 </body>
 </html>
