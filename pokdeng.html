@@ -67,6 +67,19 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 @media(max-width:650px){.rooms{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.card{width:59px;height:84px}.seat{min-height:115px}.table{border-width:5px}}
 .audio-controls{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0 2px}.audio-label{font-size:11px;font-weight:900;letter-spacing:1.2px;color:#b8d8ce}.audio-btn{padding:9px 13px;font-size:12px}.audio-btn[aria-pressed="false"]{opacity:.58;border-style:dashed}@media(max-width:480px){.audio-controls{gap:7px}.audio-btn{flex:1;min-width:130px}}
+
+/* APES deal animation: cards launch from the center deck toward each seat */
+.middle{position:relative;overflow:visible}
+.deck-launch{position:absolute;left:50%;top:50%;width:34px;height:47px;transform:translate(-50%,-50%);pointer-events:none;z-index:4;filter:drop-shadow(0 5px 7px #0009)}
+.deck-launch::before,.deck-launch::after{content:"";position:absolute;inset:0;border:2px solid #f4ead2;border-radius:5px;background:repeating-linear-gradient(45deg,#173f70,#173f70 4px,#e8edf4 4px,#e8edf4 6px)}
+.deck-launch::before{transform:translate(-4px,-3px) rotate(-9deg)}
+.deck-launch::after{transform:translate(3px,1px) rotate(8deg);background:repeating-linear-gradient(135deg,#173f70,#173f70 4px,#e8edf4 4px,#e8edf4 6px)}
+.card.dealing{animation:cardToss .78s cubic-bezier(.16,.82,.22,1.12) both;animation-delay:var(--deal-delay,0ms);will-change:transform,opacity,filter;box-shadow:0 12px 22px #0008,0 0 15px #d8f4ff55}
+@keyframes cardToss{0%{opacity:0;transform:translate3d(var(--deal-x,0px),var(--deal-y,0px),0) rotate(var(--deal-rot,0deg)) scale(.62);filter:brightness(1.7) blur(2px)}58%{opacity:1;filter:brightness(1.18) blur(0);transform:translate3d(calc(var(--deal-x)*-.08),calc(var(--deal-y)*-.08),0) rotate(calc(var(--deal-rot)*-.12)) scale(1.06)}78%{transform:translate3d(0,-5px,0) rotate(1deg) scale(.99)}100%{opacity:1;transform:translate3d(0,0,0) rotate(0) scale(1);filter:none}}
+.card.dealing::after{content:"";position:absolute;inset:-3px;border-radius:11px;pointer-events:none;opacity:0;animation:dealGlint .65s ease-out both;animation-delay:var(--deal-delay,0ms);background:linear-gradient(115deg,transparent 25%,#fff9 48%,transparent 70%)}
+@keyframes dealGlint{0%{opacity:0;transform:translateX(-35%)}35%{opacity:.9}100%{opacity:0;transform:translateX(35%)}}
+@media(prefers-reduced-motion:reduce){.card.dealing{animation:none;opacity:1;transform:none}.card.dealing::after{display:none}}
+
 </style>
 </head>
 <body>
@@ -86,7 +99,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">โต๊ะฝึกกับ NEO AI</h2><span id="roundNo" class="note">พร้อมเริ่มเกม</span></div>
 <div class="table" style="margin-top:14px">
 <div class="seat"><div class="seat-label">🤖 NEO AI</div><div id="dealerCards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="dealerScore">แต้ม: —</div></div>
-<div class="middle"><span>♠ ♥ ♦ ♣</span><b>POK DENG TABLE</b><span>♣ ♦ ♥ ♠</span></div>
+<div class="middle"><div class="deck-launch" aria-hidden="true"></div><span>♠ ♥ ♦ ♣</span><b>POK DENG TABLE</b><span>♣ ♦ ♥ ♠</span></div>
 <div class="seat"><div class="seat-label">👤 YOU</div><div id="playerCards" class="cards"></div><div class="score" id="playerScore">แต้ม: —</div></div>
 </div>
 <div class="audio-controls" aria-label="ตั้งค่าเสียง"><span class="audio-label">🎧 GAME AUDIO</span><button type="button" id="musicBtn" class="btn secondary audio-btn" aria-pressed="true">♫ ดนตรี: เปิด</button><button type="button" id="soundBtn" class="btn secondary audio-btn" aria-pressed="true">🔊 เอฟเฟกต์: เปิด</button></div>
@@ -169,13 +182,13 @@ function compareHands(a,b){
  return 0;
 }
 function label(cards){return handInfo(cards).name;}
-function renderCards(target,cards,hide=false){
+function renderCards(target,cards,hide=false,animateIndex=-1){
  const root=$(target);root.replaceChildren();
- if(hide){for(let i=0;i<cards.length;i++){const back=document.createElement("div");back.className="card back";root.append(back);}return;}
- for(const c of cards){const el=document.createElement("div");el.className="card"+(c.red?" red":"");const top=document.createElement("span");top.className="rank";top.textContent=c.rank;const suit=document.createElement("span");suit.className="suit";suit.textContent=c.suit;el.append(top,suit);root.append(el);}
+ if(hide){for(let i=0;i<cards.length;i++){const back=document.createElement("div");back.className="card back";if(i<=animateIndex){back.classList.add("dealing");back.style.setProperty("--deal-x",(i===0?"-48px":"48px"));back.style.setProperty("--deal-y",target==="dealerCards"?"68px":"-68px");back.style.setProperty("--deal-rot",i===0?"-13deg":"13deg");back.style.setProperty("--deal-delay",(i*190)+"ms");}root.append(back);}return;}
+ for(let i=0;i<cards.length;i++){const c=cards[i];const el=document.createElement("div");el.className="card"+(c.red?" red":"");if(i<=animateIndex){el.classList.add("dealing");el.style.setProperty("--deal-x",(i===0?"-48px":"48px"));el.style.setProperty("--deal-y",target==="dealerCards"?"68px":"-68px");el.style.setProperty("--deal-rot",i===0?"-13deg":"13deg");el.style.setProperty("--deal-delay",(i*190)+"ms");}const top=document.createElement("span");top.className="rank";top.textContent=c.rank;const suit=document.createElement("span");suit.className="suit";suit.textContent=c.suit;el.append(top,suit);root.append(el);}
 }
-function render(showDealer=false){
- renderCards("playerCards",player);renderCards("dealerCards",dealer,!showDealer);
+function render(showDealer=false,dealAnimation=false){
+ renderCards("playerCards",player,false,dealAnimation?player.length-1:-1);renderCards("dealerCards",dealer,!showDealer,dealAnimation?dealer.length-1:-1);
  if(showDealer){
   const pType=handInfo(player).type,dType=handInfo(dealer).type;
   if(pType!=="normal")$("playerCards").querySelectorAll(".card").forEach(c=>c.classList.add("special-card"));
@@ -243,7 +256,7 @@ function finish(){
  $("drawBtn").disabled=true;$("standBtn").disabled=true;$("startBtn").disabled=false;
 }
 function start(){
- try{AudioFX.init();AudioFX.deal();clearResultFx();$("resultBanner").className="result-banner";deck=newDeck();player=[deck.pop(),deck.pop()];dealer=[deck.pop(),deck.pop()];round++;finished=false;playerDone=false;render(false);
+ try{AudioFX.init();AudioFX.deal();clearResultFx();$("resultBanner").className="result-banner";deck=newDeck();player=[deck.pop(),deck.pop()];dealer=[deck.pop(),deck.pop()];round++;finished=false;playerDone=false;render(false,true);
  $("startBtn").disabled=true;
  const pp=points(player),dp=points(dealer);
  if(pp>=8||dp>=8){finish();return;}
@@ -254,7 +267,7 @@ function start(){
 $("startBtn").addEventListener("click",start);
 $("musicBtn").addEventListener("click",()=>{const on=AudioFX.toggleMusic();$("musicBtn").textContent=on?"♫ ดนตรี: เปิด":"♫ ดนตรี: ปิด";$("musicBtn").setAttribute("aria-pressed",String(on));});
 $("soundBtn").addEventListener("click",()=>{const on=AudioFX.toggleSfx();$("soundBtn").textContent=on?"🔊 เอฟเฟกต์: เปิด":"🔇 เอฟเฟกต์: ปิด";$("soundBtn").setAttribute("aria-pressed",String(on));if(on){AudioFX.init();AudioFX.deal();}});
-$("drawBtn").addEventListener("click",()=>{if(finished||player.length>=3)return;player.push(deck.pop());AudioFX.draw();render(false);$("drawBtn").disabled=true;finish();});
+$("drawBtn").addEventListener("click",()=>{if(finished||player.length>=3)return;player.push(deck.pop());AudioFX.draw();render(false,true);$("drawBtn").disabled=true;finish();});
 $("standBtn").addEventListener("click",()=>{if(!finished){AudioFX.stand();finish();}});
 </script>
 </body>
