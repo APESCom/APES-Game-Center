@@ -30,7 +30,7 @@ button.primary{width:100%;border:0;border-radius:9px;padding:12px;background:lin
 const SUPABASE_URL="https://kjnhcsyknsmaxvhylzup.supabase.co";
 const SUPABASE_KEY="sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
 const $=id=>document.getElementById(id);let client=null,currentOrderId=null,busy=false;
-$("closePopup").addEventListener("click",()=>window.close());
+$("closePopup").addEventListener("click",()=>{if(window.parent!==window)window.parent.postMessage({type:"APES_CLOSE_GOLD_PURCHASE"},location.origin);else window.close();});
 function bonusFor(n){return n>=5000?10:n>=1000?5:n>=100?2:0}
 function updatePreview(){const n=Number($("amount").value);$("preview").textContent=Number.isSafeInteger(n)&&n>=20&&n<=100000?(n+bonusFor(n)).toLocaleString("th-TH"):"—"}
 ["input","change","keyup"].forEach(e=>$("amount").addEventListener(e,updatePreview));
