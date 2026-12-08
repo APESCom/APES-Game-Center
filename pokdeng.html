@@ -207,12 +207,14 @@ function renderCards(target,cards,hide=false,animateIndex=-1){
  for(let i=0;i<cards.length;i++){const c=cards[i];const el=document.createElement("div");el.className="card"+(c.red?" red":"");if(i<=animateIndex){el.classList.add("dealing");el.style.setProperty("--deal-x",(i===0?"-48px":"48px"));el.style.setProperty("--deal-y",target==="dealerCards"?"68px":"-68px");el.style.setProperty("--deal-rot",i===0?"-13deg":"13deg");el.style.setProperty("--deal-delay",(i*190)+"ms");}const top=document.createElement("span");top.className="rank";top.textContent=c.rank;const suit=document.createElement("span");suit.className="suit";suit.textContent=c.suit;el.append(top,suit);root.append(el);}
 }
 function animateDealerToss(mode=true){
- const source=$("dealerCards").closest(".table")?.querySelector(".deck-launch")||document.querySelector(".deck-launch");
- if(!source)return;
+ const source=document.querySelector(".deck-launch");if(!source)return;
  const sr=source.getBoundingClientRect(),sx=sr.left+sr.width/2,sy=sr.top+sr.height/2;
- const targets=mode==="draw"?[]:[...$("dealerCards").querySelectorAll(".card")].map((el,i)=>({el,delay:i*380,seat:0}));
- if(mode==="draw"){const cards=$("playerCards").querySelectorAll(".card");const el=cards[cards.length-1];if(el)targets.push({el,delay:0,seat:1});}
- else [...$("playerCards").querySelectorAll(".card")].forEach((el,i)=>targets.push({el,delay:190+i*380,seat:1}));
+ const targets=[];
+ if(mode==="draw"){
+  const cards=$("playerCards").querySelectorAll(".card");const el=cards[cards.length-1];if(el)targets.push({el,delay:0,seat:1});
+ }else{
+  document.querySelectorAll(".table .cards .card").forEach((el,i)=>targets.push({el,delay:i*145,seat:el.closest("#playerCards")?1:0}));
+ }
  targets.forEach(({el,delay,seat})=>{
   const r=el.getBoundingClientRect(),dx=sx-(r.left+r.width/2),dy=sy-(r.top+r.height/2);
   el.classList.remove("dealing");el.style.setProperty("--deal-x",dx+"px");el.style.setProperty("--deal-y",dy+"px");
