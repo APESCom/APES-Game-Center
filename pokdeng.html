@@ -24,6 +24,47 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:15px}.btn{border:0;border-radius:9px;padding:12px 19px;font-weight:900;cursor:pointer;background:var(--green);color:#082317}.btn.secondary{background:#263b53;color:#eef5fc;border:1px solid #52677e}.btn:disabled{opacity:.45;cursor:not-allowed}
 .status{text-align:center;min-height:26px;margin:13px 0 0;color:#d9e7f4;font-weight:700}.status.good{color:var(--green)}.status.bad{color:var(--red)}
 .note{font-size:12px;line-height:1.7;color:var(--muted)}.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.rule{padding:12px;border-radius:10px;background:#0e1b2c;border:1px solid #2d4259}.rule b{color:var(--gold);display:block;margin-bottom:4px}
+
+/* APES cinematic result effects */
+.table{position:relative;overflow:hidden;isolation:isolate;transition:filter .3s,box-shadow .3s}
+.table::before{content:"";position:absolute;inset:-45%;pointer-events:none;opacity:0;z-index:0;background:conic-gradient(from 0deg,transparent,#fff8,transparent 18%,transparent 45%,#ffd16e88,transparent 65%);transform:scale(.2);filter:blur(12px)}
+.table>*{position:relative;z-index:1}
+.table.fx-pok9{animation:tablePulse .8s ease 2;box-shadow:inset 0 0 0 2px #fff2,0 0 45px #ffe27a99}
+.table.fx-pok9::before{opacity:1;animation:grandSpin 1.5s ease-out}
+.table.fx-pok8{animation:bluePulse .7s ease 2;box-shadow:0 0 35px #65c8ff99}
+.table.fx-triple{animation:quake .16s linear 5;box-shadow:0 0 40px #ffb02eaa}
+.table.fx-straightFlush{animation:rainbowGlow 1.3s ease 2}
+.table.fx-straight{animation:slashFlash .7s ease 2}
+.table.fx-face{animation:royalGlow 1s ease 2}
+.table.fx-win{animation:winPulse .7s ease 2}
+.table.fx-lose{animation:loseShake .45s ease 1}
+.table.fx-draw{animation:drawPulse .8s ease 1}
+@keyframes grandSpin{0%{transform:scale(.2) rotate(0);opacity:0}35%{opacity:1}100%{transform:scale(1.2) rotate(170deg);opacity:0}}
+@keyframes tablePulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.8) saturate(1.6)}}
+@keyframes bluePulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.6) hue-rotate(20deg)}}
+@keyframes quake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes rainbowGlow{0%,100%{box-shadow:0 0 0 transparent}50%{box-shadow:0 0 55px #f5a5ff, inset 0 0 35px #7deaff88}}
+@keyframes slashFlash{0%{filter:brightness(1)}30%{filter:brightness(2)}100%{filter:brightness(1)}}
+@keyframes royalGlow{0%,100%{box-shadow:inset 0 0 0 transparent}50%{box-shadow:inset 0 0 45px #fff2,0 0 30px #fff8}}
+@keyframes winPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.5) saturate(1.5)}}
+@keyframes loseShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes drawPulse{50%{filter:brightness(1.45)}}
+.result-banner{display:none;text-align:center;margin:13px auto 0;padding:13px 18px;max-width:620px;border:1px solid #ffffff55;border-radius:14px;background:linear-gradient(110deg,#13253ceF,#29435aee);box-shadow:0 12px 30px #0006}
+.result-banner.show{display:block;animation:bannerIn .55s cubic-bezier(.2,1.5,.4,1)}
+.result-banner .result-title{font-size:clamp(20px,4vw,30px);font-weight:1000;letter-spacing:.4px}
+.result-banner .result-sub{font-size:13px;color:#d8e8f5;margin-top:4px}
+.result-banner.pok9{border-color:#ffe27a;box-shadow:0 0 30px #ffd45c88}
+.result-banner.pok8{border-color:#7dd6ff;box-shadow:0 0 25px #57baff77}
+.result-banner.triple{border-color:#ffb642;box-shadow:0 0 30px #ff9d4288}
+.result-banner.straightFlush{border-color:#ed9cff;box-shadow:0 0 30px #d88bff88}
+.result-banner.straight{border-color:#79e6ff}
+.result-banner.face{border-color:#ffffffaa}
+@keyframes bannerIn{from{transform:translateY(20px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+.fx-particle{position:absolute;z-index:5;pointer-events:none;font-size:clamp(17px,4vw,30px);animation:particleFly 1.25s ease-out forwards;filter:drop-shadow(0 2px 5px #0008)}
+@keyframes particleFly{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(var(--rot));opacity:0}}
+.card.special-card{animation:cardLegend .9s ease-in-out 2;outline:2px solid #ffe27a;outline-offset:2px}
+@keyframes cardLegend{50%{transform:translateY(-9px) scale(1.07);box-shadow:0 0 25px #ffe27acc}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 @media(max-width:650px){.rooms{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.card{width:59px;height:84px}.seat{min-height:115px}.table{border-width:5px}}
 </style>
 </head>
@@ -49,6 +90,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 </div>
 <div class="actions"><button id="startBtn" class="btn">🃏 เริ่มแจกไพ่</button><button id="drawBtn" class="btn secondary" disabled>จั่วใบที่ 3</button><button id="standBtn" class="btn secondary" disabled>พอ / อยู่</button></div>
 <div id="gameStatus" class="status" role="status" aria-live="polite">กดเริ่มแจกไพ่เพื่อเล่นรอบใหม่</div>
+<div id="resultBanner" class="result-banner" aria-live="polite"><div class="result-title" id="resultTitle"></div><div class="result-sub" id="resultSub"></div></div>
 </section>
 <section class="panel"><h2>กติกาโหมดฝึก</h2><div class="rules">
 <div class="rule"><b>การนับแต้ม</b>ไพ่ A นับ 1, ไพ่ 2–9 นับตามหน้า, 10/J/Q/K นับ 0 แล้วใช้เลขหลักหน่วย</div>
@@ -122,9 +164,53 @@ function renderCards(target,cards,hide=false){
 }
 function render(showDealer=false){
  renderCards("playerCards",player);renderCards("dealerCards",dealer,!showDealer);
+ if(showDealer){
+  const pType=handInfo(player).type,dType=handInfo(dealer).type;
+  if(pType!=="normal")$("playerCards").querySelectorAll(".card").forEach(c=>c.classList.add("special-card"));
+  if(dType!=="normal")$("dealerCards").querySelectorAll(".card").forEach(c=>c.classList.add("special-card"));
+ }
  $("playerScore").textContent="แต้ม: "+(player.length?label(player):"—");
  $("dealerScore").textContent="แต้ม: "+(showDealer&&dealer.length?label(dealer):"—");
  $("roundNo").textContent="รอบที่ "+round;
+}
+function clearResultFx(){
+ const table=document.querySelector(".table");
+ table.className="table";
+ document.querySelectorAll(".fx-particle").forEach(n=>n.remove());
+ const banner=$("resultBanner");banner.className="result-banner";
+}
+function showResultFx(ph,dh,cmp){
+ clearResultFx();
+ const table=document.querySelector(".table"),banner=$("resultBanner");
+ const winner=cmp>0?ph:cmp<0?dh:null;
+ const effectType=winner?winner.type:(ph.type!=="normal"?ph.type:dh.type);
+ const fxClass=({pok:"pok8",triple:"triple",straightFlush:"straightFlush",straight:"straight",face:"face",normal:""})[effectType]||"";
+ let title="🤝 เสมอกัน!",sub=ph.name+" ปะทะ "+dh.name,emojis=["✨","⚡"];
+ if(cmp>0){title="🏆 VICTORY! คุณชนะ";emojis=["🎉","⭐","💎","✨"];}
+ if(cmp<0){title="🤖 NEO AI WINS";emojis=["💥","⚡","🌪️"];}
+ if(ph.type==="pok"&&cmp>0)title=(ph.rank===9?"👑 MEGA POK 9!":"💠 POK 8!")+" คุณชนะ!";
+ else if(ph.type==="triple"&&cmp>0)title="🔥 TRIPLE KNOCK! ไพ่ตอง "+ph.name.slice(-1)+"!";
+ else if(ph.type==="straightFlush"&&cmp>0)title="🌈 ROYAL FLASH! เรียงสีชนะ!";
+ else if(ph.type==="straight"&&cmp>0)title="⚔️ STRAIGHT HIT! ไพ่เรียงชนะ!";
+ else if(dh.type==="pok"&&cmp<0)title=(dh.rank===9?"👑 NEO MEGA POK 9!":"💠 NEO POK 8!");
+ else if(dh.type==="triple"&&cmp<0)title="🔥 NEO TRIPLE KNOCK!";
+ if(effectType==="pok"&&winner&&winner.rank===9)emojis=["👑","💫","🌟","💎"];
+ if(effectType==="triple")emojis=["🔥","💥","⚡","🟠"];
+ if(effectType==="straightFlush")emojis=["🌈","💎","✨","🦄"];
+ if(effectType==="straight")emojis=["⚔️","💨","✨"];
+ if(cmp===0)emojis=["🤝","✨","🟡"];
+ if(cmp>0)table.classList.add("fx-win");else if(cmp<0)table.classList.add("fx-lose");else table.classList.add("fx-draw");
+ if(fxClass)table.classList.add("fx-"+fxClass);
+ banner.className="result-banner show"+(fxClass?" "+fxClass:"");
+ $("resultTitle").textContent=title;$("resultSub").textContent=sub+" • แต้ม "+ph.points+" : "+dh.points;
+ const count=effectType==="pok"||effectType==="triple"||effectType==="straightFlush"?24:16;
+ for(let i=0;i<count;i++){
+  const p=document.createElement("span");p.className="fx-particle";p.textContent=emojis[i%emojis.length];
+  p.style.left=(5+Math.random()*90)+"%";p.style.top=(15+Math.random()*70)+"%";
+  p.style.setProperty("--dx",(Math.random()*240-120)+"px");p.style.setProperty("--dy",(Math.random()*-210-25)+"px");
+  p.style.setProperty("--rot",(Math.random()*420-210)+"deg");p.style.animationDelay=(Math.random()*.35)+"s";table.append(p);
+  setTimeout(()=>p.remove(),1900);
+ }
 }
 function finish(){
  finished=true;playerDone=true;
@@ -140,10 +226,11 @@ function finish(){
  else result+=" — "+ph.name+" เทียบ "+dh.name;
  $("gameStatus").textContent=result+" (แต้ม "+ph.points+" : "+dh.points+")";
  $("gameStatus").className="status "+(cmp>0?"good":cmp<0?"bad":"");
+ showResultFx(ph,dh,cmp);
  $("drawBtn").disabled=true;$("standBtn").disabled=true;$("startBtn").disabled=false;
 }
 function start(){
- try{deck=newDeck();player=[deck.pop(),deck.pop()];dealer=[deck.pop(),deck.pop()];round++;finished=false;playerDone=false;render(false);
+ try{clearResultFx();$("resultBanner").className="result-banner";deck=newDeck();player=[deck.pop(),deck.pop()];dealer=[deck.pop(),deck.pop()];round++;finished=false;playerDone=false;render(false);
  $("startBtn").disabled=true;
  const pp=points(player),dp=points(dealer);
  if(pp>=8||dp>=8){finish();return;}
