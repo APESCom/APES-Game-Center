@@ -461,7 +461,7 @@ updateDeckCounter();
    invalid_stake:"เดิมพันต้องอยู่ระหว่าง 10 ถึง 100,000 Gold และใช้ทศนิยมได้ไม่เกิน 2 ตำแหน่ง",
    not_your_turn:"ยังไม่ถึงตาของคุณ",player_already_stood:"คุณเลือกพอไปแล้ว",hand_already_full:"คุณมีไพ่ครบ 3 ใบแล้ว",
    match_not_active:"รอบนี้ไม่ได้อยู่ในสถานะกำลังเล่น",player_not_in_match:"ไม่พบที่นั่งของคุณในห้องนี้",
-   invalid_room_request:"ข้อมูลห้องไม่ถูกต้อง",server_error:"เซิร์ฟเวอร์ขัดข้อง กรุณาลองใหม่"}[code]||code||"เกิดข้อผิดพลาด");
+   invalid_room_request:"ข้อมูลห้องไม่ถูกต้อง",real_wagering_paused:"ระบบพักการรับเดิมพันชั่วคราว",server_error:"เซิร์ฟเวอร์ขัดข้อง กรุณาลองใหม่"}[code]||code||"เกิดข้อผิดพลาด");
  }
  async function call(action,extra={}){
   if(!session?.access_token)throw new Error("authentication_required");
@@ -498,8 +498,9 @@ updateDeckCounter();
    $("realGoldBalance").textContent="Gold: "+money(d.gold_balance);
    $("realRoomList").innerHTML=(d.rooms||[]).map(r=>{
     const fixed=r.fixed_stake==null?"กำหนดเอง":money(r.fixed_stake)+" Gold";
-    return '<div class="real-room"><h3>'+esc(r.title)+'</h3><p>'+esc(fixed)+' ต่อคน • สูงสุด 4 คน</p><button data-room="'+esc(r.room_key)+'">เข้าร่วมห้อง</button></div>';
+    return '<div class="real-room"><h3>'+esc(r.title)+'</h3><p>'+esc(fixed)+' ต่อคน • สูงสุด 4 คน</p><button data-room="'+esc(r.room_key)+'" '+(d.wagering_enabled?"":"disabled")+'>'+(d.wagering_enabled?"เข้าร่วมห้อง":"ปิดเดิมพันชั่วคราว")+'</button></div>';
    }).join("");
+   msg(d.wagering_enabled?"ห้องเงินจริงพร้อมให้เข้าร่วมเมื่อมี Gold เพียงพอ":(d.status_message||"พักการรับเดิมพันชั่วคราว"),!d.wagering_enabled);
    $("realRoomList").querySelectorAll("button[data-room]").forEach(b=>b.onclick=()=>joinRoom(b.dataset.room));
    const matches=(d.matches||[]).filter(m=>m.status==="waiting");
    $("realLobbyMatches").innerHTML=matches.length?'<div class="note">ห้องกำลังรอผู้เล่น: '+matches.map(m=>esc(m.room_key.toUpperCase())+" • "+esc(m.player_count)+"/4 คน • "+money(m.stake)+" Gold").join(" | ")+'</div>':"";
