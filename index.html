@@ -659,7 +659,8 @@ footer {
 body{padding-top:var(--lobby-top);background:radial-gradient(ellipse at 50% -15%,#1b3a4a 0%,#101827 48%,#080e18 100%);min-height:100vh}
 body>header,body>.hero{display:none!important}
 #apesLobbyTop{position:fixed;z-index:100;inset:0 0 auto;height:var(--lobby-top);display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 20px;background:rgba(7,13,23,.96);border-bottom:1px solid #2b4054;box-shadow:0 8px 26px #0005;backdrop-filter:blur(14px)}
-.lobby-brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:1000;letter-spacing:1px;color:#53e69a;font-size:18px;white-space:nowrap}
+.lobby-brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:1000;letter-spacing:1px;color:#53e69a;font-size:18px;white-space:nowrap}
+.lobby-brand img{display:block;width:42px;height:42px;object-fit:contain;flex:0 0 42px}
 .lobby-brand small{display:block;color:#8fa3b8;font-size:9px;letter-spacing:2px}
 .lobby-top-actions{display:flex;align-items:center;gap:9px;min-width:0}
 .lobby-chip{display:flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #31465d;border-radius:10px;background:#142235;color:#eaf2fa;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
@@ -736,7 +737,7 @@ footer{margin-left:var(--lobby-left);margin-right:var(--lobby-right);background:
 <body>
 
 <div id="apesLobbyTop">
-  <a class="lobby-brand" href="#apesLobbyTop">🐒 APES <span><small>GAME CENTER</small></span></a>
+  <a class="lobby-brand" href="#apesLobbyTop" aria-label="APES GAME CENTER หน้าแรก"><img src="assets/apes-monkey.svg?v=4" alt="โลโก้ APES" width="42" height="42"><span>APES <small>GAME CENTER</small></span></a>
   <div class="lobby-top-actions">
     <a class="lobby-chip gold" href="wallet.html" aria-label="กระเป๋าเหรียญทอง">🟡 GOLD <span>กระเป๋า</span></a>
     <a class="lobby-chip silver" href="wallet.html" aria-label="กระเป๋าเหรียญเงิน">⚪ SILVER <span>กระเป๋า</span></a>
