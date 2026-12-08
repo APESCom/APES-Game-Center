@@ -6,7 +6,116 @@
 <meta name="theme-color" content="#0b1422">
 <meta name="description" content="APES POK DENG — ห้องฝึกฟรี 4 ที่นั่ง เล่นกับ NEO AI 3 คนด้วยเครดิตจำลอง">
 <title>APES POK DENG BATTLE | APES GAME CENTER</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+/* APES POK DENG REAL GOLD ROOMS — isolated from the Gold Test practice game. */
+(()=>{
+ const $=id=>document.getElementById(id);
+ const SUPABASE_URL="https://kjnhcsyknsmaxvhylzup.supabase.co";
+ const SUPABASE_KEY="sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
+ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const API=SUPABASE_URL+"/functions/v1/apes-pokdeng-real";
+ let session=null,currentMatchId=localStorage.getItem("apesPokdengRealMatch")||"",poller=null,lastState=null;
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const money=n=>Number(n||0).toFixed(2).replace(/\.00$/,"");
+ function msg(t,bad=false){$("realGameMessage").textContent=t;$("realGameMessage").style.color=bad?"#ff9b9b":"#c8d6e5";}
+ function translate(code){
+  return ({authentication_required:"กรุณาเข้าสู่ระบบก่อนเล่น",invalid_session:"เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่",
+   insufficient_gold:"Gold ไม่เพียงพอสำหรับเดิมพันห้องนี้",player_already_in_real_room:"คุณกำลังอยู่ในห้องแข่งขันอื่น",
+   invalid_stake:"เดิมพันต้องอยู่ระหว่าง 10 ถึง 100,000 Gold และใช้ทศนิยมได้ไม่เกิน 2 ตำแหน่ง",
+   not_your_turn:"ยังไม่ถึงตาของคุณ",player_already_stood:"คุณเลือกพอไปแล้ว",hand_already_full:"คุณมีไพ่ครบ 3 ใบแล้ว",
+   match_not_active:"รอบนี้ไม่ได้อยู่ในสถานะกำลังเล่น",player_not_in_match:"ไม่พบที่นั่งของคุณในห้องนี้",
+   invalid_room_request:"ข้อมูลห้องไม่ถูกต้อง",server_error:"เซิร์ฟเวอร์ขัดข้อง กรุณาลองใหม่"}[code]||code||"เกิดข้อผิดพลาด");
+ }
+ async function call(action,extra={}){
+  if(!session?.access_token)throw new Error("authentication_required");
+  const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...extra})});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok||data.error)throw new Error(data.error||"server_error");
+  return data;
+ }
+ async function refreshSession(){
+  const {data}=await sb.auth.getSession();session=data.session;
+  $("realAuthArea").innerHTML=session
+   ?'<div class="real-auth"><button id="realLogoutBtn" class="real-secondary">ออกจากระบบ</button></div>'
+   :'<div class="real-auth"><input id="realEmail" type="email" autocomplete="username" placeholder="อีเมลสมาชิก"><input id="realPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่าน"><button id="realLoginBtn">เข้าสู่ระบบ</button></div>';
+  if(session){
+   $("realMemberLabel").textContent="สมาชิก: "+(session.user.email||"เข้าสู่ระบบแล้ว");
+   $("realLogoutBtn").onclick=async()=>{await sb.auth.signOut();session=null;currentMatchId="";localStorage.removeItem("apesPokdengRealMatch");await refreshSession();};
+   await loadLobby();
+   if(currentMatchId)await loadState();
+  }else{
+   $("realMemberLabel").textContent="กรุณาเข้าสู่ระบบเพื่อดูห้องเงินจริง";
+   $("realGoldBalance").textContent="Gold: —";
+   $("realRoomList").innerHTML="";
+   $("realLoginBtn").onclick=async()=>{
+    try{const email=$("realEmail").value.trim(),password=$("realPassword").value;
+     const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
+     session=data.session;await refreshSession();
+    }catch(e){msg(e.message==="Invalid login credentials"?"อีเมลหรือรหัสผ่านไม่ถูกต้อง":e.message,true);}
+   };
+  }
+ }
+ async function loadLobby(){
+  try{
+   const d=await call("lobby");
+   $("realGoldBalance").textContent="Gold: "+money(d.gold_balance);
+   $("realRoomList").innerHTML=(d.rooms||[]).map(r=>{
+    const fixed=r.fixed_stake==null?"กำหนดเอง":money(r.fixed_stake)+" Gold";
+    return '<div class="real-room"><h3>'+esc(r.title)+'</h3><p>'+esc(fixed)+' ต่อคน • สูงสุด 4 คน</p><button data-room="'+esc(r.room_key)+'">เข้าร่วมห้อง</button></div>';
+   }).join("");
+   $("realRoomList").querySelectorAll("button[data-room]").forEach(b=>b.onclick=()=>joinRoom(b.dataset.room));
+   const matches=(d.matches||[]).filter(m=>m.status==="waiting");
+   $("realLobbyMatches").innerHTML=matches.length?'<div class="note">ห้องกำลังรอผู้เล่น: '+matches.map(m=>esc(m.room_key.toUpperCase())+" • "+esc(m.player_count)+"/4 คน • "+money(m.stake)+" Gold").join(" | ")+'</div>':"";
+  }catch(e){msg(translate(e.message),true);}
+ }
+ async function joinRoom(room){
+  try{
+   const stake=Number($("realCustomStake").value);
+   const d=await call("join",{room_key:room,custom_stake:room==="custom"?stake:null});
+   currentMatchId=d.result.match_id;localStorage.setItem("apesPokdengRealMatch",currentMatchId);
+   msg(d.result.status==="active"?"เริ่มเกมแล้ว! ถึงตาใครให้ดูสถานะที่นั่งด้านล่าง":"หักเดิมพันและจองที่นั่งแล้ว กำลังรอผู้เล่นคนที่ 2");
+   await loadState();await loadLobby();startPolling();
+  }catch(e){msg(translate(e.message),true);}
+ }
+ function cardHTML(card){
+  if(!card)return "";
+  const red=["♥","♦"].includes(card.suit);
+  return '<div class="real-card '+(red?"red":"")+'"><span>'+esc(card.rank)+'</span><small>'+esc(card.suit)+'</small></div>';
+ }
+ function renderState(d){
+  lastState=d;const m=d.match;
+  const my=d.players.find(p=>p.is_me);
+  const isTurn=m.status==="active"&&my&&m.current_turn===my.seat_no&&!my.stood;
+  const seats=d.players.map(p=>{
+   const cards=p.hand? p.hand.map(cardHTML).join("") : Array.from({length:p.card_count||2},()=>'<div class="real-card back"></div>').join("");
+   const result=m.status==="completed"?(p.place_no?"อันดับ "+p.place_no+" • รับ "+money(p.payout_gold)+" Gold":"ไม่ได้รับรางวัล"):(p.stood?"พอแล้ว":"กำลังเล่น");
+   return '<div class="real-seat '+(p.is_me?"mine":"")+'"><b>ที่นั่ง '+p.seat_no+(p.is_me?" • คุณ":"")+'</b><div>'+esc(p.display_name)+'</div><div class="real-cards">'+cards+'</div><small>'+esc(result)+'</small></div>';
+  }).join("");
+  let status=m.status==="waiting"?"กำลังรอผู้เล่นคนที่ 2":m.status==="active"?"กำลังแข่งขัน":m.status==="completed"?"จบการแข่งขันแล้ว":m.status==="expired"?"ห้องหมดเวลารอและคืนเดิมพันแล้ว":m.status;
+  let controls="";
+  if(m.status==="active")controls='<div class="real-controls"><button class="real-action" id="realDraw" '+(!isTurn||my.card_count>=3?"disabled":"")+'>จั่วไพ่</button><button class="real-secondary" id="realStand" '+(!isTurn?"disabled":"")+'>พอ</button></div>';
+  if(m.status==="completed")controls='<div class="real-results"><b>กองกลางสุทธิ '+money(m.net_pool)+' Gold</b> • ค่าธรรมเนียม '+money(m.fee_gold)+' Gold<br>ผลการแข่งขันแสดงตามอันดับด้านบน</div><div class="real-controls"><button class="real-secondary" id="realBack">กลับไปเลือกห้อง</button></div>';
+  $("realCurrentMatch").innerHTML='<div class="real-match"><div class="real-info"><b>ห้อง '+esc(m.room_key.toUpperCase())+' • เดิมพัน '+money(m.stake)+' Gold/คน</b><span>'+esc(status)+' • '+m.player_count+'/4 คน</span></div><div class="note">กองกลาง '+money(m.gross_pool)+' Gold • หลังหักค่าธรรมเนียม '+money(m.net_pool)+' Gold</div><div class="real-seats">'+seats+'</div><div class="note">'+(m.status==="active"?(isTurn?"ถึงตาคุณเลือกจั่วหรือพอ":"รอผู้เล่นที่ถึงตาเลือก"):"")+'</div>'+controls+'</div>';
+  if($("realDraw"))$("realDraw").onclick=()=>play("draw");
+  if($("realStand"))$("realStand").onclick=()=>play("stand");
+  if($("realBack"))$("realBack").onclick=()=>{currentMatchId="";localStorage.removeItem("apesPokdengRealMatch");$("realCurrentMatch").innerHTML="";loadLobby();};
+  if(m.status==="completed"||m.status==="expired")stopPolling();
+ }
+ async function loadState(){
+  if(!currentMatchId)return;
+  try{const d=await call("state",{match_id:currentMatchId});renderState(d);}
+  catch(e){if(e.message==="match_not_found"||e.message==="player_not_in_match"){currentMatchId="";localStorage.removeItem("apesPokdengRealMatch");stopPolling();}else msg(translate(e.message),true);}
+ }
+ async function play(action){
+  try{await call("play",{match_id:currentMatchId,game_action:action});await loadState();}
+  catch(e){msg(translate(e.message),true);await loadState();}
+ }
+ function startPolling(){stopPolling();poller=setInterval(async()=>{await loadState();await loadLobby();},2500);}
+ function stopPolling(){if(poller){clearInterval(poller);poller=null;}}
+ sb.auth.onAuthStateChange((_event,newSession)=>{session=newSession;});
+ refreshSession();
+})();
+</script>
 <style>
 :root{--bg:#0b1422;--panel:#14243a;--line:#314a64;--green:#35d07f;--gold:#ffd16e;--text:#f4f7fb;--muted:#a8b8ca;--red:#ff8585}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1c3a4c 0,#0b1422 55%);color:var(--text);font:15px Arial,Tahoma,sans-serif}
@@ -103,12 +212,65 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 
 
 .test-login{display:grid;grid-template-columns:1fr;gap:8px;max-width:420px}.test-login label{font-size:12px;color:var(--muted);font-weight:800}.test-login input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#0b1728;color:#fff;margin-bottom:5px}.test-login button{margin-top:5px}.test-wallet{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#0b2a20;border:1px solid #238a59;border-radius:12px;padding:13px;margin:12px 0}.test-wallet strong{font-size:24px;color:#67efa5}.test-wallet button{padding:8px 12px}.test-room-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.test-room{display:grid;gap:7px;text-align:center;padding:14px 10px;background:#0d1a2a;border:1px solid #315844;border-radius:12px}.test-room b{font-size:12px;color:#9bf0c0}.test-room strong{font-size:24px;color:#67efa5}.test-room small{color:var(--muted)}.test-room button{padding:9px 7px;font-size:12px}.test-waiting,.test-match{margin-top:14px;padding:14px;border:1px solid #365a48;border-radius:13px;background:#0d1d1a}.test-match-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#9bf0c0}.test-seats{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-top:15px;text-align:center}.test-seats>div>small{color:#dcefe5;font-weight:800}.test-vs{font-weight:900;color:#ffd16e}.test-cards{display:flex;justify-content:center;gap:6px;min-height:76px;margin:9px 0}.test-card{width:48px;height:68px;border-radius:7px;background:#fff;color:#182334;padding:6px;display:flex;flex-direction:column;justify-content:space-between;font-weight:900;box-shadow:0 4px 10px #0005}.test-card.red{color:#d83242}.test-card strong{font-size:19px}.test-card span{align-self:flex-end;font-size:19px}.test-card.back{background:repeating-linear-gradient(45deg,#174c36,#174c36 5px,#dfffea 5px,#dfffea 7px);border:3px solid white}.test-match .actions{margin-top:10px}.test-match .actions button{min-width:135px}@media(max-width:650px){.test-room-grid{grid-template-columns:1fr}.test-seats{gap:5px}.test-card{width:42px;height:61px}}
+
+.real-rooms{border:1px solid #8b6b31;background:linear-gradient(145deg,#2a261b,#111e30)}
+.real-kicker{color:#ffd16e;font-size:11px;font-weight:900;letter-spacing:2px}
+.real-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.real-room{background:#172b40;border:1px solid #53657b;border-radius:13px;padding:13px;display:flex;flex-direction:column;gap:8px}
+.real-room h3{margin:0;color:#ffe0a0;font-size:16px}.real-room p{margin:0;font-size:12px;min-height:36px}
+.real-room button,.real-action{border:0;border-radius:9px;padding:11px 12px;background:linear-gradient(120deg,#dba93d,#ffe29a);color:#211707;font-weight:900;cursor:pointer}
+.real-room button:disabled,.real-action:disabled{opacity:.4;cursor:not-allowed}
+.real-auth{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.real-auth input,.real-custom{min-width:0;background:#0b1726;color:#fff;border:1px solid #53657b;border-radius:8px;padding:10px}
+.real-auth input{flex:1;min-width:180px}
+.real-auth button,.real-secondary{border:1px solid #58718b;border-radius:8px;padding:10px 13px;background:#203b56;color:#fff;cursor:pointer}
+.real-info{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.real-balance{font-weight:900;color:#ffd16e}.real-message{padding:10px 12px;border-radius:9px;background:#0b1726;color:#c8d6e5;margin:10px 0;min-height:40px}
+.real-match{background:#0b1726;border:1px solid #405a72;border-radius:13px;padding:14px;margin-top:14px}
+.real-seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.real-seat{background:#162a40;border:1px solid #3b526a;border-radius:10px;padding:10px;min-height:100px}
+.real-seat.mine{border-color:#ffd16e;box-shadow:0 0 0 1px #ffd16e44}
+.real-cards{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.real-card{width:42px;height:60px;border-radius:6px;background:#f8f4e9;color:#182334;display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:900;font-size:17px;box-shadow:0 3px 8px #0005}
+.real-card.red{color:#c62b3a}.real-card.back{background:repeating-linear-gradient(45deg,#243d5b,#243d5b 5px,#d1a94f 6px,#243d5b 9px);border:2px solid #e4c36e}
+.real-card small{font-size:12px}.real-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.real-results{margin-top:12px;line-height:1.8}
+@media(max-width:760px){.real-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.real-seats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.real-grid{grid-template-columns:1fr}.real-auth input{min-width:100%}}
+
 </style>
 </head>
 <body>
 <header><a class="brand" href="index.html">APES <span>GAME CENTER</span></a><nav class="nav"><a href="index.html">หน้าแรก</a><a href="games.html">รวมเกม</a><a href="othello.html">Othello</a></nav></header>
 <main>
-<section class="hero"><div class="kicker">APES CARD GAME • FREE PRACTICE</div><h1>🃏 POK <span>DENG</span> BATTLE</h1><p>ห้องฝึกฟรี 4 ที่นั่ง • คุณ 1 คน ปะทะ NEO AI 3 คน • ไพ่ 52 ใบ</p></section>
+<section class="hero"><div class="kicker">APES CARD GAME • FREE PRACTICE</div><h1>🃏 POK <span>DENG</span> BATTLE</h1><p>ห้องฝึกฟรี 4 ที่นั่ง • คุณ 1 คน ปะทะ NEO AI 3 คน • ไพ่ 52 ใบ</p>
+</section>
+<section class="panel real-rooms" id="realRoomsPanel">
+ <div class="real-kicker">APES GOLD ARENA • LIVE MULTIPLAYER</div>
+ <h2 style="margin:6px 0;color:#ffe0a0">🏆 ห้องแข่งขันเงินจริง</h2>
+ <p>เดิมพันด้วย Gold จากกระเป๋าสมาชิก • ห้องละ 4 ที่นั่ง • เริ่มทันทีเมื่อมีผู้เล่นอย่างน้อย 2 คน</p>
+ <div id="realAuthArea">
+  <div class="real-auth">
+   <input id="realEmail" type="email" autocomplete="username" placeholder="อีเมลสมาชิก">
+   <input id="realPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่าน">
+   <button id="realLoginBtn">เข้าสู่ระบบ</button>
+  </div>
+ </div>
+ <div class="real-info"><span id="realMemberLabel">กรุณาเข้าสู่ระบบเพื่อดูห้องเงินจริง</span><span class="real-balance" id="realGoldBalance">Gold: —</span></div>
+ <div class="real-custom" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px">
+  <label for="realCustomStake">กำหนดเดิมพันเอง (Gold)</label>
+  <input id="realCustomStake" type="number" min="10" max="100000" step="0.01" value="10" class="real-custom" style="width:130px">
+ </div>
+ <div class="real-grid" id="realRoomList">
+  <div class="real-room"><h3>ห้องกำหนดเดิมพันเอง</h3><p>เลือกเดิมพันตั้งแต่ 10 Gold</p><button disabled>รอเข้าสู่ระบบ</button></div>
+  <div class="real-room"><h3>ห้อง 10 Gold</h3><p>เดิมพัน 10 Gold ต่อคน</p><button disabled>รอเข้าสู่ระบบ</button></div>
+  <div class="real-room"><h3>ห้อง 50 Gold</h3><p>เดิมพัน 50 Gold ต่อคน</p><button disabled>รอเข้าสู่ระบบ</button></div>
+  <div class="real-room"><h3>ห้อง 100 Gold</h3><p>เดิมพัน 100 Gold ต่อคน</p><button disabled>รอเข้าสู่ระบบ</button></div>
+ </div>
+ <div id="realLobbyMatches"></div>
+ <div id="realGameMessage" class="real-message">ห้องเงินจริงแยกบัญชีจากห้องทดลอง Gold Test อย่างเด็ดขาด</div>
+ <div id="realCurrentMatch"></div>
+</section>
 <section class="panel practice-wallet">
  <div><div class="note">GOLD TEST • เหรียญทองจำลองเฉพาะห้องทดสอบ AI</div><div class="practice-starting">ทุกที่นั่งเริ่มต้นที่ <strong>1,000</strong> 🟡</div></div>
  <div class="bet-control"><label for="betAmount">เดิมพัน Gold ต่อ AI แต่ละคน</label><select id="betAmount"><option value="10">10 Gold</option><option value="25">25 Gold</option><option value="50">50 Gold</option><option value="100">100 Gold</option></select></div>
