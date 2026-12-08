@@ -677,6 +677,17 @@ footer{margin-top:28px}
  #player>.section-title{font-size:20px}
  .member-main{padding:16px 12px}
 }
+
+.gold-modal-overlay[hidden]{display:none!important}
+.gold-modal-overlay{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:16px;background:rgba(2,8,16,.82);backdrop-filter:blur(8px)}
+.gold-modal-card{width:min(680px,100%);max-height:min(90vh,900px);overflow:auto;padding:20px;border:1px solid #80672e;border-radius:20px;background:linear-gradient(145deg,#172438,#0c1422);box-shadow:0 24px 80px #000a}
+.gold-modal-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+.gold-modal-heading h2{margin:4px 0;color:#ffd76c;font-size:22px}
+.gold-modal-heading p{margin:0;color:#aebdce;font-size:13px}
+.gold-modal-kicker{color:#50d997;font-size:10px;font-weight:900;letter-spacing:2px}
+.gold-modal-close{flex:0 0 40px;width:40px;height:40px;border:1px solid #52647b;border-radius:50%;background:#24364b;color:#fff;font-size:28px;line-height:1;cursor:pointer}
+.gold-modal-card>.coin-subpanel{margin:0!important}
+@media(max-width:600px){.gold-modal-overlay{padding:8px}.gold-modal-card{padding:14px;border-radius:15px;max-height:94vh}.gold-modal-heading h2{font-size:18px}}
 </style>
 </head>
 
@@ -976,26 +987,7 @@ footer{margin-top:28px}
               <div class="coin-bucket"><small>โบนัสพิเศษ • แยกจาก 2 สกุลหลัก</small><strong id="coinPromoBalance">—</strong></div>
               <div class="coin-bucket"><small>ยอดเดิม • แยกตรวจสอบ</small><strong id="coinLegacyBalance">—</strong></div>
             </div>
-            <section class="coin-subpanel" style="margin-bottom:12px">
-                <h4>🟡 เติม Gold ผ่าน QR / โอนธนาคาร</h4>
-                <p>อัตรา 1 บาท = 1 Gold พร้อมโบนัสต่อรายการ: 100–999 บาท +2, 1,000–4,999 บาท +5, ตั้งแต่ 5,000 บาท +10 Gold • สลิปใช้ได้ครั้งเดียว</p>
-                <form id="coinTopupForm" class="coin-convert-form">
-                  <label for="coinTopupAmount">จำนวนเงินที่ต้องการเติม (บาท)</label>
-                  <input id="coinTopupAmount" type="number" min="20" max="100000" step="1" value="20" oninput="window.updateCoinTopupPreview()" onchange="window.updateCoinTopupPreview()" required>
-                  <div class="coin-convert-preview">ได้รับ <strong id="coinTopupPreview">20</strong> Gold</div>
-                  <button id="coinTopupCreateButton" type="button" onclick="window.handleCoinTopupCreate && window.handleCoinTopupCreate(event)">สร้างรายการเติม Gold</button>
-                </form>
-                <div id="coinTopupPayment" class="coin-empty">หลังสร้างรายการเติม ระบบจะแสดง QR PromptPay สำหรับชำระเงิน กรุณาโอนยอดให้ตรงกับรายการ</div>
-                <div id="coinTopupQr" style="display:none;background:#fff;padding:14px;border-radius:12px;width:max-content;max-width:100%;margin:12px auto"></div>
-                <form id="coinTopupSlipForm" class="coin-convert-form" hidden>
-                  <label for="coinTopupSlip">แนบสลิปโอนเงิน (JPG / PNG / WEBP ไม่เกิน 5 MB)</label>
-                  <input id="coinTopupSlip" type="file" accept="image/jpeg,image/png,image/webp" required>
-                  <button id="coinTopupSubmitSlip" type="submit">ส่งสลิปให้ระบบตรวจสอบ</button>
-                </form>
-                <p id="coinTopupStatus" class="coin-status-note" role="status">Gold จะเข้ากระเป๋าหลังแอดมินตรวจสอบยอดเงินจริงและสลิปแล้วเท่านั้น</p>
-                <div id="coinTopupHistory" class="coin-history-list"></div>
-              </section>
-              <div class="coin-subpanels">
+            <div class="coin-subpanels">
               <section class="coin-subpanel">
                 <h4>🔄 แลกเหรียญเงินเป็นเหรียญทอง</h4>
                 <p>อัตรา 100 Silver ต่อ 1 Gold แลกได้จากคลัง Gold ส่วนกลางเท่านั้น ปริมาณที่แลกได้ขึ้นอยู่กับยอดสำรองในคลัง</p>
@@ -1231,6 +1223,31 @@ footer{margin-top:28px}
   Powered by APESCom • APES COMPUTER
 </footer>
 
+
+<div id="goldPurchaseModal" class="gold-modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="goldPurchaseTitle">
+  <div class="gold-modal-card">
+    <div class="gold-modal-heading"><div><span class="gold-modal-kicker">APES COIN CENTER</span><h2 id="goldPurchaseTitle">🟡 ซื้อเหรียญทอง (GOLD)</h2><p>สร้าง QR โอนเงิน แนบสลิป และติดตามสถานะรายการได้ที่นี่</p></div><button type="button" id="closeGoldPurchaseModal" class="gold-modal-close" aria-label="ปิดหน้าต่าง">×</button></div>
+    <section class="coin-subpanel" style="margin-bottom:12px">
+                <h4>🟡 เติม Gold ผ่าน QR / โอนธนาคาร</h4>
+                <p>อัตรา 1 บาท = 1 Gold พร้อมโบนัสต่อรายการ: 100–999 บาท +2, 1,000–4,999 บาท +5, ตั้งแต่ 5,000 บาท +10 Gold • สลิปใช้ได้ครั้งเดียว</p>
+                <form id="coinTopupForm" class="coin-convert-form">
+                  <label for="coinTopupAmount">จำนวนเงินที่ต้องการเติม (บาท)</label>
+                  <input id="coinTopupAmount" type="number" min="20" max="100000" step="1" value="20" oninput="window.updateCoinTopupPreview()" onchange="window.updateCoinTopupPreview()" required>
+                  <div class="coin-convert-preview">ได้รับ <strong id="coinTopupPreview">20</strong> Gold</div>
+                  <button id="coinTopupCreateButton" type="button" onclick="window.handleCoinTopupCreate && window.handleCoinTopupCreate(event)">สร้างรายการเติม Gold</button>
+                </form>
+                <div id="coinTopupPayment" class="coin-empty">หลังสร้างรายการเติม ระบบจะแสดง QR PromptPay สำหรับชำระเงิน กรุณาโอนยอดให้ตรงกับรายการ</div>
+                <div id="coinTopupQr" style="display:none;background:#fff;padding:14px;border-radius:12px;width:max-content;max-width:100%;margin:12px auto"></div>
+                <form id="coinTopupSlipForm" class="coin-convert-form" hidden>
+                  <label for="coinTopupSlip">แนบสลิปโอนเงิน (JPG / PNG / WEBP ไม่เกิน 5 MB)</label>
+                  <input id="coinTopupSlip" type="file" accept="image/jpeg,image/png,image/webp" required>
+                  <button id="coinTopupSubmitSlip" type="submit">ส่งสลิปให้ระบบตรวจสอบ</button>
+                </form>
+                <p id="coinTopupStatus" class="coin-status-note" role="status">Gold จะเข้ากระเป๋าหลังแอดมินตรวจสอบยอดเงินจริงและสลิปแล้วเท่านั้น</p>
+                <div id="coinTopupHistory" class="coin-history-list"></div>
+              </section>
+  </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -2836,6 +2853,15 @@ function movePlayer(e){
   player.x=Math.max(2,Math.min(GAME_W-player.w-2,player.x));
   player.y=Math.max(2,Math.min(GAME_H-player.h-2,player.y));
 }
+
+const goldPurchaseModal=document.getElementById("goldPurchaseModal");
+const closeGoldPurchaseModal=document.getElementById("closeGoldPurchaseModal");
+function openGoldPurchaseModal(){if(!goldPurchaseModal)return;goldPurchaseModal.hidden=false;document.body.style.overflow="hidden";}
+function closeGoldPurchase(){if(!goldPurchaseModal)return;goldPurchaseModal.hidden=true;document.body.style.overflow="";}
+closeGoldPurchaseModal?.addEventListener("click",closeGoldPurchase);
+goldPurchaseModal?.addEventListener("click",event=>{if(event.target===goldPurchaseModal)closeGoldPurchase();});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&goldPurchaseModal&&!goldPurchaseModal.hidden)closeGoldPurchase();});
+if(new URLSearchParams(location.search).get("openGoldPurchase")==="1"){openGoldPurchaseModal();}
 </script>
 
 </body>
