@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1422">
-<meta name="description" content="APES POK DENG — ฝึกเล่นกับ AI และแข่งขันออนไลน์ด้วยเหรียญทดลองสีเขียว">
+<meta name="description" content="APES POK DENG — ห้องฝึกฟรี 4 ที่นั่ง เล่นกับ NEO AI 3 คนด้วยเครดิตจำลอง">
 <title>APES POK DENG BATTLE | APES GAME CENTER</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -286,6 +286,7 @@ function finish(){
  let wins=0,losses=0,ties=0,payout=0;
  results.forEach(r=>{if(r.cmp>0){wins++;payout+=currentBet*2;}else if(r.cmp<0)losses++;else{ties++;payout+=currentBet;}});
  greenBalance+=payout;
+ $("greenBalance").textContent=greenBalance.toLocaleString("en-US");
  const net=payout-currentBet*3;
  $("gameStatus").textContent="ผลรอบนี้: ชนะ "+wins+" • เสมอ "+ties+" • แพ้ "+losses+" | "+(net>0?"กำไรสุทธิ +":net<0?"ขาดทุนสุทธิ ":"เสมอตัว ")+Math.abs(net)+" เหรียญเขียว";
  $("gameStatus").className="status "+(net>0?"good":net<0?"bad":"");
