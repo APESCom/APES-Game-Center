@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1422">
+<meta name="description" content="APES POK DENG — เกมไพ่ป๊อกเด้งฝึกเล่นกับ AI">
+<title>APES POK DENG BATTLE</title>
+<style>
+:root{--bg:#0b1422;--panel:#14243a;--line:#314a64;--green:#35d07f;--gold:#ffd16e;--text:#f4f7fb;--muted:#a8b8ca;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1c3a4c 0,#0b1422 55%);color:var(--text);font:15px Arial,Tahoma,sans-serif}
+a{color:var(--green);text-decoration:none}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:15px max(4%,calc((100% - 1100px)/2));background:#08101b;border-bottom:1px solid var(--line)}
+.brand{font-size:19px;font-weight:900;color:var(--green);letter-spacing:1px}.brand span{color:white}.nav{display:flex;gap:15px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+main{max-width:1100px;margin:auto;padding:26px 16px 55px}.hero{text-align:center;margin:10px 0 24px}.kicker{color:var(--green);font-size:11px;font-weight:900;letter-spacing:2px}
+h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color:var(--muted);line-height:1.65}
+.panel{background:linear-gradient(145deg,#192d45,#101d30);border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 15px 35px #0003;margin-bottom:16px}
+.rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.room{border:1px solid #4a6078;border-radius:13px;padding:15px;background:#0d1a2a;text-align:center}.room strong{display:block;font-size:26px;color:var(--gold);margin:5px}.room small{color:var(--muted)}.room button{margin-top:10px;width:100%;padding:10px;border:1px solid #52677e;border-radius:8px;background:#26384e;color:#aab8c8;font-weight:800}
+.table{background:radial-gradient(ellipse at center,#17613f,#0b3a2b 65%,#08251d);border:8px solid #583c27;border-radius:25px;padding:clamp(14px,3vw,25px);box-shadow:inset 0 0 0 2px #b28a55,0 15px 35px #0005}
+.seat{min-height:128px;text-align:center;padding:8px}.seat-label{font-size:12px;color:#d2e9dc;font-weight:800;letter-spacing:1px}.cards{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;min-height:98px;margin:10px 0}
+.card{width:67px;height:94px;background:#fff;border-radius:9px;color:#182334;box-shadow:0 5px 12px #0005;display:flex;flex-direction:column;justify-content:space-between;padding:7px;font-weight:900;text-align:left;animation:deal .22s ease-out}.card.red{color:#d83242}.card .rank{font-size:22px}.card .suit{font-size:23px;align-self:flex-end}.card.back{background:repeating-linear-gradient(45deg,#193d68,#193d68 5px,#e3eaf4 5px,#e3eaf4 7px);border:4px solid white}
+@keyframes deal{from{transform:translateY(-12px) scale(.94);opacity:.3}to{transform:none;opacity:1}}
+.score{font-size:13px;color:#e6f5ec}.score b{font-size:22px;color:var(--gold);margin-left:5px}
+.middle{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;color:#d2e9dc;font-size:12px;border-top:1px solid #ffffff25;border-bottom:1px solid #ffffff25;padding:9px}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:15px}.btn{border:0;border-radius:9px;padding:12px 19px;font-weight:900;cursor:pointer;background:var(--green);color:#082317}.btn.secondary{background:#263b53;color:#eef5fc;border:1px solid #52677e}.btn:disabled{opacity:.45;cursor:not-allowed}
+.status{text-align:center;min-height:26px;margin:13px 0 0;color:#d9e7f4;font-weight:700}.status.good{color:var(--green)}.status.bad{color:var(--red)}
+.note{font-size:12px;line-height:1.7;color:var(--muted)}.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.rule{padding:12px;border-radius:10px;background:#0e1b2c;border:1px solid #2d4259}.rule b{color:var(--gold);display:block;margin-bottom:4px}
+@media(max-width:650px){.rooms{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.card{width:59px;height:84px}.seat{min-height:115px}.table{border-width:5px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">APES <span>GAME CENTER</span></a><nav class="nav"><a href="index.html">หน้าแรก</a><a href="games.html">รวมเกม</a><a href="othello.html">Othello</a></nav></header>
+<main>
+<section class="hero"><div class="kicker">APES CARD GAME • PRACTICE MODE</div><h1>🃏 POK <span>DENG</span> BATTLE</h1><p>ฝึกเล่นป๊อกเด้งกับ NEO AI • ไพ่ 52 ใบ • สับไพ่ด้วยตัวสุ่มเข้ารหัสของเบราว์เซอร์</p></section>
+<section class="panel">
+<h2>เลือกห้องแข่งขัน</h2><p>แสดงระดับห้องตามแนวคิด APES ที่วางไว้</p>
+<div class="rooms">
+<div class="room"><small>BRONZE ROOM</small><strong>1 GOLD</strong><small>ระดับเริ่มต้น</small><button type="button" disabled>โหมดแข่งขันยังไม่เปิด</button></div>
+<div class="room"><small>SILVER ROOM</small><strong>5 GOLD</strong><small>ระดับกลาง</small><button type="button" disabled>โหมดแข่งขันยังไม่เปิด</button></div>
+<div class="room"><small>GOLD ROOM</small><strong>10 GOLD</strong><small>ระดับสูง</small><button type="button" disabled>โหมดแข่งขันยังไม่เปิด</button></div>
+</div>
+<p class="note">ห้อง Gold จะแสดงไว้เป็นแบบร่างเท่านั้น ยังไม่มีการหัก Gold หรือรับเดิมพันในหน้านี้ โหมดแข่งขันออนไลน์ต้องมีระบบแจกไพ่ฝั่งเซิร์ฟเวอร์ การตรวจสอบความยุติธรรม และข้อกำหนดการใช้เหรียญที่ผ่านการตรวจสอบก่อนเปิดใช้งาน</p>
+</section>
+<section class="panel">
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">โต๊ะฝึกกับ NEO AI</h2><span id="roundNo" class="note">พร้อมเริ่มเกม</span></div>
+<div class="table" style="margin-top:14px">
+<div class="seat"><div class="seat-label">🤖 NEO AI</div><div id="dealerCards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="dealerScore">แต้ม: —</div></div>
+<div class="middle"><span>♠ ♥ ♦ ♣</span><b>POK DENG TABLE</b><span>♣ ♦ ♥ ♠</span></div>
+<div class="seat"><div class="seat-label">👤 YOU</div><div id="playerCards" class="cards"></div><div class="score" id="playerScore">แต้ม: —</div></div>
+</div>
+<div class="actions"><button id="startBtn" class="btn">🃏 เริ่มแจกไพ่</button><button id="drawBtn" class="btn secondary" disabled>จั่วใบที่ 3</button><button id="standBtn" class="btn secondary" disabled>พอ / อยู่</button></div>
+<div id="gameStatus" class="status" role="status" aria-live="polite">กดเริ่มแจกไพ่เพื่อเล่นรอบใหม่</div>
+</section>
+<section class="panel"><h2>กติกาโหมดฝึก</h2><div class="rules">
+<div class="rule"><b>การนับแต้ม</b>ไพ่ A นับ 1, ไพ่ 2–9 นับตามหน้า, 10/J/Q/K นับ 0 แล้วใช้เลขหลักหน่วย</div>
+<div class="rule"><b>ป๊อก 8 / ป๊อก 9</b>ไพ่สองใบแรกได้ 8 หรือ 9 แต้ม ถือว่าป๊อกและจบทันที</div>
+<div class="rule"><b>จั่วใบที่ 3</b>ผู้เล่นเลือกจั่วเพิ่มได้หนึ่งใบ หรือกดพอเพื่อหยุด</div>
+<div class="rule"><b>AI จั่ว</b>ในโหมดฝึกนี้ NEO AI จั่วเมื่อแต้มสองใบแรกไม่เกิน 5 เป็นกติกาตัวอย่างเพื่อการฝึก</div>
+</div><p class="note">หมายเหตุ: โหมดนี้เป็นเกมฝึกเล่นกับ AI เท่านั้น ใช้กติกาพื้นฐานและยังไม่รวมตัวคูณพิเศษ เช่น ไพ่คู่ ไพ่เรียง ไพ่สามใบเหมือน และอัตราจ่ายตามรูปแบบโต๊ะจริง ไม่มีการใช้ Gold ไม่มีการเดิมพัน และไม่มีรางวัลตามผลแพ้ชนะ</p></section>
+</main>
+<script>
+"use strict";
+const suits=[{s:"♠",red:false},{s:"♥",red:true},{s:"♦",red:true},{s:"♣",red:false}];
+const ranks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+let deck=[],player=[],dealer=[],round=0,finished=true,playerDone=false;
+const $=id=>document.getElementById(id);
+function secureIndex(max){
+  if(!Number.isInteger(max)||max<1||max>0x100000000)throw new Error("invalid_random_range");
+  const range=0x100000000,limit=Math.floor(range/max)*max,buf=new Uint32Array(1);
+  do{crypto.getRandomValues(buf)}while(buf[0]>=limit);
+  return buf[0]%max;
+}
+function shuffle(cards){for(let i=cards.length-1;i>0;i--){const j=secureIndex(i+1);[cards[i],cards[j]]=[cards[j],cards[i]];}return cards;}
+function newDeck(){const d=[];for(const suit of suits)for(const rank of ranks)d.push({suit:suit.s,red:suit.red,rank});return shuffle(d);}
+function value(c){if(c.rank==="A")return 1;if(["10","J","Q","K"].includes(c.rank))return 0;return Number(c.rank);}
+function points(cards){return cards.reduce((sum,c)=>sum+value(c),0)%10;}
+function label(cards){const p=points(cards);return cards.length===2&&p>=8?"ป๊อก "+p:p+" แต้ม";}
+function renderCards(target,cards,hide=false){
+ const root=$(target);root.replaceChildren();
+ if(hide){for(let i=0;i<cards.length;i++){const back=document.createElement("div");back.className="card back";root.append(back);}return;}
+ for(const c of cards){const el=document.createElement("div");el.className="card"+(c.red?" red":"");const top=document.createElement("span");top.className="rank";top.textContent=c.rank;const suit=document.createElement("span");suit.className="suit";suit.textContent=c.suit;el.append(top,suit);root.append(el);}
+}
+function render(showDealer=false){
+ renderCards("playerCards",player);renderCards("dealerCards",dealer,!showDealer);
+ $("playerScore").textContent="แต้ม: "+(player.length?label(player):"—");
+ $("dealerScore").textContent="แต้ม: "+(showDealer&&dealer.length?label(dealer):"—");
+ $("roundNo").textContent="รอบที่ "+round;
+}
+function finish(){
+ finished=true;playerDone=true;
+ while(dealer.length<3&&points(dealer)<=5)dealer.push(deck.pop());
+ render(true);
+ const pp=points(player),dp=points(dealer);
+ let result=pp>dp?"คุณชนะรอบฝึก! 🎉":pp<dp?"NEO AI ชนะรอบนี้ 🤖":"เสมอกัน 🤝";
+ if(player.length===2&&pp>=8)result="คุณได้ "+label(player)+"! 🎉";
+ if(dealer.length===2&&dp>=8)result="NEO AI ได้ "+label(dealer)+"!";
+ $("gameStatus").textContent=result+" (คุณ "+pp+" : "+dp+" NEO)";
+ $("gameStatus").className="status "+(pp>=dp?"good":"");
+ $("drawBtn").disabled=true;$("standBtn").disabled=true;$("startBtn").disabled=false;
+}
+function start(){
+ try{deck=newDeck();player=[deck.pop(),deck.pop()];dealer=[deck.pop(),deck.pop()];round++;finished=false;playerDone=false;render(false);
+ $("startBtn").disabled=true;
+ const pp=points(player),dp=points(dealer);
+ if(pp>=8||dp>=8){finish();return;}
+ $("drawBtn").disabled=false;$("standBtn").disabled=false;
+ $("gameStatus").textContent="เลือกจั่วไพ่ใบที่ 3 หรือกดพอ";
+ }catch(e){$("gameStatus").textContent="เบราว์เซอร์ไม่รองรับตัวสุ่มที่ปลอดภัย กรุณาใช้เบราว์เซอร์รุ่นใหม่";$("gameStatus").className="status bad";}
+}
+$("startBtn").addEventListener("click",start);
+$("drawBtn").addEventListener("click",()=>{if(finished||player.length>=3)return;player.push(deck.pop());render(false);$("drawBtn").disabled=true;finish();});
+$("standBtn").addEventListener("click",()=>{if(!finished)finish();});
+</script>
+</body>
+</html>
