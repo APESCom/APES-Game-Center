@@ -924,7 +924,7 @@ footer {
                 <p>อัตรา 1 บาท = 1 Gold พร้อมโบนัสต่อรายการ: 100–999 บาท +2, 1,000–4,999 บาท +5, ตั้งแต่ 5,000 บาท +10 Gold • สลิปใช้ได้ครั้งเดียว</p>
                 <form id="coinTopupForm" class="coin-convert-form">
                   <label for="coinTopupAmount">จำนวนเงินที่ต้องการเติม (บาท)</label>
-                  <input id="coinTopupAmount" type="number" min="20" max="100000" step="1" value="20" oninput="var a=Number(this.value),b=a>=5000?10:a>=1000?5:a>=100?2:0;document.getElementById(\'coinTopupPreview\').textContent=Number.isSafeInteger(a)&&a>=20&&a<=100000?(a+b).toLocaleString(\'th-TH\'): \'—\'" required>
+                  <input id="coinTopupAmount" type="number" min="20" max="100000" step="1" value="20" oninput="window.updateCoinTopupPreview()" onchange="window.updateCoinTopupPreview()" required>
                   <div class="coin-convert-preview">ได้รับ <strong id="coinTopupPreview">20</strong> Gold</div>
                   <button id="coinTopupCreateButton" type="button" onclick="window.handleCoinTopupCreate && window.handleCoinTopupCreate(event)">สร้างรายการเติม Gold</button>
                 </form>
@@ -1853,7 +1853,11 @@ async function loadCoinTopupHistory(){
  const {data,error}=await apesSupabase.functions.invoke("apes-coins",{body:{action:"my_topup_orders"}});
  if(!error&&data?.ok)renderCoinTopupHistory(data.orders||[]);
 }
-document.getElementById("coinTopupAmount").addEventListener("input",updateCoinTopupPreview);
+const coinTopupAmountInput=document.getElementById("coinTopupAmount");
+coinTopupAmountInput.addEventListener("input",updateCoinTopupPreview);
+coinTopupAmountInput.addEventListener("change",updateCoinTopupPreview);
+coinTopupAmountInput.addEventListener("keyup",updateCoinTopupPreview);
+coinTopupAmountInput.addEventListener("blur",updateCoinTopupPreview);
 const coinTopupForm=document.getElementById("coinTopupForm");
 const coinTopupCreateButton=document.getElementById("coinTopupCreateButton");
 let coinTopupCreateBusy=false;
