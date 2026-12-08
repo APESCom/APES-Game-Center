@@ -916,7 +916,25 @@ footer {
               <div class="coin-bucket"><small>โบนัสพิเศษ • แยกจาก 2 สกุลหลัก</small><strong id="coinPromoBalance">—</strong></div>
               <div class="coin-bucket"><small>ยอดเดิม • แยกตรวจสอบ</small><strong id="coinLegacyBalance">—</strong></div>
             </div>
-            <div class="coin-subpanels">
+            <section class="coin-subpanel" style="margin-bottom:12px">
+                <h4>🟡 เติม Gold ผ่าน QR / โอนธนาคาร</h4>
+                <p>อัตรา 1 บาท = 1 Gold พร้อมโบนัสต่อรายการ: 100–999 บาท +2, 1,000–4,999 บาท +5, ตั้งแต่ 5,000 บาท +10 Gold • สลิปใช้ได้ครั้งเดียว</p>
+                <form id="coinTopupForm" class="coin-convert-form">
+                  <label for="coinTopupAmount">จำนวนเงินที่ต้องการเติม (บาท)</label>
+                  <input id="coinTopupAmount" type="number" min="20" max="100000" step="1" value="100" required>
+                  <div class="coin-convert-preview">ได้รับ <strong id="coinTopupPreview">102</strong> Gold</div>
+                  <button id="coinTopupCreateButton" type="submit">สร้างรายการเติม Gold</button>
+                </form>
+                <div id="coinTopupPayment" class="coin-empty">ระบบจะแสดงข้อมูลบัญชีรับเงินเมื่อ Owner ตั้งค่าบัญชีธนาคารหรือ PromptPay แล้ว</div>
+                <form id="coinTopupSlipForm" class="coin-convert-form" hidden>
+                  <label for="coinTopupSlip">แนบสลิปโอนเงิน (JPG / PNG / WEBP ไม่เกิน 5 MB)</label>
+                  <input id="coinTopupSlip" type="file" accept="image/jpeg,image/png,image/webp" required>
+                  <button id="coinTopupSubmitSlip" type="submit">ส่งสลิปให้ระบบตรวจสอบ</button>
+                </form>
+                <p id="coinTopupStatus" class="coin-status-note" role="status">Gold จะเข้ากระเป๋าหลังแอดมินตรวจสอบยอดเงินเข้าบัญชีจริงแล้วเท่านั้น</p>
+                <div id="coinTopupHistory" class="coin-history-list"></div>
+              </section>
+              <div class="coin-subpanels">
               <section class="coin-subpanel">
                 <h4>🔄 แลกเหรียญเงินเป็นเหรียญทอง</h4>
                 <p>อัตรา 100 Silver ต่อ 1 Gold แลกได้จากคลัง Gold ส่วนกลางเท่านั้น ปริมาณที่แลกได้ขึ้นอยู่กับยอดสำรองในคลัง</p>
@@ -1753,7 +1771,65 @@ async function convertSilverToGold(event) {
     coinConversionBusy = false;
     coinConvertAmount.disabled = false;
     coinConvertButton.textContent="แลกเป็น Gold จากคลังกลาง";
-    updateCoinConvertPreview();
+    
+let coinTopupCurrentOrderId=null;
+function updateCoinTopupPreview(){
+ const amount=Number(document.getElementById("coinTopupAmount").value);
+ const bonus=amount>=5000?10:amount>=1000?5:amount>=100?2:0;
+ document.getElementById("coinTopupPreview").textContent=Number.isSafeInteger(amount)&&amount>=20&&amount<=100000?(amount+bonus).toLocaleString("th-TH"):"—";
+}
+function renderCoinTopupHistory(rows){
+ const root=document.getElementById("coinTopupHistory");root.replaceChildren();
+ if(!rows.length){const e=document.createElement("div");e.className="coin-empty";e.textContent="ยังไม่มีรายการเติม Gold";root.append(e);return;}
+ const labels={pending_payment:"รอแนบสลิป",pending_review:"รอตรวจสอบสลิป",paid:"เติม Gold สำเร็จ",rejected:"รายการถูกปฏิเสธ",expired:"หมดอายุ"};
+ for(const row of rows){const item=document.createElement("div");item.className="coin-history-row";
+ const left=document.createElement("div");const title=document.createElement("div");title.className="coin-history-label";title.textContent=Number(row.amount_thb).toLocaleString("th-TH")+" บาท • "+Number(row.total_gold).toLocaleString("th-TH")+" Gold";
+ const detail=document.createElement("div");detail.className="coin-history-date";detail.textContent=(labels[row.status]||row.status)+" • "+coinDate(row.created_at);left.append(title,detail);item.append(left);root.append(item);}
+}
+async function loadCoinTopupHistory(){
+ if(!apesSupabase)return;
+ const {data,error}=await apesSupabase.functions.invoke("apes-coins",{body:{action:"my_topup_orders"}});
+ if(!error&&data?.ok)renderCoinTopupHistory(data.orders||[]);
+}
+document.getElementById("coinTopupAmount").addEventListener("input",updateCoinTopupPreview);
+document.getElementById("coinTopupForm").addEventListener("submit",async event=>{
+ event.preventDefault();const amount=Number(document.getElementById("coinTopupAmount").value);
+ const status=document.getElementById("coinTopupStatus"),button=document.getElementById("coinTopupCreateButton");
+ if(!Number.isSafeInteger(amount)||amount<20||amount>100000){status.textContent="ยอดเติมต้องอยู่ระหว่าง 20 ถึง 100,000 บาท";return;}
+ button.disabled=true;status.textContent="กำลังสร้างรายการ...";
+ try{
+  const {data,error}=await apesSupabase.functions.invoke("apes-coins",{body:{action:"create_topup_order",amount_thb:amount,idempotency_key:crypto.randomUUID()}});
+  if(error||!data?.ok)throw new Error(data?.error==="topup_not_configured"?"ระบบรับชำระยังรอ Owner ตั้งค่าบัญชีธนาคารหรือ PromptPay":data?.message||data?.error||"สร้างรายการไม่สำเร็จ");
+  coinTopupCurrentOrderId=data.order.id;
+  const p=data.settings||{},box=document.getElementById("coinTopupPayment");box.replaceChildren();
+  const lines=[p.payment_method==="promptpay"?"โอนผ่าน PromptPay":"โอนผ่านธนาคาร",p.bank_name,p.account_name,p.account_number?"เลขบัญชี: "+p.account_number:"",p.promptpay_id?"PromptPay: "+p.promptpay_id:"","ยอดที่ต้องโอน: "+amount.toLocaleString("th-TH")+" บาท","รหัสรายการ: "+data.order.id,p.instructions].filter(Boolean);
+  for(const line of lines){const row=document.createElement("div");row.textContent=line;box.append(row);}
+  document.getElementById("coinTopupSlipForm").hidden=false;
+  status.textContent="สร้างรายการแล้ว กรุณาโอนยอดให้ตรงและแนบสลิป • ได้รับ "+Number(data.order.total_gold).toLocaleString("th-TH")+" Gold หลังตรวจสอบ";
+  await loadCoinTopupHistory();
+ }catch(error){status.textContent=error.message;}finally{button.disabled=false;}
+});
+document.getElementById("coinTopupSlipForm").addEventListener("submit",async event=>{
+ event.preventDefault();const status=document.getElementById("coinTopupStatus"),button=document.getElementById("coinTopupSubmitSlip");
+ const file=document.getElementById("coinTopupSlip").files[0];
+ if(!coinTopupCurrentOrderId||!file){status.textContent="สร้างรายการและเลือกสลิปก่อน";return;}
+ if(file.size>5*1024*1024||!["image/jpeg","image/png","image/webp"].includes(file.type)){status.textContent="รองรับ JPG, PNG หรือ WEBP ขนาดไม่เกิน 5 MB";return;}
+ button.disabled=true;status.textContent="กำลังส่งสลิป...";
+ try{
+  const {data:userData,error:userError}=await apesSupabase.auth.getUser();if(userError||!userData.user)throw new Error("กรุณาเข้าสู่ระบบใหม่");
+  const path=userData.user.id+"/"+coinTopupCurrentOrderId+"/slip";
+  const {error:uploadError}=await apesSupabase.storage.from("apes-topup-slips").upload(path,file,{contentType:file.type,upsert:false});
+  if(uploadError)throw uploadError;
+  const {data,error}=await apesSupabase.functions.invoke("apes-coins",{body:{action:"submit_topup_slip",order_id:coinTopupCurrentOrderId,slip_object_path:path}});
+  if(error||!data?.ok)throw new Error(data?.error||"ส่งสลิปไม่สำเร็จ");
+  status.textContent="ส่งสลิปแล้ว ระบบจะเติม Gold หลังแอดมินตรวจสอบยอดเงินเข้าจริง";
+  document.getElementById("coinTopupSlipForm").hidden=true;coinTopupCurrentOrderId=null;
+  await loadCoinTopupHistory();
+ }catch(error){status.textContent=error.message||"ส่งสลิปไม่สำเร็จ";}finally{button.disabled=false;}
+});
+updateCoinTopupPreview();
+
+updateCoinConvertPreview();
   }
 }
 
