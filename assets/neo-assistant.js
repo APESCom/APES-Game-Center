@@ -15,7 +15,7 @@
         <div class="neo-head-copy"><strong>NEO AI</strong><small><i></i> ผู้ช่วย APES พร้อมให้บริการ</small></div>
         <button class="neo-close" type="button" aria-label="ปิด">×</button>
       </header>
-      <div class="neo-welcome"><b>สวัสดีครับ! ผมมาโมะหนุมาน ผู้ช่วย Neo 🙏</b><span>ถามเรื่อง APES เกม เทคโนโลยี หรือความรู้ทั่วไปได้เลยครับ</span></div>
+      <div class="neo-welcome"><b>สวัสดีครับ! ผมชื่อนีโอ APES ผู้ช่วยอัจฉริยะประจำ APES 🙏</b><span>ถามเรื่อง APES เกม เทคโนโลยี หรือความรู้ทั่วไปได้เลยครับ</span></div>
       <div class="neo-messages" aria-live="polite"><div class="neo-msg neo-bot">ยินดีต้อนรับครับ มีอะไรให้ผมช่วยไหม?</div></div>
       <div class="neo-suggestions"><button type="button">วิธีเล่นเกมใน APES</button><button type="button">วิธีเติม Gold</button></div>
       <form class="neo-form"><textarea rows="1" maxlength="1200" placeholder="พิมพ์คำถามถึง Neo..." aria-label="ข้อความถึง Neo"></textarea><button type="submit" aria-label="ส่งข้อความ">➤</button></form>
