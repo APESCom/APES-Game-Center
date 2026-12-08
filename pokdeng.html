@@ -74,10 +74,12 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .deck-launch::before,.deck-launch::after{content:"";position:absolute;inset:0;border:2px solid #f4ead2;border-radius:5px;background:repeating-linear-gradient(45deg,#173f70,#173f70 4px,#e8edf4 4px,#e8edf4 6px)}
 .deck-launch::before{transform:translate(-4px,-3px) rotate(-9deg)}
 .deck-launch::after{transform:translate(3px,1px) rotate(8deg);background:repeating-linear-gradient(135deg,#173f70,#173f70 4px,#e8edf4 4px,#e8edf4 6px)}
-.card.dealing{animation:cardToss .78s cubic-bezier(.16,.82,.22,1.12) both;animation-delay:var(--deal-delay,0ms);will-change:transform,opacity,filter;box-shadow:0 12px 22px #0008,0 0 15px #d8f4ff55}
-@keyframes cardToss{0%{opacity:0;transform:translate3d(var(--deal-x,0px),var(--deal-y,0px),0) rotate(var(--deal-rot,0deg)) scale(.62);filter:brightness(1.7) blur(2px)}58%{opacity:1;filter:brightness(1.18) blur(0);transform:translate3d(calc(var(--deal-x)*-.08),calc(var(--deal-y)*-.08),0) rotate(calc(var(--deal-rot)*-.12)) scale(1.06)}78%{transform:translate3d(0,-5px,0) rotate(1deg) scale(.99)}100%{opacity:1;transform:translate3d(0,0,0) rotate(0) scale(1);filter:none}}
-.card.dealing::after{content:"";position:absolute;inset:-3px;border-radius:11px;pointer-events:none;opacity:0;animation:dealGlint .65s ease-out both;animation-delay:var(--deal-delay,0ms);background:linear-gradient(115deg,transparent 25%,#fff9 48%,transparent 70%)}
-@keyframes dealGlint{0%{opacity:0;transform:translateX(-35%)}35%{opacity:.9}100%{opacity:0;transform:translateX(35%)}}
+.deck-launch{width:42px;height:58px;filter:drop-shadow(0 0 12px #8fe8ff88) drop-shadow(0 7px 9px #000b)}
+.deck-launch::before,.deck-launch::after{border:2px solid #f8edce;box-shadow:inset 0 0 0 2px #ffffff35,0 0 8px #8fe8ff55}
+.card.dealing{animation:dealerFlick .82s cubic-bezier(.15,.78,.18,1.18) both;animation-delay:var(--deal-delay,0ms);transform-origin:50% 50%;will-change:transform,opacity,filter;box-shadow:0 14px 26px #000b,0 0 20px #9beaff88}
+@keyframes dealerFlick{0%{opacity:0;transform:translate3d(var(--deal-x,0px),var(--deal-y,0px),0) rotate(var(--deal-rot,-24deg)) rotateY(68deg) scale(.52);filter:brightness(1.8) blur(2px)}38%{opacity:1;transform:translate3d(calc(var(--deal-x)*.43),calc(var(--deal-y)*.43 - 22px),0) rotate(calc(var(--deal-rot)*.48)) rotateY(22deg) scale(1.08);filter:brightness(1.3) blur(0)}72%{transform:translate3d(calc(var(--deal-x)*-.035),-7px,0) rotate(-2deg) rotateY(0) scale(1.04)}86%{transform:translate3d(0,3px,0) rotate(1deg) scale(.98)}100%{opacity:1;transform:translate3d(0,0,0) rotate(0) rotateY(0) scale(1);filter:none}}
+.card.dealing::after{content:"";position:absolute;inset:-4px;border-radius:11px;pointer-events:none;opacity:0;animation:dealGlint .7s ease-out both;animation-delay:var(--deal-delay,0ms);background:linear-gradient(115deg,transparent 20%,#fff 47%,#9deaffaa 53%,transparent 76%)}
+@keyframes dealGlint{0%{opacity:0;transform:translateX(-70%) scale(.8)}32%{opacity:.95}100%{opacity:0;transform:translateX(70%) scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.card.dealing{animation:none;opacity:1;transform:none}.card.dealing::after{display:none}}
 
 </style>
@@ -119,11 +121,16 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 const AudioFX=(()=>{let ctx=null,master=null,musicGain=null,sfxGain=null,timer=null,musicOn=true,sfxOn=true,step=0;const chords=[[0,3,7,10],[0,4,7,11],[-2,2,5,9],[-5,-1,2,7]],hz=n=>440*Math.pow(2,(n-69)/12);
 function init(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;if(!ctx){ctx=new AC();master=ctx.createGain();master.gain.value=.78;master.connect(ctx.destination);musicGain=ctx.createGain();musicGain.gain.value=.0001;musicGain.connect(master);sfxGain=ctx.createGain();sfxGain.gain.value=.72;sfxGain.connect(master);}if(ctx.state==="suspended")ctx.resume();if(musicOn)startMusic();return true;}
 function tone(freq,dur,wave="sine",vol=.12,delay=0){if(!ctx||!sfxOn)return;const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();o.type=wave;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(sfxGain);o.start(t);o.stop(t+dur+.03);}
-function sweep(from,to,dur,wave="triangle",vol=.1){if(!ctx||!sfxOn)return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type=wave;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,to),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(sfxGain);o.start(t);o.stop(t+dur+.04);}
+function sweep(from,to,dur,wave="triangle",vol=.1,delay=0){if(!ctx||!sfxOn)return;const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();o.type=wave;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,to),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(sfxGain);o.start(t);o.stop(t+dur+.04);}
 function startMusic(){if(!ctx||timer||!musicOn)return;musicGain.gain.cancelScheduledValues(ctx.currentTime);musicGain.gain.setTargetAtTime(.16,ctx.currentTime,.8);step=0;const tick=()=>{if(!ctx||!musicOn)return;const c=chords[Math.floor(step/8)%4],base=48,n=base+c[step%4]+(step%8>=4?12:0),t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();o.type="sine";o.frequency.value=hz(n);f.type="lowpass";f.frequency.value=780;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.045,t+.22);g.gain.exponentialRampToValueAtTime(.0001,t+1.35);o.connect(f);f.connect(g);g.connect(musicGain);o.start(t);o.stop(t+1.4);if(step%4===0){const p=ctx.createOscillator(),pg=ctx.createGain();p.type="triangle";p.frequency.value=hz(base-12+c[0]);pg.gain.setValueAtTime(.0001,t);pg.gain.linearRampToValueAtTime(.018,t+.5);pg.gain.exponentialRampToValueAtTime(.0001,t+2.8);p.connect(pg);pg.connect(musicGain);p.start(t);p.stop(t+2.9);}step++;};tick();timer=setInterval(tick,620);}
 function stopMusic(){if(timer){clearInterval(timer);timer=null;}if(ctx&&musicGain){musicGain.gain.cancelScheduledValues(ctx.currentTime);musicGain.gain.setTargetAtTime(.0001,ctx.currentTime,.18);}}
 function toggleMusic(){musicOn=!musicOn;if(musicOn){init();startMusic();}else stopMusic();return musicOn;}function toggleSfx(){sfxOn=!sfxOn;return sfxOn;}
-function deal(){tone(740,.075,"triangle",.11);tone(520,.09,"sine",.07,.045);}function draw(){sweep(360,920,.19,"triangle",.16);tone(1046,.12,"sine",.07,.16);}function stand(){tone(523,.12,"sine",.08);tone(659,.18,"sine",.07,.11);}function reveal(){sweep(180,680,.42,"sawtooth",.10);tone(880,.24,"sine",.07,.28);}
+function noiseBurst(delay=0,duration=.22,volume=.13,low=6500,high=900){if(!ctx||!sfxOn)return;const t=ctx.currentTime+delay,len=Math.max(1,Math.floor(ctx.sampleRate*duration)),buf=ctx.createBuffer(1,len,ctx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*(1-i/len);const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();src.buffer=buf;filter.type="bandpass";filter.frequency.setValueAtTime(low,t);filter.frequency.exponentialRampToValueAtTime(Math.max(80,high),t+duration);filter.Q.value=.7;gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(volume,t+.018);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);src.connect(filter);filter.connect(gain);gain.connect(sfxGain);src.start(t);src.stop(t+duration);}
+function whoosh(delay=0){noiseBurst(delay,.27,.16,7200,650);sweep(1250,180,.31,"sawtooth",.075,delay);tone(95,.19,"sine",.12,delay+.22);tone(1450,.045,"triangle",.12,delay+.25);}
+function deal(){[0,.34,.68,1.02].forEach((d,i)=>{whoosh(d);tone(i%2?880:740,.08,"triangle",.07,d+.19);});}
+function draw(){whoosh(0);sweep(280,1550,.42,"triangle",.12);tone(1174,.17,"sine",.10,.28);tone(1760,.11,"sine",.055,.34);}
+function stand(){tone(523,.12,"sine",.08);tone(659,.18,"sine",.07,.11);}
+function reveal(){noiseBurst(0,.48,.12,4200,300);sweep(110,980,.62,"sawtooth",.12);tone(880,.25,"sine",.09,.34);tone(1320,.38,"triangle",.06,.48);}
 function result(type,won){if(!ctx)return;if(type==="pok"&&won){[659,831,988,1318].forEach((n,i)=>tone(n,.42,"sine",.15,i*.105));sweep(180,1450,.75,"triangle",.13);}else if(type==="pok"){[587,740,988].forEach((n,i)=>tone(n,.34,"sine",.12,i*.13));sweep(220,1100,.55,"triangle",.10);}else if(type==="triple"){sweep(95,780,.55,"sawtooth",.18);[110,165,220].forEach((n,i)=>tone(n,.34,"square",.055,i*.06));}else if(type==="straightFlush"){[523,659,784,1046,1318].forEach((n,i)=>tone(n,.48,"sine",.12,i*.09));}else if(type==="straight"){sweep(300,1200,.34,"triangle",.14);tone(988,.2,"sine",.09,.2);}else if(type==="face"){[440,554,659].forEach((n,i)=>tone(n,.48,"triangle",.09,i*.12));}else if(won){[523,659,784].forEach((n,i)=>tone(n,.32,"sine",.10,i*.12));}else if(won===false){sweep(520,145,.48,"triangle",.12);tone(130,.32,"sine",.08,.12);}else{tone(440,.3,"sine",.08);tone(440,.3,"sine",.08,.24);}}
 return{init,deal,draw,stand,reveal,result,toggleMusic,toggleSfx};})();
 const suits=[{s:"♠",red:false},{s:"♥",red:true},{s:"♦",red:true},{s:"♣",red:false}];
@@ -187,8 +194,22 @@ function renderCards(target,cards,hide=false,animateIndex=-1){
  if(hide){for(let i=0;i<cards.length;i++){const back=document.createElement("div");back.className="card back";if(i<=animateIndex){back.classList.add("dealing");back.style.setProperty("--deal-x",(i===0?"-48px":"48px"));back.style.setProperty("--deal-y",target==="dealerCards"?"68px":"-68px");back.style.setProperty("--deal-rot",i===0?"-13deg":"13deg");back.style.setProperty("--deal-delay",(i*190)+"ms");}root.append(back);}return;}
  for(let i=0;i<cards.length;i++){const c=cards[i];const el=document.createElement("div");el.className="card"+(c.red?" red":"");if(i<=animateIndex){el.classList.add("dealing");el.style.setProperty("--deal-x",(i===0?"-48px":"48px"));el.style.setProperty("--deal-y",target==="dealerCards"?"68px":"-68px");el.style.setProperty("--deal-rot",i===0?"-13deg":"13deg");el.style.setProperty("--deal-delay",(i*190)+"ms");}const top=document.createElement("span");top.className="rank";top.textContent=c.rank;const suit=document.createElement("span");suit.className="suit";suit.textContent=c.suit;el.append(top,suit);root.append(el);}
 }
+function animateDealerToss(){
+ const source=$("dealerCards").closest(".table")?.querySelector(".deck-launch")||document.querySelector(".deck-launch");
+ if(!source)return;
+ const sr=source.getBoundingClientRect(),sx=sr.left+sr.width/2,sy=sr.top+sr.height/2;
+ const targets=[...$("dealerCards").querySelectorAll(".card")].map((el,i)=>({el,delay:i*380,seat:0}));
+ [...$("playerCards").querySelectorAll(".card")].forEach((el,i)=>targets.push({el,delay:190+i*380,seat:1}));
+ targets.forEach(({el,delay,seat})=>{
+  const r=el.getBoundingClientRect(),dx=sx-(r.left+r.width/2),dy=sy-(r.top+r.height/2);
+  el.classList.remove("dealing");el.style.setProperty("--deal-x",dx+"px");el.style.setProperty("--deal-y",dy+"px");
+  el.style.setProperty("--deal-rot",(seat?1:-1)*(12+(Math.random()*12))+"deg");
+  el.style.setProperty("--deal-delay",delay+"ms");void el.offsetWidth;el.classList.add("dealing");
+ });
+}
 function render(showDealer=false,dealAnimation=false){
  renderCards("playerCards",player,false,dealAnimation?player.length-1:-1);renderCards("dealerCards",dealer,!showDealer,dealAnimation?dealer.length-1:-1);
+ if(dealAnimation)requestAnimationFrame(()=>requestAnimationFrame(animateDealerToss));
  if(showDealer){
   const pType=handInfo(player).type,dType=handInfo(dealer).type;
   if(pType!=="normal")$("playerCards").querySelectorAll(".card").forEach(c=>c.classList.add("special-card"));
@@ -256,7 +277,7 @@ function finish(){
  $("drawBtn").disabled=true;$("standBtn").disabled=true;$("startBtn").disabled=false;
 }
 function start(){
- try{AudioFX.init();AudioFX.deal();clearResultFx();$("resultBanner").className="result-banner";deck=newDeck();player=[deck.pop(),deck.pop()];dealer=[deck.pop(),deck.pop()];round++;finished=false;playerDone=false;render(false,true);
+ try{AudioFX.init();clearResultFx();$("resultBanner").className="result-banner";deck=newDeck();player=[deck.pop(),deck.pop()];dealer=[deck.pop(),deck.pop()];round++;finished=false;playerDone=false;AudioFX.deal();render(false,true);
  $("startBtn").disabled=true;
  const pp=points(player),dp=points(dealer);
  if(pp>=8||dp>=8){finish();return;}
