@@ -1,4 +1,4 @@
-/* APES Neo AI Assistant — floating 3D helper */
+/* APES Neo AI Assistant — animated 2D Hanuman avatar */
 (() => {
   if (window.__APES_NEO_LOADED__) return;
   window.__APES_NEO_LOADED__ = true;
@@ -6,12 +6,12 @@
   root.id = 'apes-neo-root';
   root.innerHTML = `
     <button class="neo-launcher" type="button" aria-label="เปิดผู้ช่วย Neo">
-      <span class="neo-orbit"></span><canvas class="neo-avatar" aria-hidden="true"></canvas>
+      <span class="neo-orbit"></span><img class="neo-avatar" src="assets/neo-momo.webp" alt="มาโมะหนุมาน ผู้ช่วย Neo">
       <span class="neo-online-dot"></span><span class="neo-launch-label">NEO AI</span>
     </button>
     <section class="neo-panel" aria-label="แชตกับ Neo" hidden>
       <header class="neo-head">
-        <div class="neo-head-avatar"><canvas class="neo-mini-avatar"></canvas></div>
+        <div class="neo-head-avatar"><img class="neo-mini-avatar" src="assets/neo-momo.webp" alt=""></div>
         <div class="neo-head-copy"><strong>NEO AI</strong><small><i></i> ผู้ช่วย APES พร้อมให้บริการ</small></div>
         <button class="neo-close" type="button" aria-label="ปิด">×</button>
       </header>
@@ -70,134 +70,4 @@
   input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,100)+'px'});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('.neo-form').requestSubmit()}});
   $('.neo-suggestions').addEventListener('click',e=>{if(e.target.tagName==='BUTTON')send(e.target.textContent)});
-  async function mountRobot(canvas,mini=false){
-    try{
-      const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
-      const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
-      renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
-      const W=mini?66:224,H=mini?66:252;renderer.setSize(W,H,false);
-      renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x000000,0);
-      const scene=new THREE.Scene();
-      const camera=new THREE.PerspectiveCamera(mini?36:30,W/H,.1,100);
-      camera.position.set(0,1.72,mini?8.3:7.6);camera.lookAt(0,1.7,0);
-      scene.add(new THREE.HemisphereLight(0xfff2df,0x50333b,2.1));
-      const key=new THREE.DirectionalLight(0xffedcf,3.1);key.position.set(3,5,5);scene.add(key);
-      const fill=new THREE.DirectionalLight(0xffa0a8,1.15);fill.position.set(-4,2,3);scene.add(fill);
-      const rim=new THREE.PointLight(0xffc84f,4,12);rim.position.set(1,4,-3);scene.add(rim);
-      const ivory=new THREE.MeshStandardMaterial({color:0xfffaf2,roughness:.76});
-      const pink=new THREE.MeshStandardMaterial({color:0xf39aa9,roughness:.65});
-      const blush=new THREE.MeshStandardMaterial({color:0xffa6ad,roughness:.7});
-      const redEye=new THREE.MeshStandardMaterial({color:0xb51d32,roughness:.3});
-      const black=new THREE.MeshStandardMaterial({color:0x24161b,roughness:.25});
-      const white=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.25});
-      const red=new THREE.MeshStandardMaterial({color:0xa91428,roughness:.45,metalness:.12});
-      const blue=new THREE.MeshStandardMaterial({color:0x64b8df,roughness:.48,metalness:.08});
-      const gold=new THREE.MeshStandardMaterial({color:0xe8ad35,metalness:.75,roughness:.24});
-      const goldHi=new THREE.MeshStandardMaterial({color:0xffdf80,metalness:.72,roughness:.2});
-      const ruby=new THREE.MeshStandardMaterial({color:0xc51c3d,metalness:.35,roughness:.2});
-      const teal=new THREE.MeshStandardMaterial({color:0x16a7a0,metalness:.3,roughness:.22});
-      const root3d=new THREE.Group();scene.add(root3d);
-      function ell(parent,mat,pos,scale,seg=32){const o=new THREE.Mesh(new THREE.SphereGeometry(1,seg,24),mat);o.position.set(...pos);o.scale.set(...scale);parent.add(o);return o}
-      function bar(parent,mat,a,b,r){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const o=new THREE.Mesh(new THREE.CylinderGeometry(r*.82,r,d.length(),16),mat);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(o);return o}
-      function ring(parent,mat,pos,R,r){const o=new THREE.Mesh(new THREE.TorusGeometry(R,r,10,48),mat);o.position.set(...pos);parent.add(o);return o}
-      function gem(parent,pos,mat=ruby){ell(parent,mat,pos,[.045,.06,.025],20);ell(parent,goldHi,[pos[0],pos[1]+.045,pos[2]+.012],[.022,.012,.012],12)}
-      // Momo-inspired chibi albino monkey: one oversized heart-like face, huge ears and tiny body.
-      const body=new THREE.Group();root3d.add(body);
-      ell(body,ivory,[0,1.25,0],[.49,.39,.36]);
-      // Thai-inspired red and blue costume
-      ell(body,red,[0,1.34,.13],[.51,.39,.32]);
-      ell(body,blue,[0,1.48,.15],[.54,.29,.32]);
-      // front red ceremonial panel
-      ell(body,red,[0,1.31,.435],[.29,.32,.055]);
-      bar(body,goldHi,[-.25,1.56,.47],[.25,1.12,.47],.018);
-      // Large soft white head and cheek silhouette
-      ell(body,ivory,[0,2.12,.04],[.72,.67,.48],48);
-      ell(body,ivory,[-.39,1.99,.19],[.37,.34,.30]);
-      ell(body,ivory,[.39,1.99,.19],[.37,.34,.30]);
-      // ears - oversized, pink inner ear
-      ell(body,ivory,[-.82,2.2,0],[.29,.34,.17]);
-      ell(body,ivory,[.82,2.2,0],[.29,.34,.17]);
-      ell(body,pink,[-.84,2.2,.15],[.18,.24,.06]);
-      ell(body,pink,[.84,2.2,.15],[.18,.24,.06]);
-      // pink cheeks, gentle smile and small nose
-      ell(body,blush,[-.43,1.96,.47],[.19,.12,.04]);
-      ell(body,blush,[.43,1.96,.47],[.19,.12,.04]);
-      ell(body,pink,[0,2.015,.455],[.09,.06,.035]);
-      // red eyes with bright glints
-      const eyes=[];
-      for(const s of [-1,1]){
-        const eye=new THREE.Group();eye.position.set(s*.255,2.2,.475);body.add(eye);
-        ell(eye,white,[0,0,0],[.13,.16,.06],24);
-        ell(eye,redEye,[0,-.005,.047],[.075,.105,.028],24);
-        ell(eye,black,[0,-.008,.067],[.034,.06,.016],20);
-        ell(eye,white,[-.018,.03,.083],[.018,.022,.01],12);
-        eyes.push(eye);
-      }
-      // tiny curved smile
-      const smileCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.11,1.91,.47),new THREE.Vector3(0,1.875,.49),new THREE.Vector3(.11,1.91,.47)]);
-      body.add(new THREE.Mesh(new THREE.TubeGeometry(smileCurve,20,.012,8,false),black));
-      // Elaborate Thai chada crown, scaled to Momo's round head
-      ell(body,gold,[0,2.69,.02],[.49,.13,.34]);
-      const crownBase=new THREE.Mesh(new THREE.CylinderGeometry(.42,.5,.15,16),gold);crownBase.position.set(0,2.76,.02);body.add(crownBase);
-      const c1=new THREE.Mesh(new THREE.ConeGeometry(.39,.38,14),goldHi);c1.position.set(0,3.02,.02);body.add(c1);
-      const c2=new THREE.Mesh(new THREE.ConeGeometry(.25,.31,12),gold);c2.position.set(0,3.27,.02);body.add(c2);
-      const tip=new THREE.Mesh(new THREE.ConeGeometry(.10,.24,10),goldHi);tip.position.set(0,3.55,.02);body.add(tip);
-      ring(body,goldHi,[0,2.72,.02],.37,.027);
-      for(let i=0;i<9;i++){const a=i*Math.PI*2/9;gem(body,[Math.cos(a)*.34,2.72+Math.sin(a)*.04,.28],i%2?teal:ruby)}
-      gem(body,[0,2.93,.36],ruby);
-      // Shoulder ornaments, necklace and gold chest decorations
-      for(const s of [-1,1]){
-        ell(body,gold,[s*.36,1.59,.16],[.17,.17,.16]);
-        ell(body,goldHi,[s*.38,1.66,.25],[.12,.045,.045]);
-      }
-      ring(body,gold,[0,1.69,.25],.22,.025);
-      gem(body,[0,1.55,.43],teal);
-      for(let i=0;i<5;i++)gem(body,[-.16+i*.08,1.24,.42],i%2?teal:ruby);
-      // waist sash and ornate apron panel
-      ring(body,gold,[0,1.02,.02],.34,.045);
-      ell(body,red,[0,.91,.08],[.35,.28,.25]);
-      const apron=new THREE.Mesh(new THREE.ConeGeometry(.31,.48,10),red);apron.position.set(0,.78,.22);apron.rotation.x=Math.PI;body.add(apron);
-      for(let i=-2;i<=2;i++)bar(body,goldHi,[i*.09,.99,.39],[i*.07,.55,.37],.009);
-      // Animated pivoted arms: small waving greeting gesture
-      const arms=[];
-      for(const s of [-1,1]){
-        const pivot=new THREE.Group();pivot.position.set(s*.49,1.57,.03);body.add(pivot);
-        ell(pivot,ivory,[0,-.12,0],[.17,.19,.16]);
-        bar(pivot,ivory,[0,-.12,0],[s*.08,-.42,.04],.105);
-        ell(pivot,ivory,[s*.08,-.44,.05],[.105,.11,.1]);
-        bar(pivot,ivory,[s*.08,-.44,.05],[s*.12,-.64,.1],.065);
-        ell(pivot,ivory,[s*.12,-.69,.12],[.105,.105,.09]);
-        ring(pivot,gold,[s*.08,-.48,.05],.085,.018);
-        ring(pivot,goldHi,[0,-.2,0],.13,.02);
-        arms.push({pivot,side:s});
-      }
-      // Short legs and oversized cute feet
-      for(const s of [-1,1]){
-        bar(body,ivory,[s*.23,.79,0],[s*.24,.40,.02],.12);
-        ell(body,ivory,[s*.24,.34,.03],[.13,.13,.13]);
-        ell(body,ivory,[s*.24,.21,.16],[.20,.12,.25]);
-        ring(body,gold,[s*.2,.42,.02],.08,.016);
-      }
-      // Long curled white monkey tail, animated as a swaying curve
-      const tailPivot=new THREE.Group();tailPivot.position.set(.22,.99,-.16);body.add(tailPivot);
-      const tailPath=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(.28,-.12,-.04),new THREE.Vector3(.52,.12,-.06),new THREE.Vector3(.5,.48,-.06),new THREE.Vector3(.28,.57,-.04)]);
-      tailPivot.add(new THREE.Mesh(new THREE.TubeGeometry(tailPath,36,.065,12,false),ivory));
-      ell(tailPivot,ivory,[.28,.57,-.04],[.075,.075,.075]);
-      let t=0,last=0;
-      function frame(now){
-        if(!document.documentElement.contains(canvas)){renderer.dispose();return}
-        requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||.016);last=now;t+=dt;
-        body.position.y=Math.sin(t*2.3)*.035;
-        body.rotation.y=Math.sin(t*.8)*.09;
-        body.rotation.z=Math.sin(t*1.5)*.018;
-        arms.forEach(({pivot,side})=>{pivot.rotation.z=(side===1?-.18:.12)+Math.sin(t*2.6+(side===1?0:1.5))*.16});
-        tailPivot.rotation.x=Math.sin(t*2.1)*.22;tailPivot.rotation.z=Math.sin(t*1.7)*.2;
-        const blink=(Math.sin(t*1.35)+1)/2;
-        if(blink>.985){eyes.forEach(e=>e.scale.y=.12)}else{eyes.forEach(e=>e.scale.y=1)}
-        renderer.render(scene,camera);
-      }
-      requestAnimationFrame(frame);
-    }catch(e){canvas.classList.add('neo-fallback');console.error('Neo Momo Hanuman 3D:',e)}
-  }
-  mountRobot($('.neo-avatar'));mountRobot($('.neo-mini-avatar'),true);
 })();
