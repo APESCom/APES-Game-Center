@@ -100,8 +100,8 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 <section class="hero"><div class="kicker">APES CARD GAME • FREE PRACTICE</div><h1>🃏 POK <span>DENG</span> BATTLE</h1><p>ห้องฝึกฟรี 4 ที่นั่ง • คุณ 1 คน ปะทะ NEO AI 3 คน • ไพ่ 52 ใบ</p></section>
 <section class="panel practice-wallet">
  <div><div class="note">GREEN TEST COINS • เครดิตจำลองเฉพาะเกมฝึกนี้</div><div class="practice-balance"><span id="greenBalance">1,000</span> 🟢</div></div>
- <div class="bet-control"><label for="betAmount">เดิมพันต่อคู่แข่ง AI</label><select id="betAmount"><option value="10">10 เหรียญ</option><option value="25">25 เหรียญ</option><option value="50">50 เหรียญ</option><option value="100">100 เหรียญ</option></select></div>
- <div class="note">เริ่มต้น 1,000 เหรียญทุกครั้งที่เข้าเกม • ไม่มีบัญชีกระเป๋า ไม่มีธุรกรรม และไม่เชื่อม Gold / Silver</div>
+ <div class="bet-control"><label for="betAmount">เดิมพันรวมทั้งรอบ (เจอ AI 3 คน)</label><select id="betAmount"><option value="10">10 เหรียญ</option><option value="25">25 เหรียญ</option><option value="50">50 เหรียญ</option><option value="100">100 เหรียญ</option></select></div>
+ <div class="note">ยอดที่เลือกคือเดิมพันรวมของทั้งรอบ ไม่ใช่ต่อ AI • ระบบแบ่งยอดนี้เป็น 3 ส่วนเพื่อเทียบกับ AI ทั้งสามคน • เริ่มต้น 1,000 เหรียญทุกครั้งที่เข้าเกม</div>
 </section>
 <section class="panel">
 <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">โต๊ะฝึก 4 ที่นั่งกับ NEO AI</h2><span id="roundNo" class="note">พร้อมเริ่มเกม</span></div>
@@ -150,7 +150,7 @@ function result(type,won){if(!ctx)return;if(type==="pok"&&won){[659,831,988,1318
 return{init,deal,draw,stand,reveal,result,toggleMusic,toggleSfx};})();
 const suits=[{s:"♠",red:false},{s:"♥",red:true},{s:"♦",red:true},{s:"♣",red:false}];
 const ranks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
-let deck=[],player=[],aiHands=[[],[],[]],round=0,finished=true,playerDone=false,greenBalance=1000,currentBet=10;
+let deck=[],player=[],aiHands=[[],[],[]],betShares=[0,0,0],round=0,finished=true,playerDone=false,greenBalance=1000,currentBet=10;
 const $=id=>document.getElementById(id);
 function secureIndex(max){
   if(!Number.isInteger(max)||max<1||max>0x100000000)throw new Error("invalid_random_range");
@@ -284,27 +284,27 @@ function finish(){
  render(true);
  const ph=handInfo(player),results=aiHands.map(hand=>({hand,info:handInfo(hand),cmp:compareHands(player,hand)}));
  let wins=0,losses=0,ties=0,payout=0;
- results.forEach(r=>{if(r.cmp>0){wins++;payout+=currentBet*2;}else if(r.cmp<0)losses++;else{ties++;payout+=currentBet;}});
+ results.forEach((r,i)=>{const share=betShares[i]||0;if(r.cmp>0){wins++;payout+=share*2;}else if(r.cmp<0)losses++;else{ties++;payout+=share;}});
  greenBalance+=payout;
  $("greenBalance").textContent=greenBalance.toLocaleString("en-US");
- const net=payout-currentBet*3;
+ const net=payout-currentBet;
  $("gameStatus").textContent="ผลรอบนี้: ชนะ "+wins+" • เสมอ "+ties+" • แพ้ "+losses+" | "+(net>0?"กำไรสุทธิ +":net<0?"ขาดทุนสุทธิ ":"เสมอตัว ")+Math.abs(net)+" เหรียญเขียว";
  $("gameStatus").className="status "+(net>0?"good":net<0?"bad":"");
  const best=results.reduce((a,b)=>b.cmp>a.cmp?b:a,results[0]);
  showResultFx(ph,best.info,best.cmp);
  $("resultTitle").textContent=wins===3?"🏆 PERFECT TABLE! ชนะ NEO AI ทั้ง 3 คน":wins>losses?"🎉 YOU WIN THE ROUND!":losses>wins?"🤖 NEO AI TAKES THE ROUND":"🤝 ROUND DRAW";
- $("resultSub").textContent="คุณ: "+ph.name+" • AI 1: "+results[0].info.name+" • AI 2: "+results[1].info.name+" • AI 3: "+results[2].info.name+" • รับคืน "+payout+" เหรียญ";
+ $("resultSub").textContent="เดิมพันรวม "+currentBet+" เหรียญ • คุณ: "+ph.name+" • AI 1: "+results[0].info.name+" • AI 2: "+results[1].info.name+" • AI 3: "+results[2].info.name+" • รับคืน "+payout+" เหรียญ";
  AudioFX.reveal();AudioFX.result(effectSoundType(ph,best.info,best.cmp),best.cmp===0?null:best.cmp>0);
  $("drawBtn").disabled=true;$("standBtn").disabled=true;$("startBtn").disabled=false;
 }
 function start(){
  try{
   currentBet=Number($("betAmount").value)||10;
-  const totalStake=currentBet*3;
+  const totalStake=currentBet;
   if(greenBalance<=0){$("gameStatus").textContent="เหรียญเขียวหมดแล้ว ออกจากหน้าเกมแล้วเข้าใหม่เพื่อเริ่มต้น 1,000 เหรียญ";$("gameStatus").className="status bad";return;}
-  if(greenBalance<totalStake){$("gameStatus").textContent="เหรียญไม่พอสำหรับเดิมพันทั้ง 3 คู่ ต้องมีอย่างน้อย "+totalStake+" เหรียญ";$("gameStatus").className="status bad";return;}
+  if(greenBalance<totalStake){$("gameStatus").textContent="เหรียญเขียวไม่พอ ต้องมีอย่างน้อย "+totalStake+" เหรียญ";$("gameStatus").className="status bad";return;}
   AudioFX.init();clearResultFx();$("resultBanner").className="result-banner";
-  greenBalance-=totalStake;deck=newDeck();player=[deck.pop(),deck.pop()];aiHands=[0,1,2].map(()=>[deck.pop(),deck.pop()]);
+  greenBalance-=totalStake;const baseShare=Math.floor(totalStake/3),remainder=totalStake%3;betShares=[0,1,2].map(i=>baseShare+(i<remainder?1:0));deck=newDeck();player=[deck.pop(),deck.pop()];aiHands=[0,1,2].map(()=>[deck.pop(),deck.pop()]);
   round++;finished=false;playerDone=false;
   aiHands.forEach(hand=>{if(handInfo(hand).type!=="pok"&&points(hand)<=5)hand.push(deck.pop());});
   AudioFX.deal();render(false,true);$("startBtn").disabled=true;
