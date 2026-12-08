@@ -84,7 +84,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:850px){.grid{grid-template-columns:1fr}.shell{width:min(700px,94vw)}}
 @media(max-width:480px){.panel{padding:13px}.players{gap:6px}.player{padding:8px}.player .name{font-size:11px}.vs{font-size:10px}.board-wrap{border-width:5px;padding:4px}.rules-chip{width:100%}}
 </style>
-<link rel="stylesheet" href="assets/neo-assistant.css?v=3">
+<link rel="stylesheet" href="assets/neo-assistant.css?v=4">
 </head>
 <body>
 <header class="topbar">
@@ -677,6 +677,6 @@ client.auth.onAuthStateChange((_event, nextSession) => {
 initialize().catch(error => setStatus("lobbyStatus", error.message, "bad"));
 </script>
 
-<script defer src="assets/neo-assistant.js?v=2"></script>
+<script defer src="assets/neo-assistant.js?v=3"></script>
 </body>
 </html>
