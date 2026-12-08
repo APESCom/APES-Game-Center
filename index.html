@@ -1781,7 +1781,8 @@ function promptPayPayload(proxy,amount,reference){
  let id=String(proxy||"").replace(/[^0-9]/g,"");
  if(id.length===10&&id.startsWith("0"))id="0066"+id.slice(1);
  if(!((id.length===13)||(id.length===13&&id.startsWith("0066"))))throw new Error("เลข PromptPay ต้องเป็นเบอร์มือถือ 10 หลักหรือเลขประจำตัว 13 หลัก");
- const proxyType=(id.startsWith("0066")&&id.length===13)?"01":"02";\n const merchant=qrTlv("00","A000000677010111")+qrTlv(proxyType,id);
+ const proxyType=(id.startsWith("0066")&&id.length===13)?"01":"02";
+ const merchant=qrTlv("00","A000000677010111")+qrTlv(proxyType,id);
  let payload=qrTlv("00","01")+qrTlv("01","12")+qrTlv("29",merchant)+qrTlv("53","764")+qrTlv("54",Number(amount).toFixed(2))+qrTlv("58","TH")+qrTlv("59","APES COMPUTER")+qrTlv("60","NAN")+qrTlv("62",qrTlv("05",String(reference).replace(/-/g,"").slice(0,20)))+"6304";
  let crc=0xFFFF;for(let i=0;i<payload.length;i++){crc^=payload.charCodeAt(i)<<8;for(let j=0;j<8;j++)crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);crc&=0xFFFF;}
  return payload+crc.toString(16).toUpperCase().padStart(4,"0");
