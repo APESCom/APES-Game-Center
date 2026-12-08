@@ -286,6 +286,11 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
         <h2>🟡 Gold Treasury — คลังเหรียญทองส่วนกลาง</h2>
         <p class="small">คลังนี้รับ Gold จากการรับซื้อคืนสมาชิกผ่าน LINE หลังแอดมินยืนยันการจ่ายเงินจริง และใช้เป็นแหล่งแลก Silver กับ Gold / จ่ายรางวัลทัวร์นาเมนต์ โดย Gold ที่กันไว้สำหรับรางวัลจะไม่ถูกนำไปแลกให้สมาชิกคนอื่น</p>
         <div class="rule-summary" id="coinTreasurySummary">กำลังโหลดคลังส่วนกลาง...</div>
+        <div class="rule-summary" id="coinTreasuryMintingSummary">กำลังตรวจสอบโควตาผลิต Gold วันนี้...</div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0">
+          <button type="button" id="coinTreasuryMintButton">🏭 ผลิต Gold เข้าคลัง 500 เหรียญ</button>
+          <span class="small">ผลิตได้เมื่อคลังเหลือน้อยกว่า 50 Gold สูงสุดวันละ 2 รอบ (เวลาไทย)</span>
+        </div>
         <h3 style="margin-top:18px">คำขอขายคืน Gold ที่รอการยืนยัน</h3>
         <div class="table-wrap"><table><thead><tr><th>สมาชิก</th><th>จำนวน</th><th>หมายเหตุ</th><th>ส่งเมื่อ</th><th>ดำเนินการ</th></tr></thead><tbody id="coinBuybackRequestsTable"></tbody></table></div>
         <h3 style="margin-top:18px">บัญชีรับ–จ่าย Treasury ล่าสุด</h3>
@@ -783,6 +788,11 @@ function renderTreasuryDashboard(data){
   for(const [label,value] of [["Gold ในคลังทั้งหมด",total],["กันไว้สำหรับรางวัล",reserved],["Gold ที่แลก/ใช้ได้",total-reserved]]){
     const node=document.createElement("span");node.className="pill good";node.textContent=label+": "+fmt(value)+" Gold";summary.append(node);
   }
+  const minting=data.minting||{threshold_gold:50,batch_gold:500,daily_limit:2,batches_today:0,batches_remaining:2};
+  el("coinTreasuryMintingSummary").textContent="เงื่อนไขผลิต: คลังต้องต่ำกว่า "+fmt(minting.threshold_gold)+" Gold • ผลิตครั้งละ "+fmt(minting.batch_gold)+" Gold • วันนี้ผลิตแล้ว "+fmt(minting.batches_today)+"/"+fmt(minting.daily_limit)+" รอบ • เหลือสิทธิ์ "+fmt(minting.batches_remaining)+" รอบ";
+  const mintButton=el("coinTreasuryMintButton");
+  mintButton.disabled=total>=minting.threshold_gold||minting.batches_remaining<=0;
+  mintButton.title=total>=minting.threshold_gold?"คลังยังไม่ต่ำกว่า 50 Gold":minting.batches_remaining<=0?"ใช้โควตาวันนี้ครบแล้ว":"พร้อมผลิต Gold 500 เหรียญ";
   const requests=el("coinBuybackRequestsTable");requests.replaceChildren();
   for(const item of data.requests||[]){
     const tr=document.createElement("tr");
@@ -821,6 +831,23 @@ async function loadTreasuryDashboard(){
   try{const data=await coinApi("owner_treasury_dashboard");renderTreasuryDashboard(data);setStatus("coinTreasuryStatus","อัปเดตคลัง Gold และประวัติการรับซื้อคืนแล้ว","good");}
   catch(error){setStatus("coinTreasuryStatus",error.message,"bad");}
 }
+el("coinTreasuryMintButton").addEventListener("click",async()=>{
+ if(!confirm("ยืนยันผลิต Gold 500 เหรียญเข้าคลังส่วนกลาง?\nระบบจะอนุญาตเฉพาะเมื่อคลังเหลือน้อยกว่า 50 Gold และยังไม่เกิน 2 รอบในวันนี้"))return;
+ const button=el("coinTreasuryMintButton");button.disabled=true;
+ try{
+  const result=await coinApi("owner_mint_treasury");
+  const minted=result.result||{};
+  await loadTreasuryDashboard();
+  setStatus("coinTreasuryStatus","ผลิตสำเร็จ +"+fmt(minted.minted_gold)+" Gold • คลังใหม่ "+fmt(minted.treasury_balance)+" Gold • วันนี้ผลิตแล้ว "+fmt(minted.batches_today)+"/2 รอบ","good");
+ }catch(error){
+  const messages={
+   treasury_balance_not_low:"ยังผลิตไม่ได้ เพราะคลังมี Gold ตั้งแต่ 50 เหรียญขึ้นไป",
+   treasury_daily_mint_limit_reached:"วันนี้ผลิตครบ 2 รอบแล้ว กรุณารอวันถัดไป"
+  };
+  setStatus("coinTreasuryStatus",messages[error.message]||error.message,"bad");
+  await loadTreasuryDashboard();
+ }finally{button.disabled=false;}
+});
 
 async function loadTopupDashboard(){
  try{
