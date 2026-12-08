@@ -120,8 +120,8 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 <div class="rule"><b>การนับแต้ม</b>ไพ่ A นับ 1, ไพ่ 2–9 นับตามหน้า, 10/J/Q/K นับ 0 แล้วใช้เลขหลักหน่วย</div>
 <div class="rule"><b>ป๊อก 8 / ป๊อก 9</b>ไพ่สองใบแรกได้ 8 หรือ 9 แต้ม ถือว่าป๊อกและจบทันที ป๊อก 9 ชนะป๊อก 8</div>
 <div class="rule"><b>จั่วใบที่ 3</b>ผู้เล่นเลือกจั่วเพิ่มได้หนึ่งใบ หรือกดพอเพื่อหยุด</div>
-<div class="rule"><b>ลำดับไพ่พิเศษ</b>ป๊อก 9 &gt; ป๊อก 8 &gt; ตอง &gt; เรียงสี &gt; เรียง &gt; เซียน &gt; แต้มธรรมดา</div><div class="rule"><b>AI จั่ว</b>หากไม่มีป๊อก NEO AI จั่วเมื่อแต้มสองใบแรกไม่เกิน 5 เป็นกติกาตัวอย่างเพื่อการฝึก</div>
-</div><p class="note">หมายเหตุ: โหมดฝึกนี้ใช้ลำดับไพ่พิเศษเพื่อเปรียบเทียบผลแพ้ชนะ โดยตรวจป๊อกจากไพ่สองใบแรกก่อน แล้วจึงตรวจตอง เรียงสี เรียง เซียน และแต้มธรรมดา ไพ่สามเด้ง/คู่มีผลด้านตัวคูณในบางโต๊ะ แต่ไม่มีการคำนวณจ่ายในโหมดฝึกนี้ กติกาป๊อกเด้งอาจต่างกันตามแต่ละวง APES จึงกำหนดชุดกติกานี้เป็นมาตรฐานของเกมฝึก ไม่มีการใช้ Gold ไม่มีการเดิมพัน และไม่มีรางวัลตามผลแพ้ชนะ</p></section>
+<div class="rule"><b>ลำดับไพ่พิเศษ</b>ป๊อก 9/8 &gt; ตอง &gt; เรียงสี &gt; สองเด้ง &gt; สามเด้ง &gt; เรียง &gt; เซียน &gt; แต้มธรรมดา</div><div class="rule"><b>ตัวคูณจำลอง</b>ธรรมดา/ป๊อก ×1 • สองเด้ง ×2 • สามเด้ง/เรียง/เซียน ×3 • ตอง/เรียงสี ×5</div><div class="rule"><b>AI จั่ว</b>หากไม่มีป๊อก NEO AI จั่วเมื่อแต้มสองใบแรกไม่เกิน 5 เป็นกติกาตัวอย่างเพื่อการฝึก</div>
+</div><p class="note">หมายเหตุ: ตัวคูณเป็นข้อมูลจำลองเพื่อเรียนรู้กติกาเท่านั้น ไม่ใช่การจ่ายเงินจริงหรือ Gold และไม่ถูกนำไปคำนวณการโอนเหรียญ กติกาป๊อกเด้งอาจต่างกันตามแต่ละวง ชุดนี้กำหนดเป็นกติกามาตรฐานของเกมฝึก ไม่มีการเดิมพัน ไม่มีการหัก Gold และไม่มีการจ่ายรางวัลตามผลแพ้ชนะ</p></section>
 </main>
 <script>
 "use strict";
@@ -158,44 +158,41 @@ function newDeck(){const d=[];for(const suit of suits)for(const rank of ranks)d.
 function value(c){if(c.rank==="A")return 1;if(["10","J","Q","K"].includes(c.rank))return 0;return Number(c.rank);}
 function points(cards){return cards.reduce((sum,c)=>sum+value(c),0)%10;}
 
-// กติกาโหมดฝึก APES: ป๊อก 9 > ป๊อก 8 > ตอง > เรียงสี > เรียง > เซียน > แต้มธรรมดา
-// ป๊อกเกิดจากไพ่ 2 ใบแรกเท่านั้น และหยุดจั่วทันที
+// APES practice rules: Pok beats every 3-card hand. Multipliers are displayed for learning only; never paid as Gold.
 function handInfo(cards){
- const total=cards.reduce((n,c)=>n+value(c),0);
- const pts=total%10;
+ const pts=points(cards);
+ const rv=c=>c.rank==="A"?1:c.rank==="J"?11:c.rank==="Q"?12:c.rank==="K"?13:Number(c.rank);
+ const nums=cards.map(rv).sort((a,b)=>a-b);
+ const sameSuit=cards.length>=2&&cards.every(c=>c.suit===cards[0].suit);
+ const sameRank=cards.length>=2&&cards.every(c=>c.rank===cards[0].rank);
  const isPok=cards.length===2&&(pts===8||pts===9);
- if(isPok) return {type:"pok",rank:pts,points:pts,name:"ป๊อก "+pts};
- if(cards.length===3){
-  const rv=c=>c.rank==="A"?1:c.rank==="J"?11:c.rank==="Q"?12:c.rank==="K"?13:Number(c.rank);
-  const nums=cards.map(rv).sort((a,b)=>a-b);
-  const sameRank=cards.every(c=>c.rank===cards[0].rank);
-  if(sameRank){
-   // ลำดับตองตามกติกาโต๊ะที่เลือก: 3 > A > K > Q > J > 10 ... > 2
-   const strength={"3":15,"A":14,"K":13,"Q":12,"J":11,"10":10,"9":9,"8":8,"7":7,"6":6,"5":5,"4":4,"2":2};
-   return {type:"triple",rank:strength[cards[0].rank],points:pts,name:"ไพ่ตอง "+cards[0].rank};
-  }
-  const flush=cards.every(c=>c.suit===cards[0].suit);
-  const straight=nums[1]===nums[0]+1&&nums[2]===nums[1]+1;
-  if(straight&&flush)return {type:"straightFlush",rank:nums[2],points:pts,name:"เรียงสี"};
-  if(straight)return {type:"straight",rank:nums[2],points:pts,name:"ไพ่เรียง"};
-  if(cards.every(c=>["J","Q","K"].includes(c.rank)))return {type:"face",rank:0,points:pts,name:"ไพ่เซียน"};
+ if(isPok)return {type:"pok",rank:pts,points:pts,name:"ป๊อก "+pts,multiplier:(sameSuit||sameRank)?2:1};
+ if(cards.length===2){
+  if(sameSuit||sameRank)return {type:"double",rank:pts,points:pts,name:sameSuit?"สองเด้ง (ไพ่สีเดียวกัน)":"สองเด้ง (ไพ่คู่)",multiplier:2};
+  return {type:"normal",rank:pts,points:pts,name:pts+" แต้ม",multiplier:1};
  }
- return {type:"normal",rank:pts,points:pts,name:pts+" แต้ม"};
+ if(cards.length===3){
+  if(sameRank){
+   const strength={"3":15,"A":14,"K":13,"Q":12,"J":11,"10":10,"9":9,"8":8,"7":7,"6":6,"5":5,"4":4,"2":2};
+   return {type:"triple",rank:strength[cards[0].rank],points:pts,name:"ไพ่ตอง "+cards[0].rank,multiplier:5};
+  }
+  const straight=nums[1]===nums[0]+1&&nums[2]===nums[1]+1;
+  if(straight&&sameSuit)return {type:"straightFlush",rank:nums[2],points:pts,name:"เรียงสี",multiplier:5};
+  if(sameSuit)return {type:"flush",rank:pts,points:pts,name:"สามเด้ง (ไพ่สามใบสีเดียวกัน)",multiplier:3};
+  if(straight)return {type:"straight",rank:nums[2],points:pts,name:"ไพ่เรียง",multiplier:3};
+  if(cards.every(c=>["J","Q","K"].includes(c.rank)))return {type:"face",rank:0,points:pts,name:"ไพ่เซียน",multiplier:3};
+ }
+ return {type:"normal",rank:pts,points:pts,name:pts+" แต้ม",multiplier:1};
 }
-const handOrder={pok:7,triple:6,straightFlush:5,straight:4,face:3,normal:1};
+const handOrder={pok:8,triple:7,straightFlush:6,double:5,flush:4,straight:3,face:2,normal:1};
 function compareHands(a,b){
  const A=handInfo(a),B=handInfo(b);
  const oa=handOrder[A.type],ob=handOrder[B.type];
  if(oa!==ob)return oa>ob?1:-1;
- if(A.type==="pok"||A.type==="triple"||A.type==="straightFlush"||A.type==="straight"){
+ if(["pok","triple","straightFlush","straight","double","normal"].includes(A.type)){
   if(A.rank!==B.rank)return A.rank>B.rank?1:-1;
   return 0;
  }
- if(A.type==="normal"){
-  if(A.points!==B.points)return A.points>B.points?1:-1;
-  return 0;
- }
- // ไพ่เซียนชนิดเดียวกันถือว่าเสมอในกติกาโหมดฝึกนี้
  return 0;
 }
 function label(cards){return handInfo(cards).name;}
@@ -261,7 +258,7 @@ function showResultFx(ph,dh,cmp){
  if(cmp>0)table.classList.add("fx-win");else if(cmp<0)table.classList.add("fx-lose");else table.classList.add("fx-draw");
  if(fxClass)table.classList.add("fx-"+fxClass);
  banner.className="result-banner show"+(fxClass?" "+fxClass:"");
- $("resultTitle").textContent=title;$("resultSub").textContent=sub+" • แต้ม "+ph.points+" : "+dh.points;
+ $("resultTitle").textContent=title;$("resultSub").textContent=sub+" • แต้ม "+ph.points+" : "+dh.points+" • ตัวคูณจำลอง ×"+ph.multiplier+" : ×"+dh.multiplier;
  const count=effectType==="pok"||effectType==="triple"||effectType==="straightFlush"?24:16;
  for(let i=0;i<count;i++){
   const p=document.createElement("span");p.className="fx-particle";p.textContent=emojis[i%emojis.length];
