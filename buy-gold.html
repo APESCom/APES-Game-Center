@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#101827"><title>ซื้อเหรียญทอง | APES</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#23354a,#0b1220 70%);color:#f4f7fb;font:14px Arial,Tahoma,sans-serif;min-height:100vh;padding:12px}
+.card{width:min(100%,480px);margin:0 auto;background:#111d2d;border:1px solid #80672e;border-radius:16px;box-shadow:0 16px 45px #0008;overflow:hidden}
+.head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#18283b;border-bottom:1px solid #3b4655}.kicker{font-size:9px;letter-spacing:2px;color:#4ee09a;font-weight:900}.head h1{font-size:19px;color:#ffd76c;margin:4px 0}.head p{font-size:11px;color:#aab8c9;margin:0}.close{width:34px;height:34px;border:1px solid #50627a;border-radius:50%;background:#25364b;color:white;font-size:23px;cursor:pointer}
+.content{padding:14px}.hint{background:#18283b;border:1px solid #34475f;border-radius:10px;padding:10px;color:#c3d0df;font-size:11px;line-height:1.6;margin-bottom:12px}
+label{display:block;font-weight:800;margin:0 0 7px;color:#dce7f4}input[type=number],input[type=file]{width:100%;background:#0b1523;color:#fff;border:1px solid #43546a;border-radius:9px;padding:11px;font:inherit}
+.preview{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#202e40;border-radius:9px;margin:10px 0;color:#c4d0de}.preview strong{font-size:20px;color:#ffd76c}
+button.primary{width:100%;border:0;border-radius:9px;padding:12px;background:linear-gradient(90deg,#f7c94e,#ffe59a);color:#241b05;font-weight:900;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+.status{font-size:12px;line-height:1.55;color:#aee7c9;min-height:18px;margin:10px 0}
+.payment{background:#f5f7fb;color:#172337;border-radius:10px;padding:12px;text-align:center;font-size:12px;line-height:1.6;overflow-wrap:anywhere}.payment:empty{display:none}
+.qr{display:none;background:white;padding:8px;border-radius:10px;width:max-content;max-width:100%;margin:10px auto}.qr img{max-width:100%;height:auto}
+.slip{display:none;border-top:1px solid #33445a;padding-top:12px;margin-top:12px}.slip button{margin-top:10px}
+.history{border-top:1px solid #34465c;margin-top:14px;padding-top:12px}.history h2{font-size:13px;margin:0 0 8px;color:#dbe7f5}.history-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #29394d;font-size:11px}.history-row strong{color:#ffd76c;white-space:nowrap}.muted{color:#91a3b8;font-size:10px;margin-top:3px}
+@media(max-width:480px){body{padding:0;background:#0b1220}.card{border:0;border-radius:0;min-height:100vh}.head{padding:12px}.content{padding:12px}}
+</style></head><body><main class="card">
+<header class="head"><div><span class="kicker">APES COIN CENTER</span><h1>🟡 ซื้อเหรียญทอง (GOLD)</h1><p>เติมเงินผ่าน PromptPay และติดตามสถานะได้ที่นี่</p></div><button class="close" id="closePopup" aria-label="ปิด">×</button></header>
+<div class="content">
+<div class="hint">1 บาท = 1 Gold • โบนัส 100–999 บาท +2 Gold • 1,000–4,999 บาท +5 Gold • ตั้งแต่ 5,000 บาท +10 Gold<br>ยอดเติมขั้นต่ำ 20 บาท สูงสุด 100,000 บาท</div>
+<label for="amount">จำนวนเงินที่ต้องการเติม (บาท)</label><input id="amount" type="number" min="20" max="100000" step="1" value="20">
+<div class="preview"><span>Gold ที่จะได้รับรวมโบนัส</span><strong id="preview">20</strong></div>
+<button class="primary" id="create">สร้าง QR สำหรับชำระเงิน</button><p class="status" id="status" role="status">Gold จะเข้ากระเป๋าหลังแอดมินตรวจสอบยอดเงินจริงและสลิปแล้วเท่านั้น</p>
+<div class="payment" id="payment"></div><div class="qr" id="qr"></div>
+<form class="slip" id="slipForm"><label for="slipFile">แนบสลิปโอนเงิน (JPG / PNG / WEBP ไม่เกิน 5 MB)</label><input id="slipFile" type="file" accept="image/jpeg,image/png,image/webp" required><button class="primary" id="sendSlip" type="submit">ส่งสลิปให้ระบบตรวจสอบ</button></form>
+<section class="history"><h2>ประวัติการเติม Gold</h2><div id="history"><div class="muted">กำลังโหลดประวัติ...</div></div></section>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const SUPABASE_URL="https://kjnhcsyknsmaxvhylzup.supabase.co";
+const SUPABASE_KEY="sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
+const $=id=>document.getElementById(id);let client=null,currentOrderId=null,busy=false;
+$("closePopup").addEventListener("click",()=>window.close());
+function bonusFor(n){return n>=5000?10:n>=1000?5:n>=100?2:0}
+function updatePreview(){const n=Number($("amount").value);$("preview").textContent=Number.isSafeInteger(n)&&n>=20&&n<=100000?(n+bonusFor(n)).toLocaleString("th-TH"):"—"}
+["input","change","keyup"].forEach(e=>$("amount").addEventListener(e,updatePreview));
+function tlv(t,v){v=String(v);return t+String(v.length).padStart(2,"0")+v}
+function promptPayPayload(proxy,amount,reference){
+ const id=String(proxy||"").replace(/[^0-9]/g,"");let tag="",normalized=id;
+ if(id.length===10&&id.startsWith("0")){tag="01";normalized="0066"+id.slice(1)}else if(id.length===13&&id.startsWith("0066")){tag="01"}else if(id.length===13){tag="02"}else if(id.length===15){tag="03"}else throw Error("เลข PromptPay ไม่ถูกต้อง");
+ const ref=String(reference||"").replace(/[^0-9a-f]/gi,"").slice(0,20).toUpperCase();
+ let payload=tlv("00","01")+tlv("01","12")+tlv("29",tlv("00","A000000677010111")+tlv(tag,normalized))+tlv("52","0000")+tlv("53","764")+tlv("54",Number(amount).toFixed(2))+tlv("58","TH")+tlv("59","APES COMPUTER")+tlv("60","NAN")+(ref?tlv("62",tlv("05",ref)):"")+"6304";
+ let crc=65535;for(let i=0;i<payload.length;i++){crc^=payload.charCodeAt(i)<<8;for(let j=0;j<8;j++)crc=(crc&32768)?((crc<<1)^4129):(crc<<1);crc&=65535}
+ return payload+crc.toString(16).toUpperCase().padStart(4,"0");
+}
+function renderHistory(rows){const root=$("history");root.replaceChildren();if(!rows.length){root.textContent="ยังไม่มีรายการเติม Gold";return}
+ const labels={pending_payment:"รอแนบสลิป",pending_review:"รอตรวจสอบสลิป",paid:"เติม Gold สำเร็จ",rejected:"รายการถูกปฏิเสธ",expired:"หมดอายุ"};
+ rows.forEach(row=>{const item=document.createElement("div");item.className="history-row";const left=document.createElement("div");const title=document.createElement("strong");title.textContent=Number(row.amount_thb).toLocaleString("th-TH")+" บาท";const detail=document.createElement("div");detail.className="muted";detail.textContent=(labels[row.status]||row.status)+" • "+new Date(row.created_at).toLocaleString("th-TH");left.append(title,detail);const gold=document.createElement("strong");gold.textContent=Number(row.total_gold).toLocaleString("th-TH")+" Gold";item.append(left,gold);root.append(item)})}
+async function loadHistory(){if(!client)return;const {data,error}=await client.functions.invoke("apes-coins",{body:{action:"my_topup_orders"}});if(!error&&data?.ok)renderHistory(data.orders||[]);else $("history").textContent="โหลดประวัติไม่สำเร็จ"}
+async function initialize(){
+ if(!window.supabase?.createClient){$("status").textContent="โหลดระบบไม่สำเร็จ กรุณารีเฟรช";return}
+ client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
+ const {data,error}=await client.auth.getSession();if(error||!data.session){$("status").textContent="กรุณาเข้าสู่ระบบ APES ก่อนซื้อเหรียญทอง";$("create").disabled=true;return}
+ await loadHistory();
+}
+$("create").addEventListener("click",async()=>{
+ if(busy)return;const amount=Number($("amount").value);
+ if(!Number.isSafeInteger(amount)||amount<20||amount>100000){$("status").textContent="ยอดเติมต้องเป็นจำนวนเต็มตั้งแต่ 20 ถึง 100,000 บาท";return}
+ if(!client){$("status").textContent="ระบบยังไม่พร้อม กรุณารีเฟรช";return}
+ busy=true;$("create").disabled=true;$("status").textContent="กำลังสร้างรายการเติม Gold...";
+ try{
+  const {data,error}=await client.functions.invoke("apes-coins",{body:{action:"create_topup_order",amount_thb:amount,idempotency_key:crypto.randomUUID()}});
+  let response=data;if(error){if(error.context?.json)try{response=await error.context.json()}catch{};throw Error(response?.error||error.message||"สร้างรายการไม่สำเร็จ")}
+  if(!data?.ok||!data?.order?.id)throw Error(data?.error||"สร้างรายการไม่สำเร็จ");
+  currentOrderId=data.order.id;const p=data.settings||{};$("payment").replaceChildren();
+  [p.payment_method==="promptpay"?"โอนผ่าน PromptPay":"โอนผ่านธนาคาร",p.bank_name,p.account_name,p.account_number?"เลขบัญชี: "+p.account_number:"",p.promptpay_id?"PromptPay: "+p.promptpay_id:"","ยอดที่ต้องโอน: "+amount.toLocaleString("th-TH")+" บาท","รหัสรายการ: "+currentOrderId,p.instructions].filter(Boolean).forEach(line=>{const div=document.createElement("div");div.textContent=line;$("payment").append(div)});
+  $("qr").replaceChildren();new QRCode($("qr"),{text:promptPayPayload(p.promptpay_id,amount,currentOrderId),width:220,height:220,colorDark:"#000",colorLight:"#fff",correctLevel:QRCode.CorrectLevel.M});$("qr").style.display="block";
+  $("slipForm").style.display="block";$("status").textContent="สร้างรายการแล้ว กรุณาโอนยอดให้ตรงและแนบสลิป • รับ "+Number(data.order.total_gold).toLocaleString("th-TH")+" Gold หลังแอดมินตรวจสอบ";await loadHistory();
+ }catch(e){$("status").textContent="สร้างรายการไม่สำเร็จ: "+(e.message||"เกิดข้อผิดพลาด")}finally{busy=false;$("create").disabled=false}
+});
+$("slipForm").addEventListener("submit",async e=>{
+ e.preventDefault();const file=$("slipFile").files[0];if(!currentOrderId||!file){$("status").textContent="สร้างรายการและเลือกสลิปก่อน";return}
+ if(file.size>5*1024*1024||!["image/jpeg","image/png","image/webp"].includes(file.type)){$("status").textContent="รองรับ JPG, PNG หรือ WEBP ขนาดไม่เกิน 5 MB";return}
+ $("sendSlip").disabled=true;$("status").textContent="กำลังส่งสลิป...";
+ try{const {data:userData,error:userError}=await client.auth.getUser();if(userError||!userData.user)throw Error("กรุณาเข้าสู่ระบบใหม่");
+ const path=userData.user.id+"/"+currentOrderId+"/slip";const {error:uploadError}=await client.storage.from("apes-topup-slips").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
+ const {data,error}=await client.functions.invoke("apes-coins",{body:{action:"submit_topup_slip",order_id:currentOrderId,slip_object_path:path}});if(error||!data?.ok)throw Error(data?.error||"ส่งสลิปไม่สำเร็จ");
+ $("status").textContent="ส่งสลิปแล้ว รอแอดมินตรวจสอบยอดเงินจริง";$("slipForm").style.display="none";currentOrderId=null;await loadHistory();try{window.opener?.postMessage({type:"APES_GOLD_TOPUP_UPDATED"},"*")}catch{}
+ }catch(e){$("status").textContent=e.message||"ส่งสลิปไม่สำเร็จ"}finally{$("sendSlip").disabled=false}
+});
+updatePreview();initialize();
+</script></body></html>
