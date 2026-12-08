@@ -776,7 +776,15 @@ async function coinApi(action,data={}) {
   if(error){
     let payload={};
     try{const response=error.context;if(response&&typeof response.clone==="function")payload=await response.clone().json();}catch(_){}
-    const messages={owner_access_required:"คำสั่งนี้สำหรับ Owner เท่านั้น",treasury_gold_insufficient:"คลัง Gold ที่ยังว่างไม่พอ",insufficient_gold:"ยอด Gold ของสมาชิกไม่เพียงพอ",buyback_request_not_pending:"คำขอนี้ไม่ได้อยู่ในสถานะรอยืนยัน"};
+    const messages={
+      owner_access_required:"คำสั่งนี้สำหรับ Owner เท่านั้น",
+      treasury_gold_insufficient:"คลัง Gold ที่ยังว่างไม่พอ",
+      insufficient_gold:"ยอด Gold ของสมาชิกไม่เพียงพอ",
+      buyback_request_not_pending:"คำขอนี้ไม่ได้อยู่ในสถานะรอยืนยัน",
+      treasury_balance_not_low:"ยังผลิตไม่ได้ เพราะคลังมี Gold ตั้งแต่ 50 เหรียญขึ้นไป",
+      treasury_daily_mint_limit_reached:"วันนี้ผลิตครบ 2 รอบแล้ว กรุณารอวันถัดไป",
+      treasury_not_initialized:"ยังไม่ได้ตั้งค่าคลัง Gold ส่วนกลาง"
+    };
     throw new Error(messages[payload.error]||payload.message||error.message||"ระบบ Treasury ขัดข้อง");
   }
   if(!result?.ok)throw new Error(result?.message||result?.error||"ไม่สามารถดำเนินการได้");
