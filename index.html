@@ -2928,5 +2928,8 @@ document.getElementById("closeGoldPurchaseOverlay").addEventListener("click",clo
 document.getElementById("goldPurchaseOverlay").addEventListener("click",e=>{if(e.target.id==="goldPurchaseOverlay")closeGoldPurchasePopup();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeGoldPurchasePopup();});
 window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data?.type==="APES_CLOSE_GOLD_PURCHASE")closeGoldPurchasePopup();});
-</script></body>
+</script>
+<link rel="stylesheet" href="assets/neo-assistant.css?v=1">
+<script defer src="assets/neo-assistant.js?v=1"></script>
+</body>
 </html>
