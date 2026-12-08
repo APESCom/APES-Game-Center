@@ -479,7 +479,7 @@ updateDeckCounter();
    $("realMemberLabel").textContent="สมาชิก: "+(session.user.email||"เข้าสู่ระบบแล้ว");
    $("realLogoutBtn").onclick=async()=>{await sb.auth.signOut();session=null;currentMatchId="";localStorage.removeItem("apesPokdengRealMatch");await refreshSession();};
    await loadLobby();
-   if(currentMatchId)await loadState();
+   if(currentMatchId){await loadState();if(lastState&&["waiting","active"].includes(lastState.match.status))startPolling();}
   }else{
    $("realMemberLabel").textContent="กรุณาเข้าสู่ระบบเพื่อดูห้องเงินจริง";
    $("realGoldBalance").textContent="Gold: —";
@@ -531,7 +531,7 @@ updateDeckCounter();
   let status=m.status==="waiting"?"กำลังรอผู้เล่นคนที่ 2":m.status==="active"?"กำลังแข่งขัน":m.status==="completed"?"จบการแข่งขันแล้ว":m.status==="expired"?"ห้องหมดเวลารอและคืนเดิมพันแล้ว":m.status;
   let controls="";
   if(m.status==="active")controls='<div class="real-controls"><button class="real-action" id="realDraw" '+(!isTurn||my.card_count>=3?"disabled":"")+'>จั่วไพ่</button><button class="real-secondary" id="realStand" '+(!isTurn?"disabled":"")+'>พอ</button></div>';
-  if(m.status==="completed")controls='<div class="real-results"><b>กองกลางสุทธิ '+money(m.net_pool)+' Gold</b> • ค่าธรรมเนียม '+money(m.fee_gold)+' Gold<br>ผลการแข่งขันแสดงตามอันดับด้านบน</div><div class="real-controls"><button class="real-secondary" id="realBack">กลับไปเลือกห้อง</button></div>';
+  if(m.status==="completed"||m.status==="expired")controls='<div class="real-results"><b>กองกลางสุทธิ '+money(m.net_pool)+' Gold</b> • ค่าธรรมเนียม '+money(m.fee_gold)+' Gold<br>ผลการแข่งขันแสดงตามอันดับด้านบน</div><div class="real-controls"><button class="real-secondary" id="realBack">กลับไปเลือกห้อง</button></div>';
   $("realCurrentMatch").innerHTML='<div class="real-match"><div class="real-info"><b>ห้อง '+esc(m.room_key.toUpperCase())+' • เดิมพัน '+money(m.stake)+' Gold/คน</b><span>'+esc(status)+' • '+m.player_count+'/4 คน</span></div><div class="note">กองกลาง '+money(m.gross_pool)+' Gold • หลังหักค่าธรรมเนียม '+money(m.net_pool)+' Gold</div><div class="real-seats">'+seats+'</div><div class="note">'+(m.status==="active"?(isTurn?"ถึงตาคุณเลือกจั่วหรือพอ":"รอผู้เล่นที่ถึงตาเลือก"):"")+'</div>'+controls+'</div>';
   if($("realDraw"))$("realDraw").onclick=()=>play("draw");
   if($("realStand"))$("realStand").onclick=()=>play("stand");
