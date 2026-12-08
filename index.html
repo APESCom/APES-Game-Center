@@ -1562,7 +1562,7 @@ function coinDate(value) {
 function coinEntryLabel(entry) {
   const labels = {
     game_reward:"รางวัลจากการเล่นเกม",coin_conversion:"แลกเหรียญเงินเป็นเหรียญทอง",purchase_credit:"เครดิตจากรายการซื้อ",
-    purchase_bonus:"โบนัสจากแพ็กเกจ",reward_redemption:"แลกรางวัล/ส่วนลด",
+    purchase_bonus:"โบนัสจากแพ็กเกจ",gold_topup:"เติม Gold จากยอดโอน",reward_redemption:"แลกรางวัล/ส่วนลด",
     reward_refund:"คืนเหรียญจากรางวัล",purchase_reversal:"ย้อนรายการซื้อเหรียญ",
     admin_adjustment:"ปรับยอดโดยผู้ดูแล"
   };
@@ -1710,6 +1710,7 @@ async function loadCoinCenter(requestId=memberRequestId) {
   const treasuryNode=document.getElementById("coinTreasuryGoldBalance");
   if(treasuryNode)treasuryNode.textContent=formatCoins(Math.max(0,Number(data.treasury?.gold_balance||0)-Number(data.treasury?.reserved_gold||0)));
   renderGoldBuybackRequests(data.buybacks||[]);
+  loadCoinTopupHistory();
   renderCoinHistory(data.ledger||[]);
   renderCoinRewards(data.rewards||[]);renderCoinRedemptions(data.redemptions||[]);
   renderCoinProducts(data.products||[]);renderCoinPurchases(data.purchases||[]);
