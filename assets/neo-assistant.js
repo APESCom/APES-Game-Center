@@ -51,7 +51,7 @@
     try {
       const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
       const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));const renderWidth=mini?66:224,renderHeight=mini?66:252;renderer.setSize(renderWidth,renderHeight,false);
-      renderer.outputColorSpace=THREE.SRGBColorSpace;
+      renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x000000,0);
       const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(32,renderWidth/renderHeight,.1,100);camera.position.set(0,1.55,6.5);
       scene.add(new THREE.HemisphereLight(0xc8efff,0x243248,2));
       const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(3,5,5);scene.add(key);
