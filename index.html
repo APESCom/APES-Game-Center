@@ -928,14 +928,14 @@ footer {
                   <div class="coin-convert-preview">ได้รับ <strong id="coinTopupPreview">102</strong> Gold</div>
                   <button id="coinTopupCreateButton" type="submit">สร้างรายการเติม Gold</button>
                 </form>
-                <div id="coinTopupPayment" class="coin-empty">ระบบจะแสดง QR Code และข้อมูลรับเงินเมื่อ Owner ตั้งค่าบัญชีแล้ว</div>
+                <div id="coinTopupPayment" class="coin-empty">หลังสร้างรายการเติม ระบบจะแสดง QR PromptPay สำหรับชำระเงิน กรุณาโอนยอดให้ตรงกับรายการ</div>
                 <div id="coinTopupQr" style="display:none;background:#fff;padding:14px;border-radius:12px;width:max-content;max-width:100%;margin:12px auto"></div>
                 <form id="coinTopupSlipForm" class="coin-convert-form" hidden>
                   <label for="coinTopupSlip">แนบสลิปโอนเงิน (JPG / PNG / WEBP ไม่เกิน 5 MB)</label>
                   <input id="coinTopupSlip" type="file" accept="image/jpeg,image/png,image/webp" required>
                   <button id="coinTopupSubmitSlip" type="submit">ส่งสลิปให้ระบบตรวจสอบ</button>
                 </form>
-                <p id="coinTopupStatus" class="coin-status-note" role="status">Gold จะเข้ากระเป๋าหลังแอดมินตรวจสอบยอดเงินเข้าบัญชีจริงแล้วเท่านั้น</p>
+                <p id="coinTopupStatus" class="coin-status-note" role="status">Gold จะเข้ากระเป๋าหลังแอดมินตรวจสอบยอดเงินจริงและสลิปแล้วเท่านั้น</p>
                 <div id="coinTopupHistory" class="coin-history-list"></div>
               </section>
               <div class="coin-subpanels">
@@ -1796,11 +1796,32 @@ function promptPayPayload(proxy,amount,reference){
  return payload+crc.toString(16).toUpperCase().padStart(4,"0");
 }
 function showTopupQr(settings,amount,orderId){
- const root=document.getElementById("coinTopupQr");root.replaceChildren();root.style.display="none";
- if(settings.payment_method!=="promptpay"||!settings.promptpay_id)return;
- if(!window.QRCode)return;
- try{new QRCode(root,{text:promptPayPayload(settings.promptpay_id,amount,orderId),width:220,height:220,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});root.style.display="block";}
- catch(error){const note=document.createElement("div");note.textContent=error.message;root.append(note);root.style.display="block";}
+ const root=document.getElementById("coinTopupQr");
+ root.replaceChildren();
+ const title=document.createElement("div");
+ title.textContent="THAI QR PAYMENT • PROMPTPAY";
+ title.style.cssText="font-weight:800;text-align:center;color:#173b59;margin:0 0 10px";
+ root.append(title);
+ if(!window.QRCode){
+  const note=document.createElement("div");
+  note.textContent="ไม่สามารถโหลดตัวสร้าง QR ได้ กรุณารีเฟรชหน้าเว็บ";
+  note.style.cssText="color:#a00;text-align:center";
+  root.append(note);root.style.display="block";return;
+ }
+ try{
+  const qrWrap=document.createElement("div");
+  qrWrap.style.cssText="width:260px;max-width:100%;margin:0 auto";
+  root.append(qrWrap);
+  // Exact static PromptPay QR payload decoded from the owner's supplied QR image.
+  const promptPayStaticPayload="00020101021129390016A000000677010111031500499909082238753037645802TH63047C99";
+  new QRCode(qrWrap,{text:promptPayStaticPayload,width:260,height:260,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+  const note=document.createElement("p");
+  note.textContent="สแกน QR แล้วกรอกยอดโอนให้ตรงกับรายการเติม Gold ทุกบาท (QR นี้ไม่ได้ฝังยอดเงิน)";
+  note.style.cssText="color:#173b59;font-weight:700;text-align:center;max-width:300px;margin:10px auto 0";
+  root.append(note);root.style.display="block";
+ }catch(error){
+  const note=document.createElement("div");note.textContent=error.message;root.append(note);root.style.display="block";
+ }
 }
 let coinTopupCurrentOrderId=null;
 function updateCoinTopupPreview(){
