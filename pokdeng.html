@@ -239,7 +239,7 @@ function finish(){
  else result+=" — "+ph.name+" เทียบ "+dh.name;
  $("gameStatus").textContent=result+" (แต้ม "+ph.points+" : "+dh.points+")";
  $("gameStatus").className="status "+(cmp>0?"good":cmp<0?"bad":"");
- showResultFx(ph,dh,cmp);AudioFX.reveal();AudioFX.result(effectSoundType(ph,dh,cmp),cmp>0);
+ showResultFx(ph,dh,cmp);AudioFX.reveal();AudioFX.result(effectSoundType(ph,dh,cmp),cmp===0?null:cmp>0);
  $("drawBtn").disabled=true;$("standBtn").disabled=true;$("startBtn").disabled=false;
 }
 function start(){
