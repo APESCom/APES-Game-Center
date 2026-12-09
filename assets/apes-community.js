@@ -1585,7 +1585,7 @@
     const uploadedPaths = [];
     try {
       const { data: post, error: postError } = await client.from("community_group_posts")
-        .insert({ group_id: groupId, author_id: user.id, body: content, scheduled_at: scheduledAt })
+        .insert({ group_id: groupId, author_id: user.id, body: content, scheduled_at: scheduledAt, publish_ready: !(scheduledAt && attachments.length) })
         .select("id,status,scheduled_at").single();
       if (postError) throw postError;
       postId = post.id;
@@ -1624,6 +1624,10 @@
       if (mediaRows.length) {
         const { error: mediaError } = await client.from("community_group_post_media").insert(mediaRows);
         if (mediaError) throw mediaError;
+        if (scheduledAt) {
+          const { error: readyError } = await client.rpc("mark_community_group_post_ready", { p_post_id: postId });
+          if (readyError) throw readyError;
+        }
       }
       const hasVideo = attachments.some(item => item.kind === "video");
       notify(scheduledAt
