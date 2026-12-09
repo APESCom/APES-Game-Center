@@ -86,7 +86,7 @@
       formMessage.textContent = "กรุณากรอกข้อมูลให้ครบทุกช่อง";
       return;
     }
-    if (!/^\\+?\\d{8,15}$/.test(phone)) {
+    if (!/^\+?\d{8,15}$/.test(phone)) {
       formMessage.textContent = "กรุณาตรวจสอบรูปแบบเบอร์โทรศัพท์";
       return;
     }
