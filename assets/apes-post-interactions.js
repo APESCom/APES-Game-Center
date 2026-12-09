@@ -262,6 +262,8 @@
           cancel.type = "button";
           cancel.addEventListener("click", () => editor.remove());
           editor.append(textarea, save, cancel);
+          row.hidden = true;
+          cancel.addEventListener("click", () => { row.hidden = false; });
           editor.addEventListener("submit", async event => {
             event.preventDefault();
             const nextBody = textarea.value.trim();
@@ -274,6 +276,7 @@
             if (error || !data) {
               notify(notifyUser, "แก้ไขความคิดเห็นไม่สำเร็จ" + (error?.message ? ": " + error.message : ""));
               save.disabled = false;
+              row.hidden = false;
               return;
             }
             comment.body = data.body;
@@ -295,7 +298,7 @@
             return;
           }
           comments = comments.filter(item => item.id !== comment.id && item.parent_id !== comment.id);
-          reactions = reactions.filter(item => !comments.some(c => c.id === comment.id));
+          reactions = reactions.filter(item => item.comment_id !== comment.id);
           expandedReplies.delete(comment.id);
           replyForms.delete(comment.id);
           render();
