@@ -594,3 +594,62 @@
 }
 .apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread .community-comment-form input::placeholder,
 .apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread .community-comment-form textarea::placeholder{color:#666!important}
+
+/* APES SOCIAL COMMENT WHITE THEME v16
+   Covers every comment renderer: member feed, community groups, and pages.
+   Scoped to comment regions so the surrounding post cards remain dark green. */
+.community-post-card .community-comment-list,
+.community-post-card .community-comment-list .community-comment-item,
+.community-post-card .community-comment-list .community-comment-reply,
+.community-post-card .community-comment-list .community-comment-body,
+.community-post-card .community-comment-list .community-comment-replies,
+.community-post-card .community-comment-list .community-comment-form input,
+.community-post-card .community-comment-list .community-comment-form textarea,
+.community-post-card .community-comment-list .community-comment-more,
+.community-post-card .community-comment-toggle,
+.community-post-card .community-comment-list .community-soft-button,
+.community-post-card .community-comment-list .community-comment-reaction-trigger,
+.community-post-card .community-comment-list .community-comment-reaction-option,
+.community-post-card .community-comment-list .community-comment-reaction-remove {
+  background:#fff!important;
+  background-image:none!important;
+  border-color:#e2e2e2!important;
+  color:#000!important;
+  box-shadow:none!important;
+}
+.community-post-card .community-comment-list,
+.community-post-card .community-comment-list * {
+  color:#000!important;
+}
+.community-post-card .community-comment-list .community-comment-body b,
+.community-post-card .community-comment-list .community-comment-body p,
+.community-post-card .community-comment-list .community-comment-tools,
+.community-post-card .community-comment-list .community-comment-tools button,
+.community-post-card .community-comment-list .community-comment-reply-count,
+.community-post-card .community-comment-list .community-comment-like-count,
+.community-post-card .community-comment-list .community-comment-reaction-count {
+  color:#000!important;
+}
+.community-post-card .community-comment-list .community-comment-body {
+  border:1px solid #ededed!important;
+}
+.community-post-card .community-comment-list .community-comment-avatar {
+  background:#fff!important;
+  border:1px solid #e2e2e2!important;
+  color:#000!important;
+}
+.community-post-card .community-comment-list .community-comment-replies {
+  border-left:1px solid #e2e2e2!important;
+}
+.community-post-card .community-comment-list .community-comment-form input::placeholder,
+.community-post-card .community-comment-list .community-comment-form textarea::placeholder {
+  color:#666!important;
+  opacity:1!important;
+}
+.community-post-card .community-comment-list .community-comment-more:hover,
+.community-post-card .community-comment-toggle:hover,
+.community-post-card .community-comment-list .community-soft-button:hover {
+  background:#f2f2f2!important;
+  color:#000!important;
+}
+
