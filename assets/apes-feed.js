@@ -314,11 +314,16 @@
     const card=node("article","apes-feed-post-card community-post-card");
     card.dataset.postId=post.id;
     const head=node("header","apes-feed-post-head");
-    const avatar=node("span","apes-feed-avatar",initials(profileName(post.author_id)));
+    const avatar=node("span","apes-feed-avatar apes-profile-clickable",initials(profileName(post.author_id)));
+    avatar.dataset.apesProfileId=post.author_id;
+    avatar.setAttribute("role","button");avatar.tabIndex=0;
     const p=profileMap.get(post.author_id);
     if(p?.avatar_url){const img=node("img");img.src=p.avatar_url;img.alt="";avatar.replaceChildren(img);}
     const copy=node("div","apes-feed-author");
-    copy.append(node("b","",profileName(post.author_id)));
+    const authorName=node("b","apes-profile-clickable",profileName(post.author_id));
+    authorName.dataset.apesProfileId=post.author_id;
+    authorName.setAttribute("role","button");authorName.tabIndex=0;
+    copy.append(authorName);
     copy.append(node("small","",new Intl.DateTimeFormat("th-TH",{dateStyle:"medium",timeStyle:"short"}).format(new Date(post.created_at))));
     if (post.status === "scheduled") copy.append(node("small","apes-scheduled-post-label",scheduledPostLabel(post.scheduled_at)));
     head.append(avatar,copy);
