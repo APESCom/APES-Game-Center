@@ -219,6 +219,9 @@
     const password=form.elements.password.value;
     const confirm=form.elements.confirm.value;
     if(password.length<12){showMessage("รหัสผ่านใหม่ต้องมีอย่างน้อย 12 ตัวอักษร","error");return;}
+    if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)||!/[^A-Za-z0-9]/.test(password)){
+      showMessage("รหัสผ่านต้องมีตัวพิมพ์เล็ก ตัวพิมพ์ใหญ่ ตัวเลข และอักขระพิเศษ","error");return;
+    }
     if(password!==confirm){showMessage("รหัสผ่านใหม่ไม่ตรงกัน","error");return;}
     const submit=form.querySelector("button[type=submit]");
     submit.disabled=true;
@@ -253,6 +256,9 @@
     if(!/^\+?\d{8,15}$/.test(phone)){formMessage.textContent="กรุณาตรวจสอบรูปแบบเบอร์โทรศัพท์";return;}
     if(new Date(birthDate+"T00:00:00")>new Date()){formMessage.textContent="วันเกิดต้องไม่เป็นวันที่ในอนาคต";return;}
     if(password.length<12){formMessage.textContent="รหัสผ่านต้องมีอย่างน้อย 12 ตัวอักษร";return;}
+    if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)||!/[^A-Za-z0-9]/.test(password)){
+      formMessage.textContent="รหัสผ่านต้องมีตัวพิมพ์เล็ก ตัวพิมพ์ใหญ่ ตัวเลข และอักขระพิเศษ";return;
+    }
     if(password!==confirmation){formMessage.textContent="รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน";return;}
     const submit=$("createAccountButton");
     submit.disabled=true; submit.textContent="กำลังสมัครสมาชิก…"; formMessage.textContent="";
