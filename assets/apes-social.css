@@ -234,3 +234,5 @@
 @media(max-width:760px){.community-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.community-page-list{grid-template-columns:1fr}.community-action-bar{align-items:flex-start}.community-action-bar .primary-button{white-space:nowrap}}
 @media(max-width:420px){.community-action-bar{padding:10px}.community-action-bar small{max-width:180px}.community-card .community-cover{min-height:76px}.community-content{padding:10px}.community-page-card{padding:11px;gap:10px}}
 
+
+@media(max-width:760px){#communityGroupList .community-card:last-child{display:flex}}
