@@ -244,3 +244,83 @@
 .community-card-group-avatar{position:absolute;left:12px;bottom:-18px;z-index:2;display:grid;place-items:center;width:46px;height:46px;overflow:hidden;border:3px solid #0d2418;border-radius:14px;background:linear-gradient(145deg,#2a6844,#10291c);color:#e4ffea;font-size:12px;font-weight:1000;box-shadow:0 5px 14px #0006}
 .community-card-group-avatar img{width:100%;height:100%;object-fit:cover}
 .community-content{padding-top:25px}
+
+
+/* APES member profile, relationships, and contact privacy */
+.profile-cover,.profile-avatar{cursor:pointer}
+.profile-cover:focus-visible,.profile-avatar:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.profile-social-stats{grid-template-columns:1fr 1fr;gap:0;margin:0 -2px}
+.profile-social-stats button{min-width:0;border:0;background:transparent;color:var(--text);padding:7px 5px;display:grid;gap:4px;justify-items:center}
+.profile-social-stats button+button{border-left:1px solid var(--line)}
+.profile-social-stats button:hover{background:rgba(75,227,148,.08);border-radius:9px}
+.profile-social-stats b{font-size:19px;color:var(--gold);font-variant-numeric:tabular-nums}
+.profile-social-stats span{font-size:10px;color:var(--muted);letter-spacing:.3px}
+.profile-contact-panel{margin-top:12px;padding:11px 10px;border:1px solid rgba(219,76,174,.48);border-radius:12px;background:rgba(86,23,69,.12);text-align:left}
+.profile-contact-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.profile-contact-heading b{font-size:11px;color:#f3c5e8}
+.profile-contact-heading button{border:1px solid rgba(237,142,211,.35);background:rgba(201,89,169,.12);color:#f3c5e8;border-radius:7px;padding:5px 8px;font-size:9px;font-weight:800}
+.apes-contact-preview{display:grid;gap:6px}
+.apes-contact-empty{font-size:10px;line-height:1.6;color:var(--muted);margin:0}
+.apes-contact-view-row{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 0;border-top:1px solid rgba(237,142,211,.1)}
+.apes-contact-icon{width:23px;height:23px;flex:0 0 23px;border-radius:7px;display:grid;place-items:center;background:rgba(237,142,211,.12);color:#f0b9df;font-size:10px;font-weight:900}
+.apes-contact-copy{display:grid;gap:2px;min-width:0;flex:1}
+.apes-contact-copy small{font-size:9px;color:var(--muted)}
+.apes-contact-copy b{font-size:10px;overflow-wrap:anywhere;color:#f2fff7}
+.apes-contact-privacy{font-size:8px;color:#d8a9cc;white-space:nowrap}
+.apes-contact-editor{display:grid;gap:9px;margin-top:11px;padding-top:10px;border-top:1px solid rgba(237,142,211,.2)}
+.apes-contact-editor[hidden]{display:none}
+.apes-contact-edit-row{display:grid;gap:5px}
+.apes-contact-edit-row label{font-size:10px;font-weight:800;color:#f0c3e2}
+.apes-contact-edit-row input,.apes-privacy-select{width:100%;min-width:0;border:1px solid rgba(213,173,204,.22);border-radius:7px;background:#091a12;color:var(--text);padding:7px 8px;font-size:10px;outline:none}
+.apes-contact-edit-row input:focus,.apes-privacy-select:focus{border-color:var(--green)}
+.apes-contact-save{justify-self:end;padding:6px 12px;border:0;border-radius:7px;background:var(--green2);color:#062214;font-weight:900;font-size:9px}
+.apes-contact-note{font-size:9px;line-height:1.6;color:var(--muted);margin:2px 0 0}
+.apes-profile-search{margin-top:12px;text-align:left;padding-top:10px;border-top:1px solid var(--line)}
+.apes-profile-search>label{display:block;font-size:10px;color:var(--muted);font-weight:800;margin-bottom:6px}
+.apes-profile-search>div:first-of-type{display:flex;gap:5px}
+.apes-profile-search input{width:100%;min-width:0;padding:7px 8px;border-radius:7px;border:1px solid var(--line);background:#091a12;color:white;font-size:10px}
+.apes-profile-search>div:first-of-type button{border:0;border-radius:7px;padding:0 9px;background:#1c9d62;color:white;font-size:9px;font-weight:900}
+.apes-profile-search-results{display:grid;gap:4px;margin-top:6px}
+.apes-search-member{display:flex;align-items:center;gap:8px;width:100%;padding:5px;border:0;border-radius:8px;background:rgba(75,227,148,.06);color:var(--text);text-align:left;font-size:10px}
+.apes-search-member:hover{background:rgba(75,227,148,.14)}
+.apes-mini-avatar{width:29px;height:29px;flex:0 0 29px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#6ceaa8,#16834f);color:#062214;font-size:10px;font-weight:900}
+.apes-mini-avatar img,.apes-view-avatar img{width:100%;height:100%;object-fit:cover}
+.apes-profile-layer{position:fixed;inset:0;z-index:180;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,8,4,.76);backdrop-filter:blur(9px)}
+.apes-profile-layer[hidden],.apes-photo-lightbox[hidden]{display:none}
+.apes-profile-dialog{position:relative;width:min(520px,96vw);max-height:min(86vh,820px);overflow:auto;border:1px solid rgba(93,211,145,.3);border-radius:19px;background:linear-gradient(155deg,#153b28,#091b12);box-shadow:0 24px 80px #000b}
+.apes-layer-close{position:absolute;z-index:3;right:11px;top:10px;width:34px;height:34px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(2,14,8,.72);color:#fff;font-size:22px}
+.apes-profile-content{padding:0 18px 18px}
+.apes-view-cover{height:170px;margin:0 -18px 0;background:linear-gradient(135deg,#174d32,#0a2115);display:grid;place-items:center;color:#a0c8ae;font-size:12px;letter-spacing:2px;overflow:hidden}
+.apes-view-cover img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.apes-view-profile-info{display:flex;align-items:end;gap:13px;margin-top:-35px;position:relative;padding:0 8px}
+.apes-view-avatar{width:88px;height:88px;flex:0 0 88px;border:4px solid #10291b;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#ffe18b,#c98e17);color:#17311f;font-size:24px;font-weight:950}
+.apes-view-avatar img{cursor:zoom-in}
+.apes-view-title{padding-bottom:8px;min-width:0}
+.apes-view-title h2{font-size:19px;margin:0 0 4px;overflow-wrap:anywhere}
+.apes-view-title small{font-size:10px;color:var(--muted)}
+.apes-view-stats{display:flex;gap:9px;margin:15px 0;padding:11px 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.apes-view-stats button{flex:1;border:0;border-radius:8px;padding:8px;background:rgba(75,227,148,.07);color:var(--green);font-size:11px;font-weight:850}
+.apes-view-actions{display:flex;gap:8px;margin:0 0 15px}
+.apes-view-actions button{flex:1;border:0;border-radius:9px;padding:10px 8px;font-size:11px;font-weight:900}
+.apes-follow-button{background:linear-gradient(135deg,#65eda3,#21b971);color:#062214}
+.apes-friend-button{background:#254b35;color:#e5f8eb;border:1px solid rgba(75,227,148,.3)!important}
+.apes-own-profile-hint{font-size:10px;color:var(--muted);margin:0 0 12px}
+.apes-view-contact{padding:13px;border:1px solid rgba(219,76,174,.3);border-radius:12px;background:rgba(86,23,69,.1)}
+.apes-view-contact h3{font-size:12px;color:#f0c6e4;margin:0 0 9px}
+.apes-contact-list{display:grid;gap:4px}
+.apes-loading{font-size:11px;color:var(--muted);padding:22px;text-align:center}
+.apes-list-dialog{width:min(420px,94vw);padding:15px}
+.apes-list-head{display:flex;align-items:center;justify-content:space-between;padding-right:45px}
+.apes-list-head h2{font-size:16px;margin:3px 0 12px}
+.apes-list-head .apes-layer-close{position:static;flex:0 0 34px}
+.apes-list-content{display:grid;gap:6px;max-height:65vh;overflow:auto}
+.apes-member-list-row{width:100%;display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#0b2115;color:var(--text);text-align:left;font-size:12px}
+.apes-member-list-row:hover{border-color:rgba(75,227,148,.45)}
+.apes-member-arrow{margin-left:auto;color:var(--green);font-size:20px}
+.apes-photo-lightbox{position:fixed;inset:0;z-index:220;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.9)}
+.apes-photo-lightbox img{max-width:min(94vw,1200px);max-height:88vh;object-fit:contain;border-radius:12px;box-shadow:0 15px 50px #000}
+.apes-photo-lightbox button{position:absolute;right:20px;top:18px;width:40px;height:40px;border:1px solid #ffffff55;border-radius:50%;background:#14261b;color:#fff;font-size:25px}
+.apes-profile-clickable{cursor:pointer}
+.apes-profile-clickable:hover{color:var(--green)!important;text-decoration:underline}
+@media(max-width:900px){.page-grid{grid-template-columns:210px minmax(0,1fr);gap:14px}.right-rail{display:none}}
+@media(max-width:640px){.page-grid{width:calc(100% - 20px);grid-template-columns:1fr;margin-top:12px}.left-rail{position:static}.profile-card{max-width:none}.profile-cover{height:100px}.profile-stats{max-width:280px;margin-left:auto;margin-right:auto}.profile-contact-panel,.apes-profile-search{max-width:420px;margin-left:auto;margin-right:auto}.apes-profile-dialog{max-height:90vh}.apes-view-cover{height:130px}}
