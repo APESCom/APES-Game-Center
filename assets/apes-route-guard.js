@@ -2,7 +2,7 @@
   "use strict";
   const SUPABASE_URL = "https://kjnhcsyknsmaxvhylzup.supabase.co";
   const SUPABASE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
-  const LOGIN_URL = new URL("index.html", window.location.href).href;
+  const LOGIN_URL = new URL("login.html", window.location.href).href;
   if (!window.supabase?.createClient) {
     window.location.replace(LOGIN_URL);
     return;
