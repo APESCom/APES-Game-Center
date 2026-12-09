@@ -135,7 +135,7 @@
     if (requestId !== loadSequence) return;
     const manager = isManager(group, membership);
     const isMember = Boolean(membership);
-    let posts = [], comments = [], reactions = [], members = [], pendingRequests = [], profiles = new Map(), postMedia = new Map();
+    let posts = [], comments = [], reactions = [], commentReactions = [], members = [], pendingRequests = [], profiles = new Map(), postMedia = new Map();
     const postResponse = await client.from("community_group_posts")
       .select("id,group_id,author_id,body,status,is_pinned,created_at,updated_at")
       .eq("group_id", groupId)
@@ -169,6 +169,16 @@
         .then(r => { reactions = r.data || []; }));
     }
     await Promise.all(tasks);
+    if (requestId !== loadSequence) return;
+    if (comments.length) {
+      const commentReactionResponse = await client.from("community_group_post_comment_reactions")
+        .select("comment_id,user_id").in("comment_id", comments.map(comment => comment.id));
+      if (commentReactionResponse.error) {
+        console.warn("APES comment reactions:", commentReactionResponse.error);
+      } else {
+        commentReactions = commentReactionResponse.data || [];
+      }
+    }
     if (requestId !== loadSequence) return;
     const postIds = posts.map(post => post.id);
     let mediaRows = [];
@@ -212,7 +222,7 @@
       }
     }
     if (requestId !== loadSequence) return;
-    renderGroup(group, membership, joinRequest, posts, comments, reactions, members, pendingRequests, profiles, postMedia, postResponse.error);
+    renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postResponse.error);
     const sharedPostId = new URLSearchParams(location.hash.replace(/^#/, "")).get("post");
     if (sharedPostId) {
       const target = Array.from(detail.querySelectorAll("[data-post-id]"))
@@ -227,7 +237,7 @@
     detail.append(back, el("p", "community-empty", message));
   }
 
-  function renderGroup(group, membership, joinRequest, posts, comments, reactions, members, pendingRequests, profiles, postMedia, postError) {
+  function renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postError) {
     detail.replaceChildren();
     const manager = isManager(group, membership);
     const owner = Boolean(user && group.created_by === user.id);
@@ -632,11 +642,19 @@
       }
       card.append(actions);
       const thread = el("div", "community-comment-list");
-      const rootComments = comments.filter(comment => !comment.parent_id);
+      // Put newest comments first so a fresh comment is visible immediately.
+      const rootComments = comments.filter(comment => !comment.parent_id)
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
       const repliesByParent = new Map();
       comments.filter(comment => comment.parent_id).forEach(comment => {
         if (!repliesByParent.has(comment.parent_id)) repliesByParent.set(comment.parent_id, []);
         repliesByParent.get(comment.parent_id).push(comment);
+      });
+      repliesByParent.forEach(items => items.sort((a, b) => new Date(b.created_at) - new Date(a.created_at)));
+      const commentReactionMap = new Map();
+      commentReactions.forEach(reaction => {
+        if (!commentReactionMap.has(reaction.comment_id)) commentReactionMap.set(reaction.comment_id, []);
+        commentReactionMap.get(reaction.comment_id).push(reaction);
       });
       let visibleRoots = 3;
       const expandedReplies = new Set();
@@ -645,7 +663,7 @@
         thread.replaceChildren();
         rootComments.slice(0, visibleRoots).forEach(comment => {
           thread.append(renderCommunityComment(group, post, comment, repliesByParent.get(comment.id) || [],
-            profiles, manager, member, expandedReplies, replyForms, renderThread));
+            profiles, manager, member, commentReactionMap, expandedReplies, replyForms, renderThread));
         });
         if (rootComments.length > visibleRoots) {
           const more = actionButton("ดูความคิดเห็นเพิ่มเติม (" + (rootComments.length - visibleRoots) + ")", "more-comments", "community-comment-more");
@@ -680,7 +698,7 @@
   }
 
   function renderCommunityComment(group, post, comment, replies, profiles, manager, member,
-    expandedReplies, replyForms, rerender) {
+    commentReactionMap, expandedReplies, replyForms, rerender) {
     const wrap = el("div", comment.parent_id ? "community-comment-reply" : "community-comment-item");
     const row = el("div", "community-comment");
     row.append(el("span", "community-comment-avatar", initials(profileLabel(comment.author_id, profiles))));
@@ -698,6 +716,16 @@
       row.append(del);
     }
     wrap.append(row);
+    const commentLikes = commentReactionMap.get(comment.id) || [];
+    const likedByMe = commentLikes.some(item => item.user_id === user?.id);
+    const likeButton = actionButton(likedByMe ? "👍 ถูกใจแล้ว" : "👍 ถูกใจ", "like-comment",
+      "community-comment-like" + (likedByMe ? " selected" : ""));
+    likeButton.disabled = !member;
+    likeButton.addEventListener("click", () => toggleCommentLike(comment.id, likedByMe, likeButton));
+    const likeTools = el("div", "community-comment-tools community-comment-like-tools");
+    likeTools.append(likeButton, el("span", "community-comment-like-count",
+      commentLikes.length ? commentLikes.length.toLocaleString("th-TH") + " ถูกใจ" : "ยังไม่มีคนถูกใจ"));
+    wrap.append(likeTools);
     if (!comment.parent_id) {
       const tools = el("div", "community-comment-tools");
       const reply = actionButton("ตอบกลับ", "reply-comment", "community-comment-reply-button");
@@ -730,7 +758,7 @@
         const shown = expandedReplies.has(comment.id) ? replies : replies.slice(0, 2);
         const replyList = el("div", "community-comment-replies");
         shown.forEach(item => replyList.append(renderCommunityComment(group, post, item, [],
-          profiles, manager, member, expandedReplies, replyForms, rerender)));
+          profiles, manager, member, commentReactionMap, expandedReplies, replyForms, rerender)));
         wrap.append(replyList);
         if (replies.length > 2) {
           const toggle = actionButton(expandedReplies.has(comment.id)
@@ -881,9 +909,29 @@
     const { error } = await client.from("community_group_post_comments").insert({
       post_id: postId, parent_id: parentId, author_id: user.id, body: content
     });
-    if (error) notify("ส่งความคิดเห็นไม่สำเร็จ: " + error.message);
-    else notify("ส่งความคิดเห็นแล้ว");
+    if (error) {
+      notify("ส่งความคิดเห็นไม่สำเร็จ: " + error.message);
+      button.disabled = false;
+      return;
+    }
+    notify(parentId ? "ส่งคำตอบแล้ว" : "ส่งความคิดเห็นแล้ว");
     await loadGroup(groupId);
+  }
+
+  async function toggleCommentLike(commentId, currentlyLiked, button) {
+    if (!user) { notify("กรุณาเข้าสู่ระบบก่อน"); return; }
+    button.disabled = true;
+    const table = client.from("community_group_post_comment_reactions");
+    const response = currentlyLiked
+      ? await table.delete().eq("comment_id", commentId).eq("user_id", user.id)
+      : await table.insert({ comment_id: commentId, user_id: user.id });
+    if (response.error) {
+      console.error("APES comment like failed:", response.error);
+      notify("กดถูกใจคอมเมนต์ไม่สำเร็จ: " + response.error.message);
+      button.disabled = false;
+      return;
+    }
+    await loadGroup(activeGroupId);
   }
 
   async function toggleReaction(postId, currentReaction, nextReaction, button) {
