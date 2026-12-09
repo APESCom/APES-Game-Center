@@ -18,3 +18,11 @@
 .message-composer[hidden]{display:none!important}
 .apes-message-button{border:1px solid rgba(91,229,151,.4);background:linear-gradient(135deg,#174e32,#0d3020);color:#a9f5c4;border-radius:10px;padding:10px 15px;font-weight:800;cursor:pointer}
 @media(max-width:760px){.request-list{max-height:180px}.message-request-actions{padding-left:12px;padding-right:12px}}
+
+/* Automatic friend directory */
+.friend-directory-section{margin:5px 0 13px}
+.friend-directory-search{display:flex;align-items:center;gap:8px;margin:0 0 7px;padding:0 11px;height:36px;border:1px solid var(--m-line);border-radius:9px;background:#0b2015;color:#9bb8a5}
+.friend-directory-search input{width:100%;border:0;outline:0;background:transparent;color:#eafff1;font:inherit;font-size:10px}
+.friend-directory{max-height:235px;overflow:auto}
+.friend-directory-item{min-height:52px}
+.friend-directory-arrow{color:#8ee8ad;font-size:20px;padding-right:5px}
