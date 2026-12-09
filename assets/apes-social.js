@@ -899,7 +899,7 @@
     communityEmpty(communityPageList, "กำลังโหลดเพจ...");
     const [groupResponse, pageResponse] = await Promise.all([
       client.from("community_groups")
-        .select("id,name,description,category,created_by,member_count,created_at")
+        .select("id,name,description,category,created_by,member_count,created_at,visibility")
         .order("created_at", { ascending: false }).limit(60),
       client.from("community_pages")
         .select("id,name,description,category,created_by,follower_count,created_at")
@@ -939,7 +939,8 @@
       return;
     }
     const fragment = document.createDocumentFragment();
-    groups.forEach(group => {
+    groups.filter(group => group.visibility !== "hidden" || group.created_by === currentUser?.id || membershipMap.has(group.id))
+      .forEach(group => {
       const card = document.createElement("article");
       card.className = "community-card card searchable";
       card.dataset.groupId = group.id;

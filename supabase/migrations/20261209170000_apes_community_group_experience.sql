@@ -40,9 +40,11 @@ on public.community_groups to authenticated;
 
 drop policy if exists "Anyone can view community groups" on public.community_groups;
 drop policy if exists "Visible groups and members can view group details" on public.community_groups;
-create policy "Visible groups and members can view group details" on public.community_groups
+drop policy if exists "Visible groups and signed-in users can view group details" on public.community_groups;
+create policy "Visible groups and signed-in users can view group details" on public.community_groups
 for select to anon, authenticated
-using (visibility='visible' or created_by=(select auth.uid()) or apes_internal.is_community_group_member(id));
+using (visibility='visible' or (select auth.uid()) is not null
+  or created_by=(select auth.uid()) or apes_internal.is_community_group_member(id));
 grant update (name,description,category,privacy,visibility,require_post_approval,allow_member_posts)
 on public.community_groups to authenticated;
 
@@ -56,7 +58,7 @@ drop policy if exists "Members join public groups or owners create groups" on pu
 create policy "Members join public groups or owners create groups" on public.community_group_members
 for insert to authenticated with check (
   (user_id=(select auth.uid()) and role='member' and exists
-    (select 1 from public.community_groups g where g.id=group_id and g.privacy='public' and g.visibility='visible'))
+    (select 1 from public.community_groups g where g.id=group_id and g.privacy='public'))
   or (user_id=(select auth.uid()) and role='owner' and exists
     (select 1 from public.community_groups g where g.id=group_id and g.created_by=(select auth.uid())))
   or (role='member' and apes_internal.is_community_group_manager(group_id))
@@ -102,7 +104,7 @@ create policy "Members request access to private groups" on public.community_gro
 for insert to authenticated with check(
   user_id=(select auth.uid()) and status='pending'
   and not apes_internal.is_community_group_member(group_id)
-  and exists(select 1 from public.community_groups g where g.id=group_id and g.privacy='private' and g.visibility='visible')
+  and exists(select 1 from public.community_groups g where g.id=group_id and g.privacy='private')
 );
 drop policy if exists "Applicants cancel pending requests" on public.community_group_join_requests;
 create policy "Applicants cancel pending requests" on public.community_group_join_requests
