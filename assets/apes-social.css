@@ -81,3 +81,13 @@
 .frame-reload-button{font-size:16px;line-height:14px;padding:7px 9px}
 .central-frame iframe{display:block;width:100%;height:calc(100vh - 245px);min-height:620px;border:0;background:#07170f}
 @media(max-width:760px){.central-frame{min-height:65vh}.central-frame-toolbar{gap:7px;padding:0 8px}.frame-home-button{padding:7px 8px;font-size:9px}.central-frame iframe{height:calc(100vh - 230px);min-height:560px}}
+
+
+/* Neo AI: reveal the robot mascot locally without opening a page in the center frame */
+.neo-character-display[hidden]{display:none!important}
+.neo-character-display{display:flex;justify-content:center;align-items:center;min-height:205px;margin-top:12px;overflow:hidden;border:1px solid rgba(75,227,148,.22);border-radius:14px;background:radial-gradient(ellipse at 50% 75%,rgba(75,227,148,.17),transparent 60%),linear-gradient(160deg,rgba(7,28,17,.35),rgba(5,18,11,.75))}
+.neo-character-art{display:block;width:min(100%,190px);height:205px;overflow:visible;filter:drop-shadow(0 10px 16px rgba(0,0,0,.28))}
+.neo-bot-float{transform-box:fill-box;transform-origin:center;animation:neoBotFloat 3s ease-in-out infinite}
+@keyframes neoBotFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.neo-button{width:100%;cursor:pointer;font-family:inherit}
+.neo-button:hover{background:rgba(75,227,148,.12)}
