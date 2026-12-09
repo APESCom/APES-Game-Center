@@ -35,7 +35,7 @@
     return panel;
   }
   const mfaPanel=makePanel("loginMfaPanel","auth-extra-panel","ยืนยันตัวตน 2 ชั้น");
-  mfaPanel.innerHTML += '<p class="auth-extra-note">กรอกรหัส 6 หลักจากแอป Authenticator หรือใช้รหัสสำรองหนึ่งครั้ง</p><form id="mfaTotpForm" class="auth-extra-form"><label>รหัสจาก Authenticator<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label><button class="btn btn-login" type="submit">ยืนยันรหัส</button></form><form id="mfaRecoveryForm" class="auth-extra-form"><label>รหัสสำรอง<input name="code" autocomplete="one-time-code" required placeholder="กรอกรหัสสำรอง"></label><button class="btn btn-register" type="submit">ใช้รหัสสำรอง</button></form><button id="mfaBackButton" class="auth-text-button" type="button">กลับหน้าเข้าสู่ระบบ</button>';
+  mfaPanel.innerHTML += '<p class="auth-extra-note">กรอกรหัส 6 หลักจากแอป Authenticator หรือใช้รหัสสำรองหนึ่งครั้ง</p><form id="mfaTotpForm" class="auth-extra-form"><label>เลือกอุปกรณ์ Authenticator<select name="factorId" id="mfaFactorSelect" required></select></label><label>รหัสยืนยัน 6 หลัก<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label><button class="btn btn-login" type="submit">ยืนยันรหัส</button></form><form id="mfaRecoveryForm" class="auth-extra-form"><label>รหัสสำรอง<input name="code" autocomplete="one-time-code" required placeholder="กรอกรหัสสำรอง"></label><button class="btn btn-register" type="submit">ใช้รหัสสำรอง</button></form><button id="mfaBackButton" class="auth-text-button" type="button">กลับหน้าเข้าสู่ระบบ</button>';
   const forgotPanel=makePanel("forgotPasswordPanel","auth-extra-panel","กู้คืนรหัสผ่าน");
   forgotPanel.innerHTML += '<p class="auth-extra-note">เราจะส่งลิงก์กู้คืนไปยังอีเมลที่ผูกกับบัญชี APES</p><form id="forgotPasswordForm" class="auth-extra-form"><label>อีเมล<input name="email" type="email" autocomplete="email" required placeholder="อีเมลที่สมัครสมาชิก"></label><button class="btn btn-login" type="submit">ส่งลิงก์กู้คืน</button></form><button id="forgotBackButton" class="auth-text-button" type="button">กลับหน้าเข้าสู่ระบบ</button>';
   const resetPanel=makePanel("passwordRecoveryPanel","auth-extra-panel","ตั้งรหัสผ่านใหม่");
@@ -106,7 +106,16 @@
     const {data,error}=await supabase.auth.mfa.listFactors();
     if(error) throw error;
     const factors=(data?.totp||[]).filter(f=>f.status==="verified");
+    const factorSelect=$("mfaFactorSelect");
+    factorSelect.replaceChildren();
+    factors.forEach((factor,index)=>{
+      const option=document.createElement("option");
+      option.value=factor.id;
+      option.textContent=factor.friendly_name||("Authenticator "+(index+1));
+      factorSelect.append(option);
+    });
     challengeFactorId=factors[0]?.id||null;
+    factorSelect.addEventListener("change",()=>{challengeFactorId=factorSelect.value;});
     panels("mfa");
     if(!challengeFactorId) {
       $("mfaTotpForm").hidden=true;
@@ -125,6 +134,7 @@
     const submit=form.querySelector("button[type=submit]");
     submit.disabled=true;
     try {
+      challengeFactorId=form.elements.factorId.value||challengeFactorId;
       if(!challengeFactorId) throw new Error("ไม่พบ Authenticator ที่ยืนยันแล้ว");
       const challenge=await supabase.auth.mfa.challenge({factorId:challengeFactorId});
       if(challenge.error) throw challenge.error;
