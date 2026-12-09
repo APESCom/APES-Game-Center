@@ -276,3 +276,19 @@ body.messenger-page{background:radial-gradient(ellipse at 55% -15%,rgba(49,161,9
  .chat-call-actions button .call-label{font-size:9px}
  .chat-call-actions button .call-icon{font-size:15px}
 }
+
+
+/* White conversation canvas with APES green outgoing messages. */
+.messenger-chat{background:#ffffff!important;color:#183326}
+.chat-active{background:#ffffff!important}
+.chat-message-area{background:#ffffff!important;color:#183326}
+.message-row .message-bubble{background:#f1f4f2!important;color:#24372c!important;border:1px solid #e1e9e3!important}
+.message-row.mine .message-bubble{background:linear-gradient(135deg,#d8f8e5,#b9efcf)!important;color:#123b25!important;border:1px solid #a5e6bf!important}
+.message-sender{color:#65786b!important}
+.message-meta{color:#849489!important}
+.message-meta .reply-action,.reply-action{color:#238b55!important}
+.message-composer{background:#f4f7f5!important;border:1px solid #e0e9e2!important;color:#1d3326!important}
+.message-composer textarea{background:transparent!important;color:#1d3326!important}
+.message-composer textarea::placeholder{color:#849489!important}
+.reply-preview{background:#f4f7f5!important;color:#31483a!important;border:1px solid #e0e9e2!important}
+.message-request-banner{background:#fff8e6!important;color:#70551b!important;border-color:#f0d68c!important}
