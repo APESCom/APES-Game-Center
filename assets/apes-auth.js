@@ -2,7 +2,7 @@
   "use strict";
   const URL_BASE = "https://kjnhcsyknsmaxvhylzup.supabase.co";
   const PUBLIC_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
-  const APP_URL = new URL("game-center.html", location.href).href;
+  const APP_URL = new URL("social.html", location.href).href;
   const $ = (id) => document.getElementById(id);
   const status = $("authMessage");
   const loginForm = $("loginForm");
@@ -76,7 +76,7 @@
     event.preventDefault();
     const fullName = $("fullName").value.trim().replace(/\s+/g, " ");
     const email = $("registerEmail").value.trim();
-    const phone = $("phone").value.trim().replace(/[\\s()-]/g, "");
+    const phone = $("phone").value.trim().replace(/[\s()-]/g, "");
     const birthDate = birth.value;
     const address = $("address").value.trim();
     const password = $("registerPassword").value;
