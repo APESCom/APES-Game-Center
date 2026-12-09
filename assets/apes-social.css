@@ -839,3 +839,9 @@ body>.neo-chat-panel #neoChatResetPosition{width:28px;height:28px;flex:0 0 28px;
 .profile-image-actions .neo-launch-button .neo-status-dot.is-offline{background:#747b75;box-shadow:0 0 3px #747b75}
 .profile-image-actions .neo-launch-button[aria-expanded="true"]{box-shadow:0 0 12px #f3c64d99,inset 0 1px 0 #fff9}
 @media(max-width:420px){.profile-image-actions{gap:4px}.profile-image-actions .avatar-edit-button,.profile-image-actions .cover-edit-button,.profile-image-actions .neo-launch-button{height:30px;min-height:30px;font-size:8px;padding:0 2px}}
+
+
+/* Center NEO AI label; pin the status light to the top-right corner */
+.profile-image-actions .neo-launch-button{position:relative;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:0 12px 0 4px}
+.profile-image-actions .neo-launch-button>span{display:none!important}
+.profile-image-actions .neo-launch-button .neo-status-dot{position:absolute;top:4px;right:4px;width:6px;height:6px;min-width:6px;margin:0}
