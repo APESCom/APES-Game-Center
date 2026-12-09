@@ -129,14 +129,13 @@
       reader.readAsDataURL(file);
     });
   })();
-  $("changeCoverButton").addEventListener("click", () => $("coverFileInput").click());
   $("coverFileInput").addEventListener("change", async event => {
     const file = event.target.files?.[0];
     if (!file) return;
     if (!currentUser) { toast("กรุณาเข้าสู่ระบบใหม่อีกครั้ง"); event.target.value = ""; return; }
     if (!["image/jpeg","image/png","image/webp"].includes(file.type)) { toast("รองรับเฉพาะ JPG, PNG หรือ WebP"); event.target.value = ""; return; }
     if (file.size > 10 * 1024 * 1024) { toast("ไฟล์ต้นฉบับต้องมีขนาดไม่เกิน 10 MB"); event.target.value = ""; return; }
-    const button = $("changeCoverButton");
+    const button = document.querySelector(".cover-edit-button");
     button.disabled = true;
     try {
       const croppedBlob = await coverEditor(file);
