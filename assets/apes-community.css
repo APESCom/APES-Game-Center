@@ -168,3 +168,11 @@
 .community-comment-like:disabled{opacity:.55;cursor:not-allowed}
 .community-comment-like-count{color:#7f9e89;font-size:9px}
 @media(max-width:430px){.community-comment-like-tools{padding-left:32px}}
+
+/* Keep the post composer easy to reach from the group header. */
+#communityPostComposer{scroll-margin-top:24px}
+#communityPostFeed{scroll-margin-top:18px}
+@media(max-width:760px){
+  .community-detail-top-actions{justify-content:flex-start}
+  .community-detail-top-actions .community-primary-button{min-height:38px}
+}

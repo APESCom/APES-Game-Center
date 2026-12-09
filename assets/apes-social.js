@@ -1147,6 +1147,14 @@
   }));
   document.querySelectorAll(".comment-button").forEach(button => button.addEventListener("click", () => toast("ระบบแสดงความคิดเห็นกำลังอยู่ในขั้นตอนพัฒนา")));
   document.querySelectorAll("[data-message]").forEach(button => button.addEventListener("click", () => toast(button.dataset.message)));
+  $("openApesGroupPost")?.addEventListener("click", () => {
+    const groupId = "05bf0b0f-2362-4d0f-8c52-7b49ebe5e725";
+    if (typeof window.apesOpenCommunityGroup === "function") {
+      window.apesOpenCommunityGroup(groupId);
+    } else {
+      window.location.hash = "group=" + encodeURIComponent(groupId);
+    }
+  });
   $("previewPost").addEventListener("click", () => {
     const text = $("postText").value.trim();
     if (!text) { toast("พิมพ์ข้อความก่อนแสดงตัวอย่างโพสต์"); $("postText").focus(); return; }
