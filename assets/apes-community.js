@@ -48,6 +48,7 @@
     try { return new Intl.DateTimeFormat("th-TH", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)); }
     catch (_) { return ""; }
   };
+  const clampCoverPosition = value => Math.min(100, Math.max(0, Math.round(Number(value))));
   const getVideoDurationSeconds = file => new Promise(resolve => {
     const url = URL.createObjectURL(file);
     const video = document.createElement("video");
@@ -178,7 +179,7 @@
     const requestId = ++loadSequence;
     detail.replaceChildren(el("p", "community-loading", "กำลังเปิดกลุ่ม..."));
     const groupResponse = await client.from("community_groups")
-      .select("id,name,description,category,created_by,member_count,privacy,visibility,require_post_approval,allow_member_posts,created_at,cover_image_path,avatar_image_path")
+      .select("id,name,description,category,created_by,member_count,privacy,visibility,require_post_approval,allow_member_posts,created_at,cover_image_path,avatar_image_path,cover_image_position_x,cover_image_position_y")
       .eq("id", groupId).maybeSingle();
     if (requestId !== loadSequence) return;
     if (groupResponse.error || !groupResponse.data) {
@@ -326,11 +327,23 @@
     const canPost = (member || owner) && (group.allow_member_posts || manager);
     const hero = el("section", "community-group-hero");
     const cover = el("div", "community-group-cover");
+    let coverImage = null;
+    let coverPosition = {
+      x: clampCoverPosition(group.cover_image_position_x ?? 50),
+      y: clampCoverPosition(group.cover_image_position_y ?? 50)
+    };
+    const applyCoverPosition = () => {
+      if (coverImage) coverImage.style.objectPosition = coverPosition.x + "% " + coverPosition.y + "%";
+    };
     if (group.cover_image_url) {
-      const coverImage = el("img", "community-group-cover-photo");
+      coverImage = el("img", "community-group-cover-photo");
       coverImage.src = group.cover_image_url;
       coverImage.alt = "ภาพปกกลุ่ม " + group.name;
       coverImage.loading = "eager";
+      coverImage.draggable = false;
+      coverImage.tabIndex = 0;
+      coverImage.setAttribute("aria-label", "ภาพปกกลุ่ม " + group.name);
+      applyCoverPosition();
       cover.append(coverImage);
     } else {
       const coverPlaceholder = el("div", "community-group-cover-placeholder");
@@ -345,14 +358,122 @@
       const coverInput = el("input", "community-group-upload-input");
       coverInput.type = "file";
       coverInput.accept = "image/jpeg,image/png,image/webp";
-      const coverButton = actionButton("▧ เปลี่ยนภาพปก", "change-cover", "community-group-image-button");
+      const coverActions = el("div", "community-cover-actions");
+      const coverButton = actionButton("▧ เปลี่ยนภาพ", "change-cover", "community-group-image-button");
       coverButton.addEventListener("click", () => coverInput.click());
       coverInput.addEventListener("change", () => {
         const file = coverInput.files?.[0];
         coverInput.value = "";
         if (file) uploadGroupAsset(group, "cover_image_path", file, coverButton);
       });
-      cover.append(coverButton, coverInput);
+      coverActions.append(coverButton);
+
+      if (coverImage) {
+        const positionButton = actionButton("↔ จัดตำแหน่ง", "position-cover", "community-group-image-button");
+        const savePositionButton = actionButton("✓ บันทึก", "save-cover-position", "community-cover-save-button");
+        const cancelPositionButton = actionButton("ยกเลิก", "cancel-cover-position", "community-cover-cancel-button");
+        const dragHint = el("span", "community-cover-drag-hint", "ลากภาพเพื่อเลื่อนจุดสำคัญ");
+        savePositionButton.hidden = true;
+        cancelPositionButton.hidden = true;
+        dragHint.hidden = true;
+        let editingPosition = false;
+        let originalPosition = { ...coverPosition };
+        let dragState = null;
+        const setEditingPosition = editing => {
+          editingPosition = editing;
+          cover.classList.toggle("is-repositioning", editing);
+          coverButton.hidden = editing;
+          positionButton.hidden = editing;
+          savePositionButton.hidden = !editing;
+          cancelPositionButton.hidden = !editing;
+          dragHint.hidden = !editing;
+          coverImage.style.touchAction = editing ? "none" : "auto";
+          coverImage.style.cursor = editing ? "grab" : "default";
+        };
+        positionButton.addEventListener("click", () => {
+          originalPosition = { ...coverPosition };
+          setEditingPosition(true);
+        });
+        coverImage.addEventListener("pointerdown", event => {
+          if (!editingPosition) return;
+          event.preventDefault();
+          coverImage.setPointerCapture(event.pointerId);
+          dragState = {
+            pointerId: event.pointerId,
+            x: coverPosition.x,
+            y: coverPosition.y,
+            clientX: event.clientX,
+            clientY: event.clientY
+          };
+          coverImage.style.cursor = "grabbing";
+        });
+        coverImage.addEventListener("pointermove", event => {
+          if (!editingPosition || !dragState || dragState.pointerId !== event.pointerId) return;
+          const bounds = cover.getBoundingClientRect();
+          const naturalWidth = coverImage.naturalWidth || bounds.width;
+          const naturalHeight = coverImage.naturalHeight || bounds.height;
+          const scale = Math.max(bounds.width / naturalWidth, bounds.height / naturalHeight);
+          const overflowX = Math.max(0, naturalWidth * scale - bounds.width);
+          const overflowY = Math.max(0, naturalHeight * scale - bounds.height);
+          const dx = event.clientX - dragState.clientX;
+          const dy = event.clientY - dragState.clientY;
+          coverPosition.x = overflowX > 0
+            ? clampCoverPosition(dragState.x - dx * 100 / overflowX) : 50;
+          coverPosition.y = overflowY > 0
+            ? clampCoverPosition(dragState.y - dy * 100 / overflowY) : 50;
+          applyCoverPosition();
+        });
+        const stopCoverDrag = event => {
+          if (dragState && (!event || dragState.pointerId === event.pointerId)) {
+            dragState = null;
+            if (editingPosition) coverImage.style.cursor = "grab";
+          }
+        };
+        coverImage.addEventListener("pointerup", stopCoverDrag);
+        coverImage.addEventListener("pointercancel", stopCoverDrag);
+        coverImage.addEventListener("keydown", event => {
+          if (!editingPosition || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+          event.preventDefault();
+          const step = event.shiftKey ? 10 : 2;
+          if (event.key === "ArrowLeft") coverPosition.x = clampCoverPosition(coverPosition.x + step);
+          if (event.key === "ArrowRight") coverPosition.x = clampCoverPosition(coverPosition.x - step);
+          if (event.key === "ArrowUp") coverPosition.y = clampCoverPosition(coverPosition.y + step);
+          if (event.key === "ArrowDown") coverPosition.y = clampCoverPosition(coverPosition.y - step);
+          applyCoverPosition();
+        });
+        cancelPositionButton.addEventListener("click", () => {
+          coverPosition = { ...originalPosition };
+          applyCoverPosition();
+          setEditingPosition(false);
+        });
+        savePositionButton.addEventListener("click", async () => {
+          savePositionButton.disabled = true;
+          savePositionButton.textContent = "กำลังบันทึก...";
+          const { data, error } = await client.from("community_groups")
+            .update({
+              cover_image_position_x: coverPosition.x,
+              cover_image_position_y: coverPosition.y
+            })
+            .eq("id", group.id)
+            .eq("created_by", user.id)
+            .select("id")
+            .maybeSingle();
+          if (error || !data) {
+            coverPosition = { ...originalPosition };
+            applyCoverPosition();
+            notify("บันทึกตำแหน่งภาพปกไม่สำเร็จ" + (error?.message ? ": " + error.message : ""));
+          } else {
+            group.cover_image_position_x = coverPosition.x;
+            group.cover_image_position_y = coverPosition.y;
+            notify("บันทึกตำแหน่งภาพปกแล้ว");
+          }
+          setEditingPosition(false);
+          savePositionButton.disabled = false;
+          savePositionButton.textContent = "✓ บันทึก";
+        });
+        coverActions.append(positionButton, savePositionButton, cancelPositionButton, dragHint);
+      }
+      cover.append(coverActions, coverInput);
     }
 
     const avatarWrap = el("div", "community-group-avatar-wrap");
@@ -1348,7 +1469,9 @@
       uploaded = true;
 
       const { data: updatedGroup, error: updateError } = await client.from("community_groups")
-        .update({ [field]: newPath })
+        .update(field === "cover_image_path"
+          ? { [field]: newPath, cover_image_position_x: 50, cover_image_position_y: 50 }
+          : { [field]: newPath })
         .eq("id", group.id)
         .eq("created_by", user.id)
         .select("id")
