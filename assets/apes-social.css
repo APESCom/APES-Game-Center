@@ -203,6 +203,7 @@
 .community-group-directory-bar{align-items:center;flex-wrap:wrap}
 .community-group-directory-copy{flex:1 1 150px}
 .community-group-directory-controls{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;min-width:0}
+.community-action-bar>.community-group-directory-controls{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:8px;min-width:0}
 .community-group-mode,.community-group-search{min-height:38px;max-width:100%;padding:8px 10px;border:1px solid rgba(75,227,148,.25);border-radius:9px;background:#0a1e13;color:#eafff1;font:inherit;font-size:10px;font-weight:800}
 .community-group-mode{min-width:180px}
 .community-group-search{width:min(220px,100%);font-weight:600}
