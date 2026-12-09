@@ -209,6 +209,16 @@
     else location.replace("index.html");
   });
 
+  // Neo reveal is a local character display; it must never navigate to the central iframe.
+  const neoLaunchButton = $("neoLaunchButton");
+  const neoCharacterDisplay = $("neoCharacterDisplay");
+  neoLaunchButton.addEventListener("click", () => {
+    const willShow = neoCharacterDisplay.hidden;
+    neoCharacterDisplay.hidden = !willShow;
+    neoLaunchButton.setAttribute("aria-expanded", String(willShow));
+    neoLaunchButton.querySelector("span").textContent = willShow ? "−" : "✦";
+  });
+
   // Keep APES navigation inside the central content frame.
   const centralFrame = $("centralFrame");
   const contentFrame = $("contentFrame");
