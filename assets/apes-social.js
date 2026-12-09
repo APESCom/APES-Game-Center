@@ -335,22 +335,22 @@
   document.body.appendChild(neoChatPanel);
 
   // The chat panel has its own saved position and can be dragged by its header.
-  const neoChatHeader = neoChatPanel.querySelector(".neo-chat-header");
-  const neoChatResetPosition = $("neoChatResetPosition");
+  const neoChatMoveHandle = $("neoChatMoveHandle");
   const neoChatPositionKey = "apes-neo-chat-position-v1";
   let neoChatDragPointerId = null;
   let neoChatDragStartX = 0, neoChatDragStartY = 0;
   let neoChatDragOriginX = 0, neoChatDragOriginY = 0;
+  let neoChatDragMoved = false;
   const setNeoChatPosition = (left, top, persist = true) => {
     const rect = neoChatPanel.getBoundingClientRect();
     const point = {
       left: Math.max(0, Math.min(left, Math.max(0, window.innerWidth - rect.width))),
       top: Math.max(0, Math.min(top, Math.max(0, window.innerHeight - rect.height)))
     };
-    neoChatPanel.style.left = point.left + "px";
-    neoChatPanel.style.top = point.top + "px";
-    neoChatPanel.style.right = "auto";
-    neoChatPanel.style.bottom = "auto";
+    neoChatPanel.style.setProperty("left", point.left + "px", "important");
+    neoChatPanel.style.setProperty("top", point.top + "px", "important");
+    neoChatPanel.style.setProperty("right", "auto", "important");
+    neoChatPanel.style.setProperty("bottom", "auto", "important");
     if (persist) { try { localStorage.setItem(neoChatPositionKey, JSON.stringify(point)); } catch (error) {} }
   };
   const restoreNeoChatPosition = () => {
@@ -361,22 +361,22 @@
       }
     } catch (error) {}
   };
-  const resetNeoChatPosition = () => {
-    try { localStorage.removeItem(neoChatPositionKey); } catch (error) {}
-    ["left","top","right","bottom"].forEach(property => neoChatPanel.style.removeProperty(property));
-  };
-  neoChatHeader.addEventListener("pointerdown", event => {
-    if ((event.button !== undefined && event.button !== 0) || event.target.closest("button")) return;
+  restoreNeoChatPosition();
+  neoChatMoveHandle.addEventListener("pointerdown", event => {
+    if ((event.button !== undefined && event.button !== 0) || neoChatPanel.hidden) return;
+    event.preventDefault();
     const rect = neoChatPanel.getBoundingClientRect();
     neoChatDragPointerId = event.pointerId;
     neoChatDragStartX = event.clientX; neoChatDragStartY = event.clientY;
     neoChatDragOriginX = rect.left; neoChatDragOriginY = rect.top;
-    neoChatHeader.setPointerCapture(event.pointerId);
+    neoChatDragMoved = false;
+    neoChatMoveHandle.setPointerCapture(event.pointerId);
   });
-  neoChatHeader.addEventListener("pointermove", event => {
+  neoChatMoveHandle.addEventListener("pointermove", event => {
     if (neoChatDragPointerId !== event.pointerId) return;
     const dx = event.clientX - neoChatDragStartX, dy = event.clientY - neoChatDragStartY;
-    if (Math.hypot(dx, dy) < 5 && !neoChatPanel.dataset.dragging) return;
+    if (!neoChatDragMoved && Math.hypot(dx, dy) < 3) return;
+    neoChatDragMoved = true;
     neoChatPanel.dataset.dragging = "1";
     setNeoChatPosition(neoChatDragOriginX + dx, neoChatDragOriginY + dy);
   });
@@ -385,9 +385,8 @@
     neoChatDragPointerId = null;
     delete neoChatPanel.dataset.dragging;
   };
-  neoChatHeader.addEventListener("pointerup", finishNeoChatDrag);
-  neoChatHeader.addEventListener("pointercancel", finishNeoChatDrag);
-  neoChatResetPosition.addEventListener("click", resetNeoChatPosition);
+  neoChatMoveHandle.addEventListener("pointerup", finishNeoChatDrag);
+  neoChatMoveHandle.addEventListener("pointercancel", finishNeoChatDrag);
   window.addEventListener("resize", () => {
     if (!neoChatPanel.hidden && neoChatPanel.style.left && neoChatPanel.style.top) {
       setNeoChatPosition(parseFloat(neoChatPanel.style.left) || 0, parseFloat(neoChatPanel.style.top) || 0);
