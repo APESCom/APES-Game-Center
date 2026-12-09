@@ -100,6 +100,8 @@
     await loadGroup(groupId);
   }
 
+  window.apesOpenCommunityGroup = groupId => openGroup(groupId, true);
+
   function closeGroup() {
     activeGroupId = null;
     loadSequence++;
@@ -242,6 +244,7 @@
     const manager = isManager(group, membership);
     const owner = Boolean(user && group.created_by === user.id);
     const member = Boolean(membership);
+    const canPost = (member || owner) && (group.allow_member_posts || manager);
     const header = el("div", "community-detail-header");
     const back = actionButton("← กลับ", "back", "community-back-button");
     const titleBlock = el("div", "community-detail-title");
@@ -284,12 +287,18 @@
         topActions.append(leave);
       }
     }
+    if (canPost) {
+      const writePost = actionButton("＋ เขียนโพสต์", "write-post", "community-primary-button");
+      writePost.addEventListener("click", () => {
+        const textarea = detail.querySelector("#communityPostComposer textarea");
+        if (!textarea) return;
+        textarea.scrollIntoView({ behavior: "smooth", block: "center" });
+        textarea.focus({ preventScroll: true });
+      });
+      topActions.append(writePost);
+    }
     header.append(back, titleBlock, topActions);
     detail.append(header);
-
-    if (owner) {
-      detail.append(renderSettings(group));
-    }
 
     if (group.privacy === "private" && !member && !owner) {
       const lock = el("div", "community-private-lock");
@@ -304,20 +313,15 @@
       return;
     }
 
-    if (manager && pendingRequests.length) {
-      detail.append(renderJoinRequests(group, pendingRequests, profiles));
-    }
-    if (member) {
-      detail.append(renderMembers(group, members, profiles, membership, owner));
-    }
-
     const feed = el("section", "community-feed-section");
+    feed.id = "communityPostFeed";
     const feedHeading = el("div", "community-feed-heading");
     feedHeading.append(el("div", "community-type", "GROUP DISCUSSION"),
       el("h3", "", "โพสต์และการพูดคุย"));
     feed.append(feedHeading);
-    if (member && (group.allow_member_posts || manager)) {
+    if (canPost) {
       const composer = el("form", "community-post-composer");
+      composer.id = "communityPostComposer";
       const textarea = el("textarea", "", "");
       textarea.maxLength = 3000;
       textarea.rows = 3;
@@ -412,6 +416,15 @@
     }
     feed.append(postList);
     detail.append(feed);
+
+    // Keep the discussion and compose box at the top of the group page.
+    if (owner) detail.append(renderSettings(group));
+    if (manager && pendingRequests.length) {
+      detail.append(renderJoinRequests(group, pendingRequests, profiles));
+    }
+    if (member) {
+      detail.append(renderMembers(group, members, profiles, membership, owner));
+    }
   }
 
   function renderSettings(group) {
