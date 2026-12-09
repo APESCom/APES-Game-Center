@@ -18,6 +18,7 @@ async function boot(){
  if(error||!data.user){location.href="login.html?next=messenger.html";return}
  state.user=data.user;
  await loadFriends();
+ renderFriendDirectory();
  await loadConversations();
  subscribeMemberships();
  const requestedConversation=new URLSearchParams(location.search).get("conversation");
@@ -31,6 +32,7 @@ async function boot(){
  $("friendSearch").addEventListener("input",e=>renderFriendSearch(e.target.value,false));
  $("groupFriendSearch").addEventListener("input",e=>renderFriendSearch(e.target.value,true));
  $("conversationSearch").addEventListener("input",renderConversations);
+ $("friendDirectorySearch").addEventListener("input",renderFriendDirectory);
  $("createGroupButton").addEventListener("click",createGroup);
  $("messageForm").addEventListener("submit",sendMessage);
  $("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("messageForm").requestSubmit()}});
@@ -68,6 +70,15 @@ async function loadConversations(){
  state.conversations=(conversations||[]).map(c=>({...c,myMember:(myRows||[]).find(m=>m.conversation_id===c.id),members:state.members.get(c.id)||[],lastMessage:latest.get(c.id)||null})).sort((a,b)=>new Date(b.lastMessage?.created_at||b.created_at)-new Date(a.lastMessage?.created_at||a.created_at));
  renderConversations();
  renderMessageRequests();
+}
+function renderFriendDirectory(){
+ const q=$("friendDirectorySearch").value.trim().toLowerCase();
+ const rows=state.friends.filter(p=>(p.display_name||"").toLowerCase().includes(q)||(p.username||"").toLowerCase().includes(q));
+ $("friendDirectoryCount").textContent=String(state.friends.length);
+ const box=$("friendDirectory");
+ if(!rows.length){box.innerHTML='<div class="messenger-loading">'+(state.friends.length?"ไม่พบเพื่อนที่ค้นหา":"เมื่อคุณยืนยันเป็นเพื่อนกับสมาชิก รายชื่อจะแสดงที่นี่อัตโนมัติ")+'</div>';return}
+ box.innerHTML=rows.slice(0,60).map(p=>'<button type="button" class="conversation-item friend-directory-item" data-directory-friend="'+p.id+'">'+avatarMarkup(p,"conversation-avatar")+'<span class="conversation-info"><span class="conversation-info-top"><b>'+esc(p.display_name||"สมาชิก APES")+'</b></span><span class="conversation-preview">@'+esc(p.username||"member")+'</span></span><span class="friend-directory-arrow">›</span></button>').join("");
+ box.querySelectorAll("[data-directory-friend]").forEach(btn=>btn.addEventListener("click",()=>startDirect(btn.dataset.directoryFriend)));
 }
 function conversationName(c){
  if(c.conversation_type==="group")return c.title||"กลุ่ม APES";
