@@ -868,10 +868,263 @@
     else homeView();
   });
 
+
+  // APES Community groups and pages — real Supabase-backed directory.
+  const communityGroupList = $("communityGroupList");
+  const communityPageList = $("communityPageList");
+  const createGroupForm = $("createGroupForm");
+  const createPageForm = $("createPageForm");
+
+  const communityEmpty = (container, message) => {
+    const node = document.createElement("p");
+    node.className = "community-empty";
+    node.textContent = message;
+    container.replaceChildren(node);
+  };
+  const communityInitials = value => {
+    const parts = String(value || "AP").trim().split(/\s+/).filter(Boolean);
+    return parts.slice(0,2).map(part => Array.from(part)[0] || "").join("").toUpperCase() || "AP";
+  };
+  const communityCreatorNames = profiles => new Map((profiles || []).map(profile => [
+    profile.id, profile.display_name || "สมาชิก APES"
+  ]));
+
+  async function loadCommunityData() {
+    if (!communityGroupList || !communityPageList) return;
+    communityEmpty(communityGroupList, "กำลังโหลดกลุ่ม...");
+    communityEmpty(communityPageList, "กำลังโหลดเพจ...");
+    const [groupResponse, pageResponse] = await Promise.all([
+      client.from("community_groups")
+        .select("id,name,description,category,created_by,member_count,created_at")
+        .order("created_at", { ascending: false }).limit(60),
+      client.from("community_pages")
+        .select("id,name,description,category,created_by,follower_count,created_at")
+        .order("created_at", { ascending: false }).limit(60)
+    ]);
+    if (groupResponse.error) communityEmpty(communityGroupList, "โหลดรายการกลุ่มไม่สำเร็จ: " + groupResponse.error.message);
+    if (pageResponse.error) communityEmpty(communityPageList, "โหลดรายการเพจไม่สำเร็จ: " + pageResponse.error.message);
+    const groups = groupResponse.data || [];
+    const pages = pageResponse.data || [];
+    const creatorIds = [...new Set([...groups, ...pages].map(item => item.created_by).filter(Boolean))];
+    let profiles = [];
+    if (creatorIds.length) {
+      const profileResponse = await client.from("profiles").select("id,display_name").in("id", creatorIds);
+      if (!profileResponse.error) profiles = profileResponse.data || [];
+    }
+    const creatorNames = communityCreatorNames(profiles);
+    let memberships = [];
+    let followedPages = [];
+    if (currentUser?.id) {
+      const [membershipResponse, followsResponse] = await Promise.all([
+        client.from("community_group_members").select("group_id,role").eq("user_id", currentUser.id),
+        client.from("community_page_followers").select("page_id").eq("user_id", currentUser.id)
+      ]);
+      if (!membershipResponse.error) memberships = membershipResponse.data || [];
+      if (!followsResponse.error) followedPages = followsResponse.data || [];
+    }
+    renderCommunityGroups(groups, creatorNames, new Map(memberships.map(item => [item.group_id, item.role])));
+    renderCommunityPages(pages, creatorNames, new Set(followedPages.map(item => item.page_id)));
+  }
+
+  function renderCommunityGroups(groups, creatorNames, membershipMap) {
+    if (!groups.length) {
+      communityEmpty(communityGroupList, "ยังไม่มีกลุ่มใน APES เป็นคนแรกที่สร้างกลุ่มของคุณได้เลย");
+      return;
+    }
+    const fragment = document.createDocumentFragment();
+    groups.forEach(group => {
+      const card = document.createElement("article");
+      card.className = "community-card card searchable";
+      const cover = document.createElement("div");
+      const category = String(group.category || "ทั่วไป");
+      const coverClass = /เกม/.test(category) ? "cover-game" : /ศิลปะ|สร้างสรรค์/.test(category) ? "cover-art" : "cover-tech";
+      cover.className = "community-cover " + coverClass;
+      cover.textContent = /เกม/.test(category) ? "🎮" : /ศิลปะ|สร้างสรรค์/.test(category) ? "✧" : /เทคโนโลยี/.test(category) ? "⌘" : "♧";
+      const body = document.createElement("div");
+      body.className = "community-content";
+      const type = document.createElement("span");
+      type.className = "community-type";
+      type.textContent = category;
+      const name = document.createElement("h3");
+      name.textContent = group.name;
+      const description = document.createElement("p");
+      description.textContent = group.description || "กลุ่มชุมชน APES";
+      const meta = document.createElement("small");
+      meta.className = "community-meta";
+      meta.textContent = (Number(group.member_count || 0)).toLocaleString("th-TH") + " สมาชิก · สร้างโดย " + (creatorNames.get(group.created_by) || "สมาชิก APES");
+      const actions = document.createElement("div");
+      actions.className = "community-card-actions";
+      const role = membershipMap.get(group.id);
+      if (role === "owner") {
+        const ownerLabel = document.createElement("span");
+        ownerLabel.className = "community-owner-label";
+        ownerLabel.textContent = "ผู้สร้างกลุ่ม";
+        actions.append(ownerLabel);
+      } else {
+        const action = document.createElement("button");
+        action.type = "button";
+        action.className = "soft-button";
+        action.textContent = role ? "ออกจากกลุ่ม" : "เข้าร่วมกลุ่ม";
+        action.addEventListener("click", () => toggleCommunityGroupMembership(group.id, Boolean(role), action));
+        actions.append(action);
+      }
+      body.append(type, name, description, meta, actions);
+      card.append(cover, body);
+      fragment.append(card);
+    });
+    communityGroupList.replaceChildren(fragment);
+  }
+
+  function renderCommunityPages(pages, creatorNames, followedSet) {
+    if (!pages.length) {
+      communityEmpty(communityPageList, "ยังไม่มีเพจใน APES สร้างเพจแรกสำหรับร้านค้า แบรนด์ หรือผลงานของคุณได้เลย");
+      return;
+    }
+    const fragment = document.createDocumentFragment();
+    pages.forEach(page => {
+      const card = document.createElement("article");
+      card.className = "community-page-card searchable";
+      const logo = document.createElement("div");
+      logo.className = "community-page-logo";
+      logo.textContent = communityInitials(page.name);
+      const copy = document.createElement("div");
+      copy.className = "community-page-copy";
+      const category = document.createElement("span");
+      category.className = "community-type";
+      category.textContent = page.category || "ทั่วไป";
+      const name = document.createElement("h3");
+      name.textContent = page.name;
+      const description = document.createElement("p");
+      description.textContent = page.description || "เพจชุมชน APES";
+      const meta = document.createElement("small");
+      meta.className = "community-page-meta";
+      meta.textContent = (Number(page.follower_count || 0)).toLocaleString("th-TH") + " ผู้ติดตาม · สร้างโดย " + (creatorNames.get(page.created_by) || "สมาชิก APES");
+      const actions = document.createElement("div");
+      actions.className = "community-page-actions";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "soft-button";
+      const isOwner = currentUser?.id && page.created_by === currentUser.id;
+      button.disabled = Boolean(isOwner);
+      button.textContent = isOwner ? "เพจของคุณ" : followedSet.has(page.id) ? "เลิกติดตาม" : "ติดตามเพจ";
+      if (!isOwner) button.addEventListener("click", () => toggleCommunityPageFollow(page.id, followedSet.has(page.id), button));
+      actions.append(button);
+      copy.append(category, name, description, meta, actions);
+      card.append(logo, copy);
+      fragment.append(card);
+    });
+    communityPageList.replaceChildren(fragment);
+  }
+
+  async function toggleCommunityGroupMembership(groupId, isMember, button) {
+    if (!currentUser?.id) { toast("กรุณาเข้าสู่ระบบก่อนเข้าร่วมหรือออกจากกลุ่ม"); return; }
+    button.disabled = true;
+    try {
+      const response = isMember
+        ? await client.from("community_group_members").delete().eq("group_id", groupId).eq("user_id", currentUser.id)
+        : await client.from("community_group_members").insert({ group_id: groupId, user_id: currentUser.id, role: "member" });
+      if (response.error) throw response.error;
+      toast(isMember ? "ออกจากกลุ่มแล้ว" : "เข้าร่วมกลุ่มเรียบร้อยแล้ว");
+      await loadCommunityData();
+    } catch (error) {
+      console.error("Community group membership failed:", error);
+      toast(error?.message || "ดำเนินการกับกลุ่มไม่สำเร็จ");
+      button.disabled = false;
+    }
+  }
+
+  async function toggleCommunityPageFollow(pageId, isFollowing, button) {
+    if (!currentUser?.id) { toast("กรุณาเข้าสู่ระบบก่อนติดตามเพจ"); return; }
+    button.disabled = true;
+    try {
+      const response = isFollowing
+        ? await client.from("community_page_followers").delete().eq("page_id", pageId).eq("user_id", currentUser.id)
+        : await client.from("community_page_followers").insert({ page_id: pageId, user_id: currentUser.id });
+      if (response.error) throw response.error;
+      toast(isFollowing ? "เลิกติดตามเพจแล้ว" : "ติดตามเพจเรียบร้อยแล้ว");
+      await loadCommunityData();
+    } catch (error) {
+      console.error("Community page follow failed:", error);
+      toast(error?.message || "ดำเนินการติดตามเพจไม่สำเร็จ");
+      button.disabled = false;
+    }
+  }
+
+  $("showCreateGroupForm")?.addEventListener("click", () => {
+    if (!currentUser?.id) { toast("กรุณาเข้าสู่ระบบก่อนสร้างกลุ่ม"); return; }
+    createGroupForm.hidden = !createGroupForm.hidden;
+    if (!createGroupForm.hidden) $("newGroupName").focus();
+  });
+  $("cancelCreateGroup")?.addEventListener("click", () => { createGroupForm.reset(); createGroupForm.hidden = true; });
+  createGroupForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!currentUser?.id) { toast("กรุณาเข้าสู่ระบบก่อนสร้างกลุ่ม"); return; }
+    const submit = createGroupForm.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    submit.textContent = "กำลังสร้าง...";
+    try {
+      const { error } = await client.rpc("create_community_group", {
+        p_name: $("newGroupName").value.trim(),
+        p_description: $("newGroupDescription").value.trim(),
+        p_category: $("newGroupCategory").value
+      });
+      if (error) throw error;
+      createGroupForm.reset();
+      createGroupForm.hidden = true;
+      toast("สร้างกลุ่มเรียบร้อยแล้ว");
+      await loadCommunityData();
+    } catch (error) {
+      console.error("Create community group failed:", error);
+      toast(error?.message || "สร้างกลุ่มไม่สำเร็จ");
+    } finally {
+      submit.disabled = false;
+      submit.textContent = "สร้างกลุ่ม";
+    }
+  });
+
+  $("showCreatePageForm")?.addEventListener("click", () => {
+    if (!currentUser?.id) { toast("กรุณาเข้าสู่ระบบก่อนสร้างเพจ"); return; }
+    createPageForm.hidden = !createPageForm.hidden;
+    if (!createPageForm.hidden) $("newPageName").focus();
+  });
+  $("cancelCreatePage")?.addEventListener("click", () => { createPageForm.reset(); createPageForm.hidden = true; });
+  createPageForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!currentUser?.id) { toast("กรุณาเข้าสู่ระบบก่อนสร้างเพจ"); return; }
+    const submit = createPageForm.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    submit.textContent = "กำลังสร้าง...";
+    try {
+      const { error } = await client.from("community_pages").insert({
+        name: $("newPageName").value.trim(),
+        description: $("newPageDescription").value.trim(),
+        category: $("newPageCategory").value,
+        created_by: currentUser.id
+      });
+      if (error) throw error;
+      createPageForm.reset();
+      createPageForm.hidden = true;
+      toast("สร้างเพจเรียบร้อยแล้ว");
+      await loadCommunityData();
+    } catch (error) {
+      console.error("Create community page failed:", error);
+      toast(error?.message || "สร้างเพจไม่สำเร็จ");
+    } finally {
+      submit.disabled = false;
+      submit.textContent = "สร้างเพจ";
+    }
+  });
+  loadCommunityData().catch(error => {
+    console.error("Load APES community failed:", error);
+    communityEmpty(communityGroupList, "โหลดข้อมูลกลุ่มไม่สำเร็จ กรุณารีเฟรชหน้า");
+    communityEmpty(communityPageList, "โหลดข้อมูลเพจไม่สำเร็จ กรุณารีเฟรชหน้า");
+  });
+
   document.querySelectorAll(".section-tab").forEach(button => button.addEventListener("click", () => {
     document.querySelectorAll(".section-tab").forEach(x=>x.classList.toggle("active",x===button));
     document.querySelectorAll(".view-panel").forEach(panel=>panel.classList.toggle("active",panel.id==="view-"+button.dataset.view));
     window.scrollTo({top:0,behavior:"smooth"});
+    if (button.dataset.view === "groups" || button.dataset.view === "pages") loadCommunityData().catch(error => console.error("Community refresh failed:", error));
   }));
   document.querySelectorAll(".like-button").forEach(button => button.addEventListener("click", () => {
     const count = button.querySelector("b");
