@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#092016">
+<meta name="description" content="APES Social — เชื่อมต่อ เล่น และสร้างสรรค์ไปด้วยกัน">
+<title>APES • Social</title>
+<link rel="icon" href="assets/apes-monkey.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/apes-social.css?v=1">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="social.html" aria-label="APES หน้าหลัก">
+    <span class="brand-mark"><img src="assets/apes-monkey.svg" alt=""></span>
+    <span class="brand-word">APES<span>.</span></span>
+  </a>
+  <label class="global-search"><span>⌕</span><input id="globalSearch" type="search" placeholder="ค้นหาเพื่อน โพสต์ กลุ่ม หรือเกม..." aria-label="ค้นหา"></label>
+  <div class="top-actions">
+    <a class="coin-chip silver" href="game-center.html" title="เปิดศูนย์สมาชิก"><span>◆</span><small>SILVER</small><b id="silverBalance">—</b></a>
+    <a class="coin-chip gold" href="game-center.html" title="เปิดศูนย์สมาชิก"><span>✦</span><small>GOLD</small><b id="goldBalance">—</b></a>
+    <button class="profile-pill" id="profileButton" type="button"><span class="avatar" id="topAvatar">A</span><span class="profile-name" id="topName">สมาชิก APES</span><span class="chevron">⌄</span></button>
+    <button class="icon-button logout" id="logoutButton" type="button" title="ออกจากระบบ" aria-label="ออกจากระบบ">↪</button>
+  </div>
+</header>
+
+<div class="page-grid">
+  <aside class="left-rail">
+    <section class="profile-card">
+      <div class="profile-cover"></div>
+      <div class="profile-avatar" id="profileAvatar">A</div>
+      <h2 id="leftName">สมาชิก APES</h2>
+      <p id="leftEmail">ยินดีต้อนรับสู่ชุมชน APES</p>
+      <div class="profile-stats"><div><b>APES</b><span>MEMBER</span></div><div><b>∞</b><span>POSSIBILITIES</span></div></div>
+      <a class="outline-link" href="game-center.html">เปิดศูนย์สมาชิก <span>↗</span></a>
+    </section>
+    <section class="rail-card sticker-card">
+      <div class="rail-heading"><span class="rail-icon">✿</span><h3>STICKER SHOP</h3></div>
+      <div class="sticker-art"><span>🐵</span><span>🐐</span><span>✨</span></div>
+      <p>เติมสีสันให้ทุกบทสนทนาด้วยสติกเกอร์ APES</p>
+      <a class="text-link" href="game-center.html">สำรวจสติกเกอร์ <span>→</span></a>
+    </section>
+    <section class="ad-card">
+      <span class="ad-label">APES COMMUNITY</span>
+      <div class="ad-orbit">A</div>
+      <h3>พื้นที่ของคนชอบเทคโนโลยี</h3>
+      <p>แบ่งปันไอเดีย ผลงาน และความสนุกไปด้วยกัน</p>
+    </section>
+    <div class="left-footer">© 2026 APES COMMUNITY<br><span>CONNECT • PLAY • CREATE</span></div>
+  </aside>
+
+  <main class="main-column">
+    <section class="welcome-strip">
+      <div><span class="eyebrow">WELCOME TO APES</span><h1>โลกของคุณ <em>เชื่อมต่อได้</em></h1><p>พื้นที่สำหรับเพื่อน ความคิดสร้างสรรค์ เกม และโอกาสใหม่ ๆ</p></div>
+      <div class="welcome-symbol">APES<span>✦</span></div>
+    </section>
+
+    <nav class="section-tabs" aria-label="เมนูหลัก">
+      <button class="section-tab active" data-view="feed"><span>◉</span> ฟีด</button>
+      <button class="section-tab" data-view="games"><span>🎮</span> เกม</button>
+      <button class="section-tab" data-view="groups"><span>♧</span> กลุ่ม</button>
+      <button class="section-tab" data-view="pages"><span>▣</span> เพจ</button>
+      <button class="section-tab" data-view="market"><span>✦</span> ตลาด</button>
+    </nav>
+
+    <section class="view-panel active" id="view-feed">
+      <div class="composer card">
+        <div class="composer-top"><span class="avatar small" id="composerAvatar">A</span><textarea id="postText" rows="2" maxlength="1000" placeholder="มีอะไรอยากแบ่งปันกับชุมชน APES ไหม?"></textarea></div>
+        <div class="composer-bottom"><span class="composer-hint">แบ่งปันเรื่องราวดี ๆ กับชุมชน</span><button id="previewPost" class="primary-button" type="button">แสดงตัวอย่างโพสต์ <span>➤</span></button></div>
+        <p class="inline-note" id="postNotice" aria-live="polite"></p>
+      </div>
+      <div class="feed-heading"><div><span class="eyebrow">COMMUNITY</span><h2>เรื่องราวจากชุมชน</h2></div><span class="live-tag"><i></i> APES FEED</span></div>
+      <div id="feedList" class="feed-list">
+        <article class="post-card card searchable">
+          <div class="post-head"><div class="avatar avatar-green">A</div><div class="post-author"><b>APES Community</b><span>ประกาศจากชุมชน · โพสต์แนะนำ</span></div><span class="post-menu">•••</span></div>
+          <div class="post-body"><h3>ยินดีต้อนรับสู่บ้านหลังใหม่ของ APES! 🌿</h3><p>ที่นี่คือพื้นที่สำหรับแบ่งปันไอเดีย พูดคุยเรื่องเทคโนโลยี เล่นเกม และสร้างชุมชนไปด้วยกัน เรากำลังพัฒนาฟีเจอร์ใหม่ ๆ ให้ทุกคนได้ใช้งานมากขึ้น</p></div>
+          <div class="post-tags"><span>#APES</span><span>#ConnectPlayCreate</span><span>#Community</span></div>
+          <div class="post-actions"><button class="like-button" type="button">♡ <span>ถูกใจ</span> <b>24</b></button><button type="button" class="comment-button">▢ แสดงความคิดเห็น</button><span class="post-reach">โพสต์แนะนำ</span></div>
+        </article>
+        <article class="post-card card searchable">
+          <div class="post-head"><div class="avatar avatar-gold">🎮</div><div class="post-author"><b>APES GAME CENTER</b><span>เกมและกิจกรรม · โพสต์แนะนำ</span></div><span class="post-menu">•••</span></div>
+          <div class="post-body"><h3>พร้อมลงสนามหรือยัง? 🏆</h3><p>เข้าไปสำรวจเกมใน APES GAME CENTER ได้จากเมนูเกม เรากำลังเตรียมพื้นที่แข่งขันและกิจกรรมสำหรับสมาชิกทุกคน</p><a class="inline-cta" href="game-center.html">ไปที่ GAME CENTER ↗</a></div>
+          <div class="post-actions"><button class="like-button" type="button">♡ <span>ถูกใจ</span> <b>18</b></button><button type="button" class="comment-button">▢ แสดงความคิดเห็น</button><span class="post-reach">กิจกรรม</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="view-panel" id="view-games">
+      <div class="view-heading"><span class="eyebrow">PLAY & COMPETE</span><h2>APES GAME CENTER</h2><p>เข้าสู่สนามเกมและกิจกรรมของชุมชน</p></div>
+      <div class="feature-game card"><div class="game-visual meteor">☄️<span>✦</span></div><div class="game-info"><span class="game-kicker">ARCADE CHALLENGE</span><h3>NEO METEOR DODGE</h3><p>หลบอุกกาบาต ทำคะแนน และท้าทายสถิติของตัวเอง</p><a class="primary-button link-button" href="game-center.html">เข้าสู่ GAME CENTER ↗</a></div></div>
+      <div class="mini-game-grid"><article class="mini-game card"><span>⚫⚪</span><h3>OTHELLO BATTLE</h3><p>วางแผน พลิกเกม และประชันไหวพริบ</p><a href="othello.html">เปิดเกม ↗</a></article><article class="mini-game card"><span>🃏</span><h3>POK DENG</h3><p>พบกับห้องเล่นและการแข่งขันป๊อกเด้ง</p><a href="game-center.html">ดูห้องเกม ↗</a></article></div>
+    </section>
+
+    <section class="view-panel" id="view-groups">
+      <div class="view-heading"><span class="eyebrow">FIND YOUR PEOPLE</span><h2>กลุ่มที่น่าสนใจ</h2><p>รวมตัวคนที่ชอบเรื่องเดียวกัน แลกเปลี่ยนความรู้และประสบการณ์</p></div>
+      <div class="community-grid"><article class="community-card card"><div class="community-cover cover-tech">⌘</div><div class="community-content"><span class="community-type">เทคโนโลยี</span><h3>APES Tech & Innovation</h3><p>พูดคุยเรื่องคอมพิวเตอร์ AI อุปกรณ์ และนวัตกรรม</p><button class="soft-button" type="button" data-message="ระบบสร้างและเข้าร่วมกลุ่มกำลังอยู่ในขั้นตอนพัฒนา">เร็ว ๆ นี้</button></div></article><article class="community-card card"><div class="community-cover cover-game">🎮</div><div class="community-content"><span class="community-type">เกม</span><h3>APES Gamers</h3><p>หาเพื่อนเล่นเกม แชร์เทคนิค และนัดแข่งขัน</p><button class="soft-button" type="button" data-message="ระบบสร้างและเข้าร่วมกลุ่มกำลังอยู่ในขั้นตอนพัฒนา">เร็ว ๆ นี้</button></div></article><article class="community-card card"><div class="community-cover cover-art">✧</div><div class="community-content"><span class="community-type">สร้างสรรค์</span><h3>APES Creative Lab</h3><p>แบ่งปันงานศิลปะ งานออกแบบ และไอเดียใหม่ ๆ</p><button class="soft-button" type="button" data-message="ระบบสร้างและเข้าร่วมกลุ่มกำลังอยู่ในขั้นตอนพัฒนา">เร็ว ๆ นี้</button></div></article></div>
+    </section>
+
+    <section class="view-panel" id="view-pages">
+      <div class="view-heading"><span class="eyebrow">PAGES & BRANDS</span><h2>เพจแนะนำ</h2><p>ติดตามข่าวสารจากเพจและแบรนด์ในชุมชน APES</p></div>
+      <article class="page-feature card"><div class="page-logo">APES</div><div class="page-details"><span class="community-type">OFFICIAL PAGE</span><h3>APES Community</h3><p>ข่าวสาร กิจกรรม และอัปเดตจากแพลตฟอร์ม APES</p><button class="soft-button" type="button" data-message="ระบบติดตามเพจจะเปิดให้ใช้งานในรุ่นถัดไป">ติดตามเร็ว ๆ นี้</button></div></article>
+    </section>
+
+    <section class="view-panel" id="view-market">
+      <div class="view-heading"><span class="eyebrow">APES MARKET</span><h2>ตลาดของ APES</h2><p>พื้นที่ซื้อขาย แลกเปลี่ยน และค้นพบสิ่งที่น่าสนใจ</p></div>
+      <div class="market-grid"><article class="market-card card"><div class="market-art gold-art">✦</div><div><span class="game-kicker">DIGITAL CURRENCY</span><h3>เติม Gold</h3><p>เติมเหรียญ Gold ผ่านช่องทางชำระเงินของ APES และรอแอดมินตรวจสอบ</p><a class="primary-button link-button" href="buy-gold.html">ดูวิธีเติม Gold ↗</a></div></article><article class="market-card card"><div class="market-art sticker-art-large">🐵</div><div><span class="game-kicker">CREATOR ITEMS</span><h3>สติกเกอร์และไอเทม</h3><p>เตรียมพบกับสติกเกอร์และไอเทมตกแต่งโปรไฟล์จาก APES</p><a class="secondary-link" href="game-center.html">ดูเพิ่มเติม ↗</a></div></article></div>
+      <div class="market-warning">การซื้อขายและแลกเปลี่ยนเหรียญจะทำงานตามกติกาและยอดเงินจริงที่ระบบตรวจสอบได้เท่านั้น</div>
+    </section>
+  </main>
+
+  <aside class="right-rail">
+    <section class="neo-card">
+      <div class="neo-top"><div class="neo-orb">N</div><div><span class="eyebrow">YOUR AI COMPANION</span><h3>NEO AI</h3></div><span class="online-dot"></span></div>
+      <p>ผู้ช่วยอัจฉริยะประจำชุมชน APES พร้อมช่วยค้นหาและตอบคำถาม</p>
+      <a href="game-center.html" class="neo-button">เปิดใช้งาน NEO <span>↗</span></a>
+    </section>
+    <section class="right-card">
+      <div class="right-title"><h3>สำรวจ APES</h3><span>✦</span></div>
+      <a class="quick-link" href="game-center.html"><span class="quick-icon">🎮</span><span><b>Game Center</b><small>สนามแข่งขันของคุณ</small></span><i>↗</i></a>
+      <a class="quick-link" href="buy-gold.html"><span class="quick-icon gold-icon">✦</span><span><b>เติม Gold</b><small>จัดการเหรียญของคุณ</small></span><i>↗</i></a>
+      <a class="quick-link" href="othello.html"><span class="quick-icon">⚫</span><span><b>Othello Battle</b><small>เกมวางแผน</small></span><i>↗</i></a>
+    </section>
+    <section class="right-card trends">
+      <div class="right-title"><h3>กำลังเป็นที่สนใจ</h3><span>↗</span></div>
+      <div class="trend-item"><small>COMMUNITY</small><b>#APESCommunity</b><span>พื้นที่ใหม่ของสมาชิก</span></div>
+      <div class="trend-item"><small>GAMING</small><b>#PlayAndCompete</b><span>พบกันในสนามเกม</span></div>
+      <div class="trend-item"><small>CREATIVE</small><b>#CreateWithAPES</b><span>แบ่งปันผลงานของคุณ</span></div>
+    </section>
+    <div class="right-footer">เกี่ยวกับ · กติกาชุมชน · ความเป็นส่วนตัว<br>APES © 2026</div>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/apes-route-guard.js?v=1"></script>
+<script src="assets/apes-social.js?v=1"></script>
+</body>
+</html>
