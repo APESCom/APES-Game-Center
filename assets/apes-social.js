@@ -252,7 +252,8 @@
     neoChatInput.focus();
   };
   neoLaunchButton.addEventListener("click", openNeoChat);
-  $("neoChatHide").addEventListener("click", () => { neoChatPanel.hidden = true; });
+  $("neoChatHide").addEventListener("click", (event) => { event.preventDefault(); event.stopPropagation(); neoChatPanel.hidden = true; });
+  neoChatPanel.addEventListener("click", (event) => event.stopPropagation());
   neoLaunchButton.addEventListener("dblclick", openNeoChat);
   neoCharacterDisplay.addEventListener("click", (event) => {
     if (event.target.closest("#neoCloseButton")) return;
