@@ -1084,6 +1084,9 @@
       const expandedReplies = new Set();
       const replyForms = new Set();
       let commentForm = null;
+      let commentToggle = null;
+      const getThreadCommentCount = () => rootComments.length +
+        Array.from(repliesByParent.values()).reduce((sum, items) => sum + items.length, 0);
       const addThreadComment = comment => {
         if (comment.parent_id) {
           if (!repliesByParent.has(comment.parent_id)) repliesByParent.set(comment.parent_id, []);
@@ -1168,6 +1171,7 @@
       threadCommentCallbacks.callbacksFor = submissionCallbacks;
       const renderThread = () => {
         thread.replaceChildren();
+        if (commentToggle) commentToggle.textContent = "💬 ความคิดเห็น " + getThreadCommentCount();
         rootComments.slice(0, visibleRoots).forEach(comment => {
           thread.append(renderCommunityComment(group, post, comment, repliesByParent.get(comment.id) || [],
             profiles, manager, member, commentReactionMap, expandedReplies, replyForms, renderThread,
@@ -1187,6 +1191,11 @@
         }
         if (commentForm) thread.append(commentForm);
       };
+      commentToggle = actionButton("💬 ความคิดเห็น " + getThreadCommentCount(),
+        "toggle-comments", "community-comment-toggle");
+      commentToggle.addEventListener("click", () => { thread.hidden = !thread.hidden; });
+      thread.hidden = true;
+      actions.append(commentToggle);
       if (member) {
         const form = el("form", "community-comment-form");
         form.dataset.rootCommentForm = "true";
