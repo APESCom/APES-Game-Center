@@ -20,6 +20,11 @@ async function boot(){
  await loadFriends();
  await loadConversations();
  subscribeMemberships();
+ const requestedConversation=new URLSearchParams(location.search).get("conversation");
+ if(requestedConversation){await openConversation(requestedConversation);history.replaceState(null,"","messenger.html");}
+ const acceptButton=$("acceptMessageRequest"),declineButton=$("declineMessageRequest");
+ acceptButton.addEventListener("click",acceptMessageRequest);
+ declineButton.addEventListener("click",declineMessageRequest);
  $("newChatToggle").addEventListener("click",()=>togglePanel("newChatPanel"));
  $("newGroupToggle").addEventListener("click",()=>togglePanel("newGroupPanel"));
  $("emptyNewChat").addEventListener("click",()=>togglePanel("newChatPanel"));
@@ -62,6 +67,7 @@ async function loadConversations(){
  (messages||[]).forEach(m=>{if(!latest.has(m.conversation_id))latest.set(m.conversation_id,m)});
  state.conversations=(conversations||[]).map(c=>({...c,myMember:(myRows||[]).find(m=>m.conversation_id===c.id),members:state.members.get(c.id)||[],lastMessage:latest.get(c.id)||null})).sort((a,b)=>new Date(b.lastMessage?.created_at||b.created_at)-new Date(a.lastMessage?.created_at||a.created_at));
  renderConversations();
+ renderMessageRequests();
 }
 function conversationName(c){
  if(c.conversation_type==="group")return c.title||"กลุ่ม APES";
@@ -76,7 +82,7 @@ function conversationAvatar(c){
 }
 function renderConversations(){
  const query=$("conversationSearch").value.trim().toLowerCase();
- const rows=state.conversations.filter(c=>conversationName(c).toLowerCase().includes(query));
+ const rows=state.conversations.filter(c=>c.request_status==="accepted"&&conversationName(c).toLowerCase().includes(query));
  $("conversationCount").textContent=String(rows.length);
  if(!rows.length){$("conversationList").innerHTML='<div class="messenger-loading">'+(state.conversations.length?"ไม่พบบทสนทนาที่ค้นหา":"ยังไม่มีข้อความ เริ่มแชทกับเพื่อนของคุณได้เลย")+'</div>';return}
  $("conversationList").innerHTML=rows.map(c=>{
@@ -86,6 +92,32 @@ function renderConversations(){
   return '<button type="button" class="conversation-item '+(state.selected?.id===c.id?"active":"")+'" data-conversation="'+c.id+'">'+conversationAvatar(c)+'<span class="conversation-info"><span class="conversation-info-top"><b>'+esc(conversationName(c))+'</b><time>'+shortTime(last?.created_at||c.created_at)+'</time></span><span class="conversation-preview"><span>'+esc(preview)+'</span>'+(unread?'<i class="unread-badge">ใหม่</i>':"")+'</span></span></button>'
  }).join("");
  $("conversationList").querySelectorAll("[data-conversation]").forEach(btn=>btn.addEventListener("click",()=>openConversation(btn.dataset.conversation)));
+}
+function renderMessageRequests(){
+ const incoming=state.conversations.filter(c=>c.conversation_type==="direct"&&c.request_status==="pending"&&c.requester_id!==state.user.id);
+ const outgoing=state.conversations.filter(c=>c.conversation_type==="direct"&&c.request_status==="pending"&&c.requester_id===state.user.id);
+ $("requestCount").textContent=String(incoming.length);
+ $("sentRequestCount").textContent=String(outgoing.length);
+ const draw=(rows,boxId,emptyText)=>{const box=$(boxId);if(!rows.length){box.innerHTML='<div class="messenger-loading">'+emptyText+'</div>';return}
+ box.innerHTML=rows.map(c=>{const other=c.members.find(m=>m.user_id!==state.user.id);const p=other?profile(other.user_id):profile(state.user.id);const last=c.lastMessage;return '<button type="button" class="conversation-item request-item" data-request-conversation="'+c.id+'">'+avatarMarkup(p,"conversation-avatar")+'<span class="conversation-info"><span class="conversation-info-top"><b>'+esc(p.display_name||"สมาชิก APES")+'</b><time>'+shortTime(last?.created_at||c.created_at)+'</time></span><span class="conversation-preview">'+esc(last?.body||"ส่งคำขอข้อความ")+'</span></span></button>'}).join("");
+ box.querySelectorAll("[data-request-conversation]").forEach(btn=>btn.addEventListener("click",()=>openConversation(btn.dataset.requestConversation)));
+ };
+ draw(incoming,"messageRequestList","ไม่มีคำขอข้อความใหม่");
+ draw(outgoing,"sentRequestList","ไม่มีคำขอที่รอตอบรับ");
+}
+async function acceptMessageRequest(){
+ if(!state.selected)return;
+ const {error}=await db.rpc("apes_accept_message_request",{p_conversation_id:state.selected.id});
+ if(error){showError(error,"ยอมรับคำขอไม่สำเร็จ");return}
+ await loadConversations();await openConversation(state.selected.id);toast("ยอมรับคำขอข้อความแล้ว");
+}
+async function declineMessageRequest(){
+ if(!state.selected)return;
+ const id=state.selected.id;
+ const {error}=await db.rpc("apes_decline_message_request",{p_conversation_id:id});
+ if(error){showError(error,"ปฏิเสธคำขอไม่สำเร็จ");return}
+ state.selected=null;$("chatActive").hidden=true;$("chatEmpty").hidden=false;
+ await loadConversations();toast("ปฏิเสธคำขอข้อความแล้ว");
 }
 function togglePanel(id){const panel=$(id),willOpen=panel.hidden; $("newChatPanel").hidden=true;$("newGroupPanel").hidden=true;panel.hidden=!willOpen;if(willOpen){const input=panel.querySelector("input");input?.focus();if(id==="newGroupPanel")renderFriendSearch($("groupFriendSearch").value,true)}}
 function renderFriendSearch(value,forGroup){
@@ -121,10 +153,25 @@ async function openConversation(id){
  $("chatEmpty").hidden=true;$("chatActive").hidden=false;
  $("chatTitle").textContent=conversationName(c);
  const other=c.members.filter(m=>m.user_id!==state.user.id);
- $("chatSubtitle").textContent=c.conversation_type==="group"?(c.members.length+" สมาชิก"):"แชทส่วนตัวกับเพื่อน";
+ const isPending=c.conversation_type==="direct"&&c.request_status==="pending";
+ const isIncoming=isPending&&c.requester_id!==state.user.id;
+ $("chatSubtitle").textContent=c.conversation_type==="group"?(c.members.length+" สมาชิก"):isIncoming?"คำขอข้อความจากสมาชิกที่ยังไม่ใช่เพื่อน":isPending?"ส่งคำขอแล้ว · รอการตอบรับ":"แชทส่วนตัว";
+ $("messageRequestBanner").hidden=!isPending;
+ $("messageRequestActions").hidden=!isIncoming;
+ $("messageRequestBanner").textContent=isIncoming?"บุคคลนี้ยังไม่ใช่เพื่อนของคุณ หากยอมรับคำขอ คุณจะสามารถสนทนากันได้ตามปกติ":isPending?"คำขอข้อความของคุณกำลังรอการตอบรับ":"";
+ $("messageRequestBanner").classList.toggle("incoming",isIncoming);
+ $("messageForm").hidden=isIncoming||(c.request_status==="declined");
+ $("messageInput").disabled=isIncoming||(isPending&&state.requesterHasSent);
+ $("sendMessageButton").disabled=isIncoming||(isPending&&state.requesterHasSent);
+ if(isIncoming){$("messageInput").placeholder="ยอมรับคำขอก่อนจึงจะตอบกลับได้";}
+ else if(isPending){$("messageInput").placeholder="ส่งข้อความแรกเพื่อเริ่มคำขอ";}
+ else{$("messageInput").placeholder="พิมพ์ข้อความ...";}
  if(c.conversation_type==="group"){$("chatAvatar").textContent="♧";$("chatAvatar").classList.add("group");}
  else{const p=other[0]?profile(other[0].user_id):profile(state.user.id);$("chatAvatar").classList.remove("group");if(p.avatar_url)$("chatAvatar").innerHTML='<img src="'+esc(p.avatar_url)+'" alt="">';else $("chatAvatar").textContent=initials(p.display_name)}
- clearReply();await loadMessages(id);await markRead(id);renderConversations();subscribeMessages(id);
+ clearReply();await loadMessages(id);
+ state.requesterHasSent=state.messages.some(m=>m.sender_id===state.user.id);
+ if(isPending&&state.requesterHasSent){$("messageInput").disabled=true;$("sendMessageButton").disabled=true;$("messageInput").placeholder="ส่งคำขอแล้ว รอผู้รับตอบรับ";}
+ await markRead(id);renderConversations();renderMessageRequests();subscribeMessages(id);
 }
 async function loadMessages(id){
  $("messageList").innerHTML='<div class="messenger-loading">กำลังโหลดข้อความ...</div>';
@@ -163,7 +210,8 @@ async function sendMessage(event){
  if(error){showError(error,"ส่งข้อความไม่สำเร็จ");return}
  $("messageInput").value="";clearReply();
  if(data&&!state.messages.some(m=>m.id===data.id)){state.messages.push(data);renderMessages()}
- await markRead(state.selected.id);await loadConversations();
+ await markRead(state.selected.id);await loadConversations();renderMessageRequests();
+ if(state.selected.request_status==="pending"){state.requesterHasSent=true;$("messageInput").disabled=true;$("sendMessageButton").disabled=true;$("messageInput").placeholder="ส่งคำขอแล้ว รอผู้รับตอบรับ";}
 }
 function subscribeMessages(id){
  if(state.channel){db.removeChannel(state.channel);state.channel=null}
