@@ -653,3 +653,75 @@
   color:#000!important;
 }
 
+
+
+/* APES SOCIAL FINAL COLOR SEPARATION v17 */
+/* Post cards stay emerald green; only the comment thread becomes white. */
+.apes-feed-post-card .community-comment-list,
+.community-post-card .community-comment-list,
+.community-post-content-panel .community-comment-list {
+  background:#fff!important;
+  background-image:none!important;
+  color:#111!important;
+  border:1px solid #e5e7e6!important;
+  border-radius:12px!important;
+  padding:12px!important;
+}
+.apes-feed-post-card .community-comment-list .community-comment-item,
+.apes-feed-post-card .community-comment-list .community-comment-reply,
+.community-post-card .community-comment-list .community-comment-item,
+.community-post-card .community-comment-list .community-comment-reply,
+.community-post-content-panel .community-comment-list .community-comment-item,
+.community-post-content-panel .community-comment-list .community-comment-reply,
+.apes-feed-post-card .community-comment-list .community-comment-body,
+.community-post-card .community-comment-list .community-comment-body,
+.community-post-content-panel .community-comment-list .community-comment-body,
+.apes-feed-post-card .community-comment-list .community-comment-replies,
+.community-post-card .community-comment-list .community-comment-replies,
+.community-post-content-panel .community-comment-list .community-comment-replies {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#111!important;
+  border-color:#e5e7e6!important;
+  box-shadow:none!important;
+}
+.apes-feed-post-card .community-comment-list *,
+.community-post-card .community-comment-list *,
+.community-post-content-panel .community-comment-list * {
+  color:#111!important;
+}
+.apes-feed-post-card .community-comment-list input,
+.apes-feed-post-card .community-comment-list textarea,
+.community-post-card .community-comment-list input,
+.community-post-card .community-comment-list textarea,
+.community-post-content-panel .community-comment-list input,
+.community-post-content-panel .community-comment-list textarea,
+.apes-feed-post-card .community-comment-toggle,
+.community-post-card .community-comment-toggle,
+.community-post-content-panel .community-comment-toggle,
+.apes-feed-post-card .community-comment-list button,
+.community-post-card .community-comment-list button,
+.community-post-content-panel .community-comment-list button {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#111!important;
+  border:1px solid #dedede!important;
+  box-shadow:none!important;
+}
+.apes-feed-post-card .community-comment-list input::placeholder,
+.apes-feed-post-card .community-comment-list textarea::placeholder,
+.community-post-card .community-comment-list input::placeholder,
+.community-post-card .community-comment-list textarea::placeholder,
+.community-post-content-panel .community-comment-list input::placeholder,
+.community-post-content-panel .community-comment-list textarea::placeholder {
+  color:#666!important;
+  opacity:1!important;
+}
+/* Keep the main post surface green with white text. */
+.apes-feed-post-card,
+.apes-feed-post-card.community-post-card,
+.community-post-card {
+  background:linear-gradient(148deg,#17613b 0%,#10462b 62%,#0c3521 100%)!important;
+}
