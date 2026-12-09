@@ -397,8 +397,8 @@
       olderList.hidden = !expandedOlder || older.length === 0;
       olderToggle.hidden = older.length === 0;
       olderToggle.textContent = expandedOlder
-        ? "ซ่อนความคิดเห็นก่อนหน้า"
-        : "ดูความคิดเห็นก่อนหน้าอีก " + older.length + " รายการ";
+        ? "ซ่อนความคิดเห็น"
+        : "ดูความคิดเห็นทั้งหมด " + older.length + " รายการ";
       latestWrap.replaceChildren(rootRows[0] ? renderRow(rootRows[0]) : make("p", "community-empty", "ยังไม่มีความคิดเห็น"));
       panel.replaceChildren();
       panel.append(olderToggle, olderList, latestWrap, rootForm);
