@@ -930,16 +930,18 @@
           imageGrid.append(video);
           return;
         }
-        const link = el("a", "community-post-image-link");
-        link.href = item.signedUrl;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
+        const link = el("button", "apes-feed-image-button community-post-image-link");
+        link.type = "button";
         const image = el("img");
         image.src = item.signedUrl;
         image.alt = "ภาพประกอบโพสต์ " + (index + 1);
         image.loading = "lazy";
         image.decoding = "async";
         link.append(image);
+        link.addEventListener("click", () => {
+          if (window.apesShowFeedImage) window.apesShowFeedImage(item.signedUrl, image.alt);
+          else window.open(item.signedUrl, "_blank", "noopener");
+        });
         imageGrid.append(link);
       });
       contentPanel.append(imageGrid);
