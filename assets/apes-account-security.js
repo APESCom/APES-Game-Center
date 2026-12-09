@@ -71,10 +71,14 @@
         section.append(el("p","apes-security-note",factors.length+" อุปกรณ์/แอปยืนยันตัวตนที่ลงทะเบียนไว้"));
         section.append(button("＋ เพิ่มแอป Authenticator สำรอง","apes-security-secondary",()=>startEnrollment("APES Backup Authenticator")));
         const codeStatus = await client.auth.mfa.recoveryCodes.getStatus().catch(()=>({data:null,error:{}}));
-        const backup = el("p","apes-security-note",codeStatus?.data
-          ? "ระบบมีชุดรหัสสำรองสำหรับกรณีโทรศัพท์หายแล้ว"
-          : "ควรสร้างรหัสสำรองและเก็บไว้นอกโทรศัพท์");
-        section.append(backup);
+        const remainingCodes = Number(codeStatus?.data?.remaining ?? 0);
+        const hasUnusedBackupCodes = Number.isFinite(remainingCodes) && remainingCodes > 0;
+        const backupMessage = hasUnusedBackupCodes
+          ? "มีรหัสสำรองที่ยังไม่ใช้เหลือ " + remainingCodes + " รหัส"
+          : codeStatus?.data
+            ? "รหัสสำรองถูกใช้หมดแล้ว กรุณาสร้างชุดใหม่"
+            : "ยังไม่มีรหัสสำรอง หรือระบบรหัสสำรองยังไม่เปิดในโครงการนี้";
+        section.append(el("p","apes-security-note",backupMessage));
         section.append(button("สร้าง / เปลี่ยนรหัสสำรอง","apes-security-secondary",generateRecoveryCodes));
         section.append(button("ปิด Authenticator","apes-security-danger",disableMfa));
       }
