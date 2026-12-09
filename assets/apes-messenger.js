@@ -11,6 +11,16 @@ const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;
 const timeLabel=value=>{const d=new Date(value);if(!Number.isFinite(d.getTime()))return"";return d.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"})};
 const shortTime=value=>{const d=new Date(value),now=new Date();if(d.toDateString()===now.toDateString())return timeLabel(value);return d.toLocaleDateString("th-TH",{day:"numeric",month:"short"})};
 const profile=id=>state.profiles.get(id)||{id,display_name:"สมาชิก APES",avatar_url:null};
+function notifyParentActiveChat(conversation,p){
+ try{
+  if(window.parent&&window.parent!==window)window.parent.postMessage({
+   type:"apes-messenger-active-chat",conversationId:conversation.id,
+   displayName:p?.display_name||conversation.title||"กลุ่ม APES",
+   avatarUrl:conversation.conversation_type==="direct"?(p?.avatar_url||null):null,
+   isGroup:conversation.conversation_type==="group"
+  },location.origin);
+ }catch(error){console.warn("Could not notify APES dock",error)}
+}
 function syncVisibleViewport(){
  const height=window.visualViewport?.height||window.innerHeight;
  document.documentElement.style.setProperty("--apes-visual-height",Math.max(240,height)+"px");
@@ -205,8 +215,8 @@ async function openConversation(id){
  if(isIncoming){$("messageInput").placeholder="ยอมรับคำขอก่อนจึงจะตอบกลับได้";}
  else if(isPending){$("messageInput").placeholder="ส่งข้อความแรกเพื่อเริ่มคำขอ";}
  else{$("messageInput").placeholder="พิมพ์ข้อความ...";}
- if(c.conversation_type==="group"){$("chatAvatar").textContent="♧";$("chatAvatar").classList.add("group");}
- else{const p=other[0]?profile(other[0].user_id):profile(state.user.id);$("chatAvatar").classList.remove("group");if(p.avatar_url)$("chatAvatar").innerHTML='<img src="'+esc(p.avatar_url)+'" alt="">';else $("chatAvatar").textContent=initials(p.display_name)}
+ if(c.conversation_type==="group"){$("chatAvatar").textContent="♧";$("chatAvatar").classList.add("group");notifyParentActiveChat(c,{display_name:c.title||"กลุ่ม APES",avatar_url:null})}
+ else{const p=other[0]?profile(other[0].user_id):profile(state.user.id);$("chatAvatar").classList.remove("group");if(p.avatar_url)$("chatAvatar").innerHTML='<img src="'+esc(p.avatar_url)+'" alt="">';else $("chatAvatar").textContent=initials(p.display_name);notifyParentActiveChat(c,p)}
  clearReply();await loadMessages(id);
  state.requesterHasSent=state.messages.some(m=>m.sender_id===state.user.id);
  if(isPending&&state.requesterHasSent){$("messageInput").disabled=true;$("sendMessageButton").disabled=true;$("messageInput").placeholder="ส่งคำขอแล้ว รอผู้รับตอบรับ";}
