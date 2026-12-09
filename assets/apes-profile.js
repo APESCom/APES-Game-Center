@@ -206,7 +206,9 @@
         img.dataset.apesPhoto = "1"; img.dataset.src = profile.avatar_url; img.dataset.alt = "รูปโปรไฟล์ " + name;
       }
       const title = el("div", "apes-view-title");
-      title.append(el("h2", "", name), el("small", "", profile.username ? "@" + profile.username : "สมาชิก APES"));
+      const profileHeading = el("h2", "", name);
+      profileHeading.id = "apesProfileTitle";
+      title.append(profileHeading, el("small", "", profile.username ? "@" + profile.username : "สมาชิก APES"));
       info.append(avatarNode, title);
       const stats = el("div", "apes-view-stats");
       const friendsButton = el("button", "", "เพื่อน " + counts.friends);
