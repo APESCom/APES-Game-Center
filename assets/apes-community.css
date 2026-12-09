@@ -226,3 +226,74 @@
  .community-group-bookmark-tab{font-size:9px}
  .community-group-image-button{top:8px;right:8px;font-size:9px}
 }
+
+
+/* Improve readability in APES post content, comment bubbles and comment fields. */
+.community-post-content-panel{
+  margin-top:12px;
+  padding:14px;
+  border:1px solid #e4e7e5;
+  border-radius:11px;
+  background:#fff;
+  color:#171717;
+}
+.community-post-content-panel .community-post-body{
+  margin:0 0 13px;
+  color:#171717;
+}
+.community-post-content-panel .community-post-actions{
+  border-bottom-color:#e2e5e3;
+}
+.community-post-content-panel .community-reaction-count{
+  border-color:#e0e3e1;
+  background:#f4f6f5;
+  color:#242424;
+}
+.community-post-content-panel .community-reaction-trigger{
+  border-color:#cbd8cf;
+  background:#edf6f0;
+  color:#173c28;
+}
+.community-post-content-panel .community-reaction-trigger.selected{
+  border-color:#edb4c0;
+  background:#fff0f3;
+  color:#7b1f37;
+}
+.community-comment-item,
+.community-comment-reply{
+  padding:8px;
+  border:1px solid #e6e8e7;
+  border-radius:10px;
+  background:#fff;
+  color:#171717;
+}
+.community-comment-body{
+  background:transparent;
+  color:#171717;
+}
+.community-comment-body b,
+.community-comment-body p{
+  color:#171717;
+}
+.community-comment-reply-button,
+.community-comment-edit,
+.community-comment-like{
+  color:#245b3a;
+}
+.community-comment-reply-count,
+.community-comment-like-count{
+  color:#4e5b53;
+}
+.community-comment-form input{
+  border-color:#cbd2cd;
+  background:#fff;
+  color:#171717;
+}
+.community-comment-form input::placeholder{
+  color:#6b756e;
+  opacity:1;
+}
+.community-comment-form input:focus{
+  border-color:#319e62;
+  box-shadow:0 0 0 3px rgba(49,158,98,.12);
+}
