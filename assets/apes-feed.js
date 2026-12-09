@@ -280,6 +280,7 @@
       const fallback=node("p","community-empty","ระบบความคิดเห็นยังโหลดไม่พร้อม");
       return fallback;
     }
+    thread.element.classList.add("apes-feed-comment-thread");
     return thread.element;
   }
   function renderPost(post,reactionsList,comments,commentReactions,media) {
