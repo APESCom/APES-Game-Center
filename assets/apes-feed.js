@@ -134,6 +134,7 @@
     }
   }
   async function leaveLiveRoom() {
+    if(activeLiveRoom?.isHost) return endLiveRoom();
     if(activeLiveRoom?.room) await activeLiveRoom.room.disconnect();
     activeLiveRoom=null;
     if(liveLayer)liveLayer.hidden=true;
@@ -183,8 +184,8 @@
     } catch(error){toast(error.message||"เริ่มไลฟ์สดไม่สำเร็จ");}
     finally{button.disabled=false;button.textContent="🔴 ไลฟ์สด";}
   }
-  async function joinLive(post) {
-    try { await connectLive(post,false); }
+  async function joinLive(post,isHost=false) {
+    try { await connectLive(post,isHost); }
     catch(error){toast(error.message||"เข้าร่วมไลฟ์ไม่สำเร็จ");}
   }
   function mediaDuration(file) { return getDuration(file); }
@@ -299,10 +300,9 @@
     if(post.body)card.append(node("p","apes-feed-post-body",post.body));
     if(media.length)card.append(renderMedia(media));
     if(post.post_type==="live"&&post.live_status==="live") {
-      const join=node("button","apes-feed-join-live","▶ เข้าชมไลฟ์สด");join.type="button";join.addEventListener("click",()=>joinLive(post));card.append(join);
-      if(post.author_id===user?.id) {
-        const stop=node("button","apes-feed-stop-live","จบการถ่ายทอด");stop.type="button";stop.addEventListener("click",endLiveRoom);card.append(stop);
-      }
+      const isHost = post.author_id === user?.id;
+      const join=node("button","apes-feed-join-live",isHost?"▶ กลับเข้าห้องไลฟ์":"▶ เข้าชมไลฟ์สด");
+      join.type="button";join.addEventListener("click",()=>joinLive(post,isHost));card.append(join);
     }
     if(post.post_type==="live"&&post.live_status==="ended")card.append(node("p","apes-feed-live-ended","การถ่ายทอดสดนี้สิ้นสุดแล้ว"));
     const actions=node("div","apes-feed-post-actions");
