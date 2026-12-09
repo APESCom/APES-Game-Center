@@ -225,18 +225,26 @@
   const neoLaunchButton = $("neoLaunchButton");
   const neoCharacterDisplay = $("neoCharacterDisplay");
   const neoCloseButton = $("neoCloseButton");
+  const neoStatusDot = $("neoStatusDot");
+  const setNeoStatus = (visible) => {
+    neoStatusDot.classList.toggle("is-offline", !visible);
+    neoStatusDot.setAttribute("aria-label", visible ? "สถานะเปิด" : "สถานะปิด");
+    neoStatusDot.title = visible ? "สถานะเปิด" : "สถานะปิด";
+  };
   const neoVisibleKey = "apes_neo_companion_visible_v1";
   const saveNeoVisibility = (visible) => {
     try { localStorage.setItem(neoVisibleKey, visible ? "1" : "0"); } catch (error) {}
   };
   const showNeo = (persist = true) => {
     neoCharacterDisplay.hidden = false;
+    setNeoStatus(true);
     neoLaunchButton.setAttribute("aria-expanded", "true");
     neoLaunchButton.querySelector("span").textContent = "●";
     if (persist) saveNeoVisibility(true);
   };
   const hideNeo = () => {
     neoCharacterDisplay.hidden = true;
+    setNeoStatus(false);
     const chatPanel = document.getElementById("neoChatPanel");
     if (chatPanel) {
       chatPanel.hidden = true;
