@@ -805,3 +805,7 @@ body>.neo-chat-panel #neoChatResetPosition{width:28px;height:28px;flex:0 0 28px;
 /* APES MESSENGER entry in the social topbar. */
 .messenger-top-link{position:relative;width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(75,227,148,.25);border-radius:11px;background:#10271b;color:#4be394;font-size:19px;flex:0 0 auto}.messenger-top-link:hover{border-color:#4be394;background:#173b28}.messenger-top-link span{position:absolute;right:-5px;top:-6px;min-width:16px;height:16px;padding:0 4px;display:grid;place-items:center;border-radius:20px;background:#f05b63;color:white;font-size:9px;font-weight:900;border:2px solid #07170f}.messenger-top-link span[hidden]{display:none}
 @media(max-width:760px){.messenger-top-link{width:32px;height:32px;font-size:17px}.top-actions{gap:5px}}
+
+/* Profile-level Messenger shortcut */
+.apes-view-actions .apes-message-button{border:1px solid rgba(54,191,111,.42);background:linear-gradient(135deg,#174e32,#0d3020);color:#a9f5c4;border-radius:10px;padding:10px 15px;font-weight:800;cursor:pointer}
+.apes-view-actions .apes-message-button:hover{filter:brightness(1.18);transform:translateY(-1px)}
