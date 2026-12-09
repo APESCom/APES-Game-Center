@@ -160,3 +160,11 @@
  .community-comment-tools{padding-left:32px}
  .community-reply-form{margin-left:32px}
 }
+
+/* APES comment likes */
+.community-comment-like-tools{padding-left:36px;margin-top:-3px}
+.community-comment-like{border:0;background:transparent;color:#8fcda2;font-size:9px;font-weight:800;cursor:pointer}
+.community-comment-like.selected{color:#ff9fb5}
+.community-comment-like:disabled{opacity:.55;cursor:not-allowed}
+.community-comment-like-count{color:#7f9e89;font-size:9px}
+@media(max-width:430px){.community-comment-like-tools{padding-left:32px}}
