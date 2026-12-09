@@ -7,7 +7,7 @@
 <meta name="description" content="APES Social — เชื่อมต่อ เล่น และสร้างสรรค์ไปด้วยกัน">
 <title>APES • Social</title>
 <link rel="icon" href="assets/apes-monkey.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/apes-social.css?v=8">
+<link rel="stylesheet" href="assets/apes-social.css?v=9">
 </head>
 <body>
 <header class="topbar">
@@ -109,6 +109,14 @@
       <div class="market-grid"><article class="market-card card"><div class="market-art gold-art">✦</div><div><span class="game-kicker">DIGITAL CURRENCY</span><h3>เติม Gold</h3><p>เติมเหรียญ Gold ผ่านช่องทางชำระเงินของ APES และรอแอดมินตรวจสอบ</p><a class="primary-button link-button" href="buy-gold.html">ดูวิธีเติม Gold ↗</a></div></article><article class="market-card card"><div class="market-art sticker-art-large">🐵</div><div><span class="game-kicker">CREATOR ITEMS</span><h3>สติกเกอร์และไอเทม</h3><p>เตรียมพบกับสติกเกอร์และไอเทมตกแต่งโปรไฟล์จาก APES</p><a class="secondary-link" href="game-center.html">ดูเพิ่มเติม ↗</a></div></article></div>
       <div class="market-warning">การซื้อขายและแลกเปลี่ยนเหรียญจะทำงานตามกติกาและยอดเงินจริงที่ระบบตรวจสอบได้เท่านั้น</div>
     </section>
+    <section class="central-frame card" id="centralFrame" hidden aria-label="พื้นที่แสดงหน้าเว็บ">
+      <div class="central-frame-toolbar">
+        <button type="button" id="frameHomeButton" class="frame-home-button">← กลับหน้า APES</button>
+        <span id="framePageTitle">APES</span>
+        <button type="button" id="frameReloadButton" class="frame-reload-button" title="โหลดหน้านี้ใหม่">↻</button>
+      </div>
+      <iframe id="contentFrame" title="เนื้อหา APES" loading="eager" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>
+    </section>
   </main>
 
   <aside class="right-rail">
@@ -135,6 +143,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/apes-route-guard.js?v=1"></script>
-<script src="assets/apes-social.js?v=7"></script>
+<script src="assets/apes-social.js?v=8"></script>
 </body>
 </html>

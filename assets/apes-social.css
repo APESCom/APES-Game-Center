@@ -68,3 +68,16 @@
 .profile-image-actions{flex-wrap:nowrap;gap:5px;width:100%;padding:0 5px}
 .profile-image-actions .avatar-edit-button,
 .profile-image-actions .cover-edit-button{flex:0 1 auto;white-space:nowrap;padding:5px 8px;font-size:9px;min-width:0}
+
+/* APES central page router frame */
+.central-frame[hidden]{display:none!important}
+.main-column.frame-active>.welcome-strip,
+.main-column.frame-active>.section-tabs,
+.main-column.frame-active>.view-panel{display:none!important}
+.central-frame{display:flex;flex-direction:column;overflow:hidden;min-height:72vh;padding:0;border:1px solid rgba(75,227,148,.22);background:#07170f}
+.central-frame-toolbar{height:46px;min-height:46px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid var(--line);background:#10271a}
+.central-frame-toolbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d8eee0;font-size:11px;font-weight:800}
+.frame-home-button,.frame-reload-button{border:1px solid rgba(75,227,148,.24);border-radius:8px;background:rgba(75,227,148,.08);color:var(--green);font-size:10px;font-weight:800;padding:7px 10px;white-space:nowrap}
+.frame-reload-button{font-size:16px;line-height:14px;padding:7px 9px}
+.central-frame iframe{display:block;width:100%;height:calc(100vh - 245px);min-height:620px;border:0;background:#07170f}
+@media(max-width:760px){.central-frame{min-height:65vh}.central-frame-toolbar{gap:7px;padding:0 8px}.frame-home-button{padding:7px 8px;font-size:9px}.central-frame iframe{height:calc(100vh - 230px);min-height:560px}}
