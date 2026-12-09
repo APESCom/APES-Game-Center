@@ -7,7 +7,7 @@
 <meta name="description" content="APES MESSENGER — พูดคุยกับเพื่อนในชุมชน APES">
 <title>APES MESSENGER</title>
 <link rel="icon" href="assets/apes-monkey.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/apes-messenger.css?v=1">
+<link rel="stylesheet" href="assets/apes-messenger.css?v=2">
 </head>
 <body class="messenger-page">
 <header class="messenger-topbar">
@@ -37,6 +37,12 @@
       <button type="button" id="createGroupButton" class="create-group-button" disabled>สร้างกลุ่ม</button>
     </section>
     <label class="conversation-search"><span>⌕</span><input id="conversationSearch" type="search" placeholder="ค้นหาบทสนทนา..."></label>
+    <section class="message-requests-section">
+      <div class="conversation-list-heading request-heading">คำขอข้อความ <span id="requestCount">0</span></div>
+      <div id="messageRequestList" class="conversation-list request-list"><div class="messenger-loading">ไม่มีคำขอข้อความใหม่</div></div>
+      <div class="conversation-list-heading sent-request-heading">คำขอที่ส่ง <span id="sentRequestCount">0</span></div>
+      <div id="sentRequestList" class="conversation-list request-list"><div class="messenger-loading">ไม่มีคำขอที่รอตอบรับ</div></div>
+    </section>
     <div class="conversation-list-heading">ข้อความล่าสุด <span id="conversationCount">0</span></div>
     <div id="conversationList" class="conversation-list" aria-live="polite"><div class="messenger-loading">กำลังโหลดบทสนทนา...</div></div>
     <div class="messenger-sidebar-foot"><span class="secure-dot"></span> ข้อความส่วนตัวสำหรับสมาชิกในบทสนทนาเท่านั้น</div>
@@ -50,6 +56,11 @@
         <div class="chat-heading"><b id="chatTitle">สมาชิก APES</b><small id="chatSubtitle">บทสนทนาส่วนตัว</small></div>
         <span class="chat-secure-label">🔒 ส่วนตัว</span>
       </header>
+      <div class="message-request-banner" id="messageRequestBanner" hidden></div>
+      <div class="message-request-actions" id="messageRequestActions" hidden>
+        <button type="button" id="acceptMessageRequest" class="accept-request-button">✓ ยอมรับคำขอ</button>
+        <button type="button" id="declineMessageRequest" class="decline-request-button">ปฏิเสธ</button>
+      </div>
       <div class="chat-message-area">
         <div class="chat-date-label"><span>เริ่มบทสนทนา</span></div>
         <div id="messageList" class="message-list" aria-live="polite"><div class="messenger-loading">กำลังโหลดข้อความ...</div></div>
@@ -64,6 +75,6 @@
 </main>
 <div id="messengerToast" class="messenger-toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/apes-messenger.js?v=1"></script>
+<script src="assets/apes-messenger.js?v=2"></script>
 </body>
 </html>
