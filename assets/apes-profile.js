@@ -350,45 +350,86 @@
   async function renderContactSettings() {
     const panel = $("profileContactEditor");
     if (!panel) return;
-    panel.replaceChildren(el("p","apes-loading","กำลังโหลดการตั้งค่า..."));
-    const contacts = await getContacts(currentUser.id);
-    const byType = new Map(contacts.map(row => [row.contact_type,row]));
-    panel.replaceChildren();
-    contactTypes.forEach(type => {
-      const item = byType.get(type.key);
-      const row = el("div","apes-contact-edit-row");
-      const label = el("label","",type.label);
-      const input = el("input",""); input.type = type.key === "email" ? "email" : type.key === "phone" ? "tel" : "text";
-      input.maxLength = 200; input.placeholder = type.placeholder; input.value = item?.contact_value || "";
-      const select = visibilitySelect(item?.visibility || "private");
-      const save = el("button","apes-contact-save","บันทึก");
-      save.type = "button";
-      save.addEventListener("click",async () => {
-        save.disabled = true;
-        try {
-          const value = input.value.trim();
-          if (!value) {
-            const { error } = await client.from("profile_contact_items").delete()
-              .eq("user_id",currentUser.id).eq("contact_type",type.key);
-            if (error) throw error;
-            notify("ลบข้อมูล " + type.label + " แล้ว");
-          } else {
-            const { error } = await client.from("profile_contact_items").upsert({
-              user_id:currentUser.id,contact_type:type.key,contact_value:value,visibility:select.value,
-              updated_at:new Date().toISOString()
-            },{onConflict:"user_id,contact_type"});
-            if (error) throw error;
-            notify("บันทึก " + type.label + " แล้ว");
-          }
-          await refreshOwnContacts();
-          // Save succeeded: collapse the long contact editor and keep the compact preview visible.
-          panel.hidden = true;
-        } catch (error) { notify("บันทึกไม่สำเร็จ: " + error.message); }
-        finally { save.disabled = false; }
+    panel.replaceChildren(el("p","apes-loading","กำลังโหลดข้อมูลติดต่อ..."));
+    try {
+      const contacts = await getContacts(currentUser.id);
+      const byType = new Map(contacts.map(row => [row.contact_type,row]));
+      panel.replaceChildren();
+      const form = el("div","apes-contact-bulk-form");
+      const controls = new Map();
+      contactTypes.forEach(type => {
+        const item = byType.get(type.key);
+        const row = el("div","apes-contact-edit-row");
+        const label = el("label","",type.label);
+        const input = el("input","");
+        input.type = type.key === "email" ? "email" : type.key === "phone" ? "tel" : "text";
+        input.maxLength = 200;
+        input.placeholder = type.placeholder + " (เว้นว่าง = ไม่เปิดเผย)";
+        input.value = item?.contact_value || "";
+        const select = visibilitySelect(item?.visibility || "public");
+        select.disabled = !input.value.trim();
+        input.addEventListener("input",()=>{select.disabled = !input.value.trim();});
+        row.append(label,input,select);
+        form.append(row);
+        controls.set(type.key,{input,select});
       });
-      row.append(label,input,select,save); panel.append(row);
-    });
-    panel.append(el("p","apes-contact-note","แต่ละช่องทางตั้งสิทธิ์แยกกันได้ · ปิดกั้น/เฉพาะฉัน หมายถึงเห็นได้เฉพาะเจ้าของบัญชี"));
+      const note = el("p","apes-contact-note",
+        "กรอกเฉพาะช่องทางที่ต้องการให้คนอื่นติดต่อได้ ช่องที่เว้นว่างจะถูกลบออกจากโปรไฟล์ทันที ไม่แสดงแก่ใคร");
+      const save = el("button","apes-contact-bulk-save","บันทึกข้อมูลติดต่อทั้งหมด");
+      save.type = "button";
+      save.addEventListener("click",async()=>{
+        const contactsToSave = [];
+        for (const type of contactTypes) {
+          const control = controls.get(type.key);
+          let value = control.input.value.trim();
+          if (type.key === "phone" && value) {
+            value = value.replace(/[\s()-]/g,"");
+            if (!/^\+?\d{8,15}$/.test(value)) {
+              notify("กรุณาตรวจสอบรูปแบบเบอร์โทรศัพท์");
+              control.input.focus();
+              return;
+            }
+          }
+          if (type.key === "email" && value && !control.input.checkValidity()) {
+            notify("กรุณาตรวจสอบรูปแบบอีเมล");
+            control.input.focus();
+            return;
+          }
+          if (type.key === "website" && value) {
+            try {
+              const url = new URL(value);
+              if (!["http:","https:"].includes(url.protocol)) throw new Error("invalid protocol");
+            } catch (_) {
+              notify("กรุณากรอกเว็บไซต์ที่ขึ้นต้นด้วย http:// หรือ https://");
+              control.input.focus();
+              return;
+            }
+          }
+          contactsToSave.push({
+            contact_type:type.key,
+            contact_value:value,
+            visibility:control.select.value
+          });
+        }
+        save.disabled = true;
+        save.textContent = "กำลังบันทึก...";
+        try {
+          const {data,error} = await client.rpc("save_my_profile_contacts",{p_contacts:contactsToSave});
+          if (error) throw error;
+          await refreshOwnContacts();
+          panel.hidden = true;
+          notify("บันทึกข้อมูลติดต่อเรียบร้อยแล้ว");
+        } catch (error) {
+          notify("บันทึกไม่สำเร็จ: " + (error.message || "เกิดข้อผิดพลาด"));
+        } finally {
+          save.disabled = false;
+          save.textContent = "บันทึกข้อมูลติดต่อทั้งหมด";
+        }
+      });
+      panel.append(form,note,save);
+    } catch (error) {
+      panel.replaceChildren(el("p","apes-contact-empty","โหลดข้อมูลติดต่อไม่สำเร็จ: "+(error.message||"เกิดข้อผิดพลาด")));
+    }
   }
   async function refreshOwnContacts() {
     try {
