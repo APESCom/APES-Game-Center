@@ -204,7 +204,6 @@
     const submit=el("button","primary-button","โพสต์ในเพจ");submit.type="submit";
     const hint=el("small","","สูงสุด 5 ไฟล์ · รูป 5 MB/ไฟล์ · วิดีโอ 1 คลิป 50 MB / 60 วินาที");
     tools.append(imageButton,videoButton,submit,hint);
-    form.append(scheduleLabel);
     const chosen=[];
     const refresh=()=>{
       preview.replaceChildren();preview.hidden=!chosen.length;
@@ -237,7 +236,7 @@
     };
     imageInput.addEventListener("change",async()=>{const files=Array.from(imageInput.files||[]);imageInput.value="";await add(files,"image");});
     videoInput.addEventListener("change",async()=>{const files=Array.from(videoInput.files||[]);videoInput.value="";await add(files,"video");});
-    form.append(top,preview,imageInput,videoInput,tools);
+    form.append(top,preview,imageInput,videoInput,scheduleLabel,tools);
     form.addEventListener("submit",async event=>{
       event.preventDefault();
       const body=textarea.value.trim();
