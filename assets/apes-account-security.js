@@ -207,6 +207,9 @@
     const next=form.elements.next.value;
     const confirm=form.elements.confirm.value;
     if(next.length<12){notify("รหัสผ่านใหม่ต้องมีอย่างน้อย 12 ตัวอักษร");return;}
+    if(!/[a-z]/.test(next)||!/[A-Z]/.test(next)||!/[0-9]/.test(next)||!/[^A-Za-z0-9]/.test(next)){
+      notify("รหัสผ่านต้องมีตัวพิมพ์เล็ก ตัวพิมพ์ใหญ่ ตัวเลข และอักขระพิเศษ");return;
+    }
     if(next!==confirm){notify("รหัสผ่านใหม่ไม่ตรงกัน");return;}
     if(next===current){notify("รหัสผ่านใหม่ต้องไม่ซ้ำรหัสผ่านเดิม");return;}
     const submit=form.querySelector("button[type=submit]");
