@@ -18,14 +18,20 @@ create index if not exists community_feed_posts_created_idx on public.community_
 create index if not exists community_feed_posts_author_idx on public.community_feed_posts(author_id,created_at desc);
 create index if not exists community_feed_posts_live_idx on public.community_feed_posts(live_status,created_at desc) where post_type='live';
 alter table public.community_feed_posts enable row level security;
-grant select,insert,update,delete on public.community_feed_posts to authenticated;
+grant select,insert,delete on public.community_feed_posts to authenticated;
+revoke update on table public.community_feed_posts from authenticated;
+grant update (live_status, updated_at) on table public.community_feed_posts to authenticated;
+create unique index if not exists community_feed_one_active_live_per_author_idx
+  on public.community_feed_posts(author_id)
+  where post_type='live' and live_status='live';
 create policy "Members read accessible APES feed posts" on public.community_feed_posts for select to authenticated
 using (author_id=(select auth.uid()) or audience='public' or (audience='friends' and apes_internal.is_profile_friend(author_id)));
 create policy "Members create their own APES feed posts" on public.community_feed_posts for insert to authenticated
 with check (
   author_id=(select auth.uid())
-  and ((post_type='post' and live_room_name is null and live_status is null)
-    or (post_type='live' and live_room_name is not null and live_status='live'))
+  and post_type='post'
+  and live_room_name is null
+  and live_status is null
 );
 create policy "Authors update their own APES feed posts" on public.community_feed_posts for update to authenticated
 using (author_id=(select auth.uid())) with check (author_id=(select auth.uid()));
