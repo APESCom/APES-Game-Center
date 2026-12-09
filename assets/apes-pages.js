@@ -14,6 +14,33 @@
     if(value!==undefined&&value!==null)n.textContent=String(value);
     return n;
   };
+
+  function bangkokNowValue() {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).formatToParts(new Date());
+    const v = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    return `${v.year}-${v.month}-${v.day}T${v.hour}:${v.minute}`;
+  }
+  function scheduledAtFromInput(input) {
+    if (!input || !input.value) return null;
+    const value = new Date(input.value + ":00+07:00");
+    if (!Number.isFinite(value.getTime())) throw new Error("วันและเวลาที่ตั้งไว้ไม่ถูกต้อง");
+    if (value.getTime() <= Date.now()) throw new Error("กรุณาเลือกเวลาในอนาคตตามเวลาไทย");
+    return value.toISOString();
+  }
+  function setupScheduleInput(input) {
+    if (input) input.min = bangkokNowValue();
+  }
+  function scheduledPostLabel(value) {
+    return value
+      ? "🕒 ตั้งเวลาเผยแพร่ " + new Intl.DateTimeFormat("th-TH", {
+          timeZone: "Asia/Bangkok", dateStyle: "medium", timeStyle: "short"
+        }).format(new Date(value))
+      : "";
+  }
+
   const toast=message=>{
     const n=$("toast");
     if(!n){window.alert(message);return;}
@@ -67,7 +94,7 @@
       .eq("id",pageId).maybeSingle();
     if(error||!page){pageDetail.replaceChildren(el("p","community-empty","เปิดเพจไม่สำเร็จ"+(error?": "+error.message:"")));return;}
     const [{data:posts,error:postError},{data:followRow,error:followError},{data:profileRows,error:profileError}] = await Promise.all([
-      client.from("community_page_posts").select("id,page_id,author_id,body,is_pinned,created_at,updated_at")
+      client.from("community_page_posts").select("id,page_id,author_id,body,is_pinned,status,scheduled_at,created_at,updated_at")
         .eq("page_id",pageId).order("is_pinned",{ascending:false}).order("created_at",{ascending:false}).limit(60),
       client.from("community_page_followers").select("page_id").eq("page_id",pageId).eq("user_id",user.id).maybeSingle(),
       client.from("profiles").select("id,display_name,avatar_url").eq("id",page.created_by).maybeSingle()
@@ -172,9 +199,12 @@
     const tools=el("div","apes-page-composer-tools");
     const imageButton=el("button","soft-button","📷 แนบรูป");imageButton.type="button";imageButton.addEventListener("click",()=>imageInput.click());
     const videoButton=el("button","soft-button","🎬 แนบคลิป");videoButton.type="button";videoButton.addEventListener("click",()=>videoInput.click());
+    const scheduleLabel=el("label","apes-schedule-field","🕒 ตั้งเวลาโพสต์ (เวลาไทย)");
+    const scheduleInput=el("input","apes-schedule-input");scheduleInput.type="datetime-local";setupScheduleInput(scheduleInput);scheduleLabel.append(scheduleInput);
     const submit=el("button","primary-button","โพสต์ในเพจ");submit.type="submit";
     const hint=el("small","","สูงสุด 5 ไฟล์ · รูป 5 MB/ไฟล์ · วิดีโอ 1 คลิป 50 MB / 60 วินาที");
     tools.append(imageButton,videoButton,submit,hint);
+    form.append(scheduleLabel);
     const chosen=[];
     const refresh=()=>{
       preview.replaceChildren();preview.hidden=!chosen.length;
@@ -212,11 +242,13 @@
       event.preventDefault();
       const body=textarea.value.trim();
       if(!body&&!chosen.length){toast("เขียนข้อความหรือแนบไฟล์ก่อนโพสต์");return;}
-      submit.disabled=true;submit.textContent="กำลังเผยแพร่...";
+      let scheduledAt;
+      try{scheduledAt=scheduledAtFromInput(scheduleInput);}catch(error){toast(error.message);return;}
+      submit.disabled=true;submit.textContent=scheduledAt?"กำลังตั้งเวลา...":"กำลังเผยแพร่...";
       let postId=null;const uploaded=[];
       try{
         const {data:post,error}=await client.from("community_page_posts")
-          .insert({page_id:page.id,author_id:user.id,body}).select("id").single();
+          .insert({page_id:page.id,author_id:user.id,body,scheduled_at:scheduledAt}).select("id").single();
         if(error)throw error;postId=post.id;
         const mediaRows=[];
         for(let i=0;i<chosen.length;i++){
@@ -232,7 +264,8 @@
           if(insertMediaError)throw insertMediaError;
         }
         chosen.forEach(item=>URL.revokeObjectURL(item.previewUrl));chosen.splice(0,chosen.length);
-        toast("เผยแพร่โพสต์ของเพจแล้ว");
+        scheduleInput.value="";setupScheduleInput(scheduleInput);
+        toast(scheduledAt?"บันทึกโพสต์แล้ว จะเผยแพร่ตามเวลาที่ตั้งไว้":"เผยแพร่โพสต์ของเพจแล้ว");
         await openPage(page.id,false);
       }catch(error){
         console.error("APES page post:",error);
@@ -252,6 +285,7 @@
     if(pageProfile?.avatar_url){const img=el("img");img.src=pageProfile.avatar_url;img.alt="";avatar.replaceChildren(img);}
     const copy=el("div","apes-feed-author");
     copy.append(el("b","",page.name),el("small","",formatDate(post.created_at)));
+    if(post.status==="scheduled")copy.append(el("small","apes-scheduled-post-label",scheduledPostLabel(post.scheduled_at)));
     head.append(avatar,copy);
     if(post.is_pinned)head.append(el("span","community-pinned-label","📌 ปักหมุด"));
     if(owner){
