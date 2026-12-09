@@ -318,6 +318,8 @@
 
   // NEO chat uses the existing secured Supabase Edge Function; provider credentials stay server-side.
   const neoChatPanel = $("neoChatPanel");
+  // Keep the chat window independent from the draggable mascot layer.
+  document.body.appendChild(neoChatPanel);
   const neoChatMessages = $("neoChatMessages");
   const neoChatForm = $("neoChatForm");
   const neoChatInput = $("neoChatInput");
