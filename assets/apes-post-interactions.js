@@ -401,7 +401,7 @@
         : "ดูความคิดเห็นทั้งหมด " + older.length + " รายการ";
       latestWrap.replaceChildren(rootRows[0] ? renderRow(rootRows[0]) : make("p", "community-empty", "ยังไม่มีความคิดเห็น"));
       panel.replaceChildren();
-      panel.append(olderToggle, olderList, latestWrap, rootForm);
+      panel.append(latestWrap, olderToggle, olderList, rootForm);
       const count = countAll();
       if (typeof onCountChange === "function") onCountChange(count);
     }
