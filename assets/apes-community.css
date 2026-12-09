@@ -473,3 +473,88 @@
 @media(max-width:430px){
   .apes-feed-post-card,.apes-feed-post-card.community-post-card{padding:11px}
 }
+
+
+/* NEO AIR emerald surfaces for groups, feed posts and pages */
+.community-group-hero,
+.community-group-bookmark-bar,
+.community-action-bar,
+.community-create-form,
+.community-management-panel,
+.community-settings,
+.community-page-card,
+.community-card{
+  border-color:rgba(125,255,173,.25)!important;
+  background:linear-gradient(148deg,#1a633c 0%,#12482d 64%,#0e3924 100%)!important;
+  box-shadow:0 12px 28px rgba(0,0,0,.2),inset 0 1px 0 rgba(207,255,222,.045);
+}
+.community-group-cover{
+  background:radial-gradient(circle at 78% 28%,rgba(108,255,169,.24),transparent 29%),linear-gradient(120deg,#227548,#10412a 72%)!important;
+}
+.community-group-avatar-wrap{
+  border-color:#12442b;
+  background:linear-gradient(145deg,#45c77a,#155033);
+}
+.community-group-avatar-fallback{
+  background:radial-gradient(circle at 30% 20%,#63e997,#155033);
+  color:#effff4;
+}
+.community-group-bookmark-bar{
+  background:rgba(17,70,43,.97)!important;
+}
+.community-group-bookmark-tab:hover{background:rgba(89,239,143,.15)}
+.community-group-bookmark-tab.active{
+  background:linear-gradient(135deg,#a0ffc1,#42df85);
+  color:#07321b;
+  box-shadow:0 5px 16px rgba(48,225,120,.2);
+}
+.apes-page-hero{
+  border-color:rgba(125,255,173,.27);
+  background:linear-gradient(145deg,#1d6a42,#12482d 72%,#0d3924);
+  box-shadow:0 12px 28px rgba(0,0,0,.2);
+}
+.apes-page-hero-logo{
+  border-color:rgba(144,255,183,.42);
+  background:linear-gradient(145deg,#9affbb,#38c978);
+  color:#07331c;
+}
+.apes-page-owner-label{
+  background:rgba(87,237,139,.17);
+  color:#b5ffca;
+}
+.apes-feed-post-card,.apes-feed-post-card.community-post-card,.community-post-card{
+  border-color:rgba(124,255,171,.27)!important;
+  background:linear-gradient(148deg,#17613b 0%,#10462b 62%,#0c3521 100%)!important;
+  box-shadow:0 12px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(207,255,222,.045);
+}
+.community-post-actions,
+.apes-feed-post-actions.community-post-actions{
+  border-color:rgba(157,255,190,.2);
+}
+.community-comment-list .community-comment-body,
+.apes-shared-comment-thread .community-comment-body{
+  border:1px solid rgba(111,245,157,.13);
+  background:rgba(42,190,102,.12);
+}
+.community-comment-toggle,
+.community-comment-more,
+.apes-feed-comments-toggle{
+  border:1px solid rgba(117,255,166,.22);
+  background:rgba(50,205,108,.16);
+  color:#b0ffca;
+}
+.community-comment-toggle:hover,
+.community-comment-more:hover,
+.apes-feed-comments-toggle:hover{background:rgba(57,224,119,.24)}
+.apes-shared-comment-thread .community-comment-form textarea,
+.apes-shared-comment-thread .community-comment-form input,
+.community-comment-form input,
+.community-comment-form textarea{
+  border-color:rgba(131,255,173,.24);
+  background:#0d3421;
+  color:#f1fff5;
+}
+.community-comment-form input::placeholder,
+.community-comment-form textarea::placeholder{color:#9cc9ab}
+.community-post-content-panel .community-post-actions{border-color:rgba(157,255,190,.2)}
+.community-page-open-hint{color:#a5ffc2}
