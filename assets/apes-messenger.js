@@ -147,8 +147,9 @@ $("groupTitle").addEventListener("input",renderSelectedGroup);
 async function startDirect(targetId){
  const {data,error}=await db.rpc("apes_get_or_create_direct_conversation",{p_target_user:targetId});
  if(error){showError(error,"เปิดแชทส่วนตัวไม่สำเร็จ");return}
- $("newChatPanel").hidden=true;$("friendSearch").value="";
+ $("newChatPanel").hidden=true;$("newGroupPanel").hidden=true;$("friendSearch").value="";
  await loadConversations();await openConversation(data);
+
 }
 async function createGroup(){
  const title=$("groupTitle").value.trim();if(!title||!selectedGroup.size)return;
@@ -172,6 +173,7 @@ async function openConversation(id){
  $("messageRequestBanner").textContent=isIncoming?"บุคคลนี้ยังไม่ใช่เพื่อนของคุณ หากยอมรับคำขอ คุณจะสามารถสนทนากันได้ตามปกติ":isPending?"คำขอข้อความของคุณกำลังรอการตอบรับ":"";
  $("messageRequestBanner").classList.toggle("incoming",isIncoming);
  $("messageForm").hidden=isIncoming||(c.request_status==="declined");
+ $("messageForm").classList.toggle("composer-request-waiting",isPending&&!isIncoming);
  $("messageInput").disabled=isIncoming||(isPending&&state.requesterHasSent);
  $("sendMessageButton").disabled=isIncoming||(isPending&&state.requesterHasSent);
  if(isIncoming){$("messageInput").placeholder="ยอมรับคำขอก่อนจึงจะตอบกลับได้";}
@@ -182,6 +184,12 @@ async function openConversation(id){
  clearReply();await loadMessages(id);
  state.requesterHasSent=state.messages.some(m=>m.sender_id===state.user.id);
  if(isPending&&state.requesterHasSent){$("messageInput").disabled=true;$("sendMessageButton").disabled=true;$("messageInput").placeholder="ส่งคำขอแล้ว รอผู้รับตอบรับ";}
+ if(!isIncoming&&c.request_status!=="declined"){
+   $("messageForm").hidden=false;
+   $("messageInput").disabled=isPending&&state.requesterHasSent;
+   $("sendMessageButton").disabled=isPending&&state.requesterHasSent;
+   requestAnimationFrame(()=>{$("messageInput").focus({preventScroll:true});$("messageList").scrollTop=$("messageList").scrollHeight;});
+ }
  await markRead(id);renderConversations();renderMessageRequests();subscribeMessages(id);
 }
 async function loadMessages(id){
