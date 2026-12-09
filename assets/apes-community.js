@@ -854,8 +854,11 @@
     box.append(head);
     members.forEach(member => {
       const row = el("div", "community-member-row");
-      row.append(el("span", "community-person-avatar", initials(profileLabel(member.user_id, profiles))));
+      const memberAvatar = el("span", "community-person-avatar", initials(profileLabel(member.user_id, profiles)));
+      memberAvatar.dataset.apesProfileId = member.user_id; memberAvatar.classList.add("apes-profile-clickable");
+      row.append(memberAvatar);
       const copy = el("div", "community-person-copy");
+      copy.dataset.apesProfileId = member.user_id; copy.classList.add("apes-profile-clickable");
       copy.append(el("b", "", profileLabel(member.user_id, profiles)), el("small", "", roleLabel(member.role)));
       row.append(copy);
       const actions = el("div", "community-inline-actions");
@@ -886,7 +889,9 @@
     card.dataset.postId = post.id;
     const head = el("div", "community-post-head");
     const avatar = el("span", "community-person-avatar", initials(profileLabel(post.author_id, profiles)));
+    avatar.dataset.apesProfileId = post.author_id; avatar.classList.add("apes-profile-clickable");
     const author = el("div", "community-person-copy");
+    author.dataset.apesProfileId = post.author_id; author.classList.add("apes-profile-clickable");
     author.append(el("b", "", profileLabel(post.author_id, profiles)), el("small", "",
       shortDate(post.created_at) + (post.status === "pending" ? " · รออนุมัติ" : "")));
     head.append(avatar, author);
@@ -1210,9 +1215,13 @@
     wrap.dataset.commentId = comment.id;
     const row = el("div", "community-comment");
     const isPendingComment = String(comment.id).startsWith("pending-");
-    row.append(el("span", "community-comment-avatar", initials(profileLabel(comment.author_id, profiles))));
+    const commentAvatar = el("span", "community-comment-avatar", initials(profileLabel(comment.author_id, profiles)));
+    commentAvatar.dataset.apesProfileId = comment.author_id; commentAvatar.classList.add("apes-profile-clickable");
+    row.append(commentAvatar);
     const body = el("div", "community-comment-body");
-    body.append(el("b", "", profileLabel(comment.author_id, profiles)));
+    const commentAuthor = el("b", "", profileLabel(comment.author_id, profiles));
+    commentAuthor.dataset.apesProfileId = comment.author_id; commentAuthor.classList.add("apes-profile-clickable");
+    body.append(commentAuthor);
     const sticker = stickerFromBody(comment.body);
     if (sticker) {
       const momoSticker = window.apesStickers?.get(sticker.value);
