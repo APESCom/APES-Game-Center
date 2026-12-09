@@ -21,6 +21,7 @@ create table if not exists public.profile_friendships (
 );
 create index if not exists profile_friendships_low_status_idx on public.profile_friendships(user_low, status);
 create index if not exists profile_friendships_high_status_idx on public.profile_friendships(user_high, status);
+create index if not exists profile_friendships_requested_by_status_idx on public.profile_friendships(requested_by, status);
 
 alter table public.profile_friendships enable row level security;
 grant select, insert, update, delete on public.profile_friendships to authenticated;
