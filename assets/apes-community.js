@@ -91,10 +91,15 @@
   ];
   const stickerBody = value => "[[APES_STICKER:" + value + "]]";
   const stickerFromBody = body => {
-    const match = String(body || "").match(new RegExp("^\\[\\[APES_STICKER:([a-z0-9-]+)\\]\\]$"));
+    const momoSticker = window.apesStickers?.parse(body);
+    if (momoSticker) return momoSticker;
+    const match = String(body || "").match(/^\[\[APES_STICKER:([a-z0-9-]+)\]\]$/);
     return match ? STICKER_TYPES.find(item => item.value === match[1]) || null : null;
   };
   const createStickerComposer = onChoose => {
+    if (window.apesStickers) {
+      return window.apesStickers.createPicker({ onChoose, buttonLabel: "🎨 Momo" });
+    }
     const wrap = el("div", "community-sticker-composer");
     const toggle = actionButton("🎨 สติกเกอร์", "open-stickers", "community-sticker-toggle");
     toggle.setAttribute("aria-label", "เลือกสติกเกอร์");
@@ -1210,12 +1215,17 @@
     body.append(el("b", "", profileLabel(comment.author_id, profiles)));
     const sticker = stickerFromBody(comment.body);
     if (sticker) {
-      const stickerView = el("div", "community-comment-sticker");
-      stickerView.append(
-        el("span", "community-comment-sticker-art", sticker.emoji),
-        el("small", "", sticker.label)
-      );
-      body.append(stickerView);
+      const momoSticker = window.apesStickers?.get(sticker.value);
+      if (momoSticker) {
+        body.append(window.apesStickers.render(momoSticker));
+      } else {
+        const stickerView = el("div", "community-comment-sticker");
+        stickerView.append(
+          el("span", "community-comment-sticker-art", sticker.emoji),
+          el("small", "", sticker.label)
+        );
+        body.append(stickerView);
+      }
     } else {
       body.append(el("p", "", comment.body));
     }

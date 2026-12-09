@@ -740,6 +740,7 @@ footer{margin-left:var(--lobby-left);margin-right:var(--lobby-right);background:
 @media(max-width:480px){#goldPurchaseOverlay{padding:8px}#goldPurchaseDialog{width:min(360px,calc(100vw - 20px));height:min(560px,82vh);min-height:400px;border-radius:13px}}
 </style>
 <link rel="stylesheet" href="assets/neo-assistant.css?v=5">
+<link rel="stylesheet" href="assets/apes-stickers.css?v=1">
 <style>html.apes-auth-check body{visibility:hidden}</style><script>document.documentElement.classList.add('apes-auth-check')</script>
 </head>
 
@@ -1145,6 +1146,7 @@ footer{margin-left:var(--lobby-left);margin-right:var(--lobby-right);background:
                   </div>
                   <label for="worldChatContent">ข้อความ</label>
                   <textarea id="worldChatContent" rows="3" maxlength="400" required placeholder="เขียนข้อความถึงสมาชิก APES..."></textarea>
+                  <div id="worldChatStickerMount" class="apes-sticker-mount"></div>
                   <button id="worldChatPostButton" type="submit">โพสต์ลง World Chat</button>
                   <p id="worldChatPostStatus" class="world-chat-status" role="status"></p>
                 </form>
@@ -1314,6 +1316,7 @@ footer{margin-left:var(--lobby-left);margin-right:var(--lobby-right);background:
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/apes-route-guard.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="assets/apes-stickers.js?v=1"></script>
 <script>
 /* -------------------------------------------------------
    APES PLAYER CENTER — Supabase Auth
@@ -1367,6 +1370,37 @@ const worldChatRequestFields = document.getElementById("worldChatRequestFields")
 const worldChatCoinType = document.getElementById("worldChatCoinType");
 const worldChatCoinAmount = document.getElementById("worldChatCoinAmount");
 const worldChatContent = document.getElementById("worldChatContent");
+const worldChatStickerMount = document.getElementById("worldChatStickerMount");
+if (worldChatStickerMount && window.apesStickers) {
+  const worldChatStickerPicker = window.apesStickers.createPicker({
+    buttonLabel: "🎨 ส่งสติกเกอร์ Momo",
+    onChoose: sticker => {
+      if (worldChatType.value !== "message") {
+        worldChatPostStatus.textContent = "สติกเกอร์ใช้ได้กับข้อความทั่วไป กรุณาเปลี่ยนประเภทประกาศก่อน";
+        return;
+      }
+      worldChatStickerMount.querySelector(".apes-sticker-compose-preview")?.remove();
+      worldChatContent.value = window.apesStickers.marker(sticker.value);
+      worldChatContent.hidden = true;
+      const preview = document.createElement("div");
+      preview.className = "apes-sticker-compose-preview";
+      preview.append(window.apesStickers.render(sticker));
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "apes-sticker-compose-remove";
+      remove.textContent = "ลบสติกเกอร์";
+      remove.addEventListener("click", () => {
+        worldChatContent.value = "";
+        worldChatContent.hidden = false;
+        preview.remove();
+        worldChatContent.focus();
+      });
+      preview.append(remove);
+      worldChatStickerMount.append(preview);
+    }
+  });
+  worldChatStickerMount.append(worldChatStickerPicker);
+}
 const worldChatPostButton = document.getElementById("worldChatPostButton");
 const worldChatPostStatus = document.getElementById("worldChatPostStatus");
 const worldChatStatus = document.getElementById("worldChatStatus");
@@ -1588,7 +1622,9 @@ function renderWorldChat(messages) {
 
     const content = document.createElement("div");
     content.className = "world-chat-message-content";
-    content.textContent = item.content;
+    const chatSticker = window.apesStickers?.parse(item.content);
+    if (chatSticker) content.append(window.apesStickers.render(chatSticker));
+    else content.textContent = item.content;
     card.append(content);
 
     if (item.message_type === "help_request") {
@@ -2186,6 +2222,11 @@ worldChatType.addEventListener("change", () => {
   const isRequest = worldChatType.value === "help_request";
   worldChatRequestFields.hidden = !isRequest;
   worldChatCoinAmount.required = isRequest;
+  if (isRequest && String(worldChatContent.value).startsWith("[[APES_STICKER:")) {
+    worldChatContent.value = "";
+    worldChatContent.hidden = false;
+    worldChatStickerMount.querySelector(".apes-sticker-compose-preview")?.remove();
+  }
 });
 worldChatForm.addEventListener("submit", async event => {
   event.preventDefault();
