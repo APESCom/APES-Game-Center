@@ -52,3 +52,9 @@
 .profile-cover:after{z-index:0}
 .cover-edit-button{display:inline-flex;align-items:center;gap:5px;line-height:1.2;user-select:none}
 .cover-edit-button:hover{transform:translateY(-1px)}
+
+/* Place avatar and cover actions together beneath the profile picture */
+.profile-image-actions{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;margin:0 auto 8px;padding:0 8px}
+.profile-image-actions .avatar-edit-button{display:inline-flex;align-items:center;justify-content:center;margin:0;padding:7px 10px;white-space:nowrap}
+.profile-image-actions .cover-edit-button{position:static;display:inline-flex;align-items:center;justify-content:center;margin:0;padding:7px 10px;border:1px solid rgba(75,227,148,.35);border-radius:999px;background:rgba(75,227,148,.09);color:var(--green);font-size:10px;font-weight:850;white-space:nowrap;backdrop-filter:none;cursor:pointer}
+.profile-image-actions .cover-edit-button:hover{background:rgba(75,227,148,.17);border-color:var(--green)}
