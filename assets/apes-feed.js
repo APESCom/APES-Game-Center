@@ -56,6 +56,7 @@
     lightbox.querySelector("img").alt=alt||"ภาพโพสต์ APES";
     lightbox.hidden=false;
   }
+  window.apesShowFeedImage = showImage;
   function ensureLiveLayer() {
     if (liveLayer) return;
     liveLayer = node("div","apes-live-layer");
