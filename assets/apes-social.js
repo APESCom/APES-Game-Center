@@ -154,6 +154,8 @@
       const { data: updated, error: updateError } = await client.auth.updateUser({ data: { cover_url: coverUrl } });
       if (updateError) throw updateError;
       currentUser = updated.user || currentUser;
+      const { error: profileCoverError } = await client.from("profiles").update({ cover_url: coverUrl }).eq("id", currentUser.id);
+      if (profileCoverError) console.warn("Could not sync cover to public profile:", profileCoverError);
       setCover(coverUrl);
       toast("บันทึกภาพหน้าปกเรียบร้อยแล้ว");
     } catch (error) {
