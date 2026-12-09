@@ -366,7 +366,7 @@
         input.maxLength = 200;
         input.placeholder = type.placeholder + " (เว้นว่าง = ไม่เปิดเผย)";
         input.value = item?.contact_value || "";
-        const select = visibilitySelect(item?.visibility || "public");
+        const select = visibilitySelect(item?.visibility || "private");
         select.disabled = !input.value.trim();
         input.addEventListener("input",()=>{select.disabled = !input.value.trim();});
         row.append(label,input,select);
