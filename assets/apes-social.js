@@ -3,7 +3,7 @@
   const SUPABASE_URL = "https://kjnhcsyknsmaxvhylzup.supabase.co";
   const SUPABASE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, experimental: { recoveryCodes: true } }
   });
   window.apesSupabaseClient = client;
   const $ = id => document.getElementById(id);
