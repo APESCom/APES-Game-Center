@@ -184,14 +184,19 @@
     button.disabled=true;button.textContent="กำลังเตรียมห้องไลฟ์...";
     let postId=null;
     try {
-      const roomName="apes-"+crypto.randomUUID();
-      const {data,error}=await client.from("community_feed_posts").insert({
-        author_id:user.id,body:text,audience:"public",post_type:"live",
-        live_room_name:roomName,live_status:"live"
-      }).select("id,author_id,body,audience,post_type,live_room_name,live_status,created_at").single();
-      if(error)throw error;
-      postId=data.id;
-      try { await connectLive(data,true); }
+      const {data,error}=await client.functions.invoke("apes-start-live-session",{body:{title:text}});
+      if(error) {
+        let detail=data?.error||error.message||"ไม่สามารถสร้างห้องไลฟ์ได้";
+        try {
+          const payload=await error.context?.clone?.().json();
+          detail=payload?.error||payload?.message||detail;
+        } catch (_) {}
+        throw new Error(detail);
+      }
+      const post=data?.post;
+      if(!post?.id)throw new Error("ระบบไม่สามารถสร้างโพสต์ไลฟ์ได้");
+      postId=post.id;
+      try { await connectLive(post,true); }
       catch(error) {
         await client.from("community_feed_posts").delete().eq("id",postId).eq("author_id",user.id);
         postId=null;
