@@ -191,3 +191,8 @@ body.messenger-page{background:#f0f2f5;color:#1c1e21;font-family:Arial,system-ui
   .message-composer .composer-bottom{min-height:34px}
   .message-composer .composer-bottom button{width:34px;height:34px}
 }
+
+
+/* Ensure hidden request controls stay hidden despite the flex layout. */
+.message-request-actions[hidden],
+.message-request-banner[hidden]{display:none!important}
