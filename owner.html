@@ -62,6 +62,18 @@ th{color:var(--muted);font-weight:700}
 .role-cell{min-width:125px}
 .note{border-left:3px solid var(--amber);padding:10px 12px;background:#2a2519;border-radius:7px;color:#f4ddaa;font-size:12px;line-height:1.6;margin-top:12px}
 .hidden{display:none!important}
+.community-report-grid{display:grid;gap:11px;margin-top:13px}
+.community-report-card{display:grid;gap:10px;padding:14px;border:1px solid #3b5068;border-radius:12px;background:#102034}
+.community-report-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.community-report-head strong{font-size:14px;color:#fff}
+.community-report-head small,.community-report-meta{font-size:11px;color:var(--muted);line-height:1.65}
+.community-report-reason{display:inline-flex;align-items:center;width:max-content;padding:5px 9px;border:1px solid #835c38;border-radius:30px;background:#30271e;color:#ffdaaa;font-size:10px;font-weight:800}
+.community-report-snapshot{padding:10px 12px;border-left:3px solid var(--amber);border-radius:7px;background:#101d30;color:#dbe7f3;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.community-report-actions{display:flex;flex-wrap:wrap;gap:8px}
+.community-report-actions button{font-size:11px;padding:8px 11px}
+.community-report-filter{width:auto;min-width:155px}
+.community-report-summary{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.community-report-summary .pill{font-size:10px}
 footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.full{grid-column:auto}}
 @media(max-width:520px){main{padding:22px 13px 45px}.field-grid,.field-grid.three{grid-template-columns:1fr}.metrics{gap:8px}.metric{padding:13px}.metric strong{font-size:22px}.panel{padding:15px}.item{align-items:flex-start;flex-direction:column}.item-actions{justify-content:start}}
@@ -81,8 +93,8 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
   </section>
 
   <section class="panel login-wrap" id="loginPanel">
-    <h2>เข้าสู่ระบบเจ้าของ</h2>
-    <p class="small">ใช้บัญชีสมาชิก APES ที่ได้รับสิทธิ์ Owner เท่านั้น ระบบจะตรวจสิทธิ์จากฐานข้อมูลทุกครั้ง</p>
+    <h2>เข้าสู่ระบบผู้ดูแล</h2>
+    <p class="small">ใช้บัญชี APES ที่ได้รับสิทธิ์ Owner หรือ Moderator เท่านั้น ระบบจะตรวจสิทธิ์จากฐานข้อมูลทุกครั้ง</p>
     <form id="loginForm">
       <div><label for="email">อีเมลสมาชิก</label><input id="email" type="email" autocomplete="username" required></div>
       <div><label for="password">รหัสผ่าน</label><input id="password" type="password" autocomplete="current-password" required></div>
@@ -99,6 +111,27 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
       <div class="metric"><strong id="metricRedemptions">0</strong><span>รายการแลกรางวัล</span></div>
       <div class="metric"><strong id="metricProducts">0</strong><span>สินค้าที่เปิดขายด้วยเครดิต APES</span></div>
     </div>
+
+    <section class="panel full hidden" id="communityReportPanel">
+      <div class="hero">
+        <div><div class="eyebrow">APES COMMUNITY SAFETY</div><h2>รายงานโพสต์จากสมาชิก</h2>
+          <p class="small">ตรวจสอบโพสต์ที่ถูกรายงาน และบันทึกผลการดำเนินการของทีมแอดมิน</p></div>
+        <div class="top-actions">
+          <select id="communityReportFilter" class="community-report-filter" aria-label="กรองสถานะรายงาน">
+            <option value="pending">รอตรวจสอบ</option>
+            <option value="resolved">จัดการแล้ว</option>
+            <option value="dismissed">ยกเลิกรายงาน</option>
+            <option value="all">ทั้งหมด</option>
+          </select>
+          <button class="secondary" id="communityReportRefresh" type="button">รีเฟรชรายงาน</button>
+        </div>
+      </div>
+      <div class="community-report-summary" id="communityReportSummary"></div>
+      <div class="status" id="communityReportStatus" role="status"></div>
+      <div class="community-report-grid" id="communityReportsList" aria-live="polite">
+        <div class="empty">กำลังโหลดรายงาน...</div>
+      </div>
+    </section>
 
     <div class="layout">
       <section class="panel">
@@ -360,7 +393,9 @@ async function api(action, data = {}) {
       invalid_product_image_url: "URL รูปสินค้าต้องเป็น HTTPS",
       purchase_not_pending: "คำสั่งซื้อนี้ถูกจัดการไปแล้ว",
       member_not_found: "ไม่พบบัญชีสมาชิกด้วยอีเมลนี้",
-      last_owner_cannot_be_removed: "ไม่สามารถลบ Owner คนสุดท้ายของระบบได้"
+      last_owner_cannot_be_removed: "ไม่สามารถลบ Owner คนสุดท้ายของระบบได้",
+      community_admin_role_required: "เฉพาะ Owner หรือ Moderator เท่านั้นที่ตรวจสอบรายงานชุมชนได้",
+      community_report_not_pending: "รายงานนี้ถูกจัดการไปแล้ว กรุณารีเฟรชข้อมูล"
     };
     throw new Error(messages[code] || result?.error || error.message || "ระบบจัดการขัดข้อง");
   }
@@ -369,7 +404,9 @@ async function api(action, data = {}) {
       admin_access_required: "บัญชีนี้ยังไม่มีสิทธิ์ผู้ดูแล",
       owner_access_required: "คำสั่งนี้สำหรับ Owner เท่านั้น",
       member_not_found: "ไม่พบบัญชีสมาชิกด้วยอีเมลนี้",
-      last_owner_cannot_be_removed: "ไม่สามารถลบ Owner คนสุดท้ายของระบบได้"
+      last_owner_cannot_be_removed: "ไม่สามารถลบ Owner คนสุดท้ายของระบบได้",
+      community_admin_role_required: "เฉพาะ Owner หรือ Moderator เท่านั้นที่ตรวจสอบรายงานชุมชนได้",
+      community_report_not_pending: "รายงานนี้ถูกจัดการไปแล้ว กรุณารีเฟรชข้อมูล"
     };
     throw new Error(messages[result?.error] || result?.error || "ไม่สามารถดำเนินการได้");
   }
@@ -389,14 +426,159 @@ function showSession(session) {
   el("loginPanel").classList.add("hidden");
   loadDashboard();
 }
+const COMMUNITY_REPORT_REASON_LABELS = {
+  spam: "สแปม / โฆษณารบกวน",
+  abusive_language: "คำหยาบคาย / ไม่สุภาพ",
+  harassment: "คุกคาม / กลั่นแกล้ง",
+  hate_speech: "ถ้อยคำเกลียดชัง",
+  sexual_content: "เนื้อหาทางเพศไม่เหมาะสม",
+  violence: "ความรุนแรง",
+  bullying: "รังแก / ประจานบุคคล",
+  misinformation: "ข้อมูลหลอกลวง",
+  other: "อื่น ๆ"
+};
+const COMMUNITY_REPORT_STATUS_LABELS = {
+  pending: "รอตรวจสอบ", resolved: "จัดการแล้ว", dismissed: "ยกเลิกรายงาน"
+};
+function renderCommunityReports(data) {
+  const root = el("communityReportsList");
+  root.replaceChildren();
+  const counts = data.counts || {};
+  const summary = el("communityReportSummary");
+  summary.replaceChildren();
+  for (const [key, label] of [
+    ["pending", "รอตรวจสอบ"], ["resolved", "จัดการแล้ว"], ["dismissed", "ยกเลิกรายงาน"]
+  ]) {
+    const pill = document.createElement("span");
+    pill.className = "pill " + (key === "pending" && Number(counts[key] || 0) ? "warn" : "");
+    pill.textContent = label + ": " + fmt(counts[key] || 0);
+    summary.append(pill);
+  }
+  const reports = data.reports || [];
+  if (!reports.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "ไม่มีรายงานในสถานะนี้";
+    root.append(empty);
+    setStatus("communityReportStatus", "โหลดข้อมูลแล้ว • สิทธิ์ " + data.role, "good");
+    return;
+  }
+  for (const report of reports) {
+    const card = document.createElement("article");
+    card.className = "community-report-card";
+    const head = document.createElement("div");
+    head.className = "community-report-head";
+    const title = document.createElement("div");
+    const strong = document.createElement("strong");
+    strong.textContent = "รายงานโพสต์ #" + String(report.id).slice(0, 8);
+    const time = document.createElement("small");
+    time.textContent = dateTime(report.created_at);
+    title.append(strong, time);
+    const state = document.createElement("span");
+    state.className = "pill " + (report.status === "pending" ? "warn" : "good");
+    state.textContent = COMMUNITY_REPORT_STATUS_LABELS[report.status] || report.status;
+    head.append(title, state);
+    const meta = document.createElement("div");
+    meta.className = "community-report-meta";
+    meta.textContent = "ผู้รายงาน: " + (report.reporter_name || "สมาชิก APES") +
+      " • ผู้ถูกกล่าวถึง: " + (report.reported_user_name || "สมาชิก APES") +
+      " • กลุ่ม: " + (report.group_name_snapshot || "ไม่พบชื่อกลุ่ม");
+    const reason = document.createElement("span");
+    reason.className = "community-report-reason";
+    reason.textContent = COMMUNITY_REPORT_REASON_LABELS[report.reason] || report.reason;
+    const snapshot = document.createElement("div");
+    snapshot.className = "community-report-snapshot";
+    snapshot.textContent = report.post_body_snapshot || "[โพสต์ถูกลบไปแล้ว แต่ยังเก็บรายงานไว้]";
+    card.append(head, meta, reason, snapshot);
+    if (report.details) {
+      const details = document.createElement("p");
+      details.className = "small";
+      details.textContent = "รายละเอียดจากผู้รายงาน: " + report.details;
+      card.append(details);
+    }
+    if (report.admin_note) {
+      const note = document.createElement("p");
+      note.className = "small";
+      note.textContent = "บันทึกแอดมิน: " + report.admin_note;
+      card.append(note);
+    }
+    const actions = document.createElement("div");
+    actions.className = "community-report-actions";
+    if (report.post_id && report.group_id) {
+      const open = document.createElement("a");
+      open.href = "social.html#group=" + encodeURIComponent(report.group_id) +
+        "&post=" + encodeURIComponent(report.post_id);
+      open.target = "_blank";
+      open.rel = "noopener noreferrer";
+      open.className = "pill";
+      open.textContent = "เปิดโพสต์";
+      actions.append(open);
+    }
+    if (report.status === "pending") {
+      const resolve = document.createElement("button");
+      resolve.textContent = "ยืนยันจัดการแล้ว";
+      resolve.addEventListener("click", () => reviewCommunityReport(report.id, "resolved", resolve));
+      const dismiss = document.createElement("button");
+      dismiss.className = "secondary";
+      dismiss.textContent = "ปิดรายงาน";
+      dismiss.addEventListener("click", () => reviewCommunityReport(report.id, "dismissed", dismiss));
+      actions.append(resolve, dismiss);
+    }
+    card.append(actions);
+    root.append(card);
+  }
+  setStatus("communityReportStatus", "แสดง " + fmt(reports.length) + " รายการ • สิทธิ์ " + data.role, "good");
+}
+async function loadCommunityReports() {
+  const filter = el("communityReportFilter")?.value || "pending";
+  setStatus("communityReportStatus", "กำลังโหลดรายงาน...");
+  try {
+    const data = await api("community_reports", { status: filter, limit: 100 });
+    renderCommunityReports(data);
+  } catch (error) {
+    setStatus("communityReportStatus", error.message, "bad");
+  }
+}
+async function reviewCommunityReport(reportId, decision, button) {
+  const note = prompt(decision === "resolved"
+    ? "บันทึกการดำเนินการของแอดมิน (ไม่บังคับ)" : "เหตุผลที่ปิดรายงาน (ไม่บังคับ)", "");
+  if (note === null) return;
+  setBusy(button, true);
+  try {
+    await api("review_community_report", {
+      report_id: reportId, decision, admin_note: note
+    });
+    setStatus("communityReportStatus",
+      decision === "resolved" ? "บันทึกว่าจัดการรายงานแล้ว" : "ปิดรายงานแล้ว", "good");
+    await loadCommunityReports();
+  } catch (error) {
+    setStatus("communityReportStatus", error.message, "bad");
+    setBusy(button, false);
+  }
+}
+
 async function loadDashboard() {
   if (!currentSession) return;
-  setStatus("loginStatus", "กำลังตรวจสอบสิทธิ์ Owner...");
+  setStatus("loginStatus", "กำลังตรวจสอบสิทธิ์ผู้ดูแล...");
   try {
+    const communityData = await api("community_reports", { status: "pending", limit: 100 });
+    el("dashboard").classList.remove("hidden");
+    el("communityReportPanel").classList.remove("hidden");
+    renderCommunityReports(communityData);
+    const metrics = el("dashboard").querySelector(".metrics");
+    const layout = el("dashboard").querySelector(".layout");
+    if (communityData.role === "moderator") {
+      metrics.classList.add("hidden");
+      layout.classList.add("hidden");
+      dashboardData = null;
+      setStatus("loginStatus", "ยืนยันสิทธิ์ Moderator สำเร็จ • เข้าถึงเฉพาะศูนย์รายงานชุมชน", "good");
+      return;
+    }
+    metrics.classList.remove("hidden");
+    layout.classList.remove("hidden");
     const data = await api("dashboard");
     if (data.role !== "owner") throw new Error("บัญชีนี้ไม่ใช่ Owner จึงไม่สามารถเปิดหน้าจัดการเจ้าของได้");
     dashboardData = data;
-    el("dashboard").classList.remove("hidden");
     el("metricRewards").textContent = fmt(data.metrics?.active_rewards);
     el("metricPackages").textContent = fmt(data.metrics?.active_packages);
     el("metricOrders").textContent = fmt(data.metrics?.order_count);
@@ -411,7 +593,7 @@ async function loadDashboard() {
     renderAudit(data.audit || []);
     await loadAmathDashboard();
     await loadTreasuryDashboard();
-loadTopupDashboard();
+    loadTopupDashboard();
     setStatus("loginStatus", "ยืนยันสิทธิ์ Owner สำเร็จ", "good");
   } catch (error) {
     el("dashboard").classList.add("hidden");
@@ -422,6 +604,8 @@ loadTopupDashboard();
     }
   }
 }
+el("communityReportFilter").addEventListener("change", loadCommunityReports);
+el("communityReportRefresh").addEventListener("click", loadCommunityReports);
 function selectedGame() {
   return (dashboardData?.games || []).find(game => game.id === el("gameSelect").value) || null;
 }

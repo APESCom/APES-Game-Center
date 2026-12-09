@@ -94,6 +94,10 @@ Deno.serve(async (req: Request) => {
     if (ownerOnly.has(body.action) && adminRow.admin_role !== "owner") {
       return jsonResponse({ error: "owner_access_required" }, 403);
     }
+    const communityModeratorActions = new Set(["community_reports", "review_community_report"]);
+    if (communityModeratorActions.has(body.action) && !["owner", "moderator"].includes(adminRow.admin_role)) {
+      return jsonResponse({ error: "community_admin_role_required" }, 403);
+    }
 
     async function audit(action: string, targetType: string, targetId: string | null, details: Record<string, unknown>) {
       const { error } = await admin.from("coin_admin_audit_logs").insert({
@@ -104,6 +108,86 @@ Deno.serve(async (req: Request) => {
         details,
       });
       if (error) throw error;
+    }
+
+    if (body.action === "community_reports") {
+      const statusFilter = text(body.status || "pending", 20);
+      const limit = integer(body.limit ?? 50, 1, 100);
+      if (!["pending", "resolved", "dismissed", "all"].includes(statusFilter) || limit === null) {
+        return jsonResponse({ error: "invalid_community_report_filter" }, 400);
+      }
+
+      let reportQuery = admin.from("community_group_post_reports")
+        .select("id,post_id,group_id,reporter_id,reported_user_id,reason,details,post_body_snapshot,group_name_snapshot,status,admin_note,reviewed_by,reviewed_at,created_at")
+        .order("created_at", { ascending: false })
+        .limit(limit);
+      if (statusFilter !== "all") reportQuery = reportQuery.eq("status", statusFilter);
+
+      const [reports, pendingCount, resolvedCount, dismissedCount] = await Promise.all([
+        reportQuery,
+        admin.from("community_group_post_reports").select("id", { count: "exact", head: true }).eq("status", "pending"),
+        admin.from("community_group_post_reports").select("id", { count: "exact", head: true }).eq("status", "resolved"),
+        admin.from("community_group_post_reports").select("id", { count: "exact", head: true }).eq("status", "dismissed"),
+      ]);
+      const queryError = reports.error || pendingCount.error || resolvedCount.error || dismissedCount.error;
+      if (queryError) throw queryError;
+
+      const userIds = Array.from(new Set((reports.data || []).flatMap((row) =>
+        [row.reporter_id, row.reported_user_id].filter((id): id is string => Boolean(id))
+      )));
+      let profiles: Array<{ id: string; display_name: string | null; username: string | null }> = [];
+      if (userIds.length) {
+        const { data, error } = await admin.from("profiles")
+          .select("id,display_name,username").in("id", userIds);
+        if (error) throw error;
+        profiles = data || [];
+      }
+      const profileMap = new Map(profiles.map((profile) => [
+        profile.id, profile.display_name || profile.username || "สมาชิก APES",
+      ]));
+
+      return jsonResponse({
+        ok: true,
+        role: adminRow.admin_role,
+        reports: (reports.data || []).map((row) => ({
+          ...row,
+          reporter_name: profileMap.get(row.reporter_id) || "สมาชิก APES",
+          reported_user_name: row.reported_user_id
+            ? profileMap.get(row.reported_user_id) || "สมาชิก APES" : "ไม่พบข้อมูลบัญชี",
+        })),
+        counts: {
+          pending: pendingCount.count || 0,
+          resolved: resolvedCount.count || 0,
+          dismissed: dismissedCount.count || 0,
+        },
+      });
+    }
+
+    if (body.action === "review_community_report") {
+      const reportId = body.report_id;
+      const decision = body.decision;
+      const adminNote = text(body.admin_note, 1000) || null;
+      if (!isUuid(reportId) || !["resolved", "dismissed"].includes(decision)) {
+        return jsonResponse({ error: "invalid_community_report_decision" }, 400);
+      }
+      const { data, error } = await admin.from("community_group_post_reports")
+        .update({
+          status: decision,
+          admin_note: adminNote,
+          reviewed_by: user.id,
+          reviewed_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", reportId)
+        .eq("status", "pending")
+        .select("id,status,reviewed_by,reviewed_at,admin_note")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return jsonResponse({ error: "community_report_not_pending" }, 409);
+      await audit("community_post_report_" + decision, "community_group_post_report", reportId, {
+        decision, admin_note: adminNote,
+      });
+      return jsonResponse({ ok: true, report: data });
     }
 
     if (body.action === "dashboard") {

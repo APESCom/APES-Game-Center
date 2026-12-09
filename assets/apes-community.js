@@ -44,6 +44,25 @@
     catch (_) { return ""; }
   };
   const roleLabel = role => role === "owner" ? "เจ้าของกลุ่ม" : role === "moderator" ? "ผู้ดูแล" : "สมาชิก";
+  const REACTION_TYPES = [
+    { value: "like", label: "ไลค์", emoji: "👍" },
+    { value: "love", label: "รัก", emoji: "❤️" },
+    { value: "care", label: "เป็นห่วง", emoji: "🤗" },
+    { value: "haha", label: "หัวเราะ", emoji: "😂" },
+    { value: "angry", label: "โกรธ", emoji: "😡" },
+    { value: "sad", label: "เศร้า", emoji: "😢" }
+  ];
+  const REPORT_REASONS = [
+    ["spam", "สแปม / โฆษณารบกวน"],
+    ["abusive_language", "คำหยาบคาย / ไม่สุภาพ"],
+    ["harassment", "คุกคาม / กลั่นแกล้ง"],
+    ["hate_speech", "ถ้อยคำเกลียดชัง"],
+    ["sexual_content", "เนื้อหาทางเพศไม่เหมาะสม"],
+    ["violence", "ความรุนแรง"],
+    ["bullying", "รังแก / ประจานบุคคล"],
+    ["misinformation", "ข้อมูลหลอกลวง"],
+    ["other", "อื่น ๆ"]
+  ];
   const isManager = (group, membership) => Boolean(user && (group.created_by === user.id || ["owner", "moderator"].includes(membership?.role)));
   const setDirectoryVisible = visible => {
     const view = $("view-groups");
@@ -194,6 +213,12 @@
     }
     if (requestId !== loadSequence) return;
     renderGroup(group, membership, joinRequest, posts, comments, reactions, members, pendingRequests, profiles, postMedia, postResponse.error);
+    const sharedPostId = new URLSearchParams(location.hash.replace(/^#/, "")).get("post");
+    if (sharedPostId) {
+      const target = Array.from(detail.querySelectorAll("[data-post-id]"))
+        .find(node => node.dataset.postId === sharedPostId);
+      if (target) requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth", block: "center" }));
+    }
   }
 
   function renderUnavailable(message) {
@@ -474,6 +499,7 @@
 
   function renderPost(group, post, comments, reactions, media, profiles, manager, member) {
     const card = el("article", "community-post-card");
+    card.dataset.postId = post.id;
     const head = el("div", "community-post-head");
     const avatar = el("span", "community-person-avatar", initials(profileLabel(post.author_id, profiles)));
     const author = el("div", "community-person-copy");
@@ -520,13 +546,80 @@
     }
     if (post.status === "published") {
       const actions = el("div", "community-post-actions");
-      const liked = reactions.some(row => row.user_id === user?.id);
-      const like = actionButton((liked ? "♥ ถูกใจแล้ว " : "♡ ถูกใจ ") + reactions.length,
-        "like", liked ? "community-like-button liked" : "community-like-button");
-      like.disabled = !member;
-      like.title = member ? "กดเพื่อถูกใจหรือยกเลิก" : "เข้าร่วมกลุ่มก่อนกดถูกใจ";
-      like.addEventListener("click", () => toggleReaction(post.id, liked, like));
-      actions.append(like);
+      const currentReaction = reactions.find(row => row.user_id === user?.id)?.reaction || null;
+      const selectedReaction = REACTION_TYPES.find(item => item.value === currentReaction);
+      const summary = el("div", "community-reaction-summary");
+      REACTION_TYPES.forEach(type => {
+        const count = reactions.filter(row => row.reaction === type.value).length;
+        if (count) summary.append(el("span", "community-reaction-count", type.emoji + " " + count));
+      });
+      if (summary.childNodes.length) actions.append(summary);
+      const pickerWrap = el("div", "community-reaction-control");
+      const pickerToggle = actionButton(
+        (selectedReaction ? selectedReaction.emoji + " " + selectedReaction.label : "🙂 แสดงความรู้สึก"),
+        "reaction-picker",
+        selectedReaction ? "community-reaction-trigger selected" : "community-reaction-trigger"
+      );
+      pickerToggle.disabled = !member;
+      pickerToggle.title = member ? "เลือกความรู้สึกต่อโพสต์นี้" : "เข้าร่วมกลุ่มก่อนแสดงความรู้สึก";
+      const picker = el("div", "community-reaction-picker");
+      picker.hidden = true;
+      REACTION_TYPES.forEach(type => {
+        const option = actionButton(type.emoji + " " + type.label, "reaction-option", "community-reaction-option");
+        option.title = type.label;
+        option.addEventListener("click", () => toggleReaction(post.id, currentReaction, type.value, option));
+        picker.append(option);
+      });
+      if (currentReaction) {
+        const remove = actionButton("ยกเลิก", "reaction-remove", "community-reaction-remove");
+        remove.addEventListener("click", () => toggleReaction(post.id, currentReaction, null, remove));
+        picker.append(remove);
+      }
+      pickerToggle.addEventListener("click", () => { picker.hidden = !picker.hidden; });
+      pickerWrap.append(pickerToggle, picker);
+      actions.append(pickerWrap);
+
+      const share = actionButton("↗ แชร์", "share-post", "community-soft-button");
+      share.addEventListener("click", () => sharePost(group, post));
+      actions.append(share);
+
+      if (user && !ownsPost) {
+        const report = actionButton("⚑ รายงาน", "report-post", "community-report-button");
+        const reportForm = el("form", "community-inline-report");
+        reportForm.hidden = true;
+        const reason = el("select", "community-report-reason");
+        reason.required = true;
+        const placeholder = el("option", "", "เลือกเหตุผลที่รายงาน");
+        placeholder.value = "";
+        placeholder.disabled = true;
+        placeholder.selected = true;
+        reason.append(placeholder);
+        REPORT_REASONS.forEach(([value, label]) => {
+          const option = el("option", "", label);
+          option.value = value;
+          reason.append(option);
+        });
+        const details = el("textarea", "community-report-details");
+        details.rows = 2;
+        details.maxLength = 1000;
+        details.placeholder = "อธิบายเพิ่มเติม (ไม่บังคับ)";
+        const reportActions = el("div", "community-inline-report-actions");
+        const cancel = actionButton("ยกเลิก", "cancel-report", "community-soft-button");
+        cancel.addEventListener("click", () => { reportForm.hidden = true; reportForm.reset(); });
+        const sendReport = el("button", "community-danger-button", "ส่งรายงาน");
+        sendReport.type = "submit";
+        reportActions.append(cancel, sendReport);
+        reportForm.append(reason, details, reportActions);
+        report.addEventListener("click", () => { reportForm.hidden = !reportForm.hidden; });
+        reportForm.addEventListener("submit", event => {
+          event.preventDefault();
+          submitPostReport(group, post, reason.value, details.value, sendReport, reportForm);
+        });
+        actions.append(report);
+        card.append(actions, reportForm);
+      } else {
+        card.append(actions);
+      }
       if (manager) {
         const pin = actionButton(post.is_pinned ? "เลิกปักหมุด" : "ปักหมุด",
           "pin", "community-soft-button");
@@ -690,14 +783,63 @@
     await loadGroup(groupId);
   }
 
-  async function toggleReaction(postId, liked, button) {
+  async function toggleReaction(postId, currentReaction, nextReaction, button) {
     if (!user) { notify("กรุณาเข้าสู่ระบบก่อน"); return; }
     button.disabled = true;
-    const response = liked
-      ? await client.from("community_group_post_reactions").delete().eq("post_id", postId).eq("user_id", user.id)
-      : await client.from("community_group_post_reactions").insert({ post_id: postId, user_id: user.id, reaction: "like" });
-    if (response.error) notify("กดถูกใจไม่สำเร็จ: " + response.error.message);
+    const response = nextReaction === null
+      ? await client.from("community_group_post_reactions").delete()
+          .eq("post_id", postId).eq("user_id", user.id)
+      : await client.from("community_group_post_reactions").upsert(
+          { post_id: postId, user_id: user.id, reaction: nextReaction },
+          { onConflict: "post_id,user_id" }
+        );
+    if (response.error) notify("บันทึกความรู้สึกไม่สำเร็จ: " + response.error.message);
     await loadGroup(activeGroupId);
+  }
+
+  async function sharePost(group, post) {
+    const url = location.origin + location.pathname + location.search +
+      "#group=" + encodeURIComponent(group.id) + "&post=" + encodeURIComponent(post.id);
+    const payload = { title: group.name + " — APES", text: (post.body || "โพสต์จากกลุ่ม APES").slice(0, 180), url };
+    try {
+      if (navigator.share) {
+        await navigator.share(payload);
+        notify("แชร์โพสต์แล้ว");
+        return;
+      }
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      notify("คัดลอกลิงก์โพสต์แล้ว นำไปแชร์ได้เลย");
+    } catch (_) {
+      notify("ไม่สามารถคัดลอกลิงก์ได้ กรุณาคัดลอกจากแถบที่อยู่");
+    }
+  }
+
+  async function submitPostReport(group, post, reason, details, button, form) {
+    if (!user) { notify("กรุณาเข้าสู่ระบบก่อนรายงาน"); return; }
+    if (!reason) { notify("กรุณาเลือกเหตุผลที่รายงาน"); return; }
+    button.disabled = true;
+    button.textContent = "กำลังส่ง...";
+    const { error } = await client.from("community_group_post_reports").insert({
+      post_id: post.id,
+      reporter_id: user.id,
+      reason,
+      details: String(details || "").trim() || null
+    });
+    if (error) {
+      if (error.code === "23505") notify("คุณเคยรายงานโพสต์นี้แล้ว");
+      else if (error.message?.includes("daily_report_limit_reached")) notify("วันนี้คุณส่งรายงานครบ 20 รายการแล้ว");
+      else notify("ส่งรายงานไม่สำเร็จ: " + error.message);
+    } else {
+      notify("ส่งรายงานให้ทีมแอดมินแล้ว ขอบคุณที่ช่วยดูแลชุมชน");
+      form.reset();
+      form.hidden = true;
+    }
+    button.disabled = false;
+    button.textContent = "ส่งรายงาน";
   }
 
   async function togglePin(postId, pinned, button) {
