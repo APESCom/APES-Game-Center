@@ -798,3 +798,5 @@ body>.neo-chat-panel #neoChatResetPosition{width:28px;height:28px;flex:0 0 28px;
 @media(max-width:760px){
   .neo-top .neo-button{padding:6px 8px;font-size:8px}
 }
+/* NEO status: green when open, red when closed. */
+.neo-top .online-dot{background:#22d36f;box-shadow:0 0 10px rgba(34,211,111,.8);transition:background .18s ease,box-shadow .18s ease}.neo-top .online-dot.is-offline{background:#ff4b55;box-shadow:0 0 10px rgba(255,75,85,.75)}
