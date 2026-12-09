@@ -63,3 +63,8 @@
 .profile-image-actions{gap:6px;margin-bottom:7px}
 .profile-image-actions .avatar-edit-button,
 .profile-image-actions .cover-edit-button{padding:5px 9px;font-size:9px;line-height:1.15;min-height:25px;border-radius:999px;font-weight:800}
+
+/* Keep both profile actions on one shared row */
+.profile-image-actions{flex-wrap:nowrap;gap:5px;width:100%;padding:0 5px}
+.profile-image-actions .avatar-edit-button,
+.profile-image-actions .cover-edit-button{flex:0 1 auto;white-space:nowrap;padding:5px 8px;font-size:9px;min-width:0}
