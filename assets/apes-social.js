@@ -711,7 +711,7 @@
       addNeoMessage("assistant","โหมดสร้างภาพแนบภาพอ้างอิงได้ไม่เกิน 2 ภาพต่อครั้งครับ");
       return;
     }
-    const displayMessage=(generationMode?"🎨 ":searchMode?"🔎 ":"")+(message)+(sentAttachments.length?"\nแนบไฟล์: "+sentAttachments.map(x=>x.name).join(", "):"");
+    const displayMessage=(generationMode?"🎨 ":searchMode?"🔎 ":videoSearchMode?"🎬 ":"")+(message)+(sentAttachments.length?"\nแนบไฟล์: "+sentAttachments.map(x=>x.name).join(", "):"");
     addNeoMessage("user", displayMessage);
     neoHistory.push({role:"user",content:displayMessage});
     neoAttachments.forEach(file=>{if(file.previewUrl)URL.revokeObjectURL(file.previewUrl);});
