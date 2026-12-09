@@ -7,7 +7,7 @@
 <meta name="description" content="APES Social — เชื่อมต่อ เล่น และสร้างสรรค์ไปด้วยกัน">
 <title>APES • Social</title>
 <link rel="icon" href="assets/apes-monkey.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/apes-social.css?v=1">
+<link rel="stylesheet" href="assets/apes-social.css?v=2">
 </head>
 <body>
 <header class="topbar">
@@ -29,6 +29,9 @@
     <section class="profile-card">
       <div class="profile-cover"></div>
       <div class="profile-avatar" id="profileAvatar">A</div>
+      <button class="avatar-edit-button" id="changeAvatarButton" type="button">📷 เปลี่ยนรูปโปรไฟล์</button>
+      <input id="avatarFileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      <p class="avatar-upload-note" id="avatarUploadStatus" aria-live="polite">รูปภาพ JPG, PNG หรือ WebP ขนาดไม่เกิน 2 MB</p>
       <h2 id="leftName">สมาชิก APES</h2>
       <p id="leftEmail">ยินดีต้อนรับสู่ชุมชน APES</p>
       <div class="profile-stats"><div><b>APES</b><span>MEMBER</span></div><div><b>∞</b><span>POSSIBILITIES</span></div></div>
@@ -132,6 +135,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/apes-route-guard.js?v=1"></script>
-<script src="assets/apes-social.js?v=1"></script>
+<script src="assets/apes-social.js?v=2"></script>
 </body>
 </html>
