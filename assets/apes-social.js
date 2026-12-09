@@ -237,6 +237,11 @@
   };
   const hideNeo = () => {
     neoCharacterDisplay.hidden = true;
+    const chatPanel = document.getElementById("neoChatPanel");
+    if (chatPanel) {
+      chatPanel.hidden = true;
+      chatPanel.style.setProperty("display", "none", "important");
+    }
     neoLaunchButton.setAttribute("aria-expanded", "false");
     neoLaunchButton.querySelector("span").textContent = "✦";
     saveNeoVisibility(false);
