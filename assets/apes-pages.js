@@ -55,12 +55,12 @@
     activePage=null;selectedMedia.forEach(item=>URL.revokeObjectURL(item.previewUrl));selectedMedia=[];
     if(pageDetail){pageDetail.replaceChildren();pageDetail.hidden=true;}
     if(pageList)pageList.hidden=false;
-    if(location.hash.startsWith("#page="))history.replaceState(null,"",location.pathname+location.search);
+    if(location.hash.startsWith("#community-page="))history.replaceState(null,"",location.pathname+location.search);
   }
   async function openPage(pageId,updateHash=true){
     if(!pageDetail||!pageList)return;
     activePage=pageId;setPageVisible(true);
-    if(updateHash)history.replaceState(null,"",location.pathname+location.search+"#page="+encodeURIComponent(pageId));
+    if(updateHash)history.replaceState(null,"",location.pathname+location.search+"#community-page="+encodeURIComponent(pageId));
     pageDetail.replaceChildren(el("p","community-loading","กำลังเปิดเพจ..."));
     const {data:page,error}=await client.from("community_pages")
       .select("id,name,description,category,created_by,follower_count,created_at")
@@ -186,6 +186,7 @@
     const add=async(files,kind)=>{
       for(const file of files){
         if(chosen.length>=MAX_FILES){toast("แนบได้สูงสุด 5 ไฟล์ต่อโพสต์");break;}
+        if(kind==="video"&&chosen.some(item=>item.kind==="video")){toast("หนึ่งโพสต์แนบวิดีโอได้ 1 คลิป");continue;}
         const allowed=kind==="video"?VIDEO_TYPES:IMAGE_TYPES;
         const max=kind==="video"?MAX_VIDEO_BYTES:MAX_IMAGE_BYTES;
         if(!allowed.includes(file.type)){toast("ชนิดไฟล์ไม่รองรับ");continue;}
@@ -295,7 +296,7 @@
       actions.append(pin);
     }
     const share=el("button","", "↗ แชร์");share.type="button";share.addEventListener("click",async()=>{
-      const url=location.origin+location.pathname+location.search+"#page="+encodeURIComponent(page.id);
+      const url=location.origin+location.pathname+location.search+"#community-page="+encodeURIComponent(page.id);
       try{await navigator.clipboard.writeText(url);toast("คัดลอกลิงก์เพจแล้ว");}catch(_){toast("คัดลอกลิงก์ไม่สำเร็จ");}
     });
     actions.append(like,commentButton,share);card.append(actions);
@@ -377,7 +378,7 @@
       event.preventDefault();
       openPage(card.dataset.pageId,true);
     });
-    if(location.hash.startsWith("#page=")){
+    if(location.hash.startsWith("#community-page=")){
       const id=decodeURIComponent(location.hash.slice(6).split("&")[0]);
       if(id)openPage(id,false);
     }
