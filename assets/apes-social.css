@@ -105,3 +105,24 @@
 /* Persistent companion memory: remains visible after page refresh until explicitly closed. */
 .neo-floating-layer{transition:opacity .2s ease,transform .2s ease}
 .neo-floating-layer[hidden]{display:none!important}
+
+
+/* NEO companion artwork and conversational assistant */
+.neo-floating-layer{pointer-events:none;display:block}
+.neo-floating-layer .neo-floating-character{pointer-events:auto;position:absolute;right:0;bottom:0;width:100%;min-height:0;margin:0;border:0;background:transparent;cursor:pointer}
+.neo-character-image{display:block;width:100%;height:auto;max-height:28vh;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.32));animation:neoBotFloat 3s ease-in-out infinite}
+.neo-floating-close{pointer-events:auto}
+.neo-chat-panel{pointer-events:auto;position:absolute;right:0;bottom:calc(100% + 10px);width:min(330px,82vw);height:min(420px,65vh);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(75,227,148,.4);border-radius:16px;background:#071a12;color:#eafff1;box-shadow:0 14px 42px #0009}
+.neo-chat-panel[hidden]{display:none!important}
+.neo-chat-header{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;background:#123b27;border-bottom:1px solid #2b6948}
+.neo-chat-header button{border:0;background:transparent;color:#fff;font-size:22px;cursor:pointer}
+.neo-chat-messages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
+.neo-message{max-width:90%;padding:9px 11px;border-radius:12px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.neo-message-bot{align-self:flex-start;background:#173b2b;border:1px solid #285c40}
+.neo-message-user{align-self:flex-end;background:#087b4b;color:white}
+.neo-chat-form{display:flex;gap:6px;padding:9px;border-top:1px solid #254d37}
+.neo-chat-form input{min-width:0;flex:1;border:1px solid #35664b;border-radius:9px;padding:9px;background:#0d281b;color:#fff;outline:none}
+.neo-chat-form button{border:0;border-radius:9px;padding:0 13px;background:#21bd76;color:#042414;font-weight:700;cursor:pointer}
+.neo-chat-form button:disabled{opacity:.5;cursor:wait}
+.neo-chat-status{padding:0 11px 8px;color:#8fc8a7;font-size:10px}
+@media(max-width:760px){.neo-floating-layer{width:min(120px,28vw)}.neo-floating-layer .neo-character-image{max-height:22.67vh}.neo-chat-panel{right:0;width:min(300px,88vw)}}
