@@ -75,6 +75,10 @@
     if(activePage!==pageId)return;
     if(followError)console.warn("APES page follow status:",followError);
     const pagePosts=posts||[];
+    if(postError) {
+      pageDetail.replaceChildren(el("p","community-empty","โหลดโพสต์ของเพจไม่สำเร็จ: "+postError.message));
+      return;
+    }
     const ids=pagePosts.map(post=>post.id);
     let mediaRows=[],reactionRows=[],commentRows=[];
     if(ids.length){
@@ -143,13 +147,13 @@
     if(owner)pageDetail.append(renderComposer(page));
     else pageDetail.append(el("p","community-note","โพสต์ในเพจเผยแพร่โดยเจ้าของเพจ · คุณสามารถแสดงความรู้สึกและแสดงความคิดเห็นได้"));
     const list=el("div","apes-member-feed-list");
-    if(postErrorState(posts)) list.append(el("p","apes-feed-empty","ยังไม่มีโพสต์ในเพจ เริ่มประกาศแรกของเพจได้เลย"));
     posts.forEach(post=>list.append(renderPost(page,post,mediaMap.get(post.id)||[],
       reactions.filter(row=>row.post_id===post.id),comments.filter(row=>row.post_id===post.id),authors,owner)));
-    if(!posts.length)list.append(el("p","apes-feed-empty","เพจนี้ยังไม่มีโพสต์"));
+    if(!posts.length)list.append(el("p","apes-feed-empty",owner
+      ?"เพจนี้ยังไม่มีโพสต์ เริ่มประกาศแรกของเพจได้เลย"
+      :"เพจนี้ยังไม่มีโพสต์"));
     pageDetail.append(list);
   }
-  function postErrorState(){return false;}
   function renderComposer(page){
     const form=el("form","composer card apes-feed-composer apes-page-composer");
     const top=el("div","composer-top");
@@ -278,6 +282,18 @@
       commentPanel=renderComments(page,post,comments,authors,count=>commentButton.textContent="💬 ความคิดเห็น "+count);
       card.append(commentPanel);
     });
+    if(owner){
+      const pin=el("button","community-pin-button",post.is_pinned?"📌 เลิกปักหมุด":"📌 ปักหมุด");
+      pin.type="button";
+      pin.addEventListener("click",async()=>{
+        pin.disabled=true;
+        const {error}=await client.from("community_page_posts").update({is_pinned:!post.is_pinned})
+          .eq("id",post.id).eq("author_id",user.id);
+        if(error){toast("เปลี่ยนสถานะปักหมุดไม่สำเร็จ: "+error.message);pin.disabled=false;}
+        else await openPage(page.id,false);
+      });
+      actions.append(pin);
+    }
     const share=el("button","", "↗ แชร์");share.type="button";share.addEventListener("click",async()=>{
       const url=location.origin+location.pathname+location.search+"#page="+encodeURIComponent(page.id);
       try{await navigator.clipboard.writeText(url);toast("คัดลอกลิงก์เพจแล้ว");}catch(_){toast("คัดลอกลิงก์ไม่สำเร็จ");}
@@ -353,6 +369,12 @@
     pageList.addEventListener("click",event=>{
       const card=event.target.closest("[data-page-id]");
       if(!card||event.target.closest("button,a,input"))return;
+      openPage(card.dataset.pageId,true);
+    });
+    pageList.addEventListener("keydown",event=>{
+      const card=event.target.closest("[data-page-id]");
+      if(!card||event.target!==card||!["Enter"," "].includes(event.key))return;
+      event.preventDefault();
       openPage(card.dataset.pageId,true);
     });
     if(location.hash.startsWith("#page=")){
