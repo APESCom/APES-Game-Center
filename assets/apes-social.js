@@ -61,6 +61,7 @@
     setAvatar(user.user_metadata?.avatar_url || "", name);
     setCover(user.user_metadata?.cover_url || "");
     await loadWalletSummary(user.id);
+    await loadCommunityData();
   });
   async function loadWalletSummary(userId) {
     const { data, error } = await client.from("wallets").select("*").eq("user_id", userId).maybeSingle();
