@@ -13,6 +13,33 @@
   let loadSequence = 0;
   let profileName = "สมาชิก APES";
   const GROUP_IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+  function bangkokNowValue() {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).formatToParts(new Date());
+    const v = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    return `${v.year}-${v.month}-${v.day}T${v.hour}:${v.minute}`;
+  }
+  function scheduledAtFromInput(input) {
+    if (!input || !input.value) return null;
+    const value = new Date(input.value + ":00+07:00");
+    if (!Number.isFinite(value.getTime())) throw new Error("วันและเวลาที่ตั้งไว้ไม่ถูกต้อง");
+    if (value.getTime() <= Date.now()) throw new Error("กรุณาเลือกเวลาในอนาคตตามเวลาไทย");
+    return value.toISOString();
+  }
+  function setupScheduleInput(input) {
+    if (input) input.min = bangkokNowValue();
+  }
+  function scheduledPostLabel(value) {
+    return value
+      ? "🕒 ตั้งเวลาเผยแพร่ " + new Intl.DateTimeFormat("th-TH", {
+          timeZone: "Asia/Bangkok", dateStyle: "medium", timeStyle: "short"
+        }).format(new Date(value))
+      : "";
+  }
+
   const GROUP_VIDEO_MIME_TYPES = ["video/mp4", "video/webm"];
   const MAX_GROUP_POST_ATTACHMENTS = 5;
   const MAX_GROUP_POST_VIDEO_BYTES = 50 * 1024 * 1024;
@@ -224,7 +251,7 @@
     const isMember = Boolean(membership);
     let posts = [], comments = [], reactions = [], commentReactions = [], members = [], pendingRequests = [], profiles = new Map(), postMedia = new Map();
     const postResponse = await client.from("community_group_posts")
-      .select("id,group_id,author_id,body,status,is_pinned,created_at,updated_at")
+      .select("id,group_id,author_id,body,status,scheduled_at,is_pinned,created_at,updated_at")
       .eq("group_id", groupId)
       .order("is_pinned", { ascending: false })
       .order("created_at", { ascending: false })
@@ -723,6 +750,11 @@
         videoInput.value = "";
         await addMediaFiles(chosen, "video");
       });
+      const scheduleLabel = el("label", "apes-schedule-field", "🕒 ตั้งเวลาโพสต์ (เวลาไทย)");
+      const scheduleInput = el("input", "apes-schedule-input");
+      scheduleInput.type = "datetime-local";
+      setupScheduleInput(scheduleInput);
+      scheduleLabel.append(scheduleInput);
       const footer = el("div", "community-composer-footer");
       footer.append(el("small", "", group.require_post_approval && !manager
         ? "โพสต์ รูปภาพและวิดีโอจะปรากฏหลังผู้ดูแลอนุมัติ"
@@ -730,10 +762,10 @@
       const submit = el("button", "community-primary-button", "เผยแพร่โพสต์");
       submit.type = "submit";
       footer.append(submit);
-      composer.append(textarea, composerTools, imageInput, videoInput, previewGrid, footer);
+      composer.append(textarea, composerTools, imageInput, videoInput, previewGrid, scheduleLabel, footer);
       composer.addEventListener("submit", event => {
         event.preventDefault();
-        createGroupPost(group.id, textarea.value, selectedMedia, submit);
+        createGroupPost(group.id, textarea.value, selectedMedia, submit, scheduleInput);
       });
       feed.append(composer);
     } else if (member && !group.allow_member_posts && !manager) {
@@ -894,6 +926,7 @@
     author.dataset.apesProfileId = post.author_id; author.classList.add("apes-profile-clickable");
     author.append(el("b", "", profileLabel(post.author_id, profiles)), el("small", "",
       shortDate(post.created_at) + (post.status === "pending" ? " · รออนุมัติ" : "")));
+    if (post.status === "scheduled") author.append(el("small", "apes-scheduled-post-label", scheduledPostLabel(post.scheduled_at)));
     head.append(avatar, author);
     if (post.is_pinned) head.append(el("span", "community-pinned-label", "📌 ปักหมุด"));
     if (post.status === "pending") head.append(el("span", "community-pending-label", "รออนุมัติ"));
@@ -1528,7 +1561,7 @@
     }
   }
 
-  async function createGroupPost(groupId, body, mediaItems, button) {
+  async function createGroupPost(groupId, body, mediaItems, button, scheduleInput) {
     const content = String(body || "").trim();
     const attachments = Array.isArray(mediaItems) ? mediaItems : [];
     if (!user || (!content && !attachments.length)) {
@@ -1543,13 +1576,16 @@
       notify("หนึ่งโพสต์แนบวิดีโอได้ 1 คลิป");
       return;
     }
+    let scheduledAt;
+    try { scheduledAt = scheduledAtFromInput(scheduleInput); }
+    catch (error) { notify(error.message); return; }
     button.disabled = true;
-    button.textContent = "กำลังเผยแพร่...";
+    button.textContent = scheduledAt ? "กำลังตั้งเวลา..." : "กำลังเผยแพร่...";
     let postId = null;
     const uploadedPaths = [];
     try {
       const { data: post, error: postError } = await client.from("community_group_posts")
-        .insert({ group_id: groupId, author_id: user.id, body: content })
+        .insert({ group_id: groupId, author_id: user.id, body: content, scheduled_at: scheduledAt })
         .select("id").single();
       if (postError) throw postError;
       postId = post.id;
@@ -1590,9 +1626,13 @@
         if (mediaError) throw mediaError;
       }
       const hasVideo = attachments.some(item => item.kind === "video");
-      notify(hasVideo ? "เผยแพร่โพสต์พร้อมวิดีโอแล้ว"
+      notify(scheduledAt
+        ? "บันทึกโพสต์แล้ว จะเผยแพร่ตามเวลาที่ตั้งไว้" + (post.status === "pending" ? " หลังผู้ดูแลอนุมัติ" : "")
+        : post.status === "pending" ? "ส่งโพสต์เข้าคิวรอผู้ดูแลอนุมัติแล้ว"
+        : hasVideo ? "เผยแพร่โพสต์พร้อมวิดีโอแล้ว"
         : attachments.length ? "เผยแพร่โพสต์พร้อมรูปภาพแล้ว" : "ส่งโพสต์เข้ากลุ่มแล้ว");
       attachments.forEach(item => { if (item.previewUrl) URL.revokeObjectURL(item.previewUrl); });
+      if (scheduleInput) { scheduleInput.value = ""; setupScheduleInput(scheduleInput); }
       await loadGroup(groupId);
     } catch (error) {
       console.error("Create APES group post failed:", error);
