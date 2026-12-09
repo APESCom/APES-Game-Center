@@ -7,7 +7,7 @@
 <meta name="description" content="APES MESSENGER — พูดคุยกับเพื่อนในชุมชน APES">
 <title>APES MESSENGER</title>
 <link rel="icon" href="assets/apes-monkey.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/apes-messenger.css?v=2">
+<link rel="stylesheet" href="assets/apes-messenger.css?v=3">
 </head>
 <body class="messenger-page">
 <header class="messenger-topbar">
@@ -37,6 +37,11 @@
       <button type="button" id="createGroupButton" class="create-group-button" disabled>สร้างกลุ่ม</button>
     </section>
     <label class="conversation-search"><span>⌕</span><input id="conversationSearch" type="search" placeholder="ค้นหาบทสนทนา..."></label>
+    <section class="friend-directory-section">
+      <div class="conversation-list-heading">เพื่อนของคุณ <span id="friendDirectoryCount">0</span></div>
+      <label class="friend-directory-search"><span>⌕</span><input id="friendDirectorySearch" type="search" placeholder="ค้นหาเพื่อน..."></label>
+      <div id="friendDirectory" class="conversation-list friend-directory"><div class="messenger-loading">กำลังโหลดรายชื่อเพื่อน...</div></div>
+    </section>
     <section class="message-requests-section">
       <div class="conversation-list-heading request-heading">คำขอข้อความ <span id="requestCount">0</span></div>
       <div id="messageRequestList" class="conversation-list request-list"><div class="messenger-loading">ไม่มีคำขอข้อความใหม่</div></div>
@@ -75,6 +80,6 @@
 </main>
 <div id="messengerToast" class="messenger-toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/apes-messenger.js?v=3"></script>
+<script src="assets/apes-messenger.js?v=4"></script>
 </body>
 </html>
