@@ -836,7 +836,7 @@
   const openInCentralFrame = (url, title, push = true) => {
     const parsed = new URL(url, window.location.href);
     if (parsed.origin !== window.location.origin || !/\.html?$/i.test(parsed.pathname)) return false;
-    if (parsed.pathname.endsWith("/social.html") || parsed.pathname.endsWith("/")) { homeView(); return true; }
+    if (parsed.pathname.endsWith("/social.html") || parsed.pathname.endsWith("/index.html") || parsed.pathname.endsWith("/")) { homeView(); return true; }
     centralFrame.hidden = false;
     mainColumn.classList.add("frame-active");
     frameTitle.textContent = title || parsed.pathname.split("/").pop().replace(/[-_]/g," ").replace(/\.html?$/i,"");
