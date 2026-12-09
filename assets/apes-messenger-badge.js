@@ -39,11 +39,11 @@ function installMessengerDock(){
  #apesMessengerDock iframe{width:100%;height:calc(100% - 40px);border:0;background:#f0f2f5}
  #apesMessengerRestore{position:fixed;z-index:9991;right:16px;bottom:16px;width:58px;height:58px;padding:0;border:3px solid #fff;border-radius:50%;display:none;align-items:center;justify-content:center;background:#0866ff;color:#fff;font:700 19px Arial,sans-serif;box-shadow:0 5px 22px rgba(0,0,0,.28);overflow:visible}
  #apesMessengerRestore.is-visible{display:flex}
- #apesMessengerRestore img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+ #apesMessengerRestore .apes-restore-avatar{display:flex;width:100%;height:100%;align-items:center;justify-content:center;border-radius:50%;overflow:hidden}\n #apesMessengerRestore .apes-restore-avatar img{width:100%;height:100%;object-fit:cover}
  #apesMessengerRestore .apes-restore-initials{display:flex;width:100%;height:100%;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(135deg,#0866ff,#0546a0);color:#fff}
  #apesMessengerRestore .apes-restore-label{position:absolute;right:66px;white-space:nowrap;background:#17212b;color:#fff;border-radius:8px;padding:6px 9px;font:600 12px Arial,sans-serif;opacity:0;pointer-events:none;transition:opacity .15s}
  #apesMessengerRestore:hover .apes-restore-label{opacity:1}
- #apesMessengerRestore.is-visible{display:block}
+ #apesMessengerRestore.is-visible{display:flex}
  @media(max-width:620px){
   #apesMessengerRestore{right:12px;bottom:14px;width:52px;height:52px}
   #apesMessengerDock{right:12px;bottom:72px;width:min(300px,calc(100vw - 72px));height:min(430px,62dvh);max-height:calc(100dvh - 100px);border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.24)}
@@ -58,16 +58,16 @@ function installMessengerDock(){
  dock.innerHTML='<div class="apes-dock-bar"><strong>✉ APES MESSENGER</strong><div class="apes-dock-controls"><button type="button" id="apesDockMin" aria-label="ย่อหน้าต่าง">−</button><button type="button" id="apesDockClose" aria-label="ปิดหน้าต่าง">×</button></div></div><iframe title="APES Messenger" loading="lazy" src="messenger.html"></iframe>';
  document.body.appendChild(dock);
  const restore=document.createElement("button");
- restore.id="apesMessengerRestore";restore.type="button";restore.setAttribute("aria-label","เปิดแชทที่ย่อไว้");restore.innerHTML='<span class="apes-restore-initials">✉</span><span class="apes-restore-label">เปิดแชท APES</span>';
+ restore.id="apesMessengerRestore";restore.type="button";restore.setAttribute("aria-label","เปิดแชทที่ย่อไว้");restore.innerHTML='<span class="apes-restore-avatar"><span class="apes-restore-initials">✉</span></span><span class="apes-restore-label">เปิดแชท APES</span>';
  document.body.appendChild(restore);
  const show=()=>{dock.classList.add("is-open");restore.classList.remove("is-visible")};
  window.addEventListener("message",event=>{
   if(event.origin!==location.origin||event.source!==dock.querySelector("iframe").contentWindow)return;
   const data=event.data;if(!data||data.type!=="apes-messenger-active-chat")return;
-  const old=restore.querySelector(".apes-restore-initials"),label=restore.querySelector(".apes-restore-label");
-  if(old){
-   if(data.avatarUrl){const img=document.createElement("img");img.src=data.avatarUrl;img.alt="";old.replaceWith(img)}
-   else{old.textContent=data.isGroup?"♧":((data.displayName||"APES").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"A")}
+  const avatar=restore.querySelector(".apes-restore-avatar"),label=restore.querySelector(".apes-restore-label");
+  if(avatar){
+   if(data.avatarUrl){const img=document.createElement("img");img.src=data.avatarUrl;img.alt="";avatar.replaceChildren(img)}
+   else{const initials=document.createElement("span");initials.className="apes-restore-initials";initials.textContent=data.isGroup?"♧":((data.displayName||"APES").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"A");avatar.replaceChildren(initials)}
   }
   restore.title=data.displayName||"เปิดแชท";if(label)label.textContent=data.displayName||"เปิดแชท";
   restore.dataset.conversationId=data.conversationId||"";
