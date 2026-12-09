@@ -132,3 +132,8 @@
 /* NEO mascot: dedicated transparent asset, clickable floating companion. */
 .neo-floating-layer .neo-floating-character{pointer-events:auto!important}
 .neo-floating-layer .neo-character-image{display:block!important;width:100%;height:auto;max-width:160px;max-height:28vh;object-fit:contain;pointer-events:auto;cursor:pointer;background:transparent}
+
+
+/* NEO companion resized to two-thirds of its previous display size. */
+.neo-floating-layer{width:min(107px,14.22vw);min-width:67px}
+.neo-floating-layer .neo-character-image{max-width:107px;max-height:18.67vh}
