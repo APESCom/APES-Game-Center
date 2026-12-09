@@ -47,3 +47,13 @@ One member-owned avatar identity, with cosmetic inventory (clothes, accessories,
 
 ## Domain
 A custom domain such as apes.com is possible only if it is available and successfully registered by the owner. Keep the current GitHub Pages URL active until DNS, HTTPS, redirects, Supabase auth redirect URLs and storage/CORS settings are tested. Do not assume apes.com is available.
+
+## Public login and registration entry
+
+- The public `index.html` is intentionally limited to the APES logo, email/password login form, and the two actions: Login and Register.
+- Registration collects full name, email, phone number, date of birth, address, password, and password confirmation.
+- Registration details are stored as Supabase Auth user metadata. They are not copied into the public `profiles` table, whose current read policies may expose profile fields.
+- The existing `handle_new_user()` trigger continues to create the member profile and a zero-balance wallet. Registration does not mint or grant coins.
+- Supabase Auth uses persistent browser storage, automatic token refresh, and URL session detection. Closing and reopening the browser keeps the member signed in while the session remains valid.
+- `game-center.html` is the preserved existing member/game center and is protected by `assets/apes-route-guard.js`. Logout revokes the current browser session only and returns the member to `index.html`.
+- The new login flow is staged on `apes-platform-foundation`; it is not published to the production GitHub Pages site until reviewed and approved.
