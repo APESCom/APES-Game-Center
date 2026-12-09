@@ -226,11 +226,11 @@
   };
   const openInCentralFrame = (url, title, push = true) => {
     const parsed = new URL(url, window.location.href);
-    if (parsed.origin !== window.location.origin || !/\\.html?$/i.test(parsed.pathname)) return false;
+    if (parsed.origin !== window.location.origin || !/\.html?$/i.test(parsed.pathname)) return false;
     if (parsed.pathname.endsWith("/social.html") || parsed.pathname.endsWith("/")) { homeView(); return true; }
     centralFrame.hidden = false;
     mainColumn.classList.add("frame-active");
-    frameTitle.textContent = title || parsed.pathname.split("/").pop().replace(/[-_]/g," ").replace(/\\.html?$/i,"");
+    frameTitle.textContent = title || parsed.pathname.split("/").pop().replace(/[-_]/g," ").replace(/\.html?$/i,"");
     currentFrameUrl = parsed.href;
     contentFrame.src = parsed.href;
     document.querySelectorAll(".section-tab").forEach(x => x.classList.remove("active"));
@@ -244,7 +244,7 @@
     const href = link.getAttribute("href");
     if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:") || href.startsWith("javascript:")) return;
     const parsed = new URL(href, window.location.href);
-    if (parsed.origin !== window.location.origin || !/\\.html?$/i.test(parsed.pathname)) return;
+    if (parsed.origin !== window.location.origin || !/\.html?$/i.test(parsed.pathname)) return;
     event.preventDefault();
     openInCentralFrame(parsed.href, link.textContent.trim() || link.getAttribute("aria-label") || link.title);
   }, true);
@@ -259,7 +259,7 @@
         const link = event.target.closest("a[href]");
         if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.hasAttribute("download")) return;
         const parsed = new URL(link.href, contentFrame.contentWindow.location.href);
-        if (parsed.origin !== window.location.origin || !/\\.html?$/i.test(parsed.pathname)) return;
+        if (parsed.origin !== window.location.origin || !/\.html?$/i.test(parsed.pathname)) return;
         event.preventDefault();
         openInCentralFrame(parsed.href, link.textContent.trim() || link.title);
       }, true);
