@@ -1,0 +1,664 @@
+(() => {
+  "use strict";
+  const SUPABASE_URL = "https://kjnhcsyknsmaxvhylzup.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
+  const client = window.apesSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+  });
+  const $ = id => document.getElementById(id);
+  const list = $("communityGroupList");
+  const detail = $("communityGroupDetail");
+  let user = null;
+  let activeGroupId = null;
+  let loadSequence = 0;
+  let profileName = "สมาชิก APES";
+
+  const el = (tag, className, value) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined && value !== null) node.textContent = String(value);
+    return node;
+  };
+  const actionButton = (label, action, className) => {
+    const node = el("button", className || "community-action-button", label);
+    node.type = "button";
+    node.dataset.action = action;
+    return node;
+  };
+  const notify = message => {
+    const toast = $("toast");
+    if (toast) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(notify.timer);
+      notify.timer = setTimeout(() => toast.classList.remove("show"), 3200);
+    } else {
+      window.alert(message);
+    }
+  };
+  const initials = value => String(value || "AP").trim().split(/\s+/).slice(0, 2)
+    .map(part => Array.from(part)[0] || "").join("").toUpperCase() || "AP";
+  const profileLabel = (id, profiles) => profiles.get(id) || (id === user?.id ? profileName : "สมาชิก APES");
+  const shortDate = value => {
+    try { return new Intl.DateTimeFormat("th-TH", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)); }
+    catch (_) { return ""; }
+  };
+  const roleLabel = role => role === "owner" ? "เจ้าของกลุ่ม" : role === "moderator" ? "ผู้ดูแล" : "สมาชิก";
+  const isManager = (group, membership) => Boolean(user && (group.created_by === user.id || ["owner", "moderator"].includes(membership?.role)));
+  const setDirectoryVisible = visible => {
+    const view = $("view-groups");
+    if (!view || !detail) return;
+    view.querySelectorAll(".view-heading, .community-action-bar, #createGroupForm, #communityGroupList")
+      .forEach(node => node.hidden = !visible);
+    detail.hidden = visible;
+  };
+  const setActiveTab = () => {
+    const tab = document.querySelector('.section-tab[data-view="groups"]');
+    if (tab && !tab.classList.contains("active")) tab.click();
+  };
+
+  function decorateGroupCards() {
+    if (!list) return;
+    list.querySelectorAll(".community-card").forEach(card => {
+      const id = card.dataset.groupId;
+      const actions = card.querySelector(".community-card-actions");
+      if (!id || !actions || actions.dataset.apesEnhanced === "true") return;
+      actions.dataset.apesEnhanced = "true";
+      const open = actionButton("เปิดกลุ่ม", "open", "community-open-button");
+      open.dataset.groupId = id;
+      actions.replaceChildren(open);
+    });
+  }
+
+  async function openGroup(groupId, updateHash) {
+    if (!groupId || !detail) return;
+    activeGroupId = groupId;
+    setActiveTab();
+    setDirectoryVisible(false);
+    if (updateHash !== false) {
+      history.replaceState(null, "", window.location.pathname + window.location.search + "#group=" + encodeURIComponent(groupId));
+    }
+    await loadGroup(groupId);
+  }
+
+  function closeGroup() {
+    activeGroupId = null;
+    loadSequence++;
+    if (location.hash.startsWith("#group=")) {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    setDirectoryVisible(true);
+  }
+
+  async function loadGroup(groupId) {
+    const requestId = ++loadSequence;
+    detail.replaceChildren(el("p", "community-loading", "กำลังเปิดกลุ่ม..."));
+    const groupResponse = await client.from("community_groups")
+      .select("id,name,description,category,created_by,member_count,privacy,visibility,require_post_approval,allow_member_posts,created_at")
+      .eq("id", groupId).maybeSingle();
+    if (requestId !== loadSequence) return;
+    if (groupResponse.error || !groupResponse.data) {
+      renderUnavailable(groupResponse.error ? "เปิดกลุ่มไม่สำเร็จ: " + groupResponse.error.message : "ไม่พบกลุ่มนี้ หรือกลุ่มถูกซ่อนไว้สำหรับสมาชิกเท่านั้น");
+      return;
+    }
+    const group = groupResponse.data;
+    let membership = null, joinRequest = null;
+    if (user?.id) {
+      const [memberResponse, requestResponse] = await Promise.all([
+        client.from("community_group_members").select("group_id,user_id,role,joined_at")
+          .eq("group_id", groupId).eq("user_id", user.id).maybeSingle(),
+        client.from("community_group_join_requests").select("status,created_at")
+          .eq("group_id", groupId).eq("user_id", user.id).maybeSingle()
+      ]);
+      membership = memberResponse.data || null;
+      joinRequest = requestResponse.data || null;
+    }
+    if (requestId !== loadSequence) return;
+    const manager = isManager(group, membership);
+    const isMember = Boolean(membership);
+    let posts = [], comments = [], reactions = [], members = [], pendingRequests = [], profiles = new Map();
+    const postResponse = await client.from("community_group_posts")
+      .select("id,group_id,author_id,body,status,is_pinned,created_at,updated_at")
+      .eq("group_id", groupId)
+      .order("is_pinned", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(60);
+    if (postResponse.error) {
+      console.warn("APES group posts:", postResponse.error);
+    } else {
+      posts = postResponse.data || [];
+    }
+    if (requestId !== loadSequence) return;
+    const publishedIds = posts.filter(post => post.status === "published").map(post => post.id);
+    const tasks = [];
+    if (isMember) {
+      tasks.push(client.from("community_group_members").select("group_id,user_id,role,joined_at")
+        .eq("group_id", groupId).order("joined_at", { ascending: true }).then(r => { members = r.data || []; }));
+    }
+    if (manager) {
+      tasks.push(client.from("community_group_join_requests").select("group_id,user_id,status,created_at")
+        .eq("group_id", groupId).eq("status", "pending").order("created_at", { ascending: true })
+        .then(r => { pendingRequests = r.data || []; }));
+    }
+    if (publishedIds.length) {
+      tasks.push(client.from("community_group_post_comments")
+        .select("id,post_id,author_id,body,created_at")
+        .in("post_id", publishedIds).order("created_at", { ascending: true })
+        .then(r => { comments = r.data || []; }));
+      tasks.push(client.from("community_group_post_reactions")
+        .select("post_id,user_id,reaction").in("post_id", publishedIds)
+        .then(r => { reactions = r.data || []; }));
+    }
+    await Promise.all(tasks);
+    if (requestId !== loadSequence) return;
+    const userIds = new Set([group.created_by]);
+    members.forEach(row => userIds.add(row.user_id));
+    posts.forEach(row => userIds.add(row.author_id));
+    comments.forEach(row => userIds.add(row.author_id));
+    pendingRequests.forEach(row => userIds.add(row.user_id));
+    if (user?.id) userIds.add(user.id);
+    if (userIds.size) {
+      const profileResponse = await client.from("profiles").select("id,display_name").in("id", Array.from(userIds));
+      if (!profileResponse.error) {
+        profiles = new Map((profileResponse.data || []).map(profile => [profile.id, profile.display_name || "สมาชิก APES"]));
+      }
+    }
+    if (requestId !== loadSequence) return;
+    renderGroup(group, membership, joinRequest, posts, comments, reactions, members, pendingRequests, profiles, postResponse.error);
+  }
+
+  function renderUnavailable(message) {
+    detail.replaceChildren();
+    const back = actionButton("← กลับไปหน้ารายชื่อกลุ่ม", "back", "community-back-button");
+    detail.append(back, el("p", "community-empty", message));
+  }
+
+  function renderGroup(group, membership, joinRequest, posts, comments, reactions, members, pendingRequests, profiles, postError) {
+    detail.replaceChildren();
+    const manager = isManager(group, membership);
+    const owner = Boolean(user && group.created_by === user.id);
+    const member = Boolean(membership);
+    const header = el("div", "community-detail-header");
+    const back = actionButton("← กลับ", "back", "community-back-button");
+    const titleBlock = el("div", "community-detail-title");
+    const eyebrow = el("span", "community-type", group.category || "ทั่วไป");
+    const title = el("h2", "", group.name);
+    const description = el("p", "", group.description || "พื้นที่พูดคุยของสมาชิก APES");
+    const meta = el("div", "community-detail-meta",
+      (Number(group.member_count || 0)).toLocaleString("th-TH") + " สมาชิก · " +
+      (group.privacy === "private" ? "กลุ่มส่วนตัว" : "กลุ่มสาธารณะ") + " · สร้างเมื่อ " + shortDate(group.created_at));
+    titleBlock.append(eyebrow, title, description, meta);
+    const topActions = el("div", "community-detail-top-actions");
+    const share = actionButton("คัดลอกลิงก์กลุ่ม", "share", "community-soft-button");
+    share.addEventListener("click", async () => {
+      const url = location.origin + location.pathname + location.search + "#group=" + encodeURIComponent(group.id);
+      try { await navigator.clipboard.writeText(url); notify("คัดลอกลิงก์กลุ่มแล้ว"); }
+      catch (_) { notify("ไม่สามารถคัดลอกได้ กรุณาคัดลอกลิงก์จากแถบที่อยู่"); }
+    });
+    topActions.append(share);
+    if (user && !member && group.created_by !== user.id) {
+      const join = actionButton("", "join", "community-primary-button");
+      if (group.privacy === "private") {
+        join.textContent = joinRequest?.status === "pending" ? "ยกเลิกคำขอเข้ากลุ่ม" :
+          joinRequest?.status === "rejected" ? "คำขอถูกปฏิเสธ" : "ขอเข้าร่วมกลุ่ม";
+        join.disabled = joinRequest?.status === "rejected";
+        join.addEventListener("click", () => toggleJoinRequest(group, joinRequest, join));
+      } else {
+        join.textContent = "＋ เข้าร่วมกลุ่ม";
+        join.addEventListener("click", () => joinPublicGroup(group.id, join));
+      }
+      topActions.append(join);
+    } else if (!user) {
+      const loginNote = el("span", "community-note", "เข้าสู่ระบบเพื่อเข้าร่วมกลุ่มและร่วมสนทนา");
+      topActions.append(loginNote);
+    } else if (member) {
+      const role = el("span", "community-role-chip", roleLabel(membership.role));
+      topActions.append(role);
+      if (membership.role === "member") {
+        const leave = actionButton("ออกจากกลุ่ม", "leave", "community-danger-button");
+        leave.addEventListener("click", () => leaveGroup(group.id, leave));
+        topActions.append(leave);
+      }
+    }
+    header.append(back, titleBlock, topActions);
+    detail.append(header);
+
+    if (owner) {
+      detail.append(renderSettings(group));
+    }
+
+    if (group.privacy === "private" && !member && !owner) {
+      const lock = el("div", "community-private-lock");
+      lock.append(el("div", "community-lock-icon", "🔒"),
+        el("h3", "", "กลุ่มนี้เป็นพื้นที่ส่วนตัว"),
+        el("p", "", joinRequest?.status === "pending"
+          ? "ส่งคำขอแล้ว รอเจ้าของกลุ่มหรือผู้ดูแลอนุมัติ"
+          : joinRequest?.status === "rejected"
+            ? "คำขอเข้าร่วมของคุณถูกปฏิเสธ"
+            : "คุณจะเห็นโพสต์และรายชื่อสมาชิกได้หลังได้รับอนุมัติให้เข้าร่วม"));
+      detail.append(lock);
+      return;
+    }
+
+    if (manager && pendingRequests.length) {
+      detail.append(renderJoinRequests(group, pendingRequests, profiles));
+    }
+    if (member) {
+      detail.append(renderMembers(group, members, profiles, membership, owner));
+    }
+
+    const feed = el("section", "community-feed-section");
+    const feedHeading = el("div", "community-feed-heading");
+    feedHeading.append(el("div", "community-type", "GROUP DISCUSSION"),
+      el("h3", "", "โพสต์และการพูดคุย"));
+    feed.append(feedHeading);
+    if (member && (group.allow_member_posts || manager)) {
+      const composer = el("form", "community-post-composer");
+      const textarea = el("textarea", "", "");
+      textarea.maxLength = 3000;
+      textarea.rows = 3;
+      textarea.required = true;
+      textarea.placeholder = "แบ่งปันเรื่องราวหรือเริ่มบทสนทนาในกลุ่มนี้...";
+      const footer = el("div", "community-composer-footer");
+      footer.append(el("small", "", group.require_post_approval && !manager
+        ? "โพสต์ของคุณจะปรากฏหลังผู้ดูแลอนุมัติ" : "สมาชิกสามารถโพสต์ข้อความได้สูงสุด 3,000 ตัวอักษร"));
+      const submit = el("button", "community-primary-button", "เผยแพร่โพสต์");
+      submit.type = "submit";
+      footer.append(submit);
+      composer.append(textarea, footer);
+      composer.addEventListener("submit", event => {
+        event.preventDefault();
+        createGroupPost(group.id, textarea.value, submit);
+      });
+      feed.append(composer);
+    } else if (member && !group.allow_member_posts && !manager) {
+      feed.append(el("p", "community-note", "กลุ่มนี้ปิดการสร้างโพสต์สำหรับสมาชิกทั่วไป"));
+    } else if (!member) {
+      feed.append(el("p", "community-note", "เข้าร่วมกลุ่มก่อน เพื่อโพสต์ แสดงความคิดเห็น และกดถูกใจ"));
+    }
+    const postList = el("div", "community-post-list");
+    if (postError) {
+      postList.append(el("p", "community-empty", "โหลดโพสต์ไม่สำเร็จ: " + postError.message));
+    } else if (!posts.length) {
+      postList.append(el("p", "community-empty", "ยังไม่มีโพสต์ในกลุ่มนี้ เริ่มบทสนทนาแรกได้เลย"));
+    } else {
+      const commentMap = new Map();
+      comments.forEach(comment => {
+        if (!commentMap.has(comment.post_id)) commentMap.set(comment.post_id, []);
+        commentMap.get(comment.post_id).push(comment);
+      });
+      const reactionMap = new Map();
+      reactions.forEach(reaction => {
+        if (!reactionMap.has(reaction.post_id)) reactionMap.set(reaction.post_id, []);
+        reactionMap.get(reaction.post_id).push(reaction);
+      });
+      posts.forEach(post => postList.append(renderPost(group, post, commentMap.get(post.id) || [],
+        reactionMap.get(post.id) || [], profiles, manager, member)));
+    }
+    feed.append(postList);
+    detail.append(feed);
+  }
+
+  function renderSettings(group) {
+    const box = el("details", "community-settings");
+    const summary = el("summary", "", "⚙ ตั้งค่ากลุ่มและการดูแล");
+    const form = el("form", "community-settings-form");
+    const privacy = el("select");
+    privacy.name = "privacy";
+    [["public","สาธารณะ"],["private","ส่วนตัว"]].forEach(([value,label]) => {
+      const opt = el("option", "", label); opt.value = value; privacy.append(opt);
+    });
+    privacy.value = group.privacy;
+    const visibility = el("select");
+    visibility.name = "visibility";
+    [["visible","แสดงในรายการค้นหา"],["hidden","ซ่อนจากรายการค้นหา"]].forEach(([value,label]) => {
+      const opt = el("option", "", label); opt.value = value; visibility.append(opt);
+    });
+    visibility.value = group.visibility;
+    const privacyLabel = el("label", "community-setting-row", "ความเป็นส่วนตัว");
+    privacyLabel.append(privacy);
+    const visibilityLabel = el("label", "community-setting-row", "การค้นพบ");
+    visibilityLabel.append(visibility);
+    const approval = el("input"); approval.type = "checkbox"; approval.checked = group.require_post_approval;
+    const approvalLabel = el("label", "community-check-label", "ให้ผู้ดูแลอนุมัติโพสต์ก่อนเผยแพร่"); approvalLabel.prepend(approval);
+    const posting = el("input"); posting.type = "checkbox"; posting.checked = group.allow_member_posts;
+    const postingLabel = el("label", "community-check-label", "อนุญาตให้สมาชิกทั่วไปโพสต์"); postingLabel.prepend(posting);
+    const save = el("button", "community-primary-button", "บันทึกการตั้งค่า"); save.type = "submit";
+    form.append(privacyLabel, visibilityLabel, approvalLabel, postingLabel, save);
+    form.addEventListener("submit", async event => {
+      event.preventDefault(); save.disabled = true; save.textContent = "กำลังบันทึก...";
+      const { error } = await client.from("community_groups").update({
+        privacy: privacy.value, visibility: visibility.value,
+        require_post_approval: approval.checked, allow_member_posts: posting.checked
+      }).eq("id", group.id);
+      if (error) notify("บันทึกการตั้งค่าไม่สำเร็จ: " + error.message);
+      else { notify("บันทึกการตั้งค่ากลุ่มแล้ว"); await loadGroup(group.id); }
+      save.disabled = false; save.textContent = "บันทึกการตั้งค่า";
+    });
+    box.append(summary, form);
+    return box;
+  }
+
+  function renderJoinRequests(group, requests, profiles) {
+    const box = el("section", "community-management-panel");
+    const head = el("div", "community-management-heading");
+    head.append(el("h3", "", "คำขอเข้าร่วม"), el("span", "community-count-chip", requests.length + " รายการ"));
+    box.append(head);
+    requests.forEach(request => {
+      const row = el("div", "community-request-row");
+      row.append(el("span", "community-person-avatar", initials(profileLabel(request.user_id, profiles))),
+        el("div", "community-person-copy", profileLabel(request.user_id, profiles)));
+      const actions = el("div", "community-inline-actions");
+      const accept = actionButton("อนุมัติ", "approve", "community-primary-button");
+      const reject = actionButton("ปฏิเสธ", "reject", "community-danger-button");
+      accept.addEventListener("click", () => reviewRequest(group.id, request.user_id, true, accept, reject));
+      reject.addEventListener("click", () => reviewRequest(group.id, request.user_id, false, reject, accept));
+      actions.append(accept, reject); row.append(actions); box.append(row);
+    });
+    return box;
+  }
+
+  function renderMembers(group, members, profiles, ownMembership, isOwner) {
+    const box = el("section", "community-management-panel");
+    const head = el("div", "community-management-heading");
+    head.append(el("h3", "", "สมาชิกในกลุ่ม"), el("span", "community-count-chip", members.length + " คน"));
+    box.append(head);
+    members.forEach(member => {
+      const row = el("div", "community-member-row");
+      row.append(el("span", "community-person-avatar", initials(profileLabel(member.user_id, profiles))));
+      const copy = el("div", "community-person-copy");
+      copy.append(el("b", "", profileLabel(member.user_id, profiles)), el("small", "", roleLabel(member.role)));
+      row.append(copy);
+      const actions = el("div", "community-inline-actions");
+      if (isOwner && member.user_id !== user?.id && member.role !== "owner") {
+        const roleButton = actionButton(member.role === "moderator" ? "ลดเป็นสมาชิก" : "แต่งตั้งผู้ดูแล",
+          "role", "community-soft-button");
+        roleButton.addEventListener("click", () => changeMemberRole(group.id, member.user_id,
+          member.role === "moderator" ? "member" : "moderator", roleButton));
+        actions.append(roleButton);
+      }
+      const canRemove = member.user_id !== user?.id && member.role === "member" &&
+        (isOwner || ownMembership?.role === "moderator");
+      const canOwnerRemoveModerator = isOwner && member.user_id !== user?.id && member.role === "moderator";
+      if (canRemove || canOwnerRemoveModerator) {
+        const remove = actionButton("นำออก", "remove", "community-danger-button");
+        remove.addEventListener("click", () => removeMember(group.id, member.user_id, remove));
+        actions.append(remove);
+      }
+      if (actions.childNodes.length) row.append(actions);
+      box.append(row);
+    });
+    if (!members.length) box.append(el("p", "community-empty", "ยังไม่มีรายชื่อสมาชิก"));
+    return box;
+  }
+
+  function renderPost(group, post, comments, reactions, profiles, manager, member) {
+    const card = el("article", "community-post-card");
+    const head = el("div", "community-post-head");
+    const avatar = el("span", "community-person-avatar", initials(profileLabel(post.author_id, profiles)));
+    const author = el("div", "community-person-copy");
+    author.append(el("b", "", profileLabel(post.author_id, profiles)), el("small", "",
+      shortDate(post.created_at) + (post.status === "pending" ? " · รออนุมัติ" : "")));
+    head.append(avatar, author);
+    if (post.is_pinned) head.append(el("span", "community-pinned-label", "📌 ปักหมุด"));
+    if (post.status === "pending") head.append(el("span", "community-pending-label", "รออนุมัติ"));
+    if (post.status === "rejected") head.append(el("span", "community-pending-label", "ไม่อนุมัติ"));
+
+    const ownsPost = user?.id === post.author_id;
+    if (manager || ownsPost) {
+      const remove = actionButton("ลบ", "delete-post", "community-post-delete");
+      remove.addEventListener("click", () => deletePost(group.id, post.id, remove));
+      head.append(remove);
+    }
+    card.append(head);
+    if (post.status === "pending" && manager) {
+      const review = el("div", "community-post-review-actions");
+      const approve = actionButton("อนุมัติโพสต์", "approve-post", "community-primary-button");
+      const reject = actionButton("ปฏิเสธ", "reject-post", "community-danger-button");
+      approve.addEventListener("click", () => reviewPost(post.id, true, approve, reject));
+      reject.addEventListener("click", () => reviewPost(post.id, false, reject, approve));
+      review.append(approve, reject);
+      card.append(review);
+    }
+    card.append(el("p", "community-post-body", post.body));
+    if (post.status === "published") {
+      const actions = el("div", "community-post-actions");
+      const liked = reactions.some(row => row.user_id === user?.id);
+      const like = actionButton((liked ? "♥ ถูกใจแล้ว " : "♡ ถูกใจ ") + reactions.length,
+        "like", liked ? "community-like-button liked" : "community-like-button");
+      like.disabled = !member;
+      like.title = member ? "กดเพื่อถูกใจหรือยกเลิก" : "เข้าร่วมกลุ่มก่อนกดถูกใจ";
+      like.addEventListener("click", () => toggleReaction(post.id, liked, like));
+      actions.append(like);
+      if (manager) {
+        const pin = actionButton(post.is_pinned ? "เลิกปักหมุด" : "ปักหมุด",
+          "pin", "community-soft-button");
+        pin.addEventListener("click", () => togglePin(post.id, !post.is_pinned, pin));
+        actions.append(pin);
+      }
+      card.append(actions);
+      const thread = el("div", "community-comment-list");
+      comments.forEach(comment => {
+        const row = el("div", "community-comment");
+        row.append(el("span", "community-comment-avatar", initials(profileLabel(comment.author_id, profiles))));
+        const body = el("div", "community-comment-body");
+        body.append(el("b", "", profileLabel(comment.author_id, profiles)), el("p", "", comment.body));
+        row.append(body);
+        if (user?.id === comment.author_id || manager) {
+          const del = actionButton("ลบ", "delete-comment", "community-comment-delete");
+          del.addEventListener("click", () => deleteComment(group.id, comment.id, del));
+          row.append(del);
+        }
+        thread.append(row);
+      });
+      if (member) {
+        const form = el("form", "community-comment-form");
+        const input = el("input");
+        input.type = "text"; input.maxLength = 1500; input.required = true;
+        input.placeholder = "เขียนความคิดเห็น...";
+        const send = el("button", "community-soft-button", "ส่ง");
+        send.type = "submit";
+        form.append(input, send);
+        form.addEventListener("submit", event => {
+          event.preventDefault(); createComment(group.id, post.id, input.value, send);
+        });
+        thread.append(form);
+      }
+      card.append(thread);
+    }
+    return card;
+  }
+
+  async function reviewPost(postId, approve, button, otherButton) {
+    button.disabled = true; otherButton.disabled = true;
+    const { error } = await client.rpc("review_community_group_post", {
+      p_post_id: postId, p_approve: approve
+    });
+    if (error) notify("จัดการโพสต์ไม่สำเร็จ: " + error.message);
+    else notify(approve ? "อนุมัติโพสต์แล้ว" : "ปฏิเสธโพสต์แล้ว");
+    await loadGroup(activeGroupId);
+  }
+
+  async function toggleJoinRequest(group, request, button) {
+    if (!user) { notify("กรุณาเข้าสู่ระบบก่อน"); return; }
+    button.disabled = true;
+    let error;
+    if (request?.status === "pending") {
+      ({ error } = await client.from("community_group_join_requests").delete()
+        .eq("group_id", group.id).eq("user_id", user.id));
+    } else {
+      ({ error } = await client.from("community_group_join_requests").insert({
+        group_id: group.id, user_id: user.id
+      }));
+    }
+    if (error) notify("ดำเนินการไม่สำเร็จ: " + error.message);
+    else notify(request?.status === "pending" ? "ยกเลิกคำขอแล้ว" : "ส่งคำขอเข้าร่วมกลุ่มแล้ว");
+    await loadGroup(group.id);
+  }
+
+  async function joinPublicGroup(groupId, button) {
+    if (!user) { notify("กรุณาเข้าสู่ระบบก่อน"); return; }
+    button.disabled = true;
+    const { error } = await client.from("community_group_members").insert({
+      group_id: groupId, user_id: user.id, role: "member"
+    });
+    if (error) notify("เข้าร่วมกลุ่มไม่สำเร็จ: " + error.message);
+    else notify("เข้าร่วมกลุ่มเรียบร้อยแล้ว");
+    await loadGroup(groupId);
+    refreshDirectory();
+  }
+
+  async function leaveGroup(groupId, button) {
+    if (!user) return;
+    if (!window.confirm("ต้องการออกจากกลุ่มนี้หรือไม่?")) return;
+    button.disabled = true;
+    const { error } = await client.from("community_group_members").delete()
+      .eq("group_id", groupId).eq("user_id", user.id);
+    if (error) notify("ออกจากกลุ่มไม่สำเร็จ: " + error.message);
+    else notify("ออกจากกลุ่มแล้ว");
+    await loadGroup(groupId);
+    refreshDirectory();
+  }
+
+  async function createGroupPost(groupId, body, button) {
+    const content = String(body || "").trim();
+    if (!user || !content) { notify("กรุณาเข้าสู่ระบบและเขียนข้อความก่อน"); return; }
+    button.disabled = true;
+    const { error } = await client.from("community_group_posts").insert({
+      group_id: groupId, author_id: user.id, body: content
+    });
+    if (error) notify("เผยแพร่โพสต์ไม่สำเร็จ: " + error.message);
+    else notify("ส่งโพสต์เข้ากลุ่มแล้ว");
+    await loadGroup(groupId);
+  }
+
+  async function createComment(groupId, postId, body, button) {
+    const content = String(body || "").trim();
+    if (!user || !content) return;
+    button.disabled = true;
+    const { error } = await client.from("community_group_post_comments").insert({
+      post_id: postId, author_id: user.id, body: content
+    });
+    if (error) notify("ส่งความคิดเห็นไม่สำเร็จ: " + error.message);
+    else notify("ส่งความคิดเห็นแล้ว");
+    await loadGroup(groupId);
+  }
+
+  async function toggleReaction(postId, liked, button) {
+    if (!user) { notify("กรุณาเข้าสู่ระบบก่อน"); return; }
+    button.disabled = true;
+    const response = liked
+      ? await client.from("community_group_post_reactions").delete().eq("post_id", postId).eq("user_id", user.id)
+      : await client.from("community_group_post_reactions").insert({ post_id: postId, user_id: user.id, reaction: "like" });
+    if (response.error) notify("กดถูกใจไม่สำเร็จ: " + response.error.message);
+    await loadGroup(activeGroupId);
+  }
+
+  async function togglePin(postId, pinned, button) {
+    button.disabled = true;
+    const { error } = await client.rpc("set_community_group_post_pinned", {
+      p_post_id: postId, p_pinned: pinned
+    });
+    if (error) notify("เปลี่ยนสถานะปักหมุดไม่สำเร็จ: " + error.message);
+    else notify(pinned ? "ปักหมุดโพสต์แล้ว" : "นำโพสต์ออกจากหมุดแล้ว");
+    await loadGroup(activeGroupId);
+  }
+
+  async function deletePost(groupId, postId, button) {
+    if (!window.confirm("ต้องการลบโพสต์นี้หรือไม่?")) return;
+    button.disabled = true;
+    const { error } = await client.from("community_group_posts").delete().eq("id", postId);
+    if (error) notify("ลบโพสต์ไม่สำเร็จ: " + error.message);
+    else notify("ลบโพสต์แล้ว");
+    await loadGroup(groupId);
+  }
+
+  async function deleteComment(groupId, commentId, button) {
+    button.disabled = true;
+    const { error } = await client.from("community_group_post_comments").delete().eq("id", commentId);
+    if (error) notify("ลบความคิดเห็นไม่สำเร็จ: " + error.message);
+    else notify("ลบความคิดเห็นแล้ว");
+    await loadGroup(groupId);
+  }
+
+  async function reviewRequest(groupId, userId, approve, button, otherButton) {
+    button.disabled = true; otherButton.disabled = true;
+    const { error } = await client.rpc("review_community_group_join_request", {
+      p_group_id: groupId, p_user_id: userId, p_approve: approve
+    });
+    if (error) notify("จัดการคำขอไม่สำเร็จ: " + error.message);
+    else notify(approve ? "อนุมัติสมาชิกแล้ว" : "ปฏิเสธคำขอแล้ว");
+    await loadGroup(groupId);
+    refreshDirectory();
+  }
+
+  async function changeMemberRole(groupId, memberId, role, button) {
+    button.disabled = true;
+    const { error } = await client.from("community_group_members").update({ role })
+      .eq("group_id", groupId).eq("user_id", memberId);
+    if (error) notify("เปลี่ยนบทบาทไม่สำเร็จ: " + error.message);
+    else notify(role === "moderator" ? "แต่งตั้งผู้ดูแลแล้ว" : "เปลี่ยนกลับเป็นสมาชิกแล้ว");
+    await loadGroup(groupId);
+  }
+
+  async function removeMember(groupId, memberId, button) {
+    if (!window.confirm("ต้องการนำสมาชิกคนนี้ออกจากกลุ่มหรือไม่?")) return;
+    button.disabled = true;
+    const { error } = await client.from("community_group_members").delete()
+      .eq("group_id", groupId).eq("user_id", memberId);
+    if (error) notify("นำสมาชิกออกไม่สำเร็จ: " + error.message);
+    else notify("นำสมาชิกออกจากกลุ่มแล้ว");
+    await loadGroup(groupId);
+  }
+
+  async function refreshDirectory() {
+    const tab = document.querySelector('.section-tab[data-view="groups"]');
+    if (tab && tab.classList.contains("active")) {
+      tab.click();
+      setDirectoryVisible(true);
+    }
+  }
+
+  async function syncUser() {
+    const { data, error } = await client.auth.getUser();
+    user = !error ? data.user : null;
+    if (user) {
+      profileName = user.user_metadata?.display_name || user.user_metadata?.full_name ||
+        user.email?.split("@")[0] || "สมาชิก APES";
+    } else {
+      profileName = "สมาชิก APES";
+    }
+    if (activeGroupId) loadGroup(activeGroupId);
+  }
+
+  if (list && detail) {
+    const observer = new MutationObserver(() => decorateGroupCards());
+    observer.observe(list, { childList: true, subtree: true });
+    decorateGroupCards();
+    list.addEventListener("click", event => {
+      const button = event.target.closest("[data-action='open'][data-group-id]");
+      if (button) openGroup(button.dataset.groupId);
+    });
+    detail.addEventListener("click", event => {
+      const button = event.target.closest("[data-action='back']");
+      if (button) closeGroup();
+    });
+  }
+
+  window.addEventListener("hashchange", () => {
+    const match = location.hash.match(/^#group=([^&]+)/);
+    if (match) openGroup(decodeURIComponent(match[1]), false);
+    else if (activeGroupId) closeGroup();
+  });
+  client.auth.onAuthStateChange((_event, session) => {
+    user = session?.user || null;
+    profileName = user?.user_metadata?.display_name || user?.user_metadata?.full_name ||
+      user?.email?.split("@")[0] || "สมาชิก APES";
+    if (activeGroupId) loadGroup(activeGroupId);
+  });
+  syncUser().then(() => {
+    decorateGroupCards();
+    const match = location.hash.match(/^#group=([^&]+)/);
+    if (match) openGroup(decodeURIComponent(match[1]), false);
+  }).catch(error => console.warn("APES Community initialization:", error));
+})();

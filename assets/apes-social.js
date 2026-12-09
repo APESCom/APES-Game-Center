@@ -5,6 +5,7 @@
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
   });
+  window.apesSupabaseClient = client;
   const $ = id => document.getElementById(id);
   let currentUser = null;
   let toastTimer = null;
@@ -941,6 +942,7 @@
     groups.forEach(group => {
       const card = document.createElement("article");
       card.className = "community-card card searchable";
+      card.dataset.groupId = group.id;
       const cover = document.createElement("div");
       const category = String(group.category || "ทั่วไป");
       const coverClass = /เกม/.test(category) ? "cover-game" : /ศิลปะ|สร้างสรรค์/.test(category) ? "cover-art" : "cover-tech";
@@ -1072,7 +1074,11 @@
       const { error } = await client.rpc("create_community_group", {
         p_name: $("newGroupName").value.trim(),
         p_description: $("newGroupDescription").value.trim(),
-        p_category: $("newGroupCategory").value
+        p_category: $("newGroupCategory").value,
+        p_privacy: $("newGroupPrivacy").value,
+        p_visibility: $("newGroupVisibility").value,
+        p_require_post_approval: $("newGroupRequireApproval").checked,
+        p_allow_member_posts: $("newGroupAllowPosts").checked
       });
       if (error) throw error;
       createGroupForm.reset();

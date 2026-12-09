@@ -8,6 +8,7 @@
 <title>APES • Social</title>
 <link rel="icon" href="assets/apes-monkey.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/apes-social.css?v=25">
+<link rel="stylesheet" href="assets/apes-community.css?v=1">
 </head>
 <body>
 <header class="topbar">
@@ -108,10 +109,25 @@
             <option>เทคโนโลยี</option><option>เกม</option><option>ศิลปะและงานสร้างสรรค์</option><option>ธุรกิจ</option><option>ไลฟ์สไตล์</option><option selected>ทั่วไป</option>
           </select>
         </label>
+        <label>ความเป็นส่วนตัว
+          <select id="newGroupPrivacy" name="privacy">
+            <option value="public">สาธารณะ — ทุกคนดูโพสต์และเข้าร่วมได้</option>
+            <option value="private">ส่วนตัว — ต้องส่งคำขอและได้รับอนุมัติก่อน</option>
+          </select>
+        </label>
+        <label>การค้นหากลุ่ม
+          <select id="newGroupVisibility" name="visibility">
+            <option value="visible">แสดงในรายการค้นหากลุ่ม</option>
+            <option value="hidden">ซ่อนจากรายการค้นหา — แสดงเฉพาะสมาชิกและเจ้าของ</option>
+          </select>
+        </label>
+        <label class="community-check-label"><input id="newGroupRequireApproval" type="checkbox"> อนุมัติโพสต์ก่อนเผยแพร่</label>
+        <label class="community-check-label"><input id="newGroupAllowPosts" type="checkbox" checked> อนุญาตให้สมาชิกโพสต์ได้</label>
         <label>คำอธิบาย <textarea id="newGroupDescription" name="description" rows="3" maxlength="500" placeholder="กลุ่มนี้พูดคุยหรือทำกิจกรรมเกี่ยวกับอะไร (ไม่เกิน 500 ตัวอักษร)"></textarea></label>
         <div class="community-form-actions"><button class="soft-button" id="cancelCreateGroup" type="button">ยกเลิก</button><button class="primary-button" type="submit">สร้างกลุ่ม</button></div>
       </form>
       <div class="community-grid" id="communityGroupList" aria-live="polite"><p class="community-empty">กำลังโหลดกลุ่ม...</p></div>
+      <section id="communityGroupDetail" class="community-group-detail" hidden aria-live="polite"></section>
     </section>
 
     <section class="view-panel" id="view-pages">
@@ -202,6 +218,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/apes-route-guard.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
-<script src="assets/apes-social.js?v=30"></script>
+<script src="assets/apes-social.js?v=31"></script>
+<script src="assets/apes-community.js?v=1"></script>
 </body>
 </html>
