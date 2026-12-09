@@ -661,6 +661,7 @@
       head.append(remove);
     }
     card.append(head);
+    const contentPanel = el("div", "community-post-content-panel");
     if (post.status === "pending" && manager) {
       const review = el("div", "community-post-review-actions");
       const approve = actionButton("อนุมัติโพสต์", "approve-post", "community-primary-button");
@@ -670,7 +671,7 @@
       review.append(approve, reject);
       card.append(review);
     }
-    if (post.body) card.append(el("p", "community-post-body", post.body));
+    if (post.body) contentPanel.append(el("p", "community-post-body", post.body));
     if (media.length) {
       const imageGrid = el("div", "community-post-image-grid");
       media.forEach((item, index) => {
@@ -686,8 +687,9 @@
         link.append(image);
         imageGrid.append(link);
       });
-      card.append(imageGrid);
+      contentPanel.append(imageGrid);
     }
+    card.append(contentPanel);
     if (post.status === "published") {
       const actions = el("div", "community-post-actions");
       // Keep every reaction lookup scoped to this post. The group query loads
@@ -764,9 +766,9 @@
           submitPostReport(group, post, reason.value, details.value, sendReport, reportForm);
         });
         actions.append(report);
-        card.append(actions, reportForm);
+        contentPanel.append(actions, reportForm);
       } else {
-        card.append(actions);
+        contentPanel.append(actions);
       }
       if (manager) {
         const pin = actionButton(post.is_pinned ? "เลิกปักหมุด" : "ปักหมุด",
@@ -774,7 +776,7 @@
         pin.addEventListener("click", () => togglePin(post.id, !post.is_pinned, pin));
         actions.append(pin);
       }
-      card.append(actions);
+      contentPanel.append(actions);
       const thread = el("div", "community-comment-list");
       // Put newest comments first so a fresh comment is visible immediately.
       const rootComments = comments.filter(comment => !comment.parent_id)
