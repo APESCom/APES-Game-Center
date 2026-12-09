@@ -7,7 +7,7 @@
 <meta name="description" content="APES Social — เชื่อมต่อ เล่น และสร้างสรรค์ไปด้วยกัน">
 <title>APES • Social</title>
 <link rel="icon" href="assets/apes-monkey.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/apes-social.css?v=9">
+<link rel="stylesheet" href="assets/apes-social.css?v=10">
 </head>
 <body>
 <header class="topbar">
@@ -123,7 +123,34 @@
     <section class="neo-card">
       <div class="neo-top"><div class="neo-orb">N</div><div><span class="eyebrow">YOUR AI COMPANION</span><h3>NEO AI</h3></div><span class="online-dot"></span></div>
       <p>ผู้ช่วยอัจฉริยะประจำชุมชน APES พร้อมช่วยค้นหาและตอบคำถาม</p>
-      <a href="game-center.html" class="neo-button">เปิดใช้งาน NEO <span>↗</span></a>
+      <a type="button" class="neo-button" id="neoLaunchButton" aria-expanded="false" aria-controls="neoCharacterDisplay">เปิดใช้งาน NEO <span>✦</span></button>
+      <div class="neo-character-display" id="neoCharacterDisplay" hidden aria-label="นีโอปรากฏตัว">
+        <svg class="neo-character-art" viewBox="0 0 240 280" role="img" aria-label="หุ่นยนต์นีโอ">
+          <defs>
+            <linearGradient id="neoMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4d77c"/><stop offset=".48" stop-color="#b88b32"/><stop offset="1" stop-color="#6b4c1c"/></linearGradient>
+            <linearGradient id="neoBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8fff1"/><stop offset=".55" stop-color="#76dba5"/><stop offset="1" stop-color="#238b59"/></linearGradient>
+            <radialGradient id="neoGlow"><stop offset="0" stop-color="#4be394" stop-opacity=".5"/><stop offset="1" stop-color="#4be394" stop-opacity="0"/></radialGradient>
+          </defs>
+          <ellipse cx="120" cy="254" rx="78" ry="18" fill="url(#neoGlow)"/>
+          <g class="neo-bot-float" stroke="#173c29" stroke-width="5" stroke-linejoin="round">
+            <path d="M88 183 75 226q-2 10 9 12h22l9-42M152 183l13 43q2 10-9 12h-22l-9-42" fill="url(#neoMetal)"/>
+            <path d="M81 226h26l7 14H77q-8-5 4-14Zm78 0h-26l-7 14h37q8-5-4-14Z" fill="#d7b65e"/>
+            <path d="M79 122q-23 5-25 32l-5 30q-1 12 11 13l15-2 13-42M161 122q23 5 25 32l5 30q1 12-11 13l-15-2-13-42" fill="url(#neoBody)"/>
+            <path d="M80 125q40-20 80 0l12 67q-52 28-104 0Z" fill="url(#neoBody)"/>
+            <path d="M95 145h50v34H95z" rx="8" fill="#153d2a" stroke="#d4b65d" stroke-width="4"/>
+            <path d="M107 158h26" stroke="#4be394" stroke-width="5" stroke-linecap="round"/>
+            <path d="M120 126v-15" stroke="#d5b65e" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="120" cy="105" r="7" fill="#4be394" stroke="#173c29"/>
+            <path d="M68 55q0-22 22-22h60q22 0 22 22v45q0 24-24 24h-56q-24 0-24-24Z" fill="url(#neoMetal)"/>
+            <rect x="78" y="55" width="84" height="51" rx="18" fill="#10291c" stroke="#e6ca78" stroke-width="4"/>
+            <ellipse cx="101" cy="80" rx="8" ry="11" fill="#4be394" stroke="none"/>
+            <ellipse cx="139" cy="80" rx="8" ry="11" fill="#4be394" stroke="none"/>
+            <path d="M108 96q12 8 24 0" fill="none" stroke="#d6b65d" stroke-width="3" stroke-linecap="round"/>
+            <path d="M68 72 54 82v23l16 5M172 72l14 10v23l-16 5" fill="url(#neoBody)"/>
+            <path d="M95 34 87 20M145 34l8-14" stroke="#d8b65c" stroke-width="5" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
     </section>
     <section class="right-card">
       <div class="right-title"><h3>สำรวจ APES</h3><span>✦</span></div>
@@ -143,6 +170,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/apes-route-guard.js?v=1"></script>
-<script src="assets/apes-social.js?v=8"></script>
+<script src="assets/apes-social.js?v=10"></script>
 </body>
 </html>
