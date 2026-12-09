@@ -716,17 +716,29 @@
       pickerToggle.title = member ? "เลือกความรู้สึกต่อโพสต์นี้" : "เข้าร่วมกลุ่มก่อนแสดงความรู้สึก";
       const picker = el("div", "community-reaction-picker");
       picker.hidden = true;
+      let reactionWritePending = false;
+      const savePostReaction = async (nextReaction, button) => {
+        if (reactionWritePending) return;
+        reactionWritePending = true;
+        pickerToggle.disabled = true;
+        try {
+          await toggleReaction(post.id, currentReaction, nextReaction, button, applyReaction);
+        } finally {
+          reactionWritePending = false;
+          pickerToggle.disabled = !member;
+        }
+      };
       const renderReactionPicker = () => {
         picker.replaceChildren();
         REACTION_TYPES.forEach(type => {
           const option = actionButton(type.emoji + " " + type.label, "reaction-option", "community-reaction-option");
           option.title = type.label;
-          option.addEventListener("click", () => toggleReaction(post.id, currentReaction, type.value, option, applyReaction));
+          option.addEventListener("click", () => savePostReaction(type.value, option));
           picker.append(option);
         });
         if (currentReaction) {
           const remove = actionButton("ยกเลิก", "reaction-remove", "community-reaction-remove");
-          remove.addEventListener("click", () => toggleReaction(post.id, currentReaction, null, remove, applyReaction));
+          remove.addEventListener("click", () => savePostReaction(null, remove));
           picker.append(remove);
         }
       };
