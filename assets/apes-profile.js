@@ -1,0 +1,448 @@
+(() => {
+  "use strict";
+  const client = window.apesSupabaseClient;
+  if (!client) { console.error("APES profile module: Supabase client is unavailable."); return; }
+  const $ = id => document.getElementById(id);
+  const contactTypes = [
+    { key: "phone", label: "โทรศัพท์", placeholder: "เช่น 08xxxxxxxx", icon: "☎" },
+    { key: "email", label: "อีเมล", placeholder: "name@example.com", icon: "✉" },
+    { key: "line", label: "LINE ID", placeholder: "LINE ID ของคุณ", icon: "LINE" },
+    { key: "website", label: "เว็บไซต์", placeholder: "https://example.com", icon: "↗" }
+  ];
+  const visibilityLabels = { public: "สาธารณะ", friends: "เฉพาะเพื่อน", private: "ส่วนตัว (เฉพาะฉัน)" };
+  let currentUser = null;
+  let currentProfile = null;
+  let activeProfileId = null;
+  let profileLayer = null;
+  let listLayer = null;
+  let lightbox = null;
+  const notify = message => {
+    const node = $("toast");
+    if (!node) { window.alert(message); return; }
+    node.textContent = message;
+    node.classList.add("show");
+    clearTimeout(notify.timer);
+    notify.timer = setTimeout(() => node.classList.remove("show"), 3200);
+  };
+  const initials = value => String(value || "AP").trim().split(/\s+/).slice(0, 2)
+    .map(part => Array.from(part)[0] || "").join("").toUpperCase() || "AP";
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  };
+  const avatar = (url, name, className = "apes-mini-avatar") => {
+    const node = el("span", className);
+    if (url) {
+      const img = document.createElement("img");
+      img.src = url; img.alt = ""; img.loading = "lazy"; node.append(img);
+    } else node.textContent = initials(name);
+    return node;
+  };
+  const visibilitySelect = selected => {
+    const select = el("select", "apes-privacy-select");
+    [["public","สาธารณะ"],["friends","เฉพาะเพื่อน"],["private","ปิดกั้น / เฉพาะฉัน"]]
+      .forEach(([value,label]) => {
+        const option = el("option", "", label); option.value = value;
+        option.selected = value === (selected || "private"); select.append(option);
+      });
+    return select;
+  };
+  function ensureLayers() {
+    if (!profileLayer) {
+      profileLayer = el("div", "apes-profile-layer");
+      profileLayer.hidden = true;
+      profileLayer.innerHTML = '<div class="apes-profile-dialog" role="dialog" aria-modal="true" aria-labelledby="apesProfileTitle"><button class="apes-layer-close" type="button" aria-label="ปิด">×</button><div class="apes-profile-content" id="apesProfileContent"></div></div>';
+      document.body.append(profileLayer);
+      profileLayer.querySelector(".apes-layer-close").addEventListener("click", () => { profileLayer.hidden = true; });
+      profileLayer.addEventListener("click", event => { if (event.target === profileLayer) profileLayer.hidden = true; });
+      profileLayer.addEventListener("click", async event => {
+        const target = event.target.closest("[data-apes-profile-action]");
+        if (!target) return;
+        const action = target.dataset.apesProfileAction;
+        const userId = target.dataset.userId || activeProfileId;
+        if (!userId) return;
+        target.disabled = true;
+        if (action === "follow") await toggleFollow(userId, false);
+        else if (action === "unfollow") await toggleFollow(userId, true);
+        else if (action === "friend-request") await sendFriendRequest(userId);
+        else if (action === "friend-accept") await respondFriendRequest(userId, true);
+        else if (action === "friend-cancel") await removeFriendship(userId);
+        else if (action === "friend-remove") {
+          if (window.confirm("ต้องการยกเลิกการเป็นเพื่อนกับสมาชิกคนนี้หรือไม่?")) await removeFriendship(userId);
+        }
+        await openProfile(userId);
+      });
+      profileLayer.addEventListener("click", event => {
+        const photo = event.target.closest("[data-apes-photo]");
+        if (photo && photo.dataset.src) openLightbox(photo.dataset.src, photo.dataset.alt || "ภาพสมาชิก APES");
+      });
+    }
+    if (!listLayer) {
+      listLayer = el("div", "apes-profile-layer");
+      listLayer.hidden = true;
+      listLayer.innerHTML = '<div class="apes-profile-dialog apes-list-dialog" role="dialog" aria-modal="true" aria-labelledby="apesListTitle"><div class="apes-list-head"><h2 id="apesListTitle">สมาชิก APES</h2><button class="apes-layer-close" type="button" aria-label="ปิด">×</button></div><div class="apes-list-content" id="apesListContent"></div></div>';
+      document.body.append(listLayer);
+      listLayer.querySelector(".apes-layer-close").addEventListener("click", () => { listLayer.hidden = true; });
+      listLayer.addEventListener("click", event => {
+        if (event.target === listLayer) listLayer.hidden = true;
+        const item = event.target.closest("[data-user-id]");
+        if (item?.dataset.userId) openProfile(item.dataset.userId);
+      });
+    }
+    if (!lightbox) {
+      lightbox = el("div", "apes-photo-lightbox");
+      lightbox.hidden = true;
+      lightbox.innerHTML = '<button type="button" aria-label="ปิดภาพ">×</button><img alt="">';
+      document.body.append(lightbox);
+      lightbox.querySelector("button").addEventListener("click", () => { lightbox.hidden = true; });
+      lightbox.addEventListener("click", event => { if (event.target === lightbox) lightbox.hidden = true; });
+    }
+  }
+  function openLightbox(src, alt) {
+    ensureLayers();
+    lightbox.querySelector("img").src = src;
+    lightbox.querySelector("img").alt = alt;
+    lightbox.hidden = false;
+  }
+  async function getProfile(userId) {
+    const { data, error } = await client.from("profiles")
+      .select("id,username,display_name,avatar_url,cover_url,created_at")
+      .eq("id", userId).maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+  async function getCounts(userId) {
+    const [friendResult, followerResult] = await Promise.all([
+      client.from("profile_friendships").select("id", { count: "exact", head: true })
+        .eq("status", "accepted").or("user_low.eq." + userId + ",user_high.eq." + userId),
+      client.from("profile_follows").select("follower_id", { count: "exact", head: true })
+        .eq("following_id", userId)
+    ]);
+    if (friendResult.error) throw friendResult.error;
+    if (followerResult.error) throw followerResult.error;
+    return { friends: friendResult.count || 0, followers: followerResult.count || 0 };
+  }
+  async function getContacts(userId) {
+    const { data, error } = await client.from("profile_contact_items")
+      .select("id,user_id,contact_type,contact_value,visibility")
+      .eq("user_id", userId).order("contact_type");
+    if (error) throw error;
+    return data || [];
+  }
+  async function getRelationship(userId) {
+    if (!currentUser || currentUser.id === userId) return { following: false, friendship: null };
+    const low = [currentUser.id,userId].sort()[0], high = [currentUser.id,userId].sort()[1];
+    const [follow, friendship] = await Promise.all([
+      client.from("profile_follows").select("follower_id").eq("follower_id", currentUser.id)
+        .eq("following_id", userId).maybeSingle(),
+      client.from("profile_friendships").select("*").eq("user_low", low).eq("user_high", high).maybeSingle()
+    ]);
+    if (follow.error) throw follow.error;
+    if (friendship.error) throw friendship.error;
+    return { following: Boolean(follow.data), friendship: friendship.data || null };
+  }
+  function showLayer(layer) {
+    ensureLayers();
+    profileLayer.hidden = layer !== "profile";
+    listLayer.hidden = layer !== "list";
+  }
+  function contactDisplay(container, contacts, ownProfile) {
+    container.replaceChildren();
+    if (!contacts.length) {
+      container.append(el("p", "apes-contact-empty", ownProfile
+        ? "ยังไม่มีข้อมูลติดต่อ กดตั้งค่าเพื่อเพิ่มช่องทางติดต่อของคุณ"
+        : "เจ้าของบัญชียังไม่ได้เผยแพร่ข้อมูลติดต่อ"));
+      return;
+    }
+    contacts.forEach(item => {
+      const meta = contactTypes.find(type => type.key === item.contact_type);
+      const row = el("div", "apes-contact-view-row");
+      row.append(el("span", "apes-contact-icon", meta?.icon || "•"));
+      const copy = el("div", "apes-contact-copy");
+      copy.append(el("small", "", meta?.label || item.contact_type), el("b", "", item.contact_value));
+      row.append(copy);
+      if (ownProfile) row.append(el("span", "apes-contact-privacy", visibilityLabels[item.visibility] || "ส่วนตัว"));
+      container.append(row);
+    });
+  }
+  async function openProfile(userId) {
+    try {
+      ensureLayers();
+      activeProfileId = userId;
+      showLayer("profile");
+      const body = $("apesProfileContent");
+      body.replaceChildren(el("p", "apes-loading", "กำลังโหลดโปรไฟล์..."));
+      const [profile, counts, contacts, relation] = await Promise.all([
+        getProfile(userId), getCounts(userId), getContacts(userId), getRelationship(userId)
+      ]);
+      if (!profile) { body.replaceChildren(el("p", "apes-contact-empty", "ไม่พบโปรไฟล์สมาชิกนี้")); return; }
+      const own = currentUser?.id === userId;
+      const name = profile.display_name || "สมาชิก APES";
+      const cover = el("div", "apes-view-cover");
+      if (profile.cover_url) {
+        const img = document.createElement("img"); img.src = profile.cover_url; img.alt = "ภาพหน้าปก";
+        img.dataset.apesPhoto = "1"; img.dataset.src = profile.cover_url; img.dataset.alt = "ภาพหน้าปก " + name;
+        cover.append(img);
+      } else cover.append(el("span", "", "APES COMMUNITY"));
+      const info = el("div", "apes-view-profile-info");
+      const avatarNode = avatar(profile.avatar_url, name, "apes-view-avatar");
+      if (profile.avatar_url) {
+        const img = avatarNode.querySelector("img");
+        img.dataset.apesPhoto = "1"; img.dataset.src = profile.avatar_url; img.dataset.alt = "รูปโปรไฟล์ " + name;
+      }
+      const title = el("div", "apes-view-title");
+      title.append(el("h2", "", name), el("small", "", profile.username ? "@" + profile.username : "สมาชิก APES"));
+      info.append(avatarNode, title);
+      const stats = el("div", "apes-view-stats");
+      const friendsButton = el("button", "", "เพื่อน " + counts.friends);
+      friendsButton.type = "button"; friendsButton.addEventListener("click", () => openMemberList(userId, "friends"));
+      const followersButton = el("button", "", "ผู้ติดตาม " + counts.followers);
+      followersButton.type = "button"; followersButton.addEventListener("click", () => openMemberList(userId, "followers"));
+      stats.append(friendsButton, followersButton);
+      const section = el("section", "apes-view-contact");
+      section.append(el("h3", "", "ข้อมูลติดต่อ"));
+      const contactBox = el("div", "apes-contact-list");
+      contactDisplay(contactBox, contacts, own);
+      section.append(contactBox);
+      body.replaceChildren(cover, info, stats);
+      if (!own) {
+        const actions = el("div", "apes-view-actions");
+        const follow = el("button", "apes-follow-button", relation.following ? "กำลังติดตาม" : "＋ ติดตาม");
+        follow.type = "button"; follow.dataset.apesProfileAction = relation.following ? "unfollow" : "follow";
+        follow.dataset.userId = userId;
+        const friend = el("button", "apes-friend-button");
+        friend.type = "button"; friend.dataset.userId = userId;
+        const friendship = relation.friendship;
+        if (friendship?.status === "accepted") {
+          friend.textContent = "เพื่อนแล้ว · ยกเลิกเพื่อน"; friend.dataset.apesProfileAction = "friend-remove";
+        } else if (friendship?.status === "pending" && friendship.requested_by === currentUser?.id) {
+          friend.textContent = "ส่งคำขอแล้ว · ยกเลิก"; friend.dataset.apesProfileAction = "friend-cancel";
+        } else if (friendship?.status === "pending") {
+          friend.textContent = "ตอบรับคำขอเป็นเพื่อน"; friend.dataset.apesProfileAction = "friend-accept";
+        } else {
+          friend.textContent = "เพิ่มเพื่อน"; friend.dataset.apesProfileAction = "friend-request";
+        }
+        actions.append(follow, friend); body.append(actions);
+      } else {
+        const ownHint = el("p", "apes-own-profile-hint", "นี่คือโปรไฟล์ของคุณ · ปรับข้อมูลติดต่อและความเป็นส่วนตัวได้จากแผงด้านซ้าย");
+        body.append(ownHint);
+      }
+      body.append(section);
+    } catch (error) {
+      console.error("APES profile load:", error);
+      $("apesProfileContent").replaceChildren(el("p", "apes-contact-empty", "โหลดโปรไฟล์ไม่สำเร็จ: " + (error.message || "เกิดข้อผิดพลาด")));
+    }
+  }
+  async function openMemberList(userId, kind) {
+    try {
+      ensureLayers();
+      listLayer.hidden = false;
+      profileLayer.hidden = true;
+      const content = $("apesListContent");
+      const title = $("apesListTitle");
+      title.textContent = kind === "friends" ? "รายชื่อเพื่อน" : "ผู้ติดตาม";
+      content.replaceChildren(el("p", "apes-loading", "กำลังโหลดรายชื่อ..."));
+      let ids = [];
+      if (kind === "friends") {
+        const { data, error } = await client.from("profile_friendships").select("user_low,user_high")
+          .eq("status", "accepted").or("user_low.eq." + userId + ",user_high.eq." + userId);
+        if (error) throw error;
+        ids = (data || []).map(row => row.user_low === userId ? row.user_high : row.user_low);
+      } else {
+        const { data, error } = await client.from("profile_follows").select("follower_id")
+          .eq("following_id", userId).order("created_at", { ascending: false }).limit(100);
+        if (error) throw error;
+        ids = (data || []).map(row => row.follower_id);
+      }
+      if (!ids.length) { content.replaceChildren(el("p", "apes-contact-empty", "ยังไม่มีรายชื่อ")); return; }
+      const { data: profiles, error } = await client.from("profiles")
+        .select("id,display_name,avatar_url").in("id", ids);
+      if (error) throw error;
+      const map = new Map((profiles || []).map(row => [row.id,row]));
+      content.replaceChildren();
+      ids.forEach(id => {
+        const p = map.get(id);
+        if (!p) return;
+        const row = el("button", "apes-member-list-row");
+        row.type = "button"; row.dataset.userId = id;
+        row.append(avatar(p.avatar_url,p.display_name));
+        const label = el("span", "", p.display_name || "สมาชิก APES");
+        const arrow = el("span", "apes-member-arrow", "›");
+        row.append(label,arrow); content.append(row);
+      });
+      if (!content.childElementCount) content.append(el("p","apes-contact-empty","ไม่มีรายชื่อที่แสดงได้"));
+    } catch (error) {
+      $("apesListContent").replaceChildren(el("p","apes-contact-empty","โหลดรายชื่อไม่สำเร็จ: " + error.message));
+    }
+  }
+  async function toggleFollow(userId, currentlyFollowing) {
+    if (!currentUser) { notify("กรุณาเข้าสู่ระบบก่อน"); return; }
+    let response;
+    if (currentlyFollowing) response = await client.from("profile_follows").delete()
+      .eq("follower_id",currentUser.id).eq("following_id",userId);
+    else response = await client.from("profile_follows").insert({ follower_id:currentUser.id, following_id:userId });
+    if (response.error && response.error.code !== "23505") { notify("เปลี่ยนสถานะติดตามไม่สำเร็จ: " + response.error.message); return; }
+    notify(currentlyFollowing ? "เลิกติดตามแล้ว" : "ติดตามสมาชิกแล้ว");
+  }
+  async function sendFriendRequest(userId) {
+    const [low,high] = [currentUser.id,userId].sort();
+    const { data: existing, error: readError } = await client.from("profile_friendships").select("*")
+      .eq("user_low",low).eq("user_high",high).maybeSingle();
+    if (readError) throw readError;
+    if (existing && existing.status !== "declined") { notify("มีคำขอหรือความสัมพันธ์นี้อยู่แล้ว"); return; }
+    if (existing) {
+      const { error } = await client.from("profile_friendships").delete().eq("id",existing.id);
+      if (error) throw error;
+    }
+    const { error } = await client.from("profile_friendships").insert({
+      user_low:low,user_high:high,requested_by:currentUser.id,status:"pending"
+    });
+    if (error) throw error;
+    notify("ส่งคำขอเป็นเพื่อนแล้ว");
+  }
+  async function respondFriendRequest(userId, accept) {
+    const [low,high] = [currentUser.id,userId].sort();
+    const { data: existing, error: readError } = await client.from("profile_friendships").select("id,requested_by,status")
+      .eq("user_low",low).eq("user_high",high).maybeSingle();
+    if (readError) throw readError;
+    if (!existing || existing.status !== "pending" || existing.requested_by === currentUser.id) {
+      notify("ไม่พบคำขอที่รอตอบรับ"); return;
+    }
+    const { error } = await client.from("profile_friendships").update({
+      status:accept ? "accepted" : "declined",updated_at:new Date().toISOString()
+    }).eq("id",existing.id);
+    if (error) throw error;
+    notify(accept ? "เพิ่มเพื่อนเรียบร้อยแล้ว" : "ปฏิเสธคำขอแล้ว");
+  }
+  async function removeFriendship(userId) {
+    const [low,high] = [currentUser.id,userId].sort();
+    const { error } = await client.from("profile_friendships").delete()
+      .eq("user_low",low).eq("user_high",high);
+    if (error) throw error;
+    notify("ปรับปรุงรายชื่อเพื่อนแล้ว");
+  }
+  async function renderContactSettings() {
+    const panel = $("profileContactEditor");
+    if (!panel) return;
+    panel.replaceChildren(el("p","apes-loading","กำลังโหลดการตั้งค่า..."));
+    const contacts = await getContacts(currentUser.id);
+    const byType = new Map(contacts.map(row => [row.contact_type,row]));
+    panel.replaceChildren();
+    contactTypes.forEach(type => {
+      const item = byType.get(type.key);
+      const row = el("div","apes-contact-edit-row");
+      const label = el("label","",type.label);
+      const input = el("input",""); input.type = type.key === "email" ? "email" : type.key === "phone" ? "tel" : "text";
+      input.maxLength = 200; input.placeholder = type.placeholder; input.value = item?.contact_value || "";
+      const select = visibilitySelect(item?.visibility || "private");
+      const save = el("button","apes-contact-save","บันทึก");
+      save.type = "button";
+      save.addEventListener("click",async () => {
+        save.disabled = true;
+        try {
+          const value = input.value.trim();
+          if (!value) {
+            const { error } = await client.from("profile_contact_items").delete()
+              .eq("user_id",currentUser.id).eq("contact_type",type.key);
+            if (error) throw error;
+            notify("ลบข้อมูล " + type.label + " แล้ว");
+          } else {
+            const { error } = await client.from("profile_contact_items").upsert({
+              user_id:currentUser.id,contact_type:type.key,contact_value:value,visibility:select.value,
+              updated_at:new Date().toISOString()
+            },{onConflict:"user_id,contact_type"});
+            if (error) throw error;
+            notify("บันทึก " + type.label + " แล้ว");
+          }
+          await refreshOwnContacts();
+        } catch (error) { notify("บันทึกไม่สำเร็จ: " + error.message); }
+        finally { save.disabled = false; }
+      });
+      row.append(label,input,select,save); panel.append(row);
+    });
+    panel.append(el("p","apes-contact-note","แต่ละช่องทางตั้งสิทธิ์แยกกันได้ · ปิดกั้น/เฉพาะฉัน หมายถึงเห็นได้เฉพาะเจ้าของบัญชี"));
+  }
+  async function refreshOwnContacts() {
+    try {
+      const [contacts, counts] = await Promise.all([getContacts(currentUser.id),getCounts(currentUser.id)]);
+      contactDisplay($("profileContactsPreview"),contacts,true);
+      $("profileFriendCount").textContent = counts.friends.toLocaleString("th-TH");
+      $("profileFollowerCount").textContent = counts.followers.toLocaleString("th-TH");
+    } catch (error) { console.warn("APES own contacts refresh:",error); }
+  }
+  async function searchMembers() {
+    const input = $("profileMemberSearch");
+    const results = $("profileSearchResults");
+    const term = (input?.value || "").trim().replace(/[%_,()]/g," ").slice(0,60);
+    if (!term) { results.replaceChildren(); return; }
+    results.replaceChildren(el("p","apes-loading","กำลังค้นหาสมาชิก..."));
+    const { data, error } = await client.from("profiles")
+      .select("id,display_name,avatar_url,username")
+      .ilike("display_name","%" + term + "%").limit(12);
+    if (error) { results.replaceChildren(el("p","apes-contact-empty","ค้นหาไม่สำเร็จ: " + error.message)); return; }
+    results.replaceChildren();
+    const matches = (data || []).filter(p => p.id !== currentUser?.id);
+    if (!matches.length) { results.append(el("p","apes-contact-empty","ไม่พบสมาชิกที่ตรงกับคำค้น")); return; }
+    matches.forEach(p => {
+      const row = el("button","apes-search-member");
+      row.type = "button"; row.dataset.userId = p.id;
+      row.append(avatar(p.avatar_url,p.display_name),el("span","",p.display_name || "สมาชิก APES"));
+      results.append(row);
+    });
+  }
+  async function init() {
+    ensureLayers();
+    const { data, error } = await client.auth.getUser();
+    if (error || !data.user) return;
+    currentUser = data.user;
+    let profile;
+    try { profile = await getProfile(currentUser.id); } catch (err) { console.warn(err); }
+    const name = profile?.display_name || currentUser.user_metadata?.display_name ||
+      currentUser.user_metadata?.full_name || currentUser.email?.split("@")[0] || "สมาชิก APES";
+    const avatarUrl = profile?.avatar_url || currentUser.user_metadata?.avatar_url || "";
+    const coverUrl = profile?.cover_url || currentUser.user_metadata?.cover_url || "";
+    currentProfile = { id:currentUser.id,display_name:name,avatar_url:avatarUrl,cover_url:coverUrl };
+    if (profile && (profile.avatar_url !== avatarUrl || profile.cover_url !== coverUrl)) {
+      const { error:updateError } = await client.from("profiles")
+        .update({avatar_url:avatarUrl || null,cover_url:coverUrl || null}).eq("id",currentUser.id);
+      if (updateError) console.warn("APES profile image sync:",updateError);
+    }
+    const avatarNode = $("profileAvatar");
+    const coverNode = $("profileCover");
+    avatarNode.title = "คลิกเพื่อดูโปรไฟล์และรูปภาพ";
+    avatarNode.setAttribute("role","button"); avatarNode.tabIndex = 0;
+    coverNode.title = "คลิกเพื่อดูภาพหน้าปกและโปรไฟล์";
+    coverNode.setAttribute("role","button"); coverNode.tabIndex = 0;
+    const openOwn = () => openProfile(currentUser.id);
+    avatarNode.addEventListener("click",openOwn);
+    coverNode.addEventListener("click",event => {
+      if (event.target.closest("label,input,button")) return;
+      openOwn();
+    });
+    avatarNode.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openOwn();}});
+    coverNode.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openOwn();}});
+    $("profileFriendsButton")?.addEventListener("click",()=>openMemberList(currentUser.id,"friends"));
+    $("profileFollowersButton")?.addEventListener("click",()=>openMemberList(currentUser.id,"followers"));
+    $("editProfileContactsButton")?.addEventListener("click",async ()=>{
+      const panel=$("profileContactEditor");
+      panel.hidden=!panel.hidden;
+      if(!panel.hidden) await renderContactSettings();
+    });
+    $("profileMemberSearchButton")?.addEventListener("click",searchMembers);
+    $("profileMemberSearch")?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();searchMembers();}});
+    await refreshOwnContacts();
+  }
+  window.apesOpenMemberProfile = userId => {
+    if (userId) openProfile(userId);
+  };
+  document.addEventListener("click", event => {
+    const link = event.target.closest("[data-apes-profile-id]");
+    if (link?.dataset.apesProfileId) {
+      event.preventDefault();
+      openProfile(link.dataset.apesProfileId);
+    }
+  });
+  init().catch(error=>{console.error("APES profile initialization:",error);notify("เปิดระบบโปรไฟล์ไม่สำเร็จ: "+error.message);});
+})();
