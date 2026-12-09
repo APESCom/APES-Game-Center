@@ -126,3 +126,7 @@
 .neo-chat-form button:disabled{opacity:.5;cursor:wait}
 .neo-chat-status{padding:0 11px 8px;color:#8fc8a7;font-size:10px}
 @media(max-width:760px){.neo-floating-layer{width:min(120px,28vw)}.neo-floating-layer .neo-character-image{max-height:22.67vh}.neo-chat-panel{right:0;width:min(300px,88vw)}}
+
+/* Hard-hide NEO chat after minimizing; opening removes the inline display override. */
+.neo-chat-panel[hidden], .neo-chat-panel[style*="display: none"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+.neo-floating-layer .neo-character-image{mix-blend-mode:multiply}
