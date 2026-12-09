@@ -45,13 +45,57 @@
   };
   const roleLabel = role => role === "owner" ? "เจ้าของกลุ่ม" : role === "moderator" ? "ผู้ดูแล" : "สมาชิก";
   const REACTION_TYPES = [
-    { value: "like", label: "ไลค์", emoji: "👍" },
+    { value: "like", label: "ถูกใจ", emoji: "👍" },
     { value: "love", label: "รัก", emoji: "❤️" },
     { value: "care", label: "เป็นห่วง", emoji: "🤗" },
     { value: "haha", label: "หัวเราะ", emoji: "😂" },
     { value: "angry", label: "โกรธ", emoji: "😡" },
     { value: "sad", label: "เศร้า", emoji: "😢" }
   ];
+  const COMMENT_REACTION_TYPES = REACTION_TYPES.concat([
+    { value: "wow", label: "ว้าว", emoji: "😮" }
+  ]);
+  const STICKER_TYPES = [
+    { value: "heart-eyes", label: "รักเลย", emoji: "😍" },
+    { value: "laugh", label: "ขำมาก", emoji: "🤣" },
+    { value: "thank-you", label: "ขอบคุณ", emoji: "🙏" },
+    { value: "congrats", label: "ยินดีด้วย", emoji: "🎉" },
+    { value: "fire", label: "สุดยอด", emoji: "🔥" },
+    { value: "fighting", label: "สู้ ๆ", emoji: "💪" },
+    { value: "okay", label: "โอเค", emoji: "👌" },
+    { value: "hug", label: "กอดนะ", emoji: "🤗" },
+    { value: "cry", label: "ฮือ ๆ", emoji: "😭" },
+    { value: "cool", label: "เจ๋งมาก", emoji: "😎" },
+    { value: "sleep", label: "ฝันดี", emoji: "😴" },
+    { value: "monkey", label: "ลิง APES", emoji: "🐵" }
+  ];
+  const stickerBody = value => "[[APES_STICKER:" + value + "]]";
+  const stickerFromBody = body => {
+    const match = String(body || "").match(new RegExp("^\\[\\[APES_STICKER:([a-z0-9-]+)\\]\\]$"));
+    return match ? STICKER_TYPES.find(item => item.value === match[1]) || null : null;
+  };
+  const createStickerComposer = onChoose => {
+    const wrap = el("div", "community-sticker-composer");
+    const toggle = actionButton("🎨 สติกเกอร์", "open-stickers", "community-sticker-toggle");
+    toggle.setAttribute("aria-label", "เลือกสติกเกอร์");
+    const picker = el("div", "community-sticker-picker");
+    picker.hidden = true;
+    STICKER_TYPES.forEach(sticker => {
+      const option = actionButton("", "send-sticker", "community-sticker-option");
+      option.append(
+        el("span", "community-sticker-option-art", sticker.emoji),
+        el("small", "", sticker.label)
+      );
+      option.addEventListener("click", () => {
+        picker.hidden = true;
+        onChoose(sticker);
+      });
+      picker.append(option);
+    });
+    toggle.addEventListener("click", () => { picker.hidden = !picker.hidden; });
+    wrap.append(toggle, picker);
+    return wrap;
+  };
   const REPORT_REASONS = [
     ["spam", "สแปม / โฆษณารบกวน"],
     ["abusive_language", "คำหยาบคาย / ไม่สุภาพ"],
@@ -190,7 +234,7 @@
     if (requestId !== loadSequence) return;
     if (comments.length) {
       const commentReactionResponse = await client.from("community_group_post_comment_reactions")
-        .select("comment_id,user_id").in("comment_id", comments.map(comment => comment.id));
+        .select("comment_id,user_id,reaction").in("comment_id", comments.map(comment => comment.id));
       if (commentReactionResponse.error) {
         console.warn("APES comment reactions:", commentReactionResponse.error);
       } else {
@@ -327,7 +371,7 @@
     titleBlock.append(eyebrow, title, description, meta);
 
     const topActions = el("div", "community-detail-top-actions");
-    const share = actionButton("คัดลอกลิงก์กลุ่ม", "share", "community-soft-button");
+    const share = actionButton("↗ คัดลอกลิงก์กลุ่ม", "share", "community-share-button");
     share.addEventListener("click", async () => {
       const url = location.origin + location.pathname + location.search + "#group=" + encodeURIComponent(group.id);
       try { await navigator.clipboard.writeText(url); notify("คัดลอกลิงก์กลุ่มแล้ว"); }
@@ -760,7 +804,7 @@
       pickerWrap.append(pickerToggle, picker);
       actions.append(summary, pickerWrap);
 
-      const share = actionButton("↗ แชร์", "share-post", "community-soft-button");
+      const share = actionButton("↗ แชร์", "share-post", "community-share-button");
       share.addEventListener("click", () => sharePost(group, post));
       actions.append(share);
 
@@ -802,8 +846,8 @@
         contentPanel.append(actions);
       }
       if (manager) {
-        const pin = actionButton(post.is_pinned ? "เลิกปักหมุด" : "ปักหมุด",
-          "pin", "community-soft-button");
+        const pin = actionButton(post.is_pinned ? "📌 เลิกปักหมุด" : "📌 ปักหมุด",
+          "pin", "community-pin-button");
         pin.addEventListener("click", () => togglePin(post.id, !post.is_pinned, pin));
         actions.append(pin);
       }
@@ -903,11 +947,12 @@
             currentInput = thread.querySelector("[data-root-comment-form='true'] input");
           }
           if (currentInput) {
-            currentInput.value = originalContent;
+            currentInput.value = stickerFromBody(originalContent) ? "" : originalContent;
             currentInput.focus();
           }
         }
       });
+      threadCommentCallbacks.callbacksFor = submissionCallbacks;
       const renderThread = () => {
         thread.replaceChildren();
         rootComments.slice(0, visibleRoots).forEach(comment => {
@@ -937,7 +982,10 @@
         input.placeholder = "เขียนความคิดเห็น...";
         const send = el("button", "community-soft-button", "ส่ง");
         send.type = "submit";
-        form.append(input, send);
+        const stickerComposer = createStickerComposer(sticker => {
+          createComment(group.id, post.id, stickerBody(sticker.value), send, null, submissionCallbacks(null));
+        });
+        form.append(input, send, stickerComposer);
         form.addEventListener("submit", event => {
           event.preventDefault();
           createComment(group.id, post.id, input.value, send, null, submissionCallbacks(null));
@@ -958,7 +1006,18 @@
     const isPendingComment = String(comment.id).startsWith("pending-");
     row.append(el("span", "community-comment-avatar", initials(profileLabel(comment.author_id, profiles))));
     const body = el("div", "community-comment-body");
-    body.append(el("b", "", profileLabel(comment.author_id, profiles)), el("p", "", comment.body));
+    body.append(el("b", "", profileLabel(comment.author_id, profiles)));
+    const sticker = stickerFromBody(comment.body);
+    if (sticker) {
+      const stickerView = el("div", "community-comment-sticker");
+      stickerView.append(
+        el("span", "community-comment-sticker-art", sticker.emoji),
+        el("small", "", sticker.label)
+      );
+      body.append(stickerView);
+    } else {
+      body.append(el("p", "", comment.body));
+    }
     row.append(body);
     if (!isPendingComment && user?.id === comment.author_id) {
       const edit = actionButton("แก้ไข", "edit-comment", "community-comment-edit");
@@ -973,28 +1032,87 @@
       row.append(del);
     }
     wrap.append(row);
-    const commentLikes = commentReactionMap.get(comment.id) || [];
-    let likedByMe = commentLikes.some(item => item.user_id === user?.id);
-    let currentLikeCount = commentLikes.length;
-    const likeButton = actionButton(likedByMe ? "👍 ถูกใจแล้ว" : "👍 ถูกใจ", "like-comment",
-      "community-comment-like" + (likedByMe ? " selected" : ""));
-    likeButton.disabled = !member || isPendingComment;
-    const likeCountLabel = el("span", "community-comment-like-count",
-      currentLikeCount ? currentLikeCount.toLocaleString("th-TH") + " ถูกใจ" : "ยังไม่มีคนถูกใจ");
-    const updateCommentLikeUi = nextLiked => {
-      if (nextLiked === likedByMe) return;
-      currentLikeCount = Math.max(0, currentLikeCount + (nextLiked ? 1 : -1));
-      likedByMe = nextLiked;
-      likeButton.textContent = likedByMe ? "👍 ถูกใจแล้ว" : "👍 ถูกใจ";
-      likeButton.classList.toggle("selected", likedByMe);
-      likeCountLabel.textContent = currentLikeCount
-        ? currentLikeCount.toLocaleString("th-TH") + " ถูกใจ" : "ยังไม่มีคนถูกใจ";
+    const commentReactionRows = commentReactionMap.get(comment.id) || [];
+    let currentCommentReaction = commentReactionRows.find(item => item.user_id === user?.id)?.reaction || null;
+    let reactionWritePending = false;
+    const reactionSummary = el("div", "community-comment-reaction-summary");
+    const reactionWrap = el("div", "community-comment-reaction-control");
+    const reactionToggle = actionButton("🙂 แสดงความรู้สึก", "comment-reaction-picker",
+      "community-comment-reaction-trigger");
+    reactionToggle.disabled = !member || isPendingComment;
+    reactionToggle.title = member ? "เลือกความรู้สึกต่อความคิดเห็นนี้" : "เข้าร่วมกลุ่มก่อนแสดงความรู้สึก";
+    const reactionPicker = el("div", "community-comment-reaction-picker");
+    reactionPicker.hidden = true;
+    const renderCommentReactionSummary = () => {
+      reactionSummary.replaceChildren();
+      COMMENT_REACTION_TYPES.forEach(type => {
+        const count = commentReactionRows.filter(row => row.reaction === type.value).length;
+        if (count) reactionSummary.append(el("span", "community-comment-reaction-count",
+          type.emoji + " " + count.toLocaleString("th-TH")));
+      });
+      reactionSummary.hidden = reactionSummary.childNodes.length === 0;
     };
-    likeButton.addEventListener("click", () =>
-      toggleCommentLike(comment.id, likedByMe, likeButton, updateCommentLikeUi));
-    const likeTools = el("div", "community-comment-tools community-comment-like-tools");
-    likeTools.append(likeButton, likeCountLabel);
-    wrap.append(likeTools);
+    const renderCommentReactionPicker = () => {
+      reactionPicker.replaceChildren();
+      COMMENT_REACTION_TYPES.forEach(type => {
+        const option = actionButton(type.emoji + " " + type.label, "comment-reaction-option",
+          "community-comment-reaction-option");
+        option.addEventListener("click", () => {
+          const nextReaction = currentCommentReaction === type.value ? null : type.value;
+          saveCommentReaction(nextReaction, option);
+        });
+        reactionPicker.append(option);
+      });
+      if (currentCommentReaction) {
+        const remove = actionButton("ยกเลิกความรู้สึก", "remove-comment-reaction",
+          "community-comment-reaction-remove");
+        remove.addEventListener("click", () => saveCommentReaction(null, remove));
+        reactionPicker.append(remove);
+      }
+    };
+    const applyCommentReaction = nextReaction => {
+      const ownIndex = commentReactionRows.findIndex(row => row.user_id === user?.id);
+      if (ownIndex >= 0) commentReactionRows.splice(ownIndex, 1);
+      if (nextReaction) {
+        commentReactionRows.push({
+          comment_id: comment.id, user_id: user.id, reaction: nextReaction
+        });
+      }
+      currentCommentReaction = nextReaction;
+      const selected = COMMENT_REACTION_TYPES.find(item => item.value === nextReaction);
+      reactionToggle.textContent = selected ? selected.emoji + " " + selected.label : "🙂 แสดงความรู้สึก";
+      reactionToggle.classList.toggle("selected", Boolean(selected));
+      renderCommentReactionSummary();
+      renderCommentReactionPicker();
+    };
+    const saveCommentReaction = async (nextReaction, option) => {
+      if (reactionWritePending || !member || isPendingComment) return;
+      reactionWritePending = true;
+      reactionToggle.disabled = true;
+      try {
+        const saved = await toggleCommentReaction(
+          comment.id, currentCommentReaction, nextReaction, option, applyCommentReaction
+        );
+        if (saved) reactionPicker.hidden = true;
+      } finally {
+        reactionWritePending = false;
+        reactionToggle.disabled = !member || isPendingComment;
+      }
+    };
+    renderCommentReactionSummary();
+    renderCommentReactionPicker();
+    const selectedReaction = COMMENT_REACTION_TYPES.find(item => item.value === currentCommentReaction);
+    if (selectedReaction) {
+      reactionToggle.textContent = selectedReaction.emoji + " " + selectedReaction.label;
+      reactionToggle.classList.add("selected");
+    }
+    reactionToggle.addEventListener("click", () => {
+      reactionPicker.hidden = !reactionPicker.hidden;
+    });
+    reactionWrap.append(reactionToggle, reactionPicker);
+    const reactionTools = el("div", "community-comment-tools community-comment-reaction-tools");
+    reactionTools.append(reactionSummary, reactionWrap);
+    wrap.append(reactionTools);
     if (!comment.parent_id) {
       const tools = el("div", "community-comment-tools");
       const reply = actionButton("ตอบกลับ", "reply-comment", "community-comment-reply-button");
@@ -1017,31 +1135,14 @@
         input.placeholder = "เขียนคำตอบ...";
         const send = el("button", "community-soft-button", "ตอบ");
         send.type = "submit";
-        replyForm.append(input, send);
+        const submitReply = content => createComment(
+          group.id, post.id, content, send, comment.id, threadCallbacks.callbacksFor(comment.id)
+        );
+        const stickerComposer = createStickerComposer(sticker => submitReply(stickerBody(sticker.value)));
+        replyForm.append(input, send, stickerComposer);
         replyForm.addEventListener("submit", event => {
           event.preventDefault();
-          createComment(group.id, post.id, input.value, send, comment.id,
-            ((parentId) => ({
-              onOptimistic: pendingComment => {
-                threadCallbacks.add(pendingComment);
-                const currentForm = Array.from(thread.querySelectorAll(".community-reply-form"))
-                  .find(form => form.dataset.parentCommentId === parentId);
-                const currentSend = currentForm?.querySelector("button");
-                if (currentSend) currentSend.disabled = true;
-              },
-              onSuccess: (savedComment, pendingComment) =>
-                threadCallbacks.replace(savedComment, pendingComment.id),
-              onError: (pendingComment, originalContent) => {
-                threadCallbacks.remove(pendingComment.id);
-                const currentForm = Array.from(thread.querySelectorAll(".community-reply-form"))
-                  .find(form => form.dataset.parentCommentId === parentId);
-                const currentInput = currentForm?.querySelector("input");
-                if (currentInput) {
-                  currentInput.value = originalContent;
-                  currentInput.focus();
-                }
-              }
-            }))(comment.id));
+          submitReply(input.value);
         });
         wrap.append(replyForm);
       }
@@ -1257,7 +1358,7 @@
 
   async function createComment(groupId, postId, body, button, parentId = null, callbacks = null) {
     const content = String(body || "").trim();
-    if (!user || !content) return;
+    if (!user || !content || button.disabled) return;
     const pendingComment = {
       id: "pending-" + crypto.randomUUID(),
       post_id: postId,
@@ -1284,23 +1385,45 @@
     button.disabled = false;
   }
 
-  async function toggleCommentLike(commentId, currentlyLiked, button, onChange) {
-    if (!user) { notify("กรุณาเข้าสู่ระบบก่อน"); return; }
+  async function toggleCommentReaction(commentId, currentReaction, nextReaction, button, onChange) {
+    if (!user) { notify("กรุณาเข้าสู่ระบบก่อน"); return false; }
     button.disabled = true;
-    const nextLiked = !currentlyLiked;
-    onChange?.(nextLiked);
+    onChange?.(nextReaction);
     const table = client.from("community_group_post_comment_reactions");
-    const response = currentlyLiked
-      ? await table.delete().eq("comment_id", commentId).eq("user_id", user.id)
-      : await table.insert({ comment_id: commentId, user_id: user.id });
+    let response;
+
+    if (nextReaction === null) {
+      response = await table.delete()
+        .eq("comment_id", commentId).eq("user_id", user.id);
+    } else if (currentReaction) {
+      response = await table.update({ reaction: nextReaction })
+        .eq("comment_id", commentId).eq("user_id", user.id)
+        .select("reaction").maybeSingle();
+      if (!response.error && !response.data) {
+        response = await table.insert({
+          comment_id: commentId, user_id: user.id, reaction: nextReaction
+        });
+      }
+    } else {
+      response = await table.insert({
+        comment_id: commentId, user_id: user.id, reaction: nextReaction
+      });
+      if (response.error?.code === "23505") {
+        response = await table.update({ reaction: nextReaction })
+          .eq("comment_id", commentId).eq("user_id", user.id)
+          .select("reaction").maybeSingle();
+      }
+    }
+
     if (response.error) {
-      console.error("APES comment like failed:", response.error);
-      onChange?.(currentlyLiked);
-      notify("กดถูกใจคอมเมนต์ไม่สำเร็จ: " + response.error.message);
+      console.error("APES comment reaction failed:", response.error);
+      onChange?.(currentReaction);
+      notify("บันทึกความรู้สึกคอมเมนต์ไม่สำเร็จ: " + response.error.message);
       button.disabled = false;
-      return;
+      return false;
     }
     button.disabled = false;
+    return true;
   }
 
   async function toggleReaction(postId, currentReaction, nextReaction, button, onChange) {
