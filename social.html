@@ -7,7 +7,7 @@
 <meta name="description" content="APES Social — เชื่อมต่อ เล่น และสร้างสรรค์ไปด้วยกัน">
 <title>APES • Social</title>
 <link rel="icon" href="assets/apes-monkey.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/apes-social.css?v=5">
+<link rel="stylesheet" href="assets/apes-social.css?v=6">
 </head>
 <body>
 <header class="topbar">
@@ -27,9 +27,9 @@
 <div class="page-grid">
   <aside class="left-rail">
     <section class="profile-card">
-      <div class="profile-cover" id="profileCover"><img id="coverImage" alt="ภาพหน้าปกโปรไฟล์" hidden><label class="cover-edit-button" for="coverFileInput">🖼️ เปลี่ยนภาพหน้าปก</label><input id="coverFileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden></div>
+      <div class="profile-cover" id="profileCover"><img id="coverImage" alt="ภาพหน้าปกโปรไฟล์" hidden><input id="coverFileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden></div>
       <div class="profile-avatar" id="profileAvatar">A</div>
-      <button class="avatar-edit-button" id="changeAvatarButton" type="button">📷 เปลี่ยนรูปโปรไฟล์</button>
+      <div class="profile-image-actions"><button class="avatar-edit-button" id="changeAvatarButton" type="button">📷 เปลี่ยนรูปโปรไฟล์</button><label class="cover-edit-button" for="coverFileInput">🖼️ เปลี่ยนภาพหน้าปก</label></div>
       <input id="avatarFileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
       <p class="avatar-upload-note" id="avatarUploadStatus" aria-live="polite">รูปภาพ JPG, PNG หรือ WebP ขนาดไม่เกิน 2 MB</p>
       <h2 id="leftName">สมาชิก APES</h2>
@@ -135,6 +135,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/apes-route-guard.js?v=1"></script>
-<script src="assets/apes-social.js?v=5"></script>
+<script src="assets/apes-social.js?v=6"></script>
 </body>
 </html>
