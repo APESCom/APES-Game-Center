@@ -12,6 +12,11 @@
   let activeGroupId = null;
   let loadSequence = 0;
   let profileName = "สมาชิก APES";
+  const GROUP_IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
+  const GROUP_VIDEO_MIME_TYPES = ["video/mp4", "video/webm"];
+  const MAX_GROUP_POST_ATTACHMENTS = 5;
+  const MAX_GROUP_POST_VIDEO_BYTES = 50 * 1024 * 1024;
+  const MAX_GROUP_POST_VIDEO_SECONDS = 60;
 
   const el = (tag, className, value) => {
     const node = document.createElement(tag);
@@ -43,6 +48,20 @@
     try { return new Intl.DateTimeFormat("th-TH", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)); }
     catch (_) { return ""; }
   };
+  const getVideoDurationSeconds = file => new Promise(resolve => {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    const finish = duration => {
+      URL.revokeObjectURL(url);
+      video.onloadedmetadata = null;
+      video.onerror = null;
+      resolve(Number.isFinite(duration) ? duration : null);
+    };
+    video.onloadedmetadata = () => finish(video.duration);
+    video.onerror = () => finish(null);
+    video.src = url;
+  });
   const roleLabel = role => role === "owner" ? "เจ้าของกลุ่ม" : role === "moderator" ? "ผู้ดูแล" : "สมาชิก";
   const REACTION_TYPES = [
     { value: "like", label: "ถูกใจ", emoji: "👍" },
@@ -475,69 +494,120 @@
       const textarea = el("textarea", "", "");
       textarea.maxLength = 3000;
       textarea.rows = 3;
-      textarea.required = true;
+      textarea.required = false;
       textarea.placeholder = "แบ่งปันเรื่องราวหรือเริ่มบทสนทนาในกลุ่มนี้...";
-      const selectedImages = [];
+      const selectedMedia = [];
       const imageInput = el("input", "community-image-file-input");
       imageInput.type = "file";
-      imageInput.accept = "image/jpeg,image/png,image/webp";
+      imageInput.accept = GROUP_IMAGE_MIME_TYPES.join(",");
       imageInput.multiple = true;
       imageInput.hidden = true;
+      const videoInput = el("input", "community-image-file-input");
+      videoInput.type = "file";
+      videoInput.accept = GROUP_VIDEO_MIME_TYPES.join(",");
+      videoInput.multiple = true;
+      videoInput.hidden = true;
       const composerTools = el("div", "community-composer-tools");
       const attachButton = actionButton("📷 แนบรูปภาพ", "attach-image", "community-soft-button");
+      const attachVideoButton = actionButton("🎬 แนบวิดีโอ", "attach-video", "community-soft-button");
       attachButton.addEventListener("click", () => imageInput.click());
-      composerTools.append(attachButton, el("small", "", "สูงสุด 5 รูป · JPG / PNG / WebP · ไม่เกิน 5 MB ต่อรูป"));
+      attachVideoButton.addEventListener("click", () => videoInput.click());
+      composerTools.append(
+        attachButton,
+        attachVideoButton,
+        el("small", "", "รวมสูงสุด 5 ไฟล์ · ภาพไม่เกิน 5 MB · วิดีโอ 1 คลิป ไม่เกิน 50 MB / 60 วินาที · MP4 / WebM")
+      );
       const previewGrid = el("div", "community-image-preview-grid");
-      const refreshImagePreviews = () => {
+      const refreshMediaPreviews = () => {
         previewGrid.replaceChildren();
-        previewGrid.hidden = selectedImages.length === 0;
-        selectedImages.forEach((item, index) => {
+        previewGrid.hidden = selectedMedia.length === 0;
+        selectedMedia.forEach((item, index) => {
           const preview = el("div", "community-image-preview-item");
-          const image = el("img");
-          image.src = item.previewUrl;
-          image.alt = "ภาพที่เลือก " + (index + 1);
-          const remove = actionButton("×", "remove-image", "community-image-remove-button");
-          remove.setAttribute("aria-label", "นำภาพออก");
+          if (item.kind === "video") {
+            const video = el("video", "community-video-preview");
+            video.src = item.previewUrl;
+            video.controls = true;
+            video.muted = true;
+            video.playsInline = true;
+            video.preload = "metadata";
+            preview.append(video);
+          } else {
+            const image = el("img");
+            image.src = item.previewUrl;
+            image.alt = "ภาพที่เลือก " + (index + 1);
+            preview.append(image);
+          }
+          const remove = actionButton("×", "remove-media", "community-image-remove-button");
+          remove.setAttribute("aria-label", "นำไฟล์แนบออก");
           remove.addEventListener("click", () => {
             URL.revokeObjectURL(item.previewUrl);
-            selectedImages.splice(index, 1);
-            refreshImagePreviews();
+            selectedMedia.splice(index, 1);
+            refreshMediaPreviews();
           });
-          preview.append(image, remove);
+          preview.append(remove);
           previewGrid.append(preview);
         });
-        attachButton.disabled = selectedImages.length >= 5;
+        attachButton.disabled = selectedMedia.length >= MAX_GROUP_POST_ATTACHMENTS;
+        attachVideoButton.disabled = selectedMedia.length >= MAX_GROUP_POST_ATTACHMENTS ||
+          selectedMedia.some(item => item.kind === "video");
       };
-      imageInput.addEventListener("change", () => {
-        const chosen = Array.from(imageInput.files || []);
+      const addMediaFiles = async (chosen, expectedKind) => {
         for (const file of chosen) {
-          if (selectedImages.length >= 5) {
-            notify("แนบได้สูงสุด 5 รูปต่อโพสต์");
+          if (selectedMedia.length >= MAX_GROUP_POST_ATTACHMENTS) {
+            notify("แนบได้สูงสุด 5 ไฟล์ต่อโพสต์");
             break;
           }
-          if (!["image/jpeg","image/png","image/webp"].includes(file.type)) {
-            notify("รองรับเฉพาะไฟล์ JPG, PNG และ WebP");
+          const isVideo = expectedKind === "video";
+          const allowedTypes = isVideo ? GROUP_VIDEO_MIME_TYPES : GROUP_IMAGE_MIME_TYPES;
+          if (!allowedTypes.includes(file.type)) {
+            notify(isVideo ? "รองรับวิดีโอ MP4 และ WebM เท่านั้น" : "รองรับเฉพาะภาพ JPG, PNG และ WebP");
             continue;
           }
-          if (file.size < 1 || file.size > 5 * 1024 * 1024) {
-            notify("แต่ละรูปต้องมีขนาดไม่เกิน 5 MB");
+          if (isVideo && selectedMedia.some(item => item.kind === "video")) {
+            notify("หนึ่งโพสต์แนบวิดีโอได้ 1 คลิป");
             continue;
           }
-          selectedImages.push({ file, previewUrl: URL.createObjectURL(file) });
+          const maxBytes = isVideo ? MAX_GROUP_POST_VIDEO_BYTES : 5 * 1024 * 1024;
+          if (file.size < 1 || file.size > maxBytes) {
+            notify(isVideo ? "วิดีโอต้องมีขนาดไม่เกิน 50 MB" : "แต่ละรูปต้องมีขนาดไม่เกิน 5 MB");
+            continue;
+          }
+          if (isVideo) {
+            const duration = await getVideoDurationSeconds(file);
+            if (!duration || duration > MAX_GROUP_POST_VIDEO_SECONDS) {
+              notify("วิดีโอต้องเล่นได้และมีความยาวไม่เกิน 60 วินาที");
+              continue;
+            }
+          }
+          selectedMedia.push({
+            file,
+            kind: isVideo ? "video" : "image",
+            previewUrl: URL.createObjectURL(file)
+          });
         }
+        refreshMediaPreviews();
+      };
+      imageInput.addEventListener("change", async () => {
+        const chosen = Array.from(imageInput.files || []);
         imageInput.value = "";
-        refreshImagePreviews();
+        await addMediaFiles(chosen, "image");
+      });
+      videoInput.addEventListener("change", async () => {
+        const chosen = Array.from(videoInput.files || []);
+        videoInput.value = "";
+        await addMediaFiles(chosen, "video");
       });
       const footer = el("div", "community-composer-footer");
       footer.append(el("small", "", group.require_post_approval && !manager
-        ? "โพสต์และรูปภาพจะปรากฏหลังผู้ดูแลอนุมัติ" : "ข้อความได้สูงสุด 3,000 ตัวอักษร"));
+        ? "โพสต์ รูปภาพและวิดีโอจะปรากฏหลังผู้ดูแลอนุมัติ"
+        : "ข้อความได้สูงสุด 3,000 ตัวอักษร · แนบรูปหรือวิดีโอได้"));
       const submit = el("button", "community-primary-button", "เผยแพร่โพสต์");
       submit.type = "submit";
       footer.append(submit);
-      composer.append(textarea, composerTools, imageInput, previewGrid, footer);
+      composer.append(textarea, composerTools, imageInput, videoInput, previewGrid, footer);
       composer.addEventListener("submit", event => {
         event.preventDefault();
-        createGroupPost(group.id, textarea.value, selectedImages, submit);
+        createGroupPost(group.id, textarea.value, selectedMedia, submit);
       });
       feed.append(composer);
     } else if (member && !group.allow_member_posts && !manager) {
@@ -719,6 +789,16 @@
     if (media.length) {
       const imageGrid = el("div", "community-post-image-grid");
       media.forEach((item, index) => {
+        if (GROUP_VIDEO_MIME_TYPES.includes(item.mime_type)) {
+          const video = el("video", "community-post-video");
+          video.src = item.signedUrl;
+          video.controls = true;
+          video.playsInline = true;
+          video.preload = "metadata";
+          video.setAttribute("aria-label", "วิดีโอประกอบโพสต์ " + (index + 1));
+          imageGrid.append(video);
+          return;
+        }
         const link = el("a", "community-post-image-link");
         link.href = item.signedUrl;
         link.target = "_blank";
@@ -1295,11 +1375,21 @@
     }
   }
 
-  async function createGroupPost(groupId, body, imageItems, button) {
+  async function createGroupPost(groupId, body, mediaItems, button) {
     const content = String(body || "").trim();
-    const images = Array.isArray(imageItems) ? imageItems : [];
-    if (!user || !content) { notify("กรุณาเข้าสู่ระบบและเขียนข้อความก่อน"); return; }
-    if (images.length > 5) { notify("แนบรูปได้สูงสุด 5 รูปต่อโพสต์"); return; }
+    const attachments = Array.isArray(mediaItems) ? mediaItems : [];
+    if (!user || (!content && !attachments.length)) {
+      notify("กรุณาเข้าสู่ระบบและเขียนข้อความหรือแนบไฟล์ก่อน");
+      return;
+    }
+    if (attachments.length > MAX_GROUP_POST_ATTACHMENTS) {
+      notify("แนบได้สูงสุด 5 ไฟล์ต่อโพสต์");
+      return;
+    }
+    if (attachments.filter(item => item.kind === "video").length > 1) {
+      notify("หนึ่งโพสต์แนบวิดีโอได้ 1 คลิป");
+      return;
+    }
     button.disabled = true;
     button.textContent = "กำลังเผยแพร่...";
     let postId = null;
@@ -1311,15 +1401,25 @@
       if (postError) throw postError;
       postId = post.id;
       const mediaRows = [];
-      for (const item of images) {
+      for (const item of attachments) {
         const file = item.file;
-        if (!["image/jpeg","image/png","image/webp"].includes(file.type)) {
-          throw new Error("พบไฟล์ภาพที่ไม่รองรับ");
+        const isVideo = GROUP_VIDEO_MIME_TYPES.includes(file.type);
+        const allowedTypes = isVideo ? GROUP_VIDEO_MIME_TYPES : GROUP_IMAGE_MIME_TYPES;
+        if (!allowedTypes.includes(file.type)) throw new Error("พบไฟล์แนบที่ไม่รองรับ");
+        const maxBytes = isVideo ? MAX_GROUP_POST_VIDEO_BYTES : 5 * 1024 * 1024;
+        if (file.size < 1 || file.size > maxBytes) {
+          throw new Error(isVideo ? "วิดีโอต้องมีขนาดไม่เกิน 50 MB" : "แต่ละรูปต้องมีขนาดไม่เกิน 5 MB");
         }
-        if (file.size < 1 || file.size > 5 * 1024 * 1024) {
-          throw new Error("แต่ละรูปต้องมีขนาดไม่เกิน 5 MB");
+        if (isVideo) {
+          const duration = await getVideoDurationSeconds(file);
+          if (!duration || duration > MAX_GROUP_POST_VIDEO_SECONDS) {
+            throw new Error("วิดีโอต้องเล่นได้และมีความยาวไม่เกิน 60 วินาที");
+          }
         }
-        const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
+        const extension = file.type === "image/jpeg" ? "jpg"
+          : file.type === "image/png" ? "png"
+          : file.type === "image/webp" ? "webp"
+          : file.type === "video/mp4" ? "mp4" : "webm";
         const fileName = crypto.randomUUID() + "." + extension;
         const objectPath = groupId + "/" + postId + "/" + fileName;
         const { error: uploadError } = await client.storage.from("apes-group-media").upload(objectPath, file, {
@@ -1336,14 +1436,16 @@
         const { error: mediaError } = await client.from("community_group_post_media").insert(mediaRows);
         if (mediaError) throw mediaError;
       }
-      notify(images.length ? "เผยแพร่โพสต์พร้อมรูปภาพแล้ว" : "ส่งโพสต์เข้ากลุ่มแล้ว");
-      images.forEach(item => { if (item.previewUrl) URL.revokeObjectURL(item.previewUrl); });
+      const hasVideo = attachments.some(item => item.kind === "video");
+      notify(hasVideo ? "เผยแพร่โพสต์พร้อมวิดีโอแล้ว"
+        : attachments.length ? "เผยแพร่โพสต์พร้อมรูปภาพแล้ว" : "ส่งโพสต์เข้ากลุ่มแล้ว");
+      attachments.forEach(item => { if (item.previewUrl) URL.revokeObjectURL(item.previewUrl); });
       await loadGroup(groupId);
     } catch (error) {
       console.error("Create APES group post failed:", error);
       if (uploadedPaths.length) {
         const { error: cleanupError } = await client.storage.from("apes-group-media").remove(uploadedPaths);
-        if (cleanupError) console.error("Could not clean up failed group images:", cleanupError);
+        if (cleanupError) console.error("Could not clean up failed group media:", cleanupError);
       }
       if (postId) {
         const { error: cleanupPostError } = await client.from("community_group_posts").delete().eq("id", postId);
@@ -1536,7 +1638,7 @@
     const mediaResponse = await client.from("community_group_post_media")
       .select("object_path").eq("post_id", postId);
     if (mediaResponse.error) {
-      notify("ตรวจสอบรูปภาพก่อนลบโพสต์ไม่สำเร็จ: " + mediaResponse.error.message);
+      notify("ตรวจสอบไฟล์แนบก่อนลบโพสต์ไม่สำเร็จ: " + mediaResponse.error.message);
       button.disabled = false;
       return;
     }
@@ -1544,14 +1646,14 @@
     if (paths.length) {
       const { error: storageError } = await client.storage.from("apes-group-media").remove(paths);
       if (storageError) {
-        notify("ลบรูปภาพไม่สำเร็จ จึงยังไม่ลบโพสต์: " + storageError.message);
+        notify("ลบไฟล์แนบไม่สำเร็จ จึงยังไม่ลบโพสต์: " + storageError.message);
         button.disabled = false;
         return;
       }
     }
     const { error } = await client.from("community_group_posts").delete().eq("id", postId);
     if (error) notify("ลบโพสต์ไม่สำเร็จ: " + error.message);
-    else notify("ลบโพสต์และรูปภาพแล้ว");
+    else notify("ลบโพสต์และไฟล์แนบแล้ว");
     await loadGroup(groupId);
   }
 
