@@ -239,6 +239,45 @@
   const neoChatStatus = $("neoChatStatus");
   const neoChatSend = $("neoChatSend");
   const neoHistory = [];
+  const neoChatFiles = $("neoChatFiles"), neoAttachButton = $("neoAttachButton"), neoAttachmentPreview = $("neoAttachmentPreview");
+  let neoAttachments = [];
+  const NEO_FILE_LIMIT=8*1024*1024, NEO_TOTAL_LIMIT=12*1024*1024;
+  const NEO_ALLOWED_MIME=new Set(["image/jpeg","image/png","image/webp","application/pdf","text/plain","text/csv","application/vnd.openxmlformats-officedocument.wordprocessingml.document"]);
+  const formatBytes=size=>size<1024*1024?Math.ceil(size/1024)+" KB":(size/1024/1024).toFixed(1)+" MB";
+  const renderNeoAttachments=()=>{
+    neoAttachmentPreview.replaceChildren();neoAttachmentPreview.hidden=neoAttachments.length===0;
+    neoAttachments.forEach((file,index)=>{
+      const chip=document.createElement("div");chip.className="neo-attachment-chip";
+      const label=document.createElement("span");label.textContent=(file.kind==="image"?"🖼️ ":file.kind==="pdf"?"📄 ":"📎 ")+file.name+" · "+formatBytes(file.size);
+      const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","นำไฟล์ออก");
+      remove.addEventListener("click",()=>{neoAttachments.splice(index,1);renderNeoAttachments();});chip.append(label,remove);neoAttachmentPreview.append(chip);
+    });
+  };
+  const readAsBase64=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error("อ่านไฟล์ "+file.name+" ไม่สำเร็จ"));reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.readAsDataURL(file);});
+  const extractDocxText=async file=>{
+    if(!window.mammoth?.extractRawText)throw new Error("ตัวอ่านไฟล์ Word ยังโหลดไม่สำเร็จ กรุณาลองใหม่หรือบันทึกเป็น PDF");
+    return String((await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value||"").trim();
+  };
+  neoAttachButton.addEventListener("click",()=>neoChatFiles.click());
+  neoChatFiles.addEventListener("change",async event=>{
+    const incoming=Array.from(event.target.files||[]);event.target.value="";
+    for(const file of incoming){
+      const lower=file.name.toLowerCase();
+      const mime=file.type||(lower.endsWith(".pdf")?"application/pdf":lower.endsWith(".docx")?"application/vnd.openxmlformats-officedocument.wordprocessingml.document":lower.endsWith(".csv")?"text/csv":lower.endsWith(".txt")?"text/plain":"");
+      if(!NEO_ALLOWED_MIME.has(mime)){addNeoMessage("assistant","ไฟล์ "+file.name+" ยังไม่รองรับครับ รองรับ JPG, PNG, WebP, PDF, DOCX, TXT และ CSV");continue;}
+      if(file.size>NEO_FILE_LIMIT){addNeoMessage("assistant","ไฟล์ "+file.name+" ใหญ่เกิน 8 MB ครับ");continue;}
+      if(neoAttachments.reduce((n,x)=>n+x.size,0)+file.size>NEO_TOTAL_LIMIT){addNeoMessage("assistant","ขนาดไฟล์รวมเกิน 12 MB ครับ");continue;}
+      try{
+        const item={name:file.name,size:file.size,mimeType:mime};
+        if(mime.startsWith("image/")){item.kind="image";item.data=await readAsBase64(file);}
+        else if(mime==="application/pdf"){item.kind="pdf";item.data=await readAsBase64(file);}
+        else if(mime==="application/vnd.openxmlformats-officedocument.wordprocessingml.document"){item.kind="document";item.text=await extractDocxText(file);if(!item.text)throw new Error("ไม่พบข้อความในเอกสาร "+file.name);}
+        else{item.kind="document";item.text=(await file.text()).slice(0,100000);if(!item.text.trim())throw new Error("ไม่พบข้อความในไฟล์ "+file.name);}
+        neoAttachments.push(item);
+      }catch(error){addNeoMessage("assistant",error.message||("อ่านไฟล์ "+file.name+" ไม่สำเร็จ"));}
+    }
+    renderNeoAttachments();
+  });
   const addNeoMessage = (role, content) => {
     const item = document.createElement("div");
     item.className = "neo-message " + (role === "user" ? "neo-message-user" : "neo-message-bot");
@@ -268,9 +307,12 @@
   neoChatForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const message = neoChatInput.value.trim();
-    if (!message || neoChatSend.disabled) return;
-    addNeoMessage("user", message);
-    neoHistory.push({role:"user",content:message});
+    if ((!message && !neoAttachments.length) || neoChatSend.disabled) return;
+    const sentAttachments=neoAttachments;
+    const displayMessage=(message||"ช่วยวิเคราะห์ไฟล์ที่แนบมานี้ให้หน่อยครับ")+(sentAttachments.length?"\nแนบไฟล์: "+sentAttachments.map(x=>x.name).join(", "):"");
+    addNeoMessage("user", displayMessage);
+    neoHistory.push({role:"user",content:displayMessage});
+    neoAttachments=[];renderNeoAttachments();
     neoChatInput.value = "";
     neoChatSend.disabled = true;
     neoChatStatus.textContent = "นีโอกำลังคิด...";
@@ -278,7 +320,7 @@
       const response = await fetch(SUPABASE_URL + "/functions/v1/apes-neo", {
         method:"POST",
         headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer " + SUPABASE_KEY},
-        body:JSON.stringify({message,history:neoHistory.slice(-10,-1),page:location.hash || location.pathname})
+        body:JSON.stringify({message:message||"โปรดวิเคราะห์ไฟล์ที่แนบมาอย่างละเอียด อธิบายสิ่งที่เห็นและข้อสังเกต",attachments:sentAttachments,history:neoHistory.slice(-10,-1),page:location.hash || location.pathname})
       });
       const data = await response.json().catch(()=>({}));
       if (!response.ok) {
