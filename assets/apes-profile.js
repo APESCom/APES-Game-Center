@@ -578,5 +578,12 @@
       openProfile(link.dataset.apesProfileId);
     }
   });
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const link = event.target.closest("[data-apes-profile-id][role='button']");
+    if (!link?.dataset.apesProfileId) return;
+    event.preventDefault();
+    openProfile(link.dataset.apesProfileId);
+  });
   init().catch(error=>{console.error("APES profile initialization:",error);notify("เปิดระบบโปรไฟล์ไม่สำเร็จ: "+error.message);});
 })();
