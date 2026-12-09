@@ -196,3 +196,25 @@ body.messenger-page{background:#f0f2f5;color:#1c1e21;font-family:Arial,system-ui
 /* Ensure hidden request controls stay hidden despite the flex layout. */
 .message-request-actions[hidden],
 .message-request-banner[hidden]{display:none!important}
+
+/* Voice and video calling */
+.chat-call-actions{display:flex;align-items:center;gap:7px;margin-left:auto}
+.chat-call-actions button{width:36px;height:36px;border:0;border-radius:50%;background:#e7f3ff;color:#0866ff;font-size:18px;font-weight:800;cursor:pointer}
+.chat-call-actions button:disabled{opacity:.35;cursor:not-allowed}
+.chat-secure-label{margin-left:8px}
+.apes-call-dialog[hidden]{display:none!important}
+.apes-call-dialog{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.62)}
+.apes-call-card{width:min(440px,100%);overflow:hidden;border-radius:18px;background:#fff;box-shadow:0 20px 70px rgba(0,0,0,.3);color:#1c1e21}
+.apes-call-card>header{display:flex;align-items:center;justify-content:space-between;padding:14px 17px;border-bottom:1px solid #e4e6eb}
+.apes-call-card>header div{display:flex;flex-direction:column;gap:4px}
+.apes-call-card>header b{font-size:15px}.apes-call-card>header small{font-size:12px;color:#65676b}
+.apes-call-card>header button{border:0;background:#f0f2f5;border-radius:50%;width:30px;height:30px;font-size:21px}
+.apes-call-video-stage{height:330px;position:relative;display:grid;place-items:center;background:#111}
+#apesRemoteVideo{width:100%;height:100%;object-fit:cover}
+#apesLocalVideo{position:absolute;right:12px;bottom:12px;width:105px;height:140px;object-fit:cover;border:2px solid white;border-radius:12px;background:#333}
+#apesLocalVideo:not([src]){display:none}
+.apes-call-avatar{position:absolute;color:white;font-size:28px;font-weight:800}
+.apes-call-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;padding:16px}
+.apes-call-actions button{border:0;border-radius:22px;padding:11px 15px;background:#e7f3ff;color:#0866ff;font-weight:800}
+.apes-call-actions button.hangup{background:#e53935;color:white}
+@media(max-width:620px){.chat-call-actions{gap:4px}.chat-call-actions button{width:32px;height:32px}.chat-secure-label{display:none}.apes-call-video-stage{height:min(58dvh,420px)}#apesLocalVideo{width:84px;height:112px}}
