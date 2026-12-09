@@ -119,7 +119,19 @@
       room.on(sdk.RoomEvent.TrackSubscribed,(track,publication,participant)=>attachTrack(track,participant,false));
       room.on(sdk.RoomEvent.TrackUnsubscribed,(track)=>{track.detach().forEach(element=>element.remove());});
       room.on(sdk.RoomEvent.ParticipantDisconnected,participant=>setLiveStatus((participant.name||"สมาชิก")+" ออกจากห้อง"));
-      room.on(sdk.RoomEvent.Disconnected,()=>{if(activeLiveRoom?.room===room)activeLiveRoom=null;});
+      room.on(sdk.RoomEvent.Disconnected,async()=>{
+        const session = activeLiveRoom?.room === room ? activeLiveRoom : null;
+        if (!session) return;
+        activeLiveRoom = null;
+        if (session.isHost && !session.ending) {
+          setLiveStatus("การเชื่อมต่อของผู้ถ่ายทอดสิ้นสุดลง");
+          const {error} = await client.from("community_feed_posts")
+            .update({live_status:"ended",updated_at:new Date().toISOString()})
+            .eq("id",session.post.id).eq("author_id",user.id);
+          if (error) console.warn("Could not mark disconnected live stream as ended:",error);
+          await loadFeed();
+        }
+      });
       await room.connect(credentials.url,credentials.token);
       if(isHost) {
         await room.localParticipant.setCameraEnabled(true);
@@ -145,10 +157,12 @@
   }
   async function endLiveRoom() {
     if(!activeLiveRoom?.isHost)return;
-    const post=activeLiveRoom.post;
+    const session=activeLiveRoom;
+    const post=session.post;
+    session.ending=true;
     byId("apesLiveStopButton").disabled=true;
     try {
-      await activeLiveRoom.room.disconnect();
+      await session.room.disconnect();
       activeLiveRoom=null;
       const {error}=await client.from("community_feed_posts")
         .update({live_status:"ended",updated_at:new Date().toISOString()})
@@ -438,6 +452,18 @@
     byId("publishFeedPost").addEventListener("click",publishPost);
     byId("feedGoLive").addEventListener("click",startLive);
     await loadFeed();
+    let reloadTimer = null;
+    const feedChannel = client.channel("apes-global-member-feed")
+      .on("postgres_changes",{
+        event:"*",
+        schema:"public",
+        table:"community_feed_posts"
+      },()=>{
+        clearTimeout(reloadTimer);
+        reloadTimer=setTimeout(()=>loadFeed().catch(error=>console.warn("APES realtime feed refresh:",error)),500);
+      })
+      .subscribe();
+    window.addEventListener("beforeunload",()=>client.removeChannel(feedChannel),{once:true});
   }
   init().catch(error=>{console.error("APES feed init:",error);toast("เปิดฟีดสมาชิกไม่สำเร็จ: "+error.message);});
 })();
