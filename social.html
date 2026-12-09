@@ -7,7 +7,7 @@
 <meta name="description" content="APES Social — เชื่อมต่อ เล่น และสร้างสรรค์ไปด้วยกัน">
 <title>APES • Social</title>
 <link rel="icon" href="assets/apes-monkey.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/apes-social.css?v=28">
+<link rel="stylesheet" href="assets/apes-social.css?v=29">
 <link rel="stylesheet" href="assets/apes-community.css?v=11">
 <link rel="stylesheet" href="assets/apes-stickers.css?v=1">
 </head>
@@ -84,12 +84,24 @@
     </nav>
 
     <section class="view-panel active" id="view-feed">
-      <div class="composer card">
-        <div class="composer-top"><span class="avatar small" id="composerAvatar">A</span><textarea id="postText" rows="2" maxlength="1000" placeholder="มีอะไรอยากแบ่งปันกับชุมชน APES ไหม?"></textarea></div>
-        <div class="composer-bottom"><span class="composer-hint">โพสต์จริงได้ในกลุ่ม APESCom · ช่องนี้ใช้ดูตัวอย่างเท่านั้น</span><div class="composer-actions"><button id="previewPost" class="soft-button" type="button">แสดงตัวอย่าง</button><button id="openApesGroupPost" class="primary-button" type="button">＋ เขียนโพสต์จริง</button></div></div>
+      <div class="composer card apes-feed-composer">
+        <div class="composer-top"><span class="avatar small" id="composerAvatar">A</span><textarea id="postText" rows="3" maxlength="3000" placeholder="มีอะไรอยากแบ่งปันกับชุมชน APES ไหม?"></textarea></div>
+        <div id="feedAttachmentPreview" class="apes-feed-preview-grid" hidden></div>
+        <input id="feedImageInput" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+        <input id="feedVideoInput" type="file" accept="video/mp4,video/webm" hidden>
+        <div class="composer-bottom apes-feed-composer-bottom">
+          <span class="composer-hint">รูปได้สูงสุด 5 MB/ไฟล์ · คลิป MP4/WebM สูงสุด 50 MB และ 60 วินาที</span>
+          <div class="composer-actions apes-feed-composer-actions">
+            <button id="feedAttachImages" class="soft-button" type="button">📷 แนบรูป</button>
+            <button id="feedAttachVideo" class="soft-button" type="button">🎬 แนบคลิป</button>
+            <button id="feedGoLive" class="apes-feed-live-button" type="button">🔴 ไลฟ์สด</button>
+            <button id="publishFeedPost" class="primary-button" type="button">โพสต์</button>
+          </div>
+        </div>
         <p class="inline-note" id="postNotice" aria-live="polite"></p>
       </div>
       <div class="feed-heading"><div><span class="eyebrow">COMMUNITY</span><h2>เรื่องราวจากชุมชน</h2></div><span class="live-tag"><i></i> APES FEED</span></div>
+      <div id="memberFeedList" class="apes-member-feed-list" aria-live="polite"></div>
       <div id="feedList" class="feed-list">
         <article class="post-card card searchable">
           <div class="post-head"><div class="avatar avatar-green">A</div><div class="post-author"><b>APES Community</b><span>ประกาศจากชุมชน · โพสต์แนะนำ</span></div><span class="post-menu">•••</span></div>
@@ -234,7 +246,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/apes-route-guard.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
-<script src="assets/apes-social.js?v=34"></script>
+<script src="assets/apes-social.js?v=35"></script>
+<script src="assets/apes-feed.js?v=1"></script>
 <script src="assets/apes-profile.js?v=4"></script>
 <script src="assets/apes-account-security.js?v=1"></script>
 <script src="assets/apes-stickers.js?v=1"></script>
