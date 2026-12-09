@@ -24,3 +24,42 @@ function schedule(){clearTimeout(timer);timer=setTimeout(refresh,450)}
 client.auth.getUser().then(refresh);
 client.channel("apes-messenger-badge").on("postgres_changes",{event:"INSERT",schema:"public",table:"apes_messages"},schedule).subscribe();
 })();
+
+/* APES Messenger dock: keep the Social feed available while chatting. */
+function installMessengerDock(){
+ const launch=document.getElementById("messengerTopButton");
+ if(!launch||document.getElementById("apesMessengerDock"))return;
+ const style=document.createElement("style");
+ style.textContent=`
+ #apesMessengerDock{position:fixed;z-index:9990;right:22px;bottom:18px;width:min(430px,calc(100vw - 32px));height:min(690px,calc(100dvh - 36px));display:none;flex-direction:column;background:#fff;border:1px solid #d9e0e5;border-radius:16px;overflow:hidden;box-shadow:0 16px 55px rgba(0,0,0,.28)}
+ #apesMessengerDock.is-open{display:flex}
+ #apesMessengerDock .apes-dock-bar{height:42px;min-height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#0866ff;color:#fff;font:700 13px Arial,sans-serif}
+ #apesMessengerDock .apes-dock-controls{display:flex;gap:7px}
+ #apesMessengerDock button{width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:18px;line-height:1}
+ #apesMessengerDock iframe{width:100%;height:calc(100% - 42px);border:0;background:#f0f2f5}
+ #apesMessengerRestore{position:fixed;z-index:9991;right:18px;bottom:18px;display:none;border:0;border-radius:24px;padding:12px 17px;background:#0866ff;color:#fff;font:700 13px Arial,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+ #apesMessengerRestore.is-visible{display:block}
+ @media(max-width:620px){
+  #apesMessengerDock{right:0;bottom:0;width:100vw;height:54dvh;max-height:600px;border-radius:16px 16px 0 0;border-left:0;border-right:0;border-bottom:0;box-shadow:0 -8px 35px rgba(0,0,0,.2)}
+  #apesMessengerDock .apes-dock-bar{height:38px;min-height:38px;padding:0 10px}
+  #apesMessengerDock iframe{height:calc(100% - 38px)}
+  #apesMessengerRestore{right:12px;bottom:12px}
+ }
+ `;
+ document.head.appendChild(style);
+ const dock=document.createElement("section");
+ dock.id="apesMessengerDock";
+ dock.innerHTML='<div class="apes-dock-bar"><strong>✉ APES MESSENGER</strong><div class="apes-dock-controls"><button type="button" id="apesDockMin" aria-label="ย่อหน้าต่าง">−</button><button type="button" id="apesDockClose" aria-label="ปิดหน้าต่าง">×</button></div></div><iframe title="APES Messenger" loading="lazy" src="messenger.html"></iframe>';
+ document.body.appendChild(dock);
+ const restore=document.createElement("button");
+ restore.id="apesMessengerRestore";restore.type="button";restore.textContent="✉ เปิดแชท APES";
+ document.body.appendChild(restore);
+ const show=()=>{dock.classList.add("is-open");restore.classList.remove("is-visible")};
+ const minimize=()=>{dock.classList.remove("is-open");restore.classList.add("is-visible")};
+ launch.addEventListener("click",event=>{event.preventDefault();show()});
+ restore.addEventListener("click",show);
+ dock.querySelector("#apesDockMin").addEventListener("click",minimize);
+ dock.querySelector("#apesDockClose").addEventListener("click",minimize);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installMessengerDock,{once:true});
+else installMessengerDock();
