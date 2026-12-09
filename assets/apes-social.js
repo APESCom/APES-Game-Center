@@ -890,8 +890,10 @@
     profile.id, profile.display_name || "สมาชิก APES"
   ]));
 
+  let communityLoadSequence = 0;
   async function loadCommunityData() {
     if (!communityGroupList || !communityPageList) return;
+    const requestId = ++communityLoadSequence;
     communityEmpty(communityGroupList, "กำลังโหลดกลุ่ม...");
     communityEmpty(communityPageList, "กำลังโหลดเพจ...");
     const [groupResponse, pageResponse] = await Promise.all([
@@ -902,8 +904,7 @@
         .select("id,name,description,category,created_by,follower_count,created_at")
         .order("created_at", { ascending: false }).limit(60)
     ]);
-    if (groupResponse.error) communityEmpty(communityGroupList, "โหลดรายการกลุ่มไม่สำเร็จ: " + groupResponse.error.message);
-    if (pageResponse.error) communityEmpty(communityPageList, "โหลดรายการเพจไม่สำเร็จ: " + pageResponse.error.message);
+    if (requestId !== communityLoadSequence) return;
     const groups = groupResponse.data || [];
     const pages = pageResponse.data || [];
     const creatorIds = [...new Set([...groups, ...pages].map(item => item.created_by).filter(Boolean))];
@@ -915,16 +916,20 @@
     const creatorNames = communityCreatorNames(profiles);
     let memberships = [];
     let followedPages = [];
-    if (currentUser?.id) {
+    const userId = currentUser?.id;
+    if (userId) {
       const [membershipResponse, followsResponse] = await Promise.all([
-        client.from("community_group_members").select("group_id,role").eq("user_id", currentUser.id),
-        client.from("community_page_followers").select("page_id").eq("user_id", currentUser.id)
+        client.from("community_group_members").select("group_id,role").eq("user_id", userId),
+        client.from("community_page_followers").select("page_id").eq("user_id", userId)
       ]);
       if (!membershipResponse.error) memberships = membershipResponse.data || [];
       if (!followsResponse.error) followedPages = followsResponse.data || [];
     }
-    renderCommunityGroups(groups, creatorNames, new Map(memberships.map(item => [item.group_id, item.role])));
-    renderCommunityPages(pages, creatorNames, new Set(followedPages.map(item => item.page_id)));
+    if (requestId !== communityLoadSequence) return;
+    if (groupResponse.error) communityEmpty(communityGroupList, "โหลดรายการกลุ่มไม่สำเร็จ: " + groupResponse.error.message);
+    else renderCommunityGroups(groups, creatorNames, new Map(memberships.map(item => [item.group_id, item.role])));
+    if (pageResponse.error) communityEmpty(communityPageList, "โหลดรายการเพจไม่สำเร็จ: " + pageResponse.error.message);
+    else renderCommunityPages(pages, creatorNames, new Set(followedPages.map(item => item.page_id)));
   }
 
   function renderCommunityGroups(groups, creatorNames, membershipMap) {
