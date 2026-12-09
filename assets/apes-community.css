@@ -87,3 +87,5 @@
   .community-composer-footer{align-items:flex-end;flex-direction:column}
   .community-composer-footer .community-primary-button{width:100%}
 }
+.community-post-review-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.community-post-review-actions button{min-height:31px;padding:6px 10px;font-size:9px}
