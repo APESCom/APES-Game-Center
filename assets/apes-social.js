@@ -385,9 +385,11 @@
       if (!response.ok) {
         const messageText = data.detail || (response.status===401
           ? "กรุณาเข้าสู่ระบบสมาชิก APES ก่อนใช้งาน"
-          : response.status===429
-            ? "ใช้โควตาสร้างภาพครบแล้ว ลองใหม่พรุ่งนี้นะครับ"
-            : "ขออภัยครับ ระบบ NEO ขัดข้องชั่วคราว ลองใหม่อีกครั้งนะครับ");
+          : data.error==="insufficient_gold"
+            ? "Gold ไม่เพียงพอครับ การสร้างภาพ 1 ครั้งใช้ 2 Gold"
+            : response.status===429
+              ? "ระบบจำกัดการใช้งานชั่วคราว กรุณาลองใหม่ภายหลัง"
+              : "ขออภัยครับ ระบบ NEO ขัดข้องชั่วคราว ลองใหม่อีกครั้งนะครับ");
         throw new Error(messageText);
       }
       if (generationMode) {
@@ -395,8 +397,9 @@
         const reply=String(data.reply||"สร้างภาพให้แล้วครับ");
         addNeoMessage("assistant",reply);
         addNeoGeneratedImage(data.image.mimeType,data.image.data);
-        neoHistory.push({role:"assistant",content:reply+" (สร้างภาพสำเร็จ)"});
-        neoChatStatus.textContent = "สร้างภาพสำเร็จ · "+(data.resolution||"1K");
+        neoHistory.push({role:"assistant",content:reply+" (สร้างภาพสำเร็จ ใช้ 2 Gold)"});
+        if(currentUser?.id) await loadWalletSummary(currentUser.id);
+        neoChatStatus.textContent = "สร้างภาพสำเร็จ · "+(data.resolution||"1K")+" · หัก 2 Gold";
       } else {
         const reply = String(data.reply || "ขออภัยครับ ตอนนี้ผมยังตอบไม่ได้");
         addNeoMessage("assistant", reply);
