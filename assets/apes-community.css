@@ -791,3 +791,13 @@
   color:#666!important;
   opacity:1!important;
 }
+
+
+/* APES COMMENT COUNT BUTTON BLACK TEXT v19 */
+.apes-feed-post-card .apes-feed-comment-button,
+.community-post-card .apes-feed-comment-button,
+.apes-feed-comment-button {
+  color:#000!important;
+  -webkit-text-fill-color:#000!important;
+  opacity:1!important;
+}
