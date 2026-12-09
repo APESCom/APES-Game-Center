@@ -879,7 +879,7 @@
     if (!user || !content) return;
     button.disabled = true;
     const { error } = await client.from("community_group_post_comments").insert({
-      post_id: postId, author_id: user.id, body: content
+      post_id: postId, parent_id: parentId, author_id: user.id, body: content
     });
     if (error) notify("ส่งความคิดเห็นไม่สำเร็จ: " + error.message);
     else notify("ส่งความคิดเห็นแล้ว");
