@@ -19,6 +19,10 @@ create table if not exists public.community_group_post_media(
 );
 create index if not exists community_group_post_media_post_idx
 on public.community_group_post_media(post_id,created_at);
+create index if not exists community_group_post_media_group_idx
+on public.community_group_post_media(group_id);
+create index if not exists community_group_post_media_uploader_idx
+on public.community_group_post_media(uploaded_by);
 
 alter table public.community_group_post_media enable row level security;
 revoke all on public.community_group_post_media from anon,authenticated;
@@ -111,6 +115,20 @@ using (
       and p.id::text=(storage.foldername(name))[2]
       and (p.author_id=(select auth.uid()) or apes_internal.is_community_group_manager(p.group_id))
   )
+);
+
+drop policy if exists "Authors edit their own published posts" on public.community_group_posts;
+drop policy if exists "Group managers pin posts" on public.community_group_posts;
+drop policy if exists "Authors edit posts and managers moderate group posts" on public.community_group_posts;
+create policy "Authors edit posts and managers moderate group posts"
+on public.community_group_posts for update to authenticated
+using (
+  (author_id=(select auth.uid()) and status='published')
+  or apes_internal.is_community_group_manager(group_id)
+)
+with check (
+  (author_id=(select auth.uid()) and status='published')
+  or apes_internal.is_community_group_manager(group_id)
 );
 
 comment on table public.community_group_post_media is
