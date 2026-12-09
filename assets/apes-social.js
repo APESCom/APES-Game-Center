@@ -353,7 +353,7 @@
   };
   const cleanCommonsText = value => {
     const parsed = new DOMParser().parseFromString(String(value || ""), "text/html");
-    return (parsed.body.textContent || "").replace(/\\s+/g, " ").trim();
+    return (parsed.body.textContent || "").replace(/\s+/g, " ").trim();
   };
   const searchWikimediaImages = async query => {
     const params = new URLSearchParams({
@@ -445,11 +445,15 @@
   neoChatForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const typedMessage = neoChatInput.value.trim();
-    if ((!typedMessage && !neoAttachments.length) || neoChatSend.disabled) return;
+    if (neoChatSend.disabled) return;
     const generationMode = neoChatMode === "image";
     const searchMode = neoChatMode === "search";
+    if (!typedMessage && !neoAttachments.length) {
+      if (searchMode) addNeoMessage("assistant", "พิมพ์ชื่อภาพหรือสิ่งที่ต้องการค้นหาก่อนครับ เช่น วัดไทย ไก่ป่า หรือน้ำตก");
+      return;
+    }
     if (searchMode && !typedMessage) {
-      addNeoMessage("assistant", "พิมพ์ชื่อภาพหรือสิ่งที่ต้องการค้นหาก่อนครับ เช่น วัดไทย ไก่ป่า หรือน้ำตก");
+      addNeoMessage("assistant", "โหมดค้นหาภาพต้องใช้คำค้นเป็นข้อความ ไม่รองรับการค้นหาจากไฟล์แนบครับ");
       return;
     }
     const message = typedMessage || (generationMode ? "สร้างภาพจากภาพอ้างอิงที่แนบมา โดยปรับปรุงองค์ประกอบ แสง และความสวยงามอย่างมืออาชีพ พร้อมรักษาสิ่งสำคัญในภาพต้นฉบับ" : "");
@@ -518,7 +522,7 @@
       }
     } catch (error) {
       addNeoMessage("assistant", error.message || "เชื่อมต่อ NEO ไม่สำเร็จ");
-      neoChatStatus.textContent = generationMode ? "สร้างภาพไม่สำเร็จ" : "การเชื่อมต่อมีปัญหา";
+      neoChatStatus.textContent = generationMode ? "สร้างภาพไม่สำเร็จ" : searchMode ? "ค้นหาภาพไม่สำเร็จ" : "การเชื่อมต่อมีปัญหา";
     } finally {
       neoChatSend.disabled = false;
       neoChatInput.focus();
