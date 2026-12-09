@@ -441,7 +441,7 @@
     try {
       const scheduledAt = scheduledAtFromInput(byId("feedScheduleAt"));
       const {data:post,error}=await client.from("community_feed_posts").insert({
-        author_id:user.id,body,audience:"public",post_type:"post",scheduled_at:scheduledAt
+        author_id:user.id,body,audience:"public",post_type:"post",scheduled_at:scheduledAt,publish_ready:!(scheduledAt && selectedMedia.length)
       }).select("id").single();
       if(error)throw error;postId=post.id;
       const mediaRows=[];
@@ -460,6 +460,11 @@
       if(mediaRows.length){
         const {error:mediaError}=await client.from("community_feed_post_media").insert(mediaRows);
         if(mediaError)throw mediaError;
+        if(scheduledAt){
+          const {data:readyRow,error:readyError}=await client.from("community_feed_posts")
+            .update({publish_ready:true}).eq("id",postId).eq("author_id",user.id).select("id").single();
+          if(readyError||!readyRow)throw readyError||new Error("ยืนยันไฟล์แนบของโพสต์ตามเวลาไม่สำเร็จ");
+        }
       }
       byId("postText").value="";
       if (byId("feedScheduleAt")) { byId("feedScheduleAt").value=""; setupScheduleInput(byId("feedScheduleAt")); }
