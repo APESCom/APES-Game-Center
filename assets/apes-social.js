@@ -229,7 +229,6 @@
     neoLaunchButton.querySelector("span").textContent = "✦";
     saveNeoVisibility(false);
   };
-  neoLaunchButton.addEventListener("click", () => showNeo(true));
   neoCloseButton.addEventListener("click", hideNeo);
 
   // NEO chat uses the existing secured Supabase Edge Function; provider credentials stay server-side.
@@ -252,6 +251,7 @@
     neoChatPanel.hidden = false;
     neoChatInput.focus();
   };
+  neoLaunchButton.addEventListener("click", openNeoChat);
   $("neoChatHide").addEventListener("click", () => { neoChatPanel.hidden = true; });
   neoLaunchButton.addEventListener("dblclick", openNeoChat);
   neoCharacterDisplay.addEventListener("click", (event) => {
