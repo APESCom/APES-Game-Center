@@ -239,6 +239,36 @@
   const neoChatStatus = $("neoChatStatus");
   const neoChatSend = $("neoChatSend");
   const neoHistory = [];
+  let neoChatMode = "chat";
+  const neoChatTextMode = $("neoChatTextMode");
+  const neoChatImageMode = $("neoChatImageMode");
+  const neoChatModeHint = $("neoChatModeHint");
+  const setNeoChatMode = mode => {
+    neoChatMode = mode === "image" ? "image" : "chat";
+    neoChatTextMode.classList.toggle("active", neoChatMode === "chat");
+    neoChatImageMode.classList.toggle("active", neoChatMode === "image");
+    neoChatTextMode.setAttribute("aria-pressed", String(neoChatMode === "chat"));
+    neoChatImageMode.setAttribute("aria-pressed", String(neoChatMode === "image"));
+    neoChatInput.placeholder = neoChatMode === "image" ? "บรรยายภาพที่ต้องการสร้างหรือแก้ไข..." : "พิมพ์ข้อความถึงนีโอ...";
+    neoChatFiles.accept = neoChatMode === "image"
+      ? "image/jpeg,image/png,image/webp"
+      : "image/jpeg,image/png,image/webp,application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,.txt,text/csv,.csv";
+    neoChatSend.textContent = neoChatMode === "image" ? "สร้างภาพ" : "ส่ง";
+    neoChatModeHint.textContent = neoChatMode === "image"
+      ? "พิมพ์คำสั่งเพื่อสร้างภาพใหม่ หรือแนบ JPG/PNG/WebP เพื่อให้ NEO แก้ไข · 1K · สูงสุด 5 ภาพ/วัน · ค่าภาพประมาณ $0.0336/ภาพ"
+      : "ถามตอบ วิเคราะห์ภาพ และอ่านเอกสารกับ NEO ได้ที่นี่";
+    if (neoChatMode === "image") {
+      const keep = [];
+      neoAttachments.forEach(file => {
+        if (file.kind === "image") keep.push(file);
+        else if (file.previewUrl) URL.revokeObjectURL(file.previewUrl);
+      });
+      neoAttachments = keep;
+      renderNeoAttachments();
+    }
+  };
+  neoChatTextMode.addEventListener("click", () => setNeoChatMode("chat"));
+  neoChatImageMode.addEventListener("click", () => setNeoChatMode("image"));
   const neoChatFiles = $("neoChatFiles"), neoAttachButton = $("neoAttachButton"), neoAttachmentPreview = $("neoAttachmentPreview");
   let neoAttachments = [];
   const NEO_FILE_LIMIT=8*1024*1024, NEO_TOTAL_LIMIT=12*1024*1024;
@@ -306,43 +336,81 @@
     if (event.target.closest("#neoCloseButton")) return;
     openNeoChat();
   });
+  const addNeoGeneratedImage = (mimeType, base64) => {
+    const wrap=document.createElement("div");wrap.className="neo-generated-result";
+    const image=document.createElement("img");image.src="data:"+mimeType+";base64,"+base64;image.alt="ภาพที่ NEO สร้าง";image.loading="lazy";
+    const actions=document.createElement("div");actions.className="neo-generated-actions";
+    const download=document.createElement("a");download.href=image.src;download.download="neo-image-"+new Date().toISOString().replace(/[:.]/g,"-")+(mimeType==="image/jpeg"?".jpg":".png");download.textContent="⬇ บันทึกภาพ";
+    actions.append(download);wrap.append(image,actions);neoChatMessages.append(wrap);neoChatMessages.scrollTop=neoChatMessages.scrollHeight;
+  };
   neoChatForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const message = neoChatInput.value.trim();
-    if ((!message && !neoAttachments.length) || neoChatSend.disabled) return;
+    const typedMessage = neoChatInput.value.trim();
+    if ((!typedMessage && !neoAttachments.length) || neoChatSend.disabled) return;
+    const generationMode = neoChatMode === "image";
+    const message = typedMessage || (generationMode ? "สร้างภาพจากภาพอ้างอิงที่แนบมา โดยปรับปรุงองค์ประกอบ แสง และความสวยงามอย่างมืออาชีพ พร้อมรักษาสิ่งสำคัญในภาพต้นฉบับ" : "");
     const sentAttachments=neoAttachments.map(({previewUrl,...file})=>file);
-    const displayMessage=(message||"ช่วยวิเคราะห์ไฟล์ที่แนบมานี้ให้หน่อยครับ")+(sentAttachments.length?"\nแนบไฟล์: "+sentAttachments.map(x=>x.name).join(", "):"");
+    if (generationMode && sentAttachments.some(file => !["image/jpeg","image/png","image/webp"].includes(file.mimeType))) {
+      addNeoMessage("assistant","โหมดสร้างภาพรองรับเฉพาะ JPG, PNG และ WebP กรุณาสลับไปโหมดแชตหากต้องการส่งเอกสาร");
+      return;
+    }
+    if (generationMode && sentAttachments.length > 2) {
+      addNeoMessage("assistant","โหมดสร้างภาพแนบภาพอ้างอิงได้ไม่เกิน 2 ภาพต่อครั้งครับ");
+      return;
+    }
+    const displayMessage=(generationMode?"🎨 ":"")+(message)+(sentAttachments.length?"\nแนบไฟล์: "+sentAttachments.map(x=>x.name).join(", "):"");
     addNeoMessage("user", displayMessage);
     neoHistory.push({role:"user",content:displayMessage});
-    neoAttachments.forEach(file=>{if(file.previewUrl)URL.revokeObjectURL(file.previewUrl);});neoAttachments=[];renderNeoAttachments();
+    neoAttachments.forEach(file=>{if(file.previewUrl)URL.revokeObjectURL(file.previewUrl);});
+    neoAttachments=[];renderNeoAttachments();
     neoChatInput.value = "";
     neoChatSend.disabled = true;
-    neoChatStatus.textContent = "นีโอกำลังคิด...";
+    neoChatStatus.textContent = generationMode ? "NEO กำลังสร้างภาพ 1K..." : "นีโอกำลังคิด...";
     try {
+      const {data:sessionData} = await client.auth.getSession();
+      const accessToken = sessionData?.session?.access_token;
+      if (generationMode && !accessToken) throw new Error("กรุณาเข้าสู่ระบบสมาชิก APES ก่อนใช้ระบบสร้างภาพครับ");
       const response = await fetch(SUPABASE_URL + "/functions/v1/apes-neo", {
         method:"POST",
-        headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer " + SUPABASE_KEY},
-        body:JSON.stringify({message:message||"โปรดวิเคราะห์ไฟล์ที่แนบมาอย่างละเอียด อธิบายสิ่งที่เห็นและข้อสังเกต",attachments:sentAttachments,history:neoHistory.slice(-10,-1),page:location.hash || location.pathname})
+        headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer " + (accessToken || SUPABASE_KEY)},
+        body:JSON.stringify({
+          mode:generationMode?"image_generate":"chat",
+          message,
+          attachments:sentAttachments,
+          history:neoHistory.slice(-10,-1),
+          page:location.hash || location.pathname
+        })
       });
       const data = await response.json().catch(()=>({}));
       if (!response.ok) {
-        const messageText = response.status === 503 && data.error === "neo_ai_not_configured"
-          ? "ระบบสมอง AI ยังไม่ได้ตั้งค่า GEMINI_API_KEY ใน Supabase ครับ"
-          : (data.detail || "ขออภัยครับ ระบบ AI ขัดข้องชั่วคราว ลองใหม่อีกครั้งนะครับ");
+        const messageText = data.detail || (response.status===401
+          ? "กรุณาเข้าสู่ระบบสมาชิก APES ก่อนใช้งาน"
+          : response.status===429
+            ? "ใช้โควตาสร้างภาพครบแล้ว ลองใหม่พรุ่งนี้นะครับ"
+            : "ขออภัยครับ ระบบ NEO ขัดข้องชั่วคราว ลองใหม่อีกครั้งนะครับ");
         throw new Error(messageText);
       }
-      const reply = String(data.reply || "ขออภัยครับ ตอนนี้ผมยังตอบไม่ได้");
-      addNeoMessage("assistant", reply);
-      neoHistory.push({role:"assistant",content:reply});
-      neoChatStatus.textContent = "NEO พร้อมช่วยเหลือ";
+      if (generationMode) {
+        if (!data.image?.data || !data.image?.mimeType) throw new Error("NEO ไม่ได้รับไฟล์ภาพกลับมาจากโมเดล");
+        const reply=String(data.reply||"สร้างภาพให้แล้วครับ");
+        addNeoMessage("assistant",reply);
+        addNeoGeneratedImage(data.image.mimeType,data.image.data);
+        neoHistory.push({role:"assistant",content:reply+" (สร้างภาพสำเร็จ)"});
+        neoChatStatus.textContent = "สร้างภาพสำเร็จ · "+(data.resolution||"1K");
+      } else {
+        const reply = String(data.reply || "ขออภัยครับ ตอนนี้ผมยังตอบไม่ได้");
+        addNeoMessage("assistant", reply);
+        neoHistory.push({role:"assistant",content:reply});
+        neoChatStatus.textContent = "NEO พร้อมช่วยเหลือ";
+      }
     } catch (error) {
       addNeoMessage("assistant", error.message || "เชื่อมต่อ NEO ไม่สำเร็จ");
-      neoChatStatus.textContent = "การเชื่อมต่อมีปัญหา";
+      neoChatStatus.textContent = generationMode ? "สร้างภาพไม่สำเร็จ" : "การเชื่อมต่อมีปัญหา";
     } finally {
       neoChatSend.disabled = false;
       neoChatInput.focus();
     }
-  });
+  });;
   try {
     if (localStorage.getItem(neoVisibleKey) === "1") showNeo(false);
   } catch (error) {}
