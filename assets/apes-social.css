@@ -573,3 +573,25 @@
   .coin-chip{min-width:52px}
   .profile-pill{padding-right:5px}
 }
+
+/* APES main Feed: match the white post surface used inside groups */
+#memberFeedList > .apes-feed-post-card,
+#memberFeedList > .apes-feed-post-card.community-post-card{
+  background:#ffffff!important;
+  color:#202820!important;
+  border:1px solid #e2e8e3!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.08)!important;
+}
+#memberFeedList .apes-feed-author b{color:#18251d!important}
+#memberFeedList .apes-feed-author small{color:#718078!important}
+#memberFeedList .apes-feed-post-body{color:#202820!important}
+#memberFeedList .apes-feed-post-actions.community-post-actions{
+  border-color:#e6ece7!important;
+}
+#memberFeedList .apes-feed-post-actions>button{
+  color:#43564a;
+  background:#f1f5f2;
+}
+#memberFeedList .apes-feed-post-actions>button:hover{
+  background:#e5eee7;
+}
