@@ -260,7 +260,10 @@
       wrap.dataset.commentId = comment.id;
       const row = make("div", "community-comment");
       const author = profile(comment.author_id);
-      const avatar = make("span", "community-comment-avatar", String(author.display_name || "สมาชิก APES").trim().slice(0, 2));
+      const avatar = make("span", "community-comment-avatar apes-profile-clickable", String(author.display_name || "สมาชิก APES").trim().slice(0, 2));
+      avatar.dataset.apesProfileId = comment.author_id;
+      avatar.setAttribute("role", "button");
+      avatar.tabIndex = 0;
       if (author.avatar_url) {
         const img = make("img");
         img.src = author.avatar_url;
@@ -269,7 +272,10 @@
       }
       row.append(avatar);
       const body = make("div", "community-comment-body");
-      const name = make("b", "", author.display_name || "สมาชิก APES");
+      const name = make("b", "apes-profile-clickable", author.display_name || "สมาชิก APES");
+      name.dataset.apesProfileId = comment.author_id;
+      name.setAttribute("role", "button");
+      name.tabIndex = 0;
       body.append(name, renderCommentContent(comment.body));
       row.append(body);
       if (comment.author_id === user?.id && !String(comment.id).startsWith("pending-")) {
