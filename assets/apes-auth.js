@@ -2,7 +2,7 @@
   "use strict";
   const URL_BASE = "https://kjnhcsyknsmaxvhylzup.supabase.co";
   const PUBLIC_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
-  const APP_URL = new URL("social.html", location.href).href;
+  const APP_URL = new URL("index.html", location.href).href;
   const $ = id => document.getElementById(id);
   const status = $("authMessage");
   const loginForm = $("loginForm");
@@ -205,7 +205,7 @@
     submit.disabled=true;
     try {
       const email=form.elements.email.value.trim();
-      const redirectTo=new URL("index.html",location.href).href;
+      const redirectTo=new URL("login.html",location.href).href;
       const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo});
       if(error) throw error;
       panels("login");
