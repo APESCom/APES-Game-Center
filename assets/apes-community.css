@@ -801,3 +801,25 @@
   -webkit-text-fill-color:#000!important;
   opacity:1!important;
 }
+
+
+/* APES SOCIAL SCHEDULED POST CONTROLS v20 */
+.apes-schedule-field{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  margin:10px 0;padding:9px 11px;border:1px solid rgba(75,227,148,.22);
+  border-radius:10px;background:rgba(75,227,148,.045);
+  color:var(--muted,#64746a);font-size:11px;font-weight:800;
+}
+.apes-schedule-input{
+  min-width:0;max-width:100%;min-height:36px;padding:7px 9px;
+  border:1px solid #bfcfc4;border-radius:8px;background:#fff;
+  color:#111;font:inherit;font-size:12px;
+}
+.apes-scheduled-post-label{
+  display:block!important;margin-top:3px;color:#16713d!important;
+  font-size:10px!important;font-weight:800;
+}
+@media(max-width:480px){
+  .apes-schedule-field{align-items:flex-start;flex-direction:column}
+  .apes-schedule-input{width:100%}
+}
