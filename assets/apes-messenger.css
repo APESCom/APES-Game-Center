@@ -141,3 +141,53 @@ body.messenger-page{background:#f0f2f5;color:#1c1e21;font-family:Arial,system-ui
   .message-request-banner{flex:0 0 auto;margin:5px 8px 0;padding:6px 9px}
   .message-request-actions{flex:0 0 auto;padding:5px 8px 0}
 }
+
+
+/* Compact Messenger composer: input and send action share one row. */
+.message-composer:not([hidden]){
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:end;
+  gap:8px;
+  padding:7px 9px;
+  border-radius:24px;
+}
+.message-composer textarea{
+  grid-column:1;
+  grid-row:1;
+  width:100%;
+  min-width:0;
+  min-height:38px;
+  max-height:112px;
+  padding:8px 5px;
+  align-self:center;
+  resize:none;
+  overflow-y:auto;
+}
+.message-composer .composer-bottom{
+  grid-column:2;
+  grid-row:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:38px;
+  gap:0;
+}
+.message-composer .composer-bottom span{display:none}
+.message-composer .composer-bottom button{
+  width:38px;
+  height:38px;
+  padding:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:50%;
+  font-size:0;
+}
+.message-composer .composer-bottom button b{font-size:17px;line-height:1}
+@media(max-height:560px) and (pointer:coarse){
+  .message-composer:not([hidden]){gap:6px;padding:4px 7px}
+  .message-composer textarea{min-height:34px;max-height:64px;padding:5px 3px}
+  .message-composer .composer-bottom{min-height:34px}
+  .message-composer .composer-bottom button{width:34px;height:34px}
+}
