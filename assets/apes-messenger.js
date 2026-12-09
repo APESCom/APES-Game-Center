@@ -116,8 +116,10 @@ function renderConversations(){
  $("conversationList").querySelectorAll("[data-conversation]").forEach(btn=>btn.addEventListener("click",()=>openConversation(btn.dataset.conversation)));
 }
 function renderMessageRequests(){
- const incoming=state.conversations.filter(c=>c.conversation_type==="direct"&&c.request_status==="pending"&&c.requester_id!==state.user.id&&c.lastMessage);
- const outgoing=state.conversations.filter(c=>c.conversation_type==="direct"&&c.request_status==="pending"&&c.requester_id===state.user.id&&c.lastMessage);
+ // Never show message-request controls for users who are already accepted friends.
+ const isAcceptedFriendConversation=c=>{const other=(c.members||[]).find(m=>m.user_id!==state.user.id);return !!other&&state.friends.some(p=>p.id===other.user_id)};
+ const incoming=state.conversations.filter(c=>c.conversation_type==="direct"&&c.request_status==="pending"&&!isAcceptedFriendConversation(c)&&c.requester_id!==state.user.id&&c.lastMessage);
+ const outgoing=state.conversations.filter(c=>c.conversation_type==="direct"&&c.request_status==="pending"&&!isAcceptedFriendConversation(c)&&c.requester_id===state.user.id&&c.lastMessage);
  $("requestCount").textContent=String(incoming.length);
  $("sentRequestCount").textContent=String(outgoing.length);
  const draw=(rows,boxId,emptyText)=>{const box=$(boxId);if(!rows.length){box.innerHTML='<div class="messenger-loading">'+emptyText+'</div>';return}
