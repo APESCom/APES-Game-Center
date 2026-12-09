@@ -5,6 +5,7 @@
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
   });
+  window.apesSupabaseClient = client;
   const $ = id => document.getElementById(id);
   let currentUser = null;
   let toastTimer = null;
