@@ -124,6 +124,13 @@
     if (followerResult.error) throw followerResult.error;
     return { friends: friendResult.count || 0, followers: followerResult.count || 0 };
   }
+  async function getIncomingRequestCount(userId) {
+    const { count, error } = await client.from("profile_friendships").select("id", { count:"exact", head:true })
+      .eq("status","pending").neq("requested_by",userId)
+      .or("user_low.eq." + userId + ",user_high.eq." + userId);
+    if (error) throw error;
+    return count || 0;
+  }
   async function getContacts(userId) {
     const { data, error } = await client.from("profile_contact_items")
       .select("id,user_id,contact_type,contact_value,visibility")
@@ -242,12 +249,18 @@
       profileLayer.hidden = true;
       const content = $("apesListContent");
       const title = $("apesListTitle");
-      title.textContent = kind === "friends" ? "รายชื่อเพื่อน" : "ผู้ติดตาม";
+      title.textContent = kind === "friends" ? "รายชื่อเพื่อน" : kind === "requests" ? "คำขอเป็นเพื่อน" : "ผู้ติดตาม";
       content.replaceChildren(el("p", "apes-loading", "กำลังโหลดรายชื่อ..."));
       let ids = [];
       if (kind === "friends") {
         const { data, error } = await client.from("profile_friendships").select("user_low,user_high")
           .eq("status", "accepted").or("user_low.eq." + userId + ",user_high.eq." + userId);
+        if (error) throw error;
+        ids = (data || []).map(row => row.user_low === userId ? row.user_high : row.user_low);
+      } else if (kind === "requests") {
+        const { data, error } = await client.from("profile_friendships").select("user_low,user_high")
+          .eq("status","pending").neq("requested_by",userId)
+          .or("user_low.eq." + userId + ",user_high.eq." + userId).order("created_at",{ascending:false});
         if (error) throw error;
         ids = (data || []).map(row => row.user_low === userId ? row.user_high : row.user_low);
       } else {
@@ -366,10 +379,13 @@
   }
   async function refreshOwnContacts() {
     try {
-      const [contacts, counts] = await Promise.all([getContacts(currentUser.id),getCounts(currentUser.id)]);
+      const [contacts, counts, requestCount] = await Promise.all([
+        getContacts(currentUser.id),getCounts(currentUser.id),getIncomingRequestCount(currentUser.id)
+      ]);
       contactDisplay($("profileContactsPreview"),contacts,true);
       $("profileFriendCount").textContent = counts.friends.toLocaleString("th-TH");
       $("profileFollowerCount").textContent = counts.followers.toLocaleString("th-TH");
+      $("profileFriendRequestCount").textContent = requestCount.toLocaleString("th-TH");
     } catch (error) { console.warn("APES own contacts refresh:",error); }
   }
   async function searchMembers() {
@@ -425,6 +441,7 @@
     coverNode.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openOwn();}});
     $("profileFriendsButton")?.addEventListener("click",()=>openMemberList(currentUser.id,"friends"));
     $("profileFollowersButton")?.addEventListener("click",()=>openMemberList(currentUser.id,"followers"));
+    $("profileFriendRequestsButton")?.addEventListener("click",()=>openMemberList(currentUser.id,"requests"));
     $("editProfileContactsButton")?.addEventListener("click",async ()=>{
       const panel=$("profileContactEditor");
       panel.hidden=!panel.hidden;
