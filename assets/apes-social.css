@@ -678,3 +678,45 @@
 }
 .apes-feed-post-card .apes-feed-comment-thread .community-comment-more[hidden],
 .apes-feed-post-card .apes-feed-comment-thread .apes-shared-older-comments[hidden]{display:none!important}
+
+
+/* APES COMMENT COLOR FIX v41: pure white comment UI, black text */
+.apes-feed-post-card .apes-feed-comment-thread,
+.apes-feed-post-card .apes-feed-comment-thread *,
+.apes-feed-post-card .apes-feed-comment-thread .community-comment-item,
+.apes-feed-post-card .apes-feed-comment-thread .community-comment-reply,
+.apes-feed-post-card .apes-feed-comment-thread .community-comment-body,
+.apes-feed-post-card .apes-feed-comment-thread .community-comment,
+.apes-feed-post-card .apes-feed-comment-thread .apes-shared-latest-comment,
+.apes-feed-post-card .apes-feed-comment-thread .apes-shared-older-comments{
+  color:#000!important;
+}
+.apes-feed-post-card .apes-feed-comment-thread,
+.apes-feed-post-card .apes-feed-comment-thread .community-comment-item,
+.apes-feed-post-card .apes-feed-comment-thread .community-comment-reply,
+.apes-feed-post-card .apes-feed-comment-thread .community-comment-body,
+.apes-feed-post-card .apes-feed-comment-thread .community-comment,
+.apes-feed-post-card .apes-feed-comment-thread .apes-shared-latest-comment,
+.apes-feed-post-card .apes-feed-comment-thread .apes-shared-older-comments,
+.apes-feed-post-card .apes-feed-comment-thread .community-comment-form,
+.apes-feed-post-card .apes-feed-comment-thread .community-comment-form input,
+.apes-feed-post-card .apes-feed-comment-thread .community-comment-form textarea,
+.apes-feed-post-card .apes-feed-comment-thread .community-comment-more,
+.apes-feed-post-card .apes-feed-comment-thread .community-soft-button{
+  background:#fff!important;
+  border-color:#fff!important;
+  color:#000!important;
+  box-shadow:none!important;
+}
+.apes-feed-post-card .apes-feed-comment-thread button,
+.apes-feed-post-card .apes-feed-comment-thread .community-comment-tools button,
+.apes-feed-post-card .apes-feed-comment-thread .community-comment-more{
+  color:#000!important;
+  background:#fff!important;
+  border:1px solid #fff!important;
+}
+.apes-feed-post-card .apes-feed-comment-thread input::placeholder,
+.apes-feed-post-card .apes-feed-comment-thread textarea::placeholder{color:#666!important}
+.apes-feed-post-card .apes-feed-comment-thread .community-comment-avatar{
+  background:#fff!important;color:#000!important;border:1px solid #fff!important
+}
