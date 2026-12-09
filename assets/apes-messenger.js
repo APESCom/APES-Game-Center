@@ -171,12 +171,25 @@ async function createGroup(){
  await loadConversations();await openConversation(data);toast("สร้างกลุ่มเรียบร้อยแล้ว");
 }
 async function openConversation(id){
- const c=state.conversations.find(x=>x.id===id);if(!c)return;
+ let c=state.conversations.find(x=>x.id===id);if(!c)return;
+ // If this pending DM is now between accepted friends, promote it in the database
+ // before rendering request controls. This also repairs conversations created earlier.
+ if(c.conversation_type==="direct"&&c.request_status==="pending"){
+  const otherMember=(c.members||[]).find(m=>m.user_id!==state.user.id);
+  if(otherMember&&state.friends.some(p=>p.id===otherMember.user_id)){
+   const {error:syncError}=await db.rpc("apes_sync_friend_message_requests");
+   if(syncError)console.warn("Friend conversation promotion:",syncError);
+   await loadConversations();
+   c=state.conversations.find(x=>x.id===id)||c;
+  }
+ }
  state.selected=c;state.requesterHasSent=false;document.querySelector(".messenger-layout").classList.add("chat-open");
  $("chatEmpty").hidden=true;$("chatActive").hidden=false;
  $("chatTitle").textContent=conversationName(c);
  const other=c.members.filter(m=>m.user_id!==state.user.id);
- const isPending=c.conversation_type==="direct"&&c.request_status==="pending";
+ const otherUserId=other[0]?.user_id;
+ const isFriend=c.conversation_type==="direct"&&!!otherUserId&&state.friends.some(p=>p.id===otherUserId);
+ const isPending=c.conversation_type==="direct"&&c.request_status==="pending"&&!isFriend;
  const isIncoming=isPending&&c.requester_id!==state.user.id;
  $("chatSubtitle").textContent=c.conversation_type==="group"?(c.members.length+" สมาชิก"):isIncoming?"คำขอข้อความจากสมาชิกที่ยังไม่ใช่เพื่อน":isPending?"ส่งคำขอแล้ว · รอการตอบรับ":"แชทส่วนตัว";
  $("messageRequestBanner").hidden=!isPending;
