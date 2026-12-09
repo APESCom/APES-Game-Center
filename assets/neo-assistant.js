@@ -25,7 +25,48 @@
   const $ = s => root.querySelector(s);
   const panel = $('.neo-panel'), launcher = $('.neo-launcher'), messages = $('.neo-messages'), input = $('.neo-form textarea');
   root.querySelectorAll('.neo-avatar,.neo-mini-avatar').forEach(img=>img.addEventListener('error',()=>{img.style.display='none';const fallback=document.createElement('span');fallback.className='neo-avatar-fallback';fallback.textContent='🐒';img.parentNode.appendChild(fallback);},{once:true}));
-  launcher.addEventListener('click', () => { panel.hidden = !panel.hidden; launcher.classList.toggle('neo-active',!panel.hidden); if(!panel.hidden) input.focus(); });
+  const positionKey='apes-neo-position-v1';
+  let dragStart=null, dragged=false;
+  try {
+    const saved=JSON.parse(localStorage.getItem(positionKey)||'null');
+    if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){
+      root.style.left=Math.max(0,Math.min(innerWidth-80,saved.x))+'px';
+      root.style.top=Math.max(0,Math.min(innerHeight-90,saved.y))+'px';
+      root.style.right='auto'; root.style.bottom='auto';
+    }
+  } catch {}
+  launcher.addEventListener('pointerdown',e=>{
+    if(e.button!==undefined&&e.button!==0)return;
+    dragged=false;
+    dragStart={x:e.clientX,y:e.clientY,left:root.getBoundingClientRect().left,top:root.getBoundingClientRect().top,pointerId:e.pointerId};
+    launcher.setPointerCapture?.(e.pointerId);
+  });
+  launcher.addEventListener('pointermove',e=>{
+    if(!dragStart||e.pointerId!==dragStart.pointerId)return;
+    const dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y;
+    if(!dragged&&Math.hypot(dx,dy)<7)return;
+    dragged=true;
+    const maxX=Math.max(0,innerWidth-root.offsetWidth),maxY=Math.max(0,innerHeight-root.offsetHeight);
+    const x=Math.max(0,Math.min(maxX,dragStart.left+dx));
+    const y=Math.max(0,Math.min(maxY,dragStart.top+dy));
+    root.style.left=x+'px';root.style.top=y+'px';root.style.right='auto';root.style.bottom='auto';
+  });
+  const finishDrag=e=>{
+    if(!dragStart)return;
+    if(dragged){
+      const r=root.getBoundingClientRect();
+      try{localStorage.setItem(positionKey,JSON.stringify({x:r.left,y:r.top}));}catch{}
+      e.preventDefault();
+      setTimeout(()=>{dragged=false;},80);
+    }
+    dragStart=null;
+  };
+  launcher.addEventListener('pointerup',finishDrag);
+  launcher.addEventListener('pointercancel',finishDrag);
+  launcher.addEventListener('click',e=>{
+    if(dragged){e.preventDefault();e.stopImmediatePropagation();dragged=false;return;}
+    panel.hidden = !panel.hidden; launcher.classList.toggle('neo-active',!panel.hidden); if(!panel.hidden) input.focus();
+  });
   $('.neo-close').addEventListener('click',()=>{panel.hidden=true;launcher.classList.remove('neo-active')});
   function addMessage(text, who) { const el=document.createElement('div');el.className='neo-msg '+(who==='user'?'neo-user':'neo-bot');el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el; }
   let neoSending=false;
