@@ -364,65 +364,59 @@
     return (parsed.body.textContent || "").replace(/\s+/g, " ").trim();
   };
   const searchWikimediaImages = async query => {
-    let translated = String(query || "").trim();
-    const substitutions = [
-      [/ภาพ/g, ""],
-      [/ไก่ป่า/g, "red junglefowl"],
-      [/วัดไทย/g, "Thai Buddhist temple"],
-      [/วัด/g, "temple"],
-      [/น้ำตก/g, "waterfall"],
-      [/แมว/g, "cat"],
-      [/สุนัข|หมา/g, "dog"],
-      [/ช้าง/g, "Asian elephant"],
-      [/ภูเขา/g, "mountain"],
-      [/ทะเล/g, "sea"]
-    ];
-    substitutions.forEach(([pattern, replacement]) => { translated = translated.replace(pattern, replacement); });
-    const searchTerms = [String(query || "").trim()];
-    if (translated && translated.toLocaleLowerCase() !== searchTerms[0].toLocaleLowerCase()) searchTerms.push(translated.trim());
-
-    for (const term of searchTerms) {
+    const raw = String(query || "").trim();
+    const translated = raw
+      .replace(/ภาพ/g, "")
+      .replace(/ไก่ป่า/g, "red junglefowl")
+      .replace(/ไก่ป่าแดง/g, "red junglefowl")
+      .replace(/วัดไทย/g, "Thai Buddhist temple")
+      .replace(/วัด/g, "temple")
+      .replace(/น้ำตก/g, "waterfall")
+      .replace(/แมว/g, "cat")
+      .replace(/สุนัข|หมา/g, "dog")
+      .replace(/ช้าง/g, "Asian elephant")
+      .replace(/ภูเขา/g, "mountain")
+      .replace(/ทะเล/g, "sea")
+      .trim();
+    const terms = [...new Set([translated, raw, ...( /junglefowl|ไก่ป่า/i.test(raw) ? ["Gallus gallus", "junglefowl"] : [])].filter(Boolean))];
+    const seen = new Set();
+    const results = [];
+    for (const term of terms) {
       const params = new URLSearchParams({
-        action: "query",
-        generator: "search",
-        gsrsearch: "filetype:bitmap " + term,
-        gsrnamespace: "6",
-        gsrlimit: "8",
-        prop: "imageinfo",
-        iiprop: "url|extmetadata",
+        action: "query", generator: "search", gsrsearch: term,
+        gsrnamespace: "6", gsrlimit: "20",
+        prop: "imageinfo", iiprop: "url|extmetadata",
         iiextmetadatafilter: "LicenseShortName|Artist|Credit",
-        iiurlwidth: "520",
-        format: "json",
-        origin: "*"
+        iiurlwidth: "520", format: "json", origin: "*"
       });
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 20000);
       try {
         const response = await fetch("https://commons.wikimedia.org/w/api.php?" + params.toString(), {
-          method: "GET",
-          headers: { "Accept": "application/json" },
-          signal: controller.signal
+          method: "GET", headers: { "Accept": "application/json" }, signal: controller.signal
         });
         if (!response.ok) throw new Error("Wikimedia ตอบกลับด้วยสถานะ " + response.status);
         const data = await response.json();
         if (data.error) throw new Error(data.error.info || "ค้นหาภาพไม่สำเร็จ");
-        const results = Object.values(data.query?.pages || {}).map(page => {
+        Object.values(data.query?.pages || {}).forEach(page => {
           const info = page.imageinfo?.[0] || {};
           const meta = info.extmetadata || {};
-          return {
-            title: String(page.title || "").replace(/^File:/, ""),
-            thumb: info.thumburl || info.url || "",
-            page: info.descriptionurl || ("https://commons.wikimedia.org/wiki/" + encodeURIComponent(page.title || "")),
+          const title = String(page.title || "").replace(/^File:/, "");
+          const key = title.toLowerCase();
+          if (!title || seen.has(key) || !(info.thumburl || info.url) || !info.descriptionurl) return;
+          seen.add(key);
+          results.push({
+            title, thumb: info.thumburl || info.url, page: info.descriptionurl,
             artist: cleanCommonsText(meta.Artist?.value || meta.Credit?.value || ""),
             license: cleanCommonsText(meta.LicenseShortName?.value || meta.UsageTerms?.value || "")
-          };
-        }).filter(item => item.thumb && item.page);
-        if (results.length) return results;
+          });
+        });
+        if (results.length >= 8) break;
       } finally {
         clearTimeout(timeout);
       }
     }
-    return [];
+    return results.slice(0, 8);
   };
   const addNeoImageSearchResults = (query, results) => {
     const section = document.createElement("section");
@@ -434,7 +428,7 @@
     if (!results.length) {
       const empty = document.createElement("p");
       empty.className = "neo-image-search-empty";
-      empty.textContent = "ยังไม่พบภาพที่ตรงกัน ลองค้นด้วยคำภาษาอังกฤษหรือคำที่เฉพาะเจาะจงขึ้นครับ";
+      empty.textContent = "ยังไม่พบภาพจากคำค้นแรกครับ ระบบลองค้นคำพ้องและชื่อวิทยาศาสตร์ให้อัตโนมัติแล้ว ลองเพิ่มรายละเอียด เช่น ไก่ป่าตัวผู้ หรือไก่ป่าในป่า";
       section.append(empty);
     } else {
       const grid = document.createElement("div");
