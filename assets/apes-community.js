@@ -852,8 +852,18 @@
       };
       const submissionCallbacks = parentId => ({
         onOptimistic: pendingComment => threadCommentCallbacks.add(pendingComment),
-        onSuccess: (savedComment, pendingComment) =>
-          threadCommentCallbacks.replace(savedComment, pendingComment.id),
+        onSuccess: (savedComment, pendingComment) => {
+          threadCommentCallbacks.replace(savedComment, pendingComment.id);
+          let currentInput = null;
+          if (parentId) {
+            const currentForm = Array.from(thread.querySelectorAll(".community-reply-form"))
+              .find(form => form.dataset.parentCommentId === parentId);
+            currentInput = currentForm?.querySelector("input");
+          } else {
+            currentInput = thread.querySelector("[data-root-comment-form='true'] input");
+          }
+          if (currentInput) currentInput.value = "";
+        },
         onError: (pendingComment, originalContent) => {
           threadCommentCallbacks.remove(pendingComment.id);
           let currentInput = null;
