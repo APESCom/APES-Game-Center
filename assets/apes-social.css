@@ -147,3 +147,5 @@
 .neo-attachment-chip{display:flex;align-items:center;gap:6px;max-width:100%;padding:4px 7px;border:1px solid #35664b;border-radius:8px;background:#102c1d;color:#d8f7e3;font-size:10px}
 .neo-attachment-chip span{overflow-wrap:anywhere}
 .neo-attachment-chip button{border:0;background:transparent;color:#ffb7b7;font-size:16px;cursor:pointer}
+
+.neo-attachment-thumb{width:34px;height:34px;flex:0 0 34px;border-radius:6px;object-fit:cover;background:#06150d}
