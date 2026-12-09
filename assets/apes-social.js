@@ -33,7 +33,19 @@
       }
     });
   }
-  function setCover(url) {\n    const cover = $("profileCover");\n    const image = $("coverImage");\n    if (url) { image.src = url; image.hidden = false; cover.classList.add("has-cover-image"); }\n    else { image.removeAttribute("src"); image.hidden = true; cover.classList.remove("has-cover-image"); }\n  }\n  function setCoverStatus(message, kind) {\n    const node = $("coverUploadStatus");\n    if (!node) return;\n    node.textContent = message;\n    node.dataset.kind = kind || "info";\n  }\n  function setAvatarStatus(message, kind) {
+  function setCover(url) {
+    const cover = $("profileCover");
+    const image = $("coverImage");
+    if (url) { image.src = url; image.hidden = false; cover.classList.add("has-cover-image"); }
+    else { image.removeAttribute("src"); image.hidden = true; cover.classList.remove("has-cover-image"); }
+  }
+  function setCoverStatus(message, kind) {
+    const node = $("coverUploadStatus");
+    if (!node) return;
+    node.textContent = message;
+    node.dataset.kind = kind || "info";
+  }
+  function setAvatarStatus(message, kind) {
     const node = $("avatarUploadStatus");
     node.textContent = message;
     node.dataset.kind = kind || "info";
@@ -46,7 +58,8 @@
     $("topName").textContent = name;
     $("leftName").textContent = name;
     $("leftEmail").textContent = user.email || "สมาชิก APES";
-    setAvatar(user.user_metadata?.avatar_url || "", name);\n    setCover(user.user_metadata?.cover_url || "");
+    setAvatar(user.user_metadata?.avatar_url || "", name);
+    setCover(user.user_metadata?.cover_url || "");
     await loadWalletSummary(user.id);
   });
   async function loadWalletSummary(userId) {
@@ -61,22 +74,78 @@
     if (silver !== null) $("silverBalance").textContent = silver;
     if (gold !== null) $("goldBalance").textContent = gold;
   }
+  const coverEditor = (() => {
+    const modal = document.createElement("div");
+    modal.className = "cover-editor";
+    modal.hidden = true;
+    modal.innerHTML = `
+      <div class="cover-editor-panel" role="dialog" aria-modal="true" aria-labelledby="coverEditorTitle">
+        <div class="cover-editor-heading"><div><span>APES PROFILE</span><h2 id="coverEditorTitle">จัดตำแหน่งภาพหน้าปก</h2></div><button type="button" class="cover-close" aria-label="ปิด">✕</button></div>
+        <p class="cover-editor-help">ลากภาพเพื่อจัดตำแหน่ง และใช้แถบซูมเพื่อขยายหรือย่อภาพ</p>
+        <div class="cover-crop-frame"><canvas width="1200" height="560" aria-label="ตัวอย่างภาพหน้าปก"></canvas><span class="cover-drag-hint">ลากเพื่อจัดตำแหน่ง</span></div>
+        <label class="cover-zoom-label">ซูมภาพ <input class="cover-zoom" type="range" min="1" max="3" step="0.01" value="1"></label>
+        <div class="cover-editor-actions"><button type="button" class="cover-cancel">ยกเลิก</button><button type="button" class="cover-save">บันทึกภาพหน้าปก</button></div>
+      </div>`;
+    document.body.append(modal);
+    const canvas = modal.querySelector("canvas");
+    const ctx = canvas.getContext("2d");
+    const zoomInput = modal.querySelector(".cover-zoom");
+    let source = null, zoom = 1, offsetX = 0, offsetY = 0, baseScale = 1, dragging = false, lastX = 0, lastY = 0, resolveChoice = null;
+    const draw = () => {
+      if (!source) return;
+      const scale = baseScale * zoom;
+      const width = source.naturalWidth * scale, height = source.naturalHeight * scale;
+      const maxX = Math.max(0, (width - canvas.width) / 2);
+      const maxY = Math.max(0, (height - canvas.height) / 2);
+      offsetX = Math.max(-maxX, Math.min(maxX, offsetX));
+      offsetY = Math.max(-maxY, Math.min(maxY, offsetY));
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle = "#07170f"; ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(source,(canvas.width-width)/2+offsetX,(canvas.height-height)/2+offsetY,width,height);
+    };
+    const close = value => { modal.hidden = true; source = null; if (resolveChoice) resolveChoice(value); resolveChoice = null; };
+    modal.querySelector(".cover-close").addEventListener("click",()=>close(null));
+    modal.querySelector(".cover-cancel").addEventListener("click",()=>close(null));
+    modal.addEventListener("click",e=>{if(e.target===modal)close(null);});
+    zoomInput.addEventListener("input",()=>{zoom=Number(zoomInput.value);draw();});
+    canvas.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+    canvas.addEventListener("pointermove",e=>{if(!dragging)return;const rect=canvas.getBoundingClientRect();offsetX+=(e.clientX-lastX)*canvas.width/rect.width;offsetY+=(e.clientY-lastY)*canvas.height/rect.height;lastX=e.clientX;lastY=e.clientY;draw();});
+    canvas.addEventListener("pointerup",()=>dragging=false);
+    canvas.addEventListener("pointercancel",()=>dragging=false);
+    modal.querySelector(".cover-save").addEventListener("click",()=>{canvas.toBlob(blob=>close(blob),"image/jpeg",0.9);});
+    return file => new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onerror=()=>reject(new Error("อ่านไฟล์ภาพไม่สำเร็จ"));
+      reader.onload=()=>{
+        const img=new Image();
+        img.onerror=()=>reject(new Error("เปิดไฟล์ภาพไม่สำเร็จ"));
+        img.onload=()=>{
+          source=img; zoom=1; offsetX=0; offsetY=0;
+          baseScale=Math.max(canvas.width/img.naturalWidth,canvas.height/img.naturalHeight);
+          zoomInput.value="1"; draw(); modal.hidden=false; resolveChoice=resolve;
+        };
+        img.src=reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  })();
   $("changeCoverButton").addEventListener("click", () => $("coverFileInput").click());
   $("coverFileInput").addEventListener("change", async event => {
     const file = event.target.files?.[0];
     if (!file) return;
     if (!currentUser) { toast("กรุณาเข้าสู่ระบบใหม่อีกครั้ง"); event.target.value = ""; return; }
-    const allowed = ["image/jpeg","image/png","image/webp"];
-    if (!allowed.includes(file.type)) { toast("รองรับเฉพาะ JPG, PNG หรือ WebP"); event.target.value = ""; return; }
-    if (file.size > 2 * 1024 * 1024) { toast("ภาพหน้าปกต้องมีขนาดไม่เกิน 2 MB"); event.target.value = ""; return; }
+    if (!["image/jpeg","image/png","image/webp"].includes(file.type)) { toast("รองรับเฉพาะ JPG, PNG หรือ WebP"); event.target.value = ""; return; }
+    if (file.size > 10 * 1024 * 1024) { toast("ไฟล์ต้นฉบับต้องมีขนาดไม่เกิน 10 MB"); event.target.value = ""; return; }
     const button = $("changeCoverButton");
     button.disabled = true;
-    button.textContent = "กำลังอัปโหลด…";
     try {
-      const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-      const path = currentUser.id + "/cover." + ext;
-      const { error: uploadError } = await client.storage.from("avatars").upload(path, file, {
-        cacheControl: "3600", upsert: true, contentType: file.type
+      const croppedBlob = await coverEditor(file);
+      if (!croppedBlob) return;
+      if (croppedBlob.size > 2 * 1024 * 1024) throw new Error("ภาพที่จัดแล้วมีขนาดเกิน 2 MB");
+      button.textContent = "กำลังอัปโหลด…";
+      const path = currentUser.id + "/cover.jpg";
+      const { error: uploadError } = await client.storage.from("avatars").upload(path, croppedBlob, {
+        cacheControl: "3600", upsert: true, contentType: "image/jpeg"
       });
       if (uploadError) throw uploadError;
       const { data: publicData } = client.storage.from("avatars").getPublicUrl(path);
