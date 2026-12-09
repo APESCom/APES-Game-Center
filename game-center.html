@@ -1,0 +1,2937 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="APES GAME CENTER — ศูนย์รวมเกมออนไลน์ และสินค้าไอทีจาก APES COMPUTER">
+<title>APES GAME CENTER</title>
+
+<style>
+:root {
+  --bg: #101827;
+  --panel: #1b293b;
+  --panel-2: #142235;
+  --green: #35d07f;
+  --green-dark: #092015;
+  --white: #f4f7fb;
+  --muted: #a7b3c4;
+  --line: #2b3b50;
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: Arial, Tahoma, sans-serif;
+  background: var(--bg);
+  color: var(--white);
+}
+a { color: inherit; }
+button { font: inherit; }
+
+/* Header and temporary APES monkey line-art mark */
+header {
+  padding: 14px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #0b1220;
+  border-bottom: 1px solid #29364a;
+  flex-wrap: wrap;
+  gap: 14px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 220px;
+  text-decoration: none;
+}
+.brand-mark {
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  color: var(--green);
+  display: block;
+}
+.brand-copy { display: flex; flex-direction: column; gap: 2px; }
+.logo {
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 900;
+  color: var(--green);
+  letter-spacing: 1.2px;
+}
+.logo span { color: white; }
+.brand-subtitle {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+.header-right { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+nav { display: flex; gap: 18px; flex-wrap: wrap; }
+nav a {
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+  transition: color .2s;
+}
+nav a:hover, nav a:focus-visible { color: var(--green); }
+.header-shop-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--green);
+  color: var(--green-dark);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 10px 14px;
+  border-radius: 9px;
+}
+
+.hero {
+  padding: 65px 7%;
+  background: linear-gradient(120deg,#172a40,#101827 70%);
+  text-align: center;
+}
+.hero h1 { font-size: clamp(30px,5vw,55px); margin: 0 0 15px; }
+.hero h1 span { color: var(--green); }
+.hero p { color: var(--muted); line-height: 1.8; }
+.hero button, .play-btn {
+  border: 0;
+  background: var(--green);
+  color: var(--green-dark);
+  padding: 13px 25px;
+  border-radius: 9px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 15px;
+}
+.hero button:hover, .play-btn:hover, .header-shop-link:hover,
+.order-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.container { padding: 35px 7%; }
+.section-title { font-size: 25px; margin-bottom: 20px; }
+.section-title span { color: var(--green); }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 15px;
+  margin-bottom: 42px;
+}
+.stat, .game-card, .info-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+}
+.stat { text-align: center; }
+.stat strong { display: block; font-size: 25px; color: var(--green); }
+.stat small { color: var(--muted); }
+
+/* APES COMPUTER product advertisement carousel */
+.shop-section { margin: 4px 0 48px; }
+.shop-heading-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.shop-heading-row .section-title { margin: 0 0 6px; }
+.shop-kicker { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 0; }
+.shop-brand-tag {
+  color: var(--green);
+  border: 1px solid rgba(53,208,127,.4);
+  background: rgba(53,208,127,.08);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.shop-carousel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #30425a;
+  border-radius: 18px;
+  background: #0c1524;
+  box-shadow: 0 16px 40px rgba(0,0,0,.18);
+}
+.shop-track {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.shop-track::-webkit-scrollbar { display: none; }
+.shop-slide {
+  flex: 0 0 100%;
+  min-width: 100%;
+  min-height: 310px;
+  scroll-snap-align: start;
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  align-items: center;
+  gap: 20px;
+  padding: clamp(22px,4vw,42px);
+  background:
+    radial-gradient(circle at 18% 25%, rgba(53,208,127,.12), transparent 34%),
+    linear-gradient(115deg,#172a40,#101827 72%);
+}
+.shop-slide:nth-child(2) {
+  background:
+    radial-gradient(circle at 80% 20%, rgba(77,147,255,.15), transparent 34%),
+    linear-gradient(115deg,#1b2a43,#101827 72%);
+}
+.shop-slide:nth-child(3) {
+  background:
+    radial-gradient(circle at 20% 80%, rgba(255,167,84,.12), transparent 35%),
+    linear-gradient(115deg,#29253a,#101827 72%);
+}
+.ad-rental-slide {
+  background:
+    radial-gradient(circle at 82% 18%, rgba(53,208,127,.18), transparent 36%),
+    linear-gradient(115deg,#102b3b,#101827 72%);
+}
+.ad-rental-visual {
+  width: 100%;
+  max-width: 400px;
+  justify-self: center;
+}
+.ad-rental-visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid rgba(91,205,255,.45);
+  border-radius: 15px;
+  box-shadow: 0 18px 35px rgba(0,0,0,.4), 0 0 26px rgba(53,208,127,.12);
+}
+.shop-copy { max-width: 540px; position: relative; z-index: 1; }
+.shop-eyebrow {
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.shop-copy h3 {
+  font-size: clamp(25px,3.4vw,39px);
+  line-height: 1.15;
+  margin: 12px 0;
+}
+.shop-copy p { color: var(--muted); line-height: 1.75; margin: 0 0 14px; }
+.shop-price-note { color: #fff; font-size: 14px; font-weight: 800; margin-bottom: 14px; }
+.order-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: var(--green);
+  color: var(--green-dark);
+  text-decoration: none;
+  border-radius: 10px;
+  padding: 12px 17px;
+  font-weight: 900;
+  font-size: 14px;
+  transition: .2s;
+}
+.order-btn svg { width: 18px; height: 18px; }
+.shop-art {
+  width: 100%;
+  max-width: 470px;
+  justify-self: center;
+  filter: drop-shadow(0 18px 25px rgba(0,0,0,.34));
+}
+.shop-art svg { width: 100%; height: auto; display: block; }
+.shop-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 13px 16px;
+  background: rgba(5,10,18,.65);
+  border-top: 1px solid rgba(255,255,255,.07);
+}
+.shop-arrow {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #3b4c61;
+  background: #18263a;
+  color: white;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+.shop-arrow:hover { border-color: var(--green); color: var(--green); }
+.shop-dots { display: flex; align-items: center; gap: 8px; }
+.shop-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #64748b;
+  cursor: pointer;
+}
+.shop-dot[aria-current="true"] { width: 22px; border-radius: 8px; background: var(--green); }
+.shop-disclaimer { color: var(--muted); font-size: 11px; line-height: 1.6; margin: 10px 2px 0; }
+
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 18px;
+}
+.game-card { transition: .2s; }
+.game-card:hover { transform: translateY(-4px); border-color: var(--green); }
+.game-icon { font-size: 42px; }
+.game-card h3 { margin: 12px 0 7px; }
+.game-card p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 42px;
+}
+.game-card .game-earn-title {
+  color: #ff9f1c;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  line-height: 1.35;
+  margin: 12px 0 7px;
+  min-height: 0;
+  text-shadow: 0 0 12px rgba(255,159,28,.28);
+}
+.status { display: inline-block; color: var(--green); font-size: 12px; margin-top: 5px; }
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+  gap: 15px;
+}
+.info-card h3 { color: var(--green); }
+.info-card p { color: var(--muted); line-height: 1.7; font-size: 14px; }
+footer {
+  text-align: center;
+  padding: 25px;
+  color: var(--muted);
+  background: #0b1220;
+  font-size: 13px;
+}
+.footer-brand { color: var(--green); font-weight: 800; }
+
+/* Game area — enhanced arcade presentation */
+#gameArea {
+  display:none;
+  background:radial-gradient(circle at 50% 0%,rgba(53,208,127,.10),transparent 42%),linear-gradient(145deg,#0d1929,#080e18 72%);
+  border:1px solid #344b62;padding:clamp(14px,3vw,22px);border-radius:18px;margin-top:25px;text-align:center;
+  box-shadow:0 18px 42px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035);
+}
+#gameArea h2 {margin:2px 0 8px;color:#eaf5ff;letter-spacing:.6px;text-shadow:0 0 22px rgba(53,208,127,.2)}
+#gameArea > p:not(#scoreText):not(#scoreSaveText) {color:#a9bad0;font-size:13px;line-height:1.6}
+#gameCanvas {
+  display:block;width:100%;max-width:500px;height:auto;margin:14px auto 16px;background:#050a12;
+  border:1px solid #40566e;border-radius:15px;touch-action:none;
+  box-shadow:0 12px 34px rgba(0,0,0,.38),0 0 26px rgba(66,160,255,.08);
+}
+.game-controls {display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.game-controls button {
+  padding:11px 20px;border:1px solid #40566e;border-radius:10px;background:#1b2b40;color:#f4f7fb;
+  cursor:pointer;font-weight:bold;transition:transform .18s,border-color .18s,background .18s;
+}
+.game-controls button:first-child {background:linear-gradient(135deg,#4ae394,#24b96d);color:#082317;border-color:#55e9a0}
+.game-controls button:hover {transform:translateY(-2px);border-color:#63e7a5}
+#scoreText {
+  display:inline-flex;align-items:center;justify-content:center;min-width:118px;padding:8px 16px;margin:10px 0 2px;
+  color:#75f5b0;font-weight:900;font-size:17px;letter-spacing:.4px;background:rgba(53,208,127,.10);
+  border:1px solid rgba(87,232,158,.3);border-radius:999px;box-shadow:inset 0 0 18px rgba(53,208,127,.06);
+}
+#scoreSaveText {max-width:620px;margin:13px auto 0}
+@media(max-width:600px) {#gameArea{padding:13px 10px;border-radius:14px}#gameCanvas{border-radius:11px;margin-top:10px}}
+/* APES Player Center and Supabase Auth */
+[hidden] { display: none !important; }
+.member-section { margin: 0 0 44px; }
+.member-shell {
+  display: grid;
+  grid-template-columns: .82fr 1.18fr;
+  overflow: hidden;
+  border: 1px solid #30425a;
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: 0 14px 34px rgba(0,0,0,.16);
+}
+.member-intro {
+  padding: clamp(22px,4vw,34px);
+  background:
+    radial-gradient(circle at 15% 20%,rgba(53,208,127,.16),transparent 38%),
+    linear-gradient(145deg,#172a40,#101827);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.member-eyebrow { color: var(--green); font-size: 11px; font-weight: 900; letter-spacing: 2px; }
+.member-intro h2 { margin: 12px 0 9px; font-size: clamp(23px,3vw,32px); }
+.member-intro p { color: var(--muted); font-size: 14px; line-height: 1.75; margin: 0; }
+.member-benefits { display: grid; gap: 9px; margin-top: 20px; color: #dce6f1; font-size: 13px; }
+.member-benefits span::before { content: "✓"; color: var(--green); font-weight: 900; margin-right: 9px; }
+.member-main { padding: clamp(20px,3vw,30px); min-width: 0; }
+.member-main h3 { margin: 0 0 7px; font-size: 20px; }
+.member-subtext { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 0 0 17px; }
+.auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.auth-tab {
+  border: 1px solid #3b4c61;
+  background: #142235;
+  color: var(--muted);
+  padding: 9px 15px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.auth-tab[aria-pressed="true"] { background: rgba(53,208,127,.13); border-color: var(--green); color: var(--green); }
+.auth-form { display: grid; gap: 12px; }
+.auth-field { display: grid; gap: 6px; }
+.auth-field label { color: #dce6f1; font-size: 12px; font-weight: 700; }
+.auth-field input {
+  width: 100%;
+  min-height: 43px;
+  border: 1px solid #3b4c61;
+  border-radius: 9px;
+  background: #0e1928;
+  color: var(--white);
+  padding: 10px 12px;
+  outline: none;
+}
+.auth-field input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(53,208,127,.12); }
+.auth-submit, .auth-logout {
+  border: 0;
+  background: var(--green);
+  color: var(--green-dark);
+  padding: 12px 16px;
+  border-radius: 9px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.auth-submit:disabled, .auth-logout:disabled { opacity: .6; cursor: wait; }
+.auth-hint { color: var(--muted); font-size: 11px; line-height: 1.6; margin: 0; }
+.auth-message {
+  min-height: 20px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.auth-message[data-kind="success"] { color: var(--green); }
+.auth-message[data-kind="error"] { color: #ff9a8c; }
+.auth-message[data-kind="warning"] { color: #ffd27d; }
+.member-dashboard { display: grid; gap: 14px; }
+.member-welcome {
+  border: 1px solid rgba(53,208,127,.32);
+  background: rgba(53,208,127,.07);
+  border-radius: 12px;
+  padding: 15px;
+}
+.member-welcome small { color: var(--muted); display: block; margin-bottom: 5px; }
+.member-welcome strong { font-size: 20px; color: var(--green); overflow-wrap: anywhere; }
+.member-email { color: var(--muted); font-size: 12px; margin-top: 5px; overflow-wrap: anywhere; }
+.member-wallet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #3b4c61;
+  background: #142235;
+  border-radius: 12px;
+  padding: 15px;
+}
+.member-wallet span { color: var(--muted); font-size: 13px; }
+.member-wallet strong { color: var(--green); font-size: 25px; white-space: nowrap; }
+.member-wallet-note { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.auth-logout { justify-self: start; background: #26384e; color: var(--white); border: 1px solid #40536b; }
+.member-loading { color: var(--muted); font-size: 13px; }
+.ranking-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+.ranking-head h3 { margin:0; }
+.ranking-refresh { border:1px solid #40536b; background:#142235; color:var(--white); border-radius:8px; padding:9px 13px; cursor:pointer; font-weight:700; }
+.ranking-refresh:hover { border-color:var(--green); color:var(--green); }
+.ranking-status { color:var(--muted); font-size:12px; line-height:1.6; min-height:18px; }
+.ranking-wrap { overflow-x:auto; }
+.ranking-table { width:100%; border-collapse:collapse; min-width:420px; font-size:13px; }
+.ranking-table th, .ranking-table td { padding:12px 10px; border-bottom:1px solid var(--line); text-align:left; }
+.ranking-table th { color:var(--muted); font-weight:700; white-space:nowrap; }
+.ranking-table td:first-child { color:var(--green); font-weight:900; width:64px; }
+.ranking-table td:last-child { color:var(--muted); white-space:nowrap; }
+
+/* APES Coin Wallet */
+.coin-economy-panel { display:grid; gap:15px; margin-top:4px; padding:16px; border:1px solid rgba(53,208,127,.25); border-radius:14px; background:rgba(8,18,31,.5); }
+.coin-section-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.coin-section-head h4, .coin-subpanel h4 { margin:0 0 5px; color:#eaf5ff; }
+.coin-section-head p, .coin-subpanel p { margin:0; color:var(--muted); font-size:12px; line-height:1.6; }
+.coin-refresh { border:1px solid #40536b; background:#142235; color:var(--white); border-radius:8px; padding:8px 12px; cursor:pointer; font-weight:700; }
+.coin-buckets { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+.coin-bucket { min-width:0; padding:12px; border:1px solid #31465d; border-radius:11px; background:#142235; }
+.coin-bucket small { display:block; color:var(--muted); font-size:10px; line-height:1.4; }
+.coin-bucket strong { display:block; margin-top:7px; color:var(--green); font-size:19px; overflow-wrap:anywhere; }
+.coin-subpanels { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.coin-subpanel { min-width:0; padding:14px; border:1px solid #31465d; border-radius:11px; background:#142235; }
+.coin-status-note { margin-top:10px !important; color:#ffd27d !important; }
+.coin-empty { padding:12px; border:1px dashed #40536b; border-radius:9px; color:var(--muted); font-size:12px; line-height:1.6; margin-top:10px; }
+.coin-history-list { display:grid; gap:7px; margin-top:10px; }
+.coin-history-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 10px; border-radius:8px; background:rgba(255,255,255,.035); }
+.coin-history-row strong { white-space:nowrap; font-size:13px; }
+.coin-history-row .coin-positive { color:#6ee7a4; }
+.coin-history-row .coin-negative { color:#ff9b9b; }
+.coin-history-label { color:#e4edf7; font-size:12px; }
+.coin-history-date { color:var(--muted); font-size:10px; margin-top:3px; }
+.coin-reward-card { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+.coin-reward-card:last-child { border-bottom:0; }
+.coin-reward-card strong { display:block; font-size:13px; }
+.coin-reward-card small { color:var(--muted); font-size:11px; line-height:1.5; display:block; }
+.coin-redeem-btn { border:1px solid rgba(53,208,127,.5); border-radius:8px; background:rgba(53,208,127,.12); color:#8ff0b8; padding:8px 10px; cursor:pointer; font-weight:800; white-space:nowrap; }
+.coin-redeem-btn:disabled { opacity:.5; cursor:wait; }
+.coin-redemption-list { display:grid; gap:7px; margin-top:10px; }
+.coin-coupon-row { display:flex; justify-content:space-between; gap:10px; padding:9px 10px; background:rgba(255,255,255,.035); border-radius:8px; font-size:11px; }
+.coin-coupon-code { color:#8ff0b8; font-weight:900; letter-spacing:.6px; }
+/* APES World Chat and peer-to-peer coin assistance */
+.world-chat-handle {
+  display:grid;gap:9px;padding:13px;border:1px solid #31465d;border-radius:12px;background:#102034;
+}
+.world-chat-handle strong { display:block;color:#eaf5ff;font-size:13px; }
+.world-chat-handle small { display:block;color:var(--muted);font-size:11px;line-height:1.5;margin-top:4px; }
+.world-chat-handle form { display:flex;gap:8px;flex-wrap:wrap; }
+.world-chat-handle input,.world-chat-form input,.world-chat-form select,.world-chat-form textarea {
+  min-width:0;width:100%;border:1px solid #40536b;border-radius:8px;background:#0d1a2a;color:var(--white);padding:10px 11px;font:inherit;
+}
+.world-chat-handle form input { flex:1 1 180px; }
+.world-chat-handle button,.world-chat-form button {
+  border:0;border-radius:8px;background:var(--green);color:#082317;padding:10px 13px;font-weight:800;cursor:pointer;
+}
+.world-chat-panel {
+  display:grid;gap:14px;margin:18px 0;padding:16px;border:1px solid #35516b;border-radius:15px;
+  background:linear-gradient(145deg,#13243a,#0e1a2b 78%);box-shadow:0 12px 28px rgba(0,0,0,.18);
+}
+.world-chat-heading { display:flex;justify-content:space-between;align-items:center;gap:12px; }
+.world-chat-kicker { color:var(--green);font-size:10px;font-weight:900;letter-spacing:2px; }
+.world-chat-heading h4 { margin:4px 0;color:#f2f7fc;font-size:20px;letter-spacing:.5px; }
+.world-chat-heading p { margin:0;color:var(--muted);font-size:12px;line-height:1.6; }
+.world-chat-live { color:#75e6a6;font-size:10px;font-weight:900;white-space:nowrap; }
+.world-chat-columns { display:grid;grid-template-columns:minmax(0,1fr);gap:13px;align-items:start; }
+.world-chat-conversation { display:grid;gap:12px;padding:12px;border:1px solid #344a62;border-radius:12px;background:rgba(7,17,29,.55);min-width:0; }
+.world-chat-tools { display:grid;gap:12px; }
+.world-chat-conversation .world-chat-form { background:rgba(17,33,55,.72); }
+.world-chat-conversation .world-chat-feed { border:0;padding:0;background:transparent; }
+.world-chat-form { display:grid;gap:8px;padding:13px;border:1px solid #344a62;border-radius:11px;background:rgba(7,17,29,.55); }
+.world-chat-form h5 { margin:0 0 3px;color:#eaf5ff;font-size:14px; }
+.world-chat-form label { color:#c7d5e5;font-size:11px;font-weight:700; }
+.world-chat-form textarea { min-height:76px;resize:vertical; }
+.world-chat-form button:disabled,.world-chat-handle button:disabled { opacity:.55;cursor:wait; }
+.world-chat-form small { color:var(--muted);font-size:10px;line-height:1.5; }
+.world-chat-request-fields { display:grid;gap:8px;padding:10px;border:1px solid #40536b;border-radius:9px;background:#122238; }
+.world-chat-request-fields[hidden] { display:none !important; }
+.world-chat-feed { min-width:0;padding:12px;border:1px solid #344a62;border-radius:11px;background:rgba(7,17,29,.55); }
+.world-chat-feed-head { display:flex;justify-content:space-between;align-items:center;gap:10px; }
+.world-chat-feed-head strong { color:#eaf5ff;font-size:13px; }
+.world-chat-status { margin:2px 0;color:var(--muted);font-size:11px;line-height:1.5;min-height:15px; }
+.world-chat-messages { display:grid;gap:9px;max-height:620px;overflow:auto;padding:4px 2px 2px; }
+.world-chat-message { padding:11px;border:1px solid #2f435b;border-radius:10px;background:#112137;min-width:0; }
+.world-chat-message.transfer { border-color:rgba(53,208,127,.4);background:rgba(53,208,127,.07); }
+.world-chat-message.request { border-color:rgba(255,210,125,.42);background:rgba(255,210,125,.055); }
+.world-chat-message-head { display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px; }
+.world-chat-message-head strong { color:#eaf5ff;font-size:12px;overflow-wrap:anywhere; }
+.world-chat-message-head time { color:var(--muted);font-size:9px;white-space:nowrap; }
+.world-chat-message-content { color:#d7e2ef;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere; }
+.world-chat-chip { display:inline-flex;align-items:center;margin:0 0 7px;padding:4px 8px;border-radius:999px;background:#1c3850;color:#cfe3f6;font-size:9px;font-weight:800; }
+.world-chat-chip.help { background:#4a3a1d;color:#ffe0a3; }
+.world-chat-chip.transfer { background:#16432f;color:#a3f4c3; }
+.world-chat-progress { margin-top:8px;color:#d8e6f4;font-size:10px;line-height:1.5; }
+.world-chat-help-action { display:flex;gap:7px;align-items:center;margin-top:9px; }
+.world-chat-help-action input { min-width:0;width:100px;flex:1;border:1px solid #40536b;border-radius:7px;background:#0b1929;color:#fff;padding:8px;font-size:12px; }
+.world-chat-help-action button { border:1px solid #8e7136;border-radius:7px;background:#5a451e;color:#ffe0a3;padding:8px 10px;font-size:11px;font-weight:800;cursor:pointer; }
+.world-chat-footnote { margin:0;color:#91a1b5;font-size:10px;line-height:1.6; }
+@media(max-width:980px) { .world-chat-columns { grid-template-columns:1fr; } }
+@media(max-width:720px) {
+  .member-shell { grid-template-columns: 1fr; }
+  .member-intro { padding: 22px; }
+  .member-benefits { grid-template-columns: 1fr 1fr; }
+}
+@media(max-width:420px) {
+  .member-benefits { grid-template-columns: 1fr; }
+  .member-wallet { align-items: flex-start; flex-direction: column; }
+  .coin-buckets { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .coin-subpanels { grid-template-columns:1fr; }
+}
+
+@media(max-width:800px) {
+  header { padding-left: 5%; padding-right: 5%; }
+  .header-right { width: 100%; justify-content: space-between; }
+  .shop-slide { min-height: 290px; }
+}
+@media(max-width:600px) {
+  header { justify-content: center; position: static; }
+  .brand { justify-content: center; }
+  .header-right { justify-content: center; gap: 13px; }
+  nav { justify-content: center; gap: 13px; }
+  nav a { font-size: 13px; }
+  .header-shop-link { padding: 9px 12px; }
+  .stats { grid-template-columns: 1fr; }
+  .hero { padding: 45px 6%; }
+  .container { padding: 30px 5%; }
+  .shop-slide {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 25px 22px 18px;
+    text-align: center;
+  }
+  .shop-art, .ad-rental-visual { grid-row: 1; max-width: 300px; }
+  .shop-copy { grid-row: 2; }
+  .shop-copy h3 { font-size: 27px; }
+  .shop-copy p { font-size: 13px; }
+  .shop-controls { padding: 11px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+.coin-convert-form { display:grid; gap:9px; margin-top:10px; }
+.coin-convert-form label { color:var(--muted); font-size:12px; line-height:1.5; }
+.coin-convert-form input {
+  width:100%; min-width:0; border:1px solid #40536b; border-radius:8px;
+  background:#0d1a2a; color:var(--white); padding:11px 12px; font:inherit;
+}
+.coin-convert-preview { color:var(--muted); font-size:13px; }
+.coin-convert-preview strong { color:var(--green); font-size:19px; margin:0 4px; }
+.coin-convert-form button {
+  border:0; border-radius:8px; background:var(--green); color:var(--green-dark);
+  padding:11px 14px; font-weight:900; cursor:pointer;
+}
+.coin-convert-form button:disabled { opacity:.45; cursor:not-allowed; }
+#coinConvertStatus[data-kind="success"] { color:var(--green); }
+#coinConvertStatus[data-kind="error"] { color:#ff9999; }
+
+/* APES HOME REORGANIZATION — compact mobile-first landing */
+.hero{padding:34px 5% 30px}
+.hero h1{font-size:clamp(27px,4vw,42px);margin-bottom:8px}
+.hero p{margin:8px auto;max-width:620px;font-size:14px;line-height:1.65}
+.hero-actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.hero-actions button,.hero-wallet-btn{margin:0;padding:11px 17px;border-radius:10px;font-weight:900;text-decoration:none}
+.hero-wallet-btn{display:inline-flex;align-items:center;background:#1d3148;border:1px solid #3b536b;color:#f4f7fb}
+.container{padding:22px 5% 38px}
+.stats{display:none}
+#player,#ranking,#rewards,#gameArea{display:none!important}
+.shop-section{margin:0 0 28px}
+.shop-slide{min-height:245px;padding:clamp(17px,3vw,28px)}
+#games{margin-top:22px}
+#games>.section-title{font-size:22px;margin-bottom:14px}
+#games .games{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+#games .game-card{padding:16px}
+#games .game-icon{font-size:32px}
+#games .game-card p{font-size:13px;min-height:0}
+@media(max-width:650px){
+ header{padding:10px 4%;gap:8px}
+ .brand{min-width:0}.brand-mark{width:42px;height:42px;flex-basis:42px}
+ .logo{font-size:17px}.brand-subtitle{font-size:8px}
+ .header-right{width:100%;justify-content:space-between;gap:8px}
+ nav{gap:12px;flex:1;overflow-x:auto;flex-wrap:nowrap;padding:3px 0}
+ nav a{white-space:nowrap;font-size:12px}
+ .header-shop-link{padding:8px 10px;font-size:11px;white-space:nowrap}
+ .hero{padding:25px 5% 22px}
+ .shop-slide{grid-template-columns:1fr;min-height:0;gap:12px}
+ .shop-art,.ad-rental-visual{max-width:270px;max-height:145px;overflow:hidden}
+ .shop-art svg{max-height:145px}
+ .shop-copy h3{font-size:25px}
+ .shop-copy p{font-size:13px}
+ .shop-controls{padding:9px}
+ .container{padding:16px 4% 30px}
+}
+
+/* APES GAME LOBBY — game-launcher layout */
+:root{--lobby-top:68px;--lobby-left:150px;--lobby-right:220px}
+body{padding-top:var(--lobby-top);background:radial-gradient(ellipse at 50% -15%,#1b3a4a 0%,#101827 48%,#080e18 100%);min-height:100vh}
+body>header,body>.hero{display:none!important}
+#apesLobbyTop{position:fixed;z-index:100;inset:0 0 auto;height:var(--lobby-top);display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 20px;background:rgba(7,13,23,.96);border-bottom:1px solid #2b4054;box-shadow:0 8px 26px #0005;backdrop-filter:blur(14px)}
+.lobby-brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:1000;letter-spacing:1px;color:#53e69a;font-size:18px;white-space:nowrap}
+.lobby-brand img{display:block;width:42px;height:42px;object-fit:contain;flex:0 0 42px}
+.lobby-brand small{display:block;color:#8fa3b8;font-size:9px;letter-spacing:2px}
+.lobby-top-actions{display:flex;align-items:center;gap:9px;min-width:0}
+.lobby-chip{display:flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #31465d;border-radius:10px;background:#142235;color:#eaf2fa;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
+.lobby-chip.gold{color:#ffd56a;border-color:#755c28;background:#2a2415}
+.lobby-chip.silver{color:#c8d5e3}
+.lobby-chip.login{color:#8ff0b8;border-color:#2b7852}
+#apesLobbyLeft{position:fixed;z-index:40;left:12px;top:calc(var(--lobby-top) + 16px);bottom:14px;width:calc(var(--lobby-left) - 24px);display:flex;flex-direction:column;gap:8px;padding:12px 9px;border:1px solid #2a4055;border-radius:16px;background:linear-gradient(180deg,#142438ed,#0c1725ed);box-shadow:0 12px 34px #0004}
+.lobby-rail-title{font-size:9px;letter-spacing:2px;color:#71869d;padding:5px 8px 9px}
+.lobby-nav{display:flex;flex-direction:column;gap:7px}
+.lobby-nav a{display:flex;align-items:center;gap:10px;padding:11px 9px;border-radius:10px;text-decoration:none;color:#bdcad8;font-size:12px;font-weight:800;border:1px solid transparent;transition:.18s}
+.lobby-nav a:hover,.lobby-nav a:focus-visible{background:#1c3448;border-color:#3b6d5a;color:#8ff0b8;transform:translateX(2px)}
+.lobby-nav .nav-icon{font-size:18px;width:22px;text-align:center}
+.lobby-rail-foot{margin-top:auto;padding:10px 8px;color:#71869d;font-size:10px;line-height:1.6;border-top:1px solid #2a4055}
+#apesLobbyRight{position:fixed;z-index:35;right:12px;top:calc(var(--lobby-top) + 16px);bottom:14px;width:calc(var(--lobby-right) - 24px);display:flex;flex-direction:column;gap:11px;overflow:auto;padding:11px;border:1px solid #2a4055;border-radius:16px;background:linear-gradient(180deg,#142438ed,#0c1725ed);box-shadow:0 12px 34px #0004}
+.lobby-side-card{padding:13px;border:1px solid #30475d;border-radius:12px;background:linear-gradient(145deg,#1b3045,#111d2c)}
+.lobby-side-card .side-kicker{color:#57e69a;font-size:9px;font-weight:900;letter-spacing:1.6px}
+.lobby-side-card h3{font-size:14px;margin:7px 0;color:#f3f7fb}
+.lobby-side-card p{font-size:11px;line-height:1.6;color:#a7b7c8;margin:0}
+.lobby-side-link{display:inline-block;margin-top:10px;color:#8ff0b8;font-size:11px;font-weight:900;text-decoration:none}
+main.container{width:auto;max-width:none;margin:0 calc(var(--lobby-right) + 4px) 0 calc(var(--lobby-left) + 4px);padding:18px 18px 34px;min-height:calc(100vh - var(--lobby-top))}
+#shop.shop-section{margin:0 0 22px}
+.shop-heading-row{margin-bottom:10px}
+.shop-heading-row .section-title{font-size:18px}
+.shop-kicker{font-size:11px}
+.shop-carousel{border-radius:15px}
+.shop-slide{min-height:220px;padding:22px 26px}
+.shop-copy h3{font-size:clamp(23px,2.5vw,34px)}
+#games{margin-top:18px}
+#games>.section-title{font-size:20px}
+#games .games{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#games .game-card{padding:15px;background:linear-gradient(145deg,#1b2d41,#121e2e);box-shadow:0 8px 22px #0002}
+#games .game-icon{font-size:30px}
+#games .game-card h3{font-size:14px}
+#games .game-card p{font-size:12px;min-height:0}
+#games .play-btn{padding:9px 13px;font-size:12px}
+footer{margin-left:var(--lobby-left);margin-right:var(--lobby-right);background:transparent;border-top:1px solid #26384c}
+@media(max-width:900px){
+ :root{--lobby-left:112px;--lobby-right:0px}
+ #apesLobbyRight{display:none}
+ main.container{margin-right:12px}
+}
+@media(max-width:600px){
+ :root{--lobby-top:60px;--lobby-left:0px;--lobby-right:0px}
+ #apesLobbyTop{height:var(--lobby-top);padding:7px 10px}
+ .lobby-brand{font-size:14px}.lobby-brand small{font-size:7px}
+ .lobby-top-actions{gap:5px}.lobby-chip{padding:7px 8px;font-size:10px}
+ .lobby-chip.silver{display:none}
+ #apesLobbyLeft{position:sticky;top:var(--lobby-top);left:auto;bottom:auto;width:auto;height:auto;margin:0;padding:7px 8px;border-radius:0;border-left:0;border-right:0;display:block;overflow-x:auto;white-space:nowrap;background:#0c1725f5}
+ .lobby-rail-title,.lobby-rail-foot{display:none}
+ .lobby-nav{flex-direction:row;gap:5px;width:max-content}
+ .lobby-nav a{padding:8px 10px;font-size:10px;gap:6px}
+ .lobby-nav .nav-icon{font-size:15px;width:auto}
+ body{padding-top:var(--lobby-top)}
+ main.container{margin:0;padding:12px 12px 26px;min-height:0}
+ .shop-heading-row .section-title{font-size:16px}
+ .shop-brand-tag{font-size:9px;padding:6px 9px}
+ .shop-slide{grid-template-columns:1fr;min-height:0;gap:10px;padding:16px}
+ .shop-art,.ad-rental-visual{max-width:230px;max-height:120px;overflow:hidden}
+ .shop-art svg{max-height:120px}
+ .shop-copy h3{font-size:23px}
+ #games .games{grid-template-columns:1fr 1fr;gap:8px}
+ #games .game-card{padding:11px}
+ #games .game-card h3{font-size:11px;line-height:1.35}
+ #games .game-card p{font-size:10px}
+ #games .game-icon{font-size:25px}
+ #games .play-btn{font-size:10px;padding:8px 10px}
+ footer{margin:0}
+}
+@media(max-width:370px){.lobby-chip.gold{display:none}#games .games{grid-template-columns:1fr}}
+
+
+#goldPurchaseOverlay[hidden]{display:none!important}
+#goldPurchaseOverlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(2,8,16,.72);backdrop-filter:blur(5px)}
+#goldPurchaseDialog{position:relative;width:min(380px,calc(100vw - 24px));height:min(590px,84vh);min-height:420px;border:1px solid #8b7135;border-radius:16px;overflow:hidden;background:#0b1220;box-shadow:0 20px 65px #000b}
+#goldPurchaseFrame{display:block;width:100%;height:100%;border:0;background:#0b1220}
+#closeGoldPurchaseOverlay{position:absolute;right:7px;top:7px;z-index:2;width:30px;height:30px;border:1px solid #64748b;border-radius:50%;background:#18283b;color:white;font-size:21px;line-height:1;cursor:pointer;box-shadow:0 2px 8px #0008}
+@media(max-width:480px){#goldPurchaseOverlay{padding:8px}#goldPurchaseDialog{width:min(360px,calc(100vw - 20px));height:min(560px,82vh);min-height:400px;border-radius:13px}}
+</style>
+<link rel="stylesheet" href="assets/neo-assistant.css?v=5">
+<style>html.apes-auth-check body{visibility:hidden}</style><script>document.documentElement.classList.add('apes-auth-check')</script>
+</head>
+
+<body>
+
+<div id="apesLobbyTop">
+  <a class="lobby-brand" href="#apesLobbyTop" aria-label="APES GAME CENTER หน้าแรก"><img src="assets/apes-monkey.svg?v=4" alt="โลโก้ APES" width="42" height="42"><span>APES <small>GAME CENTER</small></span></a>
+  <div class="lobby-top-actions">
+    <a class="lobby-chip gold" href="#goldPurchaseOverlay" onclick="return openGoldPurchasePopup(event)" aria-label="ซื้อเหรียญทอง">🟡 ซื้อเหรียญทอง</a>
+    <a class="lobby-chip silver" href="wallet.html" aria-label="กระเป๋าเหรียญเงิน">⚪ SILVER <span>กระเป๋า</span></a>
+    <a class="lobby-chip login" href="wallet.html">👤 สมาชิก / เข้าสู่ระบบ</a>
+  </div>
+</div>
+<aside id="apesLobbyLeft" aria-label="เมนูเกม">
+  <div class="lobby-rail-title">MAIN MENU</div>
+  <nav class="lobby-nav">
+    <a href="#apesLobbyTop"><span class="nav-icon">🏠</span>หน้าแรก</a>
+    <a href="#games"><span class="nav-icon">🎮</span>เกมทั้งหมด</a>
+    <a href="games.html"><span class="nav-icon">🕹️</span>Game Hub</a>
+    <a href="wallet.html"><span class="nav-icon">👤</span>โปรไฟล์</a>
+    <a href="wallet.html"><span class="nav-icon">💰</span>กระเป๋าเหรียญ</a>
+    <a href="#shop"><span class="nav-icon">🛍️</span>ร้าน APES</a>
+  </nav>
+  <div class="lobby-rail-foot">PLAY • COMPETE<br>WIN • REPEAT<br><b style="color:#57e69a">POWERED BY APES</b></div>
+</aside>
+
+
+<header>
+  <a class="brand" href="#home" aria-label="APES GAME CENTER หน้าแรก">
+    <img class="brand-mark" src="assets/apes-monkey.svg?v=3" alt="โลโก้ APES หัวลิง" width="54" height="54" fetchpriority="high">
+    <span class="brand-copy">
+      <span class="logo">APES <span>GAME CENTER</span></span>
+      <span class="brand-subtitle">PLAY • COMPETE • REWARD</span>
+    </span>
+  </a>
+
+  <div class="header-right">
+    <nav aria-label="เมนูหลัก">
+      <a href="#home">หน้าแรก</a>
+      <a href="wallet.html">กระเป๋าเหรียญ</a>
+      <a href="#shop">ร้าน APES</a>
+      <a href="#games">เกมแนะนำ</a>
+      <a href="games.html">รวมเกมทั้งหมด</a>\n      <a href="owner.html" id="ownerNavLink" hidden>เจ้าของระบบ</a>
+    </nav>
+    <a class="header-shop-link" href="https://line.me/R/ti/p/~taaglom" target="_blank" rel="noopener">ติดต่อร้าน</a>
+  </div>
+</header>
+
+<section class="hero" id="home">
+  <h1>WELCOME TO <span>APES</span></h1>
+  <p>
+    ศูนย์รวมเกมออนไลน์ สนุก แข่งขัน สะสมคะแนน<br>
+    พิชิตภารกิจและรับสิทธิพิเศษจากร้านคอม APES
+  </p>
+  <div class="hero-actions">
+    <button onclick="document.getElementById('games').scrollIntoView({behavior:'smooth'})">🎮 เลือกเกม</button>
+    <a class="hero-wallet-btn" href="wallet.html">💰 กระเป๋าเหรียญ</a>
+  </div>
+</section>
+
+<main class="container">
+
+  <section class="stats" aria-label="จุดเด่นของ APES GAME CENTER">
+    <div class="stat">
+      <strong>APES</strong>
+      <small>Gaming Community</small>
+    </div>
+    <div class="stat">
+      <strong>ONLINE</strong>
+      <small>เล่นผ่านมือถือและคอมพิวเตอร์</small>
+    </div>
+    <div class="stat">
+      <strong>FREE</strong>
+      <small>เริ่มต้นเล่นได้ฟรี</small>
+    </div>
+  </section>
+
+
+  <!-- APES COMPUTER SHOP: ตัวอย่างแถบโฆษณาแบบภาพเลื่อน -->
+  <section id="shop" class="shop-section" aria-label="สินค้าแนะนำจาก APES COMPUTER">
+    <div class="shop-heading-row">
+      <div>
+        <h2 class="section-title">🛒 APES <span>COMPUTER SHOP</span></h2>
+        <p class="shop-kicker">สินค้าไอที อุปกรณ์คอมพิวเตอร์ และบริการจากร้าน APES</p>
+      </div>
+      <span class="shop-brand-tag">APES SHOP ZONE</span>
+    </div>
+
+    <div class="shop-carousel" id="shopCarousel">
+      <div class="shop-track" id="shopTrack" tabindex="0" aria-label="เลื่อนดูสินค้าและพื้นที่โฆษณา ใช้ปุ่มลูกศรซ้ายขวาได้">
+
+        <article class="shop-slide" aria-label="สินค้าแนะนำ โน้ตบุ๊กและคอมพิวเตอร์">
+          <div class="shop-copy">
+            <span class="shop-eyebrow">APES COMPUTER • PRODUCT 01</span>
+            <h3>NOTEBOOK &amp;<br>COMPUTER</h3>
+            <p>มองหาเครื่องใหม่สำหรับทำงาน เรียน เล่นเกม หรือใช้งานทั่วไป สอบถามรุ่นที่เหมาะกับคุณได้จากร้าน APES</p>
+            <div class="shop-price-note">สอบถามสินค้าและราคา</div>
+            <a class="order-btn" href="https://line.me/R/ti/p/~taaglom" target="_blank" rel="noopener" aria-label="สอบถามและสั่งซื้อโน้ตบุ๊กหรือคอมพิวเตอร์ทาง LINE">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 11.2c0 4.5-4.3 8.1-9.6 8.1-1 0-2-.1-2.9-.4l-3.8 1 1.1-3.2c-1.4-1.4-2.2-3.3-2.2-5.5 0-4.5 4.3-8.1 9.6-8.1s7.8 3.6 7.8 8.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 11.2h7.8M7.5 14.2h5.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              สอบถาม / สั่งซื้อทาง LINE
+            </a>
+          </div>
+          <div class="shop-art" aria-hidden="true">
+            <svg viewBox="0 0 520 330" role="img">
+              <defs>
+                <linearGradient id="laptopScreen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#263c59"/><stop offset="1" stop-color="#0a1321"/></linearGradient>
+                <linearGradient id="laptopBody" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d9e3ee"/><stop offset="1" stop-color="#73849a"/></linearGradient>
+              </defs>
+              <ellipse cx="265" cy="284" rx="190" ry="20" fill="#02060d" opacity=".48"/>
+              <g transform="translate(74 26) rotate(-5 185 130)">
+                <rect x="91" y="18" width="286" height="194" rx="15" fill="#63758a" stroke="#d3dfeb" stroke-width="4"/>
+                <rect x="101" y="28" width="266" height="174" rx="8" fill="url(#laptopScreen)"/>
+                <path d="M119 181 L191 89 L231 130 L278 69 L349 181Z" fill="#35d07f" opacity=".78"/>
+                <path d="M120 181 L199 126 L238 160 L281 111 L350 181Z" fill="#78efae" opacity=".52"/>
+                <circle cx="234" cy="43" r="3" fill="#1a2636"/>
+                <path d="M55 217 L413 217 L446 247 Q449 254 435 257 L35 257 Q23 254 29 247Z" fill="url(#laptopBody)" stroke="#e2eaf2" stroke-width="2"/>
+                <path d="M171 222 H297 L309 239 H160Z" fill="#66768b" opacity=".9"/>
+                <path d="M50 249 H425" stroke="#f4f7fb" stroke-width="2" opacity=".55"/>
+              </g>
+              <circle cx="415" cy="70" r="28" fill="#35d07f" opacity=".13"/>
+              <path d="M410 70h10M415 65v10" stroke="#35d07f" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </article>
+
+        <article class="shop-slide" aria-label="สินค้าแนะนำ คอมพิวเตอร์ตั้งโต๊ะ">
+          <div class="shop-copy">
+            <span class="shop-eyebrow">APES COMPUTER • PRODUCT 02</span>
+            <h3>DESKTOP<br>PC &amp; GAMING</h3>
+            <p>คอมพิวเตอร์ตั้งโต๊ะสำหรับทำงานและความบันเทิง เลือกสเปกให้เหมาะกับงบและการใช้งานของคุณ</p>
+            <div class="shop-price-note">สอบถามสเปกและราคา</div>
+            <a class="order-btn" href="https://line.me/R/ti/p/~taaglom" target="_blank" rel="noopener" aria-label="สอบถามและสั่งซื้อคอมพิวเตอร์ตั้งโต๊ะทาง LINE">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 11.2c0 4.5-4.3 8.1-9.6 8.1-1 0-2-.1-2.9-.4l-3.8 1 1.1-3.2c-1.4-1.4-2.2-3.3-2.2-5.5 0-4.5 4.3-8.1 9.6-8.1s7.8 3.6 7.8 8.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 11.2h7.8M7.5 14.2h5.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              สอบถาม / สั่งซื้อทาง LINE
+            </a>
+          </div>
+          <div class="shop-art" aria-hidden="true">
+            <svg viewBox="0 0 520 330" role="img">
+              <defs>
+                <linearGradient id="caseGlass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#304761"/><stop offset="1" stop-color="#0a1422"/></linearGradient>
+                <linearGradient id="caseFront" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#25394f"/><stop offset="1" stop-color="#111d2d"/></linearGradient>
+              </defs>
+              <ellipse cx="275" cy="290" rx="145" ry="17" fill="#02060d" opacity=".52"/>
+              <g transform="translate(143 17)">
+                <path d="M52 12 H232 L252 32 V253 H32 V32Z" fill="#111d2c" stroke="#93a6ba" stroke-width="4"/>
+                <path d="M54 25 H216 V236 H54Z" fill="url(#caseGlass)" stroke="#4b627b" stroke-width="2"/>
+                <path d="M226 25 H240 V236 H226Z" fill="url(#caseFront)"/>
+                <circle cx="137" cy="126" r="69" fill="#101d2d" stroke="#35d07f" stroke-width="5"/>
+                <circle cx="137" cy="126" r="53" fill="none" stroke="#72e6a8" stroke-width="3" opacity=".8"/>
+                <circle cx="137" cy="126" r="13" fill="#35d07f"/>
+                <path d="M137 74 V111 M137 141 V178 M85 126 H122 M152 126 H189" stroke="#35d07f" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="137" cy="126" r="32" fill="none" stroke="#4ca9ff" stroke-width="3" opacity=".8"/>
+                <rect x="232" y="56" width="8" height="8" rx="4" fill="#35d07f"/>
+                <rect x="232" y="72" width="8" height="8" rx="4" fill="#4ca9ff"/>
+                <path d="M17 253 H267 L250 270 H34Z" fill="#64768b"/>
+              </g>
+              <circle cx="390" cy="69" r="34" fill="#4ca9ff" opacity=".1"/>
+              <path d="M377 69h26M390 56v26" stroke="#4ca9ff" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </article>
+
+        <article class="shop-slide" aria-label="สินค้าแนะนำ จอภาพและอุปกรณ์คอมพิวเตอร์">
+          <div class="shop-copy">
+            <span class="shop-eyebrow">APES COMPUTER • PRODUCT 03</span>
+            <h3>MONITOR &amp;<br>ACCESSORIES</h3>
+            <p>จอภาพ คีย์บอร์ด เมาส์ และอุปกรณ์เสริมสำหรับโต๊ะคอม เติมชุดทำงานหรือชุดเล่นเกมให้ครบ</p>
+            <div class="shop-price-note">สอบถามสินค้าและราคา</div>
+            <a class="order-btn" href="https://line.me/R/ti/p/~taaglom" target="_blank" rel="noopener" aria-label="สอบถามและสั่งซื้อจอภาพและอุปกรณ์คอมพิวเตอร์ทาง LINE">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 11.2c0 4.5-4.3 8.1-9.6 8.1-1 0-2-.1-2.9-.4l-3.8 1 1.1-3.2c-1.4-1.4-2.2-3.3-2.2-5.5 0-4.5 4.3-8.1 9.6-8.1s7.8 3.6 7.8 8.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 11.2h7.8M7.5 14.2h5.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              สอบถาม / สั่งซื้อทาง LINE
+            </a>
+          </div>
+          <div class="shop-art" aria-hidden="true">
+            <svg viewBox="0 0 520 330" role="img">
+              <defs>
+                <linearGradient id="monitorScreen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#28465b"/><stop offset="1" stop-color="#101827"/></linearGradient>
+              </defs>
+              <ellipse cx="265" cy="286" rx="192" ry="17" fill="#02060d" opacity=".5"/>
+              <g transform="translate(55 25)">
+                <rect x="54" y="17" width="286" height="184" rx="12" fill="#090f19" stroke="#93a6ba" stroke-width="4"/>
+                <rect x="65" y="28" width="264" height="162" rx="5" fill="url(#monitorScreen)"/>
+                <path d="M66 166 L149 91 L203 140 L249 70 L329 166Z" fill="#35d07f" opacity=".8"/>
+                <path d="M66 166 L166 122 L207 155 L263 113 L329 166Z" fill="#74e9aa" opacity=".48"/>
+                <path d="M198 201 V235 M146 244 H250 L230 235 H166Z" fill="#8294a8" stroke="#a9b9c9" stroke-width="2"/>
+                <rect x="104" y="257" width="220" height="18" rx="7" fill="#aab8c8"/>
+                <path d="M120 263 H308" stroke="#64768b" stroke-width="2" stroke-dasharray="4 5"/>
+                <path d="M375 213 C391 192 419 195 428 219 C437 242 421 259 401 257 C382 255 363 237 375 213Z" fill="#263c55" stroke="#9bacbf" stroke-width="3"/>
+                <path d="M401 211 V240" stroke="#35d07f" stroke-width="3" stroke-linecap="round"/>
+                <rect x="357" y="265" width="92" height="8" rx="4" fill="#73849a"/>
+              </g>
+            </svg>
+          </div>
+        </article>
+
+        <article class="shop-slide ad-rental-slide" aria-label="ติดต่อเช่าพื้นที่โฆษณา APES">
+          <div class="shop-copy">
+            <span class="shop-eyebrow">APES ADVERTISING • PARTNER WITH US</span>
+            <h3>เช่าพื้นที่<br>โฆษณาบน APES</h3>
+            <p>ประชาสัมพันธ์สินค้า บริการ หรือธุรกิจของคุณบนเว็บไซต์ APES GAME CENTER</p>
+            <div class="shop-price-note">สอบถามตำแหน่ง รูปแบบ และค่าเช่าพื้นที่</div>
+            <a class="order-btn" href="https://line.me/R/ti/p/~taaglom" target="_blank" rel="noopener" aria-label="ติดต่อทีมงาน APES เพื่อเช่าพื้นที่โฆษณาทาง LINE">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 11.2c0 4.5-4.3 8.1-9.6 8.1-1 0-2-.1-2.9-.4l-3.8 1 1.1-3.2c-1.4-1.4-2.2-3.3-2.2-5.5 0-4.5 4.3-8.1 9.6-8.1s7.8 3.6 7.8 8.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 11.2h7.8M7.5 14.2h5.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              ติดต่อทีมงานเพื่อเช่าพื้นที่
+            </a>
+          </div>
+          <div class="ad-rental-visual">
+            <img src="data:image/webp;base64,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" alt="ภาพประกอบการประชาสัมพันธ์และเช่าพื้นที่โฆษณาบน APES">
+          </div>
+        </article>
+
+      </div>
+      <div class="shop-controls" aria-label="ควบคุมแถบสินค้า">
+        <button class="shop-arrow" id="shopPrev" type="button" aria-label="สินค้าก่อนหน้า">‹</button>
+        <div class="shop-dots" id="shopDots">
+          <button class="shop-dot" type="button" aria-label="ดูสินค้า 1" aria-current="true" data-slide="0"></button>
+          <button class="shop-dot" type="button" aria-label="ดูสินค้า 2" aria-current="false" data-slide="1"></button>
+          <button class="shop-dot" type="button" aria-label="ดูสินค้า 3" aria-current="false" data-slide="2"></button>
+          <button class="shop-dot" type="button" aria-label="ดูพื้นที่โฆษณา" aria-current="false" data-slide="3"></button>
+        </div>
+        <button class="shop-arrow" id="shopNext" type="button" aria-label="สินค้าถัดไป">›</button>
+      </div>
+    </div>
+    <p class="shop-disclaimer">หมายเหตุ: ภาพสินค้าและภาพพื้นที่โฆษณาเป็นภาพประกอบตัวอย่าง รายละเอียด ตำแหน่ง และอัตราค่าเช่าจริง กรุณาสอบถามทีมงาน APES ผ่าน LINE</p>
+  </section>
+
+
+  <!-- APES PLAYER CENTER: signup, login, profile and personal wallet -->
+  <section id="player" class="member-section" aria-label="ระบบสมาชิก APES">
+    <h2 class="section-title">👤 APES <span>PLAYER CENTER</span></h2>
+    <div class="member-shell">
+      <div class="member-intro">
+        <span class="member-eyebrow">WELCOME TO THE COMMUNITY</span>
+        <h2>เข้าร่วมครอบครัว APES</h2>
+        <p>สมัครสมาชิกเพื่อเก็บข้อมูลผู้เล่น ดูยอด APES Coins และเตรียมเข้าร่วมการแข่งขันออนไลน์</p>
+        <div class="member-benefits">
+          <span>บัญชีผู้เล่นส่วนตัว</span>
+          <span>กระเป๋า APES Coins</span>
+          <span>เตรียมเชื่อม Ranking</span>
+          <span>รับข่าวสารกิจกรรมร้าน</span>
+        </div>
+      </div>
+
+      <div class="member-main">
+        <div id="memberLoading" class="member-loading" role="status">กำลังตรวจสอบสถานะสมาชิก...</div>
+
+        <div id="authPanel" hidden>
+          <h3 id="authHeading">เข้าสู่ระบบสมาชิก</h3>
+          <p class="member-subtext" id="authSubtext">เข้าสู่ระบบเพื่อดูโปรไฟล์และยอดเหรียญของคุณ</p>
+
+          <div class="auth-tabs" role="group" aria-label="เลือกรูปแบบบัญชี">
+            <button class="auth-tab" id="loginTab" type="button" aria-pressed="true">เข้าสู่ระบบ</button>
+            <button class="auth-tab" id="signupTab" type="button" aria-pressed="false">สมัครสมาชิก</button>
+          </div>
+
+          <form id="authForm" class="auth-form">
+            <div class="auth-field" id="displayNameField" hidden>
+              <label for="authDisplayName">ชื่อที่แสดงในเกม</label>
+              <input id="authDisplayName" name="displayName" type="text" maxlength="40" autocomplete="nickname" placeholder="เช่น APES Player">
+            </div>
+            <div class="auth-field">
+              <label for="authEmail">อีเมล</label>
+              <input id="authEmail" name="email" type="email" maxlength="254" autocomplete="email" required placeholder="name@example.com">
+            </div>
+            <div class="auth-field">
+              <label for="authPassword">รหัสผ่าน</label>
+              <input id="authPassword" name="password" type="password" minlength="8" autocomplete="current-password" required placeholder="อย่างน้อย 8 ตัวอักษร">
+            </div>
+            <button class="auth-submit" id="authSubmit" type="submit">เข้าสู่ระบบ</button>
+            <p class="auth-hint" id="authHint">การเข้าสู่ระบบใช้บัญชีสมาชิก APES ที่สมัครไว้</p>
+          </form>
+        </div>
+
+        <div id="memberDashboard" class="member-dashboard" hidden>
+          <div>
+            <h3>บัญชีผู้เล่นของคุณ</h3>
+            <p class="member-subtext">เข้าสู่ระบบ APES GAME CENTER แล้ว</p>
+          </div>
+          <div class="member-welcome">
+            <small>PLAYER</small>
+            <strong id="playerDisplayName">Player</strong>
+            <div class="member-email" id="playerEmail"></div>
+          </div>
+          <div class="world-chat-handle">
+            <div>
+              <strong>ชื่อผู้ใช้สำหรับรับและส่งเหรียญ</strong>
+              <small>ตั้งชื่อเฉพาะ เช่น @art_apes เพื่อให้สมาชิกค้นหาคุณได้ โดยไม่ต้องเปิดเผยอีเมล</small>
+            </div>
+            <form id="memberUsernameForm">
+              <input id="memberUsername" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="ตั้งชื่อผู้ใช้ 3–20 ตัวอักษร" required>
+              <button type="submit">บันทึกชื่อผู้ใช้</button>
+            </form>
+            <p id="memberUsernameStatus" class="world-chat-status" role="status"></p>
+          </div>
+          <div class="member-wallet">
+            <div><span>🪙 กระเป๋า APES — เหรียญเงิน / เหรียญทอง</span><div class="member-wallet-note" id="walletNote">100 เหรียญเงิน = 1 เหรียญทอง • แยกประเภทการใช้จ่าย</div></div>
+            <strong id="walletBalance">—</strong>
+          </div>
+          <div class="coin-economy-panel">
+            <div class="coin-section-head">
+              <div><h4>🪙 APES COIN WALLET</h4><p>เล่นเกมรับ Silver • แลกกับผู้ถือ Gold หรือแอดมิน • ใช้ Gold ซื้ออาหารและของใช้ APES</p></div>
+              <button class="coin-refresh" id="refreshCoinCenter" type="button">รีเฟรชกระเป๋า</button>
+            </div>
+            <div class="coin-buckets">
+              <div class="coin-bucket"><small>🪙 เหรียญเงิน • จากการเล่นเกม</small><strong id="coinEarnedBalance">—</strong></div>
+              <div class="coin-bucket"><small>🟡 เหรียญทอง • รางวัลและเครดิตร้าน APES</small><strong id="coinPaidBalance">—</strong></div>
+              <div class="coin-bucket"><small>โบนัสพิเศษ • แยกจาก 2 สกุลหลัก</small><strong id="coinPromoBalance">—</strong></div>
+              <div class="coin-bucket"><small>ยอดเดิม • แยกตรวจสอบ</small><strong id="coinLegacyBalance">—</strong></div>
+            </div>
+            <section class="coin-subpanel" style="margin-bottom:12px">
+                <h4>🟡 เติม Gold ผ่าน QR / โอนธนาคาร</h4>
+                <p>อัตรา 1 บาท = 1 Gold พร้อมโบนัสต่อรายการ: 100–999 บาท +2, 1,000–4,999 บาท +5, ตั้งแต่ 5,000 บาท +10 Gold • สลิปใช้ได้ครั้งเดียว</p>
+                <form id="coinTopupForm" class="coin-convert-form">
+                  <label for="coinTopupAmount">จำนวนเงินที่ต้องการเติม (บาท)</label>
+                  <input id="coinTopupAmount" type="number" min="20" max="100000" step="1" value="20" oninput="window.updateCoinTopupPreview()" onchange="window.updateCoinTopupPreview()" required>
+                  <div class="coin-convert-preview">ได้รับ <strong id="coinTopupPreview">20</strong> Gold</div>
+                  <button id="coinTopupCreateButton" type="button" onclick="window.handleCoinTopupCreate && window.handleCoinTopupCreate(event)">สร้างรายการเติม Gold</button>
+                </form>
+                <div id="coinTopupPayment" class="coin-empty">หลังสร้างรายการเติม ระบบจะแสดง QR PromptPay สำหรับชำระเงิน กรุณาโอนยอดให้ตรงกับรายการ</div>
+                <div id="coinTopupQr" style="display:none;background:#fff;padding:14px;border-radius:12px;width:max-content;max-width:100%;margin:12px auto"></div>
+                <form id="coinTopupSlipForm" class="coin-convert-form" hidden>
+                  <label for="coinTopupSlip">แนบสลิปโอนเงิน (JPG / PNG / WEBP ไม่เกิน 5 MB)</label>
+                  <input id="coinTopupSlip" type="file" accept="image/jpeg,image/png,image/webp" required>
+                  <button id="coinTopupSubmitSlip" type="submit">ส่งสลิปให้ระบบตรวจสอบ</button>
+                </form>
+                <p id="coinTopupStatus" class="coin-status-note" role="status">Gold จะเข้ากระเป๋าหลังแอดมินตรวจสอบยอดเงินจริงและสลิปแล้วเท่านั้น</p>
+                <div id="coinTopupHistory" class="coin-history-list"></div>
+              </section>
+              <div class="coin-subpanels">
+              <section class="coin-subpanel">
+                <h4>🔄 แลกเหรียญเงินเป็นเหรียญทอง</h4>
+                <p>อัตรา 100 Silver ต่อ 1 Gold แลกได้จากคลัง Gold ส่วนกลางเท่านั้น ปริมาณที่แลกได้ขึ้นอยู่กับยอดสำรองในคลัง</p>
+                <p>Gold ที่แลกได้ (หลังหักยอดกันรางวัล): <strong id="coinTreasuryGoldBalance">—</strong> เหรียญ</p>
+                <form id="coinConvertForm" class="coin-convert-form">
+                  <label for="coinConvertAmount">จำนวนเหรียญเงินที่ต้องการแลก (ต้องเป็นจำนวนเท่าของ 100)</label>
+                  <input id="coinConvertAmount" type="number" min="100" max="1000000" step="100" value="100" required>
+                  <div class="coin-convert-preview">จะได้รับ <strong id="coinConvertPreview">1</strong> เหรียญทอง</div>
+                  <button id="coinConvertButton" type="submit" disabled>แลกเป็น Gold จากคลังกลาง</button>
+                </form>
+                <p id="coinConvertStatus" class="coin-status-note" role="status">ระบบจะจ่าย Gold จากคลังส่วนกลางตามเรท 100 Silver = 1 Gold และจะปฏิเสธเมื่อคลังมี Gold ไม่พอ</p>
+              </section>
+              <section class="coin-subpanel"><h4>🎁 แลกส่วนลดและรางวัล</h4><p>ใช้เหรียญเงินแลกรางวัลหรือสิทธิ์จาก APES COMPUTER</p><div id="coinRewardList" class="coin-empty">กำลังโหลดรายการรางวัล...</div></section>
+            </div>
+            <section class="coin-subpanel" style="margin-top:12px">
+              <h4>💬 ขอขายคืนเหรียญทองให้แอดมินผ่าน LINE</h4>
+              <p>เมื่อส่งคำขอ ระบบจะกัน Gold จำนวนดังกล่าวไว้ชั่วคราวเพื่อไม่ให้ใช้ซ้ำ จากนั้นติดต่อแอดมินทาง LINE เพื่อตกลงราคาและการชำระเงิน หากแอดมินยืนยันการจ่ายเงินจริง Gold ที่กันไว้จะถูกโอนเข้าคลังกลาง หากปฏิเสธจะคืน Gold ให้สมาชิก</p>
+              <form id="coinBuybackForm" class="coin-convert-form">
+                <label for="coinBuybackAmount">จำนวน Gold ที่ต้องการขายคืน</label>
+                <input id="coinBuybackAmount" type="number" min="1" max="1000000" step="1" value="1" required>
+                <label for="coinBuybackNote">ข้อความถึงแอดมิน (ไม่บังคับ)</label>
+                <input id="coinBuybackNote" type="text" maxlength="160" placeholder="เช่น ขอขายคืน Gold จากรางวัล A-Math Cup">
+                <button id="coinBuybackButton" type="submit">ส่งคำขอขายคืนผ่าน LINE</button>
+              </form>
+              <p id="coinBuybackStatus" class="coin-status-note" role="status">Gold จะถูกกันไว้ชั่วคราวเพื่อป้องกันการใช้ซ้ำ และจะคืนให้ทันทีหากคำขอถูกปฏิเสธ</p>
+              <div id="coinBuybackHistory" class="coin-history-list"><div class="coin-empty">ยังไม่มีคำขอขายคืน</div></div>
+            </section>
+            <section class="coin-subpanel" style="margin-top:12px">
+              <h4>🛍️ ร้าน APES — อาหารและของใช้</h4>
+              <p>ใช้เหรียญทองเป็นเครดิตร้าน APES (1 เหรียญทอง = 1 บาทสำหรับซื้ออาหารและของใช้ในเว็บเท่านั้น)</p>
+              <div id="coinProductList" class="coin-empty">กำลังโหลดสินค้า...</div>
+            </section>
+            <section class="coin-subpanel"><h4>📜 ประวัติ APES Coins</h4><p>รายการเพิ่มและใช้เหรียญล่าสุด</p><div id="coinHistoryList" class="coin-history-list"><div class="coin-empty">กำลังโหลดประวัติ...</div></div></section>
+            <section class="coin-subpanel"><h4>🎟️ คูปองของฉัน</h4><p>แสดงรหัสที่ใช้ยืนยันสิทธิ์กับร้าน</p><div id="coinRedemptionList" class="coin-redemption-list"><div class="coin-empty">ยังไม่มีคูปอง</div></div></section>
+            <section class="coin-subpanel" style="margin-top:12px"><h4>🧾 ประวัติการซื้อสินค้าด้วยเหรียญทอง</h4><div id="coinPurchaseHistoryList" class="coin-redemption-list"><div class="coin-empty">ยังไม่มีคำสั่งซื้อ</div></div></section>
+          </div>
+          <section class="world-chat-panel" id="worldChatPanel" aria-label="APES World Chat">
+            <div class="world-chat-heading">
+              <div>
+                <span class="world-chat-kicker">APES COMMUNITY</span>
+                <h4>🌍 WORLD CHAT</h4>
+                <p>พูดคุย ประกาศขอรับความช่วยเหลือ และแบ่งปันเหรียญให้สมาชิก</p>
+              </div>
+              <span class="world-chat-live">● LIVE</span>
+            </div>
+            <div class="world-chat-columns">
+              <div class="world-chat-conversation">
+                <div class="world-chat-feed">
+                  <div class="world-chat-feed-head">
+                    <strong>💬 ข้อความจากชุมชน</strong>
+                    <button id="refreshWorldChat" type="button" class="coin-refresh">รีเฟรช</button>
+                  </div>
+                  <p id="worldChatStatus" class="world-chat-status" role="status">กำลังเชื่อมต่อ World Chat...</p>
+                  <div id="worldChatMessages" class="world-chat-messages" aria-live="polite">
+                    <div class="coin-empty">กำลังโหลดข้อความ...</div>
+                  </div>
+                </div>
+
+                <form id="worldChatForm" class="world-chat-form">
+                  <h5>📣 เขียนข้อความถึงชุมชน</h5>
+                  <label for="worldChatType">ประเภทประกาศ</label>
+                  <select id="worldChatType">
+                    <option value="message">ข้อความทั่วไป</option>
+                    <option value="help_request">ขอรับเหรียญช่วยเหลือ</option>
+                  </select>
+                  <div id="worldChatRequestFields" class="world-chat-request-fields" hidden>
+                    <label for="worldChatCoinType">เหรียญที่ต้องการ</label>
+                    <select id="worldChatCoinType">
+                      <option value="silver">เหรียญเงิน (จากการเล่นเกม)</option>
+                    </select>
+                    <small>ตอนนี้เปิดรับความช่วยเหลือเป็นเหรียญเงินก่อน ส่วนเหรียญทองพักการโอนระหว่างสมาชิกไว้ชั่วคราว</small>
+                    <label for="worldChatCoinAmount">จำนวนที่ต้องการ</label>
+                    <input id="worldChatCoinAmount" type="number" min="1" max="100000" step="1" value="10">
+                  </div>
+                  <label for="worldChatContent">ข้อความ</label>
+                  <textarea id="worldChatContent" rows="3" maxlength="400" required placeholder="เขียนข้อความถึงสมาชิก APES..."></textarea>
+                  <button id="worldChatPostButton" type="submit">โพสต์ลง World Chat</button>
+                  <p id="worldChatPostStatus" class="world-chat-status" role="status"></p>
+                </form>
+              </div>
+
+              <div class="world-chat-tools">
+                <form id="coinTransferForm" class="world-chat-form coin-transfer-form">
+                  <h5>🤝 ส่งเหรียญช่วยเหลือสมาชิก</h5>
+                  <label for="transferRecipient">ชื่อผู้รับ (@username)</label>
+                  <input id="transferRecipient" type="text" maxlength="21" placeholder="@username" required>
+                  <label for="transferCoinType">เลือกเหรียญ</label>
+                  <select id="transferCoinType">
+                    <option value="silver">เหรียญเงิน</option>
+                  </select>
+                  <small>โอนเหรียญเงินได้ทันที ไม่มีค่าธรรมเนียม • เหรียญทองยังไม่เปิดให้โอนระหว่างสมาชิก</small>
+                  <label for="transferAmount">จำนวนเหรียญ</label>
+                  <input id="transferAmount" type="number" min="1" step="1" required>
+                  <label for="transferNote">หมายเหตุ (ไม่บังคับ)</label>
+                  <input id="transferNote" type="text" maxlength="160" placeholder="ส่งกำลังใจให้กัน">
+                  <button id="transferSubmitButton" type="submit">ยืนยันส่งเหรียญ</button>
+                  <p id="coinTransferStatus" class="world-chat-status" role="status"></p>
+                  <small>โอนให้สมาชิกโดยตรง ไม่มีค่าธรรมเนียม ระบบจะประกาศรายการโอนใน World Chat</small>
+                </form>
+              </div>
+            </div>
+            <p class="world-chat-footnote">กรุณาใช้ด้วยความสุจริต อย่าเปิดเผยรหัสผ่านหรือข้อมูลส่วนตัวในแชต • การโอนเหรียญเป็นการโอนระหว่างสมาชิกและย้อนกลับอัตโนมัติไม่ได้</p>
+          </section>
+          <button class="auth-logout" id="logoutButton" type="button">ออกจากระบบ</button>
+        </div>
+
+        <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="games">
+    <h2 class="section-title">🎮 GAME <span>ZONE</span></h2>
+
+    <div class="games">
+      <div class="game-card">
+        <div class="game-icon">🚀</div>
+        <h3>NEO METEOR DODGE</h3>
+        <p class="game-earn-title">หาเหรียญเงินฟรี</p>
+        <p>ขับยานหลบอุกกาบาต เอาชีวิตรอดและทำคะแนนให้สูงที่สุด</p>
+        <span class="status">● PLAYABLE</span><br>
+        <button class="play-btn" onclick="openGame()">เล่นเกม</button>
+      </div>
+
+      <div class="game-card">
+        <div class="game-icon">♟️</div>
+        <h3>OTHELLO BATTLE</h3>
+        <p>เกมวางแผนพลิกกระดาน แข่งขันออนไลน์ 1 ต่อ 1 ใช้เหรียญเงินเข้าร่วม</p>
+        <span class="status">● PLAYABLE • ONLINE 1 VS 1</span><br>
+        <a class="play-btn" href="othello.html" style="display:inline-block;text-decoration:none">เข้าสู่สนามแข่งขัน</a>
+      </div>
+
+      <div class="game-card">
+        <div class="game-icon">🔢</div>
+        <h3>APES A-MATH BATTLE</h3>
+        <p>เกมครอสเวิร์ดคณิตศาสตร์ ฝึกกับ AI หรือทดลองจับคู่แข่งขันออนไลน์ 1 ต่อ 1 ในช่วง BETA</p>
+        <span class="status">● PRACTICE PLAYABLE • ONLINE BETA</span><br>
+        <a class="play-btn" href="amath.html" style="display:inline-block;text-decoration:none">เข้าสู่สนาม A-Math</a>
+      </div>
+
+
+
+      <div class="game-card">
+        <div class="game-icon">🔤</div>
+        <h3>APES CROSSWORD BATTLE</h3>
+        <p>เกมต่อคำภาษาอังกฤษบนกระดาน 15×15 วางตัวอักษรให้เกิดคำ ทำคะแนนจากช่องโบนัส และฝึกแข่งกับ NEO AI</p>
+        <span class="status">● PRACTICE PLAYABLE • VS AI</span><br>
+        <a class="play-btn" href="crossword.html" style="display:inline-block;text-decoration:none">เล่น CROSSWORD</a>
+      </div>
+
+      <div class="game-card">
+        <div class="game-icon">🚜</div>
+        <h3>TANK BATTLE</h3>
+        <p>เกมต่อสู้รถถัง วางแผนและแข่งขันเพื่อชัยชนะ</p>
+        <span class="status">COMING SOON</span>
+      </div>
+
+      <div class="game-card">
+        <div class="game-icon">🎯</div>
+        <h3>PRECISION CHALLENGE</h3>
+        <p>ท้าทายความแม่นยำ ทำคะแนนแข่งกับผู้เล่นคนอื่น</p>
+        <span class="status">COMING SOON</span>
+      </div>
+    </div>
+
+    <div class="all-games-cta" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:20px;padding:20px 22px;background:linear-gradient(115deg,#172a40,#101827);border:1px solid #30425a;border-radius:14px">
+      <div><strong style="font-size:17px;color:#f4f7fb">กำลังมองหาเกมอื่นอยู่หรือเปล่า?</strong><p style="margin:5px 0 0;color:#a7b3c4;font-size:13px;line-height:1.6">ดูเกมทั้งหมด เกมที่กำลังพัฒนา และสนามแข่งขันใหม่ ๆ ได้ที่หน้ารวมเกม</p></div>
+      <a class="play-btn" href="games.html" style="display:inline-block;text-decoration:none;margin:0">ดูเกมทั้งหมด →</a>
+    </div>
+
+    <div id="gameArea">
+      <h2>🚀 NEO METEOR DODGE</h2>
+      <p>ใช้ปุ่มลูกศรหรือ WASD เพื่อเคลื่อนที่</p>
+      <p id="scoreText">คะแนน: 0</p>
+      <canvas id="gameCanvas" width="500" height="420"></canvas>
+      <div class="game-controls">
+        <button onclick="startGame()">เริ่มใหม่</button>
+        <button id="gameSoundBtn" type="button" onclick="toggleGameSound()" aria-pressed="false">🔇 เปิดเสียง</button>
+        <button onclick="closeGame()">ปิดเกม</button>
+      </div>
+      <p id="scoreSaveText" class="ranking-status" aria-live="polite">
+        เข้าสู่ระบบก่อนเล่นเพื่อบันทึกคะแนนลงตาราง Ranking ออนไลน์
+      </p>
+    </div>
+  </section>
+
+  <section id="ranking" style="margin-top:50px">
+    <h2 class="section-title">🏆 APES <span>RANKING</span></h2>
+    <div class="info-card">
+      <div class="ranking-head">
+        <div>
+          <h3>NEO METEOR DODGE — TOP PLAYERS</h3>
+          <p class="member-subtext">คะแนนสูงสุดของสมาชิกแต่ละคน</p>
+        </div>
+        <button id="refreshRankingBtn" class="ranking-refresh" type="button">รีเฟรชคะแนน</button>
+      </div>
+      <p id="rankingStatus" class="ranking-status" role="status" aria-live="polite">กำลังโหลดตารางคะแนน...</p>
+      <div class="ranking-wrap">
+        <table class="ranking-table">
+          <thead>
+            <tr><th>อันดับ</th><th>ผู้เล่น</th><th>คะแนนสูงสุด</th><th>วันที่</th></tr>
+          </thead>
+          <tbody id="leaderboardBody">
+            <tr><td colspan="4">กำลังโหลด...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="rewards" style="margin-top:35px">
+    <h2 class="section-title">🪙 APES <span>REWARDS</span></h2>
+    <div class="info-grid">
+      <div class="info-card">
+        <h3>🪙 APES COINS</h3>
+        <p>สะสมเหรียญจากการเล่นเกมและทำภารกิจ</p>
+      </div>
+      <div class="info-card">
+        <h3>🎁 REWARDS</h3>
+        <p>นำเหรียญมาแลกรางวัลและสิทธิพิเศษจากร้าน</p>
+      </div>
+      <div class="info-card">
+        <h3>👤 PLAYER</h3>
+        <p>ระบบสมาชิกและประวัติการเล่นเกม</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<aside id="apesLobbyRight" aria-label="กิจกรรมและข่าวสาร">
+  <div class="lobby-side-card"><span class="side-kicker">APES PLAYER</span><h3>พร้อมลงสนามหรือยัง?</h3><p>เข้าสู่ระบบเพื่อดูโปรไฟล์ กระเป๋าเหรียญ และเข้าร่วมการแข่งขันออนไลน์</p><a class="lobby-side-link" href="wallet.html">เข้าสู่ PLAYER CENTER →</a></div>
+  <div class="lobby-side-card"><span class="side-kicker">TOURNAMENT</span><h3>สนามแข่งขัน</h3><p>ติดตามเกมแข่งขันและกิจกรรมชิงอันดับจาก APES GAME CENTER</p><a class="lobby-side-link" href="games.html">ดูสนามเกม →</a></div>
+  <div class="lobby-side-card"><span class="side-kicker">APES COMPUTER</span><h3>สินค้าและบริการ</h3><p>พื้นที่แสดงสินค้าไอที โปรโมชั่น และพื้นที่ประชาสัมพันธ์สำหรับผู้สนับสนุน</p><a class="lobby-side-link" href="#shop">ดูโปรโมชั่น →</a></div>
+  <div class="lobby-side-card"><span class="side-kicker">NEO SYSTEM</span><h3>อัปเดตจาก APES</h3><p>หน้า Lobby จะเป็นศูนย์รวมทางเข้าเกม กระเป๋าเหรียญ และข่าวสารของผู้เล่น</p></div>
+</aside>
+
+<footer>
+  <span class="footer-brand">APES</span> GAME CENTER © 2026<br>
+  Powered by APESCom • APES COMPUTER
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/apes-route-guard.js?v=1"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* -------------------------------------------------------
+   APES PLAYER CENTER — Supabase Auth
+   Public client key only. Database access is restricted by RLS.
+------------------------------------------------------- */
+const APES_SUPABASE_URL = "https://kjnhcsyknsmaxvhylzup.supabase.co";
+const APES_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
+
+const authPanel = document.getElementById("authPanel");
+const memberDashboard = document.getElementById("memberDashboard");
+const memberLoading = document.getElementById("memberLoading");
+const authForm = document.getElementById("authForm");
+const authMessage = document.getElementById("authMessage");
+const authHeading = document.getElementById("authHeading");
+const authSubtext = document.getElementById("authSubtext");
+const authHint = document.getElementById("authHint");
+const displayNameField = document.getElementById("displayNameField");
+const authDisplayName = document.getElementById("authDisplayName");
+const authEmail = document.getElementById("authEmail");
+const authPassword = document.getElementById("authPassword");
+const authSubmit = document.getElementById("authSubmit");
+const loginTab = document.getElementById("loginTab");
+const signupTab = document.getElementById("signupTab");
+const playerDisplayName = document.getElementById("playerDisplayName");
+const playerEmail = document.getElementById("playerEmail");
+const walletBalance = document.getElementById("walletBalance");
+const walletNote = document.getElementById("walletNote");
+const coinEarnedBalance = document.getElementById("coinEarnedBalance");
+const coinPaidBalance = document.getElementById("coinPaidBalance");
+const coinPromoBalance = document.getElementById("coinPromoBalance");
+const coinLegacyBalance = document.getElementById("coinLegacyBalance");
+const coinPackageList = document.getElementById("coinPackageList");
+const coinPurchaseStatus = document.getElementById("coinPurchaseStatus");
+const coinConvertForm = document.getElementById("coinConvertForm");
+const coinConvertAmount = document.getElementById("coinConvertAmount");
+const coinConvertPreview = document.getElementById("coinConvertPreview");
+const coinConvertButton = document.getElementById("coinConvertButton");
+const coinConvertStatus = document.getElementById("coinConvertStatus");
+const coinRewardList = document.getElementById("coinRewardList");
+const coinProductList = document.getElementById("coinProductList");
+const coinPurchaseHistoryList = document.getElementById("coinPurchaseHistoryList");
+const coinHistoryList = document.getElementById("coinHistoryList");
+const coinRedemptionList = document.getElementById("coinRedemptionList");
+const refreshCoinCenterButton = document.getElementById("refreshCoinCenter");
+const memberUsernameForm = document.getElementById("memberUsernameForm");
+const memberUsername = document.getElementById("memberUsername");
+const memberUsernameStatus = document.getElementById("memberUsernameStatus");
+const worldChatForm = document.getElementById("worldChatForm");
+const worldChatType = document.getElementById("worldChatType");
+const worldChatRequestFields = document.getElementById("worldChatRequestFields");
+const worldChatCoinType = document.getElementById("worldChatCoinType");
+const worldChatCoinAmount = document.getElementById("worldChatCoinAmount");
+const worldChatContent = document.getElementById("worldChatContent");
+const worldChatPostButton = document.getElementById("worldChatPostButton");
+const worldChatPostStatus = document.getElementById("worldChatPostStatus");
+const worldChatStatus = document.getElementById("worldChatStatus");
+const worldChatMessages = document.getElementById("worldChatMessages");
+const coinTransferForm = document.getElementById("coinTransferForm");
+const transferSubmitButton = document.getElementById("transferSubmitButton");
+const coinTransferStatus = document.getElementById("coinTransferStatus");
+const refreshWorldChatButton = document.getElementById("refreshWorldChat");
+let coinConversionBusy = false;
+let coinConversionKey = crypto.randomUUID();
+let coinConversionLastAmount = null;
+let coinRewardCache = [];
+let coinProductCache = [];
+const logoutButton = document.getElementById("logoutButton");
+
+let apesSupabase = null;
+let authMode = "login";
+let memberRequestId = 0;
+let currentMemberUserId = null;
+let worldChatChannel = null;
+let worldChatChannelUserId = null;
+let worldChatMessageCache = [];
+
+function setAuthMessage(message, kind = "info") {
+  authMessage.textContent = message || "";
+  authMessage.dataset.kind = kind;
+}
+
+function setAuthBusy(busy, label) {
+  authSubmit.disabled = busy;
+  loginTab.disabled = busy;
+  signupTab.disabled = busy;
+  if (busy) {
+    logoutButton.disabled = true;
+    if (label) authSubmit.textContent = label;
+  } else {
+    logoutButton.disabled = false;
+    loginTab.disabled = false;
+    signupTab.disabled = false;
+    setAuthMode(authMode, false);
+  }
+}
+
+function setAuthMode(mode, updateMessage = true) {
+  authMode = mode;
+  const isSignup = mode === "signup";
+  displayNameField.hidden = !isSignup;
+  authDisplayName.required = isSignup;
+  authPassword.autocomplete = isSignup ? "new-password" : "current-password";
+  authHeading.textContent = isSignup ? "สมัครสมาชิก APES" : "เข้าสู่ระบบสมาชิก";
+  authSubtext.textContent = isSignup
+    ? "สร้างบัญชีเพื่อเริ่มสะสมคะแนนและ APES Coins"
+    : "เข้าสู่ระบบเพื่อดูโปรไฟล์และยอดเหรียญของคุณ";
+  authSubmit.textContent = isSignup ? "สร้างบัญชีสมาชิก" : "เข้าสู่ระบบ";
+  authHint.textContent = isSignup
+    ? "ใช้รหัสผ่านอย่างน้อย 8 ตัวอักษร หากเปิดยืนยันอีเมล ระบบจะส่งข้อความไปยังอีเมลของคุณ"
+    : "เข้าสู่ระบบด้วยอีเมลและรหัสผ่านที่ลงทะเบียนไว้";
+  loginTab.setAttribute("aria-pressed", isSignup ? "false" : "true");
+  signupTab.setAttribute("aria-pressed", isSignup ? "true" : "false");
+  if (updateMessage) setAuthMessage("");
+}
+
+function friendlyAuthError(error) {
+  const message = String(error?.message || "").toLowerCase();
+  if (message.includes("invalid login credentials")) return "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
+  if (message.includes("email not confirmed")) return "กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ";
+  if (message.includes("password should be") || message.includes("password is")) return "รหัสผ่านไม่ผ่านเงื่อนไขของระบบ กรุณาตรวจสอบอีกครั้ง";
+  if (message.includes("rate limit") || message.includes("too many")) return "ทำรายการบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่";
+  if (message.includes("failed to fetch") || message.includes("network")) return "เชื่อมต่อ Supabase ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต";
+  return "ดำเนินการไม่สำเร็จ: " + (error?.message || "กรุณาลองใหม่อีกครั้ง");
+}
+
+function formatCoins(value) {
+  if (value === null || value === undefined) return "—";
+  const text = String(value);
+  if (!/^-?\d+$/.test(text)) return text;
+  try { return BigInt(text).toLocaleString("th-TH"); }
+  catch { return text; }
+}
+
+async function updateOwnerNav(session) {
+  const link = document.getElementById("ownerNavLink");
+  if (!link) return;
+  link.hidden = true;
+  if (!session?.access_token || !apesSupabase) return;
+  try {
+    const { data, error } = await apesSupabase.functions.invoke("apes-admin", {
+      body: { action: "dashboard" }
+    });
+    if (error || !data?.ok || data.role !== "owner") return;
+    link.hidden = false;
+  } catch (_) {
+    link.hidden = true;
+  }
+}
+
+async function showMemberSession(session) {
+  const requestId = ++memberRequestId;
+  updateOwnerNav(session);
+  const user = session?.user || null;
+  currentMemberUserId = user?.id || null;
+  if (user) startWorldChatRealtime(user.id);
+  else stopWorldChatRealtime();
+  memberLoading.hidden = true;
+  authPanel.hidden = Boolean(user);
+  memberDashboard.hidden = !user;
+
+  if (!user) {
+    playerDisplayName.textContent = "Player";
+    playerEmail.textContent = "";
+    walletBalance.textContent = "—";
+    walletNote.textContent = "เข้าสู่ระบบเพื่อดูกระเป๋าเหรียญ";
+    coinEarnedBalance.textContent = "—";
+    coinPaidBalance.textContent = "—";
+    coinPromoBalance.textContent = "—";
+    coinLegacyBalance.textContent = "—";
+    coinHistoryList.textContent = "เข้าสู่ระบบเพื่อดูประวัติ";
+    coinRewardList.textContent = "เข้าสู่ระบบเพื่อแลกรางวัล";
+    coinRedemptionList.textContent = "เข้าสู่ระบบเพื่อดูคูปอง";
+    memberUsername.value = "";
+    memberUsernameStatus.textContent = "";
+    worldChatMessages.replaceChildren();
+    return;
+  }
+
+  playerDisplayName.textContent = user.user_metadata?.display_name || user.email?.split("@")[0] || "Player";
+  playerEmail.textContent = user.email || "";
+  walletBalance.textContent = "…";
+  walletNote.textContent = "กำลังโหลดกระเป๋าเหรียญ";
+  const profileResult = await apesSupabase.from("profiles")
+    .select("display_name, username, avatar_url").eq("id", user.id).maybeSingle();
+
+  if (requestId !== memberRequestId) return;
+  if (profileResult.data) {
+    const displayName = profileResult.data.display_name || profileResult.data.username;
+    if (displayName) playerDisplayName.textContent = displayName;
+    memberUsername.value = profileResult.data.username || "";
+    memberUsernameStatus.textContent = profileResult.data.username
+      ? "ชื่อผู้ใช้ของคุณคือ @" + profileResult.data.username
+      : "ตั้งชื่อผู้ใช้ก่อนส่งเหรียญให้สมาชิกคนอื่น";
+  }
+  await Promise.all([loadCoinCenter(requestId), loadWorldChat(requestId)]);
+}
+
+function coinTypeLabel(bucket) {
+  return bucket === "paid" ? "เหรียญทอง" : "เหรียญเงิน";
+}
+function startWorldChatRealtime(userId) {
+  if (!apesSupabase || !userId) return;
+  if (worldChatChannel && worldChatChannelUserId === userId) return;
+  stopWorldChatRealtime();
+  worldChatChannelUserId = userId;
+  worldChatChannel = apesSupabase
+    .channel("apes-world-chat-" + userId)
+    .on("postgres_changes", {
+      event: "*", schema: "public", table: "world_chat_messages"
+    }, () => loadWorldChat())
+    .subscribe((status) => {
+      if (status === "SUBSCRIBED") worldChatStatus.textContent = "เชื่อมต่อแล้ว • ข้อความใหม่จะแสดงอัตโนมัติ";
+      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        worldChatStatus.textContent = "การเชื่อมต่อสดขัดข้อง กดรีเฟรชเพื่อโหลดข้อความล่าสุด";
+      }
+    });
+  loadWorldChat();
+}
+function stopWorldChatRealtime() {
+  if (apesSupabase && worldChatChannel) {
+    apesSupabase.removeChannel(worldChatChannel);
+  }
+  worldChatChannel = null;
+  worldChatChannelUserId = null;
+}
+async function loadWorldChat(requestId = memberRequestId) {
+  if (!apesSupabase || !currentMemberUserId) return;
+  const { data, error } = await apesSupabase.functions.invoke("apes-coins", {
+    body: { action: "world_chat" }
+  });
+  if (requestId !== memberRequestId) return;
+  if (error || !data?.ok) {
+    worldChatStatus.textContent = "โหลด World Chat ไม่สำเร็จ กรุณารีเฟรช";
+    return;
+  }
+  worldChatMessageCache = data.messages || [];
+  renderWorldChat(worldChatMessageCache);
+  worldChatStatus.textContent = worldChatMessageCache.length
+    ? "แสดงข้อความล่าสุด " + worldChatMessageCache.length + " รายการ"
+    : "ยังไม่มีข้อความ เริ่มประกาศเป็นคนแรกได้เลย";
+}
+function renderWorldChat(messages) {
+  worldChatMessages.replaceChildren();
+  if (!messages.length) {
+    const empty = document.createElement("div");
+    empty.className = "coin-empty";
+    empty.textContent = "ยังไม่มีข้อความใน World Chat";
+    worldChatMessages.append(empty);
+    return;
+  }
+  for (const item of messages) {
+    const card = document.createElement("article");
+    card.className = "world-chat-message" +
+      (item.message_type === "transfer_notice" ? " transfer" : item.message_type === "help_request" ? " request" : "");
+    const head = document.createElement("div"); head.className = "world-chat-message-head";
+    const name = document.createElement("strong");
+    name.textContent = item.message_type === "transfer_notice"
+      ? "ระบบ APES" : (item.sender_name || "สมาชิก") + (item.sender_username ? " • @" + item.sender_username : "");
+    const time = document.createElement("time");
+    time.textContent = coinDate(item.created_at);
+    head.append(name,time); card.append(head);
+
+    if (item.message_type === "help_request") {
+      const chip = document.createElement("span"); chip.className = "world-chat-chip help";
+      chip.textContent = "ขอรับความช่วยเหลือ • " + coinTypeLabel(item.coin_bucket);
+      card.append(chip);
+    } else if (item.message_type === "transfer_notice") {
+      const chip = document.createElement("span"); chip.className = "world-chat-chip transfer";
+      chip.textContent = "ยืนยันการโอนเหรียญ";
+      card.append(chip);
+    }
+
+    const content = document.createElement("div");
+    content.className = "world-chat-message-content";
+    content.textContent = item.content;
+    card.append(content);
+
+    if (item.message_type === "help_request") {
+      const target = Number(item.coin_amount || 0);
+      const received = Number(item.amount_received || 0);
+      const remaining = Math.max(0,target-received);
+      const progress = document.createElement("div"); progress.className = "world-chat-progress";
+      progress.textContent = "ได้รับแล้ว " + formatCoins(received) + " / " + formatCoins(target) +
+        " " + coinTypeLabel(item.coin_bucket) + (item.request_status === "fulfilled" ? " • ได้รับครบแล้ว" : "");
+      card.append(progress);
+
+      if (item.request_status === "open" && item.user_id === currentMemberUserId) {
+        const action = document.createElement("div"); action.className = "world-chat-help-action";
+        const close = document.createElement("button");
+        close.type = "button"; close.textContent = "ปิดประกาศ";
+        close.addEventListener("click", () => closeHelpRequest(item.id,close));
+        action.append(close); card.append(action);
+      }
+
+      if (item.request_status === "open" && item.user_id !== currentMemberUserId && remaining > 0) {
+        const action = document.createElement("div"); action.className = "world-chat-help-action";
+        const amount = document.createElement("input");
+        amount.type = "number"; amount.min = "1"; amount.max = String(remaining);
+        amount.step = "1"; amount.value = String(remaining);
+        amount.setAttribute("aria-label","จำนวนเหรียญที่ต้องการช่วยเหลือ");
+        const help = document.createElement("button");
+        help.type = "button"; help.textContent = "ช่วยเหลือ";
+        help.addEventListener("click", () => {
+          const n = Number(amount.value);
+          if (!Number.isSafeInteger(n) || n < 1 || n > remaining) {
+            worldChatStatus.textContent = "จำนวนเหรียญต้องไม่เกินยอดที่ยังขอรับ";
+            return;
+          }
+          sendCoins({
+            coin_type: item.coin_bucket === "paid" ? "gold" : "silver",
+            amount: n,
+            request_post_id: item.id
+          }, help);
+        });
+        action.append(amount,help); card.append(action);
+      }
+    }
+    worldChatMessages.append(card);
+  }
+  worldChatMessages.scrollTop = worldChatMessages.scrollHeight;
+}
+async function closeHelpRequest(messageId,button) {
+  if(!window.confirm("ยืนยันปิดประกาศขอรับความช่วยเหลือนี้หรือไม่?"))return;
+  button.disabled=true;button.textContent="กำลังปิด...";
+  try {
+    const {data,error}=await apesSupabase.functions.invoke("apes-coins",{
+      body:{action:"close_help_request",message_id:messageId}
+    });
+    if(error||!data?.ok)throw new Error("ปิดประกาศไม่สำเร็จ หรือประกาศนี้ปิดไปแล้ว");
+    await loadWorldChat(memberRequestId);
+  }catch(error){
+    worldChatStatus.textContent=error.message;
+    button.disabled=false;button.textContent="ปิดประกาศ";
+  }
+}
+
+async function sendCoins(payload, button = null) {
+  if (!apesSupabase || !currentMemberUserId) return;
+  if (button) { button.disabled = true; button.textContent = "กำลังโอน..."; }
+  try {
+    const currency = payload.coin_type === "gold" ? "เหรียญทอง" : "เหรียญเงิน";
+    const destination = payload.request_post_id ? "เพื่อช่วยเหลือสมาชิก" : "ให้ @" + payload.recipient_username;
+    if (!window.confirm("ยืนยันส่ง " + formatCoins(payload.amount) + " " + currency + " " + destination + " หรือไม่?\nการโอนสำเร็จแล้วจะย้อนกลับอัตโนมัติไม่ได้")) {
+      if (button) { button.disabled = false; button.textContent = "ช่วยเหลือ"; }
+      return;
+    }
+    const { data, error } = await apesSupabase.functions.invoke("apes-coins", {
+      body: {
+        action: "send_coins",
+        ...payload,
+        idempotency_key: crypto.randomUUID()
+      }
+    });
+    if (error || !data?.ok) {
+      let code = data?.error || "";
+      try {
+        const response = error?.context;
+        if (response && typeof response.clone === "function") {
+          const body = await response.clone().json(); code = body?.error || code;
+        }
+      } catch (_) {}
+      const messages = {
+        insufficient_silver: "เหรียญเงินของคุณไม่เพียงพอ",
+        insufficient_gold: "เหรียญทองของคุณไม่เพียงพอ",
+        recipient_not_found: "ไม่พบชื่อผู้รับ ตรวจสอบ @username อีกครั้ง",
+        self_transfer_not_allowed: "ไม่สามารถโอนเหรียญให้ตัวเองได้",
+        transfer_rate_limited: "คุณโอนเหรียญบ่อยเกินไป กรุณาลองใหม่ภายหลัง",
+        request_not_open: "คำขอรับความช่วยเหลือนี้ปิดแล้ว",
+        request_bucket_mismatch: "ชนิดเหรียญไม่ตรงกับคำขอ",
+        amount_exceeds_request: "จำนวนเหรียญเกินกว่ายอดที่ยังขอรับ",
+        invalid_recipient_username: "รูปแบบ @username ไม่ถูกต้อง"
+      };
+      throw new Error(messages[code] || "โอนเหรียญไม่สำเร็จ กรุณาลองใหม่");
+    }
+    coinTransferStatus.textContent = "โอนเหรียญสำเร็จ";
+    worldChatPostStatus.textContent = "ประกาศการโอนลง World Chat แล้ว";
+    await Promise.all([loadCoinCenter(memberRequestId),loadWorldChat(memberRequestId)]);
+    return true;
+  } catch (error) {
+    if (payload.request_post_id) worldChatStatus.textContent = error.message;
+    else coinTransferStatus.textContent = error.message;
+    return false;
+  } finally {
+    if (button) { button.disabled = false; button.textContent = payload.request_post_id ? "ช่วยเหลือ" : "ยืนยันส่งเหรียญ"; }
+  }
+}
+
+function coinDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" });
+}
+function coinEntryLabel(entry) {
+  const labels = {
+    game_reward:"รางวัลจากการเล่นเกม",coin_conversion:"แลกเหรียญเงินเป็นเหรียญทอง",purchase_credit:"เครดิตจากรายการซื้อ",
+    purchase_bonus:"โบนัสจากแพ็กเกจ",gold_topup:"เติม Gold จากยอดโอน",reward_redemption:"แลกรางวัล/ส่วนลด",
+    reward_refund:"คืนเหรียญจากรางวัล",purchase_reversal:"ย้อนรายการซื้อเหรียญ",
+    admin_adjustment:"ปรับยอดโดยผู้ดูแล"
+  };
+  return labels[entry.entry_type] || entry.description || "รายการเหรียญ";
+}
+function renderCoinHistory(entries) {
+  coinHistoryList.replaceChildren();
+  if (!entries.length) {
+    const empty=document.createElement("div");empty.className="coin-empty";
+    empty.textContent="ยังไม่มีประวัติการเคลื่อนไหวของเหรียญ";coinHistoryList.append(empty);return;
+  }
+  for (const entry of entries) {
+    const row=document.createElement("div");row.className="coin-history-row";
+    const left=document.createElement("div");
+    const label=document.createElement("div");label.className="coin-history-label";label.textContent=coinEntryLabel(entry);
+    const date=document.createElement("div");date.className="coin-history-date";
+    date.textContent=coinDate(entry.created_at)+" • "+(({earned:"เหรียญเงิน",paid:"เหรียญทอง",promo:"โบนัส",legacy:"ยอดเดิม"})[entry.bucket]||String(entry.bucket||"").toUpperCase());
+    left.append(label,date);
+    const amount=document.createElement("strong");const value=BigInt(entry.amount||0);
+    amount.className=value>=0?"coin-positive":"coin-negative";
+    amount.textContent=(value>0?"+":"")+formatCoins(value.toString());
+    row.append(left,amount);coinHistoryList.append(row);
+  }
+}
+function renderCoinPackages(packages) {
+  coinPackageList.replaceChildren();
+  if (!packages.length) {
+    const empty=document.createElement("div");empty.className="coin-empty";
+    empty.textContent="ยังไม่มีแพ็กเกจที่เปิดขาย";coinPackageList.append(empty);
+    coinPurchaseStatus.textContent="ยังไม่เปิดรับชำระเงินจริง จนกว่าจะเชื่อมผู้ให้บริการและยืนยันเงื่อนไขการรับชำระเรียบร้อย";
+    return;
+  }
+  const note=document.createElement("div");note.className="coin-empty";
+  note.textContent="แพ็กเกจนี้เป็นเหรียญทอง แต่ระบบชำระเงินจริงยังไม่พร้อม จึงยังไม่สามารถเติมทองได้";
+  coinPackageList.append(note);
+}
+function renderCoinRewards(rewards) {
+  coinRewardCache=rewards;coinRewardList.replaceChildren();
+  if (!rewards.length) {
+    const empty=document.createElement("div");empty.className="coin-empty";
+    empty.textContent="ร้านยังไม่ได้เปิดรายการแลกรางวัลหรือส่วนลด";coinRewardList.append(empty);return;
+  }
+  for (const reward of rewards) {
+    const row=document.createElement("div");row.className="coin-reward-card";
+    const copy=document.createElement("div");
+    const name=document.createElement("strong");name.textContent=reward.title||"APES Reward";
+    const detail=document.createElement("small");
+    const discount=reward.reward_kind==="discount_percent"?"ส่วนลด "+reward.discount_amount+"%":
+      reward.reward_kind==="discount_fixed"?"ส่วนลด ฿"+reward.discount_amount:"ของรางวัลจากร้าน";
+    detail.textContent=discount+" • ใช้ "+formatCoins(reward.coin_cost)+" เหรียญเงิน";copy.append(name,detail);
+    const button=document.createElement("button");button.type="button";button.className="coin-redeem-btn";button.textContent="แลก";
+    const key=crypto.randomUUID();button.addEventListener("click",()=>redeemCoinReward(reward.id,key,button));
+    row.append(copy,button);coinRewardList.append(row);
+  }
+}
+function renderCoinProducts(products) {
+  coinProductCache=products;coinProductList.replaceChildren();
+  if(!products.length) {
+    const empty=document.createElement("div");empty.className="coin-empty";
+    empty.textContent="ร้านยังไม่ได้ลงรายการอาหารหรือของใช้ที่เปิดขายด้วย Gold";
+    coinProductList.append(empty);return;
+  }
+  for(const product of products) {
+    const row=document.createElement("div");row.className="coin-reward-card";
+    const copy=document.createElement("div");
+    const name=document.createElement("strong");name.textContent=product.title||"APES Product";
+    const detail=document.createElement("small");
+    const stock=product.stock==null?"ไม่จำกัดสต็อก":"คงเหลือ "+formatCoins(product.stock);
+    const categories={food:"อาหารและเครื่องดื่ม",household:"ของใช้ประจำวัน",it:"สินค้าไอที",other:"สินค้าอื่น ๆ"};
+    detail.textContent=(categories[product.category]||categories.other)+" • ราคา "+formatCoins(product.price_gold)+" Gold (มูลค่าอ้างอิง "+formatCoins(product.price_gold)+" บาท) • "+stock;
+    copy.append(name,detail);
+    if(product.description) {
+      const description=document.createElement("small");description.textContent=product.description;copy.append(description);
+    }
+    if(product.image_url) {
+      const image=document.createElement("img");image.src=product.image_url;image.alt=product.title||"สินค้า APES";
+      image.loading="lazy";image.referrerPolicy="no-referrer";
+      image.style.cssText="display:block;width:76px;height:76px;object-fit:cover;border-radius:9px;margin-top:8px;border:1px solid #31465d";
+      copy.append(image);
+    }
+    const button=document.createElement("button");button.type="button";button.className="coin-redeem-btn";
+    button.textContent="ซื้อด้วย Gold";
+    const key=crypto.randomUUID();
+    button.addEventListener("click",()=>purchaseGoldProduct(product.id,key,button));
+    row.append(copy,button);coinProductList.append(row);
+  }
+}
+function renderCoinPurchases(purchases) {
+  coinPurchaseHistoryList.replaceChildren();
+  if(!purchases.length) {
+    const empty=document.createElement("div");empty.className="coin-empty";
+    empty.textContent="ยังไม่มีประวัติการซื้อสินค้า";coinPurchaseHistoryList.append(empty);return;
+  }
+  for(const item of purchases) {
+    const row=document.createElement("div");row.className="coin-coupon-row";
+    const name=document.createElement("strong");name.textContent=item.product_title+" × "+formatCoins(item.quantity);
+    const detail=document.createElement("span");
+    const state=item.status==="fulfilled"?"จัดสินค้าแล้ว":item.status==="paid"?"ชำระแล้ว • รอร้านจัดสินค้า":item.status;
+    detail.textContent=formatCoins(item.total_gold)+" เหรียญทอง • "+state+" • "+coinDate(item.created_at);
+    row.append(name,detail);coinPurchaseHistoryList.append(row);
+  }
+}
+function renderCoinRedemptions(redemptions) {
+  coinRedemptionList.replaceChildren();
+  if (!redemptions.length) {
+    const empty=document.createElement("div");empty.className="coin-empty";
+    empty.textContent="ยังไม่มีคูปองจากการแลกเหรียญ";coinRedemptionList.append(empty);return;
+  }
+  for (const item of redemptions) {
+    const row=document.createElement("div");row.className="coin-coupon-row";
+    const code=document.createElement("span");code.className="coin-coupon-code";code.textContent=item.coupon_code||"รอออกคูปอง";
+    const status=document.createElement("span");status.textContent=item.status+" • "+coinDate(item.expires_at);
+    row.append(code,status);coinRedemptionList.append(row);
+  }
+}
+function renderGoldBuybackRequests(rows) {
+  const root=document.getElementById("coinBuybackHistory");if(!root)return;
+  root.replaceChildren();
+  if(!rows.length){const empty=document.createElement("div");empty.className="coin-empty";empty.textContent="ยังไม่มีคำขอขายคืน";root.append(empty);return;}
+  const labels={pending:"รอแอดมินยืนยัน • Gold ถูกกันไว้",completed:"รับซื้อคืนสำเร็จ",rejected:"ปฏิเสธแล้ว • คืน Gold แล้ว",cancelled:"ยกเลิก"};
+  for(const item of rows){
+    const row=document.createElement("div");row.className="coin-history-item";
+    const title=document.createElement("strong");title.textContent=formatCoins(item.amount_gold)+" Gold • "+(labels[item.status]||item.status);
+    const detail=document.createElement("small");detail.textContent="เลขคำขอ "+item.id+" • "+new Date(item.created_at).toLocaleString("th-TH");
+    row.append(title,detail);root.append(row);
+  }
+}
+async function loadCoinCenter(requestId=memberRequestId) {
+  if (!apesSupabase) return;
+  const {data,error}=await apesSupabase.functions.invoke("apes-coins",{body:{action:"wallet"}});
+  if (requestId!==memberRequestId) return;
+  if (error||!data?.ok) {
+    walletBalance.textContent="—";walletNote.textContent="โหลดกระเป๋าไม่สำเร็จ กรุณาลองรีเฟรช";
+    coinHistoryList.textContent="โหลดประวัติไม่สำเร็จ";coinConvertStatus.textContent="ระบบกระเป๋าไม่พร้อม กรุณาลองใหม่";
+    return;
+  }
+  const wallet=data.wallet;
+  if (!wallet) {walletBalance.textContent="—";walletNote.textContent="ยังไม่พบกระเป๋าเหรียญ ติดต่อผู้ดูแลระบบ";return;}
+  walletBalance.textContent=formatCoins(wallet.earned_balance)+" เงิน  |  "+formatCoins(wallet.paid_balance)+" ทอง";
+  walletNote.textContent="100 เหรียญเงิน = 1 เหรียญทอง • Gold ใช้ซื้อสินค้า APES หรือขอขายคืนให้แอดมินผ่าน LINE";
+  coinEarnedBalance.textContent=formatCoins(wallet.earned_balance);
+  coinPaidBalance.textContent=formatCoins(wallet.paid_balance);
+  coinPromoBalance.textContent=formatCoins(wallet.promo_balance);
+  coinLegacyBalance.textContent=formatCoins(wallet.legacy_balance);
+  const treasuryNode=document.getElementById("coinTreasuryGoldBalance");
+  if(treasuryNode)treasuryNode.textContent=formatCoins(Math.max(0,Number(data.treasury?.gold_balance||0)-Number(data.treasury?.reserved_gold||0)));
+  renderGoldBuybackRequests(data.buybacks||[]);
+  loadCoinTopupHistory();
+  renderCoinHistory(data.ledger||[]);
+  renderCoinRewards(data.rewards||[]);renderCoinRedemptions(data.redemptions||[]);
+  renderCoinProducts(data.products||[]);renderCoinPurchases(data.purchases||[]);
+}
+function updateCoinConvertPreview() {
+  const amount = Number(coinConvertAmount.value);
+  const valid = Number.isSafeInteger(amount) && amount >= 100 && amount <= 1000000 && amount % 100 === 0;
+  if (coinConversionLastAmount !== null && amount !== coinConversionLastAmount) {
+    coinConversionKey = crypto.randomUUID();
+  }
+  coinConversionLastAmount = amount;
+  coinConvertPreview.textContent = valid ? formatCoins(amount / 100) : "—";
+  coinConvertButton.disabled = !valid || coinConversionBusy;
+}
+async function convertSilverToGold(event) {
+  event.preventDefault();
+  if (coinConversionBusy) return;
+  const amount = Number(coinConvertAmount.value);
+  const valid = Number.isSafeInteger(amount) && amount >= 100 && amount <= 1000000 && amount % 100 === 0;
+  if (!valid) {
+    coinConvertStatus.textContent = "กรุณาใส่จำนวนเหรียญเงินที่หาร 100 ลงตัว ตั้งแต่ 100 ถึง 1,000,000 เหรียญ";
+    return;
+  }
+  if (!window.confirm("ยืนยันแลก "+formatCoins(amount)+" เหรียญเงิน เป็น "+formatCoins(amount/100)+" เหรียญทอง?\\nระบบจะจ่าย Gold จากคลังส่วนกลางตามเรท 100:1")) return;
+  coinConversionBusy = true;
+  coinConvertAmount.disabled = true;
+  coinConvertButton.disabled = true;
+  coinConvertButton.textContent = "กำลังแลก...";
+  coinConvertStatus.textContent = "กำลังตรวจสอบยอดเหรียญ...";
+  try {
+    const {data,error}=await apesSupabase.functions.invoke("apes-coins",{
+      body:{action:"convert_silver_to_gold",silver_amount:amount,idempotency_key:coinConversionKey}
+    });
+    if (error || !data?.ok) {
+      let code=data?.error||"";
+      try {
+        const response=error?.context;
+        if(response&&typeof response.clone==="function"){
+          const payload=await response.clone().json();code=payload?.error||code;
+        }
+      } catch (_) {}
+      const messages={
+        invalid_conversion_request:"จำนวนเหรียญไม่ถูกต้อง ต้องแลกทีละ 100 เหรียญ",
+        insufficient_silver:"เหรียญเงินของคุณไม่เพียงพอ",
+        wallet_not_found:"ไม่พบกระเป๋าเหรียญของบัญชีนี้",
+        idempotency_key_reused:"คำขอนี้ซ้ำกับรายการเดิม กรุณารีเฟรชกระเป๋า",
+        treasury_gold_insufficient:"คลัง Gold ส่วนกลางมีเหรียญไม่พอสำหรับแลกรอบนี้ กรุณาลองใหม่ภายหลัง"
+      };
+      throw new Error(messages[code]||"แลกเหรียญไม่สำเร็จ กรุณาลองใหม่");
+    }
+    coinConvertStatus.textContent="แลกสำเร็จ ได้รับ "+formatCoins(data.result?.gold_received||amount/100)+" เหรียญทองแล้ว";
+    coinConvertStatus.dataset.kind="success";
+    coinConversionKey = crypto.randomUUID();
+    await loadCoinCenter(memberRequestId);
+  } catch(error) {
+    coinConvertStatus.textContent=error.message||"แลกเหรียญไม่สำเร็จ";
+    coinConvertStatus.dataset.kind="error";
+  } finally {
+    coinConversionBusy = false;
+    coinConvertAmount.disabled = false;
+    coinConvertButton.textContent="แลกเป็น Gold จากคลังกลาง";
+    
+
+function qrTlv(tag,value){const v=String(value);return tag+String(v.length).padStart(2,"0")+v;}
+function promptPayPayload(proxy,amount,reference){
+ const id=String(proxy||"").replace(/[^0-9]/g,"");
+ let proxyTag="",normalizedId=id;
+ if(id.length===10&&id.startsWith("0")){proxyTag="01";normalizedId="0066"+id.slice(1);}
+ else if(id.length===13&&id.startsWith("0066")){proxyTag="01";normalizedId=id;}
+ else if(id.length===13){proxyTag="02";}
+ else if(id.length===15){proxyTag="03";}
+ else throw new Error("เลข PromptPay ต้องเป็นเบอร์มือถือ 10 หลัก เลขประจำตัว 13 หลัก หรือ E-Wallet ID 15 หลัก");
+ const value=Number(amount);
+ if(!Number.isFinite(value)||value<0.01||value>9999999999.99)throw new Error("ยอดชำระไม่ถูกต้อง");
+ const ref=String(reference||"").replace(/[^0-9a-f]/gi,"").slice(0,20).toUpperCase();
+ const merchant=qrTlv("00","A000000677010111")+qrTlv(proxyTag,normalizedId);
+ const additional=ref?qrTlv("62",qrTlv("05",ref)):"";
+ let payload=qrTlv("00","01")+qrTlv("01","12")+qrTlv("29",merchant)+qrTlv("52","0000")+qrTlv("53","764")+qrTlv("54",value.toFixed(2))+qrTlv("58","TH")+qrTlv("59","APES COMPUTER")+qrTlv("60","NAN")+additional+"6304";
+ let crc=0xFFFF;
+ for(let i=0;i<payload.length;i++){
+  crc^=payload.charCodeAt(i)<<8;
+  for(let j=0;j<8;j++)crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);
+  crc&=0xFFFF;
+ }
+ return payload+crc.toString(16).toUpperCase().padStart(4,"0");
+}
+function showTopupQr(settings,amount,orderId){
+ const root=document.getElementById("coinTopupQr");
+ root.replaceChildren();
+ const title=document.createElement("div");
+ title.textContent="THAI QR PAYMENT • PROMPTPAY";
+ title.style.cssText="font-weight:800;text-align:center;color:#173b59;margin:0 0 10px";
+ root.append(title);
+ if(!window.QRCode){
+  const note=document.createElement("div");
+  note.textContent="ไม่สามารถโหลดตัวสร้าง QR ได้ กรุณารีเฟรชหน้าเว็บ";
+  note.style.cssText="color:#a00;text-align:center";
+  root.append(note);root.style.display="block";return;
+ }
+ try{
+  const qrWrap=document.createElement("div");
+  qrWrap.style.cssText="width:260px;max-width:100%;margin:0 auto";
+  root.append(qrWrap);
+  const payload=promptPayPayload(settings.promptpay_id,amount,orderId);
+  new QRCode(qrWrap,{text:payload,width:260,height:260,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+  const note=document.createElement("p");
+  note.textContent="QR นี้กำหนดยอด "+Number(amount).toLocaleString("th-TH",{minimumFractionDigits:2,maximumFractionDigits:2})+" บาทแล้ว โปรดตรวจชื่อผู้รับและยอดเงินในแอปธนาคารก่อนยืนยันโอน";
+  note.style.cssText="color:#173b59;font-weight:700;text-align:center;max-width:320px;margin:10px auto 0";
+  root.append(note);root.style.display="block";
+ }catch(error){
+  const note=document.createElement("div");note.textContent=error.message;root.append(note);root.style.display="block";
+ }
+}
+let coinTopupCurrentOrderId=null;
+function updateCoinTopupPreview(){
+ const amount=Number(document.getElementById("coinTopupAmount").value);
+ const bonus=amount>=5000?10:amount>=1000?5:amount>=100?2:0;
+ document.getElementById("coinTopupPreview").textContent=Number.isSafeInteger(amount)&&amount>=20&&amount<=100000?(amount+bonus).toLocaleString("th-TH"):"—";
+}
+function renderCoinTopupHistory(rows){
+ const root=document.getElementById("coinTopupHistory");root.replaceChildren();
+ if(!rows.length){const e=document.createElement("div");e.className="coin-empty";e.textContent="ยังไม่มีรายการเติม Gold";root.append(e);return;}
+ const labels={pending_payment:"รอแนบสลิป",pending_review:"รอตรวจสอบสลิป",paid:"เติม Gold สำเร็จ",rejected:"รายการถูกปฏิเสธ",expired:"หมดอายุ"};
+ for(const row of rows){const item=document.createElement("div");item.className="coin-history-row";
+ const left=document.createElement("div");const title=document.createElement("div");title.className="coin-history-label";title.textContent=Number(row.amount_thb).toLocaleString("th-TH")+" บาท • "+Number(row.total_gold).toLocaleString("th-TH")+" Gold";
+ const detail=document.createElement("div");detail.className="coin-history-date";detail.textContent=(labels[row.status]||row.status)+" • "+coinDate(row.created_at);left.append(title,detail);item.append(left);root.append(item);}
+}
+async function loadCoinTopupHistory(){
+ if(!apesSupabase)return;
+ const {data,error}=await apesSupabase.functions.invoke("apes-coins",{body:{action:"my_topup_orders"}});
+ if(!error&&data?.ok)renderCoinTopupHistory(data.orders||[]);
+}
+const coinTopupAmountInput=document.getElementById("coinTopupAmount");
+coinTopupAmountInput.addEventListener("input",updateCoinTopupPreview);
+coinTopupAmountInput.addEventListener("change",updateCoinTopupPreview);
+coinTopupAmountInput.addEventListener("keyup",updateCoinTopupPreview);
+coinTopupAmountInput.addEventListener("blur",updateCoinTopupPreview);
+const coinTopupForm=document.getElementById("coinTopupForm");
+const coinTopupCreateButton=document.getElementById("coinTopupCreateButton");
+let coinTopupCreateBusy=false;
+
+window.updateCoinTopupPreview=updateCoinTopupPreview;
+async function handleCoinTopupCreate(event){
+ if(event?.preventDefault)event.preventDefault();
+ if(coinTopupCreateBusy)return;
+ const amount=Number(document.getElementById("coinTopupAmount").value);
+ const status=document.getElementById("coinTopupStatus");
+ if(!Number.isSafeInteger(amount)||amount<20||amount>100000){
+  status.textContent="ยอดเติมต้องเป็นจำนวนเต็มตั้งแต่ 20 ถึง 100,000 บาท";
+  return;
+ }
+ if(!apesSupabase){
+  status.textContent="ระบบยังเชื่อมต่อฐานข้อมูลไม่สำเร็จ กรุณารีเฟรชหน้าและเข้าสู่ระบบอีกครั้ง";
+  return;
+ }
+ coinTopupCreateBusy=true;
+ coinTopupCreateButton.disabled=true;
+ status.textContent="กำลังสร้างรายการเติม Gold...";
+ try{
+  const {data,error}=await apesSupabase.functions.invoke("apes-coins",{
+   body:{action:"create_topup_order",amount_thb:amount,idempotency_key:crypto.randomUUID()}
+  });
+  let responseData=data;
+  if(error){
+   if(error.context&&typeof error.context.json==="function"){
+    try{responseData=await error.context.json();}catch{}
+   }
+   const code=responseData?.error||data?.error;
+   const messages={
+    topup_not_configured:"ระบบรับชำระยังไม่พร้อม กรุณาแจ้ง Owner ตรวจสอบการตั้งค่า",
+    invalid_topup_order:"ข้อมูลยอดเติมไม่ถูกต้อง กรุณาตรวจสอบจำนวนเงิน",
+    authentication_required:"กรุณาเข้าสู่ระบบก่อนสร้างรายการเติมเงิน",
+    invalid_session:"เซสชันหมดอายุ กรุณาออกจากระบบแล้วเข้าสู่ระบบใหม่",
+    server_error:"ระบบขัดข้องขณะสร้างรายการ กรุณาลองใหม่อีกครั้ง",
+    origin_not_allowed:"ไม่สามารถเรียกใช้ระบบจากที่อยู่นี้ได้ กรุณาเปิดเว็บไซต์ APES GAME CENTER"
+   };
+   throw new Error(messages[code]||code||error.message||"เชื่อมต่อระบบสร้างรายการไม่สำเร็จ");
+  }
+  if(!data?.ok||!data?.order?.id){
+   const code=data?.error||"create_topup_order_failed";
+   const messages={
+    topup_not_configured:"ระบบรับชำระยังไม่พร้อม กรุณาแจ้ง Owner ตรวจสอบการตั้งค่า",
+    invalid_topup_order:"ข้อมูลยอดเติมไม่ถูกต้อง กรุณาตรวจสอบจำนวนเงิน",
+    server_error:"ระบบขัดข้องขณะสร้างรายการ กรุณาลองใหม่อีกครั้ง"
+   };
+   throw new Error(messages[code]||code);
+  }
+  coinTopupCurrentOrderId=data.order.id;
+  const p=data.settings||{},box=document.getElementById("coinTopupPayment");box.replaceChildren();
+  const lines=[
+   p.payment_method==="promptpay"?"โอนผ่าน PromptPay":"โอนผ่านธนาคาร",
+   p.bank_name,p.account_name,p.account_number?"เลขบัญชี: "+p.account_number:"",
+   p.promptpay_id?"PromptPay: "+p.promptpay_id:"",
+   "ยอดที่ต้องโอน: "+amount.toLocaleString("th-TH")+" บาท",
+   "รหัสรายการ: "+data.order.id,p.instructions
+  ].filter(Boolean);
+  for(const line of lines){const row=document.createElement("div");row.textContent=line;box.append(row);}
+  showTopupQr(p,amount,data.order.id);
+  document.getElementById("coinTopupSlipForm").hidden=false;
+  const bonus=amount>=5000?10:amount>=1000?5:amount>=100?2:0;
+  const totalGold=Number(data.order.total_gold??(amount+bonus));
+  status.textContent="สร้างรายการสำเร็จ กรุณาโอนยอดให้ตรงและแนบสลิป • รับ "+totalGold.toLocaleString("th-TH")+" Gold หลังแอดมินตรวจสอบยอดเงินจริง";
+  await loadCoinTopupHistory();
+ }catch(error){
+  console.error("APES top-up create failed:",error);
+  status.textContent="สร้างรายการไม่สำเร็จ: "+(error?.message||"เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ");
+ }finally{
+  coinTopupCreateBusy=false;
+  coinTopupCreateButton.disabled=false;
+ }
+}
+
+// Expose a stable global handler for mobile browsers and bind both click and Enter submit.
+window.handleCoinTopupCreate=handleCoinTopupCreate;
+coinTopupCreateButton.addEventListener("click",handleCoinTopupCreate);
+coinTopupForm.addEventListener("submit",handleCoinTopupCreate);
+document.getElementById("coinTopupSlipForm").addEventListener("submit",async event=>{
+ event.preventDefault();const status=document.getElementById("coinTopupStatus"),button=document.getElementById("coinTopupSubmitSlip");
+ const file=document.getElementById("coinTopupSlip").files[0];
+ if(!coinTopupCurrentOrderId||!file){status.textContent="สร้างรายการและเลือกสลิปก่อน";return;}
+ if(file.size>5*1024*1024||!["image/jpeg","image/png","image/webp"].includes(file.type)){status.textContent="รองรับ JPG, PNG หรือ WEBP ขนาดไม่เกิน 5 MB";return;}
+ button.disabled=true;status.textContent="กำลังส่งสลิป...";
+ try{
+  const {data:userData,error:userError}=await apesSupabase.auth.getUser();if(userError||!userData.user)throw new Error("กรุณาเข้าสู่ระบบใหม่");
+  const path=userData.user.id+"/"+coinTopupCurrentOrderId+"/slip";
+  const {error:uploadError}=await apesSupabase.storage.from("apes-topup-slips").upload(path,file,{contentType:file.type,upsert:false});
+  if(uploadError)throw uploadError;
+  const {data,error}=await apesSupabase.functions.invoke("apes-coins",{body:{action:"submit_topup_slip",order_id:coinTopupCurrentOrderId,slip_object_path:path}});
+  if(error||!data?.ok)throw new Error(data?.error||"ส่งสลิปไม่สำเร็จ");
+  status.textContent="ส่งสลิปแล้ว ระบบจะเติม Gold หลังแอดมินตรวจสอบยอดเงินเข้าจริง";
+  document.getElementById("coinTopupSlipForm").hidden=true;coinTopupCurrentOrderId=null;
+  await loadCoinTopupHistory();
+ }catch(error){status.textContent=error.message||"ส่งสลิปไม่สำเร็จ";}finally{button.disabled=false;}
+});
+updateCoinTopupPreview();
+
+updateCoinConvertPreview();
+  }
+}
+
+async function purchaseGoldProduct(productId,idempotencyKey,button) {
+  const product=coinProductCache.find(item=>item.id===productId);if(!product)return;
+  const price=Number(product.price_gold||0);
+  if(!Number.isSafeInteger(price)||price<1)return;
+  if(!window.confirm("ยืนยันซื้อ “"+product.title+"” ในราคา "+formatCoins(price)+" เหรียญทอง?\nการซื้อใช้เหรียญทองเท่านั้น ไม่สามารถใช้เหรียญเงินแทนได้"))return;
+  button.disabled=true;button.textContent="กำลังซื้อ...";
+  try {
+    const {data,error}=await apesSupabase.functions.invoke("apes-coins",{
+      body:{action:"purchase_product",product_id:productId,quantity:1,idempotency_key:idempotencyKey}
+    });
+    if(error) {
+      let code="";
+      try{const response=error.context;if(response&&typeof response.clone==="function"){const payload=await response.clone().json();code=payload?.error||""}}catch(_){}
+      const messages={
+        insufficient_gold:"เหรียญทองของคุณไม่เพียงพอ",
+        product_unavailable:"สินค้านี้ปิดขายหรือถูกนำออกแล้ว",
+        product_out_of_stock:"สินค้าหมดชั่วคราว"
+      };
+      throw new Error(messages[code]||"ซื้อสินค้าไม่สำเร็จ กรุณาลองใหม่");
+    }
+    if(!data?.ok)throw new Error("ซื้อสินค้าไม่สำเร็จ กรุณาลองใหม่");
+    setAuthMessage("ซื้อ "+product.title+" สำเร็จ หัก "+formatCoins(data.result?.total_gold||price)+" เหรียญทองแล้ว • รอร้านจัดสินค้า","success");
+    await loadCoinCenter(memberRequestId);
+  }catch(error){
+    setAuthMessage(error.message||"ซื้อสินค้าไม่สำเร็จ","error");
+    button.disabled=false;button.textContent="ซื้อด้วยทอง";
+  }
+}
+
+async function redeemCoinReward(rewardId,idempotencyKey,button) {
+  const reward=coinRewardCache.find(item=>item.id===rewardId);if(!reward)return;
+  if(!window.confirm("ยืนยันใช้ "+formatCoins(reward.coin_cost)+" เหรียญเงิน เพื่อแลกรางวัล/ส่วนลด “"+reward.title+"” หรือไม่?"))return;
+  button.disabled=true;button.textContent="กำลังแลก...";
+  try {
+    const {data,error}=await apesSupabase.functions.invoke("apes-coins",{
+      body:{action:"redeem_reward",reward_id:rewardId,quantity:1,idempotency_key:idempotencyKey}
+    });
+    if(error){
+      let code="";
+      try{const response=error.context;if(response&&typeof response.clone==="function"){const payload=await response.clone().json();code=payload?.error||""}}catch(_){}
+      const messages={insufficient_silver:"เหรียญเงินของคุณไม่เพียงพอ",insufficient_coins:"เหรียญเงินของคุณไม่เพียงพอ",reward_unavailable:"รายการนี้ปิดแลกแล้ว",reward_out_of_stock:"รางวัลหมดชั่วคราว"};
+      throw new Error(messages[code]||"แลกรางวัลไม่สำเร็จ กรุณาลองใหม่");
+    }
+    if(!data?.ok)throw new Error("แลกรางวัลไม่สำเร็จ กรุณาลองใหม่");
+    setAuthMessage("แลกรางวัลสำเร็จ! รหัสคูปอง "+(data.result?.coupon_code||"ถูกสร้างแล้ว"),"success");
+    await loadCoinCenter(memberRequestId);
+  }catch(error){setAuthMessage(error.message||"แลกรางวัลไม่สำเร็จ","error");button.disabled=false;button.textContent="แลก";}
+}
+
+memberUsernameForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const username = memberUsername.value.trim().replace(/^@/,"");
+  const button = memberUsernameForm.querySelector("button");
+  button.disabled = true;
+  memberUsernameStatus.textContent = "กำลังบันทึกชื่อผู้ใช้...";
+  try {
+    const { data, error } = await apesSupabase.functions.invoke("apes-coins", {
+      body: { action: "set_username", username }
+    });
+    if (error || !data?.ok) {
+      let code = data?.error || "";
+      try {
+        const response = error?.context;
+        if (response && typeof response.clone === "function") {
+          const body = await response.clone().json(); code = body?.error || code;
+        }
+      } catch (_) {}
+      throw new Error(code === "username_taken"
+        ? "ชื่อนี้มีสมาชิกใช้แล้ว กรุณาเลือกชื่ออื่น"
+        : code === "invalid_username"
+          ? "ใช้ตัวอักษรภาษาอังกฤษ ตัวเลข หรือ _ จำนวน 3–20 ตัว"
+          : "บันทึกชื่อผู้ใช้ไม่สำเร็จ");
+    }
+    memberUsername.value = data.profile.username;
+    memberUsernameStatus.textContent = "บันทึกแล้ว • ชื่อผู้ใช้ของคุณคือ @" + data.profile.username;
+    coinTransferStatus.textContent = "";
+  } catch (error) {
+    memberUsernameStatus.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+worldChatType.addEventListener("change", () => {
+  const isRequest = worldChatType.value === "help_request";
+  worldChatRequestFields.hidden = !isRequest;
+  worldChatCoinAmount.required = isRequest;
+});
+worldChatForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!apesSupabase) return;
+  worldChatPostButton.disabled = true;
+  worldChatPostStatus.textContent = "กำลังโพสต์...";
+  try {
+    const body = {
+      action: "post_chat",
+      message_type: worldChatType.value,
+      content: worldChatContent.value.trim()
+    };
+    if (worldChatType.value === "help_request") {
+      body.coin_type = worldChatCoinType.value;
+      body.coin_amount = Number(worldChatCoinAmount.value);
+    }
+    const { data, error } = await apesSupabase.functions.invoke("apes-coins", { body });
+    if (error || !data?.ok) {
+      let code = data?.error || "";
+      try {
+        const response = error?.context;
+        if (response && typeof response.clone === "function") {
+          const result = await response.clone().json(); code = result?.error || code;
+        }
+      } catch (_) {}
+      throw new Error(code === "chat_rate_limited"
+        ? "คุณโพสต์บ่อยเกินไป กรุณารอสักครู่"
+        : code === "invalid_help_request"
+          ? "จำนวนเหรียญที่ขอไม่ถูกต้อง"
+          : "โพสต์ไม่สำเร็จ กรุณาลองใหม่");
+    }
+    worldChatContent.value = "";
+    worldChatPostStatus.textContent = "โพสต์แล้ว";
+    await loadWorldChat(memberRequestId);
+  } catch (error) {
+    worldChatPostStatus.textContent = error.message;
+  } finally {
+    worldChatPostButton.disabled = false;
+  }
+});
+coinTransferForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const username = document.getElementById("transferRecipient").value.trim().replace(/^@/,"");
+  const amount = Number(document.getElementById("transferAmount").value);
+  const coinType = document.getElementById("transferCoinType").value;
+  if (!/^[a-zA-Z0-9_]{3,20}$/.test(username) || !Number.isSafeInteger(amount) || amount < 1) {
+    coinTransferStatus.textContent = "กรุณาตรวจสอบ @username และจำนวนเหรียญ";
+    return;
+  }
+  const ok = await sendCoins({
+    recipient_username: username,
+    coin_type: coinType,
+    amount,
+    note: document.getElementById("transferNote").value.trim()
+  }, transferSubmitButton);
+  if (ok) {
+    document.getElementById("transferAmount").value = "";
+    document.getElementById("transferNote").value = "";
+    coinTransferStatus.textContent = "ส่งเหรียญสำเร็จ และประกาศใน World Chat แล้ว";
+  }
+});
+refreshWorldChatButton.addEventListener("click", () => loadWorldChat(memberRequestId));
+
+function initializeMemberCenter() {
+  if (!window.supabase?.createClient) {
+    memberLoading.textContent = "โหลดระบบสมาชิกไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ";
+    setAuthMessage("ระบบสมาชิกยังไม่พร้อม แต่ส่วนเกมและร้านค้ายังใช้งานได้", "warning");
+    return;
+  }
+
+  try {
+    apesSupabase = window.supabase.createClient(
+      APES_SUPABASE_URL,
+      APES_SUPABASE_PUBLISHABLE_KEY,
+      {
+        auth: {
+          autoRefreshToken: true,
+          persistSession: true,
+          detectSessionInUrl: true
+        }
+      }
+    );
+  } catch (error) {
+    memberLoading.textContent = "ตั้งค่าระบบสมาชิกไม่สำเร็จ";
+    setAuthMessage(friendlyAuthError(error), "error");
+    return;
+  }
+
+  memberLoading.hidden = true;
+  authPanel.hidden = false;
+  setAuthMode("login", false);
+
+  // Keep the auth callback synchronous; perform data queries after it returns.
+  apesSupabase.auth.onAuthStateChange((event, session) => {
+    window.setTimeout(() => {
+      showMemberSession(session);
+      if (event === "SIGNED_IN") setAuthMessage("เข้าสู่ระบบสำเร็จ", "success");
+      if (event === "SIGNED_OUT") setAuthMessage("ออกจากระบบแล้ว", "success");
+    }, 0);
+  });
+
+  apesSupabase.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      setAuthMessage(friendlyAuthError(error), "error");
+      return;
+    }
+    showMemberSession(data.session);
+  });
+}
+
+loginTab.addEventListener("click", () => setAuthMode("login"));
+signupTab.addEventListener("click", () => setAuthMode("signup"));
+
+authForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!apesSupabase) {
+    setAuthMessage("ระบบสมาชิกยังเชื่อมต่อไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ", "error");
+    return;
+  }
+
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+  setAuthMessage("");
+  setAuthBusy(true, authMode === "signup" ? "กำลังสร้างบัญชี..." : "กำลังเข้าสู่ระบบ...");
+
+  try {
+    if (authMode === "signup") {
+      const displayName = authDisplayName.value.trim();
+      if (!displayName) {
+        setAuthMessage("กรุณากรอกชื่อที่ต้องการแสดง", "error");
+        return;
+      }
+
+      const { data, error } = await apesSupabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { display_name: displayName },
+          emailRedirectTo: window.location.origin + window.location.pathname
+        }
+      });
+
+      if (error) {
+        setAuthMessage(friendlyAuthError(error), "error");
+        return;
+      }
+
+      authForm.reset();
+      if (data.session) {
+        setAuthMessage("สมัครสมาชิกสำเร็จ ยินดีต้อนรับสู่ APES!", "success");
+        await showMemberSession(data.session);
+      } else {
+        setAuthMessage("ส่งคำขอสมัครสมาชิกแล้ว กรุณาตรวจอีเมลและกดยืนยันก่อนเข้าสู่ระบบ", "success");
+        setAuthMode("login", false);
+      }
+    } else {
+      const { data, error } = await apesSupabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        setAuthMessage(friendlyAuthError(error), "error");
+        return;
+      }
+      setAuthMessage("เข้าสู่ระบบสำเร็จ", "success");
+      await showMemberSession(data.session);
+      authPassword.value = "";
+    }
+  } catch (error) {
+    setAuthMessage(friendlyAuthError(error), "error");
+  } finally {
+    setAuthBusy(false);
+  }
+});
+
+coinConvertAmount.addEventListener("input", updateCoinConvertPreview);
+coinConvertForm.addEventListener("submit", convertSilverToGold);
+document.getElementById("coinBuybackForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!apesSupabase)return;
+  const amount=Number(document.getElementById("coinBuybackAmount").value);
+  const note=document.getElementById("coinBuybackNote").value.trim();
+  const status=document.getElementById("coinBuybackStatus");
+  const button=document.getElementById("coinBuybackButton");
+  if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){status.textContent="จำนวน Gold ไม่ถูกต้อง";return;}
+  if(!window.confirm("ยืนยันส่งคำขอขายคืน "+formatCoins(amount)+" Gold? ขั้นตอนนี้ยังไม่หักเหรียญ และต้องติดต่อแอดมินทาง LINE เพื่อยืนยันการชำระเงิน"))return;
+  button.disabled=true;button.textContent="กำลังส่งคำขอ...";
+  try{
+    const {data,error}=await apesSupabase.functions.invoke("apes-coins",{
+      body:{action:"request_gold_buyback",amount_gold:amount,note,idempotency_key:crypto.randomUUID()}
+    });
+    let code=data?.error||"";
+    if(error){try{const response=error.context;if(response&&typeof response.clone==="function")code=(await response.clone().json())?.error||code;}catch(_){}}
+    if(error||!data?.ok){
+      const messages={insufficient_gold:"ยอด Gold ที่มีไม่พอ",buyback_already_pending_or_duplicate:"คุณมีคำขอขายคืนที่ยังรออยู่แล้ว",invalid_buyback_request:"จำนวน Gold หรือข้อมูลคำขอไม่ถูกต้อง"};
+      throw new Error(messages[code]||"ส่งคำขอขายคืนไม่สำเร็จ");
+    }
+    status.textContent="บันทึกคำขอแล้ว • รหัส "+data.request.id+" • ติดต่อแอดมิน LINE: taaglom เพื่อยืนยันราคาและการชำระเงิน";
+    document.getElementById("coinBuybackNote").value="";
+    await loadCoinCenter(memberRequestId);
+  }catch(error){status.textContent=error.message||"ส่งคำขอขายคืนไม่สำเร็จ";}
+  finally{button.disabled=false;button.textContent="ส่งคำขอขายคืนผ่าน LINE";}
+});
+updateCoinConvertPreview();
+refreshCoinCenterButton.addEventListener("click", () => loadCoinCenter(memberRequestId));
+logoutButton.addEventListener("click", async () => {
+  if (!apesSupabase) return;
+  logoutButton.disabled = true;
+  try {
+    const { error } = await apesSupabase.auth.signOut();
+    if (error) setAuthMessage(friendlyAuthError(error), "error");
+    else setAuthMessage("ออกจากระบบแล้ว", "success");
+  } catch (error) {
+    setAuthMessage(friendlyAuthError(error), "error");
+  } finally {
+    logoutButton.disabled = false;
+  }
+});
+
+initializeMemberCenter();
+
+const leaderboardBody = document.getElementById("leaderboardBody");
+const rankingStatus = document.getElementById("rankingStatus");
+const refreshRankingBtn = document.getElementById("refreshRankingBtn");
+
+async function loadLeaderboard() {
+  if (!apesSupabase) {
+    rankingStatus.textContent = "ระบบเชื่อมต่อฐานข้อมูลยังไม่พร้อม";
+    return;
+  }
+
+  rankingStatus.textContent = "กำลังโหลดคะแนน...";
+  try {
+    const { data, error } = await apesSupabase
+      .from("leaderboard")
+      .select("rank, display_name, score, created_at")
+      .eq("game_slug", "neo-meteor-dodge")
+      .order("rank", { ascending: true })
+      .limit(20);
+
+    if (error) throw error;
+
+    leaderboardBody.replaceChildren();
+    if (!data || data.length === 0) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 4;
+      cell.textContent = "ยังไม่มีคะแนนแข่งขัน มาเป็นคนแรกได้เลย!";
+      row.appendChild(cell);
+      leaderboardBody.appendChild(row);
+      rankingStatus.textContent = "ยังไม่มีคะแนนที่บันทึกไว้";
+      return;
+    }
+
+    for (const item of data) {
+      const row = document.createElement("tr");
+      const rankCell = document.createElement("td");
+      const nameCell = document.createElement("td");
+      const scoreCell = document.createElement("td");
+      const dateCell = document.createElement("td");
+
+      rankCell.textContent = String(item.rank);
+      nameCell.textContent = item.display_name || "Player";
+      scoreCell.textContent = formatCoins(item.score);
+      dateCell.textContent = item.created_at
+        ? new Date(item.created_at).toLocaleDateString("th-TH")
+        : "—";
+
+      row.append(rankCell, nameCell, scoreCell, dateCell);
+      leaderboardBody.appendChild(row);
+    }
+
+    rankingStatus.textContent = "แสดงคะแนนสูงสุดของผู้เล่น " + data.length + " คน";
+  } catch (error) {
+    console.error("Leaderboard load failed:", error);
+    rankingStatus.textContent = "โหลดตารางคะแนนไม่สำเร็จ กรุณากดรีเฟรช";
+  }
+}
+
+refreshRankingBtn.addEventListener("click", loadLeaderboard);
+loadLeaderboard();
+
+/* -------------------------------------------------------
+   APES COMPUTER SHOP carousel
+   - Swipe/scroll on touch screens
+   - Previous/next and dot navigation
+   - Auto-advance pauses while hovered/focused or tab hidden
+------------------------------------------------------- */
+(function initShopCarousel() {
+  const track = document.getElementById("shopTrack");
+  const slides = Array.from(track.querySelectorAll(".shop-slide"));
+  const dots = Array.from(document.querySelectorAll(".shop-dot"));
+  const prev = document.getElementById("shopPrev");
+  const next = document.getElementById("shopNext");
+  const carousel = document.getElementById("shopCarousel");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let activeIndex = 0;
+  let autoTimer = null;
+  let paused = false;
+
+  function setActive(index, shouldScroll = true) {
+    activeIndex = (index + slides.length) % slides.length;
+    dots.forEach((dot, i) => {
+      dot.setAttribute("aria-current", i === activeIndex ? "true" : "false");
+    });
+    if (shouldScroll) {
+      track.scrollTo({ left: slides[activeIndex].offsetLeft, behavior: reduceMotion ? "auto" : "smooth" });
+    }
+  }
+
+  function moveNext() { setActive(activeIndex + 1); }
+  function movePrev() { setActive(activeIndex - 1); }
+
+  function stopAuto() {
+    if (autoTimer) window.clearInterval(autoTimer);
+    autoTimer = null;
+  }
+  function startAuto() {
+    stopAuto();
+    if (reduceMotion) return;
+    autoTimer = window.setInterval(() => {
+      if (!paused && !document.hidden) moveNext();
+    }, 6000);
+  }
+
+  prev.addEventListener("click", () => { movePrev(); startAuto(); });
+  next.addEventListener("click", () => { moveNext(); startAuto(); });
+  dots.forEach(dot => {
+    dot.addEventListener("click", () => {
+      setActive(Number(dot.dataset.slide));
+      startAuto();
+    });
+  });
+
+  let scrollFrame = null;
+  track.addEventListener("scroll", () => {
+    if (scrollFrame) cancelAnimationFrame(scrollFrame);
+    scrollFrame = requestAnimationFrame(() => {
+      const width = track.clientWidth || 1;
+      const index = Math.round(track.scrollLeft / width);
+      if (index !== activeIndex && index >= 0 && index < slides.length) {
+        activeIndex = index;
+        dots.forEach((dot, i) => dot.setAttribute("aria-current", i === activeIndex ? "true" : "false"));
+      }
+    });
+  }, { passive: true });
+
+  carousel.addEventListener("mouseenter", () => { paused = true; });
+  carousel.addEventListener("mouseleave", () => { paused = false; });
+  carousel.addEventListener("focusin", () => { paused = true; });
+  carousel.addEventListener("focusout", event => {
+    if (!carousel.contains(event.relatedTarget)) paused = false;
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopAuto();
+    else startAuto();
+  });
+
+  window.addEventListener("resize", () => setActive(activeIndex, true));
+  setActive(0, false);
+  startAuto();
+})();
+
+/* -------------------------------------------------------
+   NEO METEOR DODGE — arcade visuals and comic collision FX
+   The existing online score/session flow is preserved.
+------------------------------------------------------- */
+const canvas=document.getElementById("gameCanvas");
+const ctx=canvas.getContext("2d");
+const scoreText=document.getElementById("scoreText");
+const GAME_W=canvas.width, GAME_H=canvas.height;
+let player,meteors,score,running,animation,keys={},lastTime=0,spawnTimer=0;
+let activeRunId=null,startingGame=false,particles=[],impact=null,gameEnding=false;
+let audioContext=null,soundEnabled=false,screenShake=0;
+const starField=Array.from({length:78},(_,i)=>({x:(i*97+23)%GAME_W,y:(i*61+17)%GAME_H,size:.7+(i%4)*.42,speed:.12+(i%5)*.055,phase:(i*19)%100}));
+const meteorPalettes=[
+  {base:"#a94f38",light:"#ffb36b",dark:"#582b35",glow:"#ff754e"},
+  {base:"#657b91",light:"#d2e0e9",dark:"#27394d",glow:"#83c7ff"},
+  {base:"#8c6546",light:"#e9bd80",dark:"#493b3d",glow:"#ffae62"},
+  {base:"#765a9f",light:"#c8a6ff",dark:"#392b60",glow:"#b08aff"}
+];
+
+function openGame(){
+  document.getElementById("gameArea").style.display="block";
+  document.getElementById("gameArea").scrollIntoView({behavior:"smooth"});
+  startGame();
+}
+function closeGame(){
+  running=false;dragging=false;keys={};cancelAnimationFrame(animation);
+  document.getElementById("gameArea").style.display="none";
+}
+
+async function startGame(){
+  if(startingGame)return;
+  startingGame=true;activeRunId=null;
+  const saveText=document.getElementById("scoreSaveText");
+  saveText.textContent="กำลังเตรียมรอบแข่งขัน...";
+  try{
+    if(apesSupabase){
+      const {data:sessionData}=await apesSupabase.auth.getSession();
+      if(sessionData?.session?.user){
+        const {data,error}=await apesSupabase.functions.invoke("apes-game-score",{body:{action:"start",game_slug:"neo-meteor-dodge"}});
+        if(error)throw error;
+        if(data?.run_id){activeRunId=data.run_id;saveText.textContent="รอบแข่งขันออนไลน์พร้อมแล้ว คะแนนจะถูกส่งเมื่อจบเกม"}
+        else saveText.textContent="เริ่มรอบออนไลน์ไม่สำเร็จ รอบนี้จะเล่นแบบไม่จัดอันดับ";
+      }else saveText.textContent="เล่นได้ตามปกติ แต่ต้องเข้าสู่ระบบก่อนเริ่มรอบใหม่เพื่อบันทึกคะแนน";
+    }else saveText.textContent="ระบบสมาชิกยังไม่พร้อม รอบนี้จะเล่นแบบไม่จัดอันดับ";
+  }catch(error){
+    console.error("Game session start failed:",error);
+    saveText.textContent="เริ่มรอบออนไลน์ไม่สำเร็จ รอบนี้จะเล่นแบบไม่จัดอันดับ";
+  }
+  cancelAnimationFrame(animation);
+  player={x:(GAME_W-42)/2,y:GAME_H-72,w:42,h:42,speed:5,tilt:0,vx:0,vy:0};
+  meteors=[];particles=[];impact=null;gameEnding=false;screenShake=0;score=0;spawnTimer=0;lastTime=0;keys={};running=true;
+  scoreText.textContent="คะแนน: 0";
+  playSfx("start");
+  animation=requestAnimationFrame(loop);
+  startingGame=false;
+}
+
+function drawBackground(time){
+  const sky=ctx.createLinearGradient(0,0,0,GAME_H);
+  sky.addColorStop(0,"#111a36");sky.addColorStop(.48,"#0b1730");sky.addColorStop(1,"#080d1d");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,GAME_W,GAME_H);
+  const haze1=ctx.createRadialGradient(105,112,4,105,112,180);
+  haze1.addColorStop(0,"rgba(52,105,180,.18)");haze1.addColorStop(1,"rgba(52,105,180,0)");
+  ctx.fillStyle=haze1;ctx.fillRect(0,0,GAME_W,GAME_H);
+  const haze2=ctx.createRadialGradient(405,285,3,405,285,170);
+  haze2.addColorStop(0,"rgba(53,208,127,.10)");haze2.addColorStop(1,"rgba(53,208,127,0)");
+  ctx.fillStyle=haze2;ctx.fillRect(0,0,GAME_W,GAME_H);
+  // Small ringed planet in the distance.
+  ctx.save();ctx.globalAlpha=.24;ctx.strokeStyle="#779bc0";ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(423,88,38,12,-.32,0,Math.PI*2);ctx.stroke();
+  const planet=ctx.createRadialGradient(409,72,2,423,88,29);
+  planet.addColorStop(0,"#a9c4df");planet.addColorStop(.55,"#496a91");planet.addColorStop(1,"#1e3155");
+  ctx.fillStyle=planet;ctx.beginPath();ctx.arc(423,88,25,0,Math.PI*2);ctx.fill();ctx.restore();
+  for(const star of starField){
+    const y=(star.y+time*star.speed*.025)%GAME_H;
+    const twinkle=.38+(Math.sin(time*.002+star.phase)+1)*.25;
+    ctx.globalAlpha=twinkle;ctx.fillStyle=star.phase%3===0?"#9cebd2":"#e8f2ff";
+    ctx.fillRect(star.x,y,star.size,star.size);
+    if(star.size>1.7){ctx.globalAlpha=twinkle*.28;ctx.fillRect(star.x-2,y+.5,star.size+4,1)}
+  }
+  ctx.globalAlpha=1;
+}
+
+function drawPlayer(time,stunned=false){
+  if(!player)return;
+  const cx=player.x+player.w/2,cy=player.y+player.h/2;
+  ctx.save();ctx.translate(cx,cy);
+  const hitPhase=impact?Math.min(1,impact.elapsed/850):0;
+  ctx.rotate(player.tilt+(stunned?Math.sin(time*.035)*.2+hitPhase*Math.PI*4:0));
+  const squash=stunned?1-Math.sin(hitPhase*Math.PI)*.24:1;
+  ctx.scale(1/squash,squash);
+  ctx.shadowColor=stunned?"#ff8b75":"#43f39b";ctx.shadowBlur=19;
+  const flame=ctx.createLinearGradient(0,13,0,32);
+  flame.addColorStop(0,"#fff4a6");flame.addColorStop(.38,"#ffb34d");flame.addColorStop(1,"rgba(255,91,58,0)");
+  ctx.fillStyle=flame;ctx.beginPath();ctx.moveTo(-7,13);ctx.quadraticCurveTo(-9,20,0,27+Math.sin(time*.035)*4);
+  ctx.quadraticCurveTo(9,20,7,13);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle="#159b62";
+  ctx.beginPath();ctx.moveTo(-12,3);ctx.lineTo(-21,15);ctx.lineTo(-8,13);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(12,3);ctx.lineTo(21,15);ctx.lineTo(8,13);ctx.closePath();ctx.fill();
+  const body=ctx.createLinearGradient(-15,-19,15,20);
+  body.addColorStop(0,"#a5ffd0");body.addColorStop(.35,"#48e695");body.addColorStop(1,"#11965d");
+  ctx.fillStyle=body;ctx.strokeStyle="#c3ffe0";ctx.lineWidth=1.7;
+  ctx.beginPath();ctx.moveTo(0,-22);ctx.bezierCurveTo(11,-17,14,-7,13,6);ctx.lineTo(8,17);
+  ctx.quadraticCurveTo(0,21,-8,17);ctx.lineTo(-13,6);ctx.bezierCurveTo(-14,-7,-11,-17,0,-22);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  const glass=ctx.createRadialGradient(-4,-8,1,0,-4,12);
+  glass.addColorStop(0,"#e3fbff");glass.addColorStop(.4,"#8bd8f5");glass.addColorStop(1,"#286a9e");
+  ctx.fillStyle=glass;ctx.beginPath();ctx.ellipse(0,-4,9,10,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=1;ctx.stroke();
+  if(stunned){
+    ctx.strokeStyle="#17344b";ctx.lineWidth=2.1;
+    for(const ex of [-3.5,3.5]){ctx.beginPath();ctx.arc(ex,-5,2.6,.2,Math.PI*1.9);ctx.stroke()}
+    ctx.fillStyle="#12314a";ctx.beginPath();ctx.ellipse(0,5,3.2,4.2,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#ff9b9b";ctx.beginPath();ctx.arc(-10,5,2.8,0,Math.PI*2);ctx.arc(10,5,2.8,0,Math.PI*2);ctx.fill();
+  }else{
+    ctx.fillStyle="#102c42";ctx.beginPath();ctx.arc(-3.5,-5,1.8,0,Math.PI*2);ctx.arc(3.5,-5,1.8,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(-4,-5.7,.65,0,Math.PI*2);ctx.arc(3,-5.7,.65,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#145b4a";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,1,3,.15,Math.PI-.15);ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function spawnMeteor(){
+  const r=13+Math.random()*14,sides=9+Math.floor(Math.random()*4);
+  const shape=Array.from({length:sides},(_,i)=>({angle:Math.PI*2*i/sides,scale:.76+Math.random()*.34}));
+  meteors.push({
+    x:r+Math.random()*(GAME_W-r*2),y:-r-12,r,speed:2+Math.random()*2,
+    rotation:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.075,shape,
+    palette:meteorPalettes[Math.floor(Math.random()*meteorPalettes.length)],seed:Math.random()*Math.PI*2
+  });
+}
+
+function drawMeteor(m,time){
+  const trail=ctx.createLinearGradient(m.x,m.y-m.r-40,m.x,m.y+m.r*.3);
+  trail.addColorStop(0,"rgba(255,150,88,0)");trail.addColorStop(.55,m.palette.glow+"55");trail.addColorStop(1,m.palette.light+"bb");
+  ctx.save();ctx.globalAlpha=.75;ctx.strokeStyle=trail;ctx.lineWidth=m.r*.8;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(m.x,m.y-m.r*.25);ctx.lineTo(m.x,m.y-m.r-34-m.speed*3);ctx.stroke();ctx.restore();
+  ctx.save();ctx.translate(m.x,m.y);ctx.rotate(m.rotation);
+  ctx.shadowColor=m.palette.glow;ctx.shadowBlur=15;
+  const rock=ctx.createRadialGradient(-m.r*.38,-m.r*.42,2,m.r*.1,m.r*.12,m.r*1.2);
+  rock.addColorStop(0,m.palette.light);rock.addColorStop(.48,m.palette.base);rock.addColorStop(1,m.palette.dark);
+  ctx.fillStyle=rock;ctx.strokeStyle=m.palette.light;ctx.lineWidth=1.3;ctx.beginPath();
+  m.shape.forEach((p,i)=>{const x=Math.cos(p.angle)*m.r*p.scale,y=Math.sin(p.angle)*m.r*p.scale;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});
+  ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+  ctx.globalAlpha=.42;ctx.fillStyle=m.palette.dark;
+  ctx.beginPath();ctx.ellipse(-m.r*.28,-m.r*.22,m.r*.22,m.r*.14,-.35,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(m.r*.34,m.r*.27,m.r*.17,m.r*.12,.5,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=.62;ctx.strokeStyle=m.palette.light;ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(-m.r*.05,-m.r*.65);ctx.lineTo(m.r*.12,-m.r*.32);ctx.lineTo(-m.r*.02,-m.r*.08);ctx.stroke();
+  ctx.globalAlpha=.65+Math.sin(time*.012+m.seed)*.2;ctx.fillStyle="#fff1c9";
+  ctx.beginPath();ctx.arc(-m.r*.43,-m.r*.45,Math.max(1.2,m.r*.07),0,Math.PI*2);ctx.fill();ctx.restore();
+}
+
+function addBurst(x,y){
+  const colors=["#fff3a6","#ffb34d","#ff765b","#8ef6bf","#8bd8ff","#ffffff"];
+  for(let i=0;i<38;i++){
+    const a=Math.random()*Math.PI*2,s=1.4+Math.random()*5.2;
+    particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,size:2+Math.random()*5,
+      life:520+Math.random()*520,maxLife:1040,color:colors[i%colors.length],
+      rotation:Math.random()*Math.PI,spin:(Math.random()-.5)*.22,star:i%3===0});
+  }
+}
+function updateAndDrawParticles(delta,elapsedMs){
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];p.life-=elapsedMs;p.x+=p.vx*delta;p.y+=p.vy*delta;p.vy+=.045*delta;p.rotation+=p.spin*delta;
+    if(p.life<=0){particles.splice(i,1);continue}
+    ctx.save();ctx.globalAlpha=Math.max(0,p.life/p.maxLife);ctx.translate(p.x,p.y);ctx.rotate(p.rotation);ctx.fillStyle=p.color;
+    if(p.star){
+      ctx.beginPath();
+      for(let j=0;j<10;j++){const radius=j%2===0?p.size:p.size*.42,a=-Math.PI/2+j*Math.PI/5,x=Math.cos(a)*radius,y=Math.sin(a)*radius;if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
+      ctx.closePath();ctx.fill();
+    }else ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size);
+    ctx.restore();
+  }
+}
+function ensureGameAudio(){
+  if(!soundEnabled)return;
+  const AudioCtor=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtor)return;
+  if(!audioContext)audioContext=new AudioCtor();
+  if(audioContext.state==="suspended")audioContext.resume().catch(()=>{});
+}
+function toggleGameSound(){
+  soundEnabled=!soundEnabled;
+  const button=document.getElementById("gameSoundBtn");
+  button.textContent=soundEnabled?"🔊 ปิดเสียง":"🔇 เปิดเสียง";
+  button.setAttribute("aria-pressed",soundEnabled?"true":"false");
+  if(soundEnabled){
+    ensureGameAudio();
+    playSfx("start");
+  }else if(audioContext&&audioContext.state==="running"){
+    audioContext.suspend().catch(()=>{});
+  }
+}
+function playSfx(kind){
+  if(!soundEnabled)return;
+  ensureGameAudio();
+  if(!audioContext)return;
+  const now=audioContext.currentTime;
+  const presets={
+    hit:{freq:150,duration:.34,type:"sawtooth",volume:.22,drop:42},
+    start:{freq:390,duration:.14,type:"triangle",volume:.08,drop:620},
+    score:{freq:680,duration:.12,type:"sine",volume:.07,drop:1040}
+  };
+  const tone=presets[kind]||presets.score;
+  const oscillator=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+  oscillator.type=tone.type;
+  oscillator.frequency.setValueAtTime(tone.freq,now);
+  oscillator.frequency.exponentialRampToValueAtTime(tone.drop,now+tone.duration);
+  gain.gain.setValueAtTime(tone.volume,now);
+  gain.gain.exponentialRampToValueAtTime(.001,now+tone.duration);
+  oscillator.connect(gain);gain.connect(audioContext.destination);
+  oscillator.start(now);oscillator.stop(now+tone.duration);
+}
+function drawDizzyStars(time){
+  if(!impact||!player)return;
+  const cx=player.x+player.w/2,cy=player.y+player.h/2-29;
+  ctx.save();ctx.translate(cx,cy);
+  for(let i=0;i<3;i++){
+    const angle=time*.006+i*Math.PI*2/3;
+    const x=Math.cos(angle)*27,y=Math.sin(angle)*10;
+    ctx.save();ctx.translate(x,y);ctx.rotate(angle+time*.004);
+    ctx.fillStyle=["#fff19a","#8fe9ff","#ff9fc9"][i];
+    ctx.strokeStyle="#563d67";ctx.lineWidth=1.5;ctx.beginPath();
+    for(let j=0;j<10;j++){
+      const radius=j%2?4:9,a=-Math.PI/2+j*Math.PI/5,px=Math.cos(a)*radius,py=Math.sin(a)*radius;
+      if(j===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    }
+    ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  }
+  ctx.restore();
+}
+function beginImpact(m){
+  if(gameEnding)return;
+  gameEnding=true;
+  impact={x:m.x,y:Math.max(58,Math.min(GAME_H-60,m.y)),elapsed:0,label:["BONK!","OOF!","WHAM!","แปะ!","ปึ้ก!"][Math.floor(Math.random()*5)]};
+  screenShake=13;
+  playSfx("hit");
+  addBurst(impact.x,impact.y);
+  for(let i=0;i<15;i++){
+    const angle=i*Math.PI*2/15,speed=2+Math.random()*3;
+    particles.push({x:impact.x,y:impact.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+      size:3+Math.random()*3,life:820,maxLife:820,color:i%2?"#fff19a":"#ff8da1",
+      rotation:0,spin:(Math.random()-.5)*.25,star:true});
+  }
+}
+function drawImpactEffect(time){
+  if(!impact)return;
+  const p=Math.min(1,impact.elapsed/850),radius=18+p*75;
+  ctx.save();ctx.globalAlpha=1-p;ctx.strokeStyle="#fff1a8";ctx.lineWidth=5*(1-p)+1;
+  ctx.beginPath();ctx.arc(impact.x,impact.y,radius,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle="#ff8eaa";ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(impact.x,impact.y,radius*.72,radius*.38,-.35,0,Math.PI*2);ctx.stroke();
+  ctx.globalAlpha=1;ctx.translate(impact.x,impact.y-42-Math.sin(time*.025)*7);
+  ctx.rotate(Math.sin(time*.03)*.13);
+  const pop=1+Math.sin(impact.elapsed*.035)*.12;ctx.scale(pop,1/pop);
+  ctx.font="900 36px Arial,Tahoma,sans-serif";ctx.textAlign="center";ctx.lineWidth=6;ctx.strokeStyle="#3b172b";
+  ctx.strokeText(impact.label,0,0);ctx.fillStyle="#fff19a";ctx.fillText(impact.label,0,0);ctx.restore();
+}
+
+function loop(time){
+  if(!running)return;
+  const elapsedMs=Math.min(time-(lastTime||time),40),delta=elapsedMs/16.67;lastTime=time;
+  drawBackground(time);
+  if(!gameEnding){
+    let mx=0,my=0;
+    if(keys["ArrowLeft"]||keys["a"]||keys["A"])mx--;
+    if(keys["ArrowRight"]||keys["d"]||keys["D"])mx++;
+    if(keys["ArrowUp"]||keys["w"]||keys["W"])my--;
+    if(keys["ArrowDown"]||keys["s"]||keys["S"])my++;
+    const norm=mx!==0&&my!==0?Math.SQRT1_2:1;
+    player.vx=mx*player.speed*norm;player.vy=my*player.speed*norm;
+    player.x+=player.vx*delta;player.y+=player.vy*delta;
+    player.tilt+=(Math.max(-.34,Math.min(.34,player.vx*.055))-player.tilt)*.16;
+    player.x=Math.max(2,Math.min(GAME_W-player.w-2,player.x));
+    player.y=Math.max(2,Math.min(GAME_H-player.h-2,player.y));
+    spawnTimer+=delta;
+    if(spawnTimer>28){spawnMeteor();spawnTimer=0}
+    for(let i=meteors.length-1;i>=0;i--){
+      const m=meteors[i];m.y+=m.speed*delta;m.rotation+=m.spin*delta;
+      const dx=player.x+player.w/2-m.x,dy=player.y+player.h/2-m.y;
+      if(Math.sqrt(dx*dx+dy*dy)<m.r+14){beginImpact(m);break}
+      if(m.y-m.r>GAME_H){
+        meteors.splice(i,1);score++;scoreText.textContent="คะแนน: "+score;
+        if(score%5===0){playSfx("score");for(let j=0;j<8;j++){
+          const a=Math.random()*Math.PI*2;
+          particles.push({x:player.x+player.w/2,y:player.y+player.h/2,vx:Math.cos(a)*2,vy:Math.sin(a)*2,
+            size:2+Math.random()*2,life:350,maxLife:350,color:"#9df7c4",rotation:0,spin:0,star:true});
+        }}
+      }
+    }
+  }
+  ctx.save();
+  if(screenShake>0){
+    const shake=screenShake;
+    ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+    screenShake*=.86;
+    if(screenShake<.35)screenShake=0;
+  }
+  for(const m of meteors)drawMeteor(m,time);
+  if(player)drawPlayer(time,gameEnding);
+  if(impact){impact.elapsed+=elapsedMs;drawImpactEffect(time);drawDizzyStars(time)}
+  updateAndDrawParticles(delta,elapsedMs);
+  ctx.restore();
+  if(impact&&impact.elapsed>=1050){gameOver();return}
+  animation=requestAnimationFrame(loop);
+}
+
+function gameOver(){
+  running=false;cancelAnimationFrame(animation);
+  ctx.fillStyle="rgba(3,7,18,.72)";ctx.fillRect(0,0,GAME_W,GAME_H);
+  const panel=ctx.createLinearGradient(0,135,0,294);
+  panel.addColorStop(0,"rgba(28,45,69,.97)");panel.addColorStop(1,"rgba(12,23,40,.98)");
+  ctx.fillStyle=panel;ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.roundRect(55,132,390,166,18);ctx.fill();ctx.stroke();
+  ctx.textAlign="center";ctx.shadowColor="rgba(255,113,91,.65)";ctx.shadowBlur=15;
+  ctx.fillStyle="#ffab91";ctx.font="900 31px Arial,Tahoma,sans-serif";ctx.fillText("SPACE BONK!",GAME_W/2,176);
+  ctx.shadowBlur=0;ctx.fillStyle="#fff";ctx.font="bold 20px Tahoma,Arial,sans-serif";ctx.fillText("โอ๊ยยย! โดนเข้าเต็ม ๆ",GAME_W/2,211);
+  ctx.fillStyle="#8ff0b8";ctx.font="bold 23px Arial,Tahoma,sans-serif";ctx.fillText("คะแนนของคุณ: "+score,GAME_W/2,247);
+  ctx.fillStyle="#c1cede";ctx.font="14px Tahoma,Arial,sans-serif";ctx.fillText("กดเริ่มใหม่เพื่อแก้มือ!",GAME_W/2,275);
+  submitGameScore();
+}
+
+async function submitGameScore(){
+  const scoreSaveText=document.getElementById("scoreSaveText"),runId=activeRunId;activeRunId=null;
+  if(!runId)return;
+  scoreSaveText.textContent="กำลังบันทึกคะแนนออนไลน์...";
+  try{
+    const {data,error}=await apesSupabase.functions.invoke("apes-game-score",{body:{action:"submit",run_id:runId,score}});
+    if(error)throw error;
+    if(!data?.ok)throw new Error(data?.error||"score_save_failed");
+    const coinsAwarded=Number(data?.result?.coins_awarded||0);
+    scoreSaveText.textContent=coinsAwarded>0
+      ? "บันทึกคะแนน "+formatCoins(score)+" สำเร็จ และได้รับ "+formatCoins(coinsAwarded)+" APES Coins!"
+      : "บันทึกคะแนน "+formatCoins(score)+" คะแนนลง Ranking สำเร็จ! รอบนี้ยังไม่ได้รับเหรียญ (10 คะแนนต่อ 1 Silver และมีเพดาน 2,500 Silver ต่อวัน)";
+    await loadLeaderboard();
+    if(apesSupabase)await loadCoinCenter(memberRequestId);
+  }catch(error){
+    console.error("Game score submission failed:",error);
+    let errorCode="";
+    try{const response=error?.context;if(response&&typeof response.clone==="function"){const body=await response.clone().json();errorCode=body?.error||""}}catch(_){}
+    const messages={
+      score_exceeds_time_limit:"คะแนนสูงเกินกว่าเวลารอบแข่งขันที่บันทึกไว้ รอบนี้ยังไม่ถูกจัดอันดับ กรุณาเล่นใหม่",
+      run_too_short:"รอบแข่งขันสั้นเกินไป กรุณาเริ่มเกมใหม่",
+      run_expired:"รอบแข่งขันหมดเวลาแล้ว กรุณาเริ่มเกมใหม่",
+      run_not_found_or_already_finished:"รอบแข่งขันนี้ถูกใช้ไปแล้ว กรุณาเริ่มเกมใหม่"
+    };
+    scoreSaveText.textContent=messages[errorCode]||"บันทึกคะแนนไม่สำเร็จ รอบนี้จะไม่ถูกนำไปจัดอันดับ กรุณาลองใหม่";
+  }
+}
+
+document.addEventListener("keydown",e=>{
+  keys[e.key]=true;
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key))e.preventDefault();
+});
+document.addEventListener("keyup",e=>{keys[e.key]=false});
+let dragging=false;
+canvas.addEventListener("pointerdown",e=>{
+  if(!player||!running)return;dragging=true;canvas.setPointerCapture(e.pointerId);movePlayer(e);
+});
+canvas.addEventListener("pointermove",e=>{if(dragging&&player&&running)movePlayer(e)});
+canvas.addEventListener("pointerup",()=>dragging=false);
+canvas.addEventListener("pointercancel",()=>dragging=false);
+function movePlayer(e){
+  const rect=canvas.getBoundingClientRect();
+  player.x=(e.clientX-rect.left)*canvas.width/rect.width-player.w/2;
+  player.y=(e.clientY-rect.top)*canvas.height/rect.height-player.h/2;
+  player.x=Math.max(2,Math.min(GAME_W-player.w-2,player.x));
+  player.y=Math.max(2,Math.min(GAME_H-player.h-2,player.y));
+}
+</script>
+
+
+
+<div id="goldPurchaseOverlay" hidden role="dialog" aria-modal="true" aria-label="ซื้อเหรียญทอง">
+ <div id="goldPurchaseDialog"><button type="button" id="closeGoldPurchaseOverlay" aria-label="ปิดหน้าต่าง">×</button><iframe id="goldPurchaseFrame" title="ซื้อเหรียญทอง APES" loading="lazy"></iframe></div>
+</div>
+<script>
+function openGoldPurchasePopup(event){if(event)event.preventDefault();const layer=document.getElementById("goldPurchaseOverlay");const frame=document.getElementById("goldPurchaseFrame");if(!frame.src)frame.src="buy-gold.html";layer.hidden=false;document.body.style.overflow="hidden";return false;}
+function closeGoldPurchasePopup(){const layer=document.getElementById("goldPurchaseOverlay");layer.hidden=true;document.body.style.overflow="";}
+document.getElementById("closeGoldPurchaseOverlay").addEventListener("click",closeGoldPurchasePopup);
+document.getElementById("goldPurchaseOverlay").addEventListener("click",e=>{if(e.target.id==="goldPurchaseOverlay")closeGoldPurchasePopup();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeGoldPurchasePopup();});
+window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data?.type==="APES_CLOSE_GOLD_PURCHASE")closeGoldPurchasePopup();});
+</script>
+<script defer src="assets/neo-assistant.js?v=10"></script>
+</body>
+</html>
