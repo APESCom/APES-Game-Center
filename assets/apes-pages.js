@@ -153,7 +153,8 @@
     else pageDetail.append(el("p","community-note","โพสต์ในเพจเผยแพร่โดยเจ้าของเพจ · คุณสามารถแสดงความรู้สึกและแสดงความคิดเห็นได้"));
     const list=el("div","apes-member-feed-list");
     posts.forEach(post=>list.append(renderPost(page,post,mediaMap.get(post.id)||[],
-      reactions.filter(row=>row.post_id===post.id),comments.filter(row=>row.post_id===post.id),authors,owner)));
+      reactions.filter(row=>row.post_id===post.id),comments.filter(row=>row.post_id===post.id),
+      commentReactions,authors,owner)));
     if(!posts.length)list.append(el("p","apes-feed-empty",owner
       ?"เพจนี้ยังไม่มีโพสต์ เริ่มประกาศแรกของเพจได้เลย"
       :"เพจนี้ยังไม่มีโพสต์"));
