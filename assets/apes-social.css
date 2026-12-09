@@ -826,3 +826,16 @@ body>.neo-chat-panel #neoChatResetPosition{width:28px;height:28px;flex:0 0 28px;
   .top-actions{position:relative}
   .desktop-neo-control{display:none}
 }
+
+
+/* Align profile photo, cover and NEO controls in one equal-width row */
+.profile-image-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:6px;width:100%;max-width:100%;padding:0;margin:0 auto 8px}
+.profile-image-actions .avatar-edit-button,
+.profile-image-actions .cover-edit-button,
+.profile-image-actions .neo-launch-button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;width:100%;min-width:0;height:32px;min-height:32px;margin:0;padding:0 4px;border:1px solid rgba(75,227,148,.35);border-radius:8px;background:rgba(75,227,148,.09);color:var(--green);font-size:9px;line-height:1;font-weight:850;white-space:nowrap;overflow:hidden}
+.profile-image-actions .neo-launch-button{border-color:#e5bd50;background:linear-gradient(145deg,#ffe9a6 0%,#d9a52e 48%,#9a6a12 100%);color:#382607;letter-spacing:.3px;box-shadow:0 2px 8px #0003,inset 0 1px 0 #fff9}
+.profile-image-actions .neo-launch-button>span{font-size:10px;color:#fff7d7;text-shadow:0 1px 3px #68440b}
+.profile-image-actions .neo-launch-button .neo-status-dot{display:inline-block;width:6px;height:6px;min-width:6px;margin:0;border-radius:50%;background:#32e982;box-shadow:0 0 7px #32e982}
+.profile-image-actions .neo-launch-button .neo-status-dot.is-offline{background:#747b75;box-shadow:0 0 3px #747b75}
+.profile-image-actions .neo-launch-button[aria-expanded="true"]{box-shadow:0 0 12px #f3c64d99,inset 0 1px 0 #fff9}
+@media(max-width:420px){.profile-image-actions{gap:4px}.profile-image-actions .avatar-edit-button,.profile-image-actions .cover-edit-button,.profile-image-actions .neo-launch-button{height:30px;min-height:30px;font-size:8px;padding:0 2px}}
