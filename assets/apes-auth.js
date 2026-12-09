@@ -3,134 +3,278 @@
   const URL_BASE = "https://kjnhcsyknsmaxvhylzup.supabase.co";
   const PUBLIC_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
   const APP_URL = new URL("social.html", location.href).href;
-  const $ = (id) => document.getElementById(id);
+  const $ = id => document.getElementById(id);
   const status = $("authMessage");
   const loginForm = $("loginForm");
   const loginButton = $("loginButton");
   const registerButton = $("registerButton");
   const dialog = $("registerDialog");
   const registerForm = $("registerForm");
+  const params = new URLSearchParams(location.search);
   let redirecting = false;
+  let recoveryMode = params.get("flow") === "recovery";
+  let challengeFactorId = null;
+  let authCheck = null;
   const supabase = window.supabase.createClient(URL_BASE, PUBLIC_KEY, {
-    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+    auth: {
+      autoRefreshToken:true,
+      persistSession:true,
+      detectSessionInUrl:true,
+      experimental:{recoveryCodes:true}
+    }
   });
-  function showMessage(text, kind = "info") {
-    status.textContent = text || "";
-    status.dataset.kind = kind;
+
+  function showMessage(text,kind="info") {
+    status.textContent=text||"";
+    status.dataset.kind=kind;
+  }
+  function makePanel(id,className,title) {
+    const panel=document.createElement("section");
+    panel.id=id; panel.className=className; panel.hidden=true;
+    if(title) panel.append(Object.assign(document.createElement("h2"),{textContent:title}));
+    return panel;
+  }
+  const mfaPanel=makePanel("loginMfaPanel","auth-extra-panel","ยืนยันตัวตน 2 ชั้น");
+  mfaPanel.innerHTML += '<p class="auth-extra-note">กรอกรหัส 6 หลักจากแอป Authenticator หรือใช้รหัสสำรองหนึ่งครั้ง</p><form id="mfaTotpForm" class="auth-extra-form"><label>เลือกอุปกรณ์ Authenticator<select name="factorId" id="mfaFactorSelect" required></select></label><label>รหัสยืนยัน 6 หลัก<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label><button class="btn btn-login" type="submit">ยืนยันรหัส</button></form><form id="mfaRecoveryForm" class="auth-extra-form"><label>รหัสสำรอง<input name="code" autocomplete="one-time-code" required placeholder="กรอกรหัสสำรอง"></label><button class="btn btn-register" type="submit">ใช้รหัสสำรอง</button></form><button id="mfaBackButton" class="auth-text-button" type="button">กลับหน้าเข้าสู่ระบบ</button>';
+  const forgotPanel=makePanel("forgotPasswordPanel","auth-extra-panel","กู้คืนรหัสผ่าน");
+  forgotPanel.innerHTML += '<p class="auth-extra-note">เราจะส่งลิงก์กู้คืนไปยังอีเมลที่ผูกกับบัญชี APES</p><form id="forgotPasswordForm" class="auth-extra-form"><label>อีเมล<input name="email" type="email" autocomplete="email" required placeholder="อีเมลที่สมัครสมาชิก"></label><button class="btn btn-login" type="submit">ส่งลิงก์กู้คืน</button></form><button id="forgotBackButton" class="auth-text-button" type="button">กลับหน้าเข้าสู่ระบบ</button>';
+  const resetPanel=makePanel("passwordRecoveryPanel","auth-extra-panel","ตั้งรหัสผ่านใหม่");
+  resetPanel.innerHTML += '<p class="auth-extra-note">ตั้งรหัสผ่านใหม่หลังยืนยันลิงก์ในอีเมลและผ่าน MFA (ถ้าเปิดใช้งาน)</p><form id="passwordRecoveryForm" class="auth-extra-form"><label>รหัสผ่านใหม่<input name="password" type="password" minlength="12" autocomplete="new-password" required></label><label>ยืนยันรหัสผ่าน<input name="confirm" type="password" minlength="12" autocomplete="new-password" required></label><button class="btn btn-login" type="submit">บันทึกรหัสผ่านใหม่</button></form>';
+  loginForm.insertAdjacentElement("afterend",mfaPanel);
+  mfaPanel.insertAdjacentElement("afterend",forgotPanel);
+  forgotPanel.insertAdjacentElement("afterend",resetPanel);
+  const forgotButton=document.createElement("button");
+  forgotButton.type="button"; forgotButton.className="auth-text-button";
+  forgotButton.textContent="ลืมรหัสผ่าน?";
+  loginForm.append(forgotButton);
+
+  function panels(which) {
+    loginForm.hidden=which!=="login";
+    mfaPanel.hidden=which!=="mfa";
+    forgotPanel.hidden=which!=="forgot";
+    resetPanel.hidden=which!=="reset";
+    if(which!=="login") showMessage("");
+  }
+  function safeNextUrl() {
+    const next=params.get("next");
+    if(!next) return APP_URL;
+    try {
+      const target=new URL(next,location.href);
+      const base=new URL(".",location.href).pathname;
+      if(target.origin===location.origin && target.pathname.startsWith(base)) return target.href;
+    } catch(_) {}
+    return APP_URL;
   }
   function enterApp() {
-    if (redirecting) return;
-    redirecting = true;
-    showMessage("เข้าสู่ระบบสำเร็จ กำลังเข้าสู่ APES…", "success");
-    location.replace(APP_URL);
+    if(redirecting) return;
+    redirecting=true;
+    showMessage("เข้าสู่ระบบสำเร็จ กำลังเข้าสู่ APES…","success");
+    location.replace(safeNextUrl());
   }
   function errorText(error) {
-    const value = String(error?.message || "").toLowerCase();
-    if (value.includes("invalid login credentials")) return "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
-    if (value.includes("email not confirmed")) return "กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ";
-    if (value.includes("already registered")) return "อีเมลนี้สมัครสมาชิกไว้แล้ว กรุณาเข้าสู่ระบบ";
-    if (value.includes("rate limit") || value.includes("too many")) return "ทำรายการบ่อยเกินไป กรุณารอสักครู่";
-    if (value.includes("fetch") || value.includes("network")) return "เชื่อมต่อระบบไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต";
-    return error?.message || "เกิดข้อผิดพลาด กรุณาลองใหม่";
+    const value=String(error?.message||"").toLowerCase();
+    if(value.includes("invalid login credentials")) return "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
+    if(value.includes("email not confirmed")) return "กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ";
+    if(value.includes("already registered")) return "อีเมลนี้สมัครสมาชิกไว้แล้ว กรุณาเข้าสู่ระบบ";
+    if(value.includes("rate limit")||value.includes("too many")) return "ทำรายการบ่อยเกินไป กรุณารอสักครู่";
+    if(value.includes("fetch")||value.includes("network")) return "เชื่อมต่อระบบไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต";
+    return error?.message||"เกิดข้อผิดพลาด กรุณาลองใหม่";
   }
-  supabase.auth.onAuthStateChange((event, session) => {
-    if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && session) {
-      setTimeout(enterApp, 0);
+  async function processSession(session,event) {
+    if(!session||redirecting) return;
+    if(authCheck) return authCheck;
+    authCheck=(async()=>{
+      if(event==="PASSWORD_RECOVERY"||params.get("flow")==="recovery") recoveryMode=true;
+      const {data,error}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if(error) throw error;
+      const needsMfa=data.nextLevel==="aal2"&&data.currentLevel!=="aal2";
+      if(needsMfa) {
+        await showMfaChallenge();
+      } else if(recoveryMode) {
+        panels("reset");
+        showMessage("ยืนยันตัวตนแล้ว กรุณาตั้งรหัสผ่านใหม่","success");
+      } else {
+        enterApp();
+      }
+    })().catch(error=>{
+      panels("login");
+      showMessage("ตรวจสอบความปลอดภัยไม่สำเร็จ: "+errorText(error),"error");
+    }).finally(()=>{authCheck=null;});
+    return authCheck;
+  }
+  async function showMfaChallenge() {
+    const {data,error}=await supabase.auth.mfa.listFactors();
+    if(error) throw error;
+    const factors=(data?.totp||[]).filter(f=>f.status==="verified");
+    const factorSelect=$("mfaFactorSelect");
+    factorSelect.replaceChildren();
+    factors.forEach((factor,index)=>{
+      const option=document.createElement("option");
+      option.value=factor.id;
+      option.textContent=factor.friendly_name||("Authenticator "+(index+1));
+      factorSelect.append(option);
+    });
+    challengeFactorId=factors[0]?.id||null;
+    factorSelect.addEventListener("change",()=>{challengeFactorId=factorSelect.value;});
+    panels("mfa");
+    if(!challengeFactorId) {
+      $("mfaTotpForm").hidden=true;
+      showMessage("บัญชีนี้ต้องยืนยัน MFA แต่ไม่พบ Authenticator ที่พร้อมใช้งาน ให้ใช้รหัสสำรองหรือขอความช่วยเหลือในการกู้คืนบัญชี","error");
+    } else {
+      $("mfaTotpForm").hidden=false;
+      $("mfaTotpForm").elements.code.focus();
+      showMessage("บัญชีนี้เปิดการยืนยัน 2 ชั้นไว้แล้ว กรุณายืนยันก่อนเข้าใช้งาน","info");
+    }
+  }
+  async function verifyTotp(event) {
+    event.preventDefault();
+    const form=event.currentTarget;
+    const code=form.elements.code.value.trim();
+    if(!/^\d{6}$/.test(code)){showMessage("กรุณากรอกรหัส 6 หลัก","error");return;}
+    const submit=form.querySelector("button[type=submit]");
+    submit.disabled=true;
+    try {
+      challengeFactorId=form.elements.factorId.value||challengeFactorId;
+      if(!challengeFactorId) throw new Error("ไม่พบ Authenticator ที่ยืนยันแล้ว");
+      const challenge=await supabase.auth.mfa.challenge({factorId:challengeFactorId});
+      if(challenge.error) throw challenge.error;
+      const verify=await supabase.auth.mfa.verify({factorId:challengeFactorId,challengeId:challenge.data.id,code});
+      if(verify.error) throw verify.error;
+      const {data,error}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if(error) throw error;
+      if(data.currentLevel!=="aal2") throw new Error("การยืนยันยังไม่ถึงระดับความปลอดภัย 2");
+      if(recoveryMode) { panels("reset"); showMessage("ยืนยันตัวตนแล้ว กรุณาตั้งรหัสผ่านใหม่","success"); }
+      else enterApp();
+    } catch(error) { showMessage("รหัสยืนยันไม่ถูกต้องหรือหมดอายุ: "+errorText(error),"error"); }
+    finally { submit.disabled=false; form.elements.code.value=""; }
+  }
+  async function verifyRecoveryCode(event) {
+    event.preventDefault();
+    const form=event.currentTarget;
+    const code=form.elements.code.value.trim();
+    const submit=form.querySelector("button[type=submit]");
+    submit.disabled=true;
+    try {
+      const {error}=await supabase.auth.mfa.recoveryCodes.verify({code});
+      if(error) throw error;
+      const {data, error:aalError}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if(aalError) throw aalError;
+      if(data.currentLevel!=="aal2") throw new Error("การยืนยันยังไม่ถึงระดับความปลอดภัย 2");
+      if(recoveryMode) { panels("reset"); showMessage("ยืนยันตัวตนแล้ว กรุณาตั้งรหัสผ่านใหม่","success"); }
+      else enterApp();
+    } catch(error) { showMessage("ใช้รหัสสำรองไม่สำเร็จ: "+errorText(error),"error"); }
+    finally { submit.disabled=false; form.elements.code.value=""; }
+  }
+
+  supabase.auth.onAuthStateChange((event,session)=>{
+    if(event==="PASSWORD_RECOVERY") recoveryMode=true;
+    if(event==="PASSWORD_RECOVERY"||event==="SIGNED_IN"||event==="INITIAL_SESSION") {
+      setTimeout(()=>processSession(session,event),0);
     }
   });
-  supabase.auth.getSession().then(({ data, error }) => {
-    if (error) showMessage(errorText(error), "error");
-    else if (data.session) enterApp();
+  supabase.auth.getSession().then(({data,error})=>{
+    if(error) showMessage(errorText(error),"error");
+    else if(data.session) processSession(data.session,"INITIAL_SESSION");
+    else if(params.get("password")==="changed") showMessage("รหัสผ่านถูกเปลี่ยนแล้ว กรุณาเข้าสู่ระบบใหม่","success");
   });
-  loginForm.addEventListener("submit", async (event) => {
+
+  loginForm.addEventListener("submit",async event=>{
     event.preventDefault();
-    loginButton.disabled = true;
-    loginButton.textContent = "กำลังเข้าสู่ระบบ…";
-    showMessage("");
+    loginButton.disabled=true; loginButton.textContent="กำลังเข้าสู่ระบบ…"; showMessage("");
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: $("loginEmail").value.trim(),
-        password: $("loginPassword").value
+      const {error}=await supabase.auth.signInWithPassword({
+        email:$("loginEmail").value.trim(),
+        password:$("loginPassword").value
       });
-      if (error) throw error;
-      if (data.session) enterApp();
-    } catch (error) {
-      showMessage(errorText(error), "error");
-    } finally {
-      loginButton.disabled = false;
-      loginButton.textContent = "LOGIN • เข้าสู่ระบบ";
-    }
+      if(error) throw error;
+    } catch(error) { showMessage(errorText(error),"error"); }
+    finally { loginButton.disabled=false; loginButton.textContent="LOGIN • เข้าสู่ระบบ"; }
   });
-  registerButton.addEventListener("click", () => {
-    showMessage("");
-    dialog.showModal();
+  $("mfaTotpForm").addEventListener("submit",verifyTotp);
+  $("mfaRecoveryForm").addEventListener("submit",verifyRecoveryCode);
+  $("mfaBackButton").addEventListener("click",async()=>{
+    await supabase.auth.signOut({scope:"local"});
+    panels("login"); showMessage("ออกจากขั้นตอนยืนยัน 2 ชั้นแล้ว","info");
   });
-  $("closeRegister").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
-  });
-  const birth = $("birthDate");
-  const today = new Date();
-  birth.max = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
-  registerForm.addEventListener("submit", async (event) => {
+  forgotButton.addEventListener("click",()=>{panels("forgot");$("forgotPasswordForm").elements.email.value=$("loginEmail").value.trim();});
+  $("forgotBackButton").addEventListener("click",()=>panels("login"));
+  $("forgotPasswordForm").addEventListener("submit",async event=>{
     event.preventDefault();
-    const fullName = $("fullName").value.trim().replace(/\s+/g, " ");
-    const email = $("registerEmail").value.trim();
-    const phone = $("phone").value.trim().replace(/[\s()-]/g, "");
-    const birthDate = birth.value;
-    const address = $("address").value.trim();
-    const password = $("registerPassword").value;
-    const confirmation = $("confirmPassword").value;
-    const formMessage = $("registerMessage");
-    if (!fullName || !email || !phone || !birthDate || !address) {
-      formMessage.textContent = "กรุณากรอกข้อมูลให้ครบทุกช่อง";
-      return;
-    }
-    if (!/^\+?\d{8,15}$/.test(phone)) {
-      formMessage.textContent = "กรุณาตรวจสอบรูปแบบเบอร์โทรศัพท์";
-      return;
-    }
-    if (new Date(birthDate + "T00:00:00") > new Date()) {
-      formMessage.textContent = "วันเกิดต้องไม่เป็นวันที่ในอนาคต";
-      return;
-    }
-    if (password.length < 8) {
-      formMessage.textContent = "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร";
-      return;
-    }
-    if (password !== confirmation) {
-      formMessage.textContent = "รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน";
-      return;
-    }
-    const submit = $("createAccountButton");
-    submit.disabled = true;
-    submit.textContent = "กำลังสมัครสมาชิก…";
-    formMessage.textContent = "";
+    const form=event.currentTarget;
+    const submit=form.querySelector("button[type=submit]");
+    submit.disabled=true;
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            display_name: fullName,
-            full_name: fullName,
-            phone,
-            birth_date: birthDate,
-            address
-          },
-          emailRedirectTo: new URL("index.html", location.href).href
+      const email=form.elements.email.value.trim();
+      const redirectTo=new URL("index.html",location.href).href;
+      const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo});
+      if(error) throw error;
+      panels("login");
+      showMessage("หากอีเมลนี้ลงทะเบียนไว้ ระบบจะส่งลิงก์กู้คืนให้ กรุณาตรวจสอบกล่องจดหมายและ Spam","success");
+    } catch(error) { showMessage(errorText(error),"error"); }
+    finally { submit.disabled=false; }
+  });
+  $("passwordRecoveryForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const form=event.currentTarget;
+    const password=form.elements.password.value;
+    const confirm=form.elements.confirm.value;
+    if(password.length<12){showMessage("รหัสผ่านใหม่ต้องมีอย่างน้อย 12 ตัวอักษร","error");return;}
+    if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)||!/[^A-Za-z0-9]/.test(password)){
+      showMessage("รหัสผ่านต้องมีตัวพิมพ์เล็ก ตัวพิมพ์ใหญ่ ตัวเลข และอักขระพิเศษ","error");return;
+    }
+    if(password!==confirm){showMessage("รหัสผ่านใหม่ไม่ตรงกัน","error");return;}
+    const submit=form.querySelector("button[type=submit]");
+    submit.disabled=true;
+    try {
+      const {error}=await supabase.auth.updateUser({password});
+      if(error) throw error;
+      await supabase.auth.signOut({scope:"global"});
+      recoveryMode=false;
+      panels("login");
+      showMessage("เปลี่ยนรหัสผ่านเรียบร้อยแล้ว กรุณาเข้าสู่ระบบใหม่","success");
+    } catch(error) { showMessage("เปลี่ยนรหัสผ่านไม่สำเร็จ: "+errorText(error),"error"); }
+    finally { submit.disabled=false; }
+  });
+
+  registerButton.addEventListener("click",()=>{showMessage("");dialog.showModal();});
+  $("closeRegister").addEventListener("click",()=>dialog.close());
+  dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
+  const birth=$("birthDate");
+  const today=new Date();
+  birth.max=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+  registerForm.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const fullName=$("fullName").value.trim().replace(/\s+/g," ");
+    const email=$("registerEmail").value.trim();
+    const phone=$("phone").value.trim().replace(/[\s()-]/g,"");
+    const birthDate=birth.value;
+    const address=$("address").value.trim();
+    const password=$("registerPassword").value;
+    const confirmation=$("confirmPassword").value;
+    const formMessage=$("registerMessage");
+    if(!fullName||!email||!phone||!birthDate||!address){formMessage.textContent="กรุณากรอกข้อมูลให้ครบทุกช่อง";return;}
+    if(!/^\+?\d{8,15}$/.test(phone)){formMessage.textContent="กรุณาตรวจสอบรูปแบบเบอร์โทรศัพท์";return;}
+    if(new Date(birthDate+"T00:00:00")>new Date()){formMessage.textContent="วันเกิดต้องไม่เป็นวันที่ในอนาคต";return;}
+    if(password.length<12){formMessage.textContent="รหัสผ่านต้องมีอย่างน้อย 12 ตัวอักษร";return;}
+    if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)||!/[^A-Za-z0-9]/.test(password)){
+      formMessage.textContent="รหัสผ่านต้องมีตัวพิมพ์เล็ก ตัวพิมพ์ใหญ่ ตัวเลข และอักขระพิเศษ";return;
+    }
+    if(password!==confirmation){formMessage.textContent="รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน";return;}
+    const submit=$("createAccountButton");
+    submit.disabled=true; submit.textContent="กำลังสมัครสมาชิก…"; formMessage.textContent="";
+    try {
+      const {data,error}=await supabase.auth.signUp({
+        email,password,
+        options:{
+          data:{display_name:fullName,full_name:fullName,phone,birth_date:birthDate,address},
+          emailRedirectTo:new URL("index.html",location.href).href
         }
       });
-      if (error) throw error;
-      registerForm.reset();
-      dialog.close();
-      if (data.session) enterApp();
-      else showMessage("สมัครสมาชิกเรียบร้อยแล้ว กรุณาเปิดอีเมลเพื่อยืนยันบัญชีก่อนเข้าสู่ระบบ", "success");
-    } catch (error) {
-      formMessage.textContent = errorText(error);
-    } finally {
-      submit.disabled = false;
-      submit.textContent = "สร้างบัญชี APES";
-    }
+      if(error) throw error;
+      registerForm.reset(); dialog.close();
+      if(data.session) enterApp();
+      else showMessage("สมัครสมาชิกเรียบร้อยแล้ว กรุณาเปิดอีเมลเพื่อยืนยันบัญชีก่อนเข้าสู่ระบบ","success");
+    } catch(error) {formMessage.textContent=errorText(error);}
+    finally {submit.disabled=false;submit.textContent="สร้างบัญชี APES";}
   });
 })();

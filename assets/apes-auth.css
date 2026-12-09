@@ -11,3 +11,17 @@ body:before,body:after{content:"";position:fixed;pointer-events:none;border-radi
 .footer{text-align:center;color:#789784;font-size:10px;letter-spacing:1.2px;margin-top:19px}
 dialog{width:min(100% - 24px,500px);max-height:min(90vh,850px);padding:0;border:1px solid rgba(246,201,75,.4);border-radius:20px;background:#0c281a;color:#f6fff9;box-shadow:0 28px 90px #000b;overflow:auto}dialog::backdrop{background:rgba(0,8,4,.78);backdrop-filter:blur(5px)}.dialog-inner{padding:22px}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.dialog-head h2{font-size:20px;margin:0;color:var(--gold)}.close-btn{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:#173b28;color:#fff;font-size:23px;cursor:pointer}.register-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.register-form .full{grid-column:1/-1}.register-form .btn{grid-column:1/-1;margin-top:4px}.dialog-note{color:#9bb9a6;font-size:11px;line-height:1.6;margin:0 0 15px}.confirm-row{display:flex;align-items:center;gap:8px;color:#a9c5b4;font-size:11px}.confirm-row input{accent-color:var(--green)}
 @media(max-width:480px){body{padding:14px}.auth-card{padding:24px 19px;border-radius:21px}.brand-mark{width:76px;height:76px}.brand-name{font-size:37px}.register-form{grid-template-columns:1fr}.register-form .full{grid-column:auto}.actions{gap:8px}.btn{font-size:13px}}
+
+
+/* APES login MFA, forgot password and recovery steps */
+.auth-text-button{display:block;margin:10px auto 0;border:0;background:transparent;color:#95e9b9;font:inherit;font-size:11px;font-weight:800;text-decoration:underline;cursor:pointer}
+.auth-extra-panel{margin-top:16px;padding:16px;border:1px solid rgba(57,229,140,.22);border-radius:14px;background:rgba(4,20,12,.62)}
+.auth-extra-panel[hidden]{display:none}
+.auth-extra-panel h2{margin:0 0 9px;color:#f6d982;font-size:17px}
+.auth-extra-note{margin:4px 0 12px;color:#aac7b5;font-size:11px;line-height:1.6}
+.auth-extra-form{display:grid;gap:10px;margin-top:10px}
+.auth-extra-form label{display:grid;gap:6px;color:#d7eadf;font-size:11px;font-weight:800}
+.auth-extra-form input{width:100%;min-height:44px;border:1px solid rgba(255,255,255,.15);border-radius:10px;background:#06180e;color:#fff;padding:10px 12px;font:inherit;font-size:13px}
+.auth-extra-form input:focus{outline:2px solid rgba(57,229,140,.3);border-color:#39e58c}
+.auth-extra-form .btn{width:100%}
+.auth-extra-form button:disabled{opacity:.6;cursor:wait}

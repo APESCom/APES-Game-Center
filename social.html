@@ -7,7 +7,7 @@
 <meta name="description" content="APES Social — เชื่อมต่อ เล่น และสร้างสรรค์ไปด้วยกัน">
 <title>APES • Social</title>
 <link rel="icon" href="assets/apes-monkey.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/apes-social.css?v=27">
+<link rel="stylesheet" href="assets/apes-social.css?v=28">
 <link rel="stylesheet" href="assets/apes-community.css?v=11">
 <link rel="stylesheet" href="assets/apes-stickers.css?v=1">
 </head>
@@ -46,6 +46,7 @@
         <div id="profileContactsPreview" class="apes-contact-preview"><p class="apes-contact-empty">กำลังโหลดข้อมูลติดต่อ...</p></div>
         <div id="profileContactEditor" class="apes-contact-editor" hidden></div>
       </section>
+      <button id="profileSecurityButton" class="apes-security-open-button" type="button"><span>🔐 ความปลอดภัยบัญชี</span><span>ตั้งค่า ↗</span></button>
       <section class="apes-profile-search">
         <label for="profileMemberSearch">ค้นหาสมาชิก APES</label>
         <div><input id="profileMemberSearch" type="search" maxlength="60" placeholder="พิมพ์ชื่อสมาชิก..."><button id="profileMemberSearchButton" type="button">ค้นหา</button></div>
@@ -231,11 +232,12 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/apes-route-guard.js?v=1"></script>
+<script src="assets/apes-route-guard.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
-<script src="assets/apes-social.js?v=33"></script>
-<script src="assets/apes-profile.js?v=3"></script>
+<script src="assets/apes-social.js?v=34"></script>
+<script src="assets/apes-profile.js?v=4"></script>
+<script src="assets/apes-account-security.js?v=1"></script>
 <script src="assets/apes-stickers.js?v=1"></script>
-<script src="assets/apes-community.js?v=17"></script>
+<script src="assets/apes-community.js?v=18"></script>
 </body>
 </html>

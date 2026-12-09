@@ -8,14 +8,23 @@
     return;
   }
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, experimental: { recoveryCodes: true } }
   });
   client.auth.getSession().then(({ data, error }) => {
     if (error || !data.session) {
       window.location.replace(LOGIN_URL);
       return;
     }
-    document.documentElement.classList.remove("apes-auth-check");
+    client.auth.mfa.getAuthenticatorAssuranceLevel().then(({data:aal,error:aalError}) => {
+      if (aalError || (aal?.nextLevel === "aal2" && aal?.currentLevel !== "aal2")) {
+        const login = new URL(LOGIN_URL);
+        login.searchParams.set("mfa","required");
+        login.searchParams.set("next",window.location.pathname + window.location.search + window.location.hash);
+        window.location.replace(login.href);
+        return;
+      }
+      document.documentElement.classList.remove("apes-auth-check");
+    }).catch(() => window.location.replace(LOGIN_URL));
     client.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") window.location.replace(LOGIN_URL);
     });
