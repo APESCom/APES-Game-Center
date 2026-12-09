@@ -546,11 +546,15 @@
     }
     if (post.status === "published") {
       const actions = el("div", "community-post-actions");
-      const currentReaction = reactions.find(row => row.user_id === user?.id)?.reaction || null;
+      // Keep every reaction lookup scoped to this post. The group query loads
+      // reactions for several posts at once, so filtering by user/type alone
+      // can display a reaction selected on a different post.
+      const postReactions = reactions.filter(row => row.post_id === post.id);
+      const currentReaction = postReactions.find(row => row.user_id === user?.id)?.reaction || null;
       const selectedReaction = REACTION_TYPES.find(item => item.value === currentReaction);
       const summary = el("div", "community-reaction-summary");
       REACTION_TYPES.forEach(type => {
-        const count = reactions.filter(row => row.reaction === type.value).length;
+        const count = postReactions.filter(row => row.reaction === type.value).length;
         if (count) summary.append(el("span", "community-reaction-count", type.emoji + " " + count));
       });
       if (summary.childNodes.length) actions.append(summary);
