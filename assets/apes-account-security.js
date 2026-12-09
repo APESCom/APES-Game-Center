@@ -88,7 +88,8 @@
       const info = el("section","apes-security-block");
       info.append(el("h3","","การกู้คืนบัญชี"));
       info.append(el("p","apes-security-note","กู้คืนเบื้องต้นผ่านลิงก์ยืนยันที่ส่งไปยังอีเมลที่ผูกกับบัญชี และใช้รหัสสำรองแทน Authenticator ได้เมื่อจำเป็น"));
-      info.append(el("p","apes-security-note","หากสูญเสียทั้งอีเมลและวิธียืนยัน 2 ชั้น ต้องผ่านการตรวจสอบตัวตนโดยหน่วยงาน eKYC/NDID ที่ APES เชื่อมต่ออย่างเป็นทางการก่อน จึงจะอนุมัติการคืนบัญชีได้"));
+      info.append(el("p","apes-security-warning","การกู้คืนด้วยการพิสูจน์ตัวตนจริงผ่าน NDID/eKYC ยังไม่เปิดใช้งาน เพราะ APES ยังไม่ได้เชื่อมต่อผู้ให้บริการที่ได้รับอนุญาต")); 
+      info.append(el("p","apes-security-note","ขณะนี้กู้คืนได้ด้วยลิงก์ยืนยันที่ส่งไปยังอีเมลที่ลงทะเบียนไว้ และรหัสสำรองหรือ Authenticator หากสูญเสียอีเมลและทุกวิธียืนยันพร้อมกัน จะยังไม่สามารถกู้คืนอัตโนมัติได้ ห้ามส่งรหัสผ่าน รหัส OTP หรือรหัสสำรองให้ผู้ใด"));
       body.replaceChildren(section,password,info,el("p","apes-security-note","ระดับการยืนยันของเซสชันปัจจุบัน: "+(aalResult.data?.currentLevel||"ไม่ทราบ")));
     } catch(error) {
       body.replaceChildren(el("p","apes-security-error","ตรวจสอบความปลอดภัยไม่สำเร็จ: "+(error.message||"เกิดข้อผิดพลาด")));
