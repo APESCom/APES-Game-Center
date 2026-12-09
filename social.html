@@ -144,7 +144,15 @@
 <div class="neo-floating-layer" id="neoCharacterDisplay" hidden aria-label="นีโออยู่บนหน้า APES">
   <button type="button" class="neo-floating-close" id="neoCloseButton" aria-label="ปิดนีโอ">×</button>
   <section class="neo-chat-panel" id="neoChatPanel" hidden aria-label="สนทนากับ NEO">
-    <header class="neo-chat-header"><strong>NEO AI</strong><button type="button" id="neoChatHide" aria-label="ย่อหน้าต่างสนทนา">−</button></header>
+    <header class="neo-chat-header">
+      <strong>NEO AI</strong>
+      <div class="neo-chat-mode-switch" role="group" aria-label="โหมดของ NEO">
+        <button type="button" id="neoChatTextMode" class="active" aria-pressed="true">แชต</button>
+        <button type="button" id="neoChatImageMode" aria-pressed="false">🎨 สร้างภาพ</button>
+      </div>
+      <button type="button" id="neoChatHide" aria-label="ย่อหน้าต่างสนทนา">−</button>
+    </header>
+    <div class="neo-chat-mode-hint" id="neoChatModeHint">ถามตอบ วิเคราะห์ภาพ และอ่านเอกสารกับ NEO ได้ที่นี่</div>
     <div class="neo-chat-messages" id="neoChatMessages" aria-live="polite"><div class="neo-message neo-message-bot">สวัสดีครับ! ผมนีโอ ผู้ช่วยประจำ APES มีอะไรให้ช่วยไหมครับ?</div></div>
     <div class="neo-attachment-preview" id="neoAttachmentPreview" hidden aria-live="polite"></div>
     <form class="neo-chat-form" id="neoChatForm">
@@ -162,6 +170,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/apes-route-guard.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
-<script src="assets/apes-social.js?v=21"></script>
+<script src="assets/apes-social.js?v=22"></script>
 </body>
 </html>
