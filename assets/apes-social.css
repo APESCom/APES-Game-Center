@@ -484,3 +484,5 @@
 .apes-page-open:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .apes-page-open:hover{border-color:rgba(75,227,148,.35);transform:translateY(-1px)}
 .apes-page-open button{position:relative;z-index:1}
+
+.community-page-open-hint{display:block;margin-top:7px;color:#83dbaa;font-size:9px;font-weight:850}
