@@ -247,7 +247,7 @@
       let postId=null;const uploaded=[];
       try{
         const {data:post,error}=await client.from("community_page_posts")
-          .insert({page_id:page.id,author_id:user.id,body,scheduled_at:scheduledAt}).select("id").single();
+          .insert({page_id:page.id,author_id:user.id,body,scheduled_at:scheduledAt,publish_ready:!(scheduledAt && chosen.length)}).select("id").single();
         if(error)throw error;postId=post.id;
         const mediaRows=[];
         for(let i=0;i<chosen.length;i++){
@@ -261,6 +261,11 @@
         if(mediaRows.length){
           const {error:insertMediaError}=await client.from("community_page_post_media").insert(mediaRows);
           if(insertMediaError)throw insertMediaError;
+          if(scheduledAt){
+            const {data:readyRow,error:readyError}=await client.from("community_page_posts")
+              .update({publish_ready:true}).eq("id",postId).eq("author_id",user.id).select("id").single();
+            if(readyError||!readyRow)throw readyError||new Error("ยืนยันไฟล์แนบของโพสต์ตามเวลาไม่สำเร็จ");
+          }
         }
         chosen.forEach(item=>URL.revokeObjectURL(item.previewUrl));chosen.splice(0,chosen.length);
         scheduleInput.value="";setupScheduleInput(scheduleInput);
