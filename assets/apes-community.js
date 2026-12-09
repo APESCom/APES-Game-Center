@@ -161,7 +161,7 @@
     }
     if (publishedIds.length) {
       tasks.push(client.from("community_group_post_comments")
-        .select("id,post_id,author_id,body,created_at")
+        .select("id,post_id,parent_id,author_id,body,created_at")
         .in("post_id", publishedIds).order("created_at", { ascending: true })
         .then(r => { comments = r.data || []; }));
       tasks.push(client.from("community_group_post_reactions")
@@ -632,19 +632,35 @@
       }
       card.append(actions);
       const thread = el("div", "community-comment-list");
-      comments.forEach(comment => {
-        const row = el("div", "community-comment");
-        row.append(el("span", "community-comment-avatar", initials(profileLabel(comment.author_id, profiles))));
-        const body = el("div", "community-comment-body");
-        body.append(el("b", "", profileLabel(comment.author_id, profiles)), el("p", "", comment.body));
-        row.append(body);
-        if (user?.id === comment.author_id || manager) {
-          const del = actionButton("ลบ", "delete-comment", "community-comment-delete");
-          del.addEventListener("click", () => deleteComment(group.id, comment.id, del));
-          row.append(del);
-        }
-        thread.append(row);
+      const rootComments = comments.filter(comment => !comment.parent_id);
+      const repliesByParent = new Map();
+      comments.filter(comment => comment.parent_id).forEach(comment => {
+        if (!repliesByParent.has(comment.parent_id)) repliesByParent.set(comment.parent_id, []);
+        repliesByParent.get(comment.parent_id).push(comment);
       });
+      let visibleRoots = 3;
+      const expandedReplies = new Set();
+      const replyForms = new Set();
+      const renderThread = () => {
+        thread.replaceChildren();
+        rootComments.slice(0, visibleRoots).forEach(comment => {
+          thread.append(renderCommunityComment(group, post, comment, repliesByParent.get(comment.id) || [],
+            profiles, manager, member, expandedReplies, replyForms, renderThread));
+        });
+        if (rootComments.length > visibleRoots) {
+          const more = actionButton("ดูความคิดเห็นเพิ่มเติม (" + (rootComments.length - visibleRoots) + ")", "more-comments", "community-comment-more");
+          more.addEventListener("click", () => {
+            visibleRoots = Math.min(visibleRoots + 10, rootComments.length);
+            renderThread();
+          });
+          thread.append(more);
+        } else if (rootComments.length > 3) {
+          const less = actionButton("ซ่อนความคิดเห็นส่วนเกิน", "less-comments", "community-comment-more");
+          less.addEventListener("click", () => { visibleRoots = 3; renderThread(); });
+          thread.append(less);
+        }
+      };
+      renderThread();
       if (member) {
         const form = el("form", "community-comment-form");
         const input = el("input");
@@ -654,13 +670,96 @@
         send.type = "submit";
         form.append(input, send);
         form.addEventListener("submit", event => {
-          event.preventDefault(); createComment(group.id, post.id, input.value, send);
+          event.preventDefault(); createComment(group.id, post.id, input.value, send, null);
         });
         thread.append(form);
       }
       card.append(thread);
     }
     return card;
+  }
+
+  function renderCommunityComment(group, post, comment, replies, profiles, manager, member,
+    expandedReplies, replyForms, rerender) {
+    const wrap = el("div", comment.parent_id ? "community-comment-reply" : "community-comment-item");
+    const row = el("div", "community-comment");
+    row.append(el("span", "community-comment-avatar", initials(profileLabel(comment.author_id, profiles))));
+    const body = el("div", "community-comment-body");
+    body.append(el("b", "", profileLabel(comment.author_id, profiles)), el("p", "", comment.body));
+    row.append(body);
+    if (user?.id === comment.author_id) {
+      const edit = actionButton("แก้ไข", "edit-comment", "community-comment-edit");
+      edit.addEventListener("click", () => editCommunityComment(group.id, comment.id, comment.body, edit));
+      row.append(edit);
+    }
+    if (user?.id === comment.author_id || manager) {
+      const del = actionButton("ลบ", "delete-comment", "community-comment-delete");
+      del.addEventListener("click", () => deleteComment(group.id, comment.id, del));
+      row.append(del);
+    }
+    wrap.append(row);
+    if (!comment.parent_id) {
+      const tools = el("div", "community-comment-tools");
+      const reply = actionButton("ตอบกลับ", "reply-comment", "community-comment-reply-button");
+      reply.disabled = !member;
+      reply.addEventListener("click", () => {
+        if (replyForms.has(comment.id)) replyForms.delete(comment.id);
+        else replyForms.add(comment.id);
+        rerender();
+      });
+      tools.append(reply);
+      if (replies.length) {
+        tools.append(el("span", "community-comment-reply-count", replies.length + " คำตอบ"));
+      }
+      wrap.append(tools);
+      if (replyForms.has(comment.id) && member) {
+        const replyForm = el("form", "community-comment-form community-reply-form");
+        const input = el("input");
+        input.type = "text"; input.maxLength = 1500; input.required = true;
+        input.placeholder = "เขียนคำตอบ...";
+        const send = el("button", "community-soft-button", "ตอบ");
+        send.type = "submit";
+        replyForm.append(input, send);
+        replyForm.addEventListener("submit", event => {
+          event.preventDefault();
+          createComment(group.id, post.id, input.value, send, comment.id);
+        });
+        wrap.append(replyForm);
+      }
+      if (replies.length) {
+        const shown = expandedReplies.has(comment.id) ? replies : replies.slice(0, 2);
+        const replyList = el("div", "community-comment-replies");
+        shown.forEach(item => replyList.append(renderCommunityComment(group, post, item, [],
+          profiles, manager, member, expandedReplies, replyForms, rerender)));
+        wrap.append(replyList);
+        if (replies.length > 2) {
+          const toggle = actionButton(expandedReplies.has(comment.id)
+            ? "ซ่อนคำตอบ" : "ดูคำตอบทั้งหมด " + replies.length + " รายการ",
+          "toggle-replies", "community-comment-more");
+          toggle.addEventListener("click", () => {
+            if (expandedReplies.has(comment.id)) expandedReplies.delete(comment.id);
+            else expandedReplies.add(comment.id);
+            rerender();
+          });
+          wrap.append(toggle);
+        }
+      }
+    }
+    return wrap;
+  }
+
+  async function editCommunityComment(groupId, commentId, oldBody, button) {
+    const nextBody = window.prompt("แก้ไขความคิดเห็น", oldBody);
+    if (nextBody === null) return;
+    const body = nextBody.trim();
+    if (!body) { notify("ความคิดเห็นต้องไม่เป็นข้อความว่าง"); return; }
+    if (body.length > 1500) { notify("ความคิดเห็นยาวได้สูงสุด 1,500 ตัวอักษร"); return; }
+    button.disabled = true;
+    const { error } = await client.from("community_group_post_comments")
+      .update({ body }).eq("id", commentId).eq("author_id", user.id);
+    if (error) notify("แก้ไขความคิดเห็นไม่สำเร็จ: " + error.message);
+    else notify("แก้ไขความคิดเห็นแล้ว");
+    await loadGroup(groupId);
   }
 
   async function reviewPost(postId, approve, button, otherButton) {
@@ -775,7 +874,7 @@
     }
   }
 
-  async function createComment(groupId, postId, body, button) {
+  async function createComment(groupId, postId, body, button, parentId = null) {
     const content = String(body || "").trim();
     if (!user || !content) return;
     button.disabled = true;
