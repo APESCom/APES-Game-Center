@@ -17,6 +17,8 @@ async function boot(){
  const {data,error}=await db.auth.getUser();
  if(error||!data.user){location.href="login.html?next=messenger.html";return}
  state.user=data.user;
+ const {error:syncError}=await db.rpc("apes_sync_friend_message_requests");
+ if(syncError)console.warn("Friend message request sync:",syncError);
  await loadFriends();
  renderFriendDirectory();
  await loadConversations();
@@ -35,7 +37,6 @@ async function boot(){
  $("friendDirectorySearch").addEventListener("input",renderFriendDirectory);
  $("createGroupButton").addEventListener("click",createGroup);
  $("messageForm").addEventListener("submit",sendMessage);
- $("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("messageForm").requestSubmit()}});
  $("mobileBack").addEventListener("click",()=>{$("messengerLayout")?.classList.remove("chat-open");document.querySelector(".messenger-layout").classList.remove("chat-open")});
  $("cancelReply").addEventListener("click",clearReply);
 }
