@@ -208,7 +208,7 @@
 .community-group-search{width:min(220px,100%);font-weight:600}
 .community-group-search::placeholder{color:#819b8a}
 .community-group-search[hidden]{display:none!important}
-@media(max-width:600px){.community-group-directory-controls{width:100%;justify-content:stretch}.community-group-mode{flex:1 1 100%;width:100%}.community-group-search{flex:1 1 100%;width:100%}.community-group-directory-controls #showCreateGroupForm{width:100%}}
+@media(max-width:600px){.community-group-directory-controls{width:100%;justify-content:stretch;flex-wrap:nowrap}.community-group-mode{flex:1 1 0;width:auto;min-width:0}.community-group-search{flex:1 1 100%;width:100%}.community-group-directory-controls #showCreateGroupForm{width:auto;flex:0 0 auto;white-space:nowrap;padding-left:12px;padding-right:12px}}
 .community-action-bar b{font-size:12px;color:#eafff1}
 .community-action-bar small{font-size:10px;line-height:1.5;color:var(--muted)}
 .community-create-form{display:grid;gap:11px;padding:15px;margin:0 0 14px}
