@@ -222,14 +222,16 @@
   });
 
   // Neo reveal is a local character display; it must never navigate to the central iframe.
-  const neoLaunchButton = $("neoLaunchButton");
+  const neoLaunchButtons = [...document.querySelectorAll(".neo-launch-button")];
   const neoCharacterDisplay = $("neoCharacterDisplay");
   const neoCloseButton = $("neoCloseButton");
-  const neoStatusDot = $("neoStatusDot");
+  const neoStatusDots = [...document.querySelectorAll(".neo-status-dot")];
   const setNeoStatus = (visible) => {
-    neoStatusDot.classList.toggle("is-offline", !visible);
-    neoStatusDot.setAttribute("aria-label", visible ? "สถานะเปิด" : "สถานะปิด");
-    neoStatusDot.title = visible ? "สถานะเปิด" : "สถานะปิด";
+    neoStatusDots.forEach(dot => {
+      dot.classList.toggle("is-offline", !visible);
+      dot.setAttribute("aria-label", visible ? "สถานะเปิด" : "สถานะปิด");
+      dot.title = visible ? "สถานะพร้อมใช้งาน" : "สถานะปิด";
+    });
   };
   const neoVisibleKey = "apes_neo_companion_visible_v1";
   const saveNeoVisibility = (visible) => {
@@ -238,8 +240,7 @@
   const showNeo = (persist = true) => {
     neoCharacterDisplay.hidden = false;
     setNeoStatus(true);
-    neoLaunchButton.setAttribute("aria-expanded", "true");
-    neoLaunchButton.querySelector("span").textContent = "●";
+    neoLaunchButtons.forEach(button => { button.setAttribute("aria-expanded", "true"); button.querySelector("span").textContent = "●"; });
     if (persist) saveNeoVisibility(true);
   };
   const hideNeo = () => {
@@ -250,8 +251,7 @@
       chatPanel.hidden = true;
       chatPanel.style.setProperty("display", "none", "important");
     }
-    neoLaunchButton.setAttribute("aria-expanded", "false");
-    neoLaunchButton.querySelector("span").textContent = "✦";
+    neoLaunchButtons.forEach(button => { button.setAttribute("aria-expanded", "false"); button.querySelector("span").textContent = "✦"; });
     saveNeoVisibility(false);
   };
 
@@ -500,7 +500,7 @@
     restoreNeoChatPosition();
     neoChatInput.focus();
   };
-  neoLaunchButton.addEventListener("click", openNeoChat);
+  neoLaunchButtons.forEach(button => button.addEventListener("click", openNeoChat));
   document.addEventListener("click", (event) => {
     if (!event.target.closest("#neoChatHide")) return;
     event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
@@ -508,7 +508,7 @@
     neoChatPanel.style.setProperty("display", "none", "important");
   }, true);
   neoChatPanel.addEventListener("click", (event) => event.stopPropagation());
-  neoLaunchButton.addEventListener("dblclick", openNeoChat);
+  neoLaunchButtons.forEach(button => button.addEventListener("dblclick", openNeoChat));
   neoCharacterDisplay.addEventListener("click", (event) => {
     if (event.target.closest("#neoCloseButton")) return;
     if (Date.now() < neoSuppressClickUntil) { event.preventDefault(); event.stopPropagation(); return; }
