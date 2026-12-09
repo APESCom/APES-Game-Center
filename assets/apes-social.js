@@ -469,9 +469,9 @@
   const expandVideoSearchTerms = query => {
     const original = String(query || "").trim();
     let cleaned = original
-      .replace(/^\\s*(?:(?:ช่วย)\\s*)?(?:(?:ค้นหา|ค้น|หา|ขอดู|เปิดดู|ดู)\\s*)?(?:วิดีโอ|วีดีโอ|คลิป|ภาพยนตร์|หนัง|สารคดี)\\s*/i, "")
-      .replace(/^\\s*(?:ค้นหาคลิป|ค้นคลิป)\\s*/i, "")
-      .replace(/^\\s*(?:เรื่อง|เกี่ยวกับ)\\s*/i, "")
+      .replace(/^\s*(?:(?:ช่วย)\s*)?(?:(?:ค้นหา|ค้น|หา|ขอดู|เปิดดู|ดู)\s*)?(?:วิดีโอ|วีดีโอ|คลิป|ภาพยนตร์|หนัง|สารคดี)\s*/i, "")
+      .replace(/^\s*(?:ค้นหาคลิป|ค้นคลิป)\s*/i, "")
+      .replace(/^\s*(?:เรื่อง|เกี่ยวกับ)\s*/i, "")
       .trim();
     if (!cleaned) cleaned = original;
     let translated = cleaned
@@ -486,7 +486,7 @@
       .replace(/ป่าไม้|ป่า/g, "forest")
       .replace(/แม่น้ำ/g, "river")
       .replace(/พระอาทิตย์ตก/g, "sunset");
-    translated = translated.replace(/\\s+/g, " ").trim();
+    translated = translated.replace(/\s+/g, " ").trim();
     const terms = [cleaned];
     if (/สามก๊ก|三国演义|三國演義/i.test(cleaned)) {
       terms.push("Three Kingdoms", "Romance of the Three Kingdoms", "San Guo Yan Yi", "三国演义", "三國演義");
@@ -698,8 +698,8 @@
     event.preventDefault();
     const typedMessage = neoChatInput.value.trim();
     if (neoChatSend.disabled) return;
-    const videoCommand = /^(?:ช่วย\\s*)?(?:(?:ค้นหา|ค้น|หา|ขอดู|เปิดดู|ดู)\\s*)?(?:วิดีโอ|วีดีโอ|คลิป|ภาพยนตร์|หนัง|สารคดี)\\s*/i;
-    const imageCommand = /^(?:ช่วย\\s*)?(?:(?:ค้นหา|ค้น|หา)\\s*)?(?:รูปภาพ|ภาพ|รูป)\\s*/i;
+    const videoCommand = /^(?:ช่วย\s*)?(?:(?:ค้นหา|ค้น|หา|ขอดู|เปิดดู|ดู)\s*)?(?:วิดีโอ|วีดีโอ|คลิป|ภาพยนตร์|หนัง|สารคดี)\s*/i;
+    const imageCommand = /^(?:ช่วย\s*)?(?:(?:ค้นหา|ค้น|หา)\s*)?(?:รูปภาพ|ภาพ|รูป)\s*/i;
     const explicitVideoIntent = videoCommand.test(typedMessage) || /^(?:ค้นหาคลิป|ค้นคลิป)/i.test(typedMessage);
     const explicitImageIntent = imageCommand.test(typedMessage);
     const generationMode = neoChatMode === "image";
@@ -710,8 +710,8 @@
     const imageSearchQuery = typedMessage.replace(imageCommand, "").trim() || typedMessage;
     const videoSearchQuery = typedMessage
       .replace(videoCommand, "")
-      .replace(/^(?:ค้นหาคลิป|ค้นคลิป)\\s*/i, "")
-      .replace(/^(?:เรื่อง|เกี่ยวกับ)\\s*/i, "")
+      .replace(/^(?:ค้นหาคลิป|ค้นคลิป)\s*/i, "")
+      .replace(/^(?:เรื่อง|เกี่ยวกับ)\s*/i, "")
       .trim() || typedMessage;
 
     if (!typedMessage && !neoAttachments.length) {
