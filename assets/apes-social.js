@@ -489,14 +489,14 @@
       [/พระอาทิตย์ตก/g, "sunset"]
     ];
     substitutions.forEach(([pattern, replacement]) => { translated = translated.replace(pattern, replacement); });
-    translated = translated.replace(/\\s+/g, " ").trim();
+    translated = translated.replace(/\s+/g, " ").trim();
     const terms = [String(query || "").trim()];
     if (translated && translated.toLocaleLowerCase() !== terms[0].toLocaleLowerCase()) terms.push(translated);
     return terms.filter(Boolean);
   };
   const cleanVideoMetadata = value => {
     const parsed = new DOMParser().parseFromString(String(value || ""), "text/html");
-    return (parsed.body.textContent || "").replace(/\\s+/g, " ").trim();
+    return (parsed.body.textContent || "").replace(/\s+/g, " ").trim();
   };
   const searchWikimediaVideos = async query => {
     for (const term of expandVideoSearchTerms(query)) {
@@ -543,7 +543,7 @@
   };
   const searchInternetArchiveVideos = async query => {
     for (const term of expandVideoSearchTerms(query)) {
-      const safeTerm = term.replace(/["\\]/g, " ").replace(/[()]/g, " ").replace(/\\s+/g, " ").trim().slice(0, 100);
+      const safeTerm = term.replace(/["\\]/g, " ").replace(/[()]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
       if (!safeTerm) continue;
       const params = new URLSearchParams();
       params.set("q", 'mediatype:movies AND (title:"' + safeTerm + '" OR description:"' + safeTerm + '" OR subject:"' + safeTerm + '")');
