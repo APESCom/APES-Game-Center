@@ -21,6 +21,11 @@ create policy "Members read conversation participants"
 on public.apes_conversation_members for select to authenticated
 using (user_id = (select auth.uid()) or apes_internal.apes_is_messenger_member(conversation_id));
 
+drop policy if exists "Members read messages in their conversations" on public.apes_messages;
+create policy "Members read messages in their conversations"
+on public.apes_messages for select to authenticated
+using (apes_internal.apes_is_messenger_member(conversation_id));
+
 drop policy if exists "Members send messages in their conversations" on public.apes_messages;
 create policy "Members send messages in their conversations"
 on public.apes_messages for insert to authenticated
