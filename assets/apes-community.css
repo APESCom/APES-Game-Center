@@ -297,3 +297,95 @@
   border-color:#319e62;
   box-shadow:0 0 0 3px rgba(49,158,98,.12);
 }
+
+
+/* APES accessible share and pin actions: strong contrast on dark and white panels. */
+.community-share-button,
+.community-post-content-panel .community-share-button {
+  min-height:34px;padding:7px 12px;border:1px solid #426e91;border-radius:9px;
+  background:#244b68;color:#ffffff;font-size:10px;font-weight:900;
+  box-shadow:0 2px 6px rgba(12,35,54,.16);
+}
+.community-share-button:hover,
+.community-post-content-panel .community-share-button:hover {
+  border-color:#6ea9d1;background:#173c59;color:#ffffff;filter:none;transform:translateY(-1px);
+}
+.community-pin-button,
+.community-post-content-panel .community-pin-button {
+  min-height:34px;padding:7px 12px;border:1px solid #b27a12;border-radius:9px;
+  background:#f4c65b;color:#251900;font-size:10px;font-weight:950;
+  box-shadow:0 2px 7px rgba(89,61,8,.18);
+}
+.community-pin-button:hover,
+.community-post-content-panel .community-pin-button:hover {
+  border-color:#94620b;background:#ffd979;color:#201500;filter:none;transform:translateY(-1px);
+}
+
+/* Multi-reaction controls for individual comments. */
+.community-comment-reaction-tools{align-items:center;flex-wrap:wrap;gap:7px;padding-left:36px;margin-top:-3px}
+.community-comment-reaction-summary{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.community-comment-reaction-count{
+  display:inline-flex;align-items:center;gap:3px;padding:3px 6px;border:1px solid #e1e6e2;
+  border-radius:20px;background:#f4f7f5;color:#263a2d;font-size:9px;font-weight:850
+}
+.community-comment-reaction-control{position:relative;display:inline-flex}
+.community-comment-reaction-trigger{
+  min-height:27px;padding:4px 8px;border:1px solid #cbd9cf;border-radius:8px;
+  background:#edf6f0;color:#1d4a2f;font-size:9px;font-weight:850;cursor:pointer
+}
+.community-comment-reaction-trigger.selected{border-color:#e8afbf;background:#fff0f4;color:#7b1f37}
+.community-comment-reaction-trigger:disabled{opacity:.55;cursor:not-allowed}
+.community-comment-reaction-picker{
+  position:absolute;z-index:25;left:0;bottom:calc(100% + 7px);display:flex;flex-wrap:wrap;gap:5px;
+  width:min(310px,calc(100vw - 58px));padding:8px;border:1px solid #c9d7ce;border-radius:11px;
+  background:#ffffff;box-shadow:0 12px 30px rgba(15,32,21,.22)
+}
+.community-comment-reaction-picker[hidden]{display:none!important}
+.community-comment-reaction-option{
+  min-height:31px;padding:6px 8px;border:1px solid #e0e6e1;border-radius:8px;
+  background:#f5f8f6;color:#1d3024;font-size:9px;font-weight:850;cursor:pointer
+}
+.community-comment-reaction-option:hover{border-color:#64a47b;background:#e8f4eb}
+.community-comment-reaction-remove{
+  min-height:31px;padding:6px 8px;border:1px solid #e3b4b4;border-radius:8px;
+  background:#fff1f1;color:#7c2828;font-size:9px;font-weight:850;cursor:pointer
+}
+
+/* Built-in APES sticker picker and rendered sticker comments. */
+.community-comment-form{align-items:center;flex-wrap:wrap}
+.community-sticker-composer{position:relative;flex:0 0 auto}
+.community-sticker-toggle{
+  min-height:34px;padding:7px 9px;border:1px solid #b8c9db;border-radius:9px;
+  background:#eaf1fa;color:#1d3d61;font-size:10px;font-weight:900;cursor:pointer
+}
+.community-sticker-toggle:hover{border-color:#7e9fc5;background:#dce8f7}
+.community-sticker-picker{
+  position:absolute;z-index:30;right:0;bottom:calc(100% + 8px);display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:min(300px,calc(100vw - 38px));
+  max-height:260px;overflow:auto;padding:9px;border:1px solid #cbd7e3;border-radius:13px;
+  background:#ffffff;box-shadow:0 14px 32px rgba(16,35,55,.24)
+}
+.community-sticker-picker[hidden]{display:none!important}
+.community-sticker-option{
+  display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:68px;
+  padding:5px 3px;border:1px solid #e4e9ee;border-radius:10px;background:#f7f9fc;color:#25394f;cursor:pointer
+}
+.community-sticker-option:hover{border-color:#7f9fbe;background:#edf3fa}
+.community-sticker-option-art{font-size:30px;line-height:1.1}
+.community-sticker-option small{color:#43576c;font-size:9px;font-weight:800}
+.community-comment-sticker{
+  display:inline-grid;justify-items:center;gap:2px;min-width:88px;max-width:150px;margin-top:5px;
+  padding:7px 12px;border:1px solid #efd4df;border-radius:15px;
+  background:linear-gradient(145deg,#fff8fb,#fff0f5);box-shadow:0 3px 9px rgba(110,49,76,.08)
+}
+.community-comment-sticker-art{font-size:48px;line-height:1.05}
+.community-comment-sticker small{color:#714457;font-size:10px;font-weight:900}
+@media(max-width:430px){
+  .community-comment-reaction-tools{padding-left:32px}
+  .community-comment-reaction-picker{left:-8px}
+  .community-sticker-picker{width:min(278px,calc(100vw - 30px))}
+  .community-sticker-option{min-height:62px}
+  .community-sticker-option-art{font-size:27px}
+  .community-sticker-toggle{min-height:32px;padding:6px 8px;font-size:9px}
+  .community-share-button,.community-pin-button{min-height:33px;padding:6px 9px}
+}
