@@ -12,6 +12,33 @@
   let postRows = [], profileMap = new Map(), mediaMap = new Map();
   let lightbox = null, liveLayer = null;
   const byId = id => document.getElementById(id);
+
+  function bangkokNowValue() {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).formatToParts(new Date());
+    const v = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    return `${v.year}-${v.month}-${v.day}T${v.hour}:${v.minute}`;
+  }
+  function scheduledAtFromInput(input) {
+    if (!input || !input.value) return null;
+    const value = new Date(input.value + ":00+07:00");
+    if (!Number.isFinite(value.getTime())) throw new Error("วันและเวลาที่ตั้งไว้ไม่ถูกต้อง");
+    if (value.getTime() <= Date.now()) throw new Error("กรุณาเลือกเวลาในอนาคตตามเวลาไทย");
+    return value.toISOString();
+  }
+  function setupScheduleInput(input) {
+    if (input) input.min = bangkokNowValue();
+  }
+  function scheduledPostLabel(value) {
+    return value
+      ? "🕒 ตั้งเวลาเผยแพร่ " + new Intl.DateTimeFormat("th-TH", {
+          timeZone: "Asia/Bangkok", dateStyle: "medium", timeStyle: "short"
+        }).format(new Date(value))
+      : "";
+  }
+
   const node = (tag, cls, value) => {
     const element = document.createElement(tag);
     if (cls) element.className = cls;
@@ -293,6 +320,7 @@
     const copy=node("div","apes-feed-author");
     copy.append(node("b","",profileName(post.author_id)));
     copy.append(node("small","",new Intl.DateTimeFormat("th-TH",{dateStyle:"medium",timeStyle:"short"}).format(new Date(post.created_at))));
+    if (post.status === "scheduled") copy.append(node("small","apes-scheduled-post-label",scheduledPostLabel(post.scheduled_at)));
     head.append(avatar,copy);
     if(post.post_type==="live") {
       const liveBadge=node("span",post.live_status==="live"?"apes-feed-live-badge":"apes-feed-ended-badge",post.live_status==="live"?"● LIVE":"จบไลฟ์แล้ว");
@@ -356,7 +384,7 @@
     if(!list||!user)return;
     list.replaceChildren(node("p","apes-feed-loading","กำลังโหลดโพสต์..."));
     const {data:posts,error}=await client.from("community_feed_posts")
-      .select("id,author_id,body,audience,post_type,live_room_name,live_status,created_at,updated_at")
+      .select("id,author_id,body,audience,post_type,live_room_name,live_status,status,scheduled_at,created_at,updated_at")
       .order("created_at",{ascending:false}).limit(40);
     if(error){list.replaceChildren(node("p","apes-feed-empty","โหลดฟีดไม่สำเร็จ: "+error.message));return;}
     postRows=posts||[];
@@ -411,8 +439,9 @@
     button.disabled=true;button.textContent="กำลังเผยแพร่...";
     let postId=null;const uploaded=[];
     try {
+      const scheduledAt = scheduledAtFromInput(byId("feedScheduleAt"));
       const {data:post,error}=await client.from("community_feed_posts").insert({
-        author_id:user.id,body,audience:"public",post_type:"post"
+        author_id:user.id,body,audience:"public",post_type:"post",scheduled_at:scheduledAt
       }).select("id").single();
       if(error)throw error;postId=post.id;
       const mediaRows=[];
@@ -433,9 +462,10 @@
         if(mediaError)throw mediaError;
       }
       byId("postText").value="";
+      if (byId("feedScheduleAt")) { byId("feedScheduleAt").value=""; setupScheduleInput(byId("feedScheduleAt")); }
       selectedMedia.forEach(x=>URL.revokeObjectURL(x.previewUrl));selectedMedia=[];
       refreshPreviews();
-      toast("เผยแพร่โพสต์ลง APES Feed แล้ว");
+      toast(scheduledAt ? "บันทึกโพสต์แล้ว จะเผยแพร่ตามเวลาที่ตั้งไว้" : "เผยแพร่โพสต์ลง APES Feed แล้ว");
       await loadFeed();
     }catch(error){
       console.error("APES feed post failed:",error);
@@ -460,6 +490,7 @@
     byId("feedVideoInput").addEventListener("change",async()=>{
       const files=Array.from(byId("feedVideoInput").files||[]);byId("feedVideoInput").value="";await addFiles(files,"video");
     });
+    setupScheduleInput(byId("feedScheduleAt"));
     byId("publishFeedPost").addEventListener("click",publishPost);
     byId("feedGoLive").addEventListener("click",startLive);
     await loadFeed();
