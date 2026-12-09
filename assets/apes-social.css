@@ -129,4 +129,3 @@
 
 /* Hard-hide NEO chat after minimizing; opening removes the inline display override. */
 .neo-chat-panel[hidden], .neo-chat-panel[style*="display: none"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
-.neo-floating-layer .neo-character-image{mix-blend-mode:multiply}
