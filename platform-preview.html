@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1422">
+<title>APES Platform — Layout Preview</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1422;--panel:#132238;--panel2:#192c43;--line:#2b405a;--text:#f4f7fb;--muted:#a6b5c8;--green:#39d98a;--gold:#f4c95d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a3450,var(--bg) 55%);color:var(--text);font:14px Arial,Tahoma,sans-serif}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;min-height:86px;display:flex;align-items:center;gap:18px;padding:12px 20px;background:#09111eeF;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+.brand{font-size:24px;font-weight:900;letter-spacing:1px;color:var(--green);white-space:nowrap}.brand span{color:#fff}
+.identity{display:flex;align-items:center;gap:12px;min-width:210px}.avatar{width:54px;height:54px;object-fit:contain;border-radius:14px;background:#20334b}.member strong{display:block}.member small{color:var(--muted)}
+.wallets{display:flex;gap:9px;margin-left:auto}.coin{padding:9px 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel);white-space:nowrap}.coin b{display:block;font-size:15px}.coin small{color:var(--muted);font-size:10px}.silver b{color:#d8e4f0}.gold b{color:var(--gold)}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr) 230px;gap:14px;max-width:1600px;margin:auto;padding:15px;min-height:calc(100vh - 86px)}
+.rail,.workspace{min-width:0}.rail{display:flex;flex-direction:column;gap:13px}.box,.workspace{background:#101d2e;border:1px solid var(--line);border-radius:16px;overflow:hidden}.box h3{font-size:13px;margin:0;padding:13px 14px;border-bottom:1px solid var(--line);letter-spacing:.3px}.box-body{padding:12px}
+.sticker{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:var(--panel);margin-bottom:8px}.sticker .emoji{font-size:28px}.sticker small,.ad small{display:block;color:var(--muted);margin-top:4px;line-height:1.4}
+.ad{padding:13px;border-radius:12px;background:linear-gradient(135deg,#243c57,#15273b);margin-bottom:9px}.ad b{color:var(--gold)}.tag{font-size:9px;color:#c5d4e5;border:1px solid #52657d;border-radius:20px;padding:3px 7px}
+.workspace{padding:0}.tabs{display:flex;gap:6px;overflow:auto;padding:12px;border-bottom:1px solid var(--line);background:#0d1929}.tabs button{border:1px solid transparent;border-radius:9px;padding:9px 12px;background:transparent;color:var(--muted);white-space:nowrap}.tabs button.active{background:#1c3a36;color:var(--green);border-color:#2d795b}
+.content{padding:18px;max-width:850px;margin:auto}.welcome{padding:18px;border-radius:14px;background:linear-gradient(120deg,#1b3d42,#1b2b48);margin-bottom:15px}.welcome h1{margin:0 0 7px;font-size:25px}.welcome p{margin:0;color:#c0d0df;line-height:1.6}
+.composer,.post{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:13px}.composer textarea{width:100%;min-height:64px;resize:vertical;background:#0c1929;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--text)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.pill{border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:#102137;color:#dce8f4;font-size:12px}.posthead{display:flex;align-items:center;gap:9px;margin-bottom:10px}.mini{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#294663}.post p{color:#d6e0eb;line-height:1.65}.postfoot{display:flex;gap:16px;border-top:1px solid var(--line);padding-top:10px;color:var(--muted);font-size:12px}
+.menu a{display:flex;align-items:center;gap:9px;padding:10px;border-radius:9px;color:#dce7f2}.menu a:hover{background:#20364e;color:var(--green)}
+.neo-card{margin-top:auto;text-align:center;background:linear-gradient(160deg,#172f48,#0c1929)}.neo-card img{width:100%;max-height:190px;object-fit:contain;object-position:center bottom}.neo-card p{margin:5px 0 10px;color:var(--muted);font-size:12px}.neo-card button{background:var(--green);color:#082316;border:0;border-radius:9px;padding:9px 14px;font-weight:800}
+.notice{font-size:11px;color:var(--muted);line-height:1.5;padding:10px 14px;border-top:1px solid var(--line)}
+@media(max-width:1050px){.layout{grid-template-columns:190px minmax(0,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.neo-card{margin-top:0}.wallets{gap:5px}.coin{padding:8px}}
+@media(max-width:680px){.top{padding:9px 11px;gap:9px;flex-wrap:wrap}.brand{font-size:20px}.identity{min-width:0;flex:1}.avatar{width:44px;height:44px}.wallets{width:100%;margin:0}.coin{flex:1;text-align:center}.layout{display:flex;flex-direction:column;padding:8px;gap:9px}.left{order:2;display:grid;grid-template-columns:1fr 1fr}.workspace{order:1}.right{order:3;display:grid;grid-template-columns:1fr 1fr}.content{padding:12px}.welcome h1{font-size:21px}.box h3{padding:10px}.box-body{padding:9px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">APES<span> WORLD</span></a>
+  <div class="identity"><img class="avatar" src="assets/neo-momo.webp" alt="ตัวอย่างอวตาร"><div class="member"><strong>ตัวอย่างโปรไฟล์สมาชิก</strong><small>Avatar • Level preview</small></div></div>
+  <div class="wallets"><div class="coin silver"><b>— Silver</b><small>กระเป๋าเงิน Silver</small></div><div class="coin gold"><b>— Gold</b><small>กระเป๋าเงิน Gold</small></div></div>
+</header>
+<div class="layout">
+<aside class="rail left">
+  <section class="box"><h3>🎭 APES STICKER SHOP</h3><div class="box-body">
+    <div class="sticker"><span class="emoji">🐵</span><div><b>ชุดสติกเกอร์ใหม่</b><small>พื้นที่แสดงชุดที่เปิดขาย</small></div></div>
+    <div class="sticker"><span class="emoji">✨</span><div><b>สติกเกอร์แนะนำ</b><small>คอลเลกชันยอดนิยม</small></div></div>
+  </div></section>
+  <section class="box"><h3>📣 APES PROMOTION</h3><div class="box-body">
+    <div class="ad"><span class="tag">พื้นที่โฆษณา</span><p><b>สินค้าแนะนำ</b><small>แสดงแคมเปญและข้อเสนอจากผู้ลงโฆษณา</small></p></div>
+    <div class="ad"><span class="tag">พื้นที่โฆษณา</span><p><b>โปรโมชั่นพิเศษ</b><small>พื้นที่สำหรับร้านค้าและพาร์ตเนอร์</small></p></div>
+  </div></section>
+</aside>
+<main class="workspace">
+  <nav class="tabs"><button class="active" data-tab="feed">หน้าแรก</button><button data-tab="groups">กลุ่ม</button><button data-tab="pages">เพจ</button><button data-tab="games">เกม</button><button data-tab="market">ตลาด</button></nav>
+  <div class="content" id="view">
+    <section class="welcome"><h1>ยินดีต้อนรับสู่โลก APES</h1><p>พื้นที่กลางสำหรับเพื่อน ชุมชน เพจ เกม และกิจกรรมของสมาชิก</p></section>
+    <section class="composer"><textarea placeholder="คุณกำลังคิดอะไรอยู่? (ตัวอย่างหน้าตา — ยังไม่บันทึกโพสต์)"></textarea><div class="actions"><button class="pill">📷 รูปภาพ</button><button class="pill">🎬 วิดีโอ</button><button class="pill">📍 เช็กอิน</button><button class="pill">โพสต์ตัวอย่าง</button></div></section>
+    <article class="post"><div class="posthead"><span class="mini">🐒</span><div><b>สมาชิก APES</b><small style="display:block;color:var(--muted)">โพสต์ตัวอย่าง • Preview</small></div></div><p>นี่คือตัวอย่างฟีดข่าวของ APES สมาชิกจะสามารถติดตามโพสต์จากเพื่อน กลุ่ม และเพจที่ติดตามได้เมื่อเชื่อมระบบจริง</p><div class="postfoot"><span>♡ ถูกใจ</span><span>ความคิดเห็น</span><span>แชร์</span></div></article>
+  </div>
+  <div class="notice">หน้านี้เป็นภาพตัวอย่างโครงสร้างเท่านั้น ยังไม่เชื่อมบัญชีจริง กระเป๋าเงินจริง โพสต์ กลุ่ม หรือเพจ</div>
+</main>
+<aside class="rail right">
+  <section class="box"><h3>🧭 APES SERVICES</h3><div class="box-body menu">
+    <a href="index.html">🏠 หน้าเว็บเดิม</a><a href="games.html">🎮 คลังเกม</a><a href="wallet.html">💰 กระเป๋าเงิน</a><a href="buy-gold.html">🪙 เติม Gold</a><a href="owner.html">🛠️ Owner Center</a><a href="#groups" data-tab-link="groups">👥 กลุ่มของฉัน</a><a href="#pages" data-tab-link="pages">📢 เพจที่ติดตาม</a>
+  </div></section>
+  <section class="box neo-card"><h3>🤖 NEO AI</h3><img src="assets/neo-momo.webp" alt="Neo AI"><p>ผู้ช่วยประจำโลก APES</p><button type="button" id="neoHint">เปิดผู้ช่วย Neo</button></section>
+</aside>
+</div>
+<script>
+const view=document.getElementById('view');
+const templates={
+ feed:view.innerHTML,
+ groups:'<section class="welcome"><h1>👥 APES GROUPS</h1><p>สร้างชุมชนสาธารณะหรือส่วนตัว จัดการสมาชิก ผู้ดูแล และประกาศสำคัญ</p></section><section class="post"><b>กลุ่มของฉัน</b><p>พื้นที่ตัวอย่างสำหรับรายการกลุ่มและปุ่มสร้างกลุ่ม</p><button class="pill">＋ สร้างกลุ่ม (ยังไม่เชื่อมระบบ)</button></section>',
+ pages:'<section class="welcome"><h1>📢 APES PAGES</h1><p>สร้างเพจร้านค้า แบรนด์ เกม หรือครีเอเตอร์ พร้อมผู้ติดตามและผู้จัดการเพจ</p></section><section class="post"><b>เพจของฉัน</b><p>พื้นที่ตัวอย่างสำหรับรายการเพจและเครื่องมือผู้ดูแล</p><button class="pill">＋ สร้างเพจ (ยังไม่เชื่อมระบบ)</button></section>',
+ games:'<section class="welcome"><h1>🎮 APES GAMES</h1><p>เข้าสู่เกมเดิมโดยไม่เปลี่ยนกติกาหรือข้อมูลผู้เล่น</p></section><section class="post"><a class="pill" href="games.html">เปิดคลังเกมเดิม →</a></section>',
+ market:'<section class="welcome"><h1>🛍️ APES MARKET</h1><p>พื้นที่ตลาดซื้อขายและร้านค้าสมาชิก — อยู่ในแผนพัฒนา</p></section>'
+};
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===btn));view.innerHTML=templates[btn.dataset.tab]||templates.feed;}));
+document.querySelectorAll('[data-tab-link]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.querySelector('[data-tab="'+a.dataset.tabLink+'"]').click();}));
+document.getElementById('neoHint').addEventListener('click',()=>alert('ตัวอย่างหน้าตาเท่านั้น — ผู้ช่วย Neo จริงยังอยู่บนหน้าเว็บเดิม'));
+</script>
+</body></html>
