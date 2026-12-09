@@ -26,3 +26,24 @@
 .friend-directory{max-height:235px;overflow:auto}
 .friend-directory-item{min-height:52px}
 .friend-directory-arrow{color:#8ee8ad;font-size:20px;padding-right:5px}
+
+/* Keep the message composer visible and easy to reach */
+.chat-active[hidden],.chat-empty[hidden]{display:none!important}
+.message-composer:not([hidden]){display:block!important;flex:0 0 auto;position:relative;z-index:4}
+.message-composer textarea{display:block;min-height:42px;padding:8px 2px}
+.message-composer textarea:focus{outline:none}
+@media(max-width:800px){
+ .messenger-layout{display:block;position:relative;width:100%;height:calc(100dvh - 64px);min-height:0;margin:0;border:0;border-radius:0}
+ .messenger-sidebar{height:100%;border-right:0}
+ .messenger-chat{display:none;position:absolute;inset:0;z-index:3}
+ .messenger-layout.chat-open .messenger-sidebar{display:none}
+ .messenger-layout.chat-open .messenger-chat{display:block}
+ .mobile-back{display:block}
+ .chat-header{padding:0 12px;gap:9px}
+ .chat-message-area{padding:15px 10px}
+ .message-row{max-width:91%}
+ .message-composer{margin:0 9px max(10px,env(safe-area-inset-bottom))}
+ .message-composer textarea{min-height:44px;font-size:16px}
+ .reply-preview{margin:0 9px 7px}
+ .chat-secure-label{font-size:8px;padding:6px}
+}
