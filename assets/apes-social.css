@@ -759,3 +759,14 @@
   font-size:10px;
   white-space:nowrap;
 }
+
+
+/* NEO can be dragged by touch or mouse without scrolling the page. */
+.neo-floating-layer .neo-character-image{
+  touch-action:none;
+  -webkit-user-drag:none;
+  user-select:none;
+  -webkit-user-select:none;
+  cursor:grab;
+}
+.neo-floating-layer .neo-character-image:active{cursor:grabbing}
