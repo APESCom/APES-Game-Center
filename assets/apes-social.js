@@ -56,8 +56,8 @@
       for (const key of keys) if (data[key] !== undefined && data[key] !== null) return Number(data[key]).toLocaleString("th-TH");
       return null;
     };
-    const silver = pick(["silver_balance","silver","balance_silver"]);
-    const gold = pick(["gold_balance","gold","balance_gold"]);
+    const silver = pick(["earned_balance","silver_balance","silver","balance_silver"]);
+    const gold = pick(["paid_balance","gold_balance","gold","balance_gold"]);
     if (silver !== null) $("silverBalance").textContent = silver;
     if (gold !== null) $("goldBalance").textContent = gold;
   }
@@ -85,6 +85,8 @@
       const avatarUrl = publicData.publicUrl + "?v=" + Date.now();
       const { data: updated, error: updateError } = await client.auth.updateUser({ data: { avatar_url: avatarUrl } });
       if (updateError) throw updateError;
+      const { error: profileError } = await client.from("profiles").update({ avatar_url: avatarUrl }).eq("id", currentUser.id);
+      if (profileError) console.warn("Could not sync avatar to public profile:", profileError);
       currentUser = updated.user || currentUser;
       setAvatar(avatarUrl, $("topName").textContent);
       setAvatarStatus("เปลี่ยนรูปโปรไฟล์เรียบร้อยแล้ว รูปนี้จะแสดงในทุกอุปกรณ์ที่เข้าสู่บัญชีเดียวกัน", "success");
