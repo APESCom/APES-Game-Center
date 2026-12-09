@@ -1033,7 +1033,11 @@
     const fragment = document.createDocumentFragment();
     pages.forEach(page => {
       const card = document.createElement("article");
-      card.className = "community-page-card searchable";
+      card.className = "community-page-card searchable apes-page-open";
+      card.dataset.pageId = page.id;
+      card.setAttribute("role","button");
+      card.tabIndex = 0;
+      card.setAttribute("aria-label","เปิดเพจ " + page.name);
       const logo = document.createElement("div");
       logo.className = "community-page-logo";
       logo.textContent = communityInitials(page.name);
