@@ -24,6 +24,58 @@
     clearTimeout(notify.timer);
     notify.timer = setTimeout(() => node.classList.remove("show"), 3200);
   };
+
+  async function requireBirthDate(userId) {
+    const { data, error } = await client.from("member_private_details")
+      .select("birth_date").eq("user_id", userId).maybeSingle();
+    if (error) throw new Error("ตรวจสอบวันเกิดไม่สำเร็จ: " + error.message);
+    if (data?.birth_date) return data.birth_date;
+
+    const layer = el("div", "apes-birth-required-layer");
+    layer.innerHTML = '<section class="apes-birth-required-card" role="dialog" aria-modal="true" aria-labelledby="apesBirthRequiredTitle"><div class="apes-birth-required-mark">APES</div><h2 id="apesBirthRequiredTitle">กรุณาระบุวันเดือนปีเกิด</h2><p>เพื่อให้ข้อมูลสมาชิกครบถ้วน APES กำหนดให้สมาชิกทุกคนต้องบันทึกวันเกิดก่อนใช้งานต่อ วันเกิดนี้จะเก็บเป็นข้อมูลส่วนตัวและไม่แสดงแก่สมาชิกคนอื่น</p><form id="apesBirthRequiredForm"><label for="apesRequiredBirthDate">วัน / เดือน / ปีเกิด</label><input id="apesRequiredBirthDate" name="birth_date" type="date" required min="1900-01-01"><p class="apes-birth-required-error" id="apesBirthRequiredError" role="alert"></p><button type="submit" id="apesBirthRequiredSave">บันทึกวันเกิดและเข้าใช้งาน</button></form><small>จำเป็นต้องกรอกข้อมูลนี้เพื่อดำเนินการต่อ</small></section>';
+    const style = el("style");
+    style.textContent = '.apes-birth-required-layer{position:fixed;inset:0;z-index:100000;background:rgba(2,12,7,.88);backdrop-filter:blur(9px);display:grid;place-items:center;padding:18px}.apes-birth-required-card{width:min(100%,440px);padding:25px;border:1px solid rgba(117,255,169,.38);border-radius:22px;background:linear-gradient(145deg,#145b39,#082318);color:#effff4;box-shadow:0 25px 90px #0009}.apes-birth-required-mark{font-size:12px;letter-spacing:3px;font-weight:900;color:#9dffbe}.apes-birth-required-card h2{margin:12px 0 8px;font-size:23px}.apes-birth-required-card p{color:#c4e6d0;line-height:1.65}.apes-birth-required-card form{display:grid;gap:10px;margin-top:20px}.apes-birth-required-card label{font-weight:800}.apes-birth-required-card input{width:100%;box-sizing:border-box;padding:13px;border:1px solid #62bd87;border-radius:11px;background:#071b11;color:#fff;font:inherit}.apes-birth-required-card button{border:0;border-radius:12px;padding:14px;background:linear-gradient(90deg,#9affbf,#37d987);color:#07331b;font-weight:900;font:inherit}.apes-birth-required-card small{display:block;margin-top:14px;color:#a9d4b8}.apes-birth-required-error{min-height:1.3em;margin:0;color:#ffb6b6!important;font-size:13px}';
+    document.head.append(style);
+    document.body.append(layer);
+    const form = layer.querySelector("#apesBirthRequiredForm");
+    const input = layer.querySelector("#apesRequiredBirthDate");
+    const errorNode = layer.querySelector("#apesBirthRequiredError");
+    const save = layer.querySelector("#apesBirthRequiredSave");
+    const today = new Date();
+    input.max = [today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const birthDate = input.value;
+      if (!birthDate || birthDate < "1900-01-01" || birthDate > input.max) {
+        errorNode.textContent = "กรุณาเลือกวันเกิดที่ถูกต้องและไม่ใช่วันในอนาคต";
+        return;
+      }
+      save.disabled = true;
+      save.textContent = "กำลังบันทึก…";
+      errorNode.textContent = "";
+      try {
+        const { error: saveError } = await client.from("member_private_details").upsert({
+          user_id: userId, birth_date: birthDate, updated_at: new Date().toISOString()
+        }, { onConflict: "user_id" });
+        if (saveError) throw saveError;
+        layer.remove();
+        style.remove();
+      } catch (saveError) {
+        errorNode.textContent = "บันทึกไม่สำเร็จ: " + (saveError.message || "กรุณาลองอีกครั้ง");
+        save.disabled = false;
+        save.textContent = "บันทึกวันเกิดและเข้าใช้งาน";
+      }
+    });
+    input.focus();
+    await new Promise(resolve => {
+      const observer = new MutationObserver(() => {
+        if (!document.body.contains(layer)) { observer.disconnect(); resolve(); }
+      });
+      observer.observe(document.body, { childList: true });
+    });
+    return input.value;
+  }
+
   const initials = value => String(value || "AP").trim().split(/\s+/).slice(0, 2)
     .map(part => Array.from(part)[0] || "").join("").toUpperCase() || "AP";
   const el = (tag, className, text) => {
@@ -471,6 +523,13 @@
     const { data, error } = await client.auth.getUser();
     if (error || !data.user) return;
     currentUser = data.user;
+    try {
+      await requireBirthDate(currentUser.id);
+    } catch (birthError) {
+      console.error("APES required birth date:", birthError);
+      notify(birthError.message || "ไม่สามารถตรวจสอบวันเกิดได้ กรุณารีเฟรชหน้า");
+      return;
+    }
     let profile;
     try { profile = await getProfile(currentUser.id); } catch (err) { console.warn(err); }
     const name = profile?.display_name || currentUser.user_metadata?.display_name ||
