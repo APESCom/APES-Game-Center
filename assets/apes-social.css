@@ -800,3 +800,8 @@ body>.neo-chat-panel #neoChatResetPosition{width:28px;height:28px;flex:0 0 28px;
 }
 /* NEO status: green when open, red when closed. */
 .neo-top .online-dot{background:#22d36f;box-shadow:0 0 10px rgba(34,211,111,.8);transition:background .18s ease,box-shadow .18s ease}.neo-top .online-dot.is-offline{background:#ff4b55;box-shadow:0 0 10px rgba(255,75,85,.75)}
+
+
+/* APES MESSENGER entry in the social topbar. */
+.messenger-top-link{position:relative;width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(75,227,148,.25);border-radius:11px;background:#10271b;color:#4be394;font-size:19px;flex:0 0 auto}.messenger-top-link:hover{border-color:#4be394;background:#173b28}.messenger-top-link span{position:absolute;right:-5px;top:-6px;min-width:16px;height:16px;padding:0 4px;display:grid;place-items:center;border-radius:20px;background:#f05b63;color:white;font-size:9px;font-weight:900;border:2px solid #07170f}.messenger-top-link span[hidden]{display:none}
+@media(max-width:760px){.messenger-top-link{width:32px;height:32px;font-size:17px}.top-actions{gap:5px}}
