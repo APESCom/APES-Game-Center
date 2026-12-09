@@ -780,3 +780,21 @@ body>.neo-chat-panel .neo-chat-header:active{cursor:grabbing}
 body>.neo-chat-panel .neo-chat-header button{touch-action:manipulation}
 body>.neo-chat-panel #neoChatResetPosition{width:28px;height:28px;flex:0 0 28px;display:inline-grid;place-items:center;border:1px solid rgba(174,255,205,.28);border-radius:8px;background:rgba(42,180,105,.16);font-size:16px;line-height:1}
 @media(max-width:760px){body>.neo-chat-panel{left:auto!important;right:12px!important;bottom:12px!important;width:min(330px,calc(100vw - 24px))!important;height:min(420px,65vh)!important}}
+
+
+/* Compact NEO launch control aligned with the NEO logo row. */
+.neo-top .neo-button{
+  width:auto;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  margin-left:auto;
+  padding:7px 10px;
+  white-space:nowrap;
+  font-size:9px;
+}
+.neo-top .online-dot{margin-left:0;flex:0 0 7px}
+@media(max-width:760px){
+  .neo-top .neo-button{padding:6px 8px;font-size:8px}
+}
