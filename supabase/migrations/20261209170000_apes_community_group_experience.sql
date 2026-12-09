@@ -28,12 +28,15 @@ revoke all on function apes_internal.is_community_group_owner(uuid) from public;
 grant execute on function apes_internal.is_community_group_member(uuid) to anon, authenticated;
 grant execute on function apes_internal.is_community_group_manager(uuid) to authenticated;
 grant execute on function apes_internal.is_community_group_owner(uuid) to authenticated;
+grant usage on schema apes_internal to anon,authenticated;
 
 alter table public.community_groups
   add column if not exists privacy text not null default 'public' check (privacy in ('public','private')),
   add column if not exists visibility text not null default 'visible' check (visibility in ('visible','hidden')),
   add column if not exists require_post_approval boolean not null default false,
   add column if not exists allow_member_posts boolean not null default true;
+grant insert(name,description,category,created_by,privacy,visibility,require_post_approval,allow_member_posts)
+on public.community_groups to authenticated;
 
 drop policy if exists "Anyone can view community groups" on public.community_groups;
 drop policy if exists "Visible groups and members can view group details" on public.community_groups;
@@ -164,7 +167,7 @@ alter table public.community_group_posts enable row level security;
 revoke all on public.community_group_posts from anon,authenticated;
 grant select on public.community_group_posts to anon,authenticated;
 grant insert(group_id,author_id,body) on public.community_group_posts to authenticated;
-grant update(body,is_pinned) on public.community_group_posts to authenticated;
+grant update(body,is_pinned,status) on public.community_group_posts to authenticated;
 grant delete on public.community_group_posts to authenticated;
 create policy "Readers see published posts in public groups" on public.community_group_posts
 for select to anon,authenticated using(
@@ -179,8 +182,10 @@ for insert to authenticated with check(
   and exists(select 1 from public.community_groups g where g.id=group_id
              and (g.allow_member_posts or apes_internal.is_community_group_manager(group_id)))
 );
-create policy "Authors edit their own posts" on public.community_group_posts
-for update to authenticated using(author_id=(select auth.uid())) with check(author_id=(select auth.uid()));
+create policy "Authors edit their own published posts" on public.community_group_posts
+for update to authenticated
+using(author_id=(select auth.uid()) and status='published')
+with check(author_id=(select auth.uid()) and status='published');
 create policy "Authors and moderators delete posts" on public.community_group_posts
 for delete to authenticated using(author_id=(select auth.uid()) or apes_internal.is_community_group_manager(group_id));
 create policy "Group managers pin posts" on public.community_group_posts
@@ -246,8 +251,8 @@ as $$
 begin
   if auth.uid() is null or not apes_internal.is_community_group_manager(p_group_id) then
     raise exception 'not_authorized_to_review_group_requests'; end if;
-  update public.community_group_join_requests set status=case when p_approve then 'approved' else 'rejected' end,
-    updated_at=clock_timestamp() where group_id=p_group_id and user_id=p_user_id and status='pending';
+  update public.community_group_join_requests set status=case when p_approve then 'approved' else 'rejected' end
+  where group_id=p_group_id and user_id=p_user_id and status='pending';
   if not found then raise exception 'pending_join_request_not_found'; end if;
   if p_approve then
     insert into public.community_group_members(group_id,user_id,role) values(p_group_id,p_user_id,'member')
@@ -270,6 +275,23 @@ begin
 end; $$;
 revoke all on function public.set_community_group_post_pinned(uuid,boolean) from public,anon;
 grant execute on function public.set_community_group_post_pinned(uuid,boolean) to authenticated;
+
+create or replace function public.review_community_group_post(p_post_id uuid,p_approve boolean)
+returns void language plpgsql security invoker set search_path=''
+as $
+declare v_group_id uuid;
+begin
+  if auth.uid() is null then raise exception 'authentication_required'; end if;
+  select group_id into v_group_id from public.community_group_posts where id=p_post_id;
+  if v_group_id is null or not apes_internal.is_community_group_manager(v_group_id) then
+    raise exception 'not_authorized_to_review_group_posts'; end if;
+  update public.community_group_posts
+    set status=case when p_approve then 'published' else 'rejected' end
+    where id=p_post_id and status='pending';
+  if not found then raise exception 'pending_group_post_not_found'; end if;
+end; $;
+revoke all on function public.review_community_group_post(uuid,boolean) from public,anon;
+grant execute on function public.review_community_group_post(uuid,boolean) to authenticated;
 
 comment on table public.community_group_posts is 'Text posts inside APES groups; pending posts are only visible to the author and group managers.';
 comment on table public.community_group_post_comments is 'Comments on APES group posts with group membership enforcement.';
