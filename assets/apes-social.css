@@ -195,3 +195,42 @@
 .neo-video-actions button{border:0;border-radius:7px;padding:6px 8px;background:#1ca765;color:#062314;font-size:8px;font-weight:900;cursor:pointer}
 .neo-video-actions a{color:#9debb8;font-size:8px;text-decoration:underline}
 @media(max-width:420px){.neo-chat-mode-switch button{padding:6px 4px;font-size:8px}.neo-video-result-card{grid-template-columns:82px minmax(0,1fr)}}
+
+
+/* APES community groups and pages */
+.community-action-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 13px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(14,38,25,.72)}
+.community-action-bar>div{display:grid;gap:4px;min-width:0}
+.community-action-bar b{font-size:12px;color:#eafff1}
+.community-action-bar small{font-size:10px;line-height:1.5;color:var(--muted)}
+.community-create-form{display:grid;gap:11px;padding:15px;margin:0 0 14px}
+.community-create-form[hidden]{display:none!important}
+.community-form-heading{display:grid;gap:4px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.community-form-heading b{font-size:13px;color:#eafff1}
+.community-form-heading span{font-size:10px;color:var(--muted)}
+.community-create-form label{display:grid;gap:6px;color:#b9d9c5;font-size:10px;font-weight:800}
+.community-create-form input,.community-create-form select,.community-create-form textarea{width:100%;min-width:0;border:1px solid #2b563b;border-radius:9px;padding:10px 11px;background:#091d13;color:#effff4;font:inherit;font-size:12px;outline:none}
+.community-create-form input:focus,.community-create-form select:focus,.community-create-form textarea:focus{border-color:#48d78d;box-shadow:0 0 0 3px rgba(72,215,141,.1)}
+.community-create-form textarea{resize:vertical;line-height:1.6}
+.community-form-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.community-card{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.community-card .community-cover{min-height:94px}
+.community-card .community-content{display:flex;flex:1;flex-direction:column;align-items:flex-start}
+.community-card .community-content p{min-height:52px;overflow-wrap:anywhere}
+.community-card .community-content h3{overflow-wrap:anywhere}
+.community-card .community-meta{margin:auto 0 10px;color:#8da997;font-size:9px;line-height:1.5}
+.community-card .community-card-actions{display:flex;flex-wrap:wrap;gap:7px;width:100%;align-items:center}
+.community-card .community-card-actions .soft-button{cursor:pointer}
+.community-card .community-card-actions .soft-button:disabled{opacity:.65;cursor:default}
+.community-page-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.community-page-card{display:flex;align-items:center;gap:13px;min-width:0;padding:15px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#10291b,#0b1c13);box-shadow:var(--shadow)}
+.community-page-logo{display:grid;place-items:center;flex:0 0 58px;width:58px;height:58px;border:1px solid rgba(244,202,88,.42);border-radius:18px;background:linear-gradient(145deg,#ffe18b,#c58b17);color:#17311f;font-size:17px;font-weight:1000;overflow:hidden}
+.community-page-copy{flex:1;min-width:0}
+.community-page-copy h3{margin:4px 0 5px;font-size:13px;overflow-wrap:anywhere}
+.community-page-copy p{margin:0;color:var(--muted);font-size:10px;line-height:1.6;overflow-wrap:anywhere}
+.community-page-meta{display:block;margin-top:7px;color:#8da997;font-size:9px}
+.community-page-actions{display:flex;align-items:center;gap:8px;margin-top:10px}
+.community-empty{grid-column:1/-1;margin:0;padding:22px 16px;border:1px dashed rgba(75,227,148,.22);border-radius:12px;color:#8da997;font-size:11px;line-height:1.7;text-align:center}
+.community-owner-label{display:inline-flex;align-items:center;padding:7px 9px;border:1px solid rgba(244,202,88,.24);border-radius:8px;color:var(--gold);font-size:9px;font-weight:800}
+@media(max-width:760px){.community-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.community-page-list{grid-template-columns:1fr}.community-action-bar{align-items:flex-start}.community-action-bar .primary-button{white-space:nowrap}}
+@media(max-width:420px){.community-action-bar{padding:10px}.community-action-bar small{max-width:180px}.community-card .community-cover{min-height:76px}.community-content{padding:10px}.community-page-card{padding:11px;gap:10px}}
+
