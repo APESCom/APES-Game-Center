@@ -6,25 +6,97 @@
     auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
   });
   const $ = id => document.getElementById(id);
+  let currentUser = null;
+  let toastTimer = null;
   const toast = message => {
     const node = $("toast");
     node.textContent = message;
     node.classList.add("show");
-    clearTimeout(toast.timer);
-    toast.timer = setTimeout(() => node.classList.remove("show"), 3000);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => node.classList.remove("show"), 3000);
   };
   const initials = value => (String(value || "A").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("") || "A").toUpperCase();
-  client.auth.getUser().then(({data,error}) => {
+  function setAvatar(url, name) {
+    const targets = [$("topAvatar"), $("profileAvatar"), $("composerAvatar")];
+    targets.forEach(node => {
+      node.replaceChildren();
+      if (url) {
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = "รูปโปรไฟล์";
+        img.loading = "lazy";
+        node.append(img);
+        node.classList.add("has-avatar-image");
+      } else {
+        node.textContent = initials(name);
+        node.classList.remove("has-avatar-image");
+      }
+    });
+  }
+  function setAvatarStatus(message, kind) {
+    const node = $("avatarUploadStatus");
+    node.textContent = message;
+    node.dataset.kind = kind || "info";
+  }
+  client.auth.getUser().then(async ({data,error}) => {
     if (error || !data.user) return;
-    const user = data.user;
+    currentUser = data.user;
+    const user = currentUser;
     const name = user.user_metadata?.display_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "สมาชิก APES";
-    const mark = initials(name);
     $("topName").textContent = name;
     $("leftName").textContent = name;
     $("leftEmail").textContent = user.email || "สมาชิก APES";
-    $("topAvatar").textContent = mark;
-    $("profileAvatar").textContent = mark;
-    $("composerAvatar").textContent = mark;
+    setAvatar(user.user_metadata?.avatar_url || "", name);
+    await loadWalletSummary(user.id);
+  });
+  async function loadWalletSummary(userId) {
+    const { data, error } = await client.from("wallets").select("*").eq("user_id", userId).maybeSingle();
+    if (error || !data) return;
+    const pick = keys => {
+      for (const key of keys) if (data[key] !== undefined && data[key] !== null) return Number(data[key]).toLocaleString("th-TH");
+      return null;
+    };
+    const silver = pick(["silver_balance","silver","balance_silver"]);
+    const gold = pick(["gold_balance","gold","balance_gold"]);
+    if (silver !== null) $("silverBalance").textContent = silver;
+    if (gold !== null) $("goldBalance").textContent = gold;
+  }
+  $("changeAvatarButton").addEventListener("click", () => $("avatarFileInput").click());
+  $("profileButton").addEventListener("click", () => $("avatarFileInput").click());
+  $("avatarFileInput").addEventListener("change", async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!currentUser) { setAvatarStatus("กรุณาเข้าสู่ระบบใหม่อีกครั้ง", "error"); return; }
+    const allowed = ["image/jpeg","image/png","image/webp"];
+    if (!allowed.includes(file.type)) { setAvatarStatus("รองรับเฉพาะ JPG, PNG หรือ WebP", "error"); event.target.value=""; return; }
+    if (file.size > 2 * 1024 * 1024) { setAvatarStatus("ไฟล์ใหญ่เกิน 2 MB กรุณาเลือกรูปที่เล็กลง", "error"); event.target.value=""; return; }
+    const button = $("changeAvatarButton");
+    button.disabled = true;
+    button.textContent = "กำลังอัปโหลด…";
+    setAvatarStatus("กำลังบันทึกรูปโปรไฟล์ของคุณ…", "info");
+    try {
+      const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+      const path = currentUser.id + "/avatar." + ext;
+      const { error: uploadError } = await client.storage.from("avatars").upload(path, file, {
+        cacheControl: "3600", upsert: true, contentType: file.type
+      });
+      if (uploadError) throw uploadError;
+      const { data: publicData } = client.storage.from("avatars").getPublicUrl(path);
+      const avatarUrl = publicData.publicUrl + "?v=" + Date.now();
+      const { data: updated, error: updateError } = await client.auth.updateUser({ data: { avatar_url: avatarUrl } });
+      if (updateError) throw updateError;
+      currentUser = updated.user || currentUser;
+      setAvatar(avatarUrl, $("topName").textContent);
+      setAvatarStatus("เปลี่ยนรูปโปรไฟล์เรียบร้อยแล้ว รูปนี้จะแสดงในทุกอุปกรณ์ที่เข้าสู่บัญชีเดียวกัน", "success");
+      toast("บันทึกรูปโปรไฟล์แล้ว");
+    } catch (error) {
+      console.error("Avatar upload failed:", error);
+      setAvatarStatus(error?.message || "อัปโหลดรูปไม่สำเร็จ กรุณาลองใหม่", "error");
+    } finally {
+      button.disabled = false;
+      button.textContent = "📷 เปลี่ยนรูปโปรไฟล์";
+      event.target.value = "";
+    }
   });
   $("logoutButton").addEventListener("click", async () => {
     $("logoutButton").disabled = true;
@@ -32,7 +104,6 @@
     if (error) { toast("ออกจากระบบไม่สำเร็จ กรุณาลองอีกครั้ง"); $("logoutButton").disabled = false; }
     else location.replace("index.html");
   });
-  $("profileButton").addEventListener("click", () => toast("จัดการโปรไฟล์สมาชิกได้จากศูนย์สมาชิก APES"));
   document.querySelectorAll(".section-tab").forEach(button => button.addEventListener("click", () => {
     document.querySelectorAll(".section-tab").forEach(x=>x.classList.toggle("active",x===button));
     document.querySelectorAll(".view-panel").forEach(panel=>panel.classList.toggle("active",panel.id==="view-"+button.dataset.view));
@@ -53,7 +124,10 @@
     const card = document.createElement("article");
     card.className = "post-card card searchable";
     const head = document.createElement("div"); head.className = "post-head";
-    const avatar = document.createElement("div"); avatar.className = "avatar"; avatar.textContent = $("topAvatar").textContent;
+    const avatar = document.createElement("div"); avatar.className = "avatar";
+    const avatarImage = currentUser?.user_metadata?.avatar_url;
+    if (avatarImage) { const img=document.createElement("img"); img.src=avatarImage; img.alt=""; avatar.append(img); avatar.classList.add("has-avatar-image"); }
+    else avatar.textContent = initials(userName);
     const author = document.createElement("div"); author.className = "post-author";
     const name = document.createElement("b"); name.textContent = userName;
     const meta = document.createElement("span"); meta.textContent = "ตัวอย่างโพสต์ · ยังไม่เผยแพร่";
