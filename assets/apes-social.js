@@ -208,6 +208,69 @@
     if (error) { toast("ออกจากระบบไม่สำเร็จ กรุณาลองอีกครั้ง"); $("logoutButton").disabled = false; }
     else location.replace("index.html");
   });
+
+  // Keep APES navigation inside the central content frame.
+  const centralFrame = $("centralFrame");
+  const contentFrame = $("contentFrame");
+  const frameTitle = $("framePageTitle");
+  const mainColumn = document.querySelector(".main-column");
+  let currentFrameUrl = "";
+  const homeView = () => {
+    centralFrame.hidden = true;
+    mainColumn.classList.remove("frame-active");
+    contentFrame.src = "about:blank";
+    currentFrameUrl = "";
+    document.querySelectorAll(".section-tab").forEach(x => x.classList.toggle("active", x.dataset.view === "feed"));
+    document.querySelectorAll(".view-panel").forEach(x => x.classList.toggle("active", x.id === "view-feed"));
+    $("welcomeStrip")?.scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  const openInCentralFrame = (url, title, push = true) => {
+    const parsed = new URL(url, window.location.href);
+    if (parsed.origin !== window.location.origin || !/\\.html?$/i.test(parsed.pathname)) return false;
+    if (parsed.pathname.endsWith("/social.html") || parsed.pathname.endsWith("/")) { homeView(); return true; }
+    centralFrame.hidden = false;
+    mainColumn.classList.add("frame-active");
+    frameTitle.textContent = title || parsed.pathname.split("/").pop().replace(/[-_]/g," ").replace(/\\.html?$/i,"");
+    currentFrameUrl = parsed.href;
+    contentFrame.src = parsed.href;
+    document.querySelectorAll(".section-tab").forEach(x => x.classList.remove("active"));
+    if (push) history.pushState({apesFrame:parsed.href,title:frameTitle.textContent},"", "#page=" + encodeURIComponent(parsed.pathname.split("/").pop()));
+    mainColumn.scrollIntoView({behavior:"smooth",block:"start"});
+    return true;
+  };
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[href]");
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.hasAttribute("download")) return;
+    const href = link.getAttribute("href");
+    if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:") || href.startsWith("javascript:")) return;
+    const parsed = new URL(href, window.location.href);
+    if (parsed.origin !== window.location.origin || !/\\.html?$/i.test(parsed.pathname)) return;
+    event.preventDefault();
+    openInCentralFrame(parsed.href, link.textContent.trim() || link.getAttribute("aria-label") || link.title);
+  }, true);
+  $("frameHomeButton").addEventListener("click", () => { history.pushState({apesHome:true},"",window.location.pathname); homeView(); });
+  $("frameReloadButton").addEventListener("click", () => { if (currentFrameUrl) contentFrame.src = currentFrameUrl; });
+  contentFrame.addEventListener("load", () => {
+    try {
+      const doc = contentFrame.contentDocument;
+      if (!doc || doc.__apesRouterReady) return;
+      doc.__apesRouterReady = true;
+      doc.addEventListener("click", event => {
+        const link = event.target.closest("a[href]");
+        if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.hasAttribute("download")) return;
+        const parsed = new URL(link.href, contentFrame.contentWindow.location.href);
+        if (parsed.origin !== window.location.origin || !/\\.html?$/i.test(parsed.pathname)) return;
+        event.preventDefault();
+        openInCentralFrame(parsed.href, link.textContent.trim() || link.title);
+      }, true);
+      doc.querySelectorAll('form[target="_blank"]').forEach(form => form.target = "_self");
+    } catch (error) { console.warn("Could not attach APES frame navigation:", error); }
+  });
+  window.addEventListener("popstate", event => {
+    if (event.state?.apesFrame) openInCentralFrame(event.state.apesFrame,event.state.title,false);
+    else homeView();
+  });
+
   document.querySelectorAll(".section-tab").forEach(button => button.addEventListener("click", () => {
     document.querySelectorAll(".section-tab").forEach(x=>x.classList.toggle("active",x===button));
     document.querySelectorAll(".view-panel").forEach(panel=>panel.classList.toggle("active",panel.id==="view-"+button.dataset.view));
