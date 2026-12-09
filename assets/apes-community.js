@@ -116,7 +116,7 @@
     if (requestId !== loadSequence) return;
     const manager = isManager(group, membership);
     const isMember = Boolean(membership);
-    let posts = [], comments = [], reactions = [], members = [], pendingRequests = [], profiles = new Map();
+    let posts = [], comments = [], reactions = [], members = [], pendingRequests = [], profiles = new Map(), postMedia = new Map();
     const postResponse = await client.from("community_group_posts")
       .select("id,group_id,author_id,body,status,is_pinned,created_at,updated_at")
       .eq("group_id", groupId)
@@ -151,6 +151,35 @@
     }
     await Promise.all(tasks);
     if (requestId !== loadSequence) return;
+    const postIds = posts.map(post => post.id);
+    let mediaRows = [];
+    if (postIds.length) {
+      const mediaResponse = await client.from("community_group_post_media")
+        .select("id,post_id,object_path,mime_type,byte_size,created_at")
+        .in("post_id", postIds).order("created_at", { ascending: true });
+      if (mediaResponse.error) {
+        console.warn("APES group post images:", mediaResponse.error);
+      } else {
+        mediaRows = mediaResponse.data || [];
+      }
+    }
+    if (requestId !== loadSequence) return;
+    if (mediaRows.length) {
+      const paths = mediaRows.map(row => row.object_path);
+      const signedResponse = await client.storage.from("apes-group-media").createSignedUrls(paths, 3600);
+      if (signedResponse.error) {
+        console.warn("Could not create APES group image links:", signedResponse.error);
+      } else {
+        const signedUrls = new Map((signedResponse.data || []).map(item => [item.path, item.signedUrl]));
+        mediaRows.forEach(row => {
+          const signedUrl = signedUrls.get(row.object_path);
+          if (!signedUrl) return;
+          if (!postMedia.has(row.post_id)) postMedia.set(row.post_id, []);
+          postMedia.get(row.post_id).push({ ...row, signedUrl });
+        });
+      }
+    }
+    if (requestId !== loadSequence) return;
     const userIds = new Set([group.created_by]);
     members.forEach(row => userIds.add(row.user_id));
     posts.forEach(row => userIds.add(row.author_id));
@@ -164,7 +193,7 @@
       }
     }
     if (requestId !== loadSequence) return;
-    renderGroup(group, membership, joinRequest, posts, comments, reactions, members, pendingRequests, profiles, postResponse.error);
+    renderGroup(group, membership, joinRequest, posts, comments, reactions, members, pendingRequests, profiles, postMedia, postResponse.error);
   }
 
   function renderUnavailable(message) {
@@ -173,7 +202,7 @@
     detail.append(back, el("p", "community-empty", message));
   }
 
-  function renderGroup(group, membership, joinRequest, posts, comments, reactions, members, pendingRequests, profiles, postError) {
+  function renderGroup(group, membership, joinRequest, posts, comments, reactions, members, pendingRequests, profiles, postMedia, postError) {
     detail.replaceChildren();
     const manager = isManager(group, membership);
     const owner = Boolean(user && group.created_by === user.id);
@@ -259,16 +288,67 @@
       textarea.rows = 3;
       textarea.required = true;
       textarea.placeholder = "แบ่งปันเรื่องราวหรือเริ่มบทสนทนาในกลุ่มนี้...";
+      const selectedImages = [];
+      const imageInput = el("input", "community-image-file-input");
+      imageInput.type = "file";
+      imageInput.accept = "image/jpeg,image/png,image/webp";
+      imageInput.multiple = true;
+      imageInput.hidden = true;
+      const composerTools = el("div", "community-composer-tools");
+      const attachButton = actionButton("📷 แนบรูปภาพ", "attach-image", "community-soft-button");
+      attachButton.addEventListener("click", () => imageInput.click());
+      composerTools.append(attachButton, el("small", "", "สูงสุด 5 รูป · JPG / PNG / WebP · ไม่เกิน 5 MB ต่อรูป"));
+      const previewGrid = el("div", "community-image-preview-grid");
+      const refreshImagePreviews = () => {
+        previewGrid.replaceChildren();
+        previewGrid.hidden = selectedImages.length === 0;
+        selectedImages.forEach((item, index) => {
+          const preview = el("div", "community-image-preview-item");
+          const image = el("img");
+          image.src = item.previewUrl;
+          image.alt = "ภาพที่เลือก " + (index + 1);
+          const remove = actionButton("×", "remove-image", "community-image-remove-button");
+          remove.setAttribute("aria-label", "นำภาพออก");
+          remove.addEventListener("click", () => {
+            URL.revokeObjectURL(item.previewUrl);
+            selectedImages.splice(index, 1);
+            refreshImagePreviews();
+          });
+          preview.append(image, remove);
+          previewGrid.append(preview);
+        });
+        attachButton.disabled = selectedImages.length >= 5;
+      };
+      imageInput.addEventListener("change", () => {
+        const chosen = Array.from(imageInput.files || []);
+        for (const file of chosen) {
+          if (selectedImages.length >= 5) {
+            notify("แนบได้สูงสุด 5 รูปต่อโพสต์");
+            break;
+          }
+          if (!["image/jpeg","image/png","image/webp"].includes(file.type)) {
+            notify("รองรับเฉพาะไฟล์ JPG, PNG และ WebP");
+            continue;
+          }
+          if (file.size < 1 || file.size > 5 * 1024 * 1024) {
+            notify("แต่ละรูปต้องมีขนาดไม่เกิน 5 MB");
+            continue;
+          }
+          selectedImages.push({ file, previewUrl: URL.createObjectURL(file) });
+        }
+        imageInput.value = "";
+        refreshImagePreviews();
+      });
       const footer = el("div", "community-composer-footer");
       footer.append(el("small", "", group.require_post_approval && !manager
-        ? "โพสต์ของคุณจะปรากฏหลังผู้ดูแลอนุมัติ" : "สมาชิกสามารถโพสต์ข้อความได้สูงสุด 3,000 ตัวอักษร"));
+        ? "โพสต์และรูปภาพจะปรากฏหลังผู้ดูแลอนุมัติ" : "ข้อความได้สูงสุด 3,000 ตัวอักษร"));
       const submit = el("button", "community-primary-button", "เผยแพร่โพสต์");
       submit.type = "submit";
       footer.append(submit);
-      composer.append(textarea, footer);
+      composer.append(textarea, composerTools, imageInput, previewGrid, footer);
       composer.addEventListener("submit", event => {
         event.preventDefault();
-        createGroupPost(group.id, textarea.value, submit);
+        createGroupPost(group.id, textarea.value, selectedImages, submit);
       });
       feed.append(composer);
     } else if (member && !group.allow_member_posts && !manager) {
@@ -293,7 +373,7 @@
         reactionMap.get(reaction.post_id).push(reaction);
       });
       posts.forEach(post => postList.append(renderPost(group, post, commentMap.get(post.id) || [],
-        reactionMap.get(post.id) || [], profiles, manager, member)));
+        reactionMap.get(post.id) || [], postMedia.get(post.id) || [], profiles, manager, member)));
     }
     feed.append(postList);
     detail.append(feed);
@@ -392,7 +472,7 @@
     return box;
   }
 
-  function renderPost(group, post, comments, reactions, profiles, manager, member) {
+  function renderPost(group, post, comments, reactions, media, profiles, manager, member) {
     const card = el("article", "community-post-card");
     const head = el("div", "community-post-head");
     const avatar = el("span", "community-person-avatar", initials(profileLabel(post.author_id, profiles)));
@@ -420,7 +500,24 @@
       review.append(approve, reject);
       card.append(review);
     }
-    card.append(el("p", "community-post-body", post.body));
+    if (post.body) card.append(el("p", "community-post-body", post.body));
+    if (media.length) {
+      const imageGrid = el("div", "community-post-image-grid");
+      media.forEach((item, index) => {
+        const link = el("a", "community-post-image-link");
+        link.href = item.signedUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        const image = el("img");
+        image.src = item.signedUrl;
+        image.alt = "ภาพประกอบโพสต์ " + (index + 1);
+        image.loading = "lazy";
+        image.decoding = "async";
+        link.append(image);
+        imageGrid.append(link);
+      });
+      card.append(imageGrid);
+    }
     if (post.status === "published") {
       const actions = el("div", "community-post-actions");
       const liked = reactions.some(row => row.user_id === user?.id);
@@ -520,16 +617,65 @@
     refreshDirectory();
   }
 
-  async function createGroupPost(groupId, body, button) {
+  async function createGroupPost(groupId, body, imageItems, button) {
     const content = String(body || "").trim();
+    const images = Array.isArray(imageItems) ? imageItems : [];
     if (!user || !content) { notify("กรุณาเข้าสู่ระบบและเขียนข้อความก่อน"); return; }
+    if (images.length > 5) { notify("แนบรูปได้สูงสุด 5 รูปต่อโพสต์"); return; }
     button.disabled = true;
-    const { error } = await client.from("community_group_posts").insert({
-      group_id: groupId, author_id: user.id, body: content
-    });
-    if (error) notify("เผยแพร่โพสต์ไม่สำเร็จ: " + error.message);
-    else notify("ส่งโพสต์เข้ากลุ่มแล้ว");
-    await loadGroup(groupId);
+    button.textContent = "กำลังเผยแพร่...";
+    let postId = null;
+    const uploadedPaths = [];
+    try {
+      const { data: post, error: postError } = await client.from("community_group_posts")
+        .insert({ group_id: groupId, author_id: user.id, body: content })
+        .select("id").single();
+      if (postError) throw postError;
+      postId = post.id;
+      const mediaRows = [];
+      for (const item of images) {
+        const file = item.file;
+        if (!["image/jpeg","image/png","image/webp"].includes(file.type)) {
+          throw new Error("พบไฟล์ภาพที่ไม่รองรับ");
+        }
+        if (file.size < 1 || file.size > 5 * 1024 * 1024) {
+          throw new Error("แต่ละรูปต้องมีขนาดไม่เกิน 5 MB");
+        }
+        const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
+        const fileName = crypto.randomUUID() + "." + extension;
+        const objectPath = groupId + "/" + postId + "/" + fileName;
+        const { error: uploadError } = await client.storage.from("apes-group-media").upload(objectPath, file, {
+          cacheControl: "3600", upsert: false, contentType: file.type
+        });
+        if (uploadError) throw uploadError;
+        uploadedPaths.push(objectPath);
+        mediaRows.push({
+          post_id: postId, group_id: groupId, uploaded_by: user.id,
+          object_path: objectPath, mime_type: file.type, byte_size: file.size
+        });
+      }
+      if (mediaRows.length) {
+        const { error: mediaError } = await client.from("community_group_post_media").insert(mediaRows);
+        if (mediaError) throw mediaError;
+      }
+      notify(images.length ? "เผยแพร่โพสต์พร้อมรูปภาพแล้ว" : "ส่งโพสต์เข้ากลุ่มแล้ว");
+      images.forEach(item => { if (item.previewUrl) URL.revokeObjectURL(item.previewUrl); });
+      await loadGroup(groupId);
+    } catch (error) {
+      console.error("Create APES group post failed:", error);
+      if (uploadedPaths.length) {
+        const { error: cleanupError } = await client.storage.from("apes-group-media").remove(uploadedPaths);
+        if (cleanupError) console.error("Could not clean up failed group images:", cleanupError);
+      }
+      if (postId) {
+        const { error: cleanupPostError } = await client.from("community_group_posts").delete().eq("id", postId);
+        if (cleanupPostError) console.error("Could not clean up failed group post:", cleanupPostError);
+      }
+      notify(error?.message || "เผยแพร่โพสต์ไม่สำเร็จ");
+    } finally {
+      button.disabled = false;
+      button.textContent = "เผยแพร่โพสต์";
+    }
   }
 
   async function createComment(groupId, postId, body, button) {
@@ -567,9 +713,25 @@
   async function deletePost(groupId, postId, button) {
     if (!window.confirm("ต้องการลบโพสต์นี้หรือไม่?")) return;
     button.disabled = true;
+    const mediaResponse = await client.from("community_group_post_media")
+      .select("object_path").eq("post_id", postId);
+    if (mediaResponse.error) {
+      notify("ตรวจสอบรูปภาพก่อนลบโพสต์ไม่สำเร็จ: " + mediaResponse.error.message);
+      button.disabled = false;
+      return;
+    }
+    const paths = (mediaResponse.data || []).map(item => item.object_path);
+    if (paths.length) {
+      const { error: storageError } = await client.storage.from("apes-group-media").remove(paths);
+      if (storageError) {
+        notify("ลบรูปภาพไม่สำเร็จ จึงยังไม่ลบโพสต์: " + storageError.message);
+        button.disabled = false;
+        return;
+      }
+    }
     const { error } = await client.from("community_group_posts").delete().eq("id", postId);
     if (error) notify("ลบโพสต์ไม่สำเร็จ: " + error.message);
-    else notify("ลบโพสต์แล้ว");
+    else notify("ลบโพสต์และรูปภาพแล้ว");
     await loadGroup(groupId);
   }
 
