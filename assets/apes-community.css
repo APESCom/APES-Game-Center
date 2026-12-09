@@ -176,3 +176,53 @@
   .community-detail-top-actions{justify-content:flex-start}
   .community-detail-top-actions .community-primary-button{min-height:38px}
 }
+
+
+/* APES Group cover, avatar and second-row bookmark navigation */
+.community-group-hero{position:relative;display:grid;gap:0;overflow:visible;border:1px solid rgba(75,227,148,.2);border-radius:16px;background:linear-gradient(145deg,#10291c,#0a1b12);box-shadow:var(--shadow)}
+.community-group-cover{position:relative;height:205px;overflow:hidden;border-radius:15px 15px 0 0;background:radial-gradient(circle at 78% 28%,rgba(75,227,148,.2),transparent 27%),radial-gradient(circle at 20% 10%,rgba(244,202,88,.13),transparent 30%),linear-gradient(120deg,#17442d,#0b2016 72%)}
+.community-group-cover-photo{display:block;width:100%;height:100%;object-fit:cover}
+.community-group-cover-placeholder{display:flex;align-items:center;justify-content:space-between;width:100%;height:100%;padding:22px 5%;background:linear-gradient(110deg,rgba(10,28,18,.18),rgba(10,28,18,.02))}
+.community-group-cover-orbit{font-size:clamp(30px,5vw,58px);font-weight:1000;letter-spacing:5px;color:rgba(245,205,95,.8);text-shadow:0 5px 24px rgba(0,0,0,.3);transform:rotate(-7deg)}
+.community-group-cover-caption{align-self:flex-end;color:rgba(225,248,232,.64);font-size:10px;letter-spacing:2px;font-weight:900}
+.community-group-image-button{position:absolute;top:12px;right:12px;min-height:32px;padding:7px 10px;border:1px solid rgba(255,255,255,.25);border-radius:9px;background:rgba(5,18,11,.72);color:#f0fff4;font-size:10px;font-weight:900;cursor:pointer;backdrop-filter:blur(8px)}
+.community-group-avatar-wrap{position:relative;z-index:2;display:grid;place-items:center;width:112px;height:112px;margin:-58px 0 0 22px;border:5px solid #0d2418;border-radius:27px;background:linear-gradient(145deg,#245c3b,#102519);box-shadow:0 8px 22px #0007}
+.community-group-avatar-image,.community-group-avatar-fallback{display:grid;place-items:center;width:100%;height:100%;border-radius:21px;object-fit:cover}
+.community-group-avatar-fallback{background:radial-gradient(circle at 30% 20%,#397e58,#102719);color:#d9ffe4;font-size:32px;font-weight:1000;letter-spacing:1px}
+.community-group-avatar-button{position:absolute;right:-10px;bottom:-9px;min-height:27px;padding:5px 8px;border:1px solid rgba(75,227,148,.3);border-radius:8px;background:#0b2016;color:#a9eec0;font-size:9px;font-weight:900;white-space:nowrap;cursor:pointer}
+.community-group-upload-input{display:none!important}
+.community-group-identity{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:12px 18px 17px 150px;min-height:92px}
+.community-group-identity .community-detail-title h2{margin:2px 0 5px}
+.community-group-identity .community-detail-top-actions{max-width:42%;justify-content:flex-end}
+.community-group-identity .community-detail-meta{margin-top:7px}
+.community-group-bookmark-bar{position:sticky;top:70px;z-index:8;display:flex;gap:4px;align-items:stretch;margin-top:0;padding:7px;border:1px solid rgba(75,227,148,.18);border-radius:12px;background:rgba(10,31,20,.96);box-shadow:0 8px 22px #0004;backdrop-filter:blur(12px)}
+.community-group-bookmark-bar[hidden]{display:none!important}
+.community-group-bookmark-tab{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:1;min-height:42px;padding:9px 12px;border:0;border-radius:8px;background:transparent;color:#9db9a7;font:inherit;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap}
+.community-group-bookmark-tab:hover{background:rgba(75,227,148,.07);color:#e8fff0}
+.community-group-bookmark-tab.active{background:linear-gradient(135deg,#37d98b,#1b9b5d);color:#062214;box-shadow:0 5px 14px rgba(32,189,115,.16)}
+.community-group-bookmark-tab.community-admin-tab{flex:0 0 auto;color:#f0d58b}
+.community-group-bookmark-tab.community-admin-tab.active{color:#1d1a0a;background:linear-gradient(135deg,#ffe39a,#dba93f)}
+.community-group-tab-content{display:grid;gap:13px;min-width:0}
+.community-group-tab-panel[hidden]{display:none!important}
+.community-group-tab-panel{min-width:0}
+.community-group-tab-content .community-feed-section{margin-top:0}
+.community-group-tab-content .community-management-panel{margin:0}
+.community-group-tab-content .community-group-tab-panel>.community-settings{margin:0}
+.community-group-tab-content .community-detail-title{min-width:0}
+@media(max-width:760px){
+ .community-group-cover{height:160px}
+ .community-group-avatar-wrap{width:88px;height:88px;margin:-46px 0 0 14px;border-width:4px;border-radius:22px}
+ .community-group-avatar-image,.community-group-avatar-fallback{border-radius:17px}
+ .community-group-avatar-fallback{font-size:26px}
+ .community-group-identity{display:grid;grid-template-columns:1fr;padding:10px 14px 14px;gap:9px}
+ .community-group-identity .community-detail-top-actions{max-width:none;justify-content:flex-start}
+ .community-group-bookmark-bar{top:62px;gap:3px;padding:5px}
+ .community-group-bookmark-tab{min-height:39px;padding:8px 7px;font-size:10px}
+}
+@media(max-width:430px){
+ .community-group-cover{height:135px}
+ .community-group-avatar-wrap{width:78px;height:78px;margin-top:-39px}
+ .community-group-identity .community-detail-title h2{font-size:20px}
+ .community-group-bookmark-tab{font-size:9px}
+ .community-group-image-button{top:8px;right:8px;font-size:9px}
+}

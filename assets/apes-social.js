@@ -899,7 +899,7 @@
     communityEmpty(communityPageList, "กำลังโหลดเพจ...");
     const [groupResponse, pageResponse] = await Promise.all([
       client.from("community_groups")
-        .select("id,name,description,category,created_by,member_count,created_at,visibility")
+        .select("id,name,description,category,created_by,member_count,created_at,visibility,privacy,cover_image_path,avatar_image_path")
         .order("created_at", { ascending: false }).limit(60),
       client.from("community_pages")
         .select("id,name,description,category,created_by,follower_count,created_at")
@@ -926,9 +926,27 @@
       if (!membershipResponse.error) memberships = membershipResponse.data || [];
       if (!followsResponse.error) followedPages = followsResponse.data || [];
     }
+    const membershipMap = new Map(memberships.map(item => [item.group_id, item.role]));
+    const readableGroups = groups.filter(group =>
+      (group.privacy === "public" && group.visibility === "visible") || membershipMap.has(group.id) ||
+      group.created_by === userId);
+    const groupImagePaths = readableGroups.flatMap(group =>
+      [group.cover_image_path, group.avatar_image_path].filter(Boolean));
+    if (groupImagePaths.length) {
+      const imageResponse = await client.storage.from("apes-group-assets").createSignedUrls(groupImagePaths, 3600);
+      if (imageResponse.error) {
+        console.warn("Could not sign group directory images:", imageResponse.error);
+      } else {
+        const signedImages = new Map((imageResponse.data || []).map(item => [item.path, item.signedUrl]));
+        readableGroups.forEach(group => {
+          group.cover_image_url = signedImages.get(group.cover_image_path) || "";
+          group.avatar_image_url = signedImages.get(group.avatar_image_path) || "";
+        });
+      }
+    }
     if (requestId !== communityLoadSequence) return;
     if (groupResponse.error) communityEmpty(communityGroupList, "โหลดรายการกลุ่มไม่สำเร็จ: " + groupResponse.error.message);
-    else renderCommunityGroups(groups, creatorNames, new Map(memberships.map(item => [item.group_id, item.role])));
+    else renderCommunityGroups(groups, creatorNames, membershipMap);
     if (pageResponse.error) communityEmpty(communityPageList, "โหลดรายการเพจไม่สำเร็จ: " + pageResponse.error.message);
     else renderCommunityPages(pages, creatorNames, new Set(followedPages.map(item => item.page_id)));
   }
@@ -949,6 +967,27 @@
       const coverClass = /เกม/.test(category) ? "cover-game" : /ศิลปะ|สร้างสรรค์/.test(category) ? "cover-art" : "cover-tech";
       cover.className = "community-cover " + coverClass;
       cover.textContent = /เกม/.test(category) ? "🎮" : /ศิลปะ|สร้างสรรค์/.test(category) ? "✧" : /เทคโนโลยี/.test(category) ? "⌘" : "♧";
+      if (group.cover_image_url) {
+        cover.textContent = "";
+        const coverImage = document.createElement("img");
+        coverImage.className = "community-card-cover-photo";
+        coverImage.src = group.cover_image_url;
+        coverImage.alt = "ภาพปก " + group.name;
+        coverImage.loading = "lazy";
+        cover.append(coverImage);
+      }
+      const groupAvatar = document.createElement("span");
+      groupAvatar.className = "community-card-group-avatar";
+      if (group.avatar_image_url) {
+        const avatarImage = document.createElement("img");
+        avatarImage.src = group.avatar_image_url;
+        avatarImage.alt = "รูปกลุ่ม " + group.name;
+        avatarImage.loading = "lazy";
+        groupAvatar.append(avatarImage);
+      } else {
+        groupAvatar.textContent = communityInitials(group.name);
+      }
+      cover.append(groupAvatar);
       const body = document.createElement("div");
       body.className = "community-content";
       const type = document.createElement("span");
