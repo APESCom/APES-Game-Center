@@ -773,7 +773,7 @@
 
 
 /* NEO FIX v2: independent chat panel, bottom-right by default and draggable. */
-body>.neo-chat-panel{position:fixed!important;left:auto!important;right:16px!important;bottom:16px!important;top:auto!important;z-index:100001!important;width:min(330px,calc(100vw - 32px))!important;height:min(420px,65vh)!important;pointer-events:auto!important}
+body>.neo-chat-panel{position:fixed!important;left:auto;right:16px;bottom:16px;top:auto;z-index:100001!important;width:min(330px,calc(100vw - 32px))!important;height:min(420px,65vh)!important;pointer-events:auto!important}
 body>.neo-chat-panel[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
 body>.neo-chat-panel .neo-chat-header{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 body>.neo-chat-panel .neo-chat-header:active{cursor:grabbing}
