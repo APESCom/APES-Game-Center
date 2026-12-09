@@ -2,7 +2,7 @@
   "use strict";
   const SUPABASE_URL = "https://kjnhcsyknsmaxvhylzup.supabase.co";
   const SUPABASE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  const client = window.apesSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
   });
   const $ = id => document.getElementById(id);
@@ -180,7 +180,6 @@
     const member = Boolean(membership);
     const header = el("div", "community-detail-header");
     const back = actionButton("← กลับ", "back", "community-back-button");
-    back.addEventListener("click", closeGroup);
     const titleBlock = el("div", "community-detail-title");
     const eyebrow = el("span", "community-type", group.category || "ทั่วไป");
     const title = el("h2", "", group.name);
