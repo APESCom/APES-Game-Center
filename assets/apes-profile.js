@@ -117,6 +117,12 @@
         if (!userId) return;
         target.disabled = true;
         try {
+          if (action === "message") {
+            const {data,error}=await client.rpc("apes_get_or_create_direct_conversation",{p_target_user:userId});
+            if(error) throw error;
+            window.location.href="messenger.html?conversation="+encodeURIComponent(data);
+            return;
+          }
           if (action === "follow") await toggleFollow(userId, false);
           else if (action === "unfollow") await toggleFollow(userId, true);
           else if (action === "friend-request") await sendFriendRequest(userId);
@@ -277,6 +283,9 @@
       if (!own) {
         const actions = el("div", "apes-view-actions");
         const follow = el("button", "apes-follow-button", relation.following ? "กำลังติดตาม" : "＋ ติดตาม");
+        const message = el("button", "apes-message-button", "✉ ส่งข้อความ");
+        message.type = "button"; message.dataset.userId = userId; message.dataset.apesProfileAction = "message";
+        actions.append(message);
         follow.type = "button"; follow.dataset.apesProfileAction = relation.following ? "unfollow" : "follow";
         follow.dataset.userId = userId;
         const friend = el("button", "apes-friend-button");
