@@ -1358,7 +1358,7 @@
 
   async function createComment(groupId, postId, body, button, parentId = null, callbacks = null) {
     const content = String(body || "").trim();
-    if (!user || !content) return;
+    if (!user || !content || button.disabled) return;
     const pendingComment = {
       id: "pending-" + crypto.randomUUID(),
       post_id: postId,
