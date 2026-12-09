@@ -33,7 +33,7 @@
       }
     });
   }
-  function setAvatarStatus(message, kind) {
+  function setCover(url) {\n    const cover = $("profileCover");\n    const image = $("coverImage");\n    if (url) { image.src = url; image.hidden = false; cover.classList.add("has-cover-image"); }\n    else { image.removeAttribute("src"); image.hidden = true; cover.classList.remove("has-cover-image"); }\n  }\n  function setCoverStatus(message, kind) {\n    const node = $("coverUploadStatus");\n    if (!node) return;\n    node.textContent = message;\n    node.dataset.kind = kind || "info";\n  }\n  function setAvatarStatus(message, kind) {
     const node = $("avatarUploadStatus");
     node.textContent = message;
     node.dataset.kind = kind || "info";
@@ -46,7 +46,7 @@
     $("topName").textContent = name;
     $("leftName").textContent = name;
     $("leftEmail").textContent = user.email || "สมาชิก APES";
-    setAvatar(user.user_metadata?.avatar_url || "", name);
+    setAvatar(user.user_metadata?.avatar_url || "", name);\n    setCover(user.user_metadata?.cover_url || "");
     await loadWalletSummary(user.id);
   });
   async function loadWalletSummary(userId) {
@@ -61,6 +61,40 @@
     if (silver !== null) $("silverBalance").textContent = silver;
     if (gold !== null) $("goldBalance").textContent = gold;
   }
+  $("changeCoverButton").addEventListener("click", () => $("coverFileInput").click());
+  $("coverFileInput").addEventListener("change", async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!currentUser) { toast("กรุณาเข้าสู่ระบบใหม่อีกครั้ง"); event.target.value = ""; return; }
+    const allowed = ["image/jpeg","image/png","image/webp"];
+    if (!allowed.includes(file.type)) { toast("รองรับเฉพาะ JPG, PNG หรือ WebP"); event.target.value = ""; return; }
+    if (file.size > 2 * 1024 * 1024) { toast("ภาพหน้าปกต้องมีขนาดไม่เกิน 2 MB"); event.target.value = ""; return; }
+    const button = $("changeCoverButton");
+    button.disabled = true;
+    button.textContent = "กำลังอัปโหลด…";
+    try {
+      const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+      const path = currentUser.id + "/cover." + ext;
+      const { error: uploadError } = await client.storage.from("avatars").upload(path, file, {
+        cacheControl: "3600", upsert: true, contentType: file.type
+      });
+      if (uploadError) throw uploadError;
+      const { data: publicData } = client.storage.from("avatars").getPublicUrl(path);
+      const coverUrl = publicData.publicUrl + "?v=" + Date.now();
+      const { data: updated, error: updateError } = await client.auth.updateUser({ data: { cover_url: coverUrl } });
+      if (updateError) throw updateError;
+      currentUser = updated.user || currentUser;
+      setCover(coverUrl);
+      toast("บันทึกภาพหน้าปกเรียบร้อยแล้ว");
+    } catch (error) {
+      console.error("Cover upload failed:", error);
+      toast(error?.message || "อัปโหลดภาพหน้าปกไม่สำเร็จ");
+    } finally {
+      button.disabled = false;
+      button.textContent = "🖼️ เปลี่ยนภาพหน้าปก";
+      event.target.value = "";
+    }
+  });
   $("changeAvatarButton").addEventListener("click", () => $("avatarFileInput").click());
   $("profileButton").addEventListener("click", () => $("avatarFileInput").click());
   $("avatarFileInput").addEventListener("change", async event => {
