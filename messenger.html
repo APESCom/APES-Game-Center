@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#092016">
+<meta name="description" content="APES MESSENGER — พูดคุยกับเพื่อนในชุมชน APES">
+<title>APES MESSENGER</title>
+<link rel="icon" href="assets/apes-monkey.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/apes-messenger.css?v=1">
+</head>
+<body class="messenger-page">
+<header class="messenger-topbar">
+  <a class="messenger-brand" href="index.html"><img src="assets/apes-monkey.svg" alt=""> <span>APES<span>.</span></span></a>
+  <div class="messenger-top-title"><b>MESSENGER</b><small>คุยกับเพื่อนในชุมชน APES</small></div>
+  <a class="messenger-back" href="index.html">← กลับ APES Social</a>
+</header>
+<main class="messenger-layout">
+  <aside class="messenger-sidebar">
+    <div class="sidebar-heading"><div><span class="messenger-eyebrow">YOUR COMMUNITY</span><h1>ข้อความ</h1></div><span class="sidebar-live"><i></i> LIVE</span></div>
+    <div class="sidebar-actions">
+      <button type="button" id="newChatToggle" class="new-chat-button">＋ แชทใหม่</button>
+      <button type="button" id="newGroupToggle" class="new-group-button" title="สร้างกลุ่ม">＋ กลุ่ม</button>
+    </div>
+    <section class="new-chat-panel" id="newChatPanel" hidden>
+      <label for="friendSearch">ค้นหาเพื่อน</label>
+      <input id="friendSearch" type="search" maxlength="60" placeholder="พิมพ์ชื่อเพื่อน...">
+      <div id="friendSearchResults" class="friend-search-results"><p>ค้นหาจากรายชื่อเพื่อนของคุณ</p></div>
+    </section>
+    <section class="new-group-panel" id="newGroupPanel" hidden>
+      <label for="groupTitle">ชื่อกลุ่ม</label>
+      <input id="groupTitle" type="text" maxlength="80" placeholder="ตั้งชื่อกลุ่ม">
+      <label for="groupFriendSearch">เพิ่มเพื่อนเข้ากลุ่ม</label>
+      <input id="groupFriendSearch" type="search" maxlength="60" placeholder="ค้นหาเพื่อน...">
+      <div id="groupFriendResults" class="friend-search-results"></div>
+      <div id="groupSelectedFriends" class="group-selected"></div>
+      <button type="button" id="createGroupButton" class="create-group-button" disabled>สร้างกลุ่ม</button>
+    </section>
+    <label class="conversation-search"><span>⌕</span><input id="conversationSearch" type="search" placeholder="ค้นหาบทสนทนา..."></label>
+    <div class="conversation-list-heading">ข้อความล่าสุด <span id="conversationCount">0</span></div>
+    <div id="conversationList" class="conversation-list" aria-live="polite"><div class="messenger-loading">กำลังโหลดบทสนทนา...</div></div>
+    <div class="messenger-sidebar-foot"><span class="secure-dot"></span> ข้อความส่วนตัวสำหรับสมาชิกในบทสนทนาเท่านั้น</div>
+  </aside>
+  <section class="messenger-chat" id="messengerChat">
+    <div class="chat-empty" id="chatEmpty"><div class="empty-orbit">✉</div><h2>ทุกบทสนทนาเริ่มต้นที่นี่</h2><p>เลือกเพื่อนจากรายการ หรือกด “แชทใหม่” เพื่อเริ่มพูดคุย</p><button type="button" id="emptyNewChat">＋ เริ่มแชทใหม่</button></div>
+    <div class="chat-active" id="chatActive" hidden>
+      <header class="chat-header">
+        <button type="button" class="mobile-back" id="mobileBack" aria-label="กลับรายการข้อความ">←</button>
+        <div class="chat-avatar" id="chatAvatar">A</div>
+        <div class="chat-heading"><b id="chatTitle">สมาชิก APES</b><small id="chatSubtitle">บทสนทนาส่วนตัว</small></div>
+        <span class="chat-secure-label">🔒 ส่วนตัว</span>
+      </header>
+      <div class="chat-message-area">
+        <div class="chat-date-label"><span>เริ่มบทสนทนา</span></div>
+        <div id="messageList" class="message-list" aria-live="polite"><div class="messenger-loading">กำลังโหลดข้อความ...</div></div>
+      </div>
+      <div class="reply-preview" id="replyPreview" hidden><span id="replyPreviewText"></span><button type="button" id="cancelReply" aria-label="ยกเลิกการตอบกลับ">×</button></div>
+      <form class="message-composer" id="messageForm">
+        <textarea id="messageInput" rows="1" maxlength="4000" placeholder="พิมพ์ข้อความ..." aria-label="พิมพ์ข้อความ"></textarea>
+        <div class="composer-bottom"><span>Enter เพื่อส่ง · Shift + Enter ขึ้นบรรทัดใหม่</span><button type="submit" id="sendMessageButton">ส่ง <b>➤</b></button></div>
+      </form>
+    </div>
+  </section>
+</main>
+<div id="messengerToast" class="messenger-toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/apes-messenger.js?v=1"></script>
+</body>
+</html>
