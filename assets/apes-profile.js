@@ -440,6 +440,10 @@
       $("profileFriendCount").textContent = counts.friends.toLocaleString("th-TH");
       $("profileFollowerCount").textContent = counts.followers.toLocaleString("th-TH");
       $("profileFriendRequestCount").textContent = requestCount.toLocaleString("th-TH");
+      const topFriends = $("topFriendCount");
+      const topFollowers = $("topFollowerCount");
+      if (topFriends) topFriends.textContent = counts.friends.toLocaleString("th-TH");
+      if (topFollowers) topFollowers.textContent = counts.followers.toLocaleString("th-TH");
     } catch (error) { console.warn("APES own contacts refresh:",error); }
   }
   async function searchMembers() {
