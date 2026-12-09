@@ -13,7 +13,10 @@ create table if not exists public.community_feed_posts (
     (post_type = 'post' and live_room_name is null and live_status is null)
     or (post_type = 'live' and live_room_name is not null and live_status in ('live','ended'))
   ),
-  constraint community_feed_post_has_content check (length(btrim(body)) > 0 or post_type = 'live')
+  constraint community_feed_post_content_check check (
+    (post_type = 'post' and live_room_name is null and live_status is null)
+    or (post_type = 'live' and live_room_name is not null and live_status in ('live','ended'))
+  )
 );
 create index if not exists community_feed_posts_created_idx on public.community_feed_posts(created_at desc);
 create index if not exists community_feed_posts_author_idx on public.community_feed_posts(author_id,created_at desc);
@@ -137,3 +140,20 @@ using (
   and (storage.foldername(name))[1]=(select auth.uid())::text
   and exists (select 1 from public.community_feed_posts p where p.id::text=(storage.foldername(name))[2] and p.author_id=(select auth.uid()))
 );
+
+create or replace function apes_internal.enforce_feed_media_limit()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+declare v_count integer;
+begin
+  select count(*) into v_count from public.community_feed_post_media where post_id = new.post_id;
+  if v_count >= 5 then raise exception 'feed_media_limit_reached'; end if;
+  if new.byte_size > 52428800 then raise exception 'feed_media_file_too_large'; end if;
+  return new;
+end;
+$function$;
+drop trigger if exists enforce_feed_media_limit_before_insert on public.community_feed_post_media;
+create trigger enforce_feed_media_limit_before_insert before insert on public.community_feed_post_media
+for each row execute function apes_internal.enforce_feed_media_limit();
