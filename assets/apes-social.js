@@ -168,7 +168,15 @@
     }
   });
   $("changeAvatarButton").addEventListener("click", () => $("avatarFileInput").click());
-  $("profileButton").addEventListener("click", () => $("avatarFileInput").click());
+  $("profileButton").addEventListener("click", () => {
+    if (currentUser?.id && typeof window.apesOpenMemberProfile === "function") {
+      window.apesOpenMemberProfile(currentUser.id);
+    } else {
+      toast("กำลังโหลดข้อมูลโปรไฟล์ กรุณาลองอีกครั้ง");
+    }
+  });
+  $("topFriendsButton")?.addEventListener("click", () => $("profileFriendsButton")?.click());
+  $("topFollowersButton")?.addEventListener("click", () => $("profileFollowersButton")?.click());
   $("avatarFileInput").addEventListener("change", async event => {
     const file = event.target.files?.[0];
     if (!file) return;
