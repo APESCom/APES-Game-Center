@@ -128,9 +128,17 @@
 
     <section class="view-panel" id="view-groups">
       <div class="view-heading"><span class="eyebrow">FIND YOUR PEOPLE</span><h2>กลุ่มชุมชน APES</h2><p>สร้างพื้นที่พูดคุยของตัวเอง หรือเข้าร่วมกลุ่มที่สนใจ</p></div>
-      <div class="community-action-bar">
-        <div><b>กลุ่มทั้งหมด</b><small>กลุ่มที่สร้างจะเปิดให้สมาชิกค้นหาและเข้าร่วมได้</small></div>
-        <button class="primary-button" id="showCreateGroupForm" type="button">＋ สร้างกลุ่ม</button>
+      <div class="community-action-bar community-group-directory-bar">
+        <div class="community-group-directory-copy"><b id="communityGroupModeLabel">กลุ่มทั้งหมด</b><small id="communityGroupModeHint">กลุ่มชุมชนที่คุณเข้าดูได้ทั้งหมด</small></div>
+        <div class="community-group-directory-controls">
+          <select id="communityGroupMode" class="community-group-mode" aria-label="เลือกมุมมองกลุ่ม">
+            <option value="all">แสดงกลุ่มทั้งหมด</option>
+            <option value="member">กลุ่มที่เราเป็นสมาชิก</option>
+            <option value="search">ค้นหากลุ่ม</option>
+          </select>
+          <input id="communityGroupSearchInput" class="community-group-search" type="search" maxlength="80" placeholder="ค้นหาชื่อกลุ่ม..." aria-label="ค้นหากลุ่ม" hidden>
+          <button class="primary-button" id="showCreateGroupForm" type="button">＋ สร้างกลุ่ม</button>
+        </div>
       </div>
       <form class="community-create-form card" id="createGroupForm" hidden>
         <div class="community-form-heading"><b>สร้างกลุ่มใหม่</b><span>ตั้งชื่อและอธิบายกลุ่มของคุณ</span></div>
@@ -250,7 +258,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/apes-route-guard.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
-<script src="assets/apes-social.js?v=38"></script>
+<script src="assets/apes-social.js?v=39"></script>
 <script src="assets/apes-profile.js?v=6"></script>
 <script src="assets/apes-account-security.js?v=1"></script>
 <script src="assets/apes-stickers.js?v=1"></script>
