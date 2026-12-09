@@ -772,29 +772,11 @@
 .neo-floating-layer .neo-character-image:active{cursor:grabbing}
 
 
-/* NEO FIX v1: chat window is independent from the draggable mascot. */
-body>.neo-chat-panel{
-  position:fixed!important;
-  left:16px!important;
-  right:auto!important;
-  bottom:16px!important;
-  top:auto!important;
-  z-index:100001!important;
-  width:min(330px,calc(100vw - 32px))!important;
-  height:min(420px,65vh)!important;
-  pointer-events:auto!important;
-}
-body>.neo-chat-panel[hidden]{
-  display:none!important;
-  visibility:hidden!important;
-  pointer-events:none!important;
-}
-@media(max-width:760px){
-  body>.neo-chat-panel{
-    left:12px!important;
-    right:auto!important;
-    bottom:12px!important;
-    width:min(330px,calc(100vw - 24px))!important;
-    height:min(420px,65vh)!important;
-  }
-}
+/* NEO FIX v2: independent chat panel, bottom-right by default and draggable. */
+body>.neo-chat-panel{position:fixed!important;left:auto!important;right:16px!important;bottom:16px!important;top:auto!important;z-index:100001!important;width:min(330px,calc(100vw - 32px))!important;height:min(420px,65vh)!important;pointer-events:auto!important}
+body>.neo-chat-panel[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body>.neo-chat-panel .neo-chat-header{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+body>.neo-chat-panel .neo-chat-header:active{cursor:grabbing}
+body>.neo-chat-panel .neo-chat-header button{touch-action:manipulation}
+body>.neo-chat-panel #neoChatResetPosition{width:28px;height:28px;flex:0 0 28px;display:inline-grid;place-items:center;border:1px solid rgba(174,255,205,.28);border-radius:8px;background:rgba(42,180,105,.16);font-size:16px;line-height:1}
+@media(max-width:760px){body>.neo-chat-panel{left:auto!important;right:12px!important;bottom:12px!important;width:min(330px,calc(100vw - 24px))!important;height:min(420px,65vh)!important}}
