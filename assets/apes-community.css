@@ -436,3 +436,7 @@
  .community-post-card{padding:12px}
  .community-post-image-grid{grid-template-columns:1fr}
 }
+
+.community-post-image-link{padding:0;border:0;border-radius:0;cursor:zoom-in}
+.community-post-image-link img{object-fit:cover}
+.community-post-image-grid .community-post-video{grid-column:1/-1}
