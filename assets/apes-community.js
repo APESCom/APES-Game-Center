@@ -885,7 +885,7 @@
   }
 
   function renderPost(group, post, comments, reactions, media, profiles, manager, member, commentReactions = []) {
-    const card = el("article", "community-post-card");
+    const card = el("article", "community-post-card apes-feed-post-card");
     card.dataset.postId = post.id;
     const head = el("div", "community-post-head");
     const avatar = el("span", "community-person-avatar", initials(profileLabel(post.author_id, profiles)));
@@ -1078,7 +1078,7 @@
         if (!commentReactionMap.has(reaction.comment_id)) commentReactionMap.set(reaction.comment_id, []);
         commentReactionMap.get(reaction.comment_id).push(reaction);
       });
-      let visibleRoots = 3;
+      let visibleRoots = 1;
       const expandedReplies = new Set();
       const replyForms = new Set();
       let commentForm = null;
@@ -1089,7 +1089,7 @@
           expandedReplies.add(comment.parent_id);
         } else {
           rootComments.unshift(comment);
-          visibleRoots = Math.max(visibleRoots, 3);
+          visibleRoots = 1;
         }
         renderThread();
       };
@@ -1172,15 +1172,15 @@
             threadCommentCallbacks));
         });
         if (rootComments.length > visibleRoots) {
-          const more = actionButton("ดูความคิดเห็นเพิ่มเติม (" + (rootComments.length - visibleRoots) + ")", "more-comments", "community-comment-more");
+          const more = actionButton("ดูความคิดเห็นก่อนหน้าอีก " + (rootComments.length - visibleRoots) + " รายการ", "more-comments", "community-comment-more");
           more.addEventListener("click", () => {
-            visibleRoots = Math.min(visibleRoots + 10, rootComments.length);
+            visibleRoots = rootComments.length;
             renderThread();
           });
           thread.append(more);
-        } else if (rootComments.length > 3) {
-          const less = actionButton("ซ่อนความคิดเห็นส่วนเกิน", "less-comments", "community-comment-more");
-          less.addEventListener("click", () => { visibleRoots = 3; renderThread(); });
+        } else if (rootComments.length > 1) {
+          const less = actionButton("ซ่อนความคิดเห็นก่อนหน้า", "less-comments", "community-comment-more");
+          less.addEventListener("click", () => { visibleRoots = 1; renderThread(); });
           thread.append(less);
         }
         if (commentForm) thread.append(commentForm);
