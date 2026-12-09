@@ -145,7 +145,9 @@
     try {
       const statusResult=await client.auth.mfa.recoveryCodes.getStatus();
       let result;
-      if(statusResult.data && Number(statusResult.data.remaining ?? statusResult.data.remaining_count ?? statusResult.data.unused ?? 0)>0) {
+      const hasExistingSet = statusResult.data &&
+        Number(statusResult.data.total ?? statusResult.data.total_count ?? 0) > 0;
+      if(hasExistingSet) {
         if(!window.confirm("การสร้างชุดใหม่จะทำให้รหัสสำรองชุดเก่าที่เหลือใช้ไม่ได้ ต้องการสร้างชุดใหม่หรือไม่?")) {
           await loadSecurity(); return;
         }
