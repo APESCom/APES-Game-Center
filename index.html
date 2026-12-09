@@ -7,7 +7,7 @@
 <meta name="description" content="APES Social — เชื่อมต่อ เล่น และสร้างสรรค์ไปด้วยกัน">
 <title>APES • Home</title>
 <link rel="icon" href="assets/apes-monkey.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/apes-social.css?v=56">
+<link rel="stylesheet" href="assets/apes-social.css?v=57">
 <link rel="stylesheet" href="assets/apes-community.css?v=20">
 <link rel="stylesheet" href="assets/apes-stickers.css?v=1">
 </head>
@@ -25,6 +25,7 @@
     <button class="social-count-chip" id="topFollowersButton" type="button" title="ดูรายชื่อผู้ติดตาม"><b id="topFollowerCount">0</b><small>ผู้ติดตาม</small></button>
     <a class="messenger-top-link" id="messengerTopButton" href="messenger.html" title="เปิด APES Messenger" aria-label="เปิด APES Messenger">✉<span id="messengerUnreadBadge" hidden>0</span></a>
     <button class="profile-pill" id="profileButton" type="button"><span class="avatar" id="topAvatar">A</span><span class="profile-name" id="topName">สมาชิก APES</span><span class="chevron">⌄</span></button>
+    <div class="neo-profile-control neo-mobile-control"><button type="button" class="neo-button neo-launch-button" aria-expanded="false" aria-controls="neoCharacterDisplay">NEO AI <span>✦</span></button><span class="online-dot is-offline neo-status-dot" role="status" aria-label="สถานะปิด"></span></div>
     <button class="icon-button logout" id="logoutButton" type="button" title="ออกจากระบบ" aria-label="ออกจากระบบ">↪</button>
   </div>
 </header>
@@ -34,6 +35,7 @@
     <section class="profile-card">
       <div class="profile-cover" id="profileCover"><img id="coverImage" alt="ภาพหน้าปกโปรไฟล์" hidden><input id="coverFileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden></div>
       <div class="profile-avatar" id="profileAvatar">A</div>
+      <div class="neo-profile-control desktop-neo-control"><button type="button" class="neo-button neo-launch-button" aria-expanded="false" aria-controls="neoCharacterDisplay">NEO AI <span>✦</span></button><span class="online-dot is-offline neo-status-dot" role="status" aria-label="สถานะปิด"></span></div>
       <div class="profile-image-actions"><button class="avatar-edit-button" id="changeAvatarButton" type="button">โปรไฟล์</button><label class="cover-edit-button" for="coverFileInput">ปกหลัง</label></div>
       <input id="avatarFileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
       <p class="avatar-upload-note" id="avatarUploadStatus" aria-live="polite">รูปภาพ JPG, PNG หรือ WebP ขนาดไม่เกิน 2 MB</p>
@@ -208,7 +210,7 @@
 
   <aside class="right-rail">
     <section class="neo-card">
-      <div class="neo-top"><div class="neo-orb">N</div><div><span class="eyebrow">YOUR AI COMPANION</span><h3>NEO AI</h3></div><button type="button" class="neo-button" id="neoLaunchButton" aria-expanded="false" aria-controls="neoCharacterDisplay">เปิด NEO <span>✦</span></button><span class="online-dot is-offline" id="neoStatusDot" role="status" aria-label="สถานะปิด"></span></div>
+      <div class="neo-top"><div class="neo-orb">N</div><div><span class="eyebrow">YOUR AI COMPANION</span><h3>NEO AI</h3></div></div>
       <p>ผู้ช่วยอัจฉริยะประจำชุมชน APES พร้อมช่วยค้นหาและตอบคำถาม</p>
 
     </section>
@@ -259,7 +261,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/apes-route-guard.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
-<script src="assets/apes-social.js?v=45"></script>
+<script src="assets/apes-social.js?v=46"></script>
 <script src="assets/apes-profile.js?v=9"></script>
 <script src="assets/apes-account-security.js?v=1"></script>
 <script src="assets/apes-stickers.js?v=1"></script>
