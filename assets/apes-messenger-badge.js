@@ -73,10 +73,11 @@ function installMessengerDock(){
   restore.dataset.conversationId=data.conversationId||"";
  });
  const minimize=()=>{dock.classList.remove("is-open");restore.classList.add("is-visible")};
+ const close=()=>{dock.classList.remove("is-open");restore.classList.remove("is-visible")};
  launch.addEventListener("click",event=>{event.preventDefault();show()});
  restore.addEventListener("click",show);
  dock.querySelector("#apesDockMin").addEventListener("click",minimize);
- dock.querySelector("#apesDockClose").addEventListener("click",minimize);
+ dock.querySelector("#apesDockClose").addEventListener("click",close);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installMessengerDock,{once:true});
 else installMessengerDock();
