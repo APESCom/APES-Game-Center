@@ -7,7 +7,7 @@
 <meta name="description" content="APES Social — เชื่อมต่อ เล่น และสร้างสรรค์ไปด้วยกัน">
 <title>APES • Social</title>
 <link rel="icon" href="assets/apes-monkey.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/apes-social.css?v=19">
+<link rel="stylesheet" href="assets/apes-social.css?v=20">
 </head>
 <body>
 <header class="topbar">
@@ -146,7 +146,11 @@
   <section class="neo-chat-panel" id="neoChatPanel" hidden aria-label="สนทนากับ NEO">
     <header class="neo-chat-header"><strong>NEO AI</strong><button type="button" id="neoChatHide" aria-label="ย่อหน้าต่างสนทนา">−</button></header>
     <div class="neo-chat-messages" id="neoChatMessages" aria-live="polite"><div class="neo-message neo-message-bot">สวัสดีครับ! ผมนีโอ ผู้ช่วยประจำ APES มีอะไรให้ช่วยไหมครับ?</div></div>
-    <form class="neo-chat-form" id="neoChatForm"><input id="neoChatInput" maxlength="1200" autocomplete="off" placeholder="พิมพ์ข้อความถึงนีโอ..." aria-label="ข้อความถึงนีโอ"><button type="submit" id="neoChatSend">ส่ง</button></form>
+    <div class="neo-attachment-preview" id="neoAttachmentPreview" hidden aria-live="polite"></div>
+    <form class="neo-chat-form" id="neoChatForm">
+      <input id="neoChatFiles" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,.txt,text/csv,.csv" multiple hidden>
+      <button type="button" class="neo-attach-button" id="neoAttachButton" aria-label="แนบไฟล์" title="แนบภาพหรือเอกสาร">📎</button>
+      <input id="neoChatInput" maxlength="1200" autocomplete="off" placeholder="พิมพ์ข้อความถึงนีโอ..." aria-label="ข้อความถึงนีโอ"><button type="submit" id="neoChatSend">ส่ง</button></form>
     <div class="neo-chat-status" id="neoChatStatus">ผู้ช่วย AI พร้อมให้บริการ</div>
   </section>
 
@@ -157,6 +161,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/apes-route-guard.js?v=1"></script>
-<script src="assets/apes-social.js?v=18"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
+<script src="assets/apes-social.js?v=20"></script>
 </body>
 </html>
