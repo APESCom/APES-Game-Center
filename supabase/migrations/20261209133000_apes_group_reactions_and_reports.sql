@@ -56,6 +56,12 @@ create index if not exists community_group_post_reports_status_created_idx
 on public.community_group_post_reports(status,created_at desc);
 create index if not exists community_group_post_reports_reporter_idx
 on public.community_group_post_reports(reporter_id);
+create index if not exists community_group_post_reports_group_idx
+on public.community_group_post_reports(group_id);
+create index if not exists community_group_post_reports_reported_user_idx
+on public.community_group_post_reports(reported_user_id);
+create index if not exists community_group_post_reports_reviewed_by_idx
+on public.community_group_post_reports(reviewed_by);
 
 create or replace function apes_internal.prepare_community_group_post_report()
 returns trigger language plpgsql set search_path=''
