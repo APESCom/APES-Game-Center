@@ -440,3 +440,6 @@
 .community-post-image-link{padding:0;border:0;border-radius:0;cursor:zoom-in}
 .community-post-image-link img{object-fit:cover}
 .community-post-image-grid .community-post-video{grid-column:1/-1}
+
+.community-comment-toggle{min-height:34px;padding:7px 10px;border:0;border-radius:8px;background:rgba(255,255,255,.045);color:#bfd8c7;font-size:10px;font-weight:850}
+.community-comment-toggle:hover{background:rgba(255,255,255,.09)}
