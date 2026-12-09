@@ -428,7 +428,7 @@
     if (!results.length) {
       const empty = document.createElement("p");
       empty.className = "neo-image-search-empty";
-      empty.textContent = "ยังไม่พบภาพจากคำค้นแรกครับ ระบบลองค้นคำพ้องและชื่อวิทยาศาสตร์ให้อัตโนมัติแล้ว ลองเพิ่มรายละเอียด เช่น ไก่ป่าตัวผู้ หรือไก่ป่าในป่า";
+      empty.textContent = "ยังไม่พบภาพที่ตรงกับคำค้นนี้ครับ ลองใช้คำใกล้เคียงหรือเพิ่มรายละเอียดของภาพที่ต้องการ";
       section.append(empty);
     } else {
       const grid = document.createElement("div");
@@ -467,73 +467,88 @@
   };
 
   const expandVideoSearchTerms = query => {
-    let translated = String(query || "").trim();
-    const substitutions = [
-      [/วิดีโอ|วีดีโอ|คลิป|ภาพยนตร์|สารคดี/g, " "],
-      [/ไก่ป่า/g, "red junglefowl"],
-      [/วัดไทย/g, "Thai Buddhist temple"],
-      [/วัด/g, "temple"],
-      [/น้ำตก/g, "waterfall"],
-      [/ช้าง/g, "Asian elephant"],
-      [/เสือ/g, "tiger"],
-      [/ทะเล/g, "sea"],
-      [/ภูเขา/g, "mountain"],
-      [/ป่าไม้|ป่า/g, "forest"],
-      [/แม่น้ำ/g, "river"],
-      [/พระอาทิตย์ตก/g, "sunset"]
-    ];
-    substitutions.forEach(([pattern, replacement]) => { translated = translated.replace(pattern, replacement); });
+    const original = String(query || "").trim();
+    let cleaned = original
+      .replace(/^\s*(?:(?:ช่วย)\s*)?(?:(?:ค้นหา|ค้น|หา|ขอดู|เปิดดู|ดู)\s*)?(?:วิดีโอ|วีดีโอ|คลิป|ภาพยนตร์|หนัง|สารคดี)\s*/i, "")
+      .replace(/^\s*(?:ค้นหาคลิป|ค้นคลิป)\s*/i, "")
+      .replace(/^\s*(?:เรื่อง|เกี่ยวกับ)\s*/i, "")
+      .trim();
+    if (!cleaned) cleaned = original;
+    let translated = cleaned
+      .replace(/ไก่ป่า/g, "red junglefowl")
+      .replace(/วัดไทย/g, "Thai Buddhist temple")
+      .replace(/วัด/g, "temple")
+      .replace(/น้ำตก/g, "waterfall")
+      .replace(/ช้าง/g, "Asian elephant")
+      .replace(/เสือ/g, "tiger")
+      .replace(/ทะเล/g, "sea")
+      .replace(/ภูเขา/g, "mountain")
+      .replace(/ป่าไม้|ป่า/g, "forest")
+      .replace(/แม่น้ำ/g, "river")
+      .replace(/พระอาทิตย์ตก/g, "sunset");
     translated = translated.replace(/\s+/g, " ").trim();
-    const terms = [String(query || "").trim()];
-    if (translated && translated.toLocaleLowerCase() !== terms[0].toLocaleLowerCase()) terms.push(translated);
-    return terms.filter(Boolean);
+    const terms = [cleaned];
+    if (/สามก๊ก|三国演义|三國演義/i.test(cleaned)) {
+      terms.push("Three Kingdoms", "Romance of the Three Kingdoms", "San Guo Yan Yi", "三国演义", "三國演義");
+    } else if (translated && translated.toLocaleLowerCase() !== cleaned.toLocaleLowerCase()) {
+      terms.push(translated);
+    }
+    return [...new Set(terms.filter(Boolean))];
   };
   const cleanVideoMetadata = value => {
     const parsed = new DOMParser().parseFromString(String(value || ""), "text/html");
     return (parsed.body.textContent || "").replace(/\s+/g, " ").trim();
   };
   const searchWikimediaVideos = async query => {
+    const found = [];
+    const seen = new Set();
     for (const term of expandVideoSearchTerms(query)) {
-      const params = new URLSearchParams({
-        action: "query",
-        generator: "search",
-        gsrsearch: term + " filetype:video",
-        gsrnamespace: "6",
-        gsrlimit: "8",
-        prop: "imageinfo",
-        iiprop: "url|mime|extmetadata",
-        iiextmetadatafilter: "LicenseShortName|Artist|Credit",
-        iiurlwidth: "480",
-        format: "json",
-        origin: "*"
-      });
-      const response = await fetch("https://commons.wikimedia.org/w/api.php?" + params.toString(), {
-        headers: { "Accept": "application/json" },
-        signal: AbortSignal.timeout ? AbortSignal.timeout(18000) : undefined
-      });
-      if (!response.ok) throw new Error("Wikimedia Commons ตอบกลับด้วยสถานะ " + response.status);
-      const data = await response.json();
-      if (data.error) throw new Error(data.error.info || "ค้นหาวิดีโอใน Wikimedia ไม่สำเร็จ");
-      const results = Object.values(data.query?.pages || {}).map(page => {
-        const info = page.imageinfo?.[0] || {};
-        const meta = info.extmetadata || {};
-        const src = String(info.url || "");
-        const mime = String(info.mime || (src.toLowerCase().endsWith(".webm") ? "video/webm" : src.toLowerCase().endsWith(".ogv") ? "video/ogg" : src.toLowerCase().endsWith(".mp4") ? "video/mp4" : ""));
-        return {
-          provider: "commons",
-          title: String(page.title || "").replace(/^File:/, ""),
-          src,
-          mime,
-          poster: String(info.thumburl || ""),
-          page: String(info.descriptionurl || ""),
-          artist: cleanVideoMetadata(meta.Artist?.value || meta.Credit?.value || ""),
-          license: cleanVideoMetadata(meta.LicenseShortName?.value || meta.UsageTerms?.value || "")
-        };
-      }).filter(item => item.src.startsWith("https://upload.wikimedia.org/") &&
-        ["video/webm","video/ogg","video/mp4"].includes(item.mime) && item.page);
-      if (results.length) return results;
+      for (const searchText of [term + " filetype:video", term]) {
+        const params = new URLSearchParams({
+          action: "query",
+          generator: "search",
+          gsrsearch: searchText,
+          gsrnamespace: "6",
+          gsrlimit: "20",
+          prop: "imageinfo",
+          iiprop: "url|mime|extmetadata",
+          iiextmetadatafilter: "LicenseShortName|Artist|Credit",
+          iiurlwidth: "480",
+          format: "json",
+          origin: "*"
+        });
+        const response = await fetch("https://commons.wikimedia.org/w/api.php?" + params.toString(), {
+          headers: { "Accept": "application/json" },
+          signal: AbortSignal.timeout ? AbortSignal.timeout(18000) : undefined
+        });
+        if (!response.ok) throw new Error("Wikimedia Commons ตอบกลับด้วยสถานะ " + response.status);
+        const data = await response.json();
+        if (data.error) throw new Error(data.error.info || "ค้นหาวิดีโอใน Wikimedia ไม่สำเร็จ");
+        Object.values(data.query?.pages || {}).forEach(page => {
+          const info = page.imageinfo?.[0] || {};
+          const meta = info.extmetadata || {};
+          const src = String(info.url || "");
+          const mime = String(info.mime || (src.toLowerCase().endsWith(".webm") ? "video/webm" : src.toLowerCase().endsWith(".ogv") ? "video/ogg" : src.toLowerCase().endsWith(".mp4") ? "video/mp4" : ""));
+          const title = String(page.title || "").replace(/^File:/, "");
+          const key = title.toLocaleLowerCase();
+          if (!seen.has(key) && src.startsWith("https://upload.wikimedia.org/") &&
+              ["video/webm","video/ogg","video/mp4"].includes(mime) && info.descriptionurl) {
+            seen.add(key);
+            found.push({
+              provider: "commons", title, src, mime,
+              poster: String(info.thumburl || ""),
+              page: String(info.descriptionurl || ""),
+              artist: cleanVideoMetadata(meta.Artist?.value || meta.Credit?.value || ""),
+              license: cleanVideoMetadata(meta.LicenseShortName?.value || meta.UsageTerms?.value || "")
+            });
+          }
+        });
+        if (found.length >= 8) break;
+        // A plain namespace search is used as a fallback if CirrusSearch's filetype operator misses files.
+      }
+      if (found.length >= 8) break;
     }
-    return [];
+    return found.slice(0, 8);
   };
   const searchInternetArchiveVideos = async query => {
     for (const term of expandVideoSearchTerms(query)) {
@@ -683,9 +698,22 @@
     event.preventDefault();
     const typedMessage = neoChatInput.value.trim();
     if (neoChatSend.disabled) return;
+    const videoCommand = /^(?:ช่วย\s*)?(?:(?:ค้นหา|ค้น|หา|ขอดู|เปิดดู|ดู)\s*)?(?:วิดีโอ|วีดีโอ|คลิป|ภาพยนตร์|หนัง|สารคดี)\s*/i;
+    const imageCommand = /^(?:ช่วย\s*)?(?:(?:ค้นหา|ค้น|หา)\s*)?(?:รูปภาพ|ภาพ|รูป)\s*/i;
+    const explicitVideoIntent = videoCommand.test(typedMessage) || /^(?:ค้นหาคลิป|ค้นคลิป)/i.test(typedMessage);
+    const explicitImageIntent = imageCommand.test(typedMessage);
     const generationMode = neoChatMode === "image";
-    const searchMode = neoChatMode === "search";
-    const videoSearchMode = neoChatMode === "video";
+    let searchMode = neoChatMode === "search";
+    let videoSearchMode = neoChatMode === "video";
+    if (explicitVideoIntent) { searchMode = false; videoSearchMode = true; }
+    else if (explicitImageIntent) { searchMode = true; videoSearchMode = false; }
+    const imageSearchQuery = typedMessage.replace(imageCommand, "").trim() || typedMessage;
+    const videoSearchQuery = typedMessage
+      .replace(videoCommand, "")
+      .replace(/^(?:ค้นหาคลิป|ค้นคลิป)\s*/i, "")
+      .replace(/^(?:เรื่อง|เกี่ยวกับ)\s*/i, "")
+      .trim() || typedMessage;
+
     if (!typedMessage && !neoAttachments.length) {
       if (searchMode) addNeoMessage("assistant", "พิมพ์ชื่อภาพหรือสิ่งที่ต้องการค้นหาก่อนครับ เช่น วัดไทย ไก่ป่า หรือน้ำตก");
       if (videoSearchMode) addNeoMessage("assistant", "พิมพ์ชื่อคลิปที่ต้องการค้นหาก่อนครับ เช่น สารคดีไก่ป่า น้ำตก หรือวัดไทย");
@@ -715,14 +743,14 @@
     neoChatStatus.textContent = generationMode ? "NEO กำลังสร้างภาพ 1K..." : searchMode ? "กำลังค้นหาภาพจาก Wikimedia Commons..." : videoSearchMode ? "กำลังค้นหาคลิปจากคลังวิดีโอฟรี..." : "นีโอกำลังคิด...";
     try {
       if (searchMode) {
-        const results = await searchWikimediaImages(message);
-        addNeoImageSearchResults(message, results);
+        const results = await searchWikimediaImages(imageSearchQuery);
+        addNeoImageSearchResults(imageSearchQuery, results);
         neoChatStatus.textContent = "ค้นหาฟรี · ไม่หัก Gold · พบ " + results.length + " ภาพ";
         return;
       }
       if (videoSearchMode) {
-        const results = await searchFreeVideos(message);
-        addNeoVideoSearchResults(message, results);
+        const results = await searchFreeVideos(videoSearchQuery);
+        addNeoVideoSearchResults(videoSearchQuery, results);
         const total = results.commons.length + results.archive.length;
         neoChatStatus.textContent = "ค้นหาคลิปฟรี · ไม่หัก Gold · พบ " + total + " รายการ";
         return;
