@@ -610,3 +610,54 @@
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;
   overflow:hidden;text-overflow:ellipsis;white-space:normal!important
 }
+
+
+/* APES feed comments: clean white comment panel with dark readable text */
+.apes-feed-comment-thread{
+  display:grid;gap:10px;margin-top:12px;padding:13px;
+  border:1px solid #e2e7e3;border-radius:13px;
+  background:#fff;color:#18221c;box-shadow:0 5px 18px rgba(0,0,0,.12)
+}
+.apes-feed-comment-thread .apes-shared-latest-comment,
+.apes-feed-comment-thread .apes-shared-older-comments{display:grid;gap:8px;min-width:0}
+.apes-feed-comment-thread .community-comment-item,
+.apes-feed-comment-thread .community-comment-reply{
+  min-width:0;padding:9px 10px;border:1px solid #e4e9e5;
+  border-radius:10px;background:#fff;color:#18221c
+}
+.apes-feed-comment-thread .community-comment,
+.apes-feed-comment-thread .community-comment-body{min-width:0;color:#18221c}
+.apes-feed-comment-thread .community-comment-body b,
+.apes-feed-comment-thread .community-comment-body> b{color:#17231b}
+.apes-feed-comment-thread .community-comment-body p{color:#26332a}
+.apes-feed-comment-thread .community-comment-avatar{background:#e8f3eb;color:#1b5734}
+.apes-feed-comment-thread .community-comment-tools,
+.apes-feed-comment-thread .community-comment-tools button,
+.apes-feed-comment-thread .community-comment-more,
+.apes-feed-comment-thread .community-comment-edit,
+.apes-feed-comment-thread .community-comment-delete,
+.apes-feed-comment-thread .community-comment-reply-button{color:#26332a}
+.apes-feed-comment-thread .community-comment-more{
+  padding:7px 11px;border:1px solid #d7e2da;border-radius:8px;
+  background:#f3f7f4;color:#245c3b;font-weight:800;cursor:pointer
+}
+.apes-feed-comment-thread .community-comment-more:hover{background:#e8f2eb}
+.apes-feed-comment-thread .community-comment-form input,
+.apes-feed-comment-thread .community-comment-form textarea{
+  min-width:0;border:1px solid #d5ded8;border-radius:8px;
+  background:#fff;color:#18221c
+}
+.apes-feed-comment-thread .community-comment-form input::placeholder,
+.apes-feed-comment-thread .community-comment-form textarea::placeholder{color:#7a887e}
+.apes-feed-comment-thread .community-soft-button{
+  border:1px solid #d5e2d9;background:#eaf3ed;color:#194b2e
+}
+.apes-feed-comment-thread .apes-shared-latest-comment .community-comment-body p{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;
+  overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere
+}
+.apes-feed-comment-thread .apes-shared-latest-comment .community-comment-sticker{
+  max-height:34px;overflow:hidden
+}
+.apes-feed-comment-thread .community-comment-more[hidden],
+.apes-feed-comment-thread .apes-shared-older-comments[hidden]{display:none}
