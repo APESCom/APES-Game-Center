@@ -412,7 +412,7 @@
         reactionMap.get(reaction.post_id).push(reaction);
       });
       posts.forEach(post => postList.append(renderPost(group, post, commentMap.get(post.id) || [],
-        reactionMap.get(post.id) || [], postMedia.get(post.id) || [], profiles, manager, member)));
+        reactionMap.get(post.id) || [], postMedia.get(post.id) || [], profiles, manager, member, commentReactions)));
     }
     feed.append(postList);
     detail.append(feed);
@@ -520,7 +520,7 @@
     return box;
   }
 
-  function renderPost(group, post, comments, reactions, media, profiles, manager, member) {
+  function renderPost(group, post, comments, reactions, media, profiles, manager, member, commentReactions = []) {
     const card = el("article", "community-post-card");
     card.dataset.postId = post.id;
     const head = el("div", "community-post-head");
