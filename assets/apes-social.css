@@ -486,3 +486,65 @@
 .apes-page-open button{position:relative;z-index:1}
 
 .community-page-open-hint{display:block;margin-top:7px;color:#83dbaa;font-size:9px;font-weight:850}
+
+
+/* NEO AIR emerald surfaces — keep the global page canvas deep green */
+:root{
+  --panel:#174b31;
+  --panel2:#1d603c;
+  --line:rgba(145,255,184,.19);
+  --shadow:0 16px 40px rgba(0,0,0,.24);
+}
+.profile-card,.rail-card,.right-card,.neo-card,
+.card:not(.community-post-card):not(.apes-feed-post-card){
+  border-color:rgba(125,255,173,.24);
+  background:linear-gradient(148deg,#1b6841 0%,#155334 54%,#103e29 100%);
+  box-shadow:0 12px 30px rgba(0,0,0,.22),inset 0 1px 0 rgba(202,255,219,.055);
+}
+.ad-card{
+  border-color:rgba(119,255,169,.27);
+  background:radial-gradient(circle at 50% 20%,rgba(80,255,155,.19),transparent 42%),linear-gradient(145deg,#1b6840,#10432b);
+}
+.welcome-strip{
+  border-color:rgba(126,255,174,.3);
+  background:radial-gradient(circle at 82% 48%,rgba(99,255,160,.2),transparent 28%),radial-gradient(circle at 18% 10%,rgba(91,255,163,.18),transparent 38%),linear-gradient(115deg,#1b7044,#12462d 72%);
+}
+.section-tabs{
+  border-color:rgba(126,255,174,.22);
+  background:linear-gradient(145deg,#174c31,#103a25);
+}
+.section-tab:hover{background:rgba(73,224,133,.19);color:#effff4}
+.section-tab.active{
+  background:linear-gradient(135deg,#8bffb5,#35d77c);
+  color:#07331c;
+  box-shadow:0 5px 20px rgba(42,226,117,.22);
+}
+.composer,.feature-game,.mini-game,.community-card,.page-feature,.market-card{
+  border-color:rgba(126,255,174,.23);
+  background:linear-gradient(148deg,#1a613b,#12472d 72%,#0e3925);
+}
+.community-cover{
+  background:radial-gradient(circle at 50% 30%,#36a96b,#12462d)!important;
+}
+.cover-tech{background:radial-gradient(circle at 50% 30%,#50c981,#145033)}
+.sticker-art{background:radial-gradient(circle at 50% 40%,rgba(103,255,165,.22),transparent 66%),#12432b}
+.game-visual{background:radial-gradient(circle,rgba(91,255,158,.2),transparent 55%),linear-gradient(145deg,#1b6840,#103824)}
+.neo-card{
+  background:radial-gradient(circle at 90% 5%,rgba(111,255,166,.22),transparent 38%),linear-gradient(145deg,#1d7044,#10432a);
+}
+.quick-icon{background:#236e45}
+.soft-button,.neo-button,.outline-link,.avatar-edit-button{
+  border-color:rgba(133,255,177,.38);
+  background:rgba(64,218,124,.15);
+  color:#aaffc7;
+}
+.soft-button:hover,.avatar-edit-button:hover{background:rgba(73,235,137,.24);border-color:#70f5a4}
+.primary-button{
+  background:linear-gradient(135deg,#a0ffc1,#42df85);
+  color:#07321b;
+  box-shadow:0 6px 20px rgba(44,224,119,.2);
+}
+.primary-button:hover{filter:brightness(1.06)}
+.post-tags span{background:rgba(62,220,124,.16);color:#9dffc0}
+.market-art.sticker-art-large{background:radial-gradient(circle,rgba(88,255,157,.25),transparent 70%),#145033}
+.profile-card .profile-stats,.quick-link,.trend-item{border-color:rgba(154,255,190,.17)}
