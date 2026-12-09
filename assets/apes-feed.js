@@ -302,17 +302,14 @@
       del.addEventListener("click",()=>deletePost(post,card));head.append(del);
     }
     card.append(head);
-    // Match group posts: author header on the green outer card,
-    // with post content/media/actions inside the white content panel.
-    const contentPanel=node("div","community-post-content-panel");
-    if(post.body)contentPanel.append(node("p","apes-feed-post-body community-post-body",post.body));
-    if(media.length)contentPanel.append(renderMedia(media));
+    if(post.body)card.append(node("p","apes-feed-post-body",post.body));
+    if(media.length)card.append(renderMedia(media));
     if(post.post_type==="live"&&post.live_status==="live") {
       const isHost = post.author_id === user?.id;
       const join=node("button","apes-feed-join-live",isHost?"▶ กลับเข้าห้องไลฟ์":"▶ เข้าชมไลฟ์สด");
-      join.type="button";join.addEventListener("click",()=>joinLive(post,isHost));contentPanel.append(join);
+      join.type="button";join.addEventListener("click",()=>joinLive(post,isHost));card.append(join);
     }
-    if(post.post_type==="live"&&post.live_status==="ended")contentPanel.append(node("p","apes-feed-live-ended","การถ่ายทอดสดนี้สิ้นสุดแล้ว"));
+    if(post.post_type==="live"&&post.live_status==="ended")card.append(node("p","apes-feed-live-ended","การถ่ายทอดสดนี้สิ้นสุดแล้ว"));
 
     const actions=node("div","apes-feed-post-actions community-post-actions");
     const reactionControl=window.apesPostInteractions?.createReactionControl({
@@ -337,8 +334,7 @@
       } else {commentPanel.remove();commentPanel=null;}
     });
     actions.append(commentsButton);
-    contentPanel.append(actions);
-    card.append(contentPanel);
+    card.append(actions);
     return card;
   }
   async function deletePost(post,card) {
