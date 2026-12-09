@@ -324,3 +324,7 @@
 .apes-profile-clickable:hover{color:var(--green)!important;text-decoration:underline}
 @media(max-width:900px){.page-grid{grid-template-columns:210px minmax(0,1fr);gap:14px}.right-rail{display:none}}
 @media(max-width:640px){.page-grid{width:calc(100% - 20px);grid-template-columns:1fr;margin-top:12px}.left-rail{position:static}.profile-card{max-width:none}.profile-cover{height:100px}.profile-stats{max-width:280px;margin-left:auto;margin-right:auto}.profile-contact-panel,.apes-profile-search{max-width:420px;margin-left:auto;margin-right:auto}.apes-profile-dialog{max-height:90vh}.apes-view-cover{height:130px}}
+
+.profile-friend-requests{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin:8px 0 0;padding:6px 8px;border:1px solid rgba(95,181,220,.22);border-radius:8px;background:rgba(65,144,190,.08);color:#a9d6ec;font-size:9px;font-weight:850}
+.profile-friend-requests b{min-width:18px;padding:2px 5px;border-radius:999px;background:rgba(95,181,220,.2);color:#d4f0ff;font-size:9px}
+.profile-friend-requests:hover{background:rgba(65,144,190,.17)}
