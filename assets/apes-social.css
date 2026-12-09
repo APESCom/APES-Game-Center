@@ -137,3 +137,13 @@
 /* NEO companion resized to two-thirds of its previous display size. */
 .neo-floating-layer{width:min(107px,14.22vw);min-width:67px}
 .neo-floating-layer .neo-character-image{max-width:107px;max-height:18.67vh}
+
+/* NEO attachment controls and file preview */
+.neo-chat-form{align-items:center}
+.neo-attach-button{flex:0 0 36px;width:36px;height:36px;border:1px solid #35664b;border-radius:9px;background:#102c1d;color:#c9f5d9;font-size:19px;cursor:pointer}
+.neo-attach-button:hover{background:#1a5034}
+.neo-attachment-preview{display:flex;flex-wrap:wrap;gap:5px;padding:7px 9px 2px;border-top:1px solid #254d37;max-height:92px;overflow:auto}
+.neo-attachment-preview[hidden]{display:none}
+.neo-attachment-chip{display:flex;align-items:center;gap:6px;max-width:100%;padding:4px 7px;border:1px solid #35664b;border-radius:8px;background:#102c1d;color:#d8f7e3;font-size:10px}
+.neo-attachment-chip span{overflow-wrap:anywhere}
+.neo-attachment-chip button{border:0;background:transparent;color:#ffb7b7;font-size:16px;cursor:pointer}
