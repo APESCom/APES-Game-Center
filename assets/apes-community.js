@@ -790,14 +790,45 @@
   async function toggleReaction(postId, currentReaction, nextReaction, button) {
     if (!user) { notify("กรุณาเข้าสู่ระบบก่อน"); return; }
     button.disabled = true;
-    const response = nextReaction === null
-      ? await client.from("community_group_post_reactions").delete()
+    const table = client.from("community_group_post_reactions");
+    let response;
+
+    if (nextReaction === null) {
+      response = await table.delete()
+        .eq("post_id", postId).eq("user_id", user.id);
+    } else if (currentReaction) {
+      // The authenticated role is intentionally allowed to UPDATE only the
+      // reaction column. Avoid upsert here because its conflict path can try
+      // to update post_id/user_id too, which are deliberately not writable.
+      response = await table.update({ reaction: nextReaction })
+        .eq("post_id", postId).eq("user_id", user.id)
+        .select("reaction").maybeSingle();
+
+      // Recover if this view was stale and the existing reaction was removed
+      // in another tab before the update reached the database.
+      if (!response.error && !response.data) {
+        response = await table.insert({
+          post_id: postId, user_id: user.id, reaction: nextReaction
+        });
+      }
+    } else {
+      response = await table.insert({
+        post_id: postId, user_id: user.id, reaction: nextReaction
+      });
+
+      // A second tab may have created the row after this page was rendered.
+      // In that case, update only the permitted reaction column.
+      if (response.error?.code === "23505") {
+        response = await table.update({ reaction: nextReaction })
           .eq("post_id", postId).eq("user_id", user.id)
-      : await client.from("community_group_post_reactions").upsert(
-          { post_id: postId, user_id: user.id, reaction: nextReaction },
-          { onConflict: "post_id,user_id" }
-        );
-    if (response.error) notify("บันทึกความรู้สึกไม่สำเร็จ: " + response.error.message);
+          .select("reaction").maybeSingle();
+      }
+    }
+
+    if (response.error) {
+      console.error("APES reaction write failed:", response.error);
+      notify("บันทึกความรู้สึกไม่สำเร็จ: " + response.error.message);
+    }
     await loadGroup(activeGroupId);
   }
 
