@@ -1196,30 +1196,6 @@
       window.location.hash = "group=" + encodeURIComponent(groupId);
     }
   });
-  $("previewPost").addEventListener("click", () => {
-    const text = $("postText").value.trim();
-    if (!text) { toast("พิมพ์ข้อความก่อนแสดงตัวอย่างโพสต์"); $("postText").focus(); return; }
-    const userName = $("topName").textContent;
-    const card = document.createElement("article");
-    card.className = "post-card card searchable";
-    const head = document.createElement("div"); head.className = "post-head";
-    const avatar = document.createElement("div"); avatar.className = "avatar";
-    const avatarImage = currentUser?.user_metadata?.avatar_url;
-    if (avatarImage) { const img=document.createElement("img"); img.src=avatarImage; img.alt=""; avatar.append(img); avatar.classList.add("has-avatar-image"); }
-    else avatar.textContent = initials(userName);
-    const author = document.createElement("div"); author.className = "post-author";
-    const name = document.createElement("b"); name.textContent = userName;
-    const meta = document.createElement("span"); meta.textContent = "ตัวอย่างโพสต์ · ยังไม่เผยแพร่";
-    author.append(name,meta); head.append(avatar,author);
-    const body = document.createElement("div"); body.className = "post-body";
-    const paragraph = document.createElement("p"); paragraph.textContent = text; body.append(paragraph);
-    const actions = document.createElement("div"); actions.className = "post-actions";
-    const note = document.createElement("span"); note.className = "post-reach"; note.textContent = "แสดงเฉพาะตัวอย่างในหน้านี้";
-    actions.append(note); card.append(head,body,actions);
-    $("feedList").prepend(card); $("postText").value = "";
-    $("postNotice").textContent = "เพิ่มตัวอย่างไว้ด้านบนแล้ว — ยังไม่ได้บันทึกหรือเผยแพร่ไปยังสมาชิกคนอื่น";
-    toast("แสดงตัวอย่างโพสต์แล้ว");
-  });
   $("globalSearch").addEventListener("input", event => {
     const term = event.target.value.trim().toLowerCase();
     const active = document.querySelector(".view-panel.active");
