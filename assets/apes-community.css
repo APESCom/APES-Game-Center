@@ -396,3 +396,15 @@
 .community-video-preview{background:#020806}
 .community-post-video{display:block;width:100%;max-height:480px;min-width:0;aspect-ratio:16/9;object-fit:contain;border:1px solid rgba(117,162,130,.2);border-radius:10px;background:#020806}
 @media(max-width:420px){.community-post-video{border-radius:8px;max-height:320px}}
+
+
+/* APES group cover reposition controls */
+.community-cover-actions{position:absolute;top:12px;right:12px;z-index:4;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+.community-cover-actions .community-group-image-button{position:relative;top:auto;right:auto}
+.community-cover-save-button,.community-cover-cancel-button{min-height:32px;padding:7px 10px;border:1px solid rgba(255,255,255,.25);border-radius:9px;background:rgba(8,32,19,.9);color:#effff4;font-size:10px;font-weight:900;cursor:pointer;backdrop-filter:blur(8px)}
+.community-cover-save-button{border-color:rgba(75,227,148,.45);background:rgba(18,91,52,.94);color:#eafff1}
+.community-cover-cancel-button{background:rgba(33,38,35,.92)}
+.community-cover-drag-hint{position:absolute;left:12px;bottom:12px;padding:7px 10px;border:1px solid rgba(255,255,255,.25);border-radius:9px;background:rgba(4,17,10,.82);color:#fff;font-size:10px;font-weight:800;pointer-events:none}
+.community-cover-actions [hidden],.community-cover-drag-hint[hidden]{display:none!important}
+.community-group-cover.is-repositioning .community-group-cover-photo{cursor:grab;user-select:none;-webkit-user-drag:none}
+@media(max-width:430px){.community-cover-actions{top:8px;right:8px;max-width:calc(100% - 16px);gap:4px}.community-cover-actions .community-group-image-button{top:auto;right:auto;padding:6px 8px;font-size:9px}.community-cover-save-button,.community-cover-cancel-button{min-height:30px;padding:6px 8px;font-size:9px}.community-cover-drag-hint{left:8px;bottom:8px;font-size:9px}}
