@@ -241,7 +241,80 @@
     neoLaunchButton.querySelector("span").textContent = "✦";
     saveNeoVisibility(false);
   };
+
   neoCloseButton.addEventListener("click", hideNeo);
+
+  // Drag NEO with mouse or touch; remember its position on this device.
+  const neoPositionKey = "apes-neo-position-v2";
+  const neoCharacterImage = neoCharacterDisplay.querySelector(".neo-character-image");
+  let neoDragPointerId = null;
+  let neoDragStartX = 0;
+  let neoDragStartY = 0;
+  let neoDragOriginX = 0;
+  let neoDragOriginY = 0;
+  let neoDragMoved = false;
+  let neoSuppressClickUntil = 0;
+
+  const clampNeoPosition = (left, top) => {
+    const rect = neoCharacterDisplay.getBoundingClientRect();
+    return {
+      left: Math.max(0, Math.min(left, Math.max(0, window.innerWidth - rect.width))),
+      top: Math.max(0, Math.min(top, Math.max(0, window.innerHeight - rect.height)))
+    };
+  };
+  const setNeoPosition = (left, top, persist = true) => {
+    const point = clampNeoPosition(left, top);
+    neoCharacterDisplay.style.left = point.left + "px";
+    neoCharacterDisplay.style.top = point.top + "px";
+    neoCharacterDisplay.style.right = "auto";
+    neoCharacterDisplay.style.bottom = "auto";
+    if (persist) {
+      try { localStorage.setItem(neoPositionKey, JSON.stringify(point)); } catch (error) {}
+    }
+  };
+  const restoreNeoPosition = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(neoPositionKey) || "null");
+      if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+        requestAnimationFrame(() => setNeoPosition(saved.left, saved.top, false));
+      }
+    } catch (error) {}
+  };
+  restoreNeoPosition();
+
+  neoCharacterImage.addEventListener("pointerdown", event => {
+    if (event.button !== undefined && event.button !== 0) return;
+    const rect = neoCharacterDisplay.getBoundingClientRect();
+    neoDragPointerId = event.pointerId;
+    neoDragStartX = event.clientX;
+    neoDragStartY = event.clientY;
+    neoDragOriginX = rect.left;
+    neoDragOriginY = rect.top;
+    neoDragMoved = false;
+    neoCharacterImage.setPointerCapture(event.pointerId);
+  });
+  neoCharacterImage.addEventListener("pointermove", event => {
+    if (neoDragPointerId !== event.pointerId) return;
+    const dx = event.clientX - neoDragStartX;
+    const dy = event.clientY - neoDragStartY;
+    if (!neoDragMoved && Math.hypot(dx, dy) < 5) return;
+    neoDragMoved = true;
+    setNeoPosition(neoDragOriginX + dx, neoDragOriginY + dy);
+  });
+  const finishNeoDrag = event => {
+    if (neoDragPointerId !== event.pointerId) return;
+    if (neoDragMoved) neoSuppressClickUntil = Date.now() + 500;
+    neoDragPointerId = null;
+  };
+  neoCharacterImage.addEventListener("pointerup", finishNeoDrag);
+  neoCharacterImage.addEventListener("pointercancel", finishNeoDrag);
+  window.addEventListener("resize", () => {
+    if (neoCharacterDisplay.style.left && neoCharacterDisplay.style.top) {
+      const left = parseFloat(neoCharacterDisplay.style.left) || 0;
+      const top = parseFloat(neoCharacterDisplay.style.top) || 0;
+      setNeoPosition(left, top);
+    }
+  });
 
   // NEO chat uses the existing secured Supabase Edge Function; provider credentials stay server-side.
   const neoChatPanel = $("neoChatPanel");
@@ -362,6 +435,7 @@
   neoLaunchButton.addEventListener("dblclick", openNeoChat);
   neoCharacterDisplay.addEventListener("click", (event) => {
     if (event.target.closest("#neoCloseButton")) return;
+    if (Date.now() < neoSuppressClickUntil) { event.preventDefault(); event.stopPropagation(); return; }
     openNeoChat();
   });
   const addNeoGeneratedImage = (mimeType, base64) => {
