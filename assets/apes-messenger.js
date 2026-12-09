@@ -279,5 +279,130 @@ function subscribeMemberships(){
  db.channel("apes-messenger-members-"+state.user.id).on("postgres_changes",{event:"*",schema:"public",table:"apes_conversation_members",filter:"user_id=eq."+state.user.id},()=>loadConversations()).subscribe();
 }
 window.addEventListener("beforeunload",()=>{if(state.channel)db.removeChannel(state.channel)});
+
+/* WebRTC voice/video calls. Signaling is restricted to conversation members via private Realtime topics. */
+const callState={channel:null,pc:null,local:null,remote:null,callId:null,role:null,kind:null,conversationId:null,otherId:null,pendingIce:[],muted:false,cameraOff:false,timer:null};
+const callTopic=id=>"apes-call:"+id;
+const callSend=async(event,payload={})=>{
+ if(!callState.channel)throw new Error("ช่องสัญญาณการโทรยังไม่พร้อม");
+ const result=await callState.channel.send({type:"broadcast",event,payload:{...payload,callId:callState.callId,from:state.user.id}});
+ if(result!=="ok")throw new Error("ส่งสัญญาณการโทรไม่สำเร็จ");
+};
+const callVisible=()=>{ $("apesCallDialog").hidden=false; };
+const callStatus=value=>{$("apesCallStatus").textContent=value;};
+const callSetupMedia=async(kind)=>{
+ const constraints=kind==="video"?{audio:true,video:{facingMode:"user",width:{ideal:640},height:{ideal:480}}}:{audio:true,video:false};
+ return navigator.mediaDevices.getUserMedia(constraints);
+};
+const callAttachLocal=stream=>{
+ $("apesLocalVideo").srcObject=stream;
+ $("apesLocalVideo").style.display=callState.kind==="video"?"block":"none";
+ $("apesCallCamera").hidden=callState.kind!=="video";
+};
+const callBuildPeer=()=>{
+ const pc=new RTCPeerConnection({iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}]});
+ callState.pc=pc;
+ callState.remote=new MediaStream();
+ $("apesRemoteVideo").srcObject=callState.remote;
+ $("apesRemoteVideo").style.display=callState.kind==="video"?"block":"none";
+ $("apesCallAvatar").hidden=callState.kind==="video";
+ callState.local.getTracks().forEach(track=>pc.addTrack(track,callState.local));
+ pc.ontrack=event=>event.streams[0]?.getTracks().forEach(track=>{if(!callState.remote.getTracks().some(t=>t.id===track.id))callState.remote.addTrack(track)});
+ pc.onicecandidate=event=>{if(event.candidate)callSend("ice",{candidate:event.candidate.toJSON()}).catch(showError)};
+ pc.onconnectionstatechange=()=>{if(pc.connectionState==="connected"){callStatus("เชื่อมต่อแล้ว")}else if(["failed","disconnected"].includes(pc.connectionState)){callStatus("การเชื่อมต่อขัดข้อง");if(pc.connectionState==="failed")toast("เชื่อมต่อสายไม่ได้ เครือข่ายอาจต้องใช้ TURN server")}else if(pc.connectionState==="closed"){callStatus("สิ้นสุดการโทร")}};
+ return pc;
+};
+const callFlushIce=async()=>{if(!callState.pc?.remoteDescription)return;for(const candidate of callState.pendingIce.splice(0)){try{await callState.pc.addIceCandidate(candidate)}catch(error){console.warn("ICE candidate:",error)}}};
+const callEnd=async(notify=true)=>{
+ if(callState.timer)clearTimeout(callState.timer);
+ if(notify&&callState.channel&&callState.callId){try{await callSend("end")}catch(error){}}
+ if(callState.pc){callState.pc.ontrack=null;callState.pc.close()}
+ callState.local?.getTracks().forEach(t=>t.stop());
+ if(callState.channel)await db.removeChannel(callState.channel);
+ Object.assign(callState,{channel:null,pc:null,local:null,remote:null,callId:null,role:null,kind:null,conversationId:null,otherId:null,pendingIce:[],muted:false,cameraOff:false,timer:null});
+ $("apesRemoteVideo").srcObject=null;$("apesLocalVideo").srcObject=null;$("apesCallDialog").hidden=true;
+ $("apesCallAccept").hidden=true;$("apesCallDecline").hidden=true;$("apesCallMute").hidden=false;$("apesCallCamera").hidden=false;
+ $("apesCallMute").textContent="ปิดไมค์";$("apesCallCamera").textContent="ปิดกล้อง";
+ $("voiceCallButton").disabled=false;$("videoCallButton").disabled=false;
+};
+const callJoin=async(conversationId,handler)=>{
+ const channel=db.channel(callTopic(conversationId),{config:{private:true,broadcast:{ack:true,self:false}}});
+ ["invite","accept","reject","offer","answer","ice","end"].forEach(event=>channel.on("broadcast",{event},({payload})=>handler(event,payload||{})));
+ await new Promise((resolve,reject)=>channel.subscribe(status=>{if(status==="SUBSCRIBED")resolve();if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")reject(new Error("เชื่อมต่อระบบโทรไม่สำเร็จ"))}));
+ return channel;
+};
+const callCreateOffer=async()=>{
+ const pc=callBuildPeer();const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+ await callSend("offer",{description:pc.localDescription.toJSON()});callStatus("กำลังเรียก...");
+};
+const callStart=async(kind)=>{
+ const c=state.selected;
+ if(!c||c.conversation_type!=="direct"||c.request_status!=="accepted"){toast("การโทรใช้ได้เฉพาะแชทส่วนตัวที่ยอมรับแล้ว");return}
+ if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){toast("อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับการโทร");return}
+ const other=c.members.find(m=>m.user_id!==state.user.id);if(!other){toast("ไม่พบสมาชิกปลายทาง");return}
+ $("voiceCallButton").disabled=true;$("videoCallButton").disabled=true;
+ try{
+  callState.callId=crypto.randomUUID();callState.role="caller";callState.kind=kind;callState.conversationId=c.id;callState.otherId=other.user_id;
+  callState.local=await callSetupMedia(kind);callAttachLocal(callState.local);
+  $("apesCallTitle").textContent=conversationName(c);$("apesCallAvatar").textContent=initials(conversationName(c));callVisible();callStatus("กำลังเรียก...");
+  callState.channel=await callJoin(c.id,async(event,p)=>{
+   if(p.callId!==callState.callId||p.from===state.user.id)return;
+   if(event==="accept"&&callState.role==="caller"){if(callState.timer)clearTimeout(callState.timer);await callCreateOffer()}
+   if(event==="reject"||event==="end"){toast(event==="reject"?"อีกฝ่ายปฏิเสธสาย":"การโทรสิ้นสุดแล้ว");await callEnd(false)}
+   if(event==="answer"&&callState.role==="caller"&&callState.pc){await callState.pc.setRemoteDescription(p.description);await callFlushIce();callStatus("กำลังเชื่อมต่อ...")}
+   if(event==="ice"&&callState.pc&&p.candidate){const candidate=new RTCIceCandidate(p.candidate);if(callState.pc.remoteDescription)await callState.pc.addIceCandidate(candidate);else callState.pendingIce.push(candidate)}
+  });
+  await callSend("invite",{kind,displayName:profile(state.user.id).display_name});
+  callState.timer=setTimeout(()=>{if(callState.role==="caller"){toast("ไม่มีผู้รับสาย");callEnd(true)}},45000);
+ }catch(error){await callEnd(false);showError(error,"เริ่มโทรไม่สำเร็จ ตรวจสอบสิทธิ์ไมโครโฟน/กล้อง")}
+};
+const callAccept=async()=>{
+ try{
+  $("apesCallAccept").disabled=true;callState.local=await callSetupMedia(callState.kind);callAttachLocal(callState.local);
+  $("apesCallAccept").hidden=true;$("apesCallDecline").hidden=true;$("apesCallMute").hidden=false;$("apesCallHangup").hidden=false;
+  await callSend("accept");callStatus("กำลังเชื่อมต่อ...");
+ }catch(error){showError(error,"ไม่สามารถเปิดไมโครโฟนหรือกล้องได้");await callEnd(true)}
+ finally{$("apesCallAccept").disabled=false}
+};
+const callDecline=async()=>{try{await callSend("reject")}catch(error){}await callEnd(false)};
+$("voiceCallButton").addEventListener("click",()=>callStart("audio"));
+$("videoCallButton").addEventListener("click",()=>callStart("video"));
+$("apesCallAccept").addEventListener("click",callAccept);
+$("apesCallDecline").addEventListener("click",callDecline);
+$("apesCallHangup").addEventListener("click",()=>callEnd(true));
+$("apesCallClose").addEventListener("click",()=>callEnd(true));
+$("apesCallMute").addEventListener("click",()=>{
+ callState.muted=!callState.muted;callState.local?.getAudioTracks().forEach(t=>t.enabled=!callState.muted);
+ $("apesCallMute").textContent=callState.muted?"เปิดไมค์":"ปิดไมค์";
+});
+$("apesCallCamera").addEventListener("click",()=>{
+ callState.cameraOff=!callState.cameraOff;callState.local?.getVideoTracks().forEach(t=>t.enabled=!callState.cameraOff);
+ $("apesCallCamera").textContent=callState.cameraOff?"เปิดกล้อง":"ปิดกล้อง";
+});
+const callWatchConversation=async c=>{
+ if(!c||c.conversation_type!=="direct"||c.request_status!=="accepted")return;
+ const old=callState.channel;if(old)await db.removeChannel(old);
+ try{
+  callState.channel=await callJoin(c.id,async(event,p)=>{
+   if(p.from===state.user.id)return;
+   if(event==="invite"&&!callState.callId){
+    callState.callId=p.callId;callState.role="callee";callState.kind=p.kind==="video"?"video":"audio";callState.conversationId=c.id;callState.otherId=p.from;
+    $("apesCallTitle").textContent=conversationName(c);$("apesCallAvatar").textContent=initials(conversationName(c));
+    $("apesCallAccept").hidden=false;$("apesCallDecline").hidden=false;$("apesCallHangup").hidden=true;$("apesCallMute").hidden=true;$("apesCallCamera").hidden=true;
+    callVisible();callStatus(callState.kind==="video"?"สายวิดีโอเข้า":"สายเสียงเข้า");
+   }else if(p.callId===callState.callId){
+    if(event==="offer"&&callState.role==="callee"){
+     callState.pc=callBuildPeer();await callState.pc.setRemoteDescription(p.description);await callFlushIce();
+     const answer=await callState.pc.createAnswer();await callState.pc.setLocalDescription(answer);await callSend("answer",{description:callState.pc.localDescription.toJSON()});
+    }
+    if(event==="ice"&&callState.pc&&p.candidate){const candidate=new RTCIceCandidate(p.candidate);if(callState.pc.remoteDescription)await callState.pc.addIceCandidate(candidate);else callState.pendingIce.push(candidate)}
+    if(event==="reject"||event==="end"){toast("การโทรสิ้นสุดแล้ว");await callEnd(false)}
+   }
+  });
+ }catch(error){console.warn("Call listener unavailable:",error)}
+};
+const previousOpenConversation=openConversation;
+openConversation=async id=>{await previousOpenConversation(id);const c=state.selected;if(c?.conversation_type==="direct"&&c.request_status==="accepted"){ $("voiceCallButton").disabled=false;$("videoCallButton").disabled=false;await callWatchConversation(c)}else{$("voiceCallButton").disabled=true;$("videoCallButton").disabled=true}};
+
 boot().catch(error=>showError(error,"เริ่มต้น APES Messenger ไม่สำเร็จ"));
 })();
