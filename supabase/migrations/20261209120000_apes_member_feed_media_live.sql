@@ -18,14 +18,20 @@ create index if not exists community_feed_posts_created_idx on public.community_
 create index if not exists community_feed_posts_author_idx on public.community_feed_posts(author_id,created_at desc);
 create index if not exists community_feed_posts_live_idx on public.community_feed_posts(live_status,created_at desc) where post_type='live';
 alter table public.community_feed_posts enable row level security;
-grant select,insert,update,delete on public.community_feed_posts to authenticated;
+grant select,insert,delete on public.community_feed_posts to authenticated;
+revoke update on table public.community_feed_posts from authenticated;
+grant update (live_status, updated_at) on table public.community_feed_posts to authenticated;
+create unique index if not exists community_feed_one_active_live_per_author_idx
+  on public.community_feed_posts(author_id)
+  where post_type='live' and live_status='live';
 create policy "Members read accessible APES feed posts" on public.community_feed_posts for select to authenticated
 using (author_id=(select auth.uid()) or audience='public' or (audience='friends' and apes_internal.is_profile_friend(author_id)));
 create policy "Members create their own APES feed posts" on public.community_feed_posts for insert to authenticated
 with check (
   author_id=(select auth.uid())
-  and ((post_type='post' and live_room_name is null and live_status is null)
-    or (post_type='live' and live_room_name is not null and live_status='live'))
+  and post_type='post'
+  and live_room_name is null
+  and live_status is null
 );
 create policy "Authors update their own APES feed posts" on public.community_feed_posts for update to authenticated
 using (author_id=(select auth.uid())) with check (author_id=(select auth.uid()));
@@ -152,12 +158,32 @@ set search_path = ''
 as $function$
 declare v_count integer;
 begin
+  perform 1 from public.community_feed_posts where id = new.post_id for update;
+  if not found then raise exception 'feed_post_not_found'; end if;
   select count(*) into v_count from public.community_feed_post_media where post_id = new.post_id;
   if v_count >= 5 then raise exception 'feed_media_limit_reached'; end if;
-  if new.byte_size > 52428800 then raise exception 'feed_media_file_too_large'; end if;
+  if new.mime_type in ('image/jpeg','image/png','image/webp') and new.byte_size > 5242880 then
+    raise exception 'feed_image_file_too_large';
+  end if;
+  if new.mime_type in ('video/mp4','video/webm') and new.byte_size > 52428800 then
+    raise exception 'feed_video_file_too_large';
+  end if;
   return new;
 end;
 $function$;
+
 drop trigger if exists enforce_feed_media_limit_before_insert on public.community_feed_post_media;
 create trigger enforce_feed_media_limit_before_insert before insert on public.community_feed_post_media
 for each row execute function apes_internal.enforce_feed_media_limit();
+
+-- Allow connected APES members to receive new feed posts without reloading the page.
+do $publication$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname='supabase_realtime' and schemaname='public' and tablename='community_feed_posts'
+  ) then
+    alter publication supabase_realtime add table public.community_feed_posts;
+  end if;
+end;
+$publication$;
