@@ -331,3 +331,40 @@
 
 .apes-friend-reject{background:rgba(214,86,86,.12);color:#ffc4c4;border:1px solid rgba(214,86,86,.24)!important}
 .apes-friend-reject:hover{background:rgba(214,86,86,.2)}
+
+
+/* Single-save contacts editor */
+.apes-contact-bulk-form{display:grid;gap:11px}
+.apes-contact-edit-row{padding:8px;border:1px solid rgba(237,142,211,.12);border-radius:9px;background:rgba(4,19,12,.22)}
+.apes-contact-edit-row input{min-height:35px}
+.apes-contact-bulk-save{width:100%;min-height:38px;border:0;border-radius:9px;background:linear-gradient(135deg,#60e8a0,#18b66c);color:#062214;font-size:11px;font-weight:950}
+.apes-contact-bulk-save:disabled{opacity:.55;cursor:wait}
+.apes-contact-edit-row .apes-privacy-select:disabled{opacity:.4}
+.apes-security-open-button{display:flex;align-items:center;justify-content:space-between;gap:7px;width:100%;margin:11px 0 0;padding:9px 10px;border:1px solid rgba(246,201,75,.25);border-radius:9px;background:rgba(246,201,75,.07);color:#f4d778;font-size:10px;font-weight:850}
+.apes-security-open-button:hover{background:rgba(246,201,75,.13)}
+.apes-security-layer{position:fixed;inset:0;z-index:240;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,7,4,.8);backdrop-filter:blur(8px)}
+.apes-security-layer[hidden]{display:none}
+.apes-security-dialog{width:min(520px,96vw);max-height:90vh;overflow:auto;border:1px solid rgba(246,201,75,.28);border-radius:18px;background:linear-gradient(155deg,#163a27,#071b11);box-shadow:0 24px 80px #000c;padding:16px}
+.apes-security-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+.apes-security-dialog>header small{font-size:9px;letter-spacing:2px;color:#dfbc55;font-weight:900}
+.apes-security-dialog>header h2{margin:3px 0 0;font-size:18px;color:#f5e0a0}
+.apes-security-close{width:34px;height:34px;border:1px solid #ffffff22;border-radius:50%;background:#0a2417;color:white;font-size:22px}
+.apes-security-block{padding:13px;margin:10px 0;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(0,0,0,.13)}
+.apes-security-block h3{margin:0 0 8px;font-size:13px;color:#dcf6e4}
+.apes-security-state{font-size:11px;color:#f4d778;line-height:1.6}
+.apes-security-state.is-on{color:#70efa9}
+.apes-security-note{font-size:10px;line-height:1.7;color:#a9c5b4;margin:7px 0}
+.apes-security-warning{padding:9px;border-radius:8px;background:rgba(245,183,62,.1);color:#f6d989;font-size:11px;line-height:1.6}
+.apes-security-primary,.apes-security-secondary,.apes-security-danger{width:100%;min-height:38px;margin-top:8px;border:0;border-radius:9px;font-size:11px;font-weight:900}
+.apes-security-primary{background:linear-gradient(135deg,#66efa5,#1cbb71);color:#062214}
+.apes-security-secondary{background:#203c2b;border:1px solid rgba(255,255,255,.14);color:#d7eee0}
+.apes-security-danger{background:rgba(224,83,83,.13);border:1px solid rgba(224,83,83,.3);color:#ffc2c2}
+.apes-security-qr{display:block;width:180px;height:180px;max-width:100%;margin:12px auto;background:white;padding:8px;border-radius:8px}
+.apes-security-secret{display:block;overflow-wrap:anywhere;padding:9px;border-radius:8px;background:#07150e;color:#b5f4ce;font-size:12px;user-select:all}
+.apes-security-secret-label{display:block;margin:8px 0 4px;font-size:10px;color:#a9c5b4}
+.apes-security-password-form{display:grid;gap:9px}
+.apes-security-password-form label{display:grid;gap:5px;font-size:10px;color:#c8dece}
+.apes-security-password-form input{width:100%;min-height:38px;border:1px solid rgba(255,255,255,.14);border-radius:8px;background:#07180f;color:white;padding:8px 10px;font-size:12px}
+.apes-recovery-code-list{white-space:pre-wrap;word-break:break-word;padding:12px;border-radius:9px;background:#06140c;color:#8cf0b4;font-size:13px;line-height:1.8;user-select:all}
+.apes-security-loading,.apes-security-error{padding:20px;text-align:center;font-size:11px;color:#a9c5b4}
+.apes-security-error{color:#ff9e91}
