@@ -167,6 +167,7 @@
   }
 
   supabase.auth.onAuthStateChange((event,session)=>{
+    if(event==="PASSWORD_RECOVERY") recoveryMode=true;
     if(event==="PASSWORD_RECOVERY"||event==="SIGNED_IN"||event==="INITIAL_SESSION") {
       setTimeout(()=>processSession(session,event),0);
     }
