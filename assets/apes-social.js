@@ -241,33 +241,41 @@
   const neoHistory = [];
   let neoChatMode = "chat";
   const neoChatTextMode = $("neoChatTextMode");
+  const neoChatSearchMode = $("neoChatSearchMode");
   const neoChatImageMode = $("neoChatImageMode");
   const neoChatModeHint = $("neoChatModeHint");
   const setNeoChatMode = mode => {
-    neoChatMode = mode === "image" ? "image" : "chat";
+    neoChatMode = mode === "image" ? "image" : mode === "search" ? "search" : "chat";
     neoChatTextMode.classList.toggle("active", neoChatMode === "chat");
+    neoChatSearchMode.classList.toggle("active", neoChatMode === "search");
     neoChatImageMode.classList.toggle("active", neoChatMode === "image");
     neoChatTextMode.setAttribute("aria-pressed", String(neoChatMode === "chat"));
+    neoChatSearchMode.setAttribute("aria-pressed", String(neoChatMode === "search"));
     neoChatImageMode.setAttribute("aria-pressed", String(neoChatMode === "image"));
-    neoChatInput.placeholder = neoChatMode === "image" ? "บรรยายภาพที่ต้องการสร้างหรือแก้ไข..." : "พิมพ์ข้อความถึงนีโอ...";
+    neoChatInput.placeholder = neoChatMode === "image"
+      ? "บรรยายภาพที่ต้องการสร้างหรือแก้ไข..."
+      : neoChatMode === "search" ? "ค้นหาภาพ เช่น วัดไทย ไก่ป่า น้ำตก..." : "พิมพ์ข้อความถึงนีโอ...";
     neoChatFiles.accept = neoChatMode === "image"
       ? "image/jpeg,image/png,image/webp"
       : "image/jpeg,image/png,image/webp,application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,.txt,text/csv,.csv";
-    neoChatSend.textContent = neoChatMode === "image" ? "สร้างภาพ" : "ส่ง";
+    neoAttachButton.hidden = neoChatMode === "search";
+    neoChatSend.textContent = neoChatMode === "image" ? "สร้างภาพ" : neoChatMode === "search" ? "ค้นหา" : "ส่ง";
     neoChatModeHint.textContent = neoChatMode === "image"
-      ? "พิมพ์คำสั่งเพื่อสร้างภาพใหม่ หรือแนบ JPG/PNG/WebP เพื่อให้ NEO แก้ไข · 1K · สูงสุด 5 ภาพ/วัน · ค่าภาพประมาณ $0.0336/ภาพ"
-      : "ถามตอบ วิเคราะห์ภาพ และอ่านเอกสารกับ NEO ได้ที่นี่";
-    if (neoChatMode === "image") {
-      const keep = [];
+      ? "สร้างภาพใหม่หรือแก้ไขภาพอ้างอิง · ขนาด 1K · หัก 2 Gold เฉพาะเมื่อสร้างภาพสำเร็จ"
+      : neoChatMode === "search"
+        ? "ค้นหาภาพจริงจาก Wikimedia Commons · ไม่เสีย Gold · เปิดดูต้นฉบับและเงื่อนไขการใช้งานได้"
+        : "ถามตอบ วิเคราะห์ภาพ และอ่านเอกสารกับ NEO ได้ที่นี่";
+    if (neoChatMode !== "chat") {
+      const keep = neoChatMode === "image" ? neoAttachments.filter(file => file.kind === "image") : [];
       neoAttachments.forEach(file => {
-        if (file.kind === "image") keep.push(file);
-        else if (file.previewUrl) URL.revokeObjectURL(file.previewUrl);
+        if (!keep.includes(file) && file.previewUrl) URL.revokeObjectURL(file.previewUrl);
       });
       neoAttachments = keep;
       renderNeoAttachments();
     }
   };
   neoChatTextMode.addEventListener("click", () => setNeoChatMode("chat"));
+  neoChatSearchMode.addEventListener("click", () => setNeoChatMode("search"));
   neoChatImageMode.addEventListener("click", () => setNeoChatMode("image"));
   const neoChatFiles = $("neoChatFiles"), neoAttachButton = $("neoAttachButton"), neoAttachmentPreview = $("neoAttachmentPreview");
   let neoAttachments = [];
@@ -343,11 +351,107 @@
     const download=document.createElement("a");download.href=image.src;download.download="neo-image-"+new Date().toISOString().replace(/[:.]/g,"-")+(mimeType==="image/jpeg"?".jpg":".png");download.textContent="⬇ บันทึกภาพ";
     actions.append(download);wrap.append(image,actions);neoChatMessages.append(wrap);neoChatMessages.scrollTop=neoChatMessages.scrollHeight;
   };
+  const cleanCommonsText = value => {
+    const parsed = new DOMParser().parseFromString(String(value || ""), "text/html");
+    return (parsed.body.textContent || "").replace(/\\s+/g, " ").trim();
+  };
+  const searchWikimediaImages = async query => {
+    const params = new URLSearchParams({
+      action: "query",
+      generator: "search",
+      gsrsearch: "filetype:bitmap " + query,
+      gsrnamespace: "6",
+      gsrlimit: "8",
+      prop: "imageinfo",
+      iiprop: "url|extmetadata",
+      iiextmetadatafilter: "LicenseShortName|Artist|Credit",
+      iiurlwidth: "520",
+      format: "json",
+      origin: "*"
+    });
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch("https://commons.wikimedia.org/w/api.php?" + params.toString(), {
+        method: "GET",
+        headers: { "Accept": "application/json" },
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error("Wikimedia ตอบกลับด้วยสถานะ " + response.status);
+      const data = await response.json();
+      if (data.error) throw new Error(data.error.info || "ค้นหาภาพไม่สำเร็จ");
+      return Object.values(data.query?.pages || {}).map(page => {
+        const info = page.imageinfo?.[0] || {};
+        const meta = info.extmetadata || {};
+        return {
+          title: String(page.title || "").replace(/^File:/, ""),
+          thumb: info.thumburl || info.url || "",
+          page: info.descriptionurl || ("https://commons.wikimedia.org/wiki/" + encodeURIComponent(page.title || "")),
+          artist: cleanCommonsText(meta.Artist?.value || meta.Credit?.value || ""),
+          license: cleanCommonsText(meta.LicenseShortName?.value || meta.UsageTerms?.value || "")
+        };
+      }).filter(item => item.thumb && item.page);
+    } finally {
+      clearTimeout(timeout);
+    }
+  };
+  const addNeoImageSearchResults = (query, results) => {
+    const section = document.createElement("section");
+    section.className = "neo-image-search-results";
+    const heading = document.createElement("div");
+    heading.className = "neo-image-search-heading";
+    heading.textContent = "ผลการค้นหา: " + query + " · " + results.length + " ภาพ";
+    section.append(heading);
+    if (!results.length) {
+      const empty = document.createElement("p");
+      empty.className = "neo-image-search-empty";
+      empty.textContent = "ยังไม่พบภาพที่ตรงกัน ลองค้นด้วยคำภาษาอังกฤษหรือคำที่เฉพาะเจาะจงขึ้นครับ";
+      section.append(empty);
+    } else {
+      const grid = document.createElement("div");
+      grid.className = "neo-image-search-grid";
+      results.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "neo-image-search-card";
+        const link = document.createElement("a");
+        link.href = item.page;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.title = "เปิดหน้ารายละเอียดภาพและใบอนุญาตบน Wikimedia Commons";
+        const image = document.createElement("img");
+        image.src = item.thumb;
+        image.alt = item.title;
+        image.loading = "lazy";
+        image.referrerPolicy = "no-referrer";
+        link.append(image);
+        const title = document.createElement("div");
+        title.className = "neo-image-search-title";
+        title.textContent = item.title;
+        const meta = document.createElement("div");
+        meta.className = "neo-image-search-meta";
+        meta.textContent = [item.artist ? "โดย " + item.artist : "", item.license || "ตรวจสอบใบอนุญาต"].filter(Boolean).join(" · ");
+        card.append(link, title, meta);
+        grid.append(card);
+      });
+      section.append(grid);
+    }
+    const note = document.createElement("p");
+    note.className = "neo-image-search-note";
+    note.textContent = "ภาพจาก Wikimedia Commons · คลิกภาพเพื่อดูไฟล์ต้นฉบับ ผู้สร้าง และเงื่อนไขใบอนุญาตของแต่ละภาพก่อนนำไปใช้";
+    section.append(note);
+    neoChatMessages.append(section);
+    neoChatMessages.scrollTop = neoChatMessages.scrollHeight;
+  };
   neoChatForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const typedMessage = neoChatInput.value.trim();
     if ((!typedMessage && !neoAttachments.length) || neoChatSend.disabled) return;
     const generationMode = neoChatMode === "image";
+    const searchMode = neoChatMode === "search";
+    if (searchMode && !typedMessage) {
+      addNeoMessage("assistant", "พิมพ์ชื่อภาพหรือสิ่งที่ต้องการค้นหาก่อนครับ เช่น วัดไทย ไก่ป่า หรือน้ำตก");
+      return;
+    }
     const message = typedMessage || (generationMode ? "สร้างภาพจากภาพอ้างอิงที่แนบมา โดยปรับปรุงองค์ประกอบ แสง และความสวยงามอย่างมืออาชีพ พร้อมรักษาสิ่งสำคัญในภาพต้นฉบับ" : "");
     const sentAttachments=neoAttachments.map(({previewUrl,...file})=>file);
     if (generationMode && sentAttachments.some(file => !["image/jpeg","image/png","image/webp"].includes(file.mimeType))) {
@@ -358,15 +462,21 @@
       addNeoMessage("assistant","โหมดสร้างภาพแนบภาพอ้างอิงได้ไม่เกิน 2 ภาพต่อครั้งครับ");
       return;
     }
-    const displayMessage=(generationMode?"🎨 ":"")+(message)+(sentAttachments.length?"\nแนบไฟล์: "+sentAttachments.map(x=>x.name).join(", "):"");
+    const displayMessage=(generationMode?"🎨 ":searchMode?"🔎 ":"")+(message)+(sentAttachments.length?"\nแนบไฟล์: "+sentAttachments.map(x=>x.name).join(", "):"");
     addNeoMessage("user", displayMessage);
     neoHistory.push({role:"user",content:displayMessage});
     neoAttachments.forEach(file=>{if(file.previewUrl)URL.revokeObjectURL(file.previewUrl);});
     neoAttachments=[];renderNeoAttachments();
     neoChatInput.value = "";
     neoChatSend.disabled = true;
-    neoChatStatus.textContent = generationMode ? "NEO กำลังสร้างภาพ 1K..." : "นีโอกำลังคิด...";
+    neoChatStatus.textContent = generationMode ? "NEO กำลังสร้างภาพ 1K..." : searchMode ? "กำลังค้นหาภาพจาก Wikimedia Commons..." : "นีโอกำลังคิด...";
     try {
+      if (searchMode) {
+        const results = await searchWikimediaImages(message);
+        addNeoImageSearchResults(message, results);
+        neoChatStatus.textContent = "ค้นหาฟรี · ไม่หัก Gold · พบ " + results.length + " ภาพ";
+        return;
+      }
       const {data:sessionData} = await client.auth.getSession();
       const accessToken = sessionData?.session?.access_token;
       if (generationMode && !accessToken) throw new Error("กรุณาเข้าสู่ระบบสมาชิก APES ก่อนใช้ระบบสร้างภาพครับ");
