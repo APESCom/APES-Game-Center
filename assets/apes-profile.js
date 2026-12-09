@@ -299,11 +299,12 @@
           friend.textContent = "ตอบรับคำขอเป็นเพื่อน"; friend.dataset.apesProfileAction = "friend-accept";
           const reject = el("button","apes-friend-reject","ปฏิเสธ");
           reject.type = "button"; reject.dataset.userId = userId; reject.dataset.apesProfileAction = "friend-reject";
-          actions.append(follow, friend, reject); body.append(actions);
+          actions.append(follow, friend, reject);
         } else {
           friend.textContent = "เพิ่มเพื่อน"; friend.dataset.apesProfileAction = "friend-request";
-          actions.append(follow, friend); body.append(actions);
+          actions.append(follow, friend);
         }
+        body.append(actions);
       } else {
         const ownHint = el("p", "apes-own-profile-hint", "นี่คือโปรไฟล์ของคุณ · ปรับข้อมูลติดต่อและความเป็นส่วนตัวได้จากแผงด้านซ้าย");
         body.append(ownHint);
