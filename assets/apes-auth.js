@@ -204,7 +204,7 @@
     submit.disabled=true;
     try {
       const email=form.elements.email.value.trim();
-      const redirectTo=new URL("index.html?flow=recovery",location.href).href;
+      const redirectTo=new URL("index.html",location.href).href;
       const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo});
       if(error) throw error;
       panels("login");
