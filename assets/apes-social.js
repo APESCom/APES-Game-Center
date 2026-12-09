@@ -1053,6 +1053,9 @@
       const meta = document.createElement("small");
       meta.className = "community-page-meta";
       meta.textContent = (Number(page.follower_count || 0)).toLocaleString("th-TH") + " ผู้ติดตาม · สร้างโดย " + (creatorNames.get(page.created_by) || "สมาชิก APES");
+      const openHint = document.createElement("small");
+      openHint.className = "community-page-open-hint";
+      openHint.textContent = "คลิกเพื่อเปิดดูโพสต์ของเพจ ↗";
       const actions = document.createElement("div");
       actions.className = "community-page-actions";
       const button = document.createElement("button");
@@ -1063,7 +1066,7 @@
       button.textContent = isOwner ? "เพจของคุณ" : followedSet.has(page.id) ? "เลิกติดตาม" : "ติดตามเพจ";
       if (!isOwner) button.addEventListener("click", () => toggleCommunityPageFollow(page.id, followedSet.has(page.id), button));
       actions.append(button);
-      copy.append(category, name, description, meta, actions);
+      copy.append(category, name, description, meta, openHint, actions);
       card.append(logo, copy);
       fragment.append(card);
     });
