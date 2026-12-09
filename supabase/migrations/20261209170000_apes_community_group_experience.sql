@@ -94,16 +94,20 @@ alter table public.community_group_join_requests enable row level security;
 revoke all on public.community_group_join_requests from anon,authenticated;
 grant select,insert,delete on public.community_group_join_requests to authenticated;
 grant update(status) on public.community_group_join_requests to authenticated;
+drop policy if exists "Applicants and group managers view join requests" on public.community_group_join_requests;
 create policy "Applicants and group managers view join requests" on public.community_group_join_requests
 for select to authenticated using(user_id=(select auth.uid()) or apes_internal.is_community_group_manager(group_id));
+drop policy if exists "Members request access to private groups" on public.community_group_join_requests;
 create policy "Members request access to private groups" on public.community_group_join_requests
 for insert to authenticated with check(
   user_id=(select auth.uid()) and status='pending'
   and not apes_internal.is_community_group_member(group_id)
   and exists(select 1 from public.community_groups g where g.id=group_id and g.privacy='private' and g.visibility='visible')
 );
+drop policy if exists "Applicants cancel pending requests" on public.community_group_join_requests;
 create policy "Applicants cancel pending requests" on public.community_group_join_requests
 for delete to authenticated using(user_id=(select auth.uid()) and status='pending');
+drop policy if exists "Group managers review join requests" on public.community_group_join_requests;
 create policy "Group managers review join requests" on public.community_group_join_requests
 for update to authenticated
 using(apes_internal.is_community_group_manager(group_id) and status='pending')
@@ -169,6 +173,7 @@ grant select on public.community_group_posts to anon,authenticated;
 grant insert(group_id,author_id,body) on public.community_group_posts to authenticated;
 grant update(body,is_pinned,status) on public.community_group_posts to authenticated;
 grant delete on public.community_group_posts to authenticated;
+drop policy if exists "Readers see published posts in public groups" on public.community_group_posts;
 create policy "Readers see published posts in public groups" on public.community_group_posts
 for select to anon,authenticated using(
   (status='published' and exists(select 1 from public.community_groups g
@@ -176,18 +181,22 @@ for select to anon,authenticated using(
   or (status='published' and apes_internal.is_community_group_member(group_id))
   or author_id=(select auth.uid()) or apes_internal.is_community_group_manager(group_id)
 );
+drop policy if exists "Group members publish or submit posts" on public.community_group_posts;
 create policy "Group members publish or submit posts" on public.community_group_posts
 for insert to authenticated with check(
   author_id=(select auth.uid()) and apes_internal.is_community_group_member(group_id)
   and exists(select 1 from public.community_groups g where g.id=group_id
              and (g.allow_member_posts or apes_internal.is_community_group_manager(group_id)))
 );
+drop policy if exists "Authors edit their own published posts" on public.community_group_posts;
 create policy "Authors edit their own published posts" on public.community_group_posts
 for update to authenticated
 using(author_id=(select auth.uid()) and status='published')
 with check(author_id=(select auth.uid()) and status='published');
+drop policy if exists "Authors and moderators delete posts" on public.community_group_posts;
 create policy "Authors and moderators delete posts" on public.community_group_posts
 for delete to authenticated using(author_id=(select auth.uid()) or apes_internal.is_community_group_manager(group_id));
+drop policy if exists "Group managers pin posts" on public.community_group_posts;
 create policy "Group managers pin posts" on public.community_group_posts
 for update to authenticated using(apes_internal.is_community_group_manager(group_id))
 with check(apes_internal.is_community_group_manager(group_id));
@@ -208,15 +217,19 @@ grant select on public.community_group_post_comments to anon,authenticated;
 grant insert(post_id,author_id,body) on public.community_group_post_comments to authenticated;
 grant update(body) on public.community_group_post_comments to authenticated;
 grant delete on public.community_group_post_comments to authenticated;
+drop policy if exists "Readers see comments on readable posts" on public.community_group_post_comments;
 create policy "Readers see comments on readable posts" on public.community_group_post_comments
 for select to anon,authenticated using(exists(select 1 from public.community_group_posts p
   where p.id=post_id and p.status='published') or author_id=(select auth.uid()));
+drop policy if exists "Members comment on published group posts" on public.community_group_post_comments;
 create policy "Members comment on published group posts" on public.community_group_post_comments
 for insert to authenticated with check(author_id=(select auth.uid()) and exists(
   select 1 from public.community_group_posts p where p.id=post_id and p.status='published'
   and apes_internal.is_community_group_member(p.group_id)));
+drop policy if exists "Authors edit their own comments" on public.community_group_post_comments;
 create policy "Authors edit their own comments" on public.community_group_post_comments
 for update to authenticated using(author_id=(select auth.uid())) with check(author_id=(select auth.uid()));
+drop policy if exists "Authors and moderators delete comments" on public.community_group_post_comments;
 create policy "Authors and moderators delete comments" on public.community_group_post_comments
 for delete to authenticated using(author_id=(select auth.uid()) or exists(
   select 1 from public.community_group_posts p where p.id=post_id
@@ -235,13 +248,16 @@ revoke all on public.community_group_post_reactions from anon,authenticated;
 grant select on public.community_group_post_reactions to anon,authenticated;
 grant insert(post_id,user_id,reaction) on public.community_group_post_reactions to authenticated;
 grant delete on public.community_group_post_reactions to authenticated;
+drop policy if exists "Readers see reactions on readable posts" on public.community_group_post_reactions;
 create policy "Readers see reactions on readable posts" on public.community_group_post_reactions
 for select to anon,authenticated using(exists(select 1 from public.community_group_posts p
   where p.id=post_id and p.status='published'));
+drop policy if exists "Members react to group posts" on public.community_group_post_reactions;
 create policy "Members react to group posts" on public.community_group_post_reactions
 for insert to authenticated with check(user_id=(select auth.uid()) and exists(
   select 1 from public.community_group_posts p where p.id=post_id and p.status='published'
   and apes_internal.is_community_group_member(p.group_id)));
+drop policy if exists "Members remove their own reactions" on public.community_group_post_reactions;
 create policy "Members remove their own reactions" on public.community_group_post_reactions
 for delete to authenticated using(user_id=(select auth.uid()));
 
