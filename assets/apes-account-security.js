@@ -147,10 +147,12 @@
     body.replaceChildren(el("p","apes-security-loading","กำลังสร้างรหัสสำรอง..."));
     try {
       const statusResult=await client.auth.mfa.recoveryCodes.getStatus();
+      const noExistingSet = statusResult.error?.code === "mfa_factor_not_found";
+      if(statusResult.error && !noExistingSet) throw statusResult.error;
       let result;
-      const hasExistingSet = statusResult.data &&
-        Number(statusResult.data.total ?? statusResult.data.total_count ?? 0) > 0;
-      if(hasExistingSet) {
+      if(!noExistingSet) {
+        const remaining = Number(statusResult.data?.remaining);
+        if(!Number.isFinite(remaining)) throw new Error("ไม่สามารถตรวจสอบสถานะรหัสสำรองได้");
         if(!window.confirm("การสร้างชุดใหม่จะทำให้รหัสสำรองชุดเก่าที่เหลือใช้ไม่ได้ ต้องการสร้างชุดใหม่หรือไม่?")) {
           await loadSecurity(); return;
         }
