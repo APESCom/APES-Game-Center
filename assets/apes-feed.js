@@ -262,90 +262,29 @@
     });
     return grid;
   }
-  function renderComments(post,initialComments,onCountChange) {
-    const panel=node("section","apes-feed-comments");
-    const olderList=node("div","apes-feed-comment-list apes-feed-older-comments");
-    const olderToggle=node("button","apes-feed-comments-toggle","");
-    olderToggle.type="button";
-    olderList.hidden=true;
-    const latestWrap=node("div","apes-feed-latest-comment");
-    const form=node("form","apes-feed-comment-form");
-    const input=node("input","");
-    input.type="text";input.maxLength=2000;input.placeholder="เขียนความคิดเห็น...";
-    const submit=node("button","primary-button","ส่ง");submit.type="submit";
-    form.append(input,submit);
-    let comments=[...(initialComments||[])].sort((x,y)=>new Date(x.created_at)-new Date(y.created_at));
-    let expanded=false;
-
-    const makeCommentRow=comment=>{
-      const row=node("div","apes-feed-comment");
-      row.dataset.commentId=comment.id;
-      row.append(node("b","",profileName(comment.author_id)),node("p","",comment.body));
-      if(comment.author_id===user?.id) {
-        const del=node("button","apes-feed-comment-delete","ลบ");
-        del.type="button";
-        del.addEventListener("click",async()=>{
-          del.disabled=true;
-          const {error}=await client.from("community_feed_post_comments").delete().eq("id",comment.id);
-          if(error){toast("ลบความคิดเห็นไม่สำเร็จ: "+error.message);del.disabled=false;}
-          else {
-            comments=comments.filter(item=>item.id!==comment.id);
-            renderCommentList();
-            onCountChange?.(comments.length);
-            toast("ลบความคิดเห็นแล้ว");
-          }
-        });
-        row.append(del);
-      }
-      return row;
-    };
-
-    const renderCommentList=()=>{
-      const latest=comments[comments.length-1]||null;
-      const older=comments.slice(0,-1);
-      olderList.replaceChildren();
-      older.forEach(comment=>olderList.append(makeCommentRow(comment)));
-      olderList.hidden=!expanded||older.length===0;
-      olderToggle.hidden=older.length===0;
-      olderToggle.textContent=expanded
-        ?"ซ่อนความคิดเห็นก่อนหน้า"
-        :"ดูความคิดเห็นก่อนหน้าอีก "+older.length+" รายการ";
-      latestWrap.replaceChildren(
-        latest?makeCommentRow(latest):node("p","apes-feed-empty","ยังไม่มีความคิดเห็น")
-      );
-      onCountChange?.(comments.length);
-    };
-
-    olderToggle.addEventListener("click",()=>{
-      expanded=!expanded;
-      renderCommentList();
+  function renderComments(post,initialComments,initialReactions,onCountChange) {
+    const thread=window.apesPostInteractions?.createCommentThread({
+      client,
+      tableName:"community_feed_post_comments",
+      reactionTable:"community_feed_post_comment_reactions",
+      postId:post.id,
+      user,
+      initialComments,
+      initialReactions,
+      profileLookup:id=>profileMap.get(id)||{display_name:profileName(id)},
+      notifyUser:toast,
+      onCountChange,
+      maxLength:1500
     });
-
-    form.addEventListener("submit",async event=>{
-      event.preventDefault();
-      const body=input.value.trim();
-      if(!body||submit.disabled)return;
-      submit.disabled=true;
-      const {data,error}=await client.from("community_feed_post_comments")
-        .insert({post_id:post.id,author_id:user.id,body})
-        .select("id,post_id,author_id,body,created_at").single();
-      if(error)toast("ส่งความคิดเห็นไม่สำเร็จ: "+error.message);
-      else {
-        comments.push(data);
-        comments.sort((x,y)=>new Date(x.created_at)-new Date(y.created_at));
-        input.value="";
-        expanded=false;
-        renderCommentList();
-      }
-      submit.disabled=false;
-    });
-
-    panel.append(olderToggle,olderList,latestWrap,form);
-    renderCommentList();
-    return panel;
+    if(!thread) {
+      const fallback=node("p","community-empty","ระบบความคิดเห็นยังโหลดไม่พร้อม");
+      return fallback;
+    }
+    return thread.element;
   }
-  function renderPost(post,reactionsList,comments,media) {
-    const card=node("article","apes-feed-post-card");
+  function renderPost(post,reactionsList,comments,commentReactions,media) {
+    const card=node("article","apes-feed-post-card community-post-card");
+    card.dataset.postId=post.id;
     const head=node("header","apes-feed-post-head");
     const avatar=node("span","apes-feed-avatar",initials(profileName(post.author_id)));
     const p=profileMap.get(post.author_id);
@@ -357,11 +296,8 @@
     if(post.post_type==="live") {
       const liveBadge=node("span",post.live_status==="live"?"apes-feed-live-badge":"apes-feed-ended-badge",post.live_status==="live"?"● LIVE":"จบไลฟ์แล้ว");
       head.append(liveBadge);
-      if(post.author_id===user?.id) {
-        const del=node("button","apes-feed-delete","ลบ");del.type="button";
-        del.addEventListener("click",()=>deletePost(post,card));head.append(del);
-      }
-    } else if(post.author_id===user?.id) {
+    }
+    if(post.author_id===user?.id) {
       const del=node("button","apes-feed-delete","ลบ");del.type="button";
       del.addEventListener("click",()=>deletePost(post,card));head.append(del);
     }
@@ -374,29 +310,31 @@
       join.type="button";join.addEventListener("click",()=>joinLive(post,isHost));card.append(join);
     }
     if(post.post_type==="live"&&post.live_status==="ended")card.append(node("p","apes-feed-live-ended","การถ่ายทอดสดนี้สิ้นสุดแล้ว"));
-    const actions=node("div","apes-feed-post-actions");
-    const ownReaction=reactionsList.find(x=>x.user_id===user?.id);
-    const like=node("button",ownReaction?"apes-feed-like is-liked":"apes-feed-like",(ownReaction?reactions[ownReaction.reaction]||"❤️":"♡")+" ถูกใจ "+reactionsList.length);
-    like.type="button";
-    like.addEventListener("click",async()=>{
-      like.disabled=true;
-      let response;
-      if(ownReaction) response=await client.from("community_feed_post_reactions").delete().eq("post_id",post.id).eq("user_id",user.id);
-      else response=await client.from("community_feed_post_reactions").insert({post_id:post.id,user_id:user.id,reaction:"like"});
-      if(response.error)toast("บันทึกความรู้สึกไม่สำเร็จ: "+response.error.message);
-      else await loadFeed();
+
+    const actions=node("div","apes-feed-post-actions community-post-actions");
+    const reactionControl=window.apesPostInteractions?.createReactionControl({
+      client,
+      tableName:"community_feed_post_reactions",
+      entityColumn:"post_id",
+      entityId:post.id,
+      rows:reactionsList,
+      userId:user?.id,
+      notifyUser:toast
     });
-    const commentsButton=node("button","apes-feed-comment-button","💬 ความคิดเห็น "+comments.length);commentsButton.type="button";
+    if(reactionControl)actions.append(reactionControl);
+    const commentsButton=node("button","apes-feed-comment-button","💬 ความคิดเห็น "+comments.length);
+    commentsButton.type="button";
     let commentPanel=null;
     commentsButton.addEventListener("click",()=>{
       if(!commentPanel){
-        commentPanel=renderComments(post,comments,count=>{
+        commentPanel=renderComments(post,comments,commentReactions,count=>{
           commentsButton.textContent="💬 ความคิดเห็น "+count;
         });
         card.append(commentPanel);
       } else {commentPanel.remove();commentPanel=null;}
     });
-    actions.append(like,commentsButton);card.append(actions);
+    actions.append(commentsButton);
+    card.append(actions);
     return card;
   }
   async function deletePost(post,card) {
@@ -422,15 +360,26 @@
     if(error){list.replaceChildren(node("p","apes-feed-empty","โหลดฟีดไม่สำเร็จ: "+error.message));return;}
     postRows=posts||[];
     if(!postRows.length){list.replaceChildren(node("p","apes-feed-empty","ยังไม่มีโพสต์จากสมาชิก เริ่มโพสต์แรกได้เลย"));return;}
-    const ids=postRows.map(p=>p.id), userIds=[...new Set(postRows.map(p=>p.author_id))];
-    const [mediaResult,reactionsResult,commentsResult,profilesResult]=await Promise.all([
+    const ids=postRows.map(p=>p.id);
+    const [mediaResult,reactionsResult,commentsResult]=await Promise.all([
       client.from("community_feed_post_media").select("id,post_id,author_id,object_path,mime_type,byte_size").in("post_id",ids).order("created_at"),
       client.from("community_feed_post_reactions").select("post_id,user_id,reaction").in("post_id",ids),
-      client.from("community_feed_post_comments").select("id,post_id,author_id,body,created_at").in("post_id",ids).order("created_at"),
-      client.from("profiles").select("id,display_name,avatar_url").in("id",userIds)
+      client.from("community_feed_post_comments").select("id,post_id,parent_id,author_id,body,created_at,updated_at").in("post_id",ids).order("created_at")
+    ]);
+    const commentRows=commentsResult.data||[];
+    const commentIds=commentRows.map(row=>row.id);
+    const authorIds=[...new Set(postRows.map(row=>row.author_id).concat(commentRows.map(row=>row.author_id),[user.id]))];
+    const [commentReactionsResult,profilesResult]=await Promise.all([
+      commentIds.length
+        ?client.from("community_feed_post_comment_reactions").select("comment_id,user_id,reaction").in("comment_id",commentIds)
+        :Promise.resolve({data:[],error:null}),
+      client.from("profiles").select("id,display_name,avatar_url").in("id",authorIds)
     ]);
     if(profilesResult.error)console.warn("APES feed profiles:",profilesResult.error);
     profileMap=new Map((profilesResult.data||[]).map(p=>[p.id,p]));
+    if(commentReactionsResult.error)console.warn("APES feed comment reactions:",commentReactionsResult.error);
+    if(commentsResult.error)console.warn("APES feed comments:",commentsResult.error);
+
     const mediaRows=mediaResult.data||[];
     const signed=mediaRows.length?await client.storage.from("apes-feed-media").createSignedUrls(mediaRows.map(x=>x.object_path),3600):{data:[],error:null};
     if(signed.error)console.warn("APES feed signed media:",signed.error);
@@ -443,9 +392,15 @@
     });
     const reactionsMap=new Map(),commentsMap=new Map();
     (reactionsResult.data||[]).forEach(row=>{if(!reactionsMap.has(row.post_id))reactionsMap.set(row.post_id,[]);reactionsMap.get(row.post_id).push(row);});
-    (commentsResult.data||[]).forEach(row=>{if(!commentsMap.has(row.post_id))commentsMap.set(row.post_id,[]);commentsMap.get(row.post_id).push(row);});
+    commentRows.forEach(row=>{if(!commentsMap.has(row.post_id))commentsMap.set(row.post_id,[]);commentsMap.get(row.post_id).push(row);});
     list.replaceChildren();
-    postRows.forEach(post=>list.append(renderPost(post,reactionsMap.get(post.id)||[],commentsMap.get(post.id)||[],mediaMap.get(post.id)||[])));
+    postRows.forEach(post=>list.append(renderPost(
+      post,
+      reactionsMap.get(post.id)||[],
+      commentsMap.get(post.id)||[],
+      commentReactionsResult.data||[],
+      mediaMap.get(post.id)||[]
+    )));
   }
   async function publishPost() {
     if(!user){toast("กรุณาเข้าสู่ระบบก่อนโพสต์");return;}
