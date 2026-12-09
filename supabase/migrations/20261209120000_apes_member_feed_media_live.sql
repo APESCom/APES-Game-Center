@@ -162,7 +162,12 @@ begin
   if not found then raise exception 'feed_post_not_found'; end if;
   select count(*) into v_count from public.community_feed_post_media where post_id = new.post_id;
   if v_count >= 5 then raise exception 'feed_media_limit_reached'; end if;
-  if new.byte_size > 52428800 then raise exception 'feed_media_file_too_large'; end if;
+  if new.mime_type in ('image/jpeg','image/png','image/webp') and new.byte_size > 5242880 then
+    raise exception 'feed_image_file_too_large';
+  end if;
+  if new.mime_type in ('video/mp4','video/webm') and new.byte_size > 52428800 then
+    raise exception 'feed_video_file_too_large';
+  end if;
   return new;
 end;
 $function$;
