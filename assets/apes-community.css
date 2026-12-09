@@ -558,3 +558,39 @@
 .community-comment-form textarea::placeholder{color:#9cc9ab}
 .community-post-content-panel .community-post-actions{border-color:rgba(157,255,190,.2)}
 .community-page-open-hint{color:#a5ffc2}
+
+
+/* APES SOCIAL COMMENT WHITE THEME v15 — placed last in cascade */
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread,
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread .community-comment-item,
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread .community-comment-reply,
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread .community-comment-body,
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread .community-comment-replies,
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread .community-comment-form input,
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread .community-comment-form textarea,
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread .community-comment-more,
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread .community-soft-button{
+  background:#fff!important;
+  background-image:none!important;
+  border:1px solid #fff!important;
+  color:#000!important;
+  box-shadow:none!important;
+}
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread,
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread *{
+  color:#000!important;
+}
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread .community-comment-body b,
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread .community-comment-body p,
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread .community-comment-tools button,
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread .community-comment-reply-count{
+  color:#000!important;
+}
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread .community-comment-replies{
+  border-left:1px solid #fff!important;
+}
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread .community-comment-avatar{
+  background:#fff!important;color:#000!important;border:1px solid #fff!important
+}
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread .community-comment-form input::placeholder,
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread .community-comment-form textarea::placeholder{color:#666!important}
