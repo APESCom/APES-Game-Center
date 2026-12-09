@@ -403,6 +403,8 @@
     head.append(avatar, author);
     if (post.is_pinned) head.append(el("span", "community-pinned-label", "📌 ปักหมุด"));
     if (post.status === "pending") head.append(el("span", "community-pending-label", "รออนุมัติ"));
+    if (post.status === "rejected") head.append(el("span", "community-pending-label", "ไม่อนุมัติ"));
+
     const ownsPost = user?.id === post.author_id;
     if (manager || ownsPost) {
       const remove = actionButton("ลบ", "delete-post", "community-post-delete");
@@ -410,6 +412,15 @@
       head.append(remove);
     }
     card.append(head);
+    if (post.status === "pending" && manager) {
+      const review = el("div", "community-post-review-actions");
+      const approve = actionButton("อนุมัติโพสต์", "approve-post", "community-primary-button");
+      const reject = actionButton("ปฏิเสธ", "reject-post", "community-danger-button");
+      approve.addEventListener("click", () => reviewPost(post.id, true, approve, reject));
+      reject.addEventListener("click", () => reviewPost(post.id, false, reject, approve));
+      review.append(approve, reject);
+      card.append(review);
+    }
     card.append(el("p", "community-post-body", post.body));
     if (post.status === "published") {
       const actions = el("div", "community-post-actions");
@@ -457,6 +468,16 @@
       card.append(thread);
     }
     return card;
+  }
+
+  async function reviewPost(postId, approve, button, otherButton) {
+    button.disabled = true; otherButton.disabled = true;
+    const { error } = await client.rpc("review_community_group_post", {
+      p_post_id: postId, p_approve: approve
+    });
+    if (error) notify("จัดการโพสต์ไม่สำเร็จ: " + error.message);
+    else notify(approve ? "อนุมัติโพสต์แล้ว" : "ปฏิเสธโพสต์แล้ว");
+    await loadGroup(activeGroupId);
   }
 
   async function toggleJoinRequest(group, request, button) {
