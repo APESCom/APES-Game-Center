@@ -64,15 +64,21 @@
         const userId = target.dataset.userId || activeProfileId;
         if (!userId) return;
         target.disabled = true;
-        if (action === "follow") await toggleFollow(userId, false);
-        else if (action === "unfollow") await toggleFollow(userId, true);
-        else if (action === "friend-request") await sendFriendRequest(userId);
-        else if (action === "friend-accept") await respondFriendRequest(userId, true);
-        else if (action === "friend-cancel") await removeFriendship(userId);
-        else if (action === "friend-remove") {
-          if (window.confirm("ต้องการยกเลิกการเป็นเพื่อนกับสมาชิกคนนี้หรือไม่?")) await removeFriendship(userId);
+        try {
+          if (action === "follow") await toggleFollow(userId, false);
+          else if (action === "unfollow") await toggleFollow(userId, true);
+          else if (action === "friend-request") await sendFriendRequest(userId);
+          else if (action === "friend-accept") await respondFriendRequest(userId, true);
+          else if (action === "friend-reject") await respondFriendRequest(userId, false);
+          else if (action === "friend-cancel") await removeFriendship(userId);
+          else if (action === "friend-remove") {
+            if (window.confirm("ต้องการยกเลิกการเป็นเพื่อนกับสมาชิกคนนี้หรือไม่?")) await removeFriendship(userId);
+          }
+          await openProfile(userId);
+        } catch (error) {
+          notify("ดำเนินการไม่สำเร็จ: " + (error.message || "เกิดข้อผิดพลาด"));
+          target.disabled = false;
         }
-        await openProfile(userId);
       });
       profileLayer.addEventListener("click", event => {
         const photo = event.target.closest("[data-apes-photo]");
@@ -228,10 +234,13 @@
           friend.textContent = "ส่งคำขอแล้ว · ยกเลิก"; friend.dataset.apesProfileAction = "friend-cancel";
         } else if (friendship?.status === "pending") {
           friend.textContent = "ตอบรับคำขอเป็นเพื่อน"; friend.dataset.apesProfileAction = "friend-accept";
+          const reject = el("button","apes-friend-reject","ปฏิเสธ");
+          reject.type = "button"; reject.dataset.userId = userId; reject.dataset.apesProfileAction = "friend-reject";
+          actions.append(follow, friend, reject); body.append(actions);
         } else {
           friend.textContent = "เพิ่มเพื่อน"; friend.dataset.apesProfileAction = "friend-request";
+          actions.append(follow, friend); body.append(actions);
         }
-        actions.append(follow, friend); body.append(actions);
       } else {
         const ownHint = el("p", "apes-own-profile-hint", "นี่คือโปรไฟล์ของคุณ · ปรับข้อมูลติดต่อและความเป็นส่วนตัวได้จากแผงด้านซ้าย");
         body.append(ownHint);
