@@ -25,3 +25,24 @@
 .cover-edit-button{position:absolute;z-index:2;right:9px;bottom:8px;padding:6px 9px;border:1px solid rgba(255,255,255,.28);border-radius:8px;background:rgba(4,18,11,.78);backdrop-filter:blur(8px);color:#fff;font-size:9px;font-weight:800}
 .cover-edit-button:hover{background:rgba(21,77,47,.94);border-color:var(--green)}
 .cover-edit-button:disabled{opacity:.65;cursor:wait}
+
+/* Interactive profile cover crop editor */
+.cover-editor[hidden]{display:none!important}
+.cover-editor{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.78);backdrop-filter:blur(8px)}
+.cover-editor-panel{width:min(680px,100%);padding:20px;border:1px solid rgba(75,227,148,.25);border-radius:18px;background:linear-gradient(145deg,#153624,#091a11);box-shadow:0 25px 80px #000b}
+.cover-editor-heading{display:flex;align-items:center;justify-content:space-between}
+.cover-editor-heading span{font-size:9px;letter-spacing:2px;color:var(--gold);font-weight:900}
+.cover-editor-heading h2{font-size:19px;margin:5px 0}
+.cover-close{width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:#0b2015;color:white}
+.cover-editor-help{font-size:11px;color:var(--muted);margin:8px 0 14px}
+.cover-crop-frame{position:relative;overflow:hidden;width:100%;aspect-ratio:1200/560;border:1px solid rgba(75,227,148,.35);border-radius:12px;background:#07170f;touch-action:none}
+.cover-crop-frame canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.cover-crop-frame canvas:active{cursor:grabbing}
+.cover-drag-hint{position:absolute;left:10px;bottom:9px;padding:5px 8px;border-radius:7px;background:#06140dcc;color:#fff;font-size:9px;pointer-events:none}
+.cover-zoom-label{display:flex;align-items:center;gap:14px;margin:17px 0;font-size:11px;color:#d8eee0}
+.cover-zoom{flex:1;accent-color:var(--green)}
+.cover-editor-actions{display:flex;justify-content:flex-end;gap:9px}
+.cover-editor-actions button{padding:10px 15px;border-radius:9px;font-size:11px;font-weight:850}
+.cover-cancel{border:1px solid var(--line);background:#10271b;color:#c3d9ca}
+.cover-save{border:0;background:linear-gradient(135deg,#69efa7,#24bc73);color:#062214}
+@media(max-width:520px){.cover-editor{padding:10px}.cover-editor-panel{padding:14px}.cover-editor-heading h2{font-size:16px}.cover-editor-actions button{flex:1}}
