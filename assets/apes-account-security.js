@@ -65,9 +65,11 @@
         : "ยังไม่ได้เปิดใช้งาน · แนะนำให้เปิดเพื่อป้องกันการยึดบัญชี");
       section.append(state);
       if (!on) {
-        section.append(button("เปิดใช้ Authenticator","apes-security-primary",startEnrollment));
+        section.append(button("เปิดใช้ Authenticator","apes-security-primary",()=>startEnrollment("APES Authenticator")));
       } else {
         section.append(el("p","apes-security-note","ใช้ Google Authenticator, Microsoft Authenticator, 1Password หรือแอปที่รองรับ TOTP"));
+        section.append(el("p","apes-security-note",factors.length+" อุปกรณ์/แอปยืนยันตัวตนที่ลงทะเบียนไว้"));
+        section.append(button("＋ เพิ่มแอป Authenticator สำรอง","apes-security-secondary",()=>startEnrollment("APES Backup Authenticator")));
         const codeStatus = await client.auth.mfa.recoveryCodes.getStatus().catch(()=>({data:null,error:{}}));
         const backup = el("p","apes-security-note",codeStatus?.data
           ? "ระบบมีชุดรหัสสำรองสำหรับกรณีโทรศัพท์หายแล้ว"
@@ -92,11 +94,11 @@
       body.replaceChildren(el("p","apes-security-error","ตรวจสอบความปลอดภัยไม่สำเร็จ: "+(error.message||"เกิดข้อผิดพลาด")));
     }
   }
-  async function startEnrollment() {
+  async function startEnrollment(friendlyName="APES Authenticator") {
     const body = $("apesSecurityBody");
     body.replaceChildren(el("p","apes-security-loading","กำลังสร้าง QR Code..."));
     try {
-      const {data,error} = await client.auth.mfa.enroll({factorType:"totp",friendlyName:"APES Authenticator"});
+      const {data,error} = await client.auth.mfa.enroll({factorType:"totp",friendlyName});
       if (error) throw error;
       enrollment = {id:data.id,secret:data.totp.secret};
       const box = el("section","apes-security-block");
