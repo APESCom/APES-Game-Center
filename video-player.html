@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07170f">
+<title>APES • Video Player</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#07170f;color:#eafff1}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#173b29 0,transparent 48%),#07170f}
+main{width:min(1100px,100% - 28px);margin:0 auto;padding:20px 0 32px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.back{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #326b49;border-radius:9px;background:#0e2c1c;color:#9df0bc;text-decoration:none;font-size:12px;font-weight:800}
+.brand{margin-left:auto;color:#8bb99c;font-size:10px;letter-spacing:2px;font-weight:900}
+h1{margin:0 0 8px;font-size:clamp(18px,3vw,27px);line-height:1.35;overflow-wrap:anywhere}
+.meta{display:flex;gap:8px 14px;flex-wrap:wrap;margin-bottom:16px;color:#a6c9b2;font-size:11px}
+.stage{position:relative;display:grid;place-items:center;min-height:240px;aspect-ratio:16/9;max-height:72vh;overflow:hidden;border:1px solid #316648;border-radius:15px;background:#020805;box-shadow:0 18px 55px #0008}
+video,iframe{display:block;width:100%;height:100%;border:0;background:#000}
+video{object-fit:contain}
+iframe{position:absolute;inset:0}
+.message{margin:12px 2px 0;color:#9cbea8;font-size:12px;line-height:1.65}
+.source{display:inline-flex;margin-top:12px;color:#9af0b8;font-size:12px;text-decoration:underline}
+.foot{margin-top:22px;padding-top:13px;border-top:1px solid #1e4930;color:#719580;font-size:10px;line-height:1.6}
+@media(max-width:560px){main{width:calc(100% - 18px);padding-top:12px}.stage{min-height:200px;border-radius:10px}.meta{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+  <nav class="top">
+    <a class="back" href="social.html">← กลับ APES</a>
+    <span class="brand">APES VIDEO CENTER</span>
+  </nav>
+  <h1 id="videoTitle">กำลังเปิดวิดีโอ...</h1>
+  <div class="meta" id="videoMeta"></div>
+  <div class="stage" id="videoStage"></div>
+  <p class="message" id="videoMessage">วิดีโอจะเล่นในพื้นที่กลางของ APES หากแหล่งต้นทางอนุญาตให้เล่นในหน้านี้</p>
+  <a class="source" id="sourceLink" href="#" target="_blank" rel="noopener noreferrer" hidden>เปิดหน้าต้นทางของวิดีโอ ↗</a>
+  <div class="foot">NEO Video Search · การแสดงผลขึ้นอยู่กับรูปแบบไฟล์ การรองรับของเบราว์เซอร์ และข้อจำกัดจากแหล่งต้นทาง โปรดตรวจสอบใบอนุญาตก่อนนำวิดีโอไปเผยแพร่ซ้ำ</div>
+</main>
+<script>
+(() => {
+  const params=new URLSearchParams(location.search);
+  const get=id=>params.get(id)||"";
+  const title=get("title")||"วิดีโอจากการค้นหา";
+  const provider=get("provider");
+  const el=id=>document.getElementById(id);
+  el("videoTitle").textContent=title;
+  const meta=[get("artist"),get("year"),get("license")].filter(Boolean);
+  el("videoMeta").textContent=meta.join(" · ")||(provider==="archive"?"Internet Archive":"Wikimedia Commons");
+  const source=get("source");
+  if(source){
+    try{
+      const u=new URL(source);
+      if(u.protocol==="https:"&&["commons.wikimedia.org","archive.org","www.archive.org"].includes(u.hostname)){
+        el("sourceLink").href=u.href;
+        el("sourceLink").hidden=false;
+      }
+    }catch(error){}
+  }
+  const stage=el("videoStage");
+  const error=message=>{
+    stage.replaceChildren();
+    el("videoMessage").textContent=message;
+  };
+  if(provider==="commons"){
+    try{
+      const src=new URL(get("src"));
+      const mime=get("mime");
+      if(src.protocol!=="https:"||src.hostname!=="upload.wikimedia.org"||!["video/webm","video/ogg","video/mp4"].includes(mime))throw new Error("ไม่พบลิงก์ไฟล์วิดีโอที่ปลอดภัย");
+      const video=document.createElement("video");
+      video.controls=true;
+      video.playsInline=true;
+      video.preload="metadata";
+      video.setAttribute("controlsList","nodownload");
+      const poster=get("poster");
+      if(poster){
+        const p=new URL(poster);
+        if(p.protocol==="https:"&&p.hostname==="upload.wikimedia.org")video.poster=p.href;
+      }
+      const sourceNode=document.createElement("source");
+      sourceNode.src=src.href;
+      sourceNode.type=mime;
+      video.append(sourceNode);
+      video.append(document.createTextNode("เบราว์เซอร์นี้ไม่รองรับไฟล์วิดีโอนี้"));
+      video.addEventListener("error",()=>el("videoMessage").textContent="เล่นไฟล์นี้ไม่ได้ในเบราว์เซอร์ อาจเป็นเพราะตัวแปลงสัญญาณหรือไฟล์ต้นทาง กรุณาเปิดหน้าต้นทางแทน");
+      stage.append(video);
+      el("videoMessage").textContent="วิดีโอจาก Wikimedia Commons · ใช้ตัวควบคุมเพื่อเล่น หยุด และปรับระดับเสียง";
+    }catch(error){error(error.message||"เปิดวิดีโอไม่สำเร็จ");}
+  }else if(provider==="archive"){
+    const id=get("id");
+    if(!/^[A-Za-z0-9._-]{1,100}$/.test(id)){error("รหัสวิดีโอจาก Internet Archive ไม่ถูกต้อง");return;}
+    const frame=document.createElement("iframe");
+    frame.src="https://archive.org/embed/"+encodeURIComponent(id);
+    frame.title=title;
+    frame.loading="eager";
+    frame.allow="autoplay; fullscreen; picture-in-picture";
+    frame.allowFullscreen=true;
+    frame.referrerPolicy="strict-origin-when-cross-origin";
+    stage.append(frame);
+    el("videoMessage").textContent="กำลังโหลดตัวเล่นจาก Internet Archive · บางรายการอาจมีข้อจำกัดในการเข้าถึงหรือเล่น";
+  }else{
+    error("ไม่รู้จักแหล่งวิดีโอนี้ กรุณากลับไปค้นหาและเลือกคลิปใหม่");
+  }
+})();
+</script>
+</body>
+</html>
