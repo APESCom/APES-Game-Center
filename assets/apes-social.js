@@ -229,8 +229,69 @@
     neoLaunchButton.querySelector("span").textContent = "✦";
     saveNeoVisibility(false);
   };
-  neoLaunchButton.addEventListener("click", () => showNeo(true));
   neoCloseButton.addEventListener("click", hideNeo);
+
+  // NEO chat uses the existing secured Supabase Edge Function; provider credentials stay server-side.
+  const neoChatPanel = $("neoChatPanel");
+  const neoChatMessages = $("neoChatMessages");
+  const neoChatForm = $("neoChatForm");
+  const neoChatInput = $("neoChatInput");
+  const neoChatStatus = $("neoChatStatus");
+  const neoChatSend = $("neoChatSend");
+  const neoHistory = [];
+  const addNeoMessage = (role, content) => {
+    const item = document.createElement("div");
+    item.className = "neo-message " + (role === "user" ? "neo-message-user" : "neo-message-bot");
+    item.textContent = content;
+    neoChatMessages.append(item);
+    neoChatMessages.scrollTop = neoChatMessages.scrollHeight;
+  };
+  const openNeoChat = () => {
+    showNeo(true);
+    neoChatPanel.hidden = false;
+    neoChatInput.focus();
+  };
+  neoLaunchButton.addEventListener("click", openNeoChat);
+  $("neoChatHide").addEventListener("click", () => { neoChatPanel.hidden = true; });
+  neoLaunchButton.addEventListener("dblclick", openNeoChat);
+  neoCharacterDisplay.addEventListener("click", (event) => {
+    if (event.target.closest("#neoCloseButton")) return;
+    openNeoChat();
+  });
+  neoChatForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = neoChatInput.value.trim();
+    if (!message || neoChatSend.disabled) return;
+    addNeoMessage("user", message);
+    neoHistory.push({role:"user",content:message});
+    neoChatInput.value = "";
+    neoChatSend.disabled = true;
+    neoChatStatus.textContent = "นีโอกำลังคิด...";
+    try {
+      const response = await fetch(SUPABASE_URL + "/functions/v1/apes-neo", {
+        method:"POST",
+        headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer " + SUPABASE_KEY},
+        body:JSON.stringify({message,history:neoHistory.slice(-10,-1),page:location.hash || location.pathname})
+      });
+      const data = await response.json().catch(()=>({}));
+      if (!response.ok) {
+        const messageText = response.status === 503 && data.error === "neo_ai_not_configured"
+          ? "ระบบสมอง AI ยังไม่ได้ตั้งค่า GEMINI_API_KEY ใน Supabase ครับ"
+          : (data.detail || "ขออภัยครับ ระบบ AI ขัดข้องชั่วคราว ลองใหม่อีกครั้งนะครับ");
+        throw new Error(messageText);
+      }
+      const reply = String(data.reply || "ขออภัยครับ ตอนนี้ผมยังตอบไม่ได้");
+      addNeoMessage("assistant", reply);
+      neoHistory.push({role:"assistant",content:reply});
+      neoChatStatus.textContent = "NEO พร้อมช่วยเหลือ";
+    } catch (error) {
+      addNeoMessage("assistant", error.message || "เชื่อมต่อ NEO ไม่สำเร็จ");
+      neoChatStatus.textContent = "การเชื่อมต่อมีปัญหา";
+    } finally {
+      neoChatSend.disabled = false;
+      neoChatInput.focus();
+    }
+  });
   try {
     if (localStorage.getItem(neoVisibleKey) === "1") showNeo(false);
   } catch (error) {}
