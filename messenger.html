@@ -7,7 +7,7 @@
 <meta name="description" content="APES MESSENGER — พูดคุยกับเพื่อนในชุมชน APES">
 <title>APES MESSENGER</title>
 <link rel="icon" href="assets/apes-monkey.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/apes-messenger.css?v=9">
+<link rel="stylesheet" href="assets/apes-messenger.css?v=10">
 </head>
 <body class="messenger-page">
 <header class="messenger-topbar">
@@ -59,7 +59,7 @@
         <button type="button" class="mobile-back" id="mobileBack" aria-label="กลับรายการข้อความ">←</button>
         <div class="chat-avatar" id="chatAvatar">A</div>
         <div class="chat-heading"><b id="chatTitle">สมาชิก APES</b><small id="chatSubtitle">บทสนทนาส่วนตัว</small></div>
-        <span class="chat-secure-label">🔒 ส่วนตัว</span>
+        <div class="chat-call-actions"><button type="button" id="voiceCallButton" title="โทรด้วยเสียง" aria-label="โทรด้วยเสียง">☎</button><button type="button" id="videoCallButton" title="วิดีโอคอล" aria-label="วิดีโอคอล">▣</button></div><span class="chat-secure-label">🔒 ส่วนตัว</span>
       </header>
       <div class="message-request-banner" id="messageRequestBanner" hidden></div>
       <div class="message-request-actions" id="messageRequestActions" hidden>
@@ -78,8 +78,8 @@
     </div>
   </section>
 </main>
-<div id="messengerToast" class="messenger-toast" role="status" aria-live="polite"></div>
+<section id="apesCallDialog" class="apes-call-dialog" hidden aria-label="หน้าต่างการโทร"><div class="apes-call-card"><header><div><b id="apesCallTitle">กำลังโทร</b><small id="apesCallStatus">กำลังเชื่อมต่อ...</small></div><button type="button" id="apesCallClose" aria-label="ปิดหน้าต่าง">×</button></header><div class="apes-call-video-stage"><video id="apesRemoteVideo" autoplay playsinline></video><video id="apesLocalVideo" autoplay muted playsinline></video><div id="apesCallAvatar" class="apes-call-avatar">APES</div></div><div class="apes-call-actions"><button type="button" id="apesCallAccept" hidden>รับสาย</button><button type="button" id="apesCallMute">ปิดไมค์</button><button type="button" id="apesCallCamera">ปิดกล้อง</button><button type="button" id="apesCallHangup" class="hangup">วางสาย</button><button type="button" id="apesCallDecline" class="hangup" hidden>ปฏิเสธ</button></div></div></section><div id="messengerToast" class="messenger-toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/apes-messenger.js?v=11"></script>
+<script src="assets/apes-messenger.js?v=12"></script>
 </body>
 </html>
