@@ -18,8 +18,27 @@
     if (value !== undefined && value !== null) node.textContent = String(value);
     return node;
   };
+  const LEGACY_STICKERS = [
+    { value: "heart-eyes", label: "รักเลย", emoji: "😍" },
+    { value: "laugh", label: "ขำมาก", emoji: "🤣" },
+    { value: "thank-you", label: "ขอบคุณ", emoji: "🙏" },
+    { value: "congrats", label: "ยินดีด้วย", emoji: "🎉" },
+    { value: "fire", label: "สุดยอด", emoji: "🔥" },
+    { value: "fighting", label: "สู้ ๆ", emoji: "💪" },
+    { value: "okay", label: "โอเค", emoji: "👌" },
+    { value: "hug", label: "กอดนะ", emoji: "🤗" },
+    { value: "cry", label: "ฮือ ๆ", emoji: "😭" },
+    { value: "cool", label: "เจ๋งมาก", emoji: "😎" },
+    { value: "sleep", label: "ฝันดี", emoji: "😴" },
+    { value: "monkey", label: "ลิง APES", emoji: "🐵" }
+  ];
   const stickerBody = sticker => "[[APES_STICKER:" + sticker.value + "]]";
-  const stickerFromBody = body => window.apesStickers?.parse(body) || null;
+  const stickerFromBody = body => {
+    const momoSticker = window.apesStickers?.parse(body);
+    if (momoSticker) return momoSticker;
+    const match = String(body || "").trim().match(/^\[\[APES_STICKER:([a-z0-9-]+)\]\]$/);
+    return match ? LEGACY_STICKERS.find(item => item.value === match[1]) || null : null;
+  };
   const profileLabel = (lookup, id) => {
     const value = typeof lookup === "function" ? lookup(id) : lookup?.get?.(id);
     if (typeof value === "string") return { display_name: value };
@@ -151,10 +170,15 @@
 
   function renderCommentContent(body) {
     const sticker = stickerFromBody(body);
-    if (sticker && window.apesStickers?.render) {
-      return window.apesStickers.render(sticker);
+    if (!sticker) return make("p", "", body);
+    if (window.apesStickers?.render) {
+      const rendered = window.apesStickers.render(sticker);
+      if (rendered) return rendered;
     }
-    return make("p", "", body);
+    const view = make("div", "community-comment-sticker");
+    view.append(make("span", "community-comment-sticker-art", sticker.emoji));
+    view.append(make("small", "", sticker.label));
+    return view;
   }
 
   function makeStickerComposer(onChoose) {
@@ -297,8 +321,9 @@
             remove.disabled = false;
             return;
           }
-          comments = comments.filter(item => item.id !== comment.id && item.parent_id !== comment.id);
-          reactions = reactions.filter(item => item.comment_id !== comment.id);
+          const removedIds = new Set([comment.id, ...comments.filter(item => item.parent_id === comment.id).map(item => item.id)]);
+          comments = comments.filter(item => !removedIds.has(item.id));
+          reactions = reactions.filter(item => !removedIds.has(item.comment_id));
           expandedReplies.delete(comment.id);
           replyForms.delete(comment.id);
           render();
