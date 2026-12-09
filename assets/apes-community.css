@@ -725,3 +725,69 @@
 .community-post-card {
   background:linear-gradient(148deg,#17613b 0%,#10462b 62%,#0c3521 100%)!important;
 }
+
+
+/* APES SOCIAL POSTS AND COMMENTS WHITE THEME v18 */
+/* Both the post surface and its comment thread use a clean white theme. */
+.apes-feed-post-card,
+.apes-feed-post-card.community-post-card,
+.community-post-card {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  border:1px solid #e5e5e5!important;
+  color:#111!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.08)!important;
+}
+.apes-feed-post-card .apes-feed-post-head,
+.apes-feed-post-card .apes-feed-post-body,
+.apes-feed-post-card .apes-feed-post-actions,
+.community-post-card > .community-post-head,
+.community-post-card > .community-post-content-panel,
+.community-post-card .community-post-content-panel,
+.community-post-card .community-post-body,
+.community-post-card .community-post-actions {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#111!important;
+  border-color:#e8e8e8!important;
+  box-shadow:none!important;
+}
+.apes-feed-post-card,
+.apes-feed-post-card *,
+.community-post-card,
+.community-post-card * {
+  color:#111!important;
+}
+.apes-feed-post-card .community-comment-list,
+.community-post-card .community-comment-list,
+.community-post-content-panel .community-comment-list,
+.apes-feed-post-card .community-comment-list *,
+.community-post-card .community-comment-list *,
+.community-post-content-panel .community-comment-list * {
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#111!important;
+  border-color:#e5e5e5!important;
+  box-shadow:none!important;
+}
+.apes-feed-post-card button,
+.community-post-card button {
+  color:#111!important;
+}
+.apes-feed-post-card .community-comment-list input,
+.apes-feed-post-card .community-comment-list textarea,
+.community-post-card .community-comment-list input,
+.community-post-card .community-comment-list textarea {
+  background:#fff!important;
+  color:#111!important;
+  border:1px solid #ddd!important;
+}
+.apes-feed-post-card .community-comment-list input::placeholder,
+.apes-feed-post-card .community-comment-list textarea::placeholder,
+.community-post-card .community-comment-list input::placeholder,
+.community-post-card .community-comment-list textarea::placeholder {
+  color:#666!important;
+  opacity:1!important;
+}
