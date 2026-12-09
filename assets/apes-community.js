@@ -838,17 +838,33 @@
       };
       const removeThreadComment = pendingId => {
         const rootIndex = rootComments.findIndex(item => item.id === pendingId);
-        if (rootIndex >= 0) rootComments.splice(rootIndex, 1);
+        if (rootIndex >= 0) {
+          rootComments.splice(rootIndex, 1);
+          repliesByParent.delete(pendingId);
+          replyForms.delete(pendingId);
+          expandedReplies.delete(pendingId);
+        }
         repliesByParent.forEach(items => {
           const index = items.findIndex(item => item.id === pendingId);
           if (index >= 0) items.splice(index, 1);
         });
         renderThread();
       };
+      const updateThreadComment = (commentId, body) => {
+        const allComments = rootComments.concat(...Array.from(repliesByParent.values()));
+        const comment = allComments.find(item => item.id === commentId);
+        if (comment) comment.body = body;
+        const wrap = Array.from(thread.querySelectorAll("[data-comment-id]"))
+          .find(node => node.dataset.commentId === commentId);
+        const paragraph = wrap?.querySelector(".community-comment-body p");
+        if (paragraph) paragraph.textContent = body;
+      };
       const threadCommentCallbacks = {
         add: addThreadComment,
         replace: replaceThreadComment,
-        remove: removeThreadComment
+        remove: removeThreadComment,
+        update: updateThreadComment,
+        delete: removeThreadComment
       };
       const submissionCallbacks = parentId => ({
         onOptimistic: pendingComment => threadCommentCallbacks.add(pendingComment),
@@ -925,6 +941,7 @@
   function renderCommunityComment(group, post, comment, replies, profiles, manager, member,
     commentReactionMap, expandedReplies, replyForms, rerender, threadCallbacks) {
     const wrap = el("div", comment.parent_id ? "community-comment-reply" : "community-comment-item");
+    wrap.dataset.commentId = comment.id;
     const row = el("div", "community-comment");
     row.append(el("span", "community-comment-avatar", initials(profileLabel(comment.author_id, profiles))));
     const body = el("div", "community-comment-body");
@@ -932,12 +949,14 @@
     row.append(body);
     if (user?.id === comment.author_id) {
       const edit = actionButton("แก้ไข", "edit-comment", "community-comment-edit");
-      edit.addEventListener("click", () => editCommunityComment(group.id, comment.id, comment.body, edit));
+      edit.addEventListener("click", () => editCommunityComment(group.id, comment.id, comment.body, edit,
+        body => threadCallbacks.update(comment.id, body)));
       row.append(edit);
     }
     if (user?.id === comment.author_id || manager) {
       const del = actionButton("ลบ", "delete-comment", "community-comment-delete");
-      del.addEventListener("click", () => deleteComment(group.id, comment.id, del));
+      del.addEventListener("click", () => deleteComment(group.id, comment.id, del,
+        () => threadCallbacks.delete(comment.id)));
       row.append(del);
     }
     wrap.append(row);
@@ -1029,7 +1048,7 @@
     return wrap;
   }
 
-  async function editCommunityComment(groupId, commentId, oldBody, button) {
+  async function editCommunityComment(groupId, commentId, oldBody, button, onUpdated) {
     const nextBody = window.prompt("แก้ไขความคิดเห็น", oldBody);
     if (nextBody === null) return;
     const body = nextBody.trim();
@@ -1038,9 +1057,14 @@
     button.disabled = true;
     const { error } = await client.from("community_group_post_comments")
       .update({ body }).eq("id", commentId).eq("author_id", user.id);
-    if (error) notify("แก้ไขความคิดเห็นไม่สำเร็จ: " + error.message);
-    else notify("แก้ไขความคิดเห็นแล้ว");
-    await loadGroup(groupId);
+    if (error) {
+      notify("แก้ไขความคิดเห็นไม่สำเร็จ: " + error.message);
+      button.disabled = false;
+      return;
+    }
+    onUpdated?.(body);
+    notify("แก้ไขความคิดเห็นแล้ว");
+    button.disabled = false;
   }
 
   async function reviewPost(postId, approve, button, otherButton) {
@@ -1389,12 +1413,16 @@
     await loadGroup(groupId);
   }
 
-  async function deleteComment(groupId, commentId, button) {
+  async function deleteComment(groupId, commentId, button, onDeleted) {
     button.disabled = true;
     const { error } = await client.from("community_group_post_comments").delete().eq("id", commentId);
-    if (error) notify("ลบความคิดเห็นไม่สำเร็จ: " + error.message);
-    else notify("ลบความคิดเห็นแล้ว");
-    await loadGroup(groupId);
+    if (error) {
+      notify("ลบความคิดเห็นไม่สำเร็จ: " + error.message);
+      button.disabled = false;
+      return;
+    }
+    onDeleted?.();
+    notify("ลบความคิดเห็นแล้ว");
   }
 
   async function reviewRequest(groupId, userId, approve, button, otherButton) {
