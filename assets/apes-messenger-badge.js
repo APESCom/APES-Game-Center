@@ -31,16 +31,16 @@ function installMessengerDock(){
  if(!launch||document.getElementById("apesMessengerDock"))return;
  const style=document.createElement("style");
  style.textContent=`
- #apesMessengerDock{position:fixed;z-index:9990;right:18px;bottom:16px;width:360px;height:520px;max-width:calc(100vw - 36px);max-height:calc(100dvh - 32px);display:none;flex-direction:column;background:#fff;border:1px solid #d9e0e5;border-radius:16px;overflow:hidden;box-shadow:0 12px 42px rgba(0,0,0,.24)}
+ #apesMessengerDock{position:fixed;z-index:9990;right:18px;bottom:16px;width:360px;height:520px;max-width:calc(100vw - 36px);max-height:calc(100dvh - 32px);display:none;flex-direction:column;background:#0c2116;border:1px solid #31543f;border-radius:16px;overflow:hidden;box-shadow:0 12px 42px rgba(0,0,0,.24)}
  #apesMessengerDock.is-open{display:flex}
- #apesMessengerDock .apes-dock-bar{height:40px;min-height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#0866ff;color:#fff;font:700 13px Arial,sans-serif;cursor:default}
+ #apesMessengerDock .apes-dock-bar{height:40px;min-height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#25b976;color:#f2fff7;font:700 13px Arial,sans-serif;cursor:default}
  #apesMessengerDock .apes-dock-controls{display:flex;gap:7px}
  #apesMessengerDock button{width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:18px;line-height:1}
- #apesMessengerDock iframe{width:100%;height:calc(100% - 40px);border:0;background:#f0f2f5}
- #apesMessengerRestore{position:fixed;z-index:9991;right:16px;bottom:16px;width:58px;height:58px;padding:0;border:3px solid #fff;border-radius:50%;display:none;align-items:center;justify-content:center;background:#0866ff;color:#fff;font:700 19px Arial,sans-serif;box-shadow:0 5px 22px rgba(0,0,0,.28);overflow:visible}
+ #apesMessengerDock iframe{width:100%;height:calc(100% - 40px);border:0;background:#0b1c12}
+ #apesMessengerRestore{position:fixed;z-index:9991;right:16px;bottom:16px;width:58px;height:58px;padding:0;border:3px solid #fff;border-radius:50%;display:none;align-items:center;justify-content:center;background:linear-gradient(145deg,#62efa4,#188f5a);color:#062315;font:700 19px Arial,sans-serif;box-shadow:0 5px 22px rgba(0,0,0,.28);overflow:visible}
  #apesMessengerRestore.is-visible{display:flex}
  #apesMessengerRestore .apes-restore-avatar{display:flex;width:100%;height:100%;align-items:center;justify-content:center;border-radius:50%;overflow:hidden}\n #apesMessengerRestore .apes-restore-avatar img{width:100%;height:100%;object-fit:cover}
- #apesMessengerRestore .apes-restore-initials{display:flex;width:100%;height:100%;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(135deg,#0866ff,#0546a0);color:#fff}
+ #apesMessengerRestore .apes-restore-initials{display:flex;width:100%;height:100%;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(135deg,#62efa4,#188f5a);color:#062315}
  #apesMessengerRestore .apes-restore-label{position:absolute;right:66px;white-space:nowrap;background:#17212b;color:#fff;border-radius:8px;padding:6px 9px;font:600 12px Arial,sans-serif;opacity:0;pointer-events:none;transition:opacity .15s}
  #apesMessengerRestore:hover .apes-restore-label{opacity:1}
  #apesMessengerRestore.is-visible{display:flex}
