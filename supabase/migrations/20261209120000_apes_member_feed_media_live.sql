@@ -12,10 +12,6 @@ create table if not exists public.community_feed_posts (
   constraint community_feed_post_content_check check (
     (post_type = 'post' and live_room_name is null and live_status is null)
     or (post_type = 'live' and live_room_name is not null and live_status in ('live','ended'))
-  ),
-  constraint community_feed_post_content_check check (
-    (post_type = 'post' and live_room_name is null and live_status is null)
-    or (post_type = 'live' and live_room_name is not null and live_status in ('live','ended'))
   )
 );
 create index if not exists community_feed_posts_created_idx on public.community_feed_posts(created_at desc);
@@ -80,10 +76,18 @@ grant select,insert,update,delete on public.community_feed_post_reactions to aut
 create policy "Members read reactions on accessible feed posts" on public.community_feed_post_reactions for select to authenticated
 using (exists (select 1 from public.community_feed_posts p where p.id=community_feed_post_reactions.post_id
   and (p.author_id=(select auth.uid()) or p.audience='public' or (p.audience='friends' and apes_internal.is_profile_friend(p.author_id)))));
-create policy "Members react to feed posts as themselves" on public.community_feed_post_reactions for insert to authenticated
-with check (user_id=(select auth.uid()));
-create policy "Members update their own feed reactions" on public.community_feed_post_reactions for update to authenticated
-using (user_id=(select auth.uid())) with check (user_id=(select auth.uid()));
+create policy "Members react to accessible feed posts as themselves" on public.community_feed_post_reactions for insert to authenticated
+with check (user_id=(select auth.uid()) and exists (
+  select 1 from public.community_feed_posts p where p.id=community_feed_post_reactions.post_id
+  and (p.author_id=(select auth.uid()) or p.audience='public' or (p.audience='friends' and apes_internal.is_profile_friend(p.author_id)))
+));
+create policy "Members update their own accessible feed reactions" on public.community_feed_post_reactions for update to authenticated
+using (user_id=(select auth.uid())) with check (
+  user_id=(select auth.uid()) and exists (
+    select 1 from public.community_feed_posts p where p.id=community_feed_post_reactions.post_id
+    and (p.author_id=(select auth.uid()) or p.audience='public' or (p.audience='friends' and apes_internal.is_profile_friend(p.author_id)))
+  )
+);
 create policy "Members remove their own feed reactions" on public.community_feed_post_reactions for delete to authenticated
 using (user_id=(select auth.uid()));
 
@@ -148,12 +152,27 @@ set search_path = ''
 as $function$
 declare v_count integer;
 begin
+  perform 1 from public.community_feed_posts where id = new.post_id for update;
+  if not found then raise exception 'feed_post_not_found'; end if;
   select count(*) into v_count from public.community_feed_post_media where post_id = new.post_id;
   if v_count >= 5 then raise exception 'feed_media_limit_reached'; end if;
   if new.byte_size > 52428800 then raise exception 'feed_media_file_too_large'; end if;
   return new;
 end;
 $function$;
+
 drop trigger if exists enforce_feed_media_limit_before_insert on public.community_feed_post_media;
 create trigger enforce_feed_media_limit_before_insert before insert on public.community_feed_post_media
 for each row execute function apes_internal.enforce_feed_media_limit();
+
+-- Allow connected APES members to receive new feed posts without reloading the page.
+do $publication$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname='supabase_realtime' and schemaname='public' and tablename='community_feed_posts'
+  ) then
+    alter publication supabase_realtime add table public.community_feed_posts;
+  end if;
+end;
+$publication$;
