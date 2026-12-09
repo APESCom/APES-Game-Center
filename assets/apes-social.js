@@ -428,7 +428,7 @@
     if (!results.length) {
       const empty = document.createElement("p");
       empty.className = "neo-image-search-empty";
-      empty.textContent = "ยังไม่พบภาพจากคำค้นแรกครับ ระบบลองค้นคำพ้องและชื่อวิทยาศาสตร์ให้อัตโนมัติแล้ว ลองเพิ่มรายละเอียด เช่น ไก่ป่าตัวผู้ หรือไก่ป่าในป่า";
+      empty.textContent = "ยังไม่พบภาพที่ตรงกับคำค้นนี้ครับ ลองใช้คำใกล้เคียงหรือเพิ่มรายละเอียดของภาพที่ต้องการ";
       section.append(empty);
     } else {
       const grid = document.createElement("div");
