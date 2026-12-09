@@ -943,17 +943,18 @@
     const wrap = el("div", comment.parent_id ? "community-comment-reply" : "community-comment-item");
     wrap.dataset.commentId = comment.id;
     const row = el("div", "community-comment");
+    const isPendingComment = String(comment.id).startsWith("pending-");
     row.append(el("span", "community-comment-avatar", initials(profileLabel(comment.author_id, profiles))));
     const body = el("div", "community-comment-body");
     body.append(el("b", "", profileLabel(comment.author_id, profiles)), el("p", "", comment.body));
     row.append(body);
-    if (user?.id === comment.author_id) {
+    if (!isPendingComment && user?.id === comment.author_id) {
       const edit = actionButton("แก้ไข", "edit-comment", "community-comment-edit");
       edit.addEventListener("click", () => editCommunityComment(group.id, comment.id, comment.body, edit,
         body => threadCallbacks.update(comment.id, body)));
       row.append(edit);
     }
-    if (user?.id === comment.author_id || manager) {
+    if (!isPendingComment && (user?.id === comment.author_id || manager)) {
       const del = actionButton("ลบ", "delete-comment", "community-comment-delete");
       del.addEventListener("click", () => deleteComment(group.id, comment.id, del,
         () => threadCallbacks.delete(comment.id)));
@@ -965,7 +966,7 @@
     let currentLikeCount = commentLikes.length;
     const likeButton = actionButton(likedByMe ? "👍 ถูกใจแล้ว" : "👍 ถูกใจ", "like-comment",
       "community-comment-like" + (likedByMe ? " selected" : ""));
-    likeButton.disabled = !member;
+    likeButton.disabled = !member || isPendingComment;
     const likeCountLabel = el("span", "community-comment-like-count",
       currentLikeCount ? currentLikeCount.toLocaleString("th-TH") + " ถูกใจ" : "ยังไม่มีคนถูกใจ");
     const updateCommentLikeUi = nextLiked => {
@@ -985,7 +986,7 @@
     if (!comment.parent_id) {
       const tools = el("div", "community-comment-tools");
       const reply = actionButton("ตอบกลับ", "reply-comment", "community-comment-reply-button");
-      reply.disabled = !member;
+      reply.disabled = !member || isPendingComment;
       reply.addEventListener("click", () => {
         if (replyForms.has(comment.id)) replyForms.delete(comment.id);
         else replyForms.add(comment.id);
@@ -1009,7 +1010,13 @@
           event.preventDefault();
           createComment(group.id, post.id, input.value, send, comment.id,
             ((parentId) => ({
-              onOptimistic: pendingComment => threadCallbacks.add(pendingComment),
+              onOptimistic: pendingComment => {
+                threadCallbacks.add(pendingComment);
+                const currentForm = Array.from(thread.querySelectorAll(".community-reply-form"))
+                  .find(form => form.dataset.parentCommentId === parentId);
+                const currentSend = currentForm?.querySelector("button");
+                if (currentSend) currentSend.disabled = true;
+              },
               onSuccess: (savedComment, pendingComment) =>
                 threadCallbacks.replace(savedComment, pendingComment.id),
               onError: (pendingComment, originalContent) => {
