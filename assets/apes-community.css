@@ -141,3 +141,22 @@
  .community-reaction-trigger,.community-report-button{min-height:32px;padding:6px 8px;font-size:9px}
  .community-reaction-picker{left:-20px}
 }
+
+/* APES Facebook-style expandable comment threads */
+.community-comment-list{gap:10px}
+.community-comment-item{display:grid;gap:5px;min-width:0}
+.community-comment-tools{display:flex;align-items:center;gap:12px;padding-left:36px;margin-top:-2px}
+.community-comment-reply-button,.community-comment-edit{border:0;background:transparent;color:#8fcda2;font-size:9px;font-weight:800;cursor:pointer}
+.community-comment-reply-count{color:#7f9e89;font-size:9px}
+.community-comment-replies{display:grid;gap:8px;margin:4px 0 2px 34px;padding-left:10px;border-left:2px solid rgba(75,227,148,.18)}
+.community-comment-reply{display:grid;gap:4px;min-width:0}
+.community-comment-reply .community-comment-avatar{flex-basis:25px;width:25px;height:25px}
+.community-comment-reply .community-comment-body{padding:7px 9px}
+.community-comment-more{justify-self:start;min-height:28px;padding:5px 8px;border:0;background:transparent;color:#82d9a0;font-size:10px;font-weight:850;cursor:pointer}
+.community-comment-more:hover,.community-comment-reply-button:hover,.community-comment-edit:hover{color:#c5f5d3;text-decoration:underline}
+.community-reply-form{margin:3px 0 4px 36px}
+@media(max-width:430px){
+ .community-comment-replies{margin-left:25px;padding-left:7px}
+ .community-comment-tools{padding-left:32px}
+ .community-reply-form{margin-left:32px}
+}
