@@ -248,9 +248,10 @@
     neoAttachmentPreview.replaceChildren();neoAttachmentPreview.hidden=neoAttachments.length===0;
     neoAttachments.forEach((file,index)=>{
       const chip=document.createElement("div");chip.className="neo-attachment-chip";
+      if(file.kind==="image"&&file.previewUrl){const thumb=document.createElement("img");thumb.src=file.previewUrl;thumb.alt="";thumb.className="neo-attachment-thumb";chip.append(thumb);}
       const label=document.createElement("span");label.textContent=(file.kind==="image"?"🖼️ ":file.kind==="pdf"?"📄 ":"📎 ")+file.name+" · "+formatBytes(file.size);
       const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","นำไฟล์ออก");
-      remove.addEventListener("click",()=>{neoAttachments.splice(index,1);renderNeoAttachments();});chip.append(label,remove);neoAttachmentPreview.append(chip);
+      remove.addEventListener("click",()=>{const removed=neoAttachments.splice(index,1)[0];if(removed?.previewUrl)URL.revokeObjectURL(removed.previewUrl);renderNeoAttachments();});chip.append(label,remove);neoAttachmentPreview.append(chip);
     });
   };
   const readAsBase64=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error("อ่านไฟล์ "+file.name+" ไม่สำเร็จ"));reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.readAsDataURL(file);});
@@ -265,11 +266,12 @@
       const lower=file.name.toLowerCase();
       const mime=file.type||(lower.endsWith(".pdf")?"application/pdf":lower.endsWith(".docx")?"application/vnd.openxmlformats-officedocument.wordprocessingml.document":lower.endsWith(".csv")?"text/csv":lower.endsWith(".txt")?"text/plain":"");
       if(!NEO_ALLOWED_MIME.has(mime)){addNeoMessage("assistant","ไฟล์ "+file.name+" ยังไม่รองรับครับ รองรับ JPG, PNG, WebP, PDF, DOCX, TXT และ CSV");continue;}
+      if(neoAttachments.length>=4){addNeoMessage("assistant","แนบได้ไม่เกิน 4 ไฟล์ต่อครั้งครับ");break;}
       if(file.size>NEO_FILE_LIMIT){addNeoMessage("assistant","ไฟล์ "+file.name+" ใหญ่เกิน 8 MB ครับ");continue;}
       if(neoAttachments.reduce((n,x)=>n+x.size,0)+file.size>NEO_TOTAL_LIMIT){addNeoMessage("assistant","ขนาดไฟล์รวมเกิน 12 MB ครับ");continue;}
       try{
         const item={name:file.name,size:file.size,mimeType:mime};
-        if(mime.startsWith("image/")){item.kind="image";item.data=await readAsBase64(file);}
+        if(mime.startsWith("image/")){item.kind="image";item.previewUrl=URL.createObjectURL(file);item.data=await readAsBase64(file);}
         else if(mime==="application/pdf"){item.kind="pdf";item.data=await readAsBase64(file);}
         else if(mime==="application/vnd.openxmlformats-officedocument.wordprocessingml.document"){item.kind="document";item.text=await extractDocxText(file);if(!item.text)throw new Error("ไม่พบข้อความในเอกสาร "+file.name);}
         else{item.kind="document";item.text=(await file.text()).slice(0,100000);if(!item.text.trim())throw new Error("ไม่พบข้อความในไฟล์ "+file.name);}
@@ -308,11 +310,11 @@
     event.preventDefault();
     const message = neoChatInput.value.trim();
     if ((!message && !neoAttachments.length) || neoChatSend.disabled) return;
-    const sentAttachments=neoAttachments;
+    const sentAttachments=neoAttachments.map(({previewUrl,...file})=>file);
     const displayMessage=(message||"ช่วยวิเคราะห์ไฟล์ที่แนบมานี้ให้หน่อยครับ")+(sentAttachments.length?"\nแนบไฟล์: "+sentAttachments.map(x=>x.name).join(", "):"");
     addNeoMessage("user", displayMessage);
     neoHistory.push({role:"user",content:displayMessage});
-    neoAttachments=[];renderNeoAttachments();
+    neoAttachments.forEach(file=>{if(file.previewUrl)URL.revokeObjectURL(file.previewUrl);});neoAttachments=[];renderNeoAttachments();
     neoChatInput.value = "";
     neoChatSend.disabled = true;
     neoChatStatus.textContent = "นีโอกำลังคิด...";
