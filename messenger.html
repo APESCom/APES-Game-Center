@@ -7,7 +7,7 @@
 <meta name="description" content="APES MESSENGER — พูดคุยกับเพื่อนในชุมชน APES">
 <title>APES MESSENGER</title>
 <link rel="icon" href="assets/apes-monkey.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/apes-messenger.css?v=5">
+<link rel="stylesheet" href="assets/apes-messenger.css?v=6">
 </head>
 <body class="messenger-page">
 <header class="messenger-topbar">
@@ -73,13 +73,13 @@
       <div class="reply-preview" id="replyPreview" hidden><span id="replyPreviewText"></span><button type="button" id="cancelReply" aria-label="ยกเลิกการตอบกลับ">×</button></div>
       <form class="message-composer" id="messageForm">
         <textarea id="messageInput" rows="1" maxlength="4000" placeholder="พิมพ์ข้อความ..." aria-label="พิมพ์ข้อความ"></textarea>
-        <div class="composer-bottom"><span>Enter เพื่อส่ง · Shift + Enter ขึ้นบรรทัดใหม่</span><button type="submit" id="sendMessageButton">ส่ง <b>➤</b></button></div>
+        <div class="composer-bottom"><span>กด Enter เพื่อขึ้นบรรทัดใหม่</span><button type="submit" id="sendMessageButton">ส่ง <b>➤</b></button></div>
       </form>
     </div>
   </section>
 </main>
 <div id="messengerToast" class="messenger-toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/apes-messenger.js?v=6"></script>
+<script src="assets/apes-messenger.js?v=7"></script>
 </body>
 </html>
