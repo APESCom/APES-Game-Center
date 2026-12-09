@@ -149,7 +149,7 @@ async function createGroup(){
 }
 async function openConversation(id){
  const c=state.conversations.find(x=>x.id===id);if(!c)return;
- state.selected=c;document.querySelector(".messenger-layout").classList.add("chat-open");
+ state.selected=c;state.requesterHasSent=false;document.querySelector(".messenger-layout").classList.add("chat-open");
  $("chatEmpty").hidden=true;$("chatActive").hidden=false;
  $("chatTitle").textContent=conversationName(c);
  const other=c.members.filter(m=>m.user_id!==state.user.id);
