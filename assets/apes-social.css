@@ -847,8 +847,10 @@ body>.neo-chat-panel #neoChatResetPosition{width:28px;height:28px;flex:0 0 28px;
 .profile-image-actions .neo-launch-button .neo-status-dot{position:absolute;top:4px;right:4px;width:6px;height:6px;min-width:6px;margin:0}
 
 
-/* Four-direction NEO chat move handle: drag this control to reposition the window. */
-body>.neo-chat-panel .neo-chat-move-handle{width:30px;height:30px;min-width:30px;flex:0 0 30px;display:inline-grid;place-items:center;padding:0;border:1px solid rgba(111,190,255,.7);border-radius:8px;background:linear-gradient(145deg,#2389d8,#07549b);color:#fff;font-size:15px;font-weight:900;line-height:1;letter-spacing:-3px;padding-right:3px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 2px 8px #0005}
-body>.neo-chat-panel .neo-chat-move-handle:active{cursor:grabbing;background:#06477f}
+/* Clear four-way move cursor: plus sign with arrowheads on all four ends. */
+body>.neo-chat-panel .neo-chat-move-handle{width:40px;height:38px;min-width:40px;min-height:38px;flex:0 0 40px;display:inline-grid;place-items:center;padding:0;border:1px solid rgba(111,190,255,.8);border-radius:9px;background:linear-gradient(145deg,#2389d8,#07549b);color:#fff;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 2px 8px #0005}
+body>.neo-chat-panel .neo-chat-move-handle svg{display:block;width:25px;height:25px;overflow:visible}
+body>.neo-chat-panel .neo-chat-move-handle svg path{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+body>.neo-chat-panel .neo-chat-move-handle:active{cursor:grabbing;background:#06477f;transform:scale(.96)}
 body>.neo-chat-panel[data-dragging="1"]{user-select:none}
-@media(max-width:760px){body>.neo-chat-panel{left:auto!important;right:12px!important;top:auto!important;bottom:12px!important}body>.neo-chat-panel[style*="left:"]{right:auto!important;bottom:auto!important}}
+@media(max-width:760px){body>.neo-chat-panel .neo-chat-move-handle{width:42px;height:40px;min-width:42px;flex-basis:42px}body>.neo-chat-panel{left:auto!important;right:12px!important;top:auto!important;bottom:12px!important}body>.neo-chat-panel[style*="left:"]{right:auto!important;bottom:auto!important}}
