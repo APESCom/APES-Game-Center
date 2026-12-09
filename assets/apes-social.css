@@ -129,3 +129,6 @@
 
 /* Hard-hide NEO chat after minimizing; opening removes the inline display override. */
 .neo-chat-panel[hidden], .neo-chat-panel[style*="display: none"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+/* NEO mascot: dedicated transparent asset, clickable floating companion. */
+.neo-floating-layer .neo-floating-character{pointer-events:auto!important}
+.neo-floating-layer .neo-character-image{display:block!important;width:100%;height:auto;max-width:160px;max-height:28vh;object-fit:contain;pointer-events:auto;cursor:pointer;background:transparent}
