@@ -70,12 +70,13 @@
     if (event.target === dialog) dialog.close();
   });
   const birth = $("birthDate");
-  birth.max = new Date().toISOString().slice(0, 10);
+  const today = new Date();
+  birth.max = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
   registerForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const fullName = $("fullName").value.trim().replace(/\s+/g, " ");
     const email = $("registerEmail").value.trim();
-    const phone = $("phone").value.trim();
+    const phone = $("phone").value.trim().replace(/[\\s()-]/g, "");
     const birthDate = birth.value;
     const address = $("address").value.trim();
     const password = $("registerPassword").value;
@@ -83,6 +84,10 @@
     const formMessage = $("registerMessage");
     if (!fullName || !email || !phone || !birthDate || !address) {
       formMessage.textContent = "กรุณากรอกข้อมูลให้ครบทุกช่อง";
+      return;
+    }
+    if (!/^\\+?\\d{8,15}$/.test(phone)) {
+      formMessage.textContent = "กรุณาตรวจสอบรูปแบบเบอร์โทรศัพท์";
       return;
     }
     if (new Date(birthDate + "T00:00:00") > new Date()) {
