@@ -213,18 +213,27 @@
   const neoLaunchButton = $("neoLaunchButton");
   const neoCharacterDisplay = $("neoCharacterDisplay");
   const neoCloseButton = $("neoCloseButton");
-  const showNeo = () => {
+  const neoVisibleKey = "apes_neo_companion_visible_v1";
+  const saveNeoVisibility = (visible) => {
+    try { localStorage.setItem(neoVisibleKey, visible ? "1" : "0"); } catch (error) {}
+  };
+  const showNeo = (persist = true) => {
     neoCharacterDisplay.hidden = false;
     neoLaunchButton.setAttribute("aria-expanded", "true");
     neoLaunchButton.querySelector("span").textContent = "●";
+    if (persist) saveNeoVisibility(true);
   };
   const hideNeo = () => {
     neoCharacterDisplay.hidden = true;
     neoLaunchButton.setAttribute("aria-expanded", "false");
     neoLaunchButton.querySelector("span").textContent = "✦";
+    saveNeoVisibility(false);
   };
-  neoLaunchButton.addEventListener("click", showNeo);
+  neoLaunchButton.addEventListener("click", () => showNeo(true));
   neoCloseButton.addEventListener("click", hideNeo);
+  try {
+    if (localStorage.getItem(neoVisibleKey) === "1") showNeo(false);
+  } catch (error) {}
 
   // Keep APES navigation inside the central content frame.
   const centralFrame = $("centralFrame");

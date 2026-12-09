@@ -101,3 +101,7 @@
 .neo-floating-close{position:absolute;right:0;top:0;z-index:2;pointer-events:auto;width:30px;height:30px;border:1px solid rgba(255,255,255,.65);border-radius:50%;background:#10271a;color:#fff;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 3px 12px #0008}
 .neo-floating-close:hover{background:#b83c3c}
 @media(max-width:760px){.neo-floating-layer{right:10px;bottom:12px;width:min(120px,28vw)}.neo-floating-layer .neo-character-art{max-height:22.67vh}}
+
+/* Persistent companion memory: remains visible after page refresh until explicitly closed. */
+.neo-floating-layer{transition:opacity .2s ease,transform .2s ease}
+.neo-floating-layer[hidden]{display:none!important}
