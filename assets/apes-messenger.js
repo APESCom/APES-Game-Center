@@ -324,6 +324,8 @@ const callEnd=async(notify=true)=>{
  $("apesCallAccept").hidden=true;$("apesCallDecline").hidden=true;$("apesCallMute").hidden=false;$("apesCallCamera").hidden=false;
  $("apesCallMute").textContent="ปิดไมค์";$("apesCallCamera").textContent="ปิดกล้อง";
  $("voiceCallButton").disabled=false;$("videoCallButton").disabled=false;
+ const selected=state.selected;
+ if(selected?.conversation_type==="direct"&&selected.request_status==="accepted")setTimeout(()=>callWatchConversation(selected),250);
 };
 const callJoin=async(conversationId,handler)=>{
  const channel=db.channel(callTopic(conversationId),{config:{private:true,broadcast:{ack:true,self:false}}});
@@ -345,6 +347,7 @@ const callStart=async(kind)=>{
   callState.callId=crypto.randomUUID();callState.role="caller";callState.kind=kind;callState.conversationId=c.id;callState.otherId=other.user_id;
   callState.local=await callSetupMedia(kind);callAttachLocal(callState.local);
   $("apesCallTitle").textContent=conversationName(c);$("apesCallAvatar").textContent=initials(conversationName(c));callVisible();callStatus("กำลังเรียก...");
+  if(callState.channel){await db.removeChannel(callState.channel);callState.channel=null;}
   callState.channel=await callJoin(c.id,async(event,p)=>{
    if(p.callId!==callState.callId||p.from===state.user.id)return;
    if(event==="accept"&&callState.role==="caller"){if(callState.timer)clearTimeout(callState.timer);await callCreateOffer()}
