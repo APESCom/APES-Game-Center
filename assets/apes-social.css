@@ -730,3 +730,8 @@
 .apes-feed-post-card .apes-feed-comment-thread .community-comment-avatar{
   background:#fff!important;color:#000!important;border:1px solid #fff!important
 }
+
+/* Feed schedule control shares the attachment action row */
+.apes-feed-composer-actions .apes-schedule-field{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:#0d2117;color:var(--muted);font-size:11px;font-weight:800;white-space:nowrap}
+.apes-feed-composer-actions .apes-schedule-input{width:190px;min-width:0;max-width:100%;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:#07170f;color:var(--text);font-size:11px;color-scheme:dark}
+@media(max-width:600px){.apes-feed-composer-actions{align-items:center}.apes-feed-composer-actions .apes-schedule-field{flex:1 1 100%;justify-content:space-between;white-space:normal}.apes-feed-composer-actions .apes-schedule-input{width:min(62%,210px)}}
