@@ -294,7 +294,7 @@ grant execute on function public.set_community_group_post_pinned(uuid,boolean) t
 
 create or replace function public.review_community_group_post(p_post_id uuid,p_approve boolean)
 returns void language plpgsql security invoker set search_path=''
-as $
+as $$
 declare v_group_id uuid;
 begin
   if auth.uid() is null then raise exception 'authentication_required'; end if;
@@ -305,7 +305,7 @@ begin
     set status=case when p_approve then 'published' else 'rejected' end
     where id=p_post_id and status='pending';
   if not found then raise exception 'pending_group_post_not_found'; end if;
-end; $;
+end; $$;
 revoke all on function public.review_community_group_post(uuid,boolean) from public,anon;
 grant execute on function public.review_community_group_post(uuid,boolean) to authenticated;
 
