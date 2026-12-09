@@ -2162,6 +2162,8 @@ worldChatForm.addEventListener("submit", async event => {
           : "โพสต์ไม่สำเร็จ กรุณาลองใหม่");
     }
     worldChatContent.value = "";
+    worldChatContent.hidden = false;
+    worldChatStickerMount.querySelector(".apes-sticker-compose-preview")?.remove();
     worldChatPostStatus.textContent = "โพสต์แล้ว";
     await loadWorldChat(memberRequestId);
   } catch (error) {
