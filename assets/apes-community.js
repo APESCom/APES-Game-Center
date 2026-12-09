@@ -1586,7 +1586,7 @@
     try {
       const { data: post, error: postError } = await client.from("community_group_posts")
         .insert({ group_id: groupId, author_id: user.id, body: content, scheduled_at: scheduledAt })
-        .select("id").single();
+        .select("id,status,scheduled_at").single();
       if (postError) throw postError;
       postId = post.id;
       const mediaRows = [];
