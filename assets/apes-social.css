@@ -149,3 +149,16 @@
 .neo-attachment-chip button{border:0;background:transparent;color:#ffb7b7;font-size:16px;cursor:pointer}
 
 .neo-attachment-thumb{width:34px;height:34px;flex:0 0 34px;border-radius:6px;object-fit:cover;background:#06150d}
+
+
+/* NEO chat modes and generated-image results */
+.neo-chat-header{gap:8px}
+.neo-chat-mode-switch{display:flex;align-items:center;gap:4px;margin-left:auto}
+.neo-chat-mode-switch button{border:1px solid rgba(104,208,151,.25);border-radius:8px;padding:6px 9px;background:#0b281a;color:#b9d9c5;font-size:10px;font-weight:700;white-space:nowrap}
+.neo-chat-mode-switch button.active{background:#1ca765;color:#062314;border-color:#38d98a}
+.neo-chat-mode-hint{padding:7px 11px;color:#9fc8ad;font-size:10px;line-height:1.45;border-bottom:1px solid rgba(75,227,148,.12)}
+.neo-generated-result{align-self:flex-start;max-width:100%;margin-top:6px;padding:8px;border:1px solid rgba(75,227,148,.3);border-radius:12px;background:#0b2418}
+.neo-generated-result img{display:block;max-width:min(100%,420px);max-height:420px;width:auto;height:auto;border-radius:8px;object-fit:contain;background:#fff}
+.neo-generated-actions{display:flex;justify-content:flex-end;padding-top:7px}
+.neo-generated-actions a{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border-radius:8px;background:#20b76f;color:#052415;text-decoration:none;font-size:11px;font-weight:800}
+@media(max-width:420px){.neo-chat-header{flex-wrap:wrap}.neo-chat-header>strong{flex:1}.neo-chat-mode-switch{order:3;width:100%;margin-left:0}.neo-chat-mode-switch button{flex:1}.neo-chat-header>#neoChatHide{order:2}}
