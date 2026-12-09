@@ -7,7 +7,7 @@
 <meta name="description" content="APES Social — เชื่อมต่อ เล่น และสร้างสรรค์ไปด้วยกัน">
 <title>APES • Social</title>
 <link rel="icon" href="assets/apes-monkey.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/apes-social.css?v=24">
+<link rel="stylesheet" href="assets/apes-social.css?v=25">
 </head>
 <body>
 <header class="topbar">
@@ -95,13 +95,43 @@
     </section>
 
     <section class="view-panel" id="view-groups">
-      <div class="view-heading"><span class="eyebrow">FIND YOUR PEOPLE</span><h2>กลุ่มที่น่าสนใจ</h2><p>รวมตัวคนที่ชอบเรื่องเดียวกัน แลกเปลี่ยนความรู้และประสบการณ์</p></div>
-      <div class="community-grid"><article class="community-card card"><div class="community-cover cover-tech">⌘</div><div class="community-content"><span class="community-type">เทคโนโลยี</span><h3>APES Tech & Innovation</h3><p>พูดคุยเรื่องคอมพิวเตอร์ AI อุปกรณ์ และนวัตกรรม</p><button class="soft-button" type="button" data-message="ระบบสร้างและเข้าร่วมกลุ่มกำลังอยู่ในขั้นตอนพัฒนา">เร็ว ๆ นี้</button></div></article><article class="community-card card"><div class="community-cover cover-game">🎮</div><div class="community-content"><span class="community-type">เกม</span><h3>APES Gamers</h3><p>หาเพื่อนเล่นเกม แชร์เทคนิค และนัดแข่งขัน</p><button class="soft-button" type="button" data-message="ระบบสร้างและเข้าร่วมกลุ่มกำลังอยู่ในขั้นตอนพัฒนา">เร็ว ๆ นี้</button></div></article><article class="community-card card"><div class="community-cover cover-art">✧</div><div class="community-content"><span class="community-type">สร้างสรรค์</span><h3>APES Creative Lab</h3><p>แบ่งปันงานศิลปะ งานออกแบบ และไอเดียใหม่ ๆ</p><button class="soft-button" type="button" data-message="ระบบสร้างและเข้าร่วมกลุ่มกำลังอยู่ในขั้นตอนพัฒนา">เร็ว ๆ นี้</button></div></article></div>
+      <div class="view-heading"><span class="eyebrow">FIND YOUR PEOPLE</span><h2>กลุ่มชุมชน APES</h2><p>สร้างพื้นที่พูดคุยของตัวเอง หรือเข้าร่วมกลุ่มที่สนใจ</p></div>
+      <div class="community-action-bar">
+        <div><b>กลุ่มทั้งหมด</b><small>กลุ่มที่สร้างจะเปิดให้สมาชิกค้นหาและเข้าร่วมได้</small></div>
+        <button class="primary-button" id="showCreateGroupForm" type="button">＋ สร้างกลุ่ม</button>
+      </div>
+      <form class="community-create-form card" id="createGroupForm" hidden>
+        <div class="community-form-heading"><b>สร้างกลุ่มใหม่</b><span>ตั้งชื่อและอธิบายกลุ่มของคุณ</span></div>
+        <label>ชื่อกลุ่ม <input id="newGroupName" name="name" type="text" minlength="2" maxlength="60" required placeholder="เช่น คนรักคอมพิวเตอร์ APES"></label>
+        <label>หมวดหมู่
+          <select id="newGroupCategory" name="category">
+            <option>เทคโนโลยี</option><option>เกม</option><option>ศิลปะและงานสร้างสรรค์</option><option>ธุรกิจ</option><option>ไลฟ์สไตล์</option><option selected>ทั่วไป</option>
+          </select>
+        </label>
+        <label>คำอธิบาย <textarea id="newGroupDescription" name="description" rows="3" maxlength="500" placeholder="กลุ่มนี้พูดคุยหรือทำกิจกรรมเกี่ยวกับอะไร (ไม่เกิน 500 ตัวอักษร)"></textarea></label>
+        <div class="community-form-actions"><button class="soft-button" id="cancelCreateGroup" type="button">ยกเลิก</button><button class="primary-button" type="submit">สร้างกลุ่ม</button></div>
+      </form>
+      <div class="community-grid" id="communityGroupList" aria-live="polite"><p class="community-empty">กำลังโหลดกลุ่ม...</p></div>
     </section>
 
     <section class="view-panel" id="view-pages">
-      <div class="view-heading"><span class="eyebrow">PAGES & BRANDS</span><h2>เพจแนะนำ</h2><p>ติดตามข่าวสารจากเพจและแบรนด์ในชุมชน APES</p></div>
-      <article class="page-feature card"><div class="page-logo">APES</div><div class="page-details"><span class="community-type">OFFICIAL PAGE</span><h3>APES Community</h3><p>ข่าวสาร กิจกรรม และอัปเดตจากแพลตฟอร์ม APES</p><button class="soft-button" type="button" data-message="ระบบติดตามเพจจะเปิดให้ใช้งานในรุ่นถัดไป">ติดตามเร็ว ๆ นี้</button></div></article>
+      <div class="view-heading"><span class="eyebrow">PAGES & BRANDS</span><h2>เพจชุมชน APES</h2><p>สร้างเพจสำหรับแบรนด์ ร้านค้า ผลงาน หรือชุมชนของคุณ</p></div>
+      <div class="community-action-bar">
+        <div><b>เพจทั้งหมด</b><small>สมาชิกสามารถติดตามเพจเพื่อรับข่าวสารและอัปเดต</small></div>
+        <button class="primary-button" id="showCreatePageForm" type="button">＋ สร้างเพจ</button>
+      </div>
+      <form class="community-create-form card" id="createPageForm" hidden>
+        <div class="community-form-heading"><b>สร้างเพจใหม่</b><span>เพจจะแสดงในรายการเพจของ APES</span></div>
+        <label>ชื่อเพจ <input id="newPageName" name="name" type="text" minlength="2" maxlength="80" required placeholder="เช่น ร้านของฉัน หรือ APES Creator"></label>
+        <label>หมวดหมู่
+          <select id="newPageCategory" name="category">
+            <option>ธุรกิจและร้านค้า</option><option>แบรนด์</option><option>ผู้สร้างสรรค์</option><option>เกมและความบันเทิง</option><option>ชุมชน</option><option selected>ทั่วไป</option>
+          </select>
+        </label>
+        <label>คำอธิบาย <textarea id="newPageDescription" name="description" rows="3" maxlength="500" placeholder="แนะนำเพจของคุณ (ไม่เกิน 500 ตัวอักษร)"></textarea></label>
+        <div class="community-form-actions"><button class="soft-button" id="cancelCreatePage" type="button">ยกเลิก</button><button class="primary-button" type="submit">สร้างเพจ</button></div>
+      </form>
+      <div class="community-page-list" id="communityPageList" aria-live="polite"><p class="community-empty">กำลังโหลดเพจ...</p></div>
     </section>
 
     <section class="view-panel" id="view-market">
@@ -172,6 +202,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/apes-route-guard.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
-<script src="assets/apes-social.js?v=28"></script>
+<script src="assets/apes-social.js?v=29"></script>
 </body>
 </html>
