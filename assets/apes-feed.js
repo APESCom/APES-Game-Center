@@ -90,7 +90,11 @@
   async function getLiveToken(postId) {
     const {data,error}=await client.functions.invoke("apes-livekit-token",{body:{postId}});
     if(error) {
-      const detail=data?.error||error.message||"ไม่สามารถขอ LiveKit token ได้";
+      let detail=data?.error||error.message||"ไม่สามารถขอ LiveKit token ได้";
+      try {
+        const payload=await error.context?.clone?.().json();
+        detail=payload?.error||payload?.message||detail;
+      } catch (_) {}
       if(String(detail).toLowerCase().includes("not configured")||String(detail).toLowerCase().includes("livekit")) {
         throw new Error("ระบบไลฟ์สดยังไม่ได้เชื่อมบัญชี LiveKit กรุณาตั้งค่า LIVEKIT_API_KEY, LIVEKIT_API_SECRET และ LIVEKIT_URL ใน Supabase Edge Function Secrets ก่อน");
       }
