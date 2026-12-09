@@ -902,6 +902,54 @@
   ]));
 
   let communityLoadSequence = 0;
+  let communityGroupMode = "all";
+  let communityGroupSearchTerm = "";
+  let communityGroupDirectory = null;
+
+  const communityGroupModeSelect = $("communityGroupMode");
+  const communityGroupSearchInput = $("communityGroupSearchInput");
+  const communityGroupModeLabel = $("communityGroupModeLabel");
+  const communityGroupModeHint = $("communityGroupModeHint");
+
+  function updateCommunityGroupModeUI() {
+    if (communityGroupSearchInput) {
+      communityGroupSearchInput.hidden = communityGroupMode !== "search";
+      communityGroupSearchInput.value = communityGroupSearchTerm;
+    }
+    if (communityGroupModeLabel) {
+      communityGroupModeLabel.textContent = communityGroupMode === "member"
+        ? "กลุ่มที่เราเป็นสมาชิก" : communityGroupMode === "search" ? "ค้นหากลุ่ม" : "กลุ่มทั้งหมด";
+    }
+    if (communityGroupModeHint) {
+      communityGroupModeHint.textContent = communityGroupMode === "member"
+        ? "แสดงเฉพาะกลุ่มที่คุณเข้าร่วมหรือเป็นผู้สร้าง"
+        : communityGroupMode === "search" ? "ค้นหาจากชื่อกลุ่ม คำอธิบาย หรือหมวดหมู่"
+        : "กลุ่มชุมชนที่คุณเข้าดูได้ทั้งหมด";
+    }
+  }
+
+  function applyCommunityGroupDirectoryFilter() {
+    if (!communityGroupDirectory) return;
+    renderCommunityGroups(
+      communityGroupDirectory.groups,
+      communityGroupDirectory.creatorNames,
+      communityGroupDirectory.membershipMap
+    );
+  }
+
+  communityGroupModeSelect?.addEventListener("change", () => {
+    communityGroupMode = ["all", "member", "search"].includes(communityGroupModeSelect.value)
+      ? communityGroupModeSelect.value : "all";
+    communityGroupSearchTerm = "";
+    updateCommunityGroupModeUI();
+    applyCommunityGroupDirectoryFilter();
+  });
+  communityGroupSearchInput?.addEventListener("input", () => {
+    communityGroupSearchTerm = communityGroupSearchInput.value.trim().toLocaleLowerCase("th-TH");
+    applyCommunityGroupDirectoryFilter();
+  });
+  updateCommunityGroupModeUI();
+
   async function loadCommunityData() {
     if (!communityGroupList || !communityPageList) return;
     const requestId = ++communityLoadSequence;
@@ -956,7 +1004,10 @@
     }
     if (requestId !== communityLoadSequence) return;
     if (groupResponse.error) communityEmpty(communityGroupList, "โหลดรายการกลุ่มไม่สำเร็จ: " + groupResponse.error.message);
-    else renderCommunityGroups(groups, creatorNames, membershipMap);
+    else {
+      communityGroupDirectory = { groups, creatorNames, membershipMap };
+      renderCommunityGroups(groups, creatorNames, membershipMap);
+    }
     if (pageResponse.error) communityEmpty(communityPageList, "โหลดรายการเพจไม่สำเร็จ: " + pageResponse.error.message);
     else renderCommunityPages(pages, creatorNames, new Set(followedPages.map(item => item.page_id)));
   }
@@ -967,8 +1018,31 @@
       return;
     }
     const fragment = document.createDocumentFragment();
-    groups.filter(group => group.visibility !== "hidden" || group.created_by === currentUser?.id || membershipMap.has(group.id))
-      .forEach(group => {
+    const searchableGroups = groups.filter(group =>
+      group.visibility !== "hidden" || group.created_by === currentUser?.id || membershipMap.has(group.id)
+    );
+    const memberGroups = searchableGroups.filter(group =>
+      membershipMap.has(group.id) || group.created_by === currentUser?.id
+    );
+    let visibleGroups = communityGroupMode === "member" ? memberGroups : searchableGroups;
+    if (communityGroupMode === "search") {
+      if (!communityGroupSearchTerm) {
+        communityEmpty(communityGroupList, "พิมพ์ชื่อกลุ่มหรือคำค้นในช่องค้นหาด้านบน");
+        return;
+      }
+      visibleGroups = searchableGroups.filter(group =>
+        [group.name, group.description, group.category].some(value =>
+          String(value || "").toLocaleLowerCase("th-TH").includes(communityGroupSearchTerm)
+        )
+      );
+    }
+    if (!visibleGroups.length) {
+      communityEmpty(communityGroupList, communityGroupMode === "member"
+        ? "คุณยังไม่ได้เข้าร่วมกลุ่มใด"
+        : communityGroupMode === "search" ? "ไม่พบกลุ่มที่ตรงกับคำค้นหา" : "ยังไม่มีกลุ่มที่แสดงได้ในขณะนี้");
+      return;
+    }
+    visibleGroups.forEach(group => {
       const card = document.createElement("article");
       card.className = "community-card card searchable";
       card.dataset.groupId = group.id;
