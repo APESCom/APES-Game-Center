@@ -7,7 +7,7 @@
 <meta name="description" content="APES Social — เชื่อมต่อ เล่น และสร้างสรรค์ไปด้วยกัน">
 <title>APES • Social</title>
 <link rel="icon" href="assets/apes-monkey.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/apes-social.css?v=10">
+<link rel="stylesheet" href="assets/apes-social.css?v=11">
 </head>
 <body>
 <header class="topbar">
@@ -124,7 +124,26 @@
       <div class="neo-top"><div class="neo-orb">N</div><div><span class="eyebrow">YOUR AI COMPANION</span><h3>NEO AI</h3></div><span class="online-dot"></span></div>
       <p>ผู้ช่วยอัจฉริยะประจำชุมชน APES พร้อมช่วยค้นหาและตอบคำถาม</p>
       <button type="button" class="neo-button" id="neoLaunchButton" aria-expanded="false" aria-controls="neoCharacterDisplay">เปิดใช้งาน NEO <span>✦</span></button>
-      <div class="neo-character-display" id="neoCharacterDisplay" hidden aria-label="นีโอปรากฏตัว">
+
+    </section>
+    <section class="right-card">
+      <div class="right-title"><h3>สำรวจ APES</h3><span>✦</span></div>
+      <a class="quick-link" href="game-center.html"><span class="quick-icon">🎮</span><span><b>Game Center</b><small>สนามแข่งขันของคุณ</small></span><i>↗</i></a>
+      <a class="quick-link" href="buy-gold.html"><span class="quick-icon gold-icon">✦</span><span><b>เติม Gold</b><small>จัดการเหรียญของคุณ</small></span><i>↗</i></a>
+      <a class="quick-link" href="othello.html"><span class="quick-icon">⚫</span><span><b>Othello Battle</b><small>เกมวางแผน</small></span><i>↗</i></a>
+    </section>
+    <section class="right-card trends">
+      <div class="right-title"><h3>กำลังเป็นที่สนใจ</h3><span>↗</span></div>
+      <div class="trend-item"><small>COMMUNITY</small><b>#APESCommunity</b><span>พื้นที่ใหม่ของสมาชิก</span></div>
+      <div class="trend-item"><small>GAMING</small><b>#PlayAndCompete</b><span>พบกันในสนามเกม</span></div>
+      <div class="trend-item"><small>CREATIVE</small><b>#CreateWithAPES</b><span>แบ่งปันผลงานของคุณ</span></div>
+    </section>
+    <div class="right-footer">เกี่ยวกับ · กติกาชุมชน · ความเป็นส่วนตัว<br>APES © 2026</div>
+  </aside>
+</div>
+<div class="neo-floating-layer" id="neoCharacterDisplay" hidden aria-label="นีโออยู่บนหน้า APES">
+  <button type="button" class="neo-floating-close" id="neoCloseButton" aria-label="ปิดนีโอ">×</button>
+        <div class="neo-floating-character" id="neoCharacterDisplay" hidden aria-label="นีโอปรากฏตัว">
         <svg class="neo-character-art" viewBox="0 0 240 280" role="img" aria-label="หุ่นยนต์นีโอ">
           <defs>
             <linearGradient id="neoMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4d77c"/><stop offset=".48" stop-color="#b88b32"/><stop offset="1" stop-color="#6b4c1c"/></linearGradient>
@@ -151,25 +170,10 @@
           </g>
         </svg>
       </div>
-    </section>
-    <section class="right-card">
-      <div class="right-title"><h3>สำรวจ APES</h3><span>✦</span></div>
-      <a class="quick-link" href="game-center.html"><span class="quick-icon">🎮</span><span><b>Game Center</b><small>สนามแข่งขันของคุณ</small></span><i>↗</i></a>
-      <a class="quick-link" href="buy-gold.html"><span class="quick-icon gold-icon">✦</span><span><b>เติม Gold</b><small>จัดการเหรียญของคุณ</small></span><i>↗</i></a>
-      <a class="quick-link" href="othello.html"><span class="quick-icon">⚫</span><span><b>Othello Battle</b><small>เกมวางแผน</small></span><i>↗</i></a>
-    </section>
-    <section class="right-card trends">
-      <div class="right-title"><h3>กำลังเป็นที่สนใจ</h3><span>↗</span></div>
-      <div class="trend-item"><small>COMMUNITY</small><b>#APESCommunity</b><span>พื้นที่ใหม่ของสมาชิก</span></div>
-      <div class="trend-item"><small>GAMING</small><b>#PlayAndCompete</b><span>พบกันในสนามเกม</span></div>
-      <div class="trend-item"><small>CREATIVE</small><b>#CreateWithAPES</b><span>แบ่งปันผลงานของคุณ</span></div>
-    </section>
-    <div class="right-footer">เกี่ยวกับ · กติกาชุมชน · ความเป็นส่วนตัว<br>APES © 2026</div>
-  </aside>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/apes-route-guard.js?v=1"></script>
-<script src="assets/apes-social.js?v=10"></script>
+<script src="assets/apes-social.js?v=11"></script>
 </body>
 </html>
