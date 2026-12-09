@@ -115,7 +115,7 @@
     const requestId = ++loadSequence;
     detail.replaceChildren(el("p", "community-loading", "กำลังเปิดกลุ่ม..."));
     const groupResponse = await client.from("community_groups")
-      .select("id,name,description,category,created_by,member_count,privacy,visibility,require_post_approval,allow_member_posts,created_at")
+      .select("id,name,description,category,created_by,member_count,privacy,visibility,require_post_approval,allow_member_posts,created_at,cover_image_path,avatar_image_path")
       .eq("id", groupId).maybeSingle();
     if (requestId !== loadSequence) return;
     if (groupResponse.error || !groupResponse.data) {
@@ -133,6 +133,22 @@
       ]);
       membership = memberResponse.data || null;
       joinRequest = requestResponse.data || null;
+    }
+    if (requestId !== loadSequence) return;
+    const canViewGroupAssets = group.privacy === "public" && group.visibility === "visible" ||
+      Boolean(membership) || group.created_by === user?.id;
+    const groupAssetPaths = canViewGroupAssets
+      ? [group.cover_image_path, group.avatar_image_path].filter(Boolean)
+      : [];
+    if (groupAssetPaths.length) {
+      const assetResponse = await client.storage.from("apes-group-assets").createSignedUrls(groupAssetPaths, 3600);
+      if (assetResponse.error) {
+        console.warn("Could not sign APES group images:", assetResponse.error);
+      } else {
+        const urls = new Map((assetResponse.data || []).map(item => [item.path, item.signedUrl]));
+        group.cover_image_url = urls.get(group.cover_image_path) || "";
+        group.avatar_image_url = urls.get(group.avatar_image_path) || "";
+      }
     }
     if (requestId !== loadSequence) return;
     const manager = isManager(group, membership);
@@ -245,16 +261,71 @@
     const owner = Boolean(user && group.created_by === user.id);
     const member = Boolean(membership);
     const canPost = (member || owner) && (group.allow_member_posts || manager);
-    const header = el("div", "community-detail-header");
-    const back = actionButton("← กลับ", "back", "community-back-button");
+    const hero = el("section", "community-group-hero");
+    const cover = el("div", "community-group-cover");
+    if (group.cover_image_url) {
+      const coverImage = el("img", "community-group-cover-photo");
+      coverImage.src = group.cover_image_url;
+      coverImage.alt = "ภาพปกกลุ่ม " + group.name;
+      coverImage.loading = "eager";
+      cover.append(coverImage);
+    } else {
+      const coverPlaceholder = el("div", "community-group-cover-placeholder");
+      coverPlaceholder.append(
+        el("span", "community-group-cover-orbit", "APES"),
+        el("span", "community-group-cover-caption", group.category || "COMMUNITY")
+      );
+      cover.append(coverPlaceholder);
+    }
+
+    if (owner) {
+      const coverInput = el("input", "community-group-upload-input");
+      coverInput.type = "file";
+      coverInput.accept = "image/jpeg,image/png,image/webp";
+      const coverButton = actionButton("▧ เปลี่ยนภาพปก", "change-cover", "community-group-image-button");
+      coverButton.addEventListener("click", () => coverInput.click());
+      coverInput.addEventListener("change", () => {
+        const file = coverInput.files?.[0];
+        coverInput.value = "";
+        if (file) uploadGroupAsset(group, "cover_image_path", file, coverButton);
+      });
+      cover.append(coverButton, coverInput);
+    }
+
+    const avatarWrap = el("div", "community-group-avatar-wrap");
+    if (group.avatar_image_url) {
+      const avatarImage = el("img", "community-group-avatar-image");
+      avatarImage.src = group.avatar_image_url;
+      avatarImage.alt = "รูปประจำกลุ่ม " + group.name;
+      avatarWrap.append(avatarImage);
+    } else {
+      avatarWrap.append(el("span", "community-group-avatar-fallback",
+        initials(group.name)));
+    }
+    if (owner) {
+      const avatarInput = el("input", "community-group-upload-input");
+      avatarInput.type = "file";
+      avatarInput.accept = "image/jpeg,image/png,image/webp";
+      const avatarButton = actionButton("เปลี่ยนรูปกลุ่ม", "change-avatar", "community-group-avatar-button");
+      avatarButton.addEventListener("click", () => avatarInput.click());
+      avatarInput.addEventListener("change", () => {
+        const file = avatarInput.files?.[0];
+        avatarInput.value = "";
+        if (file) uploadGroupAsset(group, "avatar_image_path", file, avatarButton);
+      });
+      avatarWrap.append(avatarButton, avatarInput);
+    }
+
+    const identity = el("div", "community-group-identity");
     const titleBlock = el("div", "community-detail-title");
     const eyebrow = el("span", "community-type", group.category || "ทั่วไป");
     const title = el("h2", "", group.name);
     const description = el("p", "", group.description || "พื้นที่พูดคุยของสมาชิก APES");
     const meta = el("div", "community-detail-meta",
-      (Number(group.member_count || 0)).toLocaleString("th-TH") + " สมาชิก · " +
+      (Number(group.member_count || members.length || 0)).toLocaleString("th-TH") + " สมาชิก · " +
       (group.privacy === "private" ? "กลุ่มส่วนตัว" : "กลุ่มสาธารณะ") + " · สร้างเมื่อ " + shortDate(group.created_at));
     titleBlock.append(eyebrow, title, description, meta);
+
     const topActions = el("div", "community-detail-top-actions");
     const share = actionButton("คัดลอกลิงก์กลุ่ม", "share", "community-soft-button");
     share.addEventListener("click", async () => {
@@ -276,31 +347,65 @@
       }
       topActions.append(join);
     } else if (!user) {
-      const loginNote = el("span", "community-note", "เข้าสู่ระบบเพื่อเข้าร่วมกลุ่มและร่วมสนทนา");
-      topActions.append(loginNote);
-    } else if (member) {
-      const role = el("span", "community-role-chip", roleLabel(membership.role));
-      topActions.append(role);
-      if (membership.role === "member") {
-        const leave = actionButton("ออกจากกลุ่ม", "leave", "community-danger-button");
-        leave.addEventListener("click", () => leaveGroup(group.id, leave));
-        topActions.append(leave);
-      }
+      topActions.append(el("span", "community-note", "เข้าสู่ระบบเพื่อเข้าร่วมกลุ่มและร่วมสนทนา"));
+    } else if (member && membership.role === "member") {
+      const leave = actionButton("ออกจากกลุ่ม", "leave", "community-danger-button");
+      leave.addEventListener("click", () => leaveGroup(group.id, leave));
+      topActions.append(leave);
     }
     if (canPost) {
       const writePost = actionButton("＋ เขียนโพสต์", "write-post", "community-primary-button");
       writePost.addEventListener("click", () => {
+        postsTab.click();
         const textarea = detail.querySelector("#communityPostComposer textarea");
-        if (!textarea) return;
-        textarea.scrollIntoView({ behavior: "smooth", block: "center" });
-        textarea.focus({ preventScroll: true });
+        if (textarea) {
+          textarea.scrollIntoView({ behavior: "smooth", block: "center" });
+          textarea.focus({ preventScroll: true });
+        }
       });
       topActions.append(writePost);
     }
-    header.append(back, titleBlock, topActions);
-    detail.append(header);
+    identity.append(titleBlock, topActions);
+    hero.append(cover, avatarWrap, identity);
+
+    const bookmarkBar = el("nav", "community-group-bookmark-bar");
+    bookmarkBar.setAttribute("aria-label", "เมนูกลุ่ม");
+    const postsTab = actionButton("โพสต์", "tab-posts", "community-group-bookmark-tab active");
+    postsTab.dataset.groupTab = "posts";
+    postsTab.setAttribute("role", "tab");
+    postsTab.setAttribute("aria-selected", "true");
+    const memberCount = Number(group.member_count || members.length || 0);
+    const membersTab = actionButton("สมาชิก " + memberCount.toLocaleString("th-TH") + " คน", "tab-members", "community-group-bookmark-tab");
+    membersTab.dataset.groupTab = "members";
+    membersTab.setAttribute("role", "tab");
+    membersTab.setAttribute("aria-selected", "false");
+    bookmarkBar.append(postsTab, membersTab);
+    let adminTab = null;
+    if (owner) {
+      adminTab = actionButton("⚙ ตั้งค่ากลุ่ม", "tab-admin", "community-group-bookmark-tab community-admin-tab");
+      adminTab.dataset.groupTab = "admin";
+      adminTab.setAttribute("role", "tab");
+      adminTab.setAttribute("aria-selected", "false");
+      bookmarkBar.append(adminTab);
+    }
+    const selectGroupTab = key => {
+      bookmarkBar.querySelectorAll("[data-group-tab]").forEach(tab => {
+        const selected = tab.dataset.groupTab === key;
+        tab.classList.toggle("active", selected);
+        tab.setAttribute("aria-selected", selected ? "true" : "false");
+      });
+      detail.querySelectorAll(".community-group-tab-panel").forEach(panel => {
+        panel.hidden = panel.dataset.groupPanel !== key;
+      });
+    };
+    postsTab.addEventListener("click", () => selectGroupTab("posts"));
+    membersTab.addEventListener("click", () => selectGroupTab("members"));
+    if (adminTab) adminTab.addEventListener("click", () => selectGroupTab("admin"));
+
+    detail.append(hero, bookmarkBar);
 
     if (group.privacy === "private" && !member && !owner) {
+      bookmarkBar.hidden = true;
       const lock = el("div", "community-private-lock");
       lock.append(el("div", "community-lock-icon", "🔒"),
         el("h3", "", "กลุ่มนี้เป็นพื้นที่ส่วนตัว"),
@@ -313,7 +418,8 @@
       return;
     }
 
-    const feed = el("section", "community-feed-section");
+    const feed = el("section", "community-feed-section community-group-tab-panel");
+    feed.dataset.groupPanel = "posts";
     feed.id = "communityPostFeed";
     const feedHeading = el("div", "community-feed-heading");
     feedHeading.append(el("div", "community-type", "GROUP DISCUSSION"),
@@ -415,16 +521,31 @@
         reactionMap.get(post.id) || [], postMedia.get(post.id) || [], profiles, manager, member, commentReactions)));
     }
     feed.append(postList);
-    detail.append(feed);
 
-    // Keep the discussion and compose box at the top of the group page.
-    if (owner) detail.append(renderSettings(group));
-    if (manager && pendingRequests.length) {
-      detail.append(renderJoinRequests(group, pendingRequests, profiles));
-    }
+    const membersPanel = el("section", "community-group-tab-panel");
+    membersPanel.dataset.groupPanel = "members";
+    membersPanel.hidden = true;
     if (member) {
-      detail.append(renderMembers(group, members, profiles, membership, owner));
+      membersPanel.append(renderMembers(group, members, profiles, membership, owner));
+    } else {
+      membersPanel.append(el("div", "community-private-lock",
+        "เข้าร่วมกลุ่มก่อนเพื่อดูรายชื่อสมาชิก"));
     }
+
+    const tabContent = el("div", "community-group-tab-content");
+    tabContent.append(feed, membersPanel);
+
+    if (owner) {
+      const adminPanel = el("section", "community-group-tab-panel");
+      adminPanel.dataset.groupPanel = "admin";
+      adminPanel.hidden = true;
+      adminPanel.append(renderSettings(group));
+      if (manager && pendingRequests.length) {
+        adminPanel.append(renderJoinRequests(group, pendingRequests, profiles));
+      }
+      tabContent.append(adminPanel);
+    }
+    detail.append(tabContent);
   }
 
   function renderSettings(group) {
@@ -852,6 +973,63 @@
     else notify("ออกจากกลุ่มแล้ว");
     await loadGroup(groupId);
     refreshDirectory();
+  }
+
+  async function uploadGroupAsset(group, field, file, button) {
+    if (!user?.id || group.created_by !== user.id) {
+      notify("เฉพาะเจ้าของกลุ่มเท่านั้นที่เปลี่ยนรูปกลุ่มได้");
+      return;
+    }
+    if (!file || !["image/jpeg","image/png","image/webp"].includes(file.type)) {
+      notify("รองรับเฉพาะรูป JPG, PNG และ WebP");
+      return;
+    }
+    if (file.size < 1 || file.size > 5 * 1024 * 1024) {
+      notify("รูปกลุ่มต้องมีขนาดไม่เกิน 5 MB");
+      return;
+    }
+
+    const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
+    const imageKind = field === "cover_image_path" ? "cover" : "avatar";
+    const newPath = group.id + "/" + imageKind + "-" + crypto.randomUUID() + "." + extension;
+    const previousPath = group[field];
+    const originalLabel = button.textContent;
+    button.disabled = true;
+    button.textContent = "กำลังอัปโหลด...";
+    let uploaded = false;
+    try {
+      const { error: uploadError } = await client.storage.from("apes-group-assets").upload(newPath, file, {
+        cacheControl: "3600", upsert: false, contentType: file.type
+      });
+      if (uploadError) throw uploadError;
+      uploaded = true;
+
+      const { data: updatedGroup, error: updateError } = await client.from("community_groups")
+        .update({ [field]: newPath })
+        .eq("id", group.id)
+        .eq("created_by", user.id)
+        .select("id")
+        .maybeSingle();
+      if (updateError) throw updateError;
+      if (!updatedGroup) throw new Error("บันทึกรูปกลุ่มไม่สำเร็จ กรุณาตรวจสอบสิทธิ์เจ้าของกลุ่ม");
+
+      if (previousPath) {
+        const { error: removeError } = await client.storage.from("apes-group-assets").remove([previousPath]);
+        if (removeError) console.warn("Could not remove previous group image:", removeError);
+      }
+      notify(imageKind === "cover" ? "เปลี่ยนภาพปกกลุ่มแล้ว" : "เปลี่ยนรูปประจำกลุ่มแล้ว");
+      await loadGroup(group.id);
+    } catch (error) {
+      console.error("APES group image upload failed:", error);
+      if (uploaded) {
+        const { error: cleanupError } = await client.storage.from("apes-group-assets").remove([newPath]);
+        if (cleanupError) console.error("Could not clean up failed group image:", cleanupError);
+      }
+      notify(error?.message || "อัปโหลดรูปกลุ่มไม่สำเร็จ");
+    } finally {
+      button.disabled = false;
+      button.textContent = originalLabel;
+    }
   }
 
   async function createGroupPost(groupId, body, imageItems, button) {
