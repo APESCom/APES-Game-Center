@@ -11,6 +11,16 @@ const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;
 const timeLabel=value=>{const d=new Date(value);if(!Number.isFinite(d.getTime()))return"";return d.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"})};
 const shortTime=value=>{const d=new Date(value),now=new Date();if(d.toDateString()===now.toDateString())return timeLabel(value);return d.toLocaleDateString("th-TH",{day:"numeric",month:"short"})};
 const profile=id=>state.profiles.get(id)||{id,display_name:"สมาชิก APES",avatar_url:null};
+function syncVisibleViewport(){
+ const height=window.visualViewport?.height||window.innerHeight;
+ document.documentElement.style.setProperty("--apes-visual-height",Math.max(240,height)+"px");
+}
+syncVisibleViewport();
+window.addEventListener("resize",syncVisibleViewport,{passive:true});
+window.addEventListener("orientationchange",()=>setTimeout(syncVisibleViewport,180),{passive:true});
+window.visualViewport?.addEventListener("resize",syncVisibleViewport,{passive:true});
+window.visualViewport?.addEventListener("scroll",syncVisibleViewport,{passive:true});
+
 function avatarMarkup(p,cls="mini-avatar"){const label=esc(initials(p.display_name));return p.avatar_url?'<span class="'+cls+'"><img src="'+esc(p.avatar_url)+'" alt=""></span>':'<span class="'+cls+'">'+label+'</span>'}
 function showError(error,fallback){console.error("APES Messenger:",error);toast(error?.message||fallback||"เกิดข้อผิดพลาด กรุณาลองอีกครั้ง")}
 async function boot(){
