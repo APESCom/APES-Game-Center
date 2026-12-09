@@ -381,6 +381,8 @@
             notify("บันทึก " + type.label + " แล้ว");
           }
           await refreshOwnContacts();
+          // Save succeeded: collapse the long contact editor and keep the compact preview visible.
+          panel.hidden = true;
         } catch (error) { notify("บันทึกไม่สำเร็จ: " + error.message); }
         finally { save.disabled = false; }
       });
