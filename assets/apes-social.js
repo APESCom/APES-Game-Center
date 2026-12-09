@@ -248,11 +248,17 @@
   };
   const openNeoChat = () => {
     showNeo(true);
+    neoChatPanel.style.removeProperty("display");
     neoChatPanel.hidden = false;
     neoChatInput.focus();
   };
   neoLaunchButton.addEventListener("click", openNeoChat);
-  $("neoChatHide").addEventListener("click", (event) => { event.preventDefault(); event.stopPropagation(); neoChatPanel.hidden = true; });
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("#neoChatHide")) return;
+    event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
+    neoChatPanel.hidden = true;
+    neoChatPanel.style.setProperty("display", "none", "important");
+  }, true);
   neoChatPanel.addEventListener("click", (event) => event.stopPropagation());
   neoLaunchButton.addEventListener("dblclick", openNeoChat);
   neoCharacterDisplay.addEventListener("click", (event) => {
