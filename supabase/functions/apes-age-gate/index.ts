@@ -58,7 +58,30 @@ Deno.serve(async (req: Request) => {
     if (error) throw error;
     if (!data?.birth_date) return reply({ ok: true, eligible: false, reason: "birth_date_required", minimum_age: MINIMUM_AGE }, 200, origin);
     const ageCheck = checkAge35(data.birth_date);
-    return reply({ ok: true, eligible: ageCheck.allowed, reason: ageCheck.reason, minimum_age: MINIMUM_AGE }, 200, origin);
+    if (!ageCheck.allowed) {
+      return reply({
+        ok: true, eligible: false, age_eligible: false, pass_granted: false,
+        reason: ageCheck.reason, minimum_age: MINIMUM_AGE
+      }, 200, origin);
+    }
+    const [{ data: passRow, error: passError }, { data: requestRow, error: requestError }] = await Promise.all([
+      admin.from("hidden_realm_passes").select("id").eq("user_id", authData.user.id).eq("is_active", true).maybeSingle(),
+      admin.from("hidden_realm_access_requests").select("id,status,conversation_id")
+        .eq("user_id", authData.user.id).order("created_at", { ascending: false }).limit(1).maybeSingle()
+    ]);
+    if (passError || requestError) throw passError || requestError;
+    const passGranted = !!passRow;
+    return reply({
+      ok: true,
+      eligible: passGranted,
+      age_eligible: true,
+      pass_granted: passGranted,
+      reason: passGranted ? "eligible" : "hidden_realm_pass_required",
+      request_status: requestRow?.status || null,
+      request_id: requestRow?.id || null,
+      conversation_id: requestRow?.conversation_id || null,
+      minimum_age: MINIMUM_AGE
+    }, 200, origin);
   } catch (error) {
     console.error("apes-age-gate:", error instanceof Error ? error.message : "unknown_error");
     return reply({ ok: false, error: "age_check_failed" }, 500, origin);
