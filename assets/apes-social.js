@@ -21,7 +21,6 @@
   // Owner identity is shown only for the trusted immutable auth UUID.
   const APES_OWNER_USER_IDS = new Set(["619d5c69-c170-485b-917e-3fbdab96db39"]);
   // Shared crown decorator for owner avatars in posts and comments.
-  const APES_OWNER_USER_IDS = new Set(["619d5c69-c170-485b-917e-3fbdab96db39"]);
   window.apesDecorateOwnerAvatar = (node, userId) => {
     if (!node || !APES_OWNER_USER_IDS.has(String(userId || "")) || node.querySelector(".apes-owner-crown")) return;
     node.classList.add("apes-owner-frame", "apes-owner-avatar-inline");
