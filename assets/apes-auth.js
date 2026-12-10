@@ -76,7 +76,8 @@
     if(value.includes("invalid login credentials")) return "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
     if(value.includes("email not confirmed")) return "กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ";
     if(value.includes("already registered")) return "อีเมลนี้สมัครสมาชิกไว้แล้ว กรุณาเข้าสู่ระบบ";
-    if(value.includes("rate limit")||value.includes("too many")) return "ทำรายการบ่อยเกินไป กรุณารอสักครู่";
+    if(value.includes("over_email_send_rate_limit")||value.includes("email rate limit exceeded")) return "ระบบส่งอีเมลกู้คืนใช้โควต้าชั่วคราวเต็ม (จำกัดระดับโครงการ) จึงยังส่งลิงก์ไม่ได้ เรากำลังตั้งค่าผู้ให้บริการอีเมลของ APES เพื่อแก้ปัญหานี้ กรุณาอย่ากดส่งซ้ำ";
+    if(value.includes("rate limit")||value.includes("too many")) return "ระบบจำกัดจำนวนคำขอชั่วคราว กรุณารอสักครู่ก่อนลองใหม่";
     if(value.includes("fetch")||value.includes("network")) return "เชื่อมต่อระบบไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต";
     return error?.message||"เกิดข้อผิดพลาด กรุณาลองใหม่";
   }
