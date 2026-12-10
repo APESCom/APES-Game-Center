@@ -1034,3 +1034,11 @@ body>.neo-chat-panel .neo-chat-header>#neoChatHide{width:29px;height:29px;min-wi
 .apes-owner-avatar-inline>img{border-radius:50%!important}
 .apes-feed-avatar.apes-owner-avatar-inline>.apes-owner-crown{left:auto!important;right:-5px!important;top:-10px!important;transform:none!important;width:23px!important;height:17px!important}
 .community-comment-avatar.apes-owner-avatar-inline>.apes-owner-crown{left:auto!important;right:-5px!important;top:-8px!important;transform:none!important;width:20px!important;height:15px!important}
+
+
+/* Square avatar crop editor — touch drag must not be intercepted by page scrolling. */
+.avatar-editor .cover-editor-panel{width:min(520px,100%)}
+.avatar-editor .cover-crop-frame{aspect-ratio:1/1;max-height:min(68vh,520px);width:min(100%,520px);margin:0 auto}
+.avatar-editor .cover-crop-frame canvas{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+.avatar-editor .cover-drag-hint{left:50%;transform:translateX(-50%);white-space:nowrap}
+.avatar-editor .cover-save{min-width:145px}
