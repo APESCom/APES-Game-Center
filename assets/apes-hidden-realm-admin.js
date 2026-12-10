@@ -1,0 +1,124 @@
+(() => {
+  "use strict";
+  const SUPABASE_URL = "https://kjnhcsyknsmaxvhylzup.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  const $ = id => document.getElementById(id);
+  const status = (message, kind="") => {
+    $("realmAdminStatus").textContent = message;
+    $("realmAdminStatus").className = "status" + (kind ? " " + kind : "");
+  };
+  const call = async (name,args={}) => {
+    const {data,error}=await db.rpc(name,args);
+    if(error) throw error;
+    if(data?.ok===false) throw new Error(data.error||"operation_failed");
+    return data;
+  };
+  const friendly = message => ({
+    hidden_realm_admin_required:"บัญชีนี้ไม่มีสิทธิ์แอดมินแดนลับแล",
+    hidden_realm_request_not_found:"ไม่พบคำขอนี้ อาจถูกจัดการไปแล้ว",
+    hidden_realm_request_not_found_or_closed:"คำขอนี้ถูกปิดหรือจัดการไปแล้ว",
+    hidden_realm_request_not_editable:"แก้ไขข้อมูลไม่ได้ เพราะคำขอเปลี่ยนสถานะแล้ว",
+    invalid_hidden_realm_applicant_info:"กรุณากรอกชื่อ อายุอย่างน้อย 35 ปี และจุดประสงค์ให้ครบ",
+    hidden_realm_applicant_info_incomplete:"ข้อมูลผู้ขอยังไม่ครบ กรุณาบันทึกชื่อ อายุ และจุดประสงค์ก่อนส่งกติกา",
+    terms_acknowledgement_required:"ก่อนออกบัตร ต้องยืนยันว่าผู้ขออ่านและเข้าใจกติกาแล้ว",
+    insufficient_gold:"Gold ในกระเป๋าผู้ขอไม่เพียงพอ (ต้องมี 20 Gold)",
+    minimum_age_35_required:"บัญชีนี้ไม่ผ่านเกณฑ์อายุ 35 ปี",
+    wallet_not_found:"ไม่พบกระเป๋า Gold ของผู้ขอ",
+    treasury_not_initialized:"ไม่พบคลังกลาง Gold"
+  })[message] || message || "เกิดข้อผิดพลาด";
+  function button(label,cls,handler,disabled=false){
+    const b=document.createElement("button");b.type="button";b.textContent=label;
+    if(cls)b.className=cls;b.disabled=disabled;b.addEventListener("click",handler);return b;
+  }
+  function field(labelText,value,type="text"){
+    const wrap=document.createElement("div"),label=document.createElement("label"),input=document.createElement(type==="textarea"?"textarea":"input");
+    label.textContent=labelText;input.value=value??"";
+    if(type!=="textarea")input.type=type;
+    wrap.append(label,input);return {wrap,input};
+  }
+  function render(rows){
+    const box=$("realmRequestList");box.replaceChildren();
+    $("realmRequestCount").textContent=rows.length+" คำขอที่กำลังดำเนินการ";
+    if(!rows.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="ยังไม่มีคำขอบัตรผ่านที่รอดำเนินการ";box.append(empty);return;}
+    for(const item of rows){
+      const card=document.createElement("article");card.className="request-card";
+      const head=document.createElement("div");head.className="request-head";
+      const title=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("div"),badge=document.createElement("span");
+      name.textContent=item.display_name||item.applicant_name||"สมาชิก APES";
+      meta.className="request-meta";
+      meta.textContent=(item.username?"@"+item.username+" • ":"")+"ส่งคำขอ "+new Date(item.created_at).toLocaleString("th-TH");
+      badge.className="badge";badge.textContent=({requested:"รอสอบถามข้อมูล",info_collected:"ข้อมูลครบแล้ว",terms_sent:"ส่งกติกาแล้ว รอผู้ขอตอบกลับ"})[item.status]||item.status;
+      title.append(name,meta);head.append(title,badge);card.append(head);
+
+      const fields=document.createElement("div");fields.className="fields";
+      const applicantName=field("ชื่อผู้ขอ",item.applicant_name||item.display_name||"");
+      const applicantAge=field("อายุ",item.applicant_age??"","number");applicantAge.input.min="35";applicantAge.input.max="120";
+      const purpose=field("จุดประสงค์ในการเข้าแดนลับแล",item.purpose||"","textarea");purpose.wrap.classList.add("wide");
+      fields.append(applicantName.wrap,applicantAge.wrap,purpose.wrap);card.append(fields);
+
+      const actions=document.createElement("div");actions.className="actions";
+      actions.append(button("เปิดแชท / รับคำขอ","secondary",async()=>{
+        try{await call("accept_hidden_realm_chat_request",{p_request_id:item.id});location.href="messenger.html?conversation="+encodeURIComponent(item.conversation_id);}
+        catch(e){status(friendly(e.message),"bad");}
+      }));
+      actions.append(button("บันทึกข้อมูลผู้สมัคร","",async()=>{
+        try{
+          await call("update_hidden_realm_request_info",{
+            p_request_id:item.id,p_applicant_name:applicantName.input.value.trim(),
+            p_applicant_age:Number(applicantAge.input.value),p_purpose:purpose.input.value.trim()
+          });
+          status("บันทึกข้อมูลผู้สมัครแล้ว","good");await load();
+        }catch(e){status(friendly(e.message),"bad");}
+      },item.status==="terms_sent"));
+      actions.append(button("ส่งกติกาในแชท","secondary",async()=>{
+        try{await call("send_hidden_realm_terms",{p_request_id:item.id});status("ส่งข้อความชี้แจงในแชทแล้ว","good");await load();}
+        catch(e){status(friendly(e.message),"bad");}
+      },item.status!=="info_collected"));
+
+      if(item.status==="terms_sent"){
+        const confirmWrap=document.createElement("label");confirmWrap.className="confirm-row";
+        const confirmRead=document.createElement("input");confirmRead.type="checkbox";
+        const confirmText=document.createElement("span");confirmText.textContent="ยืนยันว่าผู้ขออ่านและตอบรับว่าเข้าใจวัตถุประสงค์และกติกาแดนลับแลแล้ว";
+        confirmWrap.append(confirmRead,confirmText);card.append(confirmWrap);
+        actions.append(button("ออกบัตรผ่าน • หัก 20 Gold","",async()=>{
+          if(!confirmRead.checked){status("กรุณายืนยันว่าผู้ขออ่านและเข้าใจแล้วก่อนออกบัตร","bad");return;}
+          if(!confirm("ยืนยันออกบัตรผ่านตลอดชีพและหัก 20 Gold จากกระเป๋าผู้ขอเข้าคลังกลางหรือไม่?"))return;
+          try{
+            const result=await call("issue_hidden_realm_pass",{p_request_id:item.id,p_confirmed_read:true});
+            status(result.already_issued?"บัญชีนี้มีบัตรผ่านอยู่แล้ว ระบบไม่ได้หัก Gold ซ้ำ":
+              "ออกบัตรผ่านสำเร็จ หัก 20 Gold และนำเข้าคลังกลางหมวดแดนลับแลแล้ว","good");
+            await load();
+          }catch(e){status(friendly(e.message),"bad");}
+        }));
+      }
+      actions.append(button("ปฏิเสธคำขอ","danger",async()=>{
+        if(!confirm("ยืนยันปฏิเสธคำขอบัตรผ่านนี้หรือไม่?"))return;
+        try{await call("reject_hidden_realm_request",{p_request_id:item.id,p_admin_note:"ไม่อนุมัติคำขอ"});status("ปิดคำขอแล้ว","good");await load();}
+        catch(e){status(friendly(e.message),"bad");}
+      }));
+      card.append(actions);box.append(card);
+    }
+  }
+  async function load(){
+    $("refreshRealmRequests").disabled=true;
+    status("กำลังโหลดคำขอ...");
+    try{
+      const {data,error}=await db.rpc("owner_hidden_realm_requests");
+      if(error)throw error;
+      render(Array.isArray(data)?data:[]);
+      status("โหลดรายการคำขอเรียบร้อย","good");
+    }catch(e){
+      $("realmRequestList").replaceChildren();
+      $("realmRequestCount").textContent="—";
+      status(friendly(e.message),"bad");
+    }finally{$("refreshRealmRequests").disabled=false;}
+  }
+  $("refreshRealmRequests").addEventListener("click",load);
+  db.auth.getSession().then(({data,error})=>{
+    if(error||!data.session){status("กรุณาเข้าสู่ระบบ APES ก่อนใช้งาน","bad");return;}
+    load();
+  });
+})();
