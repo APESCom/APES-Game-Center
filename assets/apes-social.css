@@ -1057,3 +1057,13 @@ body>.neo-chat-panel .neo-chat-header>#neoChatHide{width:29px;height:29px;min-wi
 .apes-profile-timeline-more{justify-self:center;min-height:38px;padding:8px 18px;border:1px solid rgba(75,227,148,.3);border-radius:10px;background:rgba(75,227,148,.08);color:#baf1ca;font-size:11px;font-weight:900;cursor:pointer}
 .apes-profile-timeline-more:disabled{opacity:.6;cursor:wait}
 @media(max-width:430px){.apes-profile-timeline-post{padding:10px}.apes-profile-timeline-media{gap:5px}.apes-profile-timeline-media img,.apes-profile-timeline-media video{max-height:230px}}
+
+/* Profile media tabs */
+.apes-profile-media-tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 0 12px;margin:8px 0 12px;border-bottom:1px solid rgba(255,255,255,.09)}
+.apes-profile-media-tab{flex:1;min-width:max-content;padding:10px 14px;border:1px solid rgba(117,255,169,.16);border-radius:11px;background:rgba(255,255,255,.035);color:#b8c9be;font-size:12px;font-weight:800;cursor:pointer}
+.apes-profile-media-tab.active{border-color:rgba(75,227,148,.65);background:linear-gradient(135deg,rgba(46,190,111,.22),rgba(75,227,148,.08));color:#caffdc;box-shadow:inset 0 0 0 1px rgba(75,227,148,.08)}
+.apes-profile-media-panel{display:grid;gap:12px;min-width:0}
+.apes-profile-media-card{display:grid;gap:9px;min-width:0;padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.025)}
+.apes-profile-media-card>img,.apes-profile-media-card>video{display:block;width:100%;max-height:460px;object-fit:contain;border-radius:10px;background:#050b08}
+.apes-profile-media-card>img{cursor:zoom-in}
+@media(max-width:430px){.apes-profile-media-tabs{gap:5px}.apes-profile-media-tab{padding:9px 10px;font-size:11px}.apes-profile-media-card{padding:9px}.apes-profile-media-card>img,.apes-profile-media-card>video{max-height:300px}}
