@@ -910,3 +910,25 @@ body>.neo-chat-panel{left:auto!important;right:12px!important;top:auto!important
   .profile-card{display:none!important}
   .sticker-card,.ad-card{min-width:0!important;width:100%;flex:none!important}
 }
+
+
+/* Desktop: give the left rail a viewport-bound scroll area, just like mobile. */
+@media (min-width:761px){
+  .left-rail{
+    position:sticky;
+    top:86px;
+    align-self:start;
+    height:calc(100vh - 110px);
+    height:calc(100dvh - 110px);
+    max-height:calc(100vh - 110px);
+    max-height:calc(100dvh - 110px);
+    min-height:0;
+    overflow-y:auto;
+    overflow-x:hidden;
+    display:grid;
+    grid-auto-rows:max-content;
+    align-content:start;
+    overscroll-behavior-y:contain;
+    scrollbar-width:thin;
+  }
+}
