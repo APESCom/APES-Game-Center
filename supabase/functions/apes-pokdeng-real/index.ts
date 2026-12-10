@@ -29,10 +29,16 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const ageCheck = await checkPlayerAge35(admin, user.id);
     if (!ageCheck.allowed) return reply({ error: ageCheck.reason, minimum_age: 35 }, 403);
-    const { data: realmPass, error: realmPassError } = await admin.from("hidden_realm_passes")
-      .select("id").eq("user_id", user.id).eq("is_active", true).maybeSingle();
-    if (realmPassError) throw realmPassError;
-    if (!realmPass) return reply({ error: "hidden_realm_pass_required", minimum_age: 35 }, 403);
+    const { data: adminRole, error: adminRoleError } = await admin.from("coin_admins")
+      .select("admin_role").eq("user_id", user.id).maybeSingle();
+    if (adminRoleError) throw adminRoleError;
+    const passExempt = ["owner", "finance", "moderator"].includes(adminRole?.admin_role || "");
+    if (!passExempt) {
+      const { data: realmPass, error: realmPassError } = await admin.from("hidden_realm_passes")
+        .select("id").eq("user_id", user.id).eq("is_active", true).maybeSingle();
+      if (realmPassError) throw realmPassError;
+      if (!realmPass) return reply({ error: "hidden_realm_pass_required", minimum_age: 35 }, 403);
+    }
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || "");
 
