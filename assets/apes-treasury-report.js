@@ -2,11 +2,8 @@
   "use strict";
   const panel=document.getElementById("treasurySourceReportPanel");
   if(!panel)return;
-  const SUPABASE_URL="https://kjnhcsyknsmaxvhylzup.supabase.co";
-  const SUPABASE_KEY="sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
-  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
-    auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
-  });
+  const db=window.apesOwnerClient;
+  if(!db){console.error("APES owner Supabase client is unavailable");return;}
   const $=id=>document.getElementById(id);
   const categories=[
     ["game_general","เกมทั่วไป"],["item_purchase","ซื้อไอเท็ม"],
