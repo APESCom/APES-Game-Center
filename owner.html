@@ -1411,7 +1411,7 @@ el("apesExecutiveSearchForm")?.addEventListener("submit", async event => {
   results.replaceChildren();
   setStatus("apesExecutiveStatus", "กำลังค้นหาสมาชิก...");
   try {
-    const pattern = "%" + query.replace(/[%_]/g, "\\</script>
+    const pattern = "%" + query + "%";
 
 </body>") + "%";
     const [byName, byUsername] = await Promise.all([
