@@ -20,6 +20,17 @@
   const initials = value => (String(value || "A").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("") || "A").toUpperCase();
   // Owner identity is shown only for the trusted immutable auth UUID.
   const APES_OWNER_USER_IDS = new Set(["619d5c69-c170-485b-917e-3fbdab96db39"]);
+  // Shared crown decorator for owner avatars in posts and comments.
+  const APES_OWNER_USER_IDS = new Set(["619d5c69-c170-485b-917e-3fbdab96db39"]);
+  window.apesDecorateOwnerAvatar = (node, userId) => {
+    if (!node || !APES_OWNER_USER_IDS.has(String(userId || "")) || node.querySelector(".apes-owner-crown")) return;
+    node.classList.add("apes-owner-frame", "apes-owner-avatar-inline");
+    const crown = document.createElement("span");
+    crown.className = "apes-owner-crown";
+    crown.innerHTML = '<svg viewBox="0 0 96 64" aria-hidden="true" focusable="false"><path d="M8 15 L25 29 L33 7 L48 25 L63 7 L71 29 L88 15 L80 48 Q48 57 16 48 Z" fill="#8A5B12" opacity=".65" transform="translate(0 3)"/><path d="M8 13 L25 27 L33 5 L48 23 L63 5 L71 27 L88 13 L80 46 Q48 55 16 46 Z" fill="#F3C64F" stroke="#80500D" stroke-width="2.8" stroke-linejoin="round"/><path d="M13 18 L25 28 L32 10 M83 18 L71 28 L64 10 M48 25 L48 43" fill="none" stroke="#FFF0A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 39 Q48 47 80 39 L78 51 Q48 59 18 51 Z" fill="#D9971D" stroke="#80500D" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 42 Q48 49 76 42" fill="none" stroke="#FFE995" stroke-width="1.5" stroke-linecap="round"/><path d="M48 29 L55 37 L48 45 L41 37 Z" fill="#087B49" stroke="#06492E" stroke-width="1.8"/><path d="M48 31 L52 37 L48 42 Z" fill="#5AF0A3" opacity=".9"/><circle cx="8" cy="13" r="3.3" fill="#FFE58B" stroke="#80500D" stroke-width="1.5"/><circle cx="33" cy="5" r="3.3" fill="#FFE58B" stroke="#80500D" stroke-width="1.5"/><circle cx="48" cy="23" r="3.3" fill="#FFE58B" stroke="#80500D" stroke-width="1.5"/><circle cx="63" cy="5" r="3.3" fill="#FFE58B" stroke="#80500D" stroke-width="1.5"/><circle cx="88" cy="13" r="3.3" fill="#FFE58B" stroke="#80500D" stroke-width="1.5"/></svg>';
+    crown.setAttribute("aria-hidden", "true");
+    node.append(crown);
+  };
   function setAvatar(url, name) {
     const isOwner = currentWebRole === "web_owner" || Boolean(currentUser?.id && APES_OWNER_USER_IDS.has(currentUser.id));
     const isExecutive = !isOwner && currentWebRole === "executive";
