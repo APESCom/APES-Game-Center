@@ -1060,7 +1060,7 @@ body>.neo-chat-panel .neo-chat-header>#neoChatHide{width:29px;height:29px;min-wi
 
 /* Profile media tabs */
 .apes-profile-media-tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 0 12px;margin:8px 0 12px;border-bottom:1px solid rgba(255,255,255,.09)}
-.apes-profile-media-tab{flex:1;min-width:max-content;padding:10px 14px;border:1px solid rgba(117,255,169,.16);border-radius:11px;background:rgba(255,255,255,.035);color:#b8c9be;font-size:12px;font-weight:800;cursor:pointer}
+.apes-profile-media-tab{flex:1;min-width:max-content;padding:10px 14px;border:1px solid rgba(75,227,148,.24);border-radius:11px;background:linear-gradient(145deg,#153b28,#0b2418);color:#c2e8d0;font-size:12px;font-weight:800;cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s}.apes-profile-media-tab:hover{border-color:rgba(75,227,148,.5);background:linear-gradient(145deg,#1b5034,#103321)}
 .apes-profile-media-tab.active{border-color:rgba(75,227,148,.65);background:linear-gradient(135deg,rgba(46,190,111,.22),rgba(75,227,148,.08));color:#caffdc;box-shadow:inset 0 0 0 1px rgba(75,227,148,.08)}
 .apes-profile-media-panel{display:grid;gap:12px;min-width:0}
 .apes-profile-media-card{display:grid;gap:9px;min-width:0;padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.025)}
