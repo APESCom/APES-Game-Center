@@ -172,7 +172,7 @@
   }
   async function getProfile(userId) {
     const { data, error } = await client.from("profiles")
-      .select("id,username,display_name,avatar_url,cover_url,created_at")
+      .select("id,username,display_name,avatar_url,cover_url,created_at,display_name_changed_at")
       .eq("id", userId).maybeSingle();
     if (error) throw error;
     return data;
@@ -543,7 +543,7 @@
     layer = el("div", "apes-display-name-layer");
     layer.id = "apesDisplayNameLayer";
     layer.hidden = true;
-    layer.innerHTML = '<section class="apes-display-name-dialog" role="dialog" aria-modal="true" aria-labelledby="apesDisplayNameTitle"><button type="button" class="apes-display-name-close" aria-label="ปิด">×</button><span class="apes-display-name-kicker">APES PROFILE</span><h2 id="apesDisplayNameTitle">เปลี่ยนชื่อโปรไฟล์</h2><p>ชื่อใหม่นี้จะแสดงบนโปรไฟล์ โพสต์ และความคิดเห็นของคุณ</p><form id="apesDisplayNameForm"><label for="apesDisplayNameInput">ชื่อที่ต้องการแสดง</label><input id="apesDisplayNameInput" name="display_name" type="text" minlength="2" maxlength="32" autocomplete="nickname" required placeholder="กรอกชื่อโปรไฟล์ใหม่"><small>ความยาว 2–32 ตัวอักษร</small><div class="apes-display-name-error" id="apesDisplayNameError" role="alert"></div><div class="apes-display-name-actions"><button type="button" class="apes-display-name-cancel">ยกเลิก</button><button type="submit" class="apes-display-name-save">บันทึกชื่อ</button></div></form></section>';
+    layer.innerHTML = '<section class="apes-display-name-dialog" role="dialog" aria-modal="true" aria-labelledby="apesDisplayNameTitle"><button type="button" class="apes-display-name-close" aria-label="ปิด">×</button><span class="apes-display-name-kicker">APES PROFILE</span><h2 id="apesDisplayNameTitle">เปลี่ยนชื่อโปรไฟล์</h2><p>ชื่อใหม่นี้จะแสดงบนโปรไฟล์ โพสต์ และความคิดเห็นของคุณ</p><form id="apesDisplayNameForm"><label for="apesDisplayNameInput">ชื่อที่ต้องการแสดง</label><input id="apesDisplayNameInput" name="display_name" type="text" minlength="2" maxlength="32" autocomplete="nickname" required placeholder="กรอกชื่อโปรไฟล์ใหม่"><small>ความยาว 2–32 ตัวอักษร</small><small id="apesDisplayNameCooldown" class="apes-display-name-cooldown"></small><div class="apes-display-name-error" id="apesDisplayNameError" role="alert"></div><div class="apes-display-name-actions"><button type="button" class="apes-display-name-cancel">ยกเลิก</button><button type="submit" class="apes-display-name-save">บันทึกชื่อ</button></div></form></section>';
     document.body.append(layer);
     const close = () => { layer.hidden = true; };
     layer.querySelector(".apes-display-name-close").addEventListener("click", close);
@@ -553,6 +553,7 @@
     const form = layer.querySelector("#apesDisplayNameForm");
     const input = layer.querySelector("#apesDisplayNameInput");
     const errorNode = layer.querySelector("#apesDisplayNameError");
+    const cooldownNode = layer.querySelector("#apesDisplayNameCooldown");
     const save = layer.querySelector(".apes-display-name-save");
     form.addEventListener("submit", async event => {
       event.preventDefault();
@@ -570,10 +571,10 @@
         const { data, error } = await client.from("profiles")
           .update({ display_name: displayName })
           .eq("id", currentUser.id)
-          .select("id,display_name")
+          .select("id,display_name,display_name_changed_at")
           .single();
         if (error) throw error;
-        currentProfile = { ...(currentProfile || {}), display_name: data.display_name };
+        currentProfile = { ...(currentProfile || {}), display_name: data.display_name, display_name_changed_at: data.display_name_changed_at };
         const nameNodes = ["leftName", "topName"];
         nameNodes.forEach(id => { const node = $(id); if (node) node.textContent = data.display_name; });
         const ownAvatar = $("profileAvatar");
@@ -596,6 +597,16 @@
     const errorNode = layer.querySelector("#apesDisplayNameError");
     input.value = currentProfile?.display_name || "";
     errorNode.textContent = "";
+    const changedAt = currentProfile?.display_name_changed_at ? new Date(currentProfile.display_name_changed_at) : null;
+    const nextAllowed = changedAt ? new Date(changedAt.getTime() + 30 * 24 * 60 * 60 * 1000) : null;
+    const isOwner = currentUser?.id === "619d5c69-c170-485b-917e-3fbdab96db39";
+    const locked = Boolean(nextAllowed && Date.now() < nextAllowed.getTime() && !isOwner);
+    const dateText = nextAllowed ? nextAllowed.toLocaleString("th-TH", { dateStyle:"long", timeStyle:"short" }) : "";
+    layer.querySelector("#apesDisplayNameCooldown").textContent = isOwner
+      ? "บัญชีเจ้าของเว็บไซต์สามารถแก้ไขชื่อได้โดยไม่ติดระยะเวลา"
+      : locked ? "เปลี่ยนชื่อได้อีกครั้งวันที่ " + dateText + " (จำกัด 1 ครั้งทุก 30 วัน)"
+      : changedAt ? "เปลี่ยนชื่อได้แล้ว รอบถัดไปจะเว้นระยะ 30 วัน" : "การเปลี่ยนชื่อครั้งแรกไม่มีข้อจำกัด หลังจากนี้เปลี่ยนได้ 1 ครั้งทุก 30 วัน";
+    layer.querySelector(".apes-display-name-save").disabled = locked;
     layer.hidden = false;
     input.focus();
     input.select();
