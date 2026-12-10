@@ -1015,3 +1015,36 @@ body>.neo-chat-panel{left:auto!important;right:12px!important;top:auto!important
   pointer-events:none;
   user-select:none;
 }
+
+
+/* FIX: owner frame must sit outside the circular avatar crop and keep its original gold/green colors. */
+.has-avatar-image.apes-owner-frame{
+  overflow:visible!important;
+  padding:0!important;
+}
+.has-avatar-image.apes-owner-frame > img:not(.apes-owner-frame-art){
+  position:relative;
+  z-index:1;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:50%;
+  filter:none!important;
+}
+.avatar.apes-owner-frame > img.apes-owner-frame-art,
+.profile-avatar.apes-owner-frame > img.apes-owner-frame-art{
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  width:180%!important;
+  height:180%!important;
+  max-width:none!important;
+  display:block!important;
+  object-fit:contain!important;
+  border-radius:0!important;
+  transform:translate(-50%,-50%)!important;
+  z-index:20!important;
+  filter:none!important;
+  pointer-events:none!important;
+}
