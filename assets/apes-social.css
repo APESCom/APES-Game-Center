@@ -863,3 +863,50 @@ body>.neo-chat-panel{left:auto!important;right:12px!important;top:auto!important
 .left-rail::-webkit-scrollbar-track{background:rgba(7,23,15,.35);border-radius:8px}
 .left-rail::-webkit-scrollbar-thumb{background:rgba(244,202,88,.55);border-radius:8px}
 @media(min-width:761px){.left-rail{position:sticky;top:86px}}
+
+
+/* APES Social: independently scroll the navigation rail on landscape phones */
+@media (min-width:761px) and (orientation:landscape) and (max-height:700px){
+  .page-grid{align-items:start}
+  .left-rail{
+    position:sticky!important;
+    top:12px!important;
+    align-self:start!important;
+    height:calc(100dvh - 24px)!important;
+    max-height:calc(100dvh - 24px)!important;
+    min-height:0!important;
+    overflow-y:scroll!important;
+    overflow-x:hidden!important;
+    display:grid!important;
+    grid-auto-rows:max-content;
+    align-content:start;
+    overscroll-behavior-y:contain;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-y;
+    scrollbar-width:auto;
+  }
+}
+@media (max-width:760px) and (orientation:landscape) and (max-height:520px){
+  .page-grid{display:grid!important;grid-template-columns:minmax(145px,30vw) minmax(0,1fr)!important;align-items:start!important}
+  .left-rail{
+    order:0!important;
+    position:sticky!important;
+    top:8px!important;
+    width:auto!important;
+    height:calc(100dvh - 16px)!important;
+    max-height:calc(100dvh - 16px)!important;
+    min-height:0!important;
+    display:grid!important;
+    grid-auto-rows:max-content!important;
+    overflow-y:scroll!important;
+    overflow-x:hidden!important;
+    align-content:start;
+    overscroll-behavior-y:contain;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-y;
+  }
+  .main-column{order:0!important;width:auto!important;min-width:0}
+  .right-rail{display:none!important}
+  .profile-card{display:none!important}
+  .sticker-card,.ad-card{min-width:0!important;width:100%;flex:none!important}
+}
