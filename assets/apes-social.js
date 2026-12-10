@@ -17,9 +17,13 @@
     toastTimer = setTimeout(() => node.classList.remove("show"), 3000);
   };
   const initials = value => (String(value || "A").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("") || "A").toUpperCase();
+  // Owner frame is decorative only; the trusted owner account is identified by its immutable auth UUID.
+  const APES_OWNER_USER_IDS = new Set(["619d5c69-c170-485b-917e-3fbdab96db39"]);
   function setAvatar(url, name) {
+    const isOwner = Boolean(currentUser?.id && APES_OWNER_USER_IDS.has(currentUser.id));
     const targets = [$("topAvatar"), $("profileAvatar"), $("composerAvatar")];
     targets.forEach(node => {
+      node.classList.toggle("apes-owner-frame", isOwner && (node.id === "topAvatar" || node.id === "profileAvatar"));
       node.replaceChildren();
       if (url) {
         const img = document.createElement("img");
