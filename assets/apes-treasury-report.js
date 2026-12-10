@@ -2,6 +2,11 @@
   "use strict";
   const panel=document.getElementById("treasurySourceReportPanel");
   if(!panel)return;
+  const SUPABASE_URL="https://kjnhcsyknsmaxvhylzup.supabase.co";
+  const SUPABASE_KEY="sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
+  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+    auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+  });
   const $=id=>document.getElementById(id);
   const categories=[
     ["game_general","เกมทั่วไป"],["item_purchase","ซื้อไอเท็ม"],
@@ -19,7 +24,9 @@
     if(!start||!end||end<start){showStatus("กรุณาเลือกช่วงวันที่ให้ถูกต้อง","bad");return;}
     $("treasuryReportLoad").disabled=true;showStatus("กำลังคำนวณรายงาน...");
     try{
-      const {data,error}=await client.rpc("owner_treasury_source_report",{
+      const {data:sessionData,error:sessionError}=await db.auth.getSession();
+      if(sessionError||!sessionData.session)throw new Error("กรุณาเข้าสู่ระบบเจ้าของเว็บก่อนดูรายงาน");
+      const {data,error}=await db.rpc("owner_treasury_source_report",{
         p_start_date:start,p_end_date:end,p_group_by:group
       });
       if(error)throw error;
