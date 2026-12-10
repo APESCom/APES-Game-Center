@@ -1,0 +1,59 @@
+/* APES notification center */
+.apes-notifications-button{
+  position:relative;width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;
+  border:1px solid rgba(244,202,88,.38);border-radius:11px;
+  background:linear-gradient(145deg,rgba(244,202,88,.16),rgba(185,130,25,.08));
+  color:#f4ca58;font-size:18px;line-height:1;cursor:pointer;
+}
+.apes-notifications-button:hover,.apes-notifications-button[aria-expanded="true"]{
+  border-color:#f4ca58;background:rgba(244,202,88,.22);box-shadow:0 0 14px rgba(244,202,88,.14);
+}
+.apes-notification-count{
+  position:absolute;right:-6px;top:-7px;min-width:17px;height:17px;padding:0 4px;
+  display:grid;place-items:center;border:2px solid #07170f;border-radius:20px;
+  background:#e64d5d;color:#fff;font:900 9px/1 Arial,sans-serif;
+}
+.apes-notification-count[hidden]{display:none}
+.apes-notification-panel{
+  position:fixed;z-index:10020;top:76px;right:14px;width:min(390px,calc(100vw - 24px));
+  max-height:min(72dvh,620px);display:flex;flex-direction:column;overflow:hidden;
+  border:1px solid rgba(244,202,88,.35);border-radius:16px;
+  background:linear-gradient(155deg,#122b1d,#091b11);color:#f2fff7;
+  box-shadow:0 20px 65px rgba(0,0,0,.48);backdrop-filter:blur(18px);
+}
+.apes-notification-panel[hidden]{display:none}
+.apes-notification-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px 12px;border-bottom:1px solid rgba(194,235,208,.12)}
+.apes-notification-head>div{display:grid;gap:4px}
+.apes-notification-head b{font-size:14px;color:#f4ca58}
+.apes-notification-head small{font-size:10px;color:#91ad9c}
+.apes-notification-close{width:29px;height:29px;border:1px solid rgba(194,235,208,.15);border-radius:50%;background:#193725;color:#eafff1;font-size:19px}
+.apes-notification-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid rgba(194,235,208,.1)}
+.apes-notification-tools button{padding:7px 9px;border:1px solid rgba(244,202,88,.24);border-radius:8px;background:rgba(244,202,88,.08);color:#f4d987;font-size:9px;font-weight:800}
+.apes-notification-tools button:disabled{opacity:.55}
+.apes-notification-list{min-height:100px;overflow:auto;overscroll-behavior:contain}
+.apes-notification-item{width:100%;display:flex;align-items:flex-start;gap:11px;padding:12px 13px;border:0;border-bottom:1px solid rgba(194,235,208,.08);background:transparent;color:inherit;text-align:left;cursor:pointer}
+.apes-notification-item:hover{background:rgba(75,227,148,.08)}
+.apes-notification-item.is-unread{background:rgba(244,202,88,.055)}
+.apes-notification-icon{width:35px;height:35px;flex:0 0 35px;display:grid;place-items:center;border:1px solid rgba(244,202,88,.2);border-radius:11px;background:rgba(244,202,88,.09);font-size:16px}
+.apes-notification-copy{min-width:0;flex:1;display:grid;gap:4px}
+.apes-notification-copy b{font-size:11px;color:#f7e5ac;line-height:1.4}
+.apes-notification-copy>span{font-size:10px;color:#c1d8c9;line-height:1.5;overflow-wrap:anywhere}
+.apes-notification-copy small{font-size:9px;color:#809b8a}
+.apes-notification-unread-dot{width:8px;height:8px;flex:0 0 8px;margin:5px 2px 0;border-radius:50%;background:#f4ca58;box-shadow:0 0 8px #f4ca58}
+.apes-notification-empty{min-height:145px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:20px;color:#91ad9c;text-align:center;font-size:11px}
+.apes-notification-empty>span{font-size:28px;color:#f4ca58}
+.apes-notification-empty b{color:#f4ca58;font-size:12px}
+.apes-notification-empty small{font-size:10px}
+.apes-notification-toast{position:fixed;z-index:10030;left:50%;top:84px;transform:translate(-50%,-10px);opacity:0;pointer-events:none;
+  width:min(440px,calc(100vw - 28px));padding:11px 14px;border:1px solid rgba(244,202,88,.4);
+  border-radius:12px;background:#132e1e;color:#fff0c3;font-size:11px;line-height:1.5;
+  box-shadow:0 12px 38px rgba(0,0,0,.35);transition:.2s}
+.apes-notification-toast.show{opacity:1;transform:translate(-50%,0)}
+.messenger-topbar .apes-notifications-button{margin-left:auto}
+@media(max-width:760px){
+  .apes-notification-panel{top:68px;right:8px;width:min(380px,calc(100vw - 16px));max-height:76dvh}
+  .top-actions .apes-notifications-button{width:32px;height:32px;flex-basis:32px;border-radius:9px;font-size:16px}
+}
+@media(max-width:390px){
+  .top-actions .apes-notifications-button{width:29px;height:29px;flex-basis:29px}
+}
