@@ -10,6 +10,38 @@ const cors = {
 const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: cors });
 
+
+function getBangkokToday() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date());
+  const value = (type: string) => Number(parts.find((part) => part.type === type)?.value || 0);
+  return { year: value("year"), month: value("month"), day: value("day") };
+}
+function ageAtLeast35(birthDate: unknown): { allowed: boolean; reason: string } {
+  if (typeof birthDate !== "string") return { allowed: false, reason: "birth_date_required" };
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthDate);
+  if (!match) return { allowed: false, reason: "invalid_birth_date" };
+  const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (year < 1900 || parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) {
+    return { allowed: false, reason: "invalid_birth_date" };
+  }
+  const today = getBangkokToday();
+  if (year > today.year || (year === today.year && (month > today.month || (month === today.month && day > today.day)))) {
+    return { allowed: false, reason: "invalid_birth_date" };
+  }
+  let age = today.year - year;
+  if (today.month < month || (today.month === month && today.day < day)) age--;
+  return age >= 35 ? { allowed: true, reason: "eligible" } : { allowed: false, reason: "minimum_age_35_required" };
+}
+async function checkPlayerAge35(admin: any, userId: string) {
+  const { data, error } = await admin.from("member_private_details")
+    .select("birth_date").eq("user_id", userId).maybeSingle();
+  if (error) throw error;
+  return ageAtLeast35(data?.birth_date);
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "method_not_allowed" }, 405);
@@ -24,6 +56,8 @@ Deno.serve(async (req: Request) => {
     if (authError || !authData.user) return reply({ error: "invalid_session" }, 401);
     const user = authData.user;
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const ageCheck = await checkPlayerAge35(admin, user.id);
+    if (!ageCheck.allowed) return reply({ error: ageCheck.reason, minimum_age: 35 }, 403);
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || "");
 
