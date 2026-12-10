@@ -84,6 +84,7 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
 <header>
   <a class="brand" href="index.html">APES <span>OWNER CENTER</span></a>
   <div class="header-right"><span id="signedInLabel">ยังไม่ได้เข้าสู่ระบบ</span><a href="index.html">กลับหน้าเกม</a>
+    <a href="hidden-realm-admin.html">จัดการแดนลับแล</a>
     <a href="crossword.html#ownerTournamentPanel">จัดการ CROSSWORD</a><button class="secondary hidden" id="logoutBtn" type="button">ออกจากระบบ</button></div>
 </header>
 <main>
@@ -327,6 +328,20 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
         <h3 style="margin-top:20px">รายการแนบสลิปรอตรวจสอบ</h3>
         <div class="table-wrap"><table><thead><tr><th>สมาชิก</th><th>ยอดโอน</th><th>Gold ที่จะได้รับ</th><th>สลิป</th><th>ตรวจสอบ</th></tr></thead><tbody id="topupReviewTable"></tbody></table></div>
         <div class="status" id="topupReviewStatus" role="status"></div>
+      </section>
+
+      <section class="panel full" id="treasurySourceReportPanel">
+        <h2>📊 รายงานรายรับ Gold ตามช่องทาง</h2>
+        <p class="small">คลังกลางเป็นคลังเดียว รายงานนี้แยกเฉพาะแหล่งที่มาของ Gold ที่ไหลเข้าคลังกลาง และสรุปตามวัน เดือน หรือปี</p>
+        <div class="field-grid three">
+          <div><label for="treasuryReportStart">ตั้งแต่วันที่</label><input id="treasuryReportStart" type="date"></div>
+          <div><label for="treasuryReportEnd">ถึงวันที่</label><input id="treasuryReportEnd" type="date"></div>
+          <div><label for="treasuryReportGroup">จัดกลุ่มรายงาน</label><select id="treasuryReportGroup"><option value="day">รายวัน</option><option value="month">รายเดือน</option><option value="year">รายปี</option></select></div>
+        </div>
+        <div style="margin-top:12px"><button type="button" id="treasuryReportLoad">เรียกดูรายงาน</button></div>
+        <div class="rule-summary" id="treasuryReportTotals"></div>
+        <div class="table-wrap"><table><thead><tr><th>ช่วงเวลา</th><th>เกมทั่วไป</th><th>ซื้อไอเท็ม</th><th>ขายสินค้าในร้านค้า</th><th>แดนลับแล</th><th>อื่น ๆ</th><th>รวม</th></tr></thead><tbody id="treasuryReportTable"></tbody></table></div>
+        <div class="status" id="treasuryReportStatus" role="status"></div>
       </section>
 
       <section class="panel full">
@@ -1458,6 +1473,6 @@ el("apesExecutiveSearchForm")?.addEventListener("submit", async event => {
 });
 
 </script>
-
+<script src="assets/apes-treasury-report.js?v=1"></script>
 </body>
 </html>
