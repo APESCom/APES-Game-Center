@@ -467,7 +467,7 @@ updateDeckCounter();
   return ({authentication_required:"กรุณาเข้าสู่ระบบก่อนเล่น",invalid_session:"เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่",
    insufficient_gold:"Gold ไม่เพียงพอสำหรับเดิมพันห้องนี้",player_already_in_real_room:"คุณกำลังอยู่ในห้องแข่งขันอื่น",
    invalid_stake:"เดิมพันต้องอยู่ระหว่าง 10 ถึง 100,000 Gold และใช้ทศนิยมได้ไม่เกิน 2 ตำแหน่ง",
-   not_your_turn:"ยังไม่ถึงตาของคุณ",player_already_stood:"คุณเลือกพอไปแล้ว",hand_already_full:"คุณมีไพ่ครบ 3 ใบแล้ว",
+   not_your_turn:"ยังไม่ถึงตาของคุณ",player_already_stood:"คุณเลือกพอไปแล้ว",hand_already_full:"คุณมีไพ่ครบ 3 ใบแล้ว",pok_hand_cannot_draw:"ได้ป๊อก 8 หรือ 9 แล้ว ต้องเลือกพอ ไม่สามารถจั่วใบที่ 3 ได้",
    match_not_active:"รอบนี้ไม่ได้อยู่ในสถานะกำลังเล่น",player_not_in_match:"ไม่พบที่นั่งของคุณในห้องนี้",
    invalid_room_request:"ข้อมูลห้องไม่ถูกต้อง",real_wagering_paused:"ระบบพักการรับเดิมพันชั่วคราว",
    invite_required:"ห้องนี้เปิดเฉพาะสมาชิกที่ได้รับรหัสเชิญ",invalid_invite_code:"รหัสเชิญไม่ถูกต้อง หมดอายุ หรือถูกใช้ครบจำนวนแล้ว",
@@ -561,7 +561,8 @@ updateDeckCounter();
   lastState=d;const m=d.match;
   const playerInsignias=await window.apesInsignia?.loadForUsers(sb,d.players.map(p=>p.user_id));
   const my=d.players.find(p=>p.is_me);
-  const isTurn=m.status==="active"&&my&&m.current_turn===my.seat_no&&!my.stood;
+  const isPok=my?.hand_info?.type==="pok"&&(my.card_count||0)===2;
+  const isTurn=m.status==="active"&&!!my&&m.current_turn===my.seat_no&&!my.stood;
   const seats=d.players.map(p=>{
    const cards=p.hand? p.hand.map(cardHTML).join("") : Array.from({length:p.card_count||2},()=>'<div class="real-card back"></div>').join("");
    const result=m.status==="completed"?(p.place_no?"อันดับ "+p.place_no+" • รับ "+money(p.payout_gold)+" Gold":"ไม่ได้รับรางวัล"):(p.stood?"พอแล้ว":"กำลังเล่น");
@@ -570,9 +571,9 @@ updateDeckCounter();
   }).join("");
   let status=m.status==="waiting"?"กำลังรอผู้เล่นคนที่ 2":m.status==="active"?"กำลังแข่งขัน":m.status==="completed"?"จบการแข่งขันแล้ว":m.status==="expired"?"ห้องหมดเวลารอและคืนเดิมพันแล้ว":m.status;
   let controls="";
-  if(m.status==="active")controls='<div class="real-controls"><button class="real-action" id="realDraw" '+(!isTurn||my.card_count>=3?"disabled":"")+'>จั่วไพ่</button><button class="real-secondary" id="realStand" '+(!isTurn?"disabled":"")+'>พอ</button></div>';
+  if(m.status==="active")controls='<div class="real-controls"><button class="real-action" id="realDraw" '+(!isTurn||isPok||!my||my.card_count>=3?"disabled":"")+' >จั่วไพ่</button><button class="real-secondary" id="realStand" '+(!isTurn?"disabled":"")+' >'+(isPok?"ยืนยันป๊อก 8/9":"พอ")+'</button></div>';
   if(m.status==="completed"||m.status==="expired")controls='<div class="real-results"><b>กองกลางสุทธิ '+money(m.net_pool)+' Gold</b> • ค่าธรรมเนียม '+money(m.fee_gold)+' Gold<br>ผลการแข่งขันแสดงตามอันดับด้านบน</div><div class="real-controls"><button class="real-secondary" id="realBack">กลับไปเลือกห้อง</button></div>';
-  $("realCurrentMatch").innerHTML='<div class="real-match"><div class="real-info"><b>ห้อง '+esc(m.room_key.toUpperCase())+' • เดิมพัน '+money(m.stake)+' Gold/คน</b><span>'+esc(status)+' • '+m.player_count+'/4 คน</span></div><div class="note">กองกลาง '+money(m.gross_pool)+' Gold • หลังหักค่าธรรมเนียม '+money(m.net_pool)+' Gold</div><div class="real-seats">'+seats+'</div><div class="note">'+(m.status==="active"?(isTurn?"ถึงตาคุณเลือกจั่วหรือพอ":"รอผู้เล่นที่ถึงตาเลือก"):"")+'</div>'+controls+'</div>';
+  $("realCurrentMatch").innerHTML='<div class="real-match"><div class="real-info"><b>ห้อง '+esc(m.room_key.toUpperCase())+' • เดิมพัน '+money(m.stake)+' Gold/คน</b><span>'+esc(status)+' • '+m.player_count+'/4 คน</span></div><div class="note">กองกลาง '+money(m.gross_pool)+' Gold • หลังหักค่าธรรมเนียม '+money(m.net_pool)+' Gold</div><div class="real-seats">'+seats+'</div><div class="note">'+(m.status==="active"?(isTurn?(isPok?"คุณได้ป๊อก 8/9 • ยืนยันเพื่อหยุดรอบนี้":"ถึงตาคุณเลือกจั่วหรือพอ"):"รอผู้เล่นที่ถึงตาเลือก"):"")+'</div>'+controls+'</div>';
   if($("realDraw"))$("realDraw").onclick=()=>play("draw");
   if($("realStand"))$("realStand").onclick=()=>play("stand");
   if($("realBack"))$("realBack").onclick=()=>{currentMatchId="";localStorage.removeItem("apesPokdengRealMatch");$("realCurrentMatch").innerHTML="";loadLobby();};
