@@ -299,3 +299,11 @@ body.messenger-page{background:radial-gradient(ellipse at 55% -15%,rgba(49,161,9
 .messenger-brand>span,
 .messenger-brand>span>span{color:#f4ca58!important}
 .messenger-eyebrow{color:#f4ca58!important}
+
+
+/* Match the main APES page logo: gold badge with deep-green monkey mark */
+.messenger-brand img{
+  background:linear-gradient(145deg,#ffe58b,#dba51f)!important;
+  border:1px solid rgba(255,226,139,.85);
+  filter:brightness(0) saturate(100%) invert(10%) sepia(35%) saturate(1000%) hue-rotate(95deg)!important;
+}
