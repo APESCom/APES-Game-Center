@@ -72,6 +72,11 @@
       target.append(badge);
     }
   }
+  function htmlBadges(roleKeys) {
+    const holder = document.createElement("span");
+    appendBadges(holder, roleKeys);
+    return holder.innerHTML;
+  }
   async function loadForUsers(client, userIds) {
     const ids = [...new Set((userIds || []).filter(Boolean))];
     const result = { web: new Map(), trophies: new Map() };
@@ -89,5 +94,5 @@
     });
     return result;
   }
-  window.apesInsignia = { createBadge, appendBadges, decorateAvatar, loadForUsers, definitions: DEFINITIONS };
+  window.apesInsignia = { createBadge, appendBadges, decorateAvatar, htmlBadges, loadForUsers, definitions: DEFINITIONS };
 })();
