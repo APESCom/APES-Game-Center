@@ -28,7 +28,7 @@ function bangkokToday() {
 }
 
 function calculateAge(birthDate: string) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(birthDate)) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return null;
   const [year, month, day] = birthDate.split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
@@ -52,7 +52,7 @@ Deno.serve(async (req: Request) => {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!url || !anonKey || !serviceKey) throw new Error("server_configuration_missing");
 
-    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     if (!token) return reply({ ok: false, error: "authentication_required" }, 401);
 
     const authClient = createClient(url, anonKey, {
