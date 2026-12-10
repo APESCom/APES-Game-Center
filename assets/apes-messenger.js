@@ -48,6 +48,23 @@ async function boot(){
  const acceptButton=$("acceptMessageRequest"),declineButton=$("declineMessageRequest");
  acceptButton.addEventListener("click",acceptMessageRequest);
  declineButton.addEventListener("click",declineMessageRequest);
+ const requestMenus=[["incomingRequestToggle","incomingRequestMenu"],["sentRequestToggle","sentRequestMenu"]];
+ requestMenus.forEach(([buttonId,menuId])=>{
+  const button=$(buttonId),menu=$(menuId);
+  button.addEventListener("click",event=>{
+   event.stopPropagation();
+   const willOpen=menu.hidden;
+   requestMenus.forEach(([otherButtonId,otherMenuId])=>{
+    const otherMenu=$(otherMenuId),otherButton=$(otherButtonId);
+    otherMenu.hidden=true;otherButton.setAttribute("aria-expanded","false");
+   });
+   menu.hidden=!willOpen;button.setAttribute("aria-expanded",String(willOpen));
+  });
+ });
+ document.addEventListener("click",event=>{
+  if(event.target.closest(".messenger-request-tools"))return;
+  requestMenus.forEach(([buttonId,menuId])=>{$(menuId).hidden=true;$(buttonId).setAttribute("aria-expanded","false")});
+ });
  $("newChatToggle").addEventListener("click",()=>togglePanel("newChatPanel"));
  $("newGroupToggle").addEventListener("click",()=>togglePanel("newGroupPanel"));
  $("emptyNewChat").addEventListener("click",()=>togglePanel("newChatPanel"));
