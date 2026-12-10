@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06180f">
+  <title>รวมเกมแดนลับแล | APES</title>
+  <link rel="icon" href="assets/apes-favicon.svg?v=1" type="image/svg+xml">
+  <style>
+    :root{color-scheme:dark;--bg:#06180f;--line:rgba(133,239,174,.24);--mint:#8dffb5;--gold:#f6d47b}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#1c6844 0,transparent 55%),var(--bg);color:#effff4;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:22px}
+    .shell{width:min(100%,900px);text-align:center}
+    .brand{font-size:12px;letter-spacing:4px;font-weight:900;color:var(--gold)}
+    .gate{margin:18px auto 0;padding:clamp(24px,5vw,46px);border:1px solid var(--line);border-radius:28px;background:linear-gradient(145deg,rgba(20,83,52,.96),rgba(6,28,18,.98));box-shadow:0 30px 90px #0007}
+    .mark{width:76px;height:76px;margin:0 auto 16px;border:1px solid rgba(246,212,123,.5);border-radius:23px;display:grid;place-items:center;font-size:34px;background:linear-gradient(145deg,#1d6c47,#082318)}
+    h1{margin:0;font-size:clamp(28px,5vw,42px);color:#f9e2a0}
+    .lead{max-width:620px;margin:12px auto 0;color:#cae8d5;line-height:1.8}
+    .status{margin:26px auto 0;padding:17px;border:1px solid var(--line);border-radius:16px;background:#06180f88;line-height:1.75}
+    .status strong{color:var(--mint)}
+    .catalogue{margin-top:22px;padding:24px;border:1px dashed rgba(246,212,123,.38);border-radius:18px;color:#cae8d5;background:#06180f66}
+    .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+    a,button{font:inherit;font-weight:800;border-radius:12px;padding:12px 18px;text-decoration:none;cursor:pointer}
+    .primary{background:linear-gradient(90deg,#9bffc0,#3bdc89);color:#06351c;border:0}
+    .secondary{background:#0c261a;color:#e6fff0;border:1px solid var(--line)}
+    .fine{margin:18px 0 0;color:#9fc7ad;font-size:12px}
+    [hidden]{display:none!important}
+    @media(max-width:520px){body{padding:14px}.gate{border-radius:20px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="brand">APES • PRIVATE GAME ZONE</div>
+    <section class="gate">
+      <div class="mark" aria-hidden="true">🎮</div>
+      <h1>รวมเกมแดนลับแล</h1>
+      <p class="lead">หน้านี้แสดงรายชื่อเกมที่ APES เลือกจัดไว้ในแดนลับแลเท่านั้น การเข้าอ่านรายชื่อเกมต้องผ่านเกณฑ์อายุ 35 ปีขึ้นไป</p>
+      <div class="status" id="ageStatus" role="status" aria-live="polite">กำลังตรวจสอบสิทธิ์เข้าใช้งาน…</div>
+      <div id="ageGatedContent" hidden>
+        <div class="catalogue"><strong>ยังไม่มีเกมในรายการ</strong><br>รายชื่อเกมจะปรากฏเมื่อคุณกำหนดเกมที่จะอยู่ในแดนลับแล</div>
+      </div>
+      <div class="actions">
+        <a class="secondary" href="hidden-realm.html">กลับไปแดนลับแล</a>
+        <a class="secondary" href="index.html">กลับหน้าหลัก</a>
+        <button class="secondary" id="retryButton" type="button" hidden>ตรวจสอบอีกครั้ง</button>
+      </div>
+      <p class="fine">เกณฑ์อายุขั้นต่ำ 35 ปีบริบูรณ์ • ตรวจสอบจากวันเกิดในบัญชี APES</p>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/apes-route-guard.js?v=3"></script>
+<script>
+"use strict";
+const SUPABASE_URL = "https://kjnhcsyknsmaxvhylzup.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+const statusNode = document.getElementById("ageStatus");
+const contentNode = document.getElementById("ageGatedContent");
+const retryButton = document.getElementById("retryButton");
+
+async function checkAgeGate() {
+  retryButton.hidden = true;
+  contentNode.hidden = true;
+  statusNode.textContent = "กำลังตรวจสอบสิทธิ์เข้าใช้งาน…";
+  try {
+    const { data, error } = await client.auth.getSession();
+    if (error || !data.session) {
+      statusNode.innerHTML = "<strong>กรุณาเข้าสู่ระบบ APES ก่อนเข้าใช้งาน</strong>";
+      retryButton.hidden = false;
+      return;
+    }
+    const response = await fetch(SUPABASE_URL + "/functions/v1/apes-age-gate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + data.session.access_token
+      },
+      body: JSON.stringify({ action: "check" })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) throw new Error(result.error || "age_check_failed");
+
+    if (result.reason === "birth_date_required") {
+      statusNode.innerHTML = "<strong>ยังไม่มีข้อมูลวันเกิดในบัญชี</strong><br>กรุณาบันทึกวันเกิดในโปรไฟล์ APES ก่อน แล้วกลับมาตรวจสอบอีกครั้ง";
+      retryButton.hidden = false;
+      return;
+    }
+    if (result.reason === "invalid_birth_date") {
+      statusNode.innerHTML = "<strong>ไม่สามารถยืนยันวันเกิดได้</strong><br>โปรดตรวจสอบข้อมูลวันเกิดในบัญชี APES";
+      retryButton.hidden = false;
+      return;
+    }
+    if (!result.eligible) {
+      statusNode.innerHTML = "<strong>ยังไม่ผ่านเกณฑ์อายุสำหรับแดนลับแล</strong><br>พื้นที่นี้กำหนดอายุขั้นต่ำ 35 ปีขึ้นไป";
+      return;
+    }
+    statusNode.innerHTML = "<strong>ผ่านการตรวจสอบอายุแล้ว</strong><br>ยืนยันสิทธิ์สำเร็จ อายุขั้นต่ำ 35 ปี";
+    contentNode.hidden = false;
+  } catch (error) {
+    console.error("APES age gate:", error);
+    statusNode.innerHTML = "<strong>ตรวจสอบอายุไม่สำเร็จ</strong><br>กรุณาลองอีกครั้ง";
+    retryButton.hidden = false;
+  }
+}
+retryButton.addEventListener("click", checkAgeGate);
+checkAgeGate();
+</script>
+</body>
+</html>
