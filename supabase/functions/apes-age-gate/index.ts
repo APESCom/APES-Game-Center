@@ -1,67 +1,66 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { checkAge35, APES_MINIMUM_AGE } from "../_shared/age_scan.ts";
 
-const ALLOWED_ORIGIN = "https://apescom.github.io";
+const MINIMUM_AGE = 35;
+const ALLOWED_ORIGINS = new Set(["https://apesone.com", "https://www.apesone.com", "https://apescom.github.io"]);
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Vary": "Origin",
-  "Content-Type": "application/json; charset=utf-8",
-};
-
-function reply(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: corsHeaders });
+function corsHeaders(origin: string | null) {
+  const allowedOrigin = origin && ALLOWED_ORIGINS.has(origin) ? origin : "https://apesone.com";
+  return {
+    "Access-Control-Allow-Origin": allowedOrigin,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+    "Content-Type": "application/json; charset=utf-8",
+  };
 }
-
-
+function reply(body: unknown, status = 200, origin: string | null = null) {
+  return new Response(JSON.stringify(body), { status, headers: corsHeaders(origin) });
+}
+function bangkokToday() {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const value = (type: string) => Number(parts.find((part) => part.type === type)?.value || 0);
+  return { year: value("year"), month: value("month"), day: value("day") };
+}
+function checkAge35(birthDate: unknown): { allowed: boolean; reason: string } {
+  if (typeof birthDate !== "string") return { allowed: false, reason: "birth_date_required" };
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthDate);
+  if (!match) return { allowed: false, reason: "invalid_birth_date" };
+  const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (year < 1900 || parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) return { allowed: false, reason: "invalid_birth_date" };
+  const today = bangkokToday();
+  if (year > today.year || (year === today.year && (month > today.month || (month === today.month && day > today.day)))) return { allowed: false, reason: "invalid_birth_date" };
+  let age = today.year - year;
+  if (today.month < month || (today.month === month && today.day < day)) age--;
+  return { allowed: age >= MINIMUM_AGE, reason: age >= MINIMUM_AGE ? "eligible" : "minimum_age_not_met" };
+}
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return reply({ ok: false, error: "method_not_allowed" }, 405);
-
   const origin = req.headers.get("origin");
-  if (origin && origin !== ALLOWED_ORIGIN) return reply({ ok: false, error: "origin_not_allowed" }, 403);
-
+  if (req.method === "OPTIONS") {
+    if (origin && !ALLOWED_ORIGINS.has(origin)) return new Response("origin_not_allowed", { status: 403, headers: corsHeaders(null) });
+    return new Response("ok", { headers: corsHeaders(origin) });
+  }
+  if (req.method !== "POST") return reply({ ok: false, error: "method_not_allowed" }, 405, origin);
+  if (origin && !ALLOWED_ORIGINS.has(origin)) return reply({ ok: false, error: "origin_not_allowed" }, 403, origin);
   try {
     const url = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!url || !anonKey || !serviceKey) throw new Error("server_configuration_missing");
-
     const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-    if (!token) return reply({ ok: false, error: "authentication_required" }, 401);
-
-    const authClient = createClient(url, anonKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
+    if (!token) return reply({ ok: false, error: "authentication_required" }, 401, origin);
+    const authClient = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: authData, error: authError } = await authClient.auth.getUser(token);
-    if (authError || !authData.user) return reply({ ok: false, error: "invalid_session" }, 401);
-
-    const admin = createClient(url, serviceKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const { data, error } = await admin
-      .from("member_private_details")
-      .select("birth_date")
-      .eq("user_id", authData.user.id)
-      .maybeSingle();
+    if (authError || !authData.user) return reply({ ok: false, error: "invalid_session" }, 401, origin);
+    const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data, error } = await admin.from("member_private_details").select("birth_date").eq("user_id", authData.user.id).maybeSingle();
     if (error) throw error;
-
-    if (!data?.birth_date) {
-      return reply({ ok: true, eligible: false, reason: "birth_date_required", minimum_age: MINIMUM_AGE });
-    }
-
+    if (!data?.birth_date) return reply({ ok: true, eligible: false, reason: "birth_date_required", minimum_age: MINIMUM_AGE }, 200, origin);
     const ageCheck = checkAge35(data.birth_date);
-    return reply({
-      ok: true,
-      eligible: ageCheck.allowed,
-      reason: ageCheck.reason === "minimum_age_35_required" ? "minimum_age_not_met" : ageCheck.reason,
-      minimum_age: APES_MINIMUM_AGE,
-    });
+    return reply({ ok: true, eligible: ageCheck.allowed, reason: ageCheck.reason, minimum_age: MINIMUM_AGE }, 200, origin);
   } catch (error) {
     console.error("apes-age-gate:", error instanceof Error ? error.message : "unknown_error");
-    return reply({ ok: false, error: "age_check_failed" }, 500);
+    return reply({ ok: false, error: "age_check_failed" }, 500, origin);
   }
 });
