@@ -3,11 +3,11 @@
 .community-group-detail[hidden]{display:none!important}
 .community-group-detail{display:grid;gap:15px;margin-top:2px}
 .community-card-actions .community-open-button{width:100%}
-.community-open-button,.community-primary-button,.community-soft-button,.community-danger-button,.community-back-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:8px 12px;border:1px solid rgba(75,227,148,.28);border-radius:9px;background:rgba(75,227,148,.1);color:#9df0ba;font:inherit;font-size:11px;font-weight:900;cursor:pointer;transition:filter .15s,transform .15s}
-.community-open-button,.community-primary-button{background:linear-gradient(135deg,#66e49b,#29a965);border-color:#66e49b;color:#082113}
+.community-open-button,.community-primary-button,.community-soft-button,.community-danger-button,.community-back-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:8px 12px;border:1px solid rgba(75,227,148,.28);border-radius:9px;background:linear-gradient(145deg,#153b28,#0b2418);color:#c2e8d0;font:inherit;font-size:11px;font-weight:900;cursor:pointer;transition:filter .15s,transform .15s}
+.community-open-button,.community-primary-button{background:linear-gradient(135deg,#69efa7,#24bc73);border-color:#69efa7;color:#062214;box-shadow:0 5px 15px rgba(36,188,115,.14)}
 .community-open-button:hover,.community-primary-button:hover,.community-soft-button:hover,.community-danger-button:hover,.community-back-button:hover{filter:brightness(1.12);transform:translateY(-1px)}
 .community-primary-button:disabled,.community-soft-button:disabled,.community-danger-button:disabled{opacity:.55;cursor:wait;transform:none}
-.community-danger-button{border-color:rgba(255,111,111,.25);background:rgba(255,88,88,.08);color:#ffaaaa}
+.community-danger-button{border-color:rgba(255,111,111,.25);background:rgba(255,88,88,.08);color:#ffaaaa}.community-soft-button{background:linear-gradient(145deg,#153b28,#0b2418);border-color:rgba(75,227,148,.28);color:#c2e8d0}
 .community-back-button{width:max-content;background:#10291c;color:#b6ddc4}
 .community-detail-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start;padding:17px;border:1px solid rgba(75,227,148,.2);border-radius:16px;background:radial-gradient(circle at 90% 0,rgba(75,227,148,.13),transparent 42%),linear-gradient(145deg,#112c1e,#0a1d13);box-shadow:var(--shadow)}
 .community-detail-title{min-width:0}
