@@ -133,9 +133,34 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 @media(max-width:760px){.real-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.real-seats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.real-grid{grid-template-columns:1fr}.real-auth input{min-width:100%}}
 
+.apes-age-gate{position:fixed;inset:0;z-index:200000;display:grid;place-items:center;padding:18px;background:rgba(3,12,20,.985);backdrop-filter:blur(14px)}
+.apes-age-gate[hidden]{display:none!important}
+.apes-age-gate-card{width:min(100%,520px);padding:clamp(22px,5vw,38px);border:1px solid rgba(100,226,154,.36);border-radius:24px;background:linear-gradient(145deg,#153b35,#0b1825);box-shadow:0 28px 90px #000b;text-align:center}
+.apes-age-gate-mark{font-size:11px;letter-spacing:3px;font-weight:900;color:#f6d47b}
+.apes-age-gate-card h1{margin:16px 0 8px;color:#f6d47b}
+.apes-age-gate-card p{min-height:3.2em;color:#e6f5ec;line-height:1.8}
+.apes-age-gate-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.apes-age-gate-actions a,.apes-age-gate-actions button{display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:11px;border:1px solid #45665a;background:#173e2e;color:#ecfff1;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}
+.apes-age-gate-actions a#apesPokdengAgeLogin{background:linear-gradient(90deg,#a4ffc2,#40d989);color:#06321b;border:0}
+.apes-age-gate-actions a[hidden],.apes-age-gate-actions button[hidden]{display:none}
+.apes-age-gate-actions button:disabled{opacity:.6}
+.apes-age-gate-card small{display:block;margin-top:18px;color:#9fc7ad;font-size:12px}
 </style>
 </head>
 <body>
+<div id="apesPokdengAgeGate" class="apes-age-gate" role="dialog" aria-modal="true" aria-labelledby="apesPokdengAgeTitle">
+  <section class="apes-age-gate-card">
+    <div class="apes-age-gate-mark">APES • PRIVATE GAME ZONE</div>
+    <h1 id="apesPokdengAgeTitle">🃏 POK DENG BATTLE</h1>
+    <p id="apesPokdengAgeMessage" role="status" aria-live="polite">กำลังตรวจสอบอายุสมาชิก APES…</p>
+    <div class="apes-age-gate-actions">
+      <a id="apesPokdengAgeLogin" href="login.html?next=pokdeng.html" hidden>เข้าสู่ระบบ APES</a>
+      <button id="apesPokdengAgeRetry" type="button">ตรวจสอบอีกครั้ง</button>
+      <a href="index.html" class="apes-age-gate-back">กลับหน้าหลัก</a>
+    </div>
+    <small>เกมนี้อยู่ในแดนลับแล • อายุขั้นต่ำ 35 ปีบริบูรณ์</small>
+  </section>
+</div>
 <header><a class="brand" href="index.html">APES <span>GAME CENTER</span></a><nav class="nav"><a href="index.html">หน้าแรก</a><a href="games.html">รวมเกม</a><a href="othello.html">Othello</a></nav></header>
 <main>
 <section class="hero"><div class="kicker">APES CARD GAME • FREE PRACTICE</div><h1>🃏 POK <span>DENG</span> BATTLE</h1><p>ห้องฝึกฟรี 4 ที่นั่ง • คุณ 1 คน ปะทะ NEO AI 3 คน • ไพ่ 52 ใบ</p>
@@ -211,7 +236,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 <div class="rule"><b>ลำดับไพ่พิเศษ</b>ป๊อก 9/8 &gt; ตอง &gt; เรียงสี &gt; สองเด้ง &gt; สามเด้ง &gt; เรียง &gt; เซียน &gt; แต้มธรรมดา</div>
 </div><p class="note">เครดิตนี้อยู่ในหน่วยความจำของหน้าเกมเท่านั้น ไม่สร้างกระเป๋า ไม่บันทึกธุรกรรม ไม่ใช้บัญชีสมาชิก และไม่เกี่ยวข้องกับเหรียญทอง เหรียญเงิน หรือรางวัลใด ๆ</p></section>
 </main>
-<script>
+<script id="apesPokdengAppSource" type="text/plain">
 "use strict";
 const AudioFX=(()=>{let ctx=null,master=null,musicGain=null,sfxGain=null,timer=null,musicOn=true,sfxOn=true,step=0;const chords=[[0,3,7,10],[0,4,7,11],[-2,2,5,9],[-5,-1,2,7]],hz=n=>440*Math.pow(2,(n-69)/12);
 function init(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;if(!ctx){ctx=new AC();master=ctx.createGain();master.gain.value=.9;master.connect(ctx.destination);musicGain=ctx.createGain();musicGain.gain.value=.0001;musicGain.connect(master);sfxGain=ctx.createGain();sfxGain.gain.value=.82;sfxGain.connect(master);}if(ctx.state==="suspended"){ctx.resume().then(()=>{if(musicOn)startMusic();}).catch(()=>{});}else if(musicOn)startMusic();return true;}
@@ -595,6 +620,80 @@ updateDeckCounter();
  refreshSession();
 })();
 
+</script>
+<script>
+"use strict";
+(() => {
+  const SUPABASE_URL = "https://kjnhcsyknsmaxvhylzup.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  const gate = document.getElementById("apesPokdengAgeGate");
+  const message = document.getElementById("apesPokdengAgeMessage");
+  const retry = document.getElementById("apesPokdengAgeRetry");
+  const login = document.getElementById("apesPokdengAgeLogin");
+  let launched = false;
+
+  function show(text, canRetry = true, needLogin = false) {
+    message.textContent = text;
+    gate.hidden = false;
+    retry.hidden = !canRetry;
+    login.hidden = !needLogin;
+  }
+
+  async function checkAge() {
+    retry.disabled = true;
+    show("กำลังตรวจสอบอายุสมาชิก APES…", false, false);
+    try {
+      const { data, error } = await client.auth.getSession();
+      if (error || !data.session) {
+        show("กรุณาเข้าสู่ระบบสมาชิก APES ก่อนเข้าเกม", true, true);
+        return;
+      }
+      const response = await fetch(SUPABASE_URL + "/functions/v1/apes-age-gate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + data.session.access_token
+        },
+        body: JSON.stringify({ action: "check" })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok) throw new Error(result.error || "age_check_failed");
+
+      if (result.reason === "birth_date_required") {
+        show("บัญชีนี้ยังไม่มีวันเกิด กรุณากลับไปบันทึกวันเกิดในโปรไฟล์ APES ก่อนเข้าเกม", true, false);
+        return;
+      }
+      if (result.reason === "invalid_birth_date") {
+        show("ข้อมูลวันเกิดไม่ถูกต้อง กรุณาตรวจสอบข้อมูลในบัญชี APES", true, false);
+        return;
+      }
+      if (!result.eligible) {
+        show("เกมป๊อกเด้งในแดนลับแลเปิดให้สมาชิกอายุ 35 ปีขึ้นไปเท่านั้น", false, false);
+        return;
+      }
+      if (launched) return;
+      launched = true;
+      gate.hidden = true;
+      const source = document.getElementById("apesPokdengAppSource");
+      const app = document.createElement("script");
+      app.textContent = source.textContent;
+      source.remove();
+      document.body.append(app);
+    } catch (error) {
+      console.error("APES Pok Deng age gate:", error);
+      show("ระบบตรวจสอบอายุขัดข้อง กรุณาลองใหม่อีกครั้ง", true, false);
+    } finally {
+      retry.disabled = false;
+    }
+  }
+
+  retry.addEventListener("click", checkAge);
+  checkAge();
+})();
 </script>
 
 
