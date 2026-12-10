@@ -537,6 +537,70 @@
       results.append(row);
     });
   }
+  function ensureDisplayNameDialog() {
+    let layer = $("apesDisplayNameLayer");
+    if (layer) return layer;
+    layer = el("div", "apes-display-name-layer");
+    layer.id = "apesDisplayNameLayer";
+    layer.hidden = true;
+    layer.innerHTML = '<section class="apes-display-name-dialog" role="dialog" aria-modal="true" aria-labelledby="apesDisplayNameTitle"><button type="button" class="apes-display-name-close" aria-label="ปิด">×</button><span class="apes-display-name-kicker">APES PROFILE</span><h2 id="apesDisplayNameTitle">เปลี่ยนชื่อโปรไฟล์</h2><p>ชื่อใหม่นี้จะแสดงบนโปรไฟล์ โพสต์ และความคิดเห็นของคุณ</p><form id="apesDisplayNameForm"><label for="apesDisplayNameInput">ชื่อที่ต้องการแสดง</label><input id="apesDisplayNameInput" name="display_name" type="text" minlength="2" maxlength="32" autocomplete="nickname" required placeholder="กรอกชื่อโปรไฟล์ใหม่"><small>ความยาว 2–32 ตัวอักษร</small><div class="apes-display-name-error" id="apesDisplayNameError" role="alert"></div><div class="apes-display-name-actions"><button type="button" class="apes-display-name-cancel">ยกเลิก</button><button type="submit" class="apes-display-name-save">บันทึกชื่อ</button></div></form></section>';
+    document.body.append(layer);
+    const close = () => { layer.hidden = true; };
+    layer.querySelector(".apes-display-name-close").addEventListener("click", close);
+    layer.querySelector(".apes-display-name-cancel").addEventListener("click", close);
+    layer.addEventListener("click", event => { if (event.target === layer) close(); });
+    layer.addEventListener("keydown", event => { if (event.key === "Escape") close(); });
+    const form = layer.querySelector("#apesDisplayNameForm");
+    const input = layer.querySelector("#apesDisplayNameInput");
+    const errorNode = layer.querySelector("#apesDisplayNameError");
+    const save = layer.querySelector(".apes-display-name-save");
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const displayName = input.value.trim().replace(/\\s+/g, " ");
+      if (displayName.length < 2 || displayName.length > 32) {
+        errorNode.textContent = "กรุณากรอกชื่อ 2–32 ตัวอักษร";
+        input.focus();
+        return;
+      }
+      if (!currentUser?.id) { errorNode.textContent = "กรุณาเข้าสู่ระบบอีกครั้ง"; return; }
+      save.disabled = true;
+      save.textContent = "กำลังบันทึก…";
+      errorNode.textContent = "";
+      try {
+        const { data, error } = await client.from("profiles")
+          .update({ display_name: displayName })
+          .eq("id", currentUser.id)
+          .select("id,display_name")
+          .single();
+        if (error) throw error;
+        currentProfile = { ...(currentProfile || {}), display_name: data.display_name };
+        const nameNodes = ["leftName", "topName"];
+        nameNodes.forEach(id => { const node = $(id); if (node) node.textContent = data.display_name; });
+        const ownAvatar = $("profileAvatar");
+        if (ownAvatar && !ownAvatar.querySelector("img")) ownAvatar.textContent = initials(data.display_name);
+        notify("เปลี่ยนชื่อโปรไฟล์เรียบร้อยแล้ว");
+        layer.hidden = true;
+      } catch (saveError) {
+        console.error("APES display name update:", saveError);
+        errorNode.textContent = "บันทึกไม่สำเร็จ: " + (saveError.message || "กรุณาลองอีกครั้ง");
+      } finally {
+        save.disabled = false;
+        save.textContent = "บันทึกชื่อ";
+      }
+    });
+    return layer;
+  }
+  function openDisplayNameDialog() {
+    const layer = ensureDisplayNameDialog();
+    const input = layer.querySelector("#apesDisplayNameInput");
+    const errorNode = layer.querySelector("#apesDisplayNameError");
+    input.value = currentProfile?.display_name || "";
+    errorNode.textContent = "";
+    layer.hidden = false;
+    input.focus();
+    input.select();
+  }
+
   async function init() {
     ensureLayers();
     const { data, error } = await client.auth.getUser();
@@ -578,6 +642,7 @@
     $("profileFriendsButton")?.addEventListener("click",()=>openMemberList(currentUser.id,"friends"));
     $("profileFollowersButton")?.addEventListener("click",()=>openMemberList(currentUser.id,"followers"));
     $("profileFriendRequestsButton")?.addEventListener("click",()=>openMemberList(currentUser.id,"requests"));
+    $("editDisplayNameButton")?.addEventListener("click", openDisplayNameDialog);
     $("editProfileContactsButton")?.addEventListener("click",async ()=>{
       const panel=$("profileContactEditor");
       panel.hidden=!panel.hidden;
