@@ -1412,8 +1412,6 @@ el("apesExecutiveSearchForm")?.addEventListener("submit", async event => {
   setStatus("apesExecutiveStatus", "กำลังค้นหาสมาชิก...");
   try {
     const pattern = "%" + query + "%";
-
-</body>") + "%";
     const [byName, byUsername] = await Promise.all([
       client.from("profiles").select("id,display_name,username").ilike("display_name", pattern).limit(10),
       client.from("profiles").select("id,display_name,username").ilike("username", pattern).limit(10)
