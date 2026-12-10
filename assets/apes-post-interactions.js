@@ -262,6 +262,7 @@
       const author = profile(comment.author_id);
       const avatar = make("span", "community-comment-avatar apes-profile-clickable", String(author.display_name || "สมาชิก APES").trim().slice(0, 2));
       avatar.dataset.apesProfileId = comment.author_id;
+      window.apesDecorateOwnerAvatar?.(avatar, comment.author_id);
       avatar.setAttribute("role", "button");
       avatar.tabIndex = 0;
       if (author.avatar_url) {
