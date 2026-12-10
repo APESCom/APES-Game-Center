@@ -320,6 +320,7 @@
     avatar.setAttribute("role","button");avatar.tabIndex=0;
     const p=profileMap.get(post.author_id);
     if(p?.avatar_url){const img=node("img");img.src=p.avatar_url;img.alt="";avatar.replaceChildren(img);}
+    window.apesDecorateOwnerAvatar?.(avatar, post.author_id);
     const copy=node("div","apes-feed-author");
     const authorName=node("b","apes-profile-clickable",profileName(post.author_id));
     authorName.dataset.apesProfileId=post.author_id;
