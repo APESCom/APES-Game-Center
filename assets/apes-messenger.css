@@ -356,3 +356,6 @@ body.messenger-page{background:radial-gradient(ellipse at 55% -15%,rgba(49,161,9
  .messenger-request-toggle{font-size:8px;padding:0 6px}
  .messenger-topbar>.apes-notifications-button{width:30px;height:30px;flex-basis:30px}
 }
+
+/* Keep the request shortcuts directly beside the notification bell. */
+#apesNotificationsButton{margin-left:0!important}
