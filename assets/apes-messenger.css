@@ -324,3 +324,35 @@ body.messenger-page{background:radial-gradient(ellipse at 55% -15%,rgba(49,161,9
 @media(max-width:620px){
   .messenger-brand-icon{width:34px;height:34px;flex-basis:34px}
 }
+
+
+/* Request shortcuts live in the Messenger topbar, immediately before notifications. */
+.messenger-request-tools{margin-left:auto;display:flex;align-items:center;gap:8px}
+.messenger-request-tool{position:relative}
+.messenger-request-toggle{min-height:36px;display:flex;align-items:center;gap:7px;padding:0 11px;border:1px solid rgba(244,202,88,.3);border-radius:10px;background:rgba(244,202,88,.08);color:#f6dfa0;font-size:10px;font-weight:850;white-space:nowrap}
+.messenger-request-toggle:hover,.messenger-request-toggle[aria-expanded="true"]{border-color:#f4ca58;background:rgba(244,202,88,.17)}
+.messenger-request-toggle b{min-width:18px;height:18px;display:grid;place-items:center;padding:0 5px;border-radius:20px;background:#d9aa3d;color:#172313;font-size:9px}
+.messenger-request-menu{position:absolute;z-index:10015;top:calc(100% + 11px);right:0;width:min(340px,calc(100vw - 24px));max-height:min(62dvh,440px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(244,202,88,.34);border-radius:14px;background:linear-gradient(155deg,#122b1d,#091b11);box-shadow:0 18px 50px rgba(0,0,0,.42)}
+.messenger-request-menu[hidden]{display:none!important}
+.messenger-request-menu-title{padding:13px 15px 10px;border-bottom:1px solid rgba(194,235,208,.12);color:#f4ca58;font-size:12px;font-weight:900}
+.messenger-request-menu .request-list{flex:0 1 auto;max-height:min(52dvh,360px);padding:5px;overflow:auto}
+.messenger-request-menu .request-item{padding:10px 8px}
+.messenger-request-menu .messenger-loading{padding:20px 12px}
+.messenger-topbar>.apes-notifications-button{margin-left:0;flex:0 0 36px}
+@media(max-width:760px){
+ .messenger-topbar{gap:8px;padding-left:12px;padding-right:12px}
+ .messenger-top-title{padding-left:9px}
+ .messenger-request-tools{gap:5px}
+ .messenger-request-toggle{min-height:32px;gap:4px;padding:0 7px;font-size:9px;border-radius:9px}
+ .messenger-request-toggle b{min-width:16px;height:16px;padding:0 4px}
+ .messenger-topbar>.apes-notifications-button{width:32px;height:32px;flex-basis:32px}
+}
+@media(max-width:430px){
+ .messenger-topbar{gap:6px}
+ .messenger-brand{font-size:18px;gap:5px}
+ .messenger-brand-icon{width:30px;height:30px;flex-basis:30px}
+ .messenger-top-title{display:none}
+ .messenger-request-tools{margin-left:auto}
+ .messenger-request-toggle{font-size:8px;padding:0 6px}
+ .messenger-topbar>.apes-notifications-button{width:30px;height:30px;flex-basis:30px}
+}
