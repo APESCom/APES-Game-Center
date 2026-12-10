@@ -4,13 +4,15 @@ const SUPABASE_URL="https://kjnhcsyknsmaxvhylzup.supabase.co";
 const SUPABASE_KEY="sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
-const state={user:null,friends:[],conversations:[],selected:null,messages:[],profiles:new Map(),members:new Map(),channel:null,replyTo:null,toastTimer:null};
+const state={user:null,friends:[],conversations:[],selected:null,messages:[],profiles:new Map(),members:new Map(),insignias:{web:new Map(),trophies:new Map()},channel:null,replyTo:null,toastTimer:null};
 const toast=message=>{const n=$("messengerToast");n.textContent=message;n.classList.add("show");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>n.classList.remove("show"),2600)};
 const initials=name=>(String(name||"A").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("")||"A").toUpperCase();
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const timeLabel=value=>{const d=new Date(value);if(!Number.isFinite(d.getTime()))return"";return d.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"})};
 const shortTime=value=>{const d=new Date(value),now=new Date();if(d.toDateString()===now.toDateString())return timeLabel(value);return d.toLocaleDateString("th-TH",{day:"numeric",month:"short"})};
 const profile=id=>state.profiles.get(id)||{id,display_name:"สมาชิก APES",avatar_url:null};
+function insigniaHtml(userId){const roles=[];const web=state.insignias.web.get(userId);if(web)roles.push(web);roles.push(...(state.insignias.trophies.get(userId)||[]));return window.apesInsignia?.htmlBadges(roles)||"";}
+async function refreshInsignias(){if(!window.apesInsignia)return;state.insignias=await window.apesInsignia.loadForUsers(db,[...state.profiles.keys()]);}
 function notifyParentActiveChat(conversation,p){
  try{
   if(window.parent&&window.parent!==window)window.parent.postMessage({
@@ -91,7 +93,7 @@ async function loadConversations(){
  const {data:myRows,error}=await db.from("apes_conversation_members").select("conversation_id,user_id,last_read_at,is_pinned,is_muted,member_role").eq("user_id",state.user.id);
  if(error){showError(error,"ไม่สามารถโหลดข้อความได้");$("conversationList").innerHTML='<div class="messenger-loading">โหลดไม่สำเร็จ กรุณารีเฟรช</div>';return}
  const ids=(myRows||[]).map(x=>x.conversation_id);
- if(!ids.length){state.conversations=[];state.members.clear();renderConversations();return}
+ if(!ids.length){state.conversations=[];state.members.clear();await refreshInsignias();renderFriendDirectory();renderConversations();return}
  const [{data:conversations,error:convError},{data:members,error:memberError},{data:messages,error:msgError}]=await Promise.all([
   db.from("apes_conversations").select("*").in("id",ids),
   db.from("apes_conversation_members").select("*").in("conversation_id",ids),
@@ -106,6 +108,8 @@ async function loadConversations(){
  const latest=new Map();
  (messages||[]).forEach(m=>{if(!latest.has(m.conversation_id))latest.set(m.conversation_id,m)});
  state.conversations=(conversations||[]).map(c=>({...c,myMember:(myRows||[]).find(m=>m.conversation_id===c.id),members:state.members.get(c.id)||[],lastMessage:latest.get(c.id)||null})).sort((a,b)=>new Date(b.lastMessage?.created_at||b.created_at)-new Date(a.lastMessage?.created_at||a.created_at));
+ await refreshInsignias();
+ renderFriendDirectory();
  renderConversations();
  renderMessageRequests();
 }
@@ -115,7 +119,7 @@ function renderFriendDirectory(){
  $("friendDirectoryCount").textContent=String(state.friends.length);
  const box=$("friendDirectory");
  if(!rows.length){box.innerHTML='<div class="messenger-loading">'+(state.friends.length?"ไม่พบเพื่อนที่ค้นหา":"เมื่อคุณยืนยันเป็นเพื่อนกับสมาชิก รายชื่อจะแสดงที่นี่อัตโนมัติ")+'</div>';return}
- box.innerHTML=rows.slice(0,60).map(p=>'<button type="button" class="conversation-item friend-directory-item" data-directory-friend="'+p.id+'">'+avatarMarkup(p,"conversation-avatar")+'<span class="conversation-info"><span class="conversation-info-top"><b>'+esc(p.display_name||"สมาชิก APES")+'</b></span><span class="conversation-preview">@'+esc(p.username||"member")+'</span></span><span class="friend-directory-arrow">›</span></button>').join("");
+ box.innerHTML=rows.slice(0,60).map(p=>'<button type="button" class="conversation-item friend-directory-item" data-directory-friend="'+p.id+'">'+avatarMarkup(p,"conversation-avatar")+'<span class="conversation-info"><span class="conversation-info-top"><b>'+esc(p.display_name||"สมาชิก APES")+'</b>'+insigniaHtml(p.id)+'</span><span class="conversation-preview">@'+esc(p.username||"member")+'</span></span><span class="friend-directory-arrow">›</span></button>').join("");
  box.querySelectorAll("[data-directory-friend]").forEach(btn=>btn.addEventListener("click",()=>startDirect(btn.dataset.directoryFriend)));
 }
 function conversationName(c){
@@ -138,7 +142,7 @@ function renderConversations(){
   const last=c.lastMessage;
   const unread=!!(last&&last.sender_id!==state.user.id&&new Date(last.created_at)>new Date(c.myMember?.last_read_at||0));
   const preview=last?(last.sender_id===state.user.id?"คุณ: ":"")+last.body:"เริ่มต้นบทสนทนา";
-  return '<button type="button" class="conversation-item '+(state.selected?.id===c.id?"active":"")+'" data-conversation="'+c.id+'">'+conversationAvatar(c)+'<span class="conversation-info"><span class="conversation-info-top"><b>'+esc(conversationName(c))+'</b><time>'+shortTime(last?.created_at||c.created_at)+'</time></span><span class="conversation-preview"><span>'+esc(preview)+'</span>'+(unread?'<i class="unread-badge">ใหม่</i>':"")+'</span></span></button>'
+  return '<button type="button" class="conversation-item '+(state.selected?.id===c.id?"active":"")+'" data-conversation="'+c.id+'">'+conversationAvatar(c)+'<span class="conversation-info"><span class="conversation-info-top"><b>'+esc(conversationName(c))+'</b>'+(c.conversation_type==="direct"?insigniaHtml((c.members.find(m=>m.user_id!==state.user.id)||{}).user_id):"")+'<time>'+shortTime(last?.created_at||c.created_at)+'</time></span><span class="conversation-preview"><span>'+esc(preview)+'</span>'+(unread?'<i class="unread-badge">ใหม่</i>':"")+'</span></span></button>'
  }).join("");
  $("conversationList").querySelectorAll("[data-conversation]").forEach(btn=>btn.addEventListener("click",()=>openConversation(btn.dataset.conversation)));
 }
@@ -150,7 +154,7 @@ function renderMessageRequests(){
  $("requestCount").textContent=String(incoming.length);
  $("sentRequestCount").textContent=String(outgoing.length);
  const draw=(rows,boxId,emptyText)=>{const box=$(boxId);if(!rows.length){box.innerHTML='<div class="messenger-loading">'+emptyText+'</div>';return}
- box.innerHTML=rows.map(c=>{const other=c.members.find(m=>m.user_id!==state.user.id);const p=other?profile(other.user_id):profile(state.user.id);const last=c.lastMessage;return '<button type="button" class="conversation-item request-item" data-request-conversation="'+c.id+'">'+avatarMarkup(p,"conversation-avatar")+'<span class="conversation-info"><span class="conversation-info-top"><b>'+esc(p.display_name||"สมาชิก APES")+'</b><time>'+shortTime(last?.created_at||c.created_at)+'</time></span><span class="conversation-preview">'+esc(last?.body||"ส่งคำขอข้อความ")+'</span></span></button>'}).join("");
+ box.innerHTML=rows.map(c=>{const other=c.members.find(m=>m.user_id!==state.user.id);const p=other?profile(other.user_id):profile(state.user.id);const last=c.lastMessage;return '<button type="button" class="conversation-item request-item" data-request-conversation="'+c.id+'">'+avatarMarkup(p,"conversation-avatar")+'<span class="conversation-info"><span class="conversation-info-top"><b>'+esc(p.display_name||"สมาชิก APES")+'</b>'+insigniaHtml(p.id)+'<time>'+shortTime(last?.created_at||c.created_at)+'</time></span><span class="conversation-preview">'+esc(last?.body||"ส่งคำขอข้อความ")+'</span></span></button>'}).join("");
  box.querySelectorAll("[data-request-conversation]").forEach(btn=>btn.addEventListener("click",()=>openConversation(btn.dataset.requestConversation)));
  };
  draw(incoming,"messageRequestList","ไม่มีคำขอข้อความใหม่");
@@ -175,7 +179,7 @@ function renderFriendSearch(value,forGroup){
  const box=$(forGroup?"groupFriendResults":"friendSearchResults"),q=value.trim().toLowerCase();
  const list=state.friends.filter(p=>(p.display_name||"").toLowerCase().includes(q)||(p.username||"").toLowerCase().includes(q)).slice(0,25);
  if(!list.length){box.innerHTML='<p>'+(state.friends.length?"ไม่พบเพื่อนที่ตรงกัน":"คุณยังไม่มีเพื่อนที่ยืนยันแล้ว")+'</p>';return}
- box.innerHTML=list.map(p=>'<button type="button" class="friend-result" data-friend="'+p.id+'">'+avatarMarkup(p)+'<span><b>'+esc(p.display_name||"สมาชิก APES")+'</b><small>@'+esc(p.username||"member")+'</small></span><span class="friend-add">'+(forGroup?(selectedGroup.has(p.id)?"✓":"＋"):"›")+'</span></button>').join("");
+ box.innerHTML=list.map(p=>'<button type="button" class="friend-result" data-friend="'+p.id+'">'+avatarMarkup(p)+'<span><b>'+esc(p.display_name||"สมาชิก APES")+'</b>'+insigniaHtml(p.id)+'<small>@'+esc(p.username||"member")+'</small></span><span class="friend-add">'+(forGroup?(selectedGroup.has(p.id)?"✓":"＋"):"›")+'</span></button>').join("");
  box.querySelectorAll("[data-friend]").forEach(btn=>btn.addEventListener("click",()=>{const id=btn.dataset.friend;if(forGroup){if(selectedGroup.has(id))selectedGroup.delete(id);else selectedGroup.add(id);renderFriendSearch($("groupFriendSearch").value,true);renderSelectedGroup()}else startDirect(id)}));
 }
 const selectedGroup=new Set();
@@ -214,7 +218,7 @@ async function openConversation(id){
  }
  state.selected=c;state.requesterHasSent=false;document.querySelector(".messenger-layout").classList.add("chat-open");
  $("chatEmpty").hidden=true;$("chatActive").hidden=false;
- $("chatTitle").textContent=conversationName(c);
+ $("chatTitle").innerHTML=esc(conversationName(c))+(c.conversation_type==="direct"?insigniaHtml((c.members.find(m=>m.user_id!==state.user.id)||{}).user_id):"");
  const other=c.members.filter(m=>m.user_id!==state.user.id);
  const otherUserId=other[0]?.user_id;
  const isFriend=c.conversation_type==="direct"&&!!otherUserId&&state.friends.some(p=>p.id===otherUserId);
