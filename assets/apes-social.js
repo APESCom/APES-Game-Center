@@ -17,14 +17,19 @@
     toastTimer = setTimeout(() => node.classList.remove("show"), 3000);
   };
   const initials = value => (String(value || "A").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("") || "A").toUpperCase();
-  // Owner frame is decorative only; the trusted owner account is identified by its immutable auth UUID.
+  // Owner identity is shown only for the trusted immutable auth UUID.
   const APES_OWNER_USER_IDS = new Set(["619d5c69-c170-485b-917e-3fbdab96db39"]);
   function setAvatar(url, name) {
     const isOwner = Boolean(currentUser?.id && APES_OWNER_USER_IDS.has(currentUser.id));
     const targets = [$("topAvatar"), $("profileAvatar"), $("composerAvatar")];
     targets.forEach(node => {
-      node.classList.toggle("apes-owner-frame", isOwner && (node.id === "topAvatar" || node.id === "profileAvatar"));
+      const isOwnerTarget = isOwner && (node.id === "topAvatar" || node.id === "profileAvatar");
+      node.classList.toggle("apes-owner-frame", isOwnerTarget);
+      node.classList.toggle("apes-owner-profile", isOwner && node.id === "profileAvatar");
+      node.classList.toggle("apes-owner-top", isOwner && node.id === "topAvatar");
+      node.title = isOwnerTarget ? "APES OWNER" : "";
       node.replaceChildren();
+
       if (url) {
         const img = document.createElement("img");
         img.src = url;
@@ -36,13 +41,20 @@
         node.textContent = initials(name);
         node.classList.remove("has-avatar-image");
       }
-      if (isOwner && (node.id === "topAvatar" || node.id === "profileAvatar")) {
-        const frame = document.createElement("img");
-        frame.className = "apes-owner-frame-art";
-        frame.src = "assets/apes-owner-frame.webp?v=3";
-        frame.alt = "APES OWNER";
-        frame.setAttribute("aria-hidden", "true");
-        node.append(frame);
+
+      if (isOwnerTarget) {
+        const crown = document.createElement("span");
+        crown.className = "apes-owner-crown";
+        crown.textContent = "♛";
+        crown.setAttribute("aria-hidden", "true");
+        node.append(crown);
+
+        if (node.id === "profileAvatar") {
+          const ownerTitle = document.createElement("span");
+          ownerTitle.className = "apes-owner-title";
+          ownerTitle.textContent = "APES OWNER";
+          node.append(ownerTitle);
+        }
       }
     });
   }
