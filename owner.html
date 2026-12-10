@@ -168,6 +168,19 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
       </section>
 
       <section class="panel">
+        <h2>ตำแหน่งผู้บริหารเว็บไซต์</h2>
+        <p class="small">แต่งตั้งหรือถอดตรามงกุฎเงินประดับบลูไดมอนด์ ตำแหน่งนี้เป็นเครื่องหมายแสดงบทบาทบน APES ไม่ได้เพิ่มสิทธิ์การเงินหรือสิทธิ์ระบบอื่นโดยอัตโนมัติ</p>
+        <form id="apesExecutiveSearchForm">
+          <div><label for="apesExecutiveSearch">ค้นหาสมาชิกจากชื่อหรือ Username</label><input id="apesExecutiveSearch" type="search" maxlength="80" required placeholder="พิมพ์ชื่อสมาชิกหรือ Username"></div>
+          <button type="submit" class="secondary">ค้นหาสมาชิก</button>
+        </form>
+        <div id="apesExecutiveSearchResults" class="list"></div>
+        <div class="status" id="apesExecutiveStatus" role="status"></div>
+        <h3>ผู้บริหารเว็บไซต์ปัจจุบัน</h3>
+        <div id="apesExecutiveList" class="list"><div class="empty">กำลังโหลดรายชื่อ...</div></div>
+      </section>
+
+      <section class="panel">
         <h2>สร้างรางวัล / ส่วนลด</h2>
         <p class="small">รายการใหม่จะปิดใช้งานไว้ก่อน จนกว่าจะตรวจสอบต้นทุนและรายละเอียดกับร้าน</p>
         <form id="rewardForm">
@@ -594,6 +607,7 @@ async function loadDashboard() {
     await loadAmathDashboard();
     await loadTreasuryDashboard();
     loadTopupDashboard();
+    loadWebExecutives();
     setStatus("loginStatus", "ยืนยันสิทธิ์ Owner สำเร็จ", "good");
   } catch (error) {
     el("dashboard").classList.add("hidden");
@@ -1343,6 +1357,100 @@ el("amathTournamentForm").addEventListener("submit", async event => {
   } finally {setBusy(button,false);}
 });
 el("amathClearButton").addEventListener("click",clearAmathForm);
+
+
+async function loadWebExecutives() {
+  const box = el("apesExecutiveList");
+  if (!box) return;
+  box.replaceChildren();
+  try {
+    const { data: roles, error } = await client.from("apes_web_roles")
+      .select("user_id,created_at").eq("role_key", "executive").order("created_at", { ascending: true });
+    if (error) throw error;
+    const ids = (roles || []).map(row => row.user_id);
+    const { data: profiles, error: profileError } = ids.length
+      ? await client.from("profiles").select("id,display_name,username").in("id", ids)
+      : { data: [], error: null };
+    if (profileError) throw profileError;
+    const map = new Map((profiles || []).map(row => [row.id, row]));
+    if (!ids.length) {
+      const empty = document.createElement("div"); empty.className = "empty";
+      empty.textContent = "ยังไม่มีผู้บริหารเว็บไซต์ที่ได้รับแต่งตั้ง"; box.append(empty); return;
+    }
+    (roles || []).forEach(role => {
+      const profile = map.get(role.user_id) || {};
+      const row = document.createElement("div"); row.className = "rule-summary";
+      const label = document.createElement("span");
+      label.textContent = (profile.display_name || "สมาชิก APES") + (profile.username ? " · @" + profile.username : "");
+      const remove = document.createElement("button"); remove.type = "button";
+      remove.className = "secondary"; remove.textContent = "ถอดตำแหน่ง";
+      remove.addEventListener("click", async () => {
+        if (!confirm("ยืนยันถอดตำแหน่งผู้บริหารเว็บของ " + label.textContent + " ?")) return;
+        remove.disabled = true;
+        const result = await client.from("apes_web_roles").delete()
+          .eq("user_id", role.user_id).eq("role_key", "executive");
+        if (result.error) {
+          setStatus("apesExecutiveStatus", "ถอดตำแหน่งไม่สำเร็จ: " + result.error.message, "bad");
+          remove.disabled = false; return;
+        }
+        setStatus("apesExecutiveStatus", "ถอดตำแหน่งผู้บริหารแล้ว", "good");
+        await loadWebExecutives();
+      });
+      row.append(label, remove); box.append(row);
+    });
+  } catch (error) {
+    setStatus("apesExecutiveStatus", "โหลดตำแหน่งผู้บริหารไม่สำเร็จ: " + (error.message || "เกิดข้อผิดพลาด"), "bad");
+  }
+}
+
+el("apesExecutiveSearchForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const query = el("apesExecutiveSearch").value.trim();
+  const results = el("apesExecutiveSearchResults");
+  if (!query) return;
+  results.replaceChildren();
+  setStatus("apesExecutiveStatus", "กำลังค้นหาสมาชิก...");
+  try {
+    const pattern = "%" + query.replace(/[%_]/g, "\\</script>
+
+</body>") + "%";
+    const [byName, byUsername] = await Promise.all([
+      client.from("profiles").select("id,display_name,username").ilike("display_name", pattern).limit(10),
+      client.from("profiles").select("id,display_name,username").ilike("username", pattern).limit(10)
+    ]);
+    if (byName.error) throw byName.error;
+    if (byUsername.error) throw byUsername.error;
+    const matches = new Map();
+    [...(byName.data || []), ...(byUsername.data || [])].forEach(row => matches.set(row.id, row));
+    if (!matches.size) {
+      const empty = document.createElement("div"); empty.className = "empty"; empty.textContent = "ไม่พบสมาชิกที่ตรงกับคำค้น";
+      results.append(empty); setStatus("apesExecutiveStatus", "ค้นหาเสร็จแล้ว"); return;
+    }
+    matches.forEach(profile => {
+      const row = document.createElement("div"); row.className = "rule-summary";
+      const label = document.createElement("span");
+      label.textContent = (profile.display_name || "สมาชิก APES") + (profile.username ? " · @" + profile.username : "");
+      const appoint = document.createElement("button"); appoint.type = "button";
+      appoint.className = "secondary"; appoint.textContent = "แต่งตั้งผู้บริหาร";
+      appoint.addEventListener("click", async () => {
+        appoint.disabled = true;
+        const result = await client.from("apes_web_roles").insert({
+          user_id: profile.id, role_key: "executive", assigned_by: currentSession?.user?.id
+        });
+        if (result.error && result.error.code !== "23505") {
+          setStatus("apesExecutiveStatus", "แต่งตั้งไม่สำเร็จ: " + result.error.message, "bad");
+          appoint.disabled = false; return;
+        }
+        setStatus("apesExecutiveStatus", result.error?.code === "23505" ? "สมาชิกนี้เป็นผู้บริหารอยู่แล้ว" : "แต่งตั้งผู้บริหารเว็บเรียบร้อย", "good");
+        await loadWebExecutives();
+      });
+      row.append(label, appoint); results.append(row);
+    });
+    setStatus("apesExecutiveStatus", "พบสมาชิก " + matches.size + " บัญชี");
+  } catch (error) {
+    setStatus("apesExecutiveStatus", "ค้นหาไม่สำเร็จ: " + (error.message || "เกิดข้อผิดพลาด"), "bad");
+  }
+});
 
 </script>
 
