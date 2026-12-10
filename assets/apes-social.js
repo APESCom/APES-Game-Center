@@ -8,6 +8,7 @@
   window.apesSupabaseClient = client;
   const $ = id => document.getElementById(id);
   let currentUser = null;
+  let currentWebRole = null;
   let toastTimer = null;
   const toast = message => {
     const node = $("toast");
@@ -20,14 +21,17 @@
   // Owner identity is shown only for the trusted immutable auth UUID.
   const APES_OWNER_USER_IDS = new Set(["619d5c69-c170-485b-917e-3fbdab96db39"]);
   function setAvatar(url, name) {
-    const isOwner = Boolean(currentUser?.id && APES_OWNER_USER_IDS.has(currentUser.id));
+    const isOwner = currentWebRole === "web_owner" || Boolean(currentUser?.id && APES_OWNER_USER_IDS.has(currentUser.id));
+    const isExecutive = !isOwner && currentWebRole === "executive";
     const targets = [$("topAvatar"), $("profileAvatar"), $("composerAvatar")];
     targets.forEach(node => {
       const isOwnerTarget = isOwner && (node.id === "topAvatar" || node.id === "profileAvatar");
+      const isExecutiveTarget = isExecutive && (node.id === "topAvatar" || node.id === "profileAvatar");
       node.classList.toggle("apes-owner-frame", isOwnerTarget);
+      node.classList.toggle("apes-executive-frame", isExecutiveTarget);
       node.classList.toggle("apes-owner-profile", isOwner && node.id === "profileAvatar");
       node.classList.toggle("apes-owner-top", isOwner && node.id === "topAvatar");
-      node.title = isOwnerTarget ? "APES OWNER" : "";
+      node.title = isOwnerTarget ? "APES OWNER" : isExecutiveTarget ? "APES EXECUTIVE" : "";
       node.replaceChildren();
 
       if (url) {
@@ -40,6 +44,10 @@
       } else {
         node.textContent = initials(name);
         node.classList.remove("has-avatar-image");
+      }
+
+      if (isExecutiveTarget && window.apesInsignia) {
+        window.apesInsignia.decorateAvatar(node, "web_executive");
       }
 
       if (isOwnerTarget) {
@@ -79,6 +87,11 @@
     if (error || !data.user) return;
     currentUser = data.user;
     const user = currentUser;
+    try {
+      const roleResponse = await client.from("apes_web_insignias").select("role_key").eq("user_id", user.id);
+      if (!roleResponse.error) currentWebRole = (roleResponse.data || []).some(row => row.role_key === "web_owner")
+        ? "web_owner" : (roleResponse.data || []).some(row => row.role_key === "executive") ? "executive" : null;
+    } catch (roleError) { console.warn("APES web role lookup:", roleError); }
     const name = user.user_metadata?.display_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "สมาชิก APES";
     $("topName").textContent = name;
     $("leftName").textContent = name;
