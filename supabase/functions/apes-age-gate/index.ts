@@ -1,8 +1,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { checkAge35, APES_MINIMUM_AGE } from "../_shared/age_scan.ts";
 
 const ALLOWED_ORIGIN = "https://apescom.github.io";
-const MINIMUM_AGE = 35;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
@@ -16,28 +16,6 @@ function reply(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders });
 }
 
-function bangkokToday() {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Bangkok",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const get = (type: string) => parts.find((part) => part.type === type)?.value || "";
-  return { year: Number(get("year")), month: Number(get("month")), day: Number(get("day")) };
-}
-
-function calculateAge(birthDate: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return null;
-  const [year, month, day] = birthDate.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
-  const today = bangkokToday();
-  if (year < 1900 || year > today.year || (year === today.year && (month > today.month || (month === today.month && day > today.day)))) return null;
-  let age = today.year - year;
-  if (today.month < month || (today.month === month && today.day < day)) age -= 1;
-  return age;
-}
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -75,16 +53,12 @@ Deno.serve(async (req: Request) => {
       return reply({ ok: true, eligible: false, reason: "birth_date_required", minimum_age: MINIMUM_AGE });
     }
 
-    const age = calculateAge(String(data.birth_date));
-    if (age === null) {
-      return reply({ ok: true, eligible: false, reason: "invalid_birth_date", minimum_age: MINIMUM_AGE });
-    }
-
+    const ageCheck = checkAge35(data.birth_date);
     return reply({
       ok: true,
-      eligible: age >= MINIMUM_AGE,
-      reason: age >= MINIMUM_AGE ? "eligible" : "minimum_age_not_met",
-      minimum_age: MINIMUM_AGE,
+      eligible: ageCheck.allowed,
+      reason: ageCheck.reason === "minimum_age_35_required" ? "minimum_age_not_met" : ageCheck.reason,
+      minimum_age: APES_MINIMUM_AGE,
     });
   } catch (error) {
     console.error("apes-age-gate:", error instanceof Error ? error.message : "unknown_error");
