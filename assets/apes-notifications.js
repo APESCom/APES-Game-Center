@@ -1,0 +1,185 @@
+(() => {
+  "use strict";
+  const button = document.getElementById("apesNotificationsButton");
+  if (!button || window.top !== window.self) return;
+
+  const SUPABASE_URL = "https://kjnhcsyknsmaxvhylzup.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+
+  const icons = {
+    friend_request: "👥", friend_accepted: "🤝", friend_declined: "👤",
+    message: "✉", post_comment: "💬", comment_reply: "↪",
+    post_reaction: "♥", group_comment: "♧", group_reaction: "♥",
+    new_follower: "＋", gold_topup_paid: "✦", gold_topup_rejected: "⚠",
+    reward_approved: "🏆", reward_rejected: "🎁", reward_fulfilled: "🎉"
+  };
+  let user = null, channel = null, notifications = [], open = false, refreshTimer = null;
+
+  const panel = document.createElement("section");
+  panel.className = "apes-notification-panel";
+  panel.id = "apesNotificationPanel";
+  panel.hidden = true;
+  panel.setAttribute("aria-label", "ศูนย์แจ้งเตือน APES");
+  panel.innerHTML = `
+    <header class="apes-notification-head">
+      <div><b>การแจ้งเตือน</b><small>ข่าวสารและความเคลื่อนไหวของคุณ</small></div>
+      <button type="button" class="apes-notification-close" aria-label="ปิด">×</button>
+    </header>
+    <div class="apes-notification-tools">
+      <button type="button" class="apes-notification-markall">อ่านทั้งหมดแล้ว</button>
+      <button type="button" class="apes-notification-permission">🔔 เปิดแจ้งเตือนบนอุปกรณ์</button>
+    </div>
+    <div class="apes-notification-list" aria-live="polite"><div class="apes-notification-empty">กำลังโหลด...</div></div>`;
+  document.body.appendChild(panel);
+
+  const badge = button.querySelector(".apes-notification-count");
+  const list = panel.querySelector(".apes-notification-list");
+  const close = () => { open = false; panel.hidden = true; button.setAttribute("aria-expanded", "false"); };
+  const fmtTime = value => {
+    const d = new Date(value);
+    if (!Number.isFinite(d.getTime())) return "";
+    return d.toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  };
+  const safeTarget = value => {
+    try {
+      const u = new URL(value || "index.html", location.href);
+      return u.origin === location.origin ? u.href : location.origin + "/APES-Game-Center/index.html";
+    } catch (_) { return "index.html"; }
+  };
+  function render() {
+    const unread = notifications.filter(n => !n.read_at).length;
+    badge.textContent = unread > 99 ? "99+" : String(unread);
+    badge.hidden = unread === 0;
+    if (!notifications.length) {
+      list.innerHTML = '<div class="apes-notification-empty"><span>✧</span><b>ยังไม่มีการแจ้งเตือน</b><small>เมื่อมีความเคลื่อนไหว ระบบจะแสดงไว้ที่นี่</small></div>';
+      return;
+    }
+    list.replaceChildren();
+    notifications.forEach(n => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "apes-notification-item" + (n.read_at ? "" : " is-unread");
+      const icon = document.createElement("span");
+      icon.className = "apes-notification-icon";
+      icon.textContent = icons[n.notification_type] || "🔔";
+      const copy = document.createElement("span");
+      copy.className = "apes-notification-copy";
+      const title = document.createElement("b");
+      title.textContent = n.title || "แจ้งเตือน APES";
+      const body = document.createElement("span");
+      body.textContent = n.body || "";
+      const time = document.createElement("small");
+      time.textContent = fmtTime(n.created_at);
+      copy.append(title, body, time);
+      row.append(icon, copy);
+      if (!n.read_at) {
+        const dot = document.createElement("i");
+        dot.className = "apes-notification-unread-dot";
+        row.append(dot);
+      }
+      row.addEventListener("click", async () => {
+        if (!n.read_at) {
+          const { error } = await db.from("apes_notifications").update({ read_at: new Date().toISOString() }).eq("id", n.id).eq("recipient_id", user.id);
+          if (error) console.warn("APES notification read state:", error);
+        }
+        location.href = safeTarget(n.target_url);
+      });
+      list.append(row);
+    });
+  }
+  async function refresh() {
+    if (!user) return;
+    const { data, error } = await db.from("apes_notifications")
+      .select("id,actor_id,notification_type,title,body,target_url,entity_id,created_at,read_at")
+      .eq("recipient_id", user.id).order("created_at", { ascending: false }).limit(40);
+    if (error) {
+      console.warn("APES notifications:", error);
+      list.innerHTML = '<div class="apes-notification-empty">โหลดการแจ้งเตือนไม่สำเร็จ กรุณาลองใหม่</div>';
+      return;
+    }
+    notifications = data || [];
+    render();
+  }
+  function toast(n) {
+    let node = document.getElementById("apesNotificationToast");
+    if (!node) {
+      node = document.createElement("div");
+      node.id = "apesNotificationToast";
+      node.className = "apes-notification-toast";
+      node.setAttribute("role", "status");
+      document.body.appendChild(node);
+    }
+    node.textContent = (icons[n.notification_type] || "🔔") + " " + (n.title || "แจ้งเตือนใหม่") + (n.body ? " · " + n.body : "");
+    node.classList.add("show");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => node.classList.remove("show"), 4200);
+  }
+  function onNewNotification(n) {
+    refresh();
+    if (!n || n.recipient_id !== user?.id) return;
+    if (document.hidden && "Notification" in window && Notification.permission === "granted") {
+      try {
+        const notice = new Notification(n.title || "APES", { body: n.body || "มีการแจ้งเตือนใหม่", icon: "assets/apes-monkey.svg", tag: "apes-" + n.id });
+        notice.onclick = () => { window.focus(); location.href = safeTarget(n.target_url); };
+      } catch (error) { console.warn("Browser notification:", error); }
+    } else if (!document.hidden) {
+      toast(n);
+    }
+  }
+  button.addEventListener("click", async () => {
+    open = !open;
+    panel.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+    if (open) await refresh();
+  });
+  panel.querySelector(".apes-notification-close").addEventListener("click", close);
+  panel.querySelector(".apes-notification-markall").addEventListener("click", async () => {
+    if (!user) return;
+    const { error } = await db.from("apes_notifications").update({ read_at: new Date().toISOString() })
+      .eq("recipient_id", user.id).is("read_at", null);
+    if (error) console.warn("APES mark all notifications:", error);
+    await refresh();
+  });
+  panel.querySelector(".apes-notification-permission").addEventListener("click", async event => {
+    const control = event.currentTarget;
+    if (!("Notification" in window)) {
+      control.textContent = "อุปกรณ์นี้ไม่รองรับการแจ้งเตือน";
+      control.disabled = true;
+      return;
+    }
+    if (Notification.permission === "granted") {
+      control.textContent = "✓ เปิดแจ้งเตือนแล้ว";
+      return;
+    }
+    if (Notification.permission === "denied") {
+      control.textContent = "ถูกปิดไว้ในการตั้งค่าเบราว์เซอร์";
+      return;
+    }
+    const result = await Notification.requestPermission();
+    control.textContent = result === "granted" ? "✓ เปิดแจ้งเตือนแล้ว" : "ยังไม่ได้อนุญาต";
+  });
+  document.addEventListener("click", event => {
+    if (open && !panel.contains(event.target) && !button.contains(event.target)) close();
+  });
+  document.addEventListener("keydown", event => { if (event.key === "Escape") close(); });
+
+  db.auth.getUser().then(async ({ data, error }) => {
+    if (error || !data.user) return;
+    user = data.user;
+    await refresh();
+    channel = db.channel("apes-notifications-" + user.id)
+      .on("postgres_changes", {
+        event: "INSERT", schema: "public", table: "apes_notifications",
+        filter: "recipient_id=eq." + user.id
+      }, payload => onNewNotification(payload.new))
+      .subscribe();
+    refreshTimer = setInterval(refresh, 60000);
+  });
+  window.addEventListener("beforeunload", () => {
+    if (channel) db.removeChannel(channel);
+    if (refreshTimer) clearInterval(refreshTimer);
+  });
+})();
