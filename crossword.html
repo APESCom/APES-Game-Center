@@ -6,7 +6,9 @@
 <meta name="theme-color" content="#0d1725">
 <meta name="description" content="APES CROSSWORD BATTLE — เกมต่อคำภาษาอังกฤษบนกระดาน 15×15 ฝึกกับ AI">
 <title>APES CROSSWORD BATTLE</title>
+<link rel="stylesheet" href="assets/apes-insignia.css?v=1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/apes-insignia.js?v=1"></script>
 <style>
 :root{--bg:#0d1725;--panel:#17263a;--panel2:#102034;--green:#35d07f;--text:#f4f7fb;--muted:#9fb0c3;--line:#2b4058;--gold:#ffd276;--red:#ff9389}
 *{box-sizing:border-box}
@@ -643,11 +645,11 @@ async function resignOnlineMatch(){
   try{const result=await crosswordInvoke("resign",{match_id:onlineMatchId});if(result.match)syncOnlineMatch(result.match)}
   catch(error){state.busy=false;render();status(error.message||"ยอมแพ้ไม่สำเร็จ","bad")}
 }
-function renderLeaderboard(rows){
-  $("leaderboardList").innerHTML=rows.length?rows.map(row=>'<div class="leader-row"><span class="leader-rank">'+row.rank+'</span><span><span class="leader-name">'+escapeHtml(row.display_name)+'</span><span class="leader-meta">'+row.wins+' ชนะ • '+row.draws+' เสมอ • '+row.matches_played+' เกม</span></span><strong class="leader-points">'+row.ranking_points+' แต้ม</strong></div>').join(""):'<p class="muted-note">ยังไม่มีผลการแข่งขัน Crossword</p>';
+function renderLeaderboard(rows, insignias){
+  $("leaderboardList").innerHTML=rows.length?rows.map(row=>{const roles=[];const web=insignias?.web?.get(row.user_id);if(web)roles.push(web);roles.push(...(insignias?.trophies?.get(row.user_id)||[]));return '<div class="leader-row"><span class="leader-rank">'+row.rank+'</span><span><span class="leader-name">'+escapeHtml(row.display_name)+'</span>'+(window.apesInsignia?.htmlBadges(roles)||"")+'<span class="leader-meta">'+row.wins+' ชนะ • '+row.draws+' เสมอ • '+row.matches_played+' เกม</span></span><strong class="leader-points">'+row.ranking_points+' แต้ม</strong></div>'}).join(""):'<p class="muted-note">ยังไม่มีผลการแข่งขัน Crossword</p>';
 }
 async function loadLeaderboard(){
-  try{const result=await crosswordInvoke("leaderboard");renderLeaderboard(result.leaderboard||[])}
+  try{const result=await crosswordInvoke("leaderboard");const rows=result.leaderboard||[];const insignias=await window.apesInsignia?.loadForUsers(apesSupabase,rows.map(row=>row.user_id));renderLeaderboard(rows,insignias)}
   catch(error){$("leaderboardList").innerHTML='<p class="muted-note">'+escapeHtml(error.message||"กรุณาเข้าสู่ระบบเพื่อดูอันดับ")+'</p>'}
 }
 function tournamentStatusLabel(s){return ({draft:"ฉบับร่าง",open:"เปิดรับสมัคร",in_progress:"กำลังแข่งขัน",completed:"จบการแข่งขัน",cancelled:"ยกเลิก"})[s]||s}
@@ -671,13 +673,13 @@ function renderTournaments(events){
   $("standingsSelect").innerHTML='<option value="">เลือกทัวร์นาเมนต์</option>'+knownTournaments.map(e=>'<option value="'+e.id+'">'+escapeHtml(e.title)+'</option>').join("");
   if(current&&knownTournaments.some(e=>e.id===current))$("standingsSelect").value=current;
 }
-function renderStandings(rows){
-  $("tournamentStandings").innerHTML=rows?.length?'<table class="standings-table"><thead><tr><th>อันดับ</th><th>ผู้เล่น</th><th>แต้ม</th><th>ชนะ</th><th>ผลต่าง</th></tr></thead><tbody>'+rows.slice(0,10).map(r=>'<tr><td>'+r.placement+'</td><td>'+escapeHtml(r.display_name||"ผู้เล่น")+'</td><td>'+r.ranking_points+'</td><td>'+r.wins+'</td><td>'+r.score_difference+'</td></tr>').join("")+'</tbody></table>':'<p class="muted-note">ยังไม่มีผลคะแนน</p>';
+function renderStandings(rows, insignias){
+  $("tournamentStandings").innerHTML=rows?.length?'<table class="standings-table"><thead><tr><th>อันดับ</th><th>ผู้เล่น</th><th>แต้ม</th><th>ชนะ</th><th>ผลต่าง</th></tr></thead><tbody>'+rows.slice(0,10).map(r=>{const roles=[];const web=insignias?.web?.get(r.user_id);if(web)roles.push(web);roles.push(...(insignias?.trophies?.get(r.user_id)||[]));return '<tr><td>'+r.placement+'</td><td>'+escapeHtml(r.display_name||"ผู้เล่น")+(window.apesInsignia?.htmlBadges(roles)||"")+'</td><td>'+r.ranking_points+'</td><td>'+r.wins+'</td><td>'+r.score_difference+'</td></tr>'}).join("")+'</tbody></table>':'<p class="muted-note">ยังไม่มีผลคะแนน</p>';
 }
 async function loadTournamentStandings(id){
   if(!id){$("tournamentStandings").innerHTML='<p class="muted-note">เลือกทัวร์นาเมนต์เพื่อดูอันดับ</p>';return}
   $("tournamentStandings").textContent="กำลังโหลดตารางคะแนน...";
-  try{const result=await crosswordInvoke("tournament_standings",{tournament_id:id});renderStandings(result.standings||[])}
+  try{const result=await crosswordInvoke("tournament_standings",{tournament_id:id});const rows=result.standings||[];const insignias=await window.apesInsignia?.loadForUsers(apesSupabase,rows.map(row=>row.user_id));renderStandings(rows,insignias)}
   catch(error){$("tournamentStandings").textContent=error.message||"โหลดอันดับไม่สำเร็จ"}
 }
 async function loadTournaments(){
