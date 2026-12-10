@@ -238,6 +238,78 @@
       container.append(row);
     });
   }
+  async function loadProfileTimeline(userId, container, offset = 0) {
+    const pageSize = 30;
+    const { data: posts, error } = await client.from("community_feed_posts")
+      .select("id,author_id,body,audience,post_type,live_status,status,created_at")
+      .eq("author_id", userId).eq("status", "published")
+      .order("created_at", { ascending: false }).range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    const rows = posts || [];
+    if (!rows.length && offset === 0) {
+      container.replaceChildren(el("p", "apes-contact-empty", "เพื่อนคนนี้ยังไม่มีโพสต์ที่คุณสามารถดูได้"));
+      return;
+    }
+    const postIds = rows.map(post => post.id);
+    let mediaByPost = new Map();
+    if (postIds.length) {
+      const { data: media, error: mediaError } = await client.from("community_feed_post_media")
+        .select("id,post_id,object_path,mime_type").in("post_id", postIds).order("created_at");
+      if (mediaError) throw mediaError;
+      const mediaRows = media || [];
+      if (mediaRows.length) {
+        const { data: signed, error: signedError } = await client.storage.from("apes-feed-media")
+          .createSignedUrls(mediaRows.map(row => row.object_path), 3600);
+        if (signedError) throw signedError;
+        const urls = new Map((signed || []).map(item => [item.path, item.signedUrl]));
+        mediaRows.forEach(row => {
+          const signedUrl = urls.get(row.object_path);
+          if (!signedUrl) return;
+          if (!mediaByPost.has(row.post_id)) mediaByPost.set(row.post_id, []);
+          mediaByPost.get(row.post_id).push({ ...row, signedUrl });
+        });
+      }
+    }
+    rows.forEach(post => {
+      const card = el("article", "apes-profile-timeline-post");
+      const date = new Intl.DateTimeFormat("th-TH", { dateStyle: "medium", timeStyle: "short" })
+        .format(new Date(post.created_at));
+      card.append(el("small", "apes-profile-timeline-date", date));
+      if (post.body) card.append(el("p", "apes-profile-timeline-body", post.body));
+      const media = mediaByPost.get(post.id) || [];
+      if (media.length) {
+        const grid = el("div", "apes-profile-timeline-media");
+        media.forEach(item => {
+          if (item.mime_type && item.mime_type.startsWith("video/")) {
+            const video = document.createElement("video");
+            video.src = item.signedUrl; video.controls = true; video.playsInline = true;
+            video.preload = "metadata"; grid.append(video);
+          } else {
+            const image = document.createElement("img");
+            image.src = item.signedUrl; image.alt = "รูปภาพจากโพสต์"; image.loading = "lazy";
+            image.dataset.apesPhoto = "1"; image.dataset.src = item.signedUrl;
+            image.dataset.alt = "รูปภาพจากโพสต์ของเพื่อน"; grid.append(image);
+          }
+        });
+        card.append(grid);
+      }
+      if (post.post_type === "live") card.append(el("small", "apes-profile-timeline-live", post.live_status === "ended" ? "วิดีโอไลฟ์สิ้นสุดแล้ว" : "โพสต์ไลฟ์"));
+      container.append(card);
+    });
+    const oldButton = container.querySelector(".apes-profile-timeline-more");
+    oldButton?.remove();
+    if (rows.length === pageSize) {
+      const more = el("button", "apes-profile-timeline-more", "ดูโพสต์เก่ากว่านี้");
+      more.type = "button";
+      more.addEventListener("click", async () => {
+        more.disabled = true; more.textContent = "กำลังโหลด...";
+        try { await loadProfileTimeline(userId, container, offset + rows.length); }
+        catch (loadError) { notify("โหลดโพสต์เก่าไม่สำเร็จ: " + loadError.message); more.disabled = false; more.textContent = "ลองโหลดอีกครั้ง"; }
+      });
+      container.append(more);
+    }
+  }
+
   async function openProfile(userId) {
     try {
       ensureLayers();
@@ -319,6 +391,11 @@
         body.append(ownHint);
       }
       body.append(section);
+      const timeline = el("section", "apes-profile-timeline");
+      timeline.append(el("h3", "", own ? "โพสต์ของฉัน" : "โพสต์ของ " + name));
+      timeline.append(el("p", "apes-loading", "กำลังโหลดโพสต์..."));
+      body.append(timeline);
+      await loadProfileTimeline(userId, timeline);
     } catch (error) {
       console.error("APES profile load:", error);
       $("apesProfileContent").replaceChildren(el("p", "apes-contact-empty", "โหลดโปรไฟล์ไม่สำเร็จ: " + (error.message || "เกิดข้อผิดพลาด")));
