@@ -294,9 +294,9 @@
         const follow = el("button", "apes-follow-button", relation.following ? "กำลังติดตาม" : "＋ ติดตาม");
         const message = el("button", "apes-message-button", "✉ ส่งข้อความ");
         message.type = "button"; message.dataset.userId = userId; message.dataset.apesProfileAction = "message";
-        actions.append(message);
         follow.type = "button"; follow.dataset.apesProfileAction = relation.following ? "unfollow" : "follow";
         follow.dataset.userId = userId;
+        actions.append(message, follow);
         const friend = el("button", "apes-friend-button");
         friend.type = "button"; friend.dataset.userId = userId;
         const friendship = relation.friendship;
@@ -308,10 +308,10 @@
           friend.textContent = "ตอบรับคำขอเป็นเพื่อน"; friend.dataset.apesProfileAction = "friend-accept";
           const reject = el("button","apes-friend-reject","ปฏิเสธ");
           reject.type = "button"; reject.dataset.userId = userId; reject.dataset.apesProfileAction = "friend-reject";
-          actions.append(follow, friend, reject);
+          actions.append(friend, reject);
         } else {
           friend.textContent = "เพิ่มเพื่อน"; friend.dataset.apesProfileAction = "friend-request";
-          actions.append(follow, friend);
+          actions.append(friend);
         }
         body.append(actions);
       } else {
