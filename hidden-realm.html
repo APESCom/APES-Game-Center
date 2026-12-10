@@ -33,73 +33,79 @@
     <section class="gate">
       <div class="mark" aria-hidden="true">🗝️</div>
       <h1>แดนลับแล</h1>
-      <p class="lead">พื้นที่สำหรับเกมที่ APES กำหนดระดับอายุไว้เป็นพิเศษ แต่ละเกมจะมีเกณฑ์อายุของตัวเองตามที่ APES ประกาศ</p>
+      <p class="lead">พื้นที่สำหรับเกมที่ APES กำหนดระดับอายุไว้เป็นพิเศษ ทางเข้าเปิดสำหรับสมาชิกอายุ 35 ปีขึ้นไปเท่านั้น</p>
       <div class="status" id="ageStatus" role="status" aria-live="polite">กำลังตรวจสอบสิทธิ์เข้าใช้งาน…</div>
+      <div id="ageGatedContent" hidden>
+        <p class="lead">ยินดีต้อนรับสู่แดนลับแล</p>
+        <div class="actions"><a class="primary" href="hidden-realm-games.html">เข้าสู่เพจรวมเกม ↗</a></div>
+      </div>
       <div class="actions">
-        <a class="primary" href="index.html">กลับหน้าหลัก</a>
+        <a class="secondary" href="index.html">กลับหน้าหลัก</a>
         <button class="secondary" id="retryButton" type="button" hidden>ตรวจสอบอีกครั้ง</button>
       </div>
-      <p class="fine">เกณฑ์เปิดประตูแดนลับแลในขณะนี้: อายุ 35 ปีขึ้นไป • ตรวจจากวันเกิดที่บันทึกไว้ในบัญชี APES</p>
+      <p class="fine">ระบบตรวจสอบวันเกิดจากข้อมูลสมาชิก APES • เกณฑ์อายุขั้นต่ำ 35 ปีบริบูรณ์</p>
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/apes-route-guard.js?v=3"></script>
-  <script>
-    "use strict";
-    const SUPABASE_URL = "https://kjnhcsyknsmaxvhylzup.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
-    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-    });
-    const statusNode = document.getElementById("ageStatus");
-    const retryButton = document.getElementById("retryButton");
+<script src="assets/apes-route-guard.js?v=3"></script>
+<script>
+"use strict";
+const SUPABASE_URL = "https://kjnhcsyknsmaxvhylzup.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+const statusNode = document.getElementById("ageStatus");
+const contentNode = document.getElementById("ageGatedContent");
+const retryButton = document.getElementById("retryButton");
 
-    async function checkAgeGate() {
-      retryButton.hidden = true;
-      statusNode.textContent = "กำลังตรวจสอบสิทธิ์เข้าใช้งาน…";
-      try {
-        const { data, error } = await client.auth.getSession();
-        if (error || !data.session) {
-          statusNode.textContent = "กรุณาเข้าสู่ระบบ APES ก่อนเข้าใช้งาน";
-          retryButton.hidden = false;
-          return;
-        }
-        const response = await fetch(SUPABASE_URL + "/functions/v1/apes-age-gate", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_KEY,
-            "Authorization": "Bearer " + data.session.access_token
-          },
-          body: JSON.stringify({ action: "check" })
-        });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok || !result.ok) throw new Error(result.error || "age_check_failed");
-
-        if (result.reason === "birth_date_required") {
-          statusNode.innerHTML = "<strong>ยังไม่มีข้อมูลวันเกิดในบัญชี</strong><br>กรุณาบันทึกวันเกิดในโปรไฟล์ APES ก่อน แล้วกลับมาตรวจสอบอีกครั้ง";
-          retryButton.hidden = false;
-          return;
-        }
-        if (result.reason === "invalid_birth_date") {
-          statusNode.innerHTML = "<strong>ไม่สามารถยืนยันวันเกิดได้</strong><br>โปรดตรวจสอบข้อมูลวันเกิดในบัญชี APES";
-          retryButton.hidden = false;
-          return;
-        }
-        if (!result.eligible) {
-          statusNode.innerHTML = "<strong>ยังไม่ผ่านเกณฑ์อายุสำหรับแดนลับแล</strong><br>พื้นที่นี้กำหนดอายุขั้นต่ำ 35 ปีขึ้นไป";
-          return;
-        }
-        statusNode.innerHTML = "<strong>ผ่านการตรวจสอบอายุแล้ว</strong><br>คุณสามารถเข้าถึงพื้นที่แดนลับแลได้ ขณะนี้ยังไม่มีเกมที่เปิดในโซนนี้";
-      } catch (error) {
-        console.error("APES age gate:", error);
-        statusNode.innerHTML = "<strong>ตรวจสอบอายุไม่สำเร็จ</strong><br>กรุณาลองอีกครั้ง";
-        retryButton.hidden = false;
-      }
+async function checkAgeGate() {
+  retryButton.hidden = true;
+  contentNode.hidden = true;
+  statusNode.textContent = "กำลังตรวจสอบสิทธิ์เข้าใช้งาน…";
+  try {
+    const { data, error } = await client.auth.getSession();
+    if (error || !data.session) {
+      statusNode.innerHTML = "<strong>กรุณาเข้าสู่ระบบ APES ก่อนเข้าใช้งาน</strong>";
+      retryButton.hidden = false;
+      return;
     }
+    const response = await fetch(SUPABASE_URL + "/functions/v1/apes-age-gate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + data.session.access_token
+      },
+      body: JSON.stringify({ action: "check" })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) throw new Error(result.error || "age_check_failed");
 
-    retryButton.addEventListener("click", checkAgeGate);
-    checkAgeGate();
-  </script>
+    if (result.reason === "birth_date_required") {
+      statusNode.innerHTML = "<strong>ยังไม่มีข้อมูลวันเกิดในบัญชี</strong><br>กรุณาบันทึกวันเกิดในโปรไฟล์ APES ก่อน แล้วกลับมาตรวจสอบอีกครั้ง";
+      retryButton.hidden = false;
+      return;
+    }
+    if (result.reason === "invalid_birth_date") {
+      statusNode.innerHTML = "<strong>ไม่สามารถยืนยันวันเกิดได้</strong><br>โปรดตรวจสอบข้อมูลวันเกิดในบัญชี APES";
+      retryButton.hidden = false;
+      return;
+    }
+    if (!result.eligible) {
+      statusNode.innerHTML = "<strong>ยังไม่ผ่านเกณฑ์อายุสำหรับแดนลับแล</strong><br>พื้นที่นี้กำหนดอายุขั้นต่ำ 35 ปีขึ้นไป";
+      return;
+    }
+    statusNode.innerHTML = "<strong>ผ่านการตรวจสอบอายุแล้ว</strong><br>ยืนยันสิทธิ์สำเร็จ อายุขั้นต่ำ 35 ปี";
+    contentNode.hidden = false;
+  } catch (error) {
+    console.error("APES age gate:", error);
+    statusNode.innerHTML = "<strong>ตรวจสอบอายุไม่สำเร็จ</strong><br>กรุณาลองอีกครั้ง";
+    retryButton.hidden = false;
+  }
+}
+retryButton.addEventListener("click", checkAgeGate);
+checkAgeGate();
+</script>
 </body>
 </html>
