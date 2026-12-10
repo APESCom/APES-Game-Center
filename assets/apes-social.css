@@ -140,7 +140,7 @@
 
 /* NEO attachment controls and file preview */
 .neo-chat-form{align-items:center}
-.neo-attach-button{flex:0 0 36px;width:36px;height:36px;border:1px solid #35664b;border-radius:9px;background:#102c1d;color:#c9f5d9;font-size:19px;cursor:pointer}
+.neo-attach-button{flex:0 0 40px;width:40px;height:40px;display:inline-grid;place-items:center;padding:0;border:1px solid #ffe6a0;border-radius:10px;background:linear-gradient(145deg,#ffe99b 0%,#e6b83f 55%,#b77b12 100%);color:#342307;font-size:19px;cursor:pointer;box-shadow:0 2px 9px #0006,inset 0 1px 0 #fff9}.neo-attach-button svg{width:21px;height:21px;display:block;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}.neo-attach-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .neo-attach-button:hover{background:#1a5034}
 .neo-attachment-preview{display:flex;flex-wrap:wrap;gap:5px;padding:7px 9px 2px;border-top:1px solid #254d37;max-height:92px;overflow:auto}
 .neo-attachment-preview[hidden]{display:none}
