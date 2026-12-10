@@ -336,6 +336,17 @@
       }
     }
     if (requestId !== loadSequence) return;
+    profiles.groupRoles = new Map();
+    members.forEach(row => {
+      if (row.user_id === group.created_by || row.role === "owner") profiles.groupRoles.set(row.user_id, "group_owner");
+      else if (row.role === "moderator") profiles.groupRoles.set(row.user_id, "group_admin");
+    });
+    const insignias = window.apesInsignia
+      ? await window.apesInsignia.loadForUsers(client, Array.from(userIds))
+      : { web: new Map(), trophies: new Map() };
+    profiles.webRoles = insignias.web;
+    profiles.trophies = insignias.trophies;
+    if (requestId !== loadSequence) return;
     renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postResponse.error);
     const sharedPostId = new URLSearchParams(location.hash.replace(/^#/, "")).get("post");
     if (sharedPostId) {
@@ -891,7 +902,14 @@
       row.append(memberAvatar);
       const copy = el("div", "community-person-copy");
       copy.dataset.apesProfileId = member.user_id; copy.classList.add("apes-profile-clickable");
-      copy.append(el("b", "", profileLabel(member.user_id, profiles)), el("small", "", roleLabel(member.role)));
+      const memberName = el("b", "", profileLabel(member.user_id, profiles));
+      const memberBadges = [];
+      const memberWebRole = profiles.webRoles?.get(member.user_id);
+      if (memberWebRole) memberBadges.push(memberWebRole);
+      else if (profiles.groupRoles?.has(member.user_id)) memberBadges.push(profiles.groupRoles.get(member.user_id));
+      memberBadges.push(...(profiles.trophies?.get(member.user_id) || []));
+      window.apesInsignia?.appendBadges(memberName, memberBadges);
+      copy.append(memberName, el("small", "", roleLabel(member.role)));
       row.append(copy);
       const actions = el("div", "community-inline-actions");
       if (isOwner && member.user_id !== user?.id && member.role !== "owner") {
@@ -924,7 +942,15 @@
     avatar.dataset.apesProfileId = post.author_id; avatar.classList.add("apes-profile-clickable");
     const author = el("div", "community-person-copy");
     author.dataset.apesProfileId = post.author_id; author.classList.add("apes-profile-clickable");
-    author.append(el("b", "", profileLabel(post.author_id, profiles)), el("small", "",
+    const authorName = el("b", "", profileLabel(post.author_id, profiles));
+    const authorBadges = [];
+    const authorWebRole = profiles.webRoles?.get(post.author_id);
+    if (authorWebRole) authorBadges.push(authorWebRole);
+    else if (post.author_id === group.created_by || profiles.groupRoles?.get(post.author_id) === "group_owner") authorBadges.push("group_owner");
+    else if (profiles.groupRoles?.get(post.author_id) === "group_admin") authorBadges.push("group_admin");
+    authorBadges.push(...(profiles.trophies?.get(post.author_id) || []));
+    window.apesInsignia?.appendBadges(authorName, authorBadges);
+    author.append(authorName, el("small", "",
       shortDate(post.created_at) + (post.status === "pending" ? " · รออนุมัติ" : "")));
     if (post.status === "scheduled") author.append(el("small", "apes-scheduled-post-label", scheduledPostLabel(post.scheduled_at)));
     head.append(avatar, author);
@@ -1265,6 +1291,13 @@
     const body = el("div", "community-comment-body");
     const commentAuthor = el("b", "", profileLabel(comment.author_id, profiles));
     commentAuthor.dataset.apesProfileId = comment.author_id; commentAuthor.classList.add("apes-profile-clickable");
+    const commentBadges = [];
+    const commentWebRole = profiles.webRoles?.get(comment.author_id);
+    if (commentWebRole) commentBadges.push(commentWebRole);
+    else if (comment.author_id === group.created_by || profiles.groupRoles?.get(comment.author_id) === "group_owner") commentBadges.push("group_owner");
+    else if (profiles.groupRoles?.get(comment.author_id) === "group_admin") commentBadges.push("group_admin");
+    commentBadges.push(...(profiles.trophies?.get(comment.author_id) || []));
+    window.apesInsignia?.appendBadges(commentAuthor, commentBadges);
     body.append(commentAuthor);
     const sticker = stickerFromBody(comment.body);
     if (sticker) {
