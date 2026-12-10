@@ -995,3 +995,10 @@ body>.neo-chat-panel{left:auto!important;right:12px!important;top:auto!important
   }
   .profile-avatar.apes-owner-frame{margin:-34px auto 34px!important}
 }
+
+/* Compact Neo chat drag control; keep the minimize action clearly separated. */
+body>.neo-chat-panel .neo-chat-header{gap:6px;padding:8px 10px}
+body>.neo-chat-panel .neo-chat-move-handle{width:29px;height:29px;min-width:29px;min-height:29px;flex:0 0 29px;border-radius:7px}
+body>.neo-chat-panel .neo-chat-move-handle svg{width:17px;height:17px}
+body>.neo-chat-panel .neo-chat-header>#neoChatHide{width:29px;height:29px;min-width:29px;flex:0 0 29px;display:inline-grid;place-items:center;padding:0;border:1px solid #ffffff30;border-radius:7px;background:#ffffff12;font-size:20px;line-height:1}
+@media(max-width:760px){body>.neo-chat-panel .neo-chat-move-handle{width:29px;height:29px;min-width:29px;min-height:29px;flex-basis:29px}body>.neo-chat-panel .neo-chat-header>#neoChatHide{width:29px;height:29px;min-width:29px;flex-basis:29px}}
