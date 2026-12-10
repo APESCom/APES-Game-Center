@@ -337,10 +337,20 @@
     }
     if (requestId !== loadSequence) return;
     profiles.groupRoles = new Map();
-    members.forEach(row => {
-      if (row.user_id === group.created_by || row.role === "owner") profiles.groupRoles.set(row.user_id, "group_owner");
-      else if (row.role === "moderator") profiles.groupRoles.set(row.user_id, "group_admin");
-    });
+    profiles.groupRoles.set(group.created_by, "group_owner");
+    const groupRoleResponse = await client.from("apes_group_role_badges")
+      .select("user_id,role_key").eq("group_id", groupId);
+    if (groupRoleResponse.error) {
+      console.warn("APES group role badges:", groupRoleResponse.error);
+      members.forEach(row => {
+        if (row.user_id === group.created_by || row.role === "owner") profiles.groupRoles.set(row.user_id, "group_owner");
+        else if (row.role === "moderator") profiles.groupRoles.set(row.user_id, "group_admin");
+      });
+    } else {
+      (groupRoleResponse.data || []).forEach(row => {
+        if (row.role_key) profiles.groupRoles.set(row.user_id, row.role_key);
+      });
+    }
     const insignias = window.apesInsignia
       ? await window.apesInsignia.loadForUsers(client, Array.from(userIds))
       : { web: new Map(), trophies: new Map() };
