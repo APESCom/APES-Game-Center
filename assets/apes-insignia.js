@@ -1,0 +1,93 @@
+(() => {
+  "use strict";
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const DEFINITIONS = {
+    web_owner: { label: "เจ้าของเว็บ APES", short: "OWNER", cls: "owner", art: "crown" },
+    web_executive: { label: "ผู้บริหารเว็บ APES", short: "EXECUTIVE", cls: "executive", art: "crown" },
+    group_owner: { label: "เจ้าของกลุ่ม", short: "GROUP OWNER", cls: "group-owner", art: "crown" },
+    group_admin: { label: "แอดมินกลุ่ม", short: "GROUP ADMIN", cls: "group-admin", art: "shield" },
+    trophy_1: { label: "ถ้วยรางวัลอันดับ 1", short: "1ST", cls: "trophy-1", art: "trophy" },
+    trophy_2: { label: "ถ้วยรางวัลอันดับ 2", short: "2ND", cls: "trophy-2", art: "trophy" },
+    trophy_3: { label: "ถ้วยรางวัลอันดับ 3", short: "3RD", cls: "trophy-3", art: "trophy" }
+  };
+  function svgFor(kind) {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 32 28");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    const add = (tag, attrs) => {
+      const node = document.createElementNS(SVG_NS, tag);
+      Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+      svg.append(node);
+    };
+    if (kind === "trophy") {
+      add("path", { d: "M9 3h14v5c0 5-3 8-7 8s-7-3-7-8V3Z", fill: "currentColor", stroke: "currentColor", "stroke-width": "1.2" });
+      add("path", { d: "M9 5H4v3c0 4 2 6 6 6M23 5h5v3c0 4-2 6-6 6", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" });
+      add("path", { d: "M14 16v5h-4v3h12v-3h-4v-5", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linejoin": "round" });
+    } else if (kind === "shield") {
+      add("path", { d: "M16 2 27 6v7c0 7-4.5 11-11 13C9.5 24 5 20 5 13V6l11-4Z", fill: "currentColor", stroke: "currentColor", "stroke-width": "1.2" });
+      add("path", { d: "m16 7 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7L16 7Z", fill: "rgba(8,25,17,.78)" });
+    } else {
+      add("path", { d: "M3 7 10 13 13 3 16 11 19 3 22 13 29 7 26 22H6L3 7Z", fill: "currentColor", stroke: "currentColor", "stroke-width": "1.4", "stroke-linejoin": "round" });
+      add("path", { d: "M7 23h18v3H7z", fill: "currentColor" });
+      if (kind === "web_owner" || kind === "group_owner") {
+        add("path", { d: "m16 12 3 3-3 4-3-4 3-3Z", fill: "#087b49", stroke: "#06492e", "stroke-width": ".8" });
+      } else {
+        add("path", { d: "m16 11 4 4-4 5-4-5 4-4Z", fill: "#39a9e8", stroke: "#15547d", "stroke-width": ".8" });
+        add("path", { d: "m16 12 2 3-2 3v-6Z", fill: "#d9f3ff" });
+      }
+    }
+    return svg;
+  }
+  function createBadge(roleKey, titleSuffix) {
+    const def = DEFINITIONS[roleKey];
+    if (!def) return null;
+    const badge = document.createElement("span");
+    badge.className = "apes-insignia apes-insignia-" + def.cls;
+    badge.title = def.label + (titleSuffix ? " · " + titleSuffix : "");
+    badge.setAttribute("aria-label", badge.title);
+    badge.append(svgFor(roleKey), document.createElement("span"));
+    badge.lastChild.className = "apes-insignia-label";
+    badge.lastChild.textContent = def.short;
+    return badge;
+  }
+  function appendBadges(target, roleKeys) {
+    if (!target || !roleKeys) return;
+    const roles = Array.isArray(roleKeys) ? roleKeys : [roleKeys];
+    const seen = new Set();
+    roles.forEach(item => {
+      const roleKey = typeof item === "string" ? item : item?.role_key;
+      if (!roleKey || seen.has(roleKey)) return;
+      seen.add(roleKey);
+      const badge = createBadge(roleKey, typeof item === "object" ? item.competition_key : "");
+      if (badge) target.append(badge);
+    });
+  }
+  function decorateAvatar(target, roleKey) {
+    if (!target || !DEFINITIONS[roleKey]) return;
+    target.classList.add("apes-insignia-avatar", "apes-insignia-avatar-" + DEFINITIONS[roleKey].cls);
+    const badge = createBadge(roleKey);
+    if (badge) {
+      badge.classList.add("apes-insignia-avatar-badge");
+      target.append(badge);
+    }
+  }
+  async function loadForUsers(client, userIds) {
+    const ids = [...new Set((userIds || []).filter(Boolean))];
+    const result = { web: new Map(), trophies: new Map() };
+    if (!client || !ids.length) return result;
+    const [web, trophies] = await Promise.all([
+      client.from("apes_web_insignias").select("user_id,role_key").in("user_id", ids),
+      client.from("apes_trophy_holders_public").select("user_id,placement,competition_key").in("user_id", ids)
+    ]);
+    if (web.error) console.warn("APES web insignias:", web.error);
+    else (web.data || []).forEach(row => result.web.set(row.user_id, row.role_key));
+    if (trophies.error) console.warn("APES trophy insignias:", trophies.error);
+    else (trophies.data || []).forEach(row => {
+      if (!result.trophies.has(row.user_id)) result.trophies.set(row.user_id, []);
+      result.trophies.get(row.user_id).push({ role_key: "trophy_" + row.placement, competition_key: row.competition_key });
+    });
+    return result;
+  }
+  window.apesInsignia = { createBadge, appendBadges, decorateAvatar, loadForUsers, definitions: DEFINITIONS };
+})();
