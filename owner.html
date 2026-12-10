@@ -167,7 +167,7 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
         <div class="note">ให้สิทธิ์ Owner เฉพาะคนที่ไว้ใจได้ เพราะสามารถเปลี่ยนกติกาเหรียญและสิทธิ์ผู้ดูแลคนอื่นได้</div>
       </section>
 
-      <section class="panel">
+      <section class="panel" id="apesExecutivePanel">
         <h2>ตำแหน่งผู้บริหารเว็บไซต์</h2>
         <p class="small">แต่งตั้งหรือถอดตรามงกุฎเงินประดับบลูไดมอนด์ ตำแหน่งนี้เป็นเครื่องหมายแสดงบทบาทบน APES ไม่ได้เพิ่มสิทธิ์การเงินหรือสิทธิ์ระบบอื่นโดยอัตโนมัติ</p>
         <form id="apesExecutiveSearchForm">
@@ -1360,6 +1360,12 @@ el("amathClearButton").addEventListener("click",clearAmathForm);
 
 
 async function loadWebExecutives() {
+  const panel = el("apesExecutivePanel");
+  if (currentSession?.user?.id !== "619d5c69-c170-485b-917e-3fbdab96db39") {
+    panel?.classList.add("hidden");
+    return;
+  }
+  panel?.classList.remove("hidden");
   const box = el("apesExecutiveList");
   if (!box) return;
   box.replaceChildren();
