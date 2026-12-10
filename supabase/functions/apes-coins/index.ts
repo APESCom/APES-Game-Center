@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://apescom.github.io",
+  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-api-version",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
@@ -30,7 +30,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return jsonResponse({ error: "method_not_allowed" }, 405);
 
   const origin = req.headers.get("origin");
-  if (origin && origin !== "https://apescom.github.io") {
+  if (origin && !["https://apesone.com","https://www.apesone.com","https://apescom.github.io"].includes(origin)) {
     return jsonResponse({ error: "origin_not_allowed" }, 403);
   }
 
