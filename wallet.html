@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#101827">
 <meta name="description" content="APES GAME CENTER — กระเป๋าเหรียญ Gold และ Silver ของสมาชิก">
 <title>กระเป๋าเหรียญ | APES GAME CENTER</title>
+<link rel="stylesheet" href="assets/apes-insignia.css?v=1">
 
 <style>
 :root {
@@ -1217,6 +1218,7 @@ footer{margin-top:28px}
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/apes-insignia.js?v=1"></script>
 <script src="assets/apes-route-guard.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="assets/apes-stickers.js?v=1"></script>
@@ -1445,6 +1447,12 @@ async function showMemberSession(session) {
       ? "ชื่อผู้ใช้ของคุณคือ @" + profileResult.data.username
       : "ตั้งชื่อผู้ใช้ก่อนส่งเหรียญให้สมาชิกคนอื่น";
   }
+  const memberInsignias = await window.apesInsignia?.loadForUsers(apesSupabase, [user.id]);
+  const memberRole = memberInsignias?.web?.get(user.id);
+  const memberBadges = [];
+  if (memberRole) memberBadges.push(memberRole);
+  memberBadges.push(...(memberInsignias?.trophies?.get(user.id) || []));
+  window.apesInsignia?.appendBadges(playerDisplayName, memberBadges);
   await Promise.all([loadCoinCenter(requestId), loadWorldChat(requestId)]);
 }
 
@@ -2364,7 +2372,7 @@ async function loadLeaderboard() {
   try {
     const { data, error } = await apesSupabase
       .from("leaderboard")
-      .select("rank, display_name, score, created_at")
+      .select("rank, user_id, display_name, score, created_at")
       .eq("game_slug", "neo-meteor-dodge")
       .order("rank", { ascending: true })
       .limit(20);
@@ -2372,6 +2380,7 @@ async function loadLeaderboard() {
     if (error) throw error;
 
     leaderboardBody.replaceChildren();
+    const rankingInsignias = await window.apesInsignia?.loadForUsers(apesSupabase, (data || []).map(item => item.user_id));
     if (!data || data.length === 0) {
       const row = document.createElement("tr");
       const cell = document.createElement("td");
@@ -2392,6 +2401,11 @@ async function loadLeaderboard() {
 
       rankCell.textContent = String(item.rank);
       nameCell.textContent = item.display_name || "Player";
+      const rankingBadges = [];
+      const rankingRole = rankingInsignias?.web?.get(item.user_id);
+      if (rankingRole) rankingBadges.push(rankingRole);
+      rankingBadges.push(...(rankingInsignias?.trophies?.get(item.user_id) || []));
+      window.apesInsignia?.appendBadges(nameCell, rankingBadges);
       scoreCell.textContent = formatCoins(item.score);
       dateCell.textContent = item.created_at
         ? new Date(item.created_at).toLocaleDateString("th-TH")
