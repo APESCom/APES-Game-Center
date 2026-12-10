@@ -266,6 +266,15 @@
       const title = el("div", "apes-view-title");
       const profileHeading = el("h2", "", name);
       profileHeading.id = "apesProfileTitle";
+      const insignias = window.apesInsignia
+        ? await window.apesInsignia.loadForUsers(client, [userId])
+        : { web: new Map(), trophies: new Map() };
+      const profileBadges = [];
+      const profileWebRole = insignias.web.get(userId);
+      if (profileWebRole) profileBadges.push(profileWebRole);
+      profileBadges.push(...(insignias.trophies.get(userId) || []));
+      window.apesInsignia?.appendBadges(profileHeading, profileBadges);
+      if (profileWebRole) window.apesInsignia?.decorateAvatar(avatarNode, profileWebRole);
       title.append(profileHeading, el("small", "", profile.username ? "@" + profile.username : "สมาชิก APES"));
       info.append(avatarNode, title);
       const stats = el("div", "apes-view-stats");
