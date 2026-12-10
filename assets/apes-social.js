@@ -178,6 +178,60 @@
       reader.readAsDataURL(file);
     });
   })();
+  // Square avatar crop editor: mouse, touch and pen are handled by Pointer Events.
+  const avatarEditor = (() => {
+    const modal = document.createElement("div");
+    modal.className = "cover-editor avatar-editor"; modal.hidden = true;
+    modal.innerHTML = `
+      <div class="cover-editor-panel" role="dialog" aria-modal="true" aria-labelledby="avatarEditorTitle">
+        <div class="cover-editor-heading"><div><span>APES PROFILE</span><h2 id="avatarEditorTitle">จัดตำแหน่งรูปโปรไฟล์</h2></div><button type="button" class="cover-close" aria-label="ปิด">✕</button></div>
+        <p class="cover-editor-help">ลากรูปเพื่อเลื่อนตำแหน่งให้พอดีกับกรอบวงกลม และใช้แถบซูมเพื่อขยายหรือย่อ</p>
+        <div class="cover-crop-frame"><canvas width="800" height="800" aria-label="ตัวอย่างรูปโปรไฟล์"></canvas><span class="cover-drag-hint">แตะค้างแล้วลากเพื่อจัดตำแหน่ง</span></div>
+        <label class="cover-zoom-label">ซูมภาพ <input class="cover-zoom" type="range" min="1" max="3" step="0.01" value="1"></label>
+        <div class="cover-editor-actions"><button type="button" class="cover-cancel">ยกเลิก</button><button type="button" class="cover-save">บันทึกรูปโปรไฟล์</button></div>
+      </div>`;
+    document.body.append(modal);
+    const canvas = modal.querySelector("canvas"), ctx = canvas.getContext("2d"), zoomInput = modal.querySelector(".cover-zoom");
+    let source = null, zoom = 1, offsetX = 0, offsetY = 0, baseScale = 1, dragging = false, lastX = 0, lastY = 0, resolveChoice = null;
+    const draw = () => {
+      if (!source) return;
+      const scale = baseScale * zoom, width = source.naturalWidth * scale, height = source.naturalHeight * scale;
+      const maxX = Math.max(0, (width - canvas.width) / 2), maxY = Math.max(0, (height - canvas.height) / 2);
+      offsetX = Math.max(-maxX, Math.min(maxX, offsetX)); offsetY = Math.max(-maxY, Math.min(maxY, offsetY));
+      ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = "#07170f"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(source, (canvas.width - width) / 2 + offsetX, (canvas.height - height) / 2 + offsetY, width, height);
+    };
+    const close = value => { modal.hidden = true; source = null; dragging = false; if (resolveChoice) resolveChoice(value); resolveChoice = null; };
+    modal.querySelector(".cover-close").addEventListener("click", () => close(null));
+    modal.querySelector(".cover-cancel").addEventListener("click", () => close(null));
+    modal.addEventListener("click", event => { if (event.target === modal) close(null); });
+    zoomInput.addEventListener("input", () => { zoom = Number(zoomInput.value); draw(); });
+    canvas.addEventListener("pointerdown", event => {
+      if (event.button !== undefined && event.button !== 0) return;
+      event.preventDefault(); dragging = true; lastX = event.clientX; lastY = event.clientY; canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener("pointermove", event => {
+      if (!dragging) return;
+      event.preventDefault(); const rect = canvas.getBoundingClientRect();
+      offsetX += (event.clientX - lastX) * canvas.width / Math.max(1, rect.width);
+      offsetY += (event.clientY - lastY) * canvas.height / Math.max(1, rect.height);
+      lastX = event.clientX; lastY = event.clientY; draw();
+    });
+    const stopDrag = () => { dragging = false; };
+    canvas.addEventListener("pointerup", stopDrag); canvas.addEventListener("pointercancel", stopDrag); canvas.addEventListener("lostpointercapture", stopDrag);
+    modal.querySelector(".cover-save").addEventListener("click", () => canvas.toBlob(blob => close(blob), "image/jpeg", 0.92));
+    return file => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("อ่านไฟล์รูปโปรไฟล์ไม่สำเร็จ"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("เปิดไฟล์รูปโปรไฟล์ไม่สำเร็จ"));
+        img.onload = () => { source = img; zoom = 1; offsetX = 0; offsetY = 0; baseScale = Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight); zoomInput.value = "1"; draw(); modal.hidden = false; resolveChoice = resolve; };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  })();
   $("coverFileInput").addEventListener("change", async event => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -230,16 +284,20 @@
     if (!currentUser) { setAvatarStatus("กรุณาเข้าสู่ระบบใหม่อีกครั้ง", "error"); return; }
     const allowed = ["image/jpeg","image/png","image/webp"];
     if (!allowed.includes(file.type)) { setAvatarStatus("รองรับเฉพาะ JPG, PNG หรือ WebP", "error"); event.target.value=""; return; }
-    if (file.size > 2 * 1024 * 1024) { setAvatarStatus("ไฟล์ใหญ่เกิน 2 MB กรุณาเลือกรูปที่เล็กลง", "error"); event.target.value=""; return; }
+    if (file.size > 10 * 1024 * 1024) { setAvatarStatus("ไฟล์ต้นฉบับต้องมีขนาดไม่เกิน 10 MB", "error"); event.target.value=""; return; }
     const button = $("changeAvatarButton");
     button.disabled = true;
-    button.textContent = "กำลังอัปโหลด…";
-    setAvatarStatus("กำลังบันทึกรูปโปรไฟล์ของคุณ…", "info");
+    button.textContent = "กำลังจัดรูป…";
+    setAvatarStatus("กำลังเปิดหน้าจอจัดตำแหน่งรูปโปรไฟล์…", "info");
     try {
-      const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-      const path = currentUser.id + "/avatar." + ext;
-      const { error: uploadError } = await client.storage.from("avatars").upload(path, file, {
-        cacheControl: "3600", upsert: true, contentType: file.type
+      const croppedBlob = await avatarEditor(file);
+      if (!croppedBlob) { setAvatarStatus("ยกเลิกการเปลี่ยนรูปโปรไฟล์แล้ว", "info"); return; }
+      if (croppedBlob.size > 2 * 1024 * 1024) throw new Error("รูปที่จัดแล้วมีขนาดเกิน 2 MB กรุณาลดขนาดภาพแล้วลองใหม่");
+      button.textContent = "กำลังอัปโหลด…";
+      setAvatarStatus("กำลังบันทึกรูปโปรไฟล์ของคุณ…", "info");
+      const path = currentUser.id + "/avatar.jpg";
+      const { error: uploadError } = await client.storage.from("avatars").upload(path, croppedBlob, {
+        cacheControl: "3600", upsert: true, contentType: "image/jpeg"
       });
       if (uploadError) throw uploadError;
       const { data: publicData } = client.storage.from("avatars").getPublicUrl(path);
