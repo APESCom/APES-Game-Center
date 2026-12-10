@@ -40,8 +40,14 @@
     <section class="gate">
       <div class="mark" aria-hidden="true">🎮</div>
       <h1>รวมเกมแดนลับแล</h1>
-      <p class="lead">หน้านี้แสดงรายชื่อเกมที่ APES เลือกจัดไว้ในแดนลับแลเท่านั้น การเข้าอ่านรายชื่อเกมต้องผ่านเกณฑ์อายุ 35 ปีขึ้นไป</p>
+      <p class="lead">พื้นที่นี้สำหรับสมาชิกอายุ 35 ปีขึ้นไปที่ได้รับบัตรผ่านจากแอดมินแดนลับแลแล้วเท่านั้น</p>
       <div class="status" id="ageStatus" role="status" aria-live="polite">กำลังตรวจสอบสิทธิ์เข้าใช้งาน…</div>
+      <div class="catalogue" id="realmPassPanel" hidden>
+        <h2 style="color:#f9e2a0;margin:0 0 8px">🗝️ ต้องมีบัตรผ่านก่อนเข้าแดนลับแล</h2>
+        <p style="margin:0 0 16px">คุณผ่านเกณฑ์อายุแล้ว แต่ยังไม่มีบัตรผ่าน กรุณากดปุ่มด้านล่างเพื่อเปิดแชทกับแอดมิน แอดมินจะสอบถามข้อมูลและชี้แจงกติกาก่อนออกบัตรผ่าน</p>
+        <button class="primary" id="realmPassRequestButton" type="button">ขอบัตรผ่านแดนลับแล</button>
+        <p style="font-size:12px;margin:12px 0 0;color:#9fc7ad">ค่าธรรมเนียมออกบัตร 20 Gold ชำระครั้งเดียว ใช้ได้ตลอดชีพ</p>
+      </div>
       <div id="ageGatedContent" hidden>
         <article class="realm-game-card">
           <div class="realm-game-icon">🃏</div>
@@ -63,6 +69,6 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/apes-route-guard.js?v=3"></script>
-<script src="assets/age_scan.js?v=1"></script>
+<script src="assets/age_scan.js?v=2"></script>
 </body>
 </html>
