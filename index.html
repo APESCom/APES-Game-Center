@@ -42,7 +42,7 @@
       <div class="profile-image-actions"><button class="avatar-edit-button" id="changeAvatarButton" type="button">โปรไฟล์</button><label class="cover-edit-button" for="coverFileInput">ปกหลัง</label><button type="button" class="neo-button neo-launch-button" aria-expanded="false" aria-controls="neoCharacterDisplay">NEO AI <span>✦</span><i class="online-dot is-offline neo-status-dot" role="status" aria-label="สถานะปิด"></i></button></div>
       <input id="avatarFileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
       <p class="avatar-upload-note" id="avatarUploadStatus" aria-live="polite">รูปภาพ JPG, PNG หรือ WebP ขนาดไม่เกิน 2 MB</p>
-      <h2 id="leftName">สมาชิก APES</h2>
+      <div class="profile-display-name-row"><h2 id="leftName">สมาชิก APES</h2><button id="editDisplayNameButton" class="profile-display-name-edit" type="button" aria-label="เปลี่ยนชื่อโปรไฟล์">✏️ เปลี่ยนชื่อ</button></div>
       <p id="leftEmail">ยินดีต้อนรับสู่ชุมชน APES</p>
       <div class="profile-stats profile-social-stats">
         <button id="profileFriendsButton" type="button" aria-label="ดูรายชื่อเพื่อน"><b id="profileFriendCount">0</b><span>เพื่อน</span></button>
@@ -266,7 +266,7 @@
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
 <script src="assets/apes-insignia.js?v=2"></script>
 <script src="assets/apes-social.js?v=54"></script>
-<script src="assets/apes-profile.js?v=10"></script>
+<script src="assets/apes-profile.js?v=11"></script>
 <script src="assets/apes-account-security.js?v=1"></script>
 <script src="assets/apes-stickers.js?v=1"></script>
 <script src="assets/apes-post-interactions.js?v=4"></script>
