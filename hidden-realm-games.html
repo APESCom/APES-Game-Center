@@ -26,7 +26,13 @@
     .fine{margin:18px 0 0;color:#9fc7ad;font-size:12px}
     [hidden]{display:none!important}
     @media(max-width:520px){body{padding:14px}.gate{border-radius:20px}}
-  </style>
+  .realm-game-card{display:flex;gap:20px;align-items:center;text-align:left;max-width:720px;margin:24px auto 0;padding:22px;border:1px solid rgba(133,239,174,.3);border-radius:20px;background:linear-gradient(125deg,#123e2c,#0a2117);box-shadow:0 15px 40px #0005}
+.realm-game-icon{flex:0 0 82px;height:82px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(145deg,#255c43,#0d2b1b);font-size:42px}
+.realm-game-copy h2{margin:8px 0;color:#f9e2a0}
+.realm-game-copy p{margin:8px 0 16px;color:#c7e5d1;line-height:1.7}
+.realm-game-tag{color:#8dffb5;font-size:11px;letter-spacing:1.5px;font-weight:900}
+.realm-game-button{display:inline-block;padding:11px 16px;border-radius:11px;background:linear-gradient(90deg,#9bffc0,#3bdc89);color:#06351c;text-decoration:none;font-weight:900}
+@media(max-width:560px){.realm-game-card{display:block;text-align:center}.realm-game-icon{margin:0 auto 14px}}</style>
 </head>
 <body>
   <main class="shell">
@@ -37,7 +43,15 @@
       <p class="lead">หน้านี้แสดงรายชื่อเกมที่ APES เลือกจัดไว้ในแดนลับแลเท่านั้น การเข้าอ่านรายชื่อเกมต้องผ่านเกณฑ์อายุ 35 ปีขึ้นไป</p>
       <div class="status" id="ageStatus" role="status" aria-live="polite">กำลังตรวจสอบสิทธิ์เข้าใช้งาน…</div>
       <div id="ageGatedContent" hidden>
-        <div class="catalogue"><strong>ยังไม่มีเกมในรายการ</strong><br>รายชื่อเกมจะปรากฏเมื่อคุณกำหนดเกมที่จะอยู่ในแดนลับแล</div>
+        <article class="realm-game-card">
+          <div class="realm-game-icon">🃏</div>
+          <div class="realm-game-copy">
+            <span class="realm-game-tag">AGE 35+ • APES PRIVATE GAME</span>
+            <h2>APES POK DENG BATTLE</h2>
+            <p>เล่นฝึกกับ NEO AI หรือเข้าแข่งขันในห้องออนไลน์ เมื่อบัญชีผ่านเกณฑ์อายุ 35 ปีขึ้นไป</p>
+            <a class="realm-game-button" href="pokdeng.html">เข้าสู่เกมป๊อกเด้ง ↗</a>
+          </div>
+        </article>
       </div>
       <div class="actions">
         <a class="secondary" href="hidden-realm.html">กลับไปแดนลับแล</a>
