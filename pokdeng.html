@@ -147,7 +147,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .apes-age-gate-card small{display:block;margin-top:18px;color:#9fc7ad;font-size:12px}
 </style>
 </head>
-<body>
+<body data-apes-age-gate="launch-script">
 <div id="apesPokdengAgeGate" class="apes-age-gate" role="dialog" aria-modal="true" aria-labelledby="apesPokdengAgeTitle">
   <section class="apes-age-gate-card">
     <div class="apes-age-gate-mark">APES • PRIVATE GAME ZONE</div>
@@ -621,80 +621,7 @@ updateDeckCounter();
 })();
 
 </script>
-<script>
-"use strict";
-(() => {
-  const SUPABASE_URL = "https://kjnhcsyknsmaxvhylzup.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-  });
-  const gate = document.getElementById("apesPokdengAgeGate");
-  const message = document.getElementById("apesPokdengAgeMessage");
-  const retry = document.getElementById("apesPokdengAgeRetry");
-  const login = document.getElementById("apesPokdengAgeLogin");
-  let launched = false;
-
-  function show(text, canRetry = true, needLogin = false) {
-    message.textContent = text;
-    gate.hidden = false;
-    retry.hidden = !canRetry;
-    login.hidden = !needLogin;
-  }
-
-  async function checkAge() {
-    retry.disabled = true;
-    show("กำลังตรวจสอบอายุสมาชิก APES…", false, false);
-    try {
-      const { data, error } = await client.auth.getSession();
-      if (error || !data.session) {
-        show("กรุณาเข้าสู่ระบบสมาชิก APES ก่อนเข้าเกม", true, true);
-        return;
-      }
-      const response = await fetch(SUPABASE_URL + "/functions/v1/apes-age-gate", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY,
-          "Authorization": "Bearer " + data.session.access_token
-        },
-        body: JSON.stringify({ action: "check" })
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.ok) throw new Error(result.error || "age_check_failed");
-
-      if (result.reason === "birth_date_required") {
-        show("บัญชีนี้ยังไม่มีวันเกิด กรุณากลับไปบันทึกวันเกิดในโปรไฟล์ APES ก่อนเข้าเกม", true, false);
-        return;
-      }
-      if (result.reason === "invalid_birth_date") {
-        show("ข้อมูลวันเกิดไม่ถูกต้อง กรุณาตรวจสอบข้อมูลในบัญชี APES", true, false);
-        return;
-      }
-      if (!result.eligible) {
-        show("เกมป๊อกเด้งในแดนลับแลเปิดให้สมาชิกอายุ 35 ปีขึ้นไปเท่านั้น", false, false);
-        return;
-      }
-      if (launched) return;
-      launched = true;
-      gate.hidden = true;
-      const source = document.getElementById("apesPokdengAppSource");
-      const app = document.createElement("script");
-      app.textContent = source.textContent;
-      source.remove();
-      document.body.append(app);
-    } catch (error) {
-      console.error("APES Pok Deng age gate:", error);
-      show("ระบบตรวจสอบอายุขัดข้อง กรุณาลองใหม่อีกครั้ง", true, false);
-    } finally {
-      retry.disabled = false;
-    }
-  }
-
-  retry.addEventListener("click", checkAge);
-  checkAge();
-})();
-</script>
+<script src="assets/age_scan.js?v=1"></script>
 
 
 
