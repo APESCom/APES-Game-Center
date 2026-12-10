@@ -13,7 +13,7 @@
     friend_request: "👥", friend_accepted: "🤝", friend_declined: "👤",
     message: "✉", post_comment: "💬", comment_reply: "↪",
     post_reaction: "♥", group_comment: "♧", group_reaction: "♥",
-    new_follower: "＋", gold_topup_paid: "✦", gold_topup_rejected: "⚠",
+    new_follower: "＋", page_follower: "▣", group_join_request: "♧", group_join_approved: "✓", group_join_rejected: "×", page_comment: "▣", page_reaction: "♥", admin_gold_slip_review: "💳", gold_topup_paid: "✦", gold_topup_rejected: "⚠",
     reward_approved: "🏆", reward_rejected: "🎁", reward_fulfilled: "🎉"
   };
   let user = null, channel = null, notifications = [], open = false, refreshTimer = null, unreadTotal = 0;
@@ -170,6 +170,13 @@
     if (open && !panel.contains(event.target) && !button.contains(event.target)) close();
   });
   document.addEventListener("keydown", event => { if (event.key === "Escape") close(); });
+
+  const destination = location.hash.match(/^#view-(feed|groups|pages)$/);
+  if (destination) {
+    setTimeout(() => document.querySelector('.section-tab[data-view="' + destination[1] + '"]')?.click(), 0);
+  } else if (location.hash === "#friends") {
+    setTimeout(() => document.getElementById("profileFriendRequestsButton")?.click(), 250);
+  }
 
   db.auth.getUser().then(async ({ data, error }) => {
     if (error || !data.user) return;
