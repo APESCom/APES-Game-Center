@@ -855,3 +855,11 @@ body>.neo-chat-panel .neo-chat-move-handle:active{cursor:grabbing;background:#b9
 body>.neo-chat-panel[data-dragging="1"]{user-select:none}
 @media(max-width:760px){body>.neo-chat-panel .neo-chat-move-handle{width:42px;height:40px;min-width:42px;flex-basis:42px}body>.neo-chat-panel{left:auto!important;right:12px!important;top:auto!important;bottom:12px!important}body>.neo-chat-panel[style*="left:"]{right:auto!important;bottom:auto!important}}
 body>.neo-chat-panel{left:auto!important;right:12px!important;top:auto!important;bottom:12px!important}body>.neo-chat-panel[style*="left:"]{right:auto!important;bottom:auto!important}}
+
+
+/* Left rail: keep navigation reachable on short landscape screens */
+.left-rail{align-self:start;max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(244,202,88,.55) rgba(7,23,15,.35)}
+.left-rail::-webkit-scrollbar{width:6px}
+.left-rail::-webkit-scrollbar-track{background:rgba(7,23,15,.35);border-radius:8px}
+.left-rail::-webkit-scrollbar-thumb{background:rgba(244,202,88,.55);border-radius:8px}
+@media(min-width:761px){.left-rail{position:sticky;top:86px}}
