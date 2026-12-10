@@ -579,7 +579,7 @@ updateDeckCounter();
  }
  async function loadState(){
   if(!currentMatchId)return;
-  try{const d=await call("state",{match_id:currentMatchId});renderState(d);}
+  try{const d=await call("state",{match_id:currentMatchId});await renderState(d);}
   catch(e){if(e.message==="match_not_found"||e.message==="player_not_in_match"){currentMatchId="";localStorage.removeItem("apesPokdengRealMatch");stopPolling();}else msg(translate(e.message),true);}
  }
  async function play(action){
