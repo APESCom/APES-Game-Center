@@ -377,6 +377,7 @@ const SUPABASE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
+window.apesOwnerClient = client;
 const el = (id) => document.getElementById(id);
 let currentSession = null;
 let dashboardData = null;
