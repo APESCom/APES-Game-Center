@@ -69,6 +69,10 @@ Deno.serve(async(req:Request)=>{
     const admin=createClient(url,getKey("SUPABASE_SECRET_KEYS"),{auth:{persistSession:false,autoRefreshToken:false}});
     const ageCheck=await checkPlayerAge35(admin,user.id);
     if(!ageCheck.allowed) return json({error:ageCheck.reason,minimum_age:35},403);
+    const {data:realmPass,error:realmPassError}=await admin.from("hidden_realm_passes")
+      .select("id").eq("user_id",user.id).eq("is_active",true).maybeSingle();
+    if(realmPassError) throw realmPassError;
+    if(!realmPass) return json({error:"hidden_realm_pass_required",minimum_age:35},403);
     const body=await req.json().catch(()=>null);
     if(!body||typeof body.action!=="string") return json({error:"invalid_request"},400);
 
