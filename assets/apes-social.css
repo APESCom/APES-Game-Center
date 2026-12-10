@@ -1042,3 +1042,18 @@ body>.neo-chat-panel .neo-chat-header>#neoChatHide{width:29px;height:29px;min-wi
 .avatar-editor .cover-crop-frame canvas{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
 .avatar-editor .cover-drag-hint{left:50%;transform:translateX(-50%);white-space:nowrap}
 .avatar-editor .cover-save{min-width:145px}
+
+
+/* APES member profile timeline */
+.apes-profile-timeline{display:grid;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid rgba(75,227,148,.18)}
+.apes-profile-timeline>h3{margin:0;color:#e7f8ec;font-size:16px;font-weight:900}
+.apes-profile-timeline-post{display:grid;gap:10px;min-width:0;padding:13px;border:1px solid rgba(117,162,130,.2);border-radius:13px;background:linear-gradient(145deg,#10291c,#0a1b12)}
+.apes-profile-timeline-date{color:#91b29b;font-size:10px}
+.apes-profile-timeline-body{margin:0;color:#e4f3e8;font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.apes-profile-timeline-media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.apes-profile-timeline-media img,.apes-profile-timeline-media video{display:block;width:100%;max-height:320px;aspect-ratio:4/3;object-fit:cover;border:1px solid rgba(117,162,130,.18);border-radius:9px;background:#06150d}
+.apes-profile-timeline-media img{cursor:zoom-in}
+.apes-profile-timeline-live{color:#f1c879;font-size:10px}
+.apes-profile-timeline-more{justify-self:center;min-height:38px;padding:8px 18px;border:1px solid rgba(75,227,148,.3);border-radius:10px;background:rgba(75,227,148,.08);color:#baf1ca;font-size:11px;font-weight:900;cursor:pointer}
+.apes-profile-timeline-more:disabled{opacity:.6;cursor:wait}
+@media(max-width:430px){.apes-profile-timeline-post{padding:10px}.apes-profile-timeline-media{gap:5px}.apes-profile-timeline-media img,.apes-profile-timeline-media video{max-height:230px}}
