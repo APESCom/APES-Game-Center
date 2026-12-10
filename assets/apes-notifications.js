@@ -16,7 +16,7 @@
     new_follower: "＋", gold_topup_paid: "✦", gold_topup_rejected: "⚠",
     reward_approved: "🏆", reward_rejected: "🎁", reward_fulfilled: "🎉"
   };
-  let user = null, channel = null, notifications = [], open = false, refreshTimer = null;
+  let user = null, channel = null, notifications = [], open = false, refreshTimer = null, unreadTotal = 0;
 
   const panel = document.createElement("section");
   panel.className = "apes-notification-panel";
@@ -25,12 +25,12 @@
   panel.setAttribute("aria-label", "ศูนย์แจ้งเตือน APES");
   panel.innerHTML = `
     <header class="apes-notification-head">
-      <div><b>การแจ้งเตือน</b><small>ข่าวสารและความเคลื่อนไหวของคุณ</small></div>
+      <div><b>การแจ้งเตือน</b><small>แจ้งเตือนทันทีเมื่อเปิด APES อยู่</small></div>
       <button type="button" class="apes-notification-close" aria-label="ปิด">×</button>
     </header>
     <div class="apes-notification-tools">
       <button type="button" class="apes-notification-markall">อ่านทั้งหมดแล้ว</button>
-      <button type="button" class="apes-notification-permission">🔔 เปิดแจ้งเตือนบนอุปกรณ์</button>
+      <button type="button" class="apes-notification-permission">🔔 อนุญาตแจ้งเตือนบนเบราว์เซอร์</button>
     </div>
     <div class="apes-notification-list" aria-live="polite"><div class="apes-notification-empty">กำลังโหลด...</div></div>`;
   document.body.appendChild(panel);
@@ -50,7 +50,7 @@
     } catch (_) { return "index.html"; }
   };
   function render() {
-    const unread = notifications.filter(n => !n.read_at).length;
+    const unread = unreadTotal;
     badge.textContent = unread > 99 ? "99+" : String(unread);
     badge.hidden = unread === 0;
     if (!notifications.length) {
@@ -92,15 +92,20 @@
   }
   async function refresh() {
     if (!user) return;
-    const { data, error } = await db.from("apes_notifications")
-      .select("id,actor_id,notification_type,title,body,target_url,entity_id,created_at,read_at")
-      .eq("recipient_id", user.id).order("created_at", { ascending: false }).limit(40);
+    const [{ data, error }, { count, error: countError }] = await Promise.all([
+      db.from("apes_notifications")
+        .select("id,actor_id,notification_type,title,body,target_url,entity_id,created_at,read_at")
+        .eq("recipient_id", user.id).order("created_at", { ascending: false }).limit(40),
+      db.from("apes_notifications").select("id", { count: "exact", head: true })
+        .eq("recipient_id", user.id).is("read_at", null)
+    ]);
     if (error) {
       console.warn("APES notifications:", error);
       list.innerHTML = '<div class="apes-notification-empty">โหลดการแจ้งเตือนไม่สำเร็จ กรุณาลองใหม่</div>';
       return;
     }
     notifications = data || [];
+    unreadTotal = countError ? notifications.filter(n => !n.read_at).length : (count || 0);
     render();
   }
   function toast(n) {
