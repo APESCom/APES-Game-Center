@@ -39,7 +39,7 @@
   const forgotPanel=makePanel("forgotPasswordPanel","auth-extra-panel","กู้คืนรหัสผ่าน");
   forgotPanel.innerHTML += '<p class="auth-extra-note">เราจะส่งลิงก์กู้คืนไปยังอีเมลที่ผูกกับบัญชี APES</p><form id="forgotPasswordForm" class="auth-extra-form"><label>อีเมล<input name="email" type="email" autocomplete="email" required placeholder="อีเมลที่สมัครสมาชิก"></label><button class="btn btn-login" type="submit">ส่งลิงก์กู้คืน</button></form><button id="forgotBackButton" class="auth-text-button" type="button">กลับหน้าเข้าสู่ระบบ</button>';
   const resetPanel=makePanel("passwordRecoveryPanel","auth-extra-panel","ตั้งรหัสผ่านใหม่");
-  resetPanel.innerHTML += '<p class="auth-extra-note">ตั้งรหัสผ่านใหม่หลังยืนยันลิงก์ในอีเมลและผ่าน MFA (ถ้าเปิดใช้งาน)</p><form id="passwordRecoveryForm" class="auth-extra-form"><label>รหัสผ่านใหม่<input name="password" type="password" minlength="12" autocomplete="new-password" required></label><label>ยืนยันรหัสผ่าน<input name="confirm" type="password" minlength="12" autocomplete="new-password" required></label><button class="btn btn-login" type="submit">บันทึกรหัสผ่านใหม่</button></form>';
+  resetPanel.innerHTML += '<p class="auth-extra-note">ตั้งรหัสผ่านใหม่หลังยืนยันลิงก์ในอีเมลและผ่าน MFA (ถ้าเปิดใช้งาน)</p><form id="passwordRecoveryForm" class="auth-extra-form"><label>รหัสผ่านใหม่<input name="password" type="password" minlength="8" autocomplete="new-password" required></label><label>ยืนยันรหัสผ่าน<input name="confirm" type="password" minlength="12" autocomplete="new-password" required></label><button class="btn btn-login" type="submit">บันทึกรหัสผ่านใหม่</button></form>';
   loginForm.insertAdjacentElement("afterend",mfaPanel);
   mfaPanel.insertAdjacentElement("afterend",forgotPanel);
   forgotPanel.insertAdjacentElement("afterend",resetPanel);
@@ -219,10 +219,7 @@
     const form=event.currentTarget;
     const password=form.elements.password.value;
     const confirm=form.elements.confirm.value;
-    if(password.length<12){showMessage("รหัสผ่านใหม่ต้องมีอย่างน้อย 12 ตัวอักษร","error");return;}
-    if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)||!/[^A-Za-z0-9]/.test(password)){
-      showMessage("รหัสผ่านต้องมีตัวพิมพ์เล็ก ตัวพิมพ์ใหญ่ ตัวเลข และอักขระพิเศษ","error");return;
-    }
+    if(password.length<8){showMessage("รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร","error");return;}
     if(password!==confirm){showMessage("รหัสผ่านใหม่ไม่ตรงกัน","error");return;}
     const submit=form.querySelector("button[type=submit]");
     submit.disabled=true;
@@ -256,10 +253,7 @@
     if(!fullName||!email||!phone||!birthDate||!address){formMessage.textContent="กรุณากรอกข้อมูลให้ครบทุกช่อง";return;}
     if(!/^\+?\d{8,15}$/.test(phone)){formMessage.textContent="กรุณาตรวจสอบรูปแบบเบอร์โทรศัพท์";return;}
     if(new Date(birthDate+"T00:00:00")>new Date()){formMessage.textContent="วันเกิดต้องไม่เป็นวันที่ในอนาคต";return;}
-    if(password.length<12){formMessage.textContent="รหัสผ่านต้องมีอย่างน้อย 12 ตัวอักษร";return;}
-    if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)||!/[^A-Za-z0-9]/.test(password)){
-      formMessage.textContent="รหัสผ่านต้องมีตัวพิมพ์เล็ก ตัวพิมพ์ใหญ่ ตัวเลข และอักขระพิเศษ";return;
-    }
+    if(password.length<8){formMessage.textContent="รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร";return;}
     if(password!==confirmation){formMessage.textContent="รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน";return;}
     const submit=$("createAccountButton");
     submit.disabled=true; submit.textContent="กำลังสมัครสมาชิก…"; formMessage.textContent="";
