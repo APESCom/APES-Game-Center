@@ -26,7 +26,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 @keyframes deal{from{transform:translateY(-12px) scale(.94);opacity:.3}to{transform:none;opacity:1}}
 .score{font-size:13px;color:#e6f5ec}.score b{font-size:22px;color:var(--gold);margin-left:5px}
 .middle{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;color:#d2e9dc;font-size:12px;border-top:1px solid #ffffff25;border-bottom:1px solid #ffffff25;padding:9px}
-.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:15px}.btn{border:0;border-radius:9px;padding:12px 19px;font-weight:900;cursor:pointer;background:var(--green);color:#082317}.btn.secondary{background:#263b53;color:#eef5fc;border:1px solid #52677e}.btn:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:15px}.countdown-chip{display:inline-flex;align-items:center;justify-content:center;min-width:220px;padding:12px 18px;border:1px solid #d6bd7b88;border-radius:9px;background:linear-gradient(135deg,#173c32,#10271f);color:#ffe09a;font-weight:900;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px #0004}.countdown-chip.counting{animation:countdownPulse 1s ease-in-out infinite}@keyframes countdownPulse{50%{filter:brightness(1.5);transform:scale(1.025)}}.btn{border:0;border-radius:9px;padding:12px 19px;font-weight:900;cursor:pointer;background:var(--green);color:#082317}.btn.secondary{background:#263b53;color:#eef5fc;border:1px solid #52677e}.btn:disabled{opacity:.45;cursor:not-allowed}
 .status{text-align:center;min-height:26px;margin:13px 0 0;color:#d9e7f4;font-weight:700}.status.good{color:var(--green)}.status.bad{color:var(--red)}
 .note{font-size:12px;line-height:1.7;color:var(--muted)}.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.rule{padding:12px;border-radius:10px;background:#0e1b2c;border:1px solid #2d4259}.rule b{color:var(--gold);display:block;margin-bottom:4px}
 
@@ -223,7 +223,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 <div class="seat human-seat"><div class="seat-label">👤 YOU • ผู้เล่น</div><div id="playerCards" class="cards"></div><div class="score" id="playerScore">แต้ม: —</div><div class="seat-bankroll">Gold ของคุณ <strong id="playerBalance">1,000</strong> 🟡</div></div>
 </div>
 <div class="audio-controls" aria-label="ตั้งค่าเสียง"><span class="audio-label">🎧 GAME AUDIO</span><button type="button" id="musicBtn" class="btn secondary audio-btn" aria-pressed="true">♫ ดนตรี: เปิด</button><button type="button" id="soundBtn" class="btn secondary audio-btn" aria-pressed="true">🔊 เอฟเฟกต์: เปิด</button></div>
-<div class="actions"><button id="startBtn" class="btn">🃏 เริ่มแจกไพ่</button><button id="drawBtn" class="btn secondary" disabled>จั่วใบที่ 3</button><button id="standBtn" class="btn secondary" disabled>พอ / อยู่</button></div>
+<div class="actions"><div id="roundCountdown" class="countdown-chip" role="status" aria-live="polite">เตรียมเริ่มรอบแรกใน 6 วินาที</div><button id="drawBtn" class="btn secondary" disabled>จั่วใบที่ 3</button><button id="standBtn" class="btn secondary" disabled>พอ / อยู่</button></div>
 <div id="gameStatus" class="status" role="status" aria-live="polite">กดเริ่มแจกไพ่เพื่อเล่นกับ NEO AI ทั้ง 3 คน</div>
 <div id="resultBanner" class="result-banner" aria-live="polite"><div class="result-title" id="resultTitle"></div><div class="result-sub" id="resultSub"></div></div>
 </section>
@@ -259,7 +259,7 @@ return{init,deal,draw,stand,reveal,result,toggleMusic,toggleSfx};})();
 const suits=[{s:"♠",red:false},{s:"♥",red:true},{s:"♦",red:true},{s:"♣",red:false}];
 const ranks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
 const SYSTEM_FEE_PER_WIN=0.5;
-let deck=[],player=[],aiHands=[[],[],[]],betShares=[0,0,0],aiBalances=[1000,1000,1000],round=0,finished=true,playerDone=false,playerBalance=1000,currentBet=10,lastDealOrder=[],systemRevenue=0;
+let deck=[],player=[],aiHands=[[],[],[]],betShares=[0,0,0],aiBalances=[1000,1000,1000],round=0,finished=true,playerDone=false,playerBalance=1000,currentBet=10,lastDealOrder=[],systemRevenue=0,lastFirstSeat=0,nextFirstSeat=null,roundCountdownTimer=null;
 const $=id=>document.getElementById(id);
 function secureIndex(max){
   if(!Number.isInteger(max)||max<1||max>0x100000000)throw new Error("invalid_random_range");
@@ -318,7 +318,9 @@ function renderCards(target,cards,hide=false,animateIndex=-1){
 function dealOpeningHands(){
  const seatIds=["playerCards","ai1Cards","ai2Cards","ai3Cards"];
  const hands=[player,...aiHands];
- const firstSeat=secureIndex(seatIds.length);
+ const firstSeat=nextFirstSeat===null?secureIndex(seatIds.length):nextFirstSeat;
+ lastFirstSeat=firstSeat;
+ nextFirstSeat=null;
  lastDealOrder=[];
  for(let pass=0;pass<2;pass++){
   for(let step=0;step<seatIds.length;step++){
@@ -413,9 +415,19 @@ function showResultFx(ph,dh,cmp){
 }
 function effectSoundType(ph,dh,cmp){const h=cmp>0?ph:cmp<0?dh:(ph.type!=="normal"?ph:dh);return h.type;}
 function finish(){
+ if(finished)return;
  finished=true;playerDone=true;
  aiHands.forEach(hand=>{const pok=hand.length===2&&handInfo(hand).type==="pok";if(!pok)while(hand.length<3&&points(hand)<=5&&deck.length)hand.push(deck.pop());});
  render(true);
+ const roundHands=[player,...aiHands];
+ let roundWinnerSeat=lastFirstSeat;
+ for(let offset=1;offset<roundHands.length;offset++){
+  const candidate=(lastFirstSeat+offset)%roundHands.length;
+  if(compareHands(roundHands[candidate],roundHands[roundWinnerSeat])>0)roundWinnerSeat=candidate;
+ }
+ nextFirstSeat=roundWinnerSeat;
+ const winnerNames=["NEO AI 01","NEO AI 02","NEO AI 03","คุณ"];
+ $("dealerStatus").textContent="ผู้ชนะรอบนี้: "+winnerNames[roundWinnerSeat]+" • รอบถัดไปจะเริ่มแจกจากที่นั่งนี้";
  const ph=handInfo(player),results=aiHands.map(hand=>({hand,info:handInfo(hand),cmp:compareHands(player,hand)}));
  let wins=0,losses=0,ties=0,payout=0,playerFees=0,totalFees=0;
  results.forEach((r,i)=>{
@@ -450,7 +462,8 @@ function finish(){
  $("resultTitle").textContent=wins===3?"🏆 PERFECT TABLE! ชนะ NEO AI ทั้ง 3 คน":wins>losses?"🎉 YOU WIN THE ROUND!":losses>wins?"🤖 NEO AI TAKES THE ROUND":"🤝 ROUND DRAW";
  $("resultSub").textContent="เดิมพัน "+currentBet+" Gold/AI • รวม "+(currentBet*3)+" Gold • รับคืน "+payout.toFixed(1)+" Gold • ค่าระบบทั้งโต๊ะ "+totalFees.toFixed(1)+" • คุณจ่ายค่าระบบ "+playerFees.toFixed(1)+" • กำไรสุทธิ "+net.toFixed(1);
  AudioFX.reveal();AudioFX.result(effectSoundType(ph,best.info,best.cmp),best.cmp===0?null:best.cmp>0);
- $("drawBtn").disabled=true;$("standBtn").disabled=true;$("startBtn").disabled=false;
+ $("drawBtn").disabled=true;$("standBtn").disabled=true;
+ scheduleNextRoundCountdown();
 }
 function start(){
  try{
@@ -458,6 +471,8 @@ function start(){
   const totalStake=currentBet*3;
   if(playerBalance<=0){$("gameStatus").textContent="Gold Test หมดแล้ว ออกจากหน้าเกมแล้วเข้าใหม่เพื่อเริ่มต้น 1,000 Gold";$("gameStatus").className="status bad";return;}
   if(playerBalance<totalStake){$("gameStatus").textContent="Gold Test ไม่พอสำหรับเดิมพัน 3 คู่ ต้องมีอย่างน้อย "+totalStake+" เหรียญ";$("gameStatus").className="status bad";return;}
+  if(roundCountdownTimer){clearInterval(roundCountdownTimer);roundCountdownTimer=null;}
+  $("roundCountdown").classList.remove("counting");
   AudioFX.init();clearResultFx();$("resultBanner").className="result-banner";$("dealerStatus").textContent="กำลังสับไพ่และแจกวนรอบโต๊ะ...";
   betShares=[currentBet,currentBet,currentBet];
   const unable=aiBalances.findIndex(balance=>balance<currentBet);
@@ -465,18 +480,32 @@ function start(){
   playerBalance-=totalStake;aiBalances=aiBalances.map(balance=>balance-currentBet);deck=newDeck();player=[];aiHands=[[],[],[]];dealOpeningHands();
   round++;finished=false;playerDone=false;
   aiHands.forEach(hand=>{if(handInfo(hand).type!=="pok"&&points(hand)<=5)hand.push(deck.pop());});
-  AudioFX.deal();render(false,true);$("startBtn").disabled=true;
+  AudioFX.deal();render(false,true);
   if(handInfo(player).type==="pok"){finish();return;}
   $("drawBtn").disabled=false;$("standBtn").disabled=false;
-  $("gameStatus").textContent="ระบบสุ่มที่นั่งเริ่มแจกและแจกไพ่ทีละใบ • เดิมพัน "+currentBet+" Gold ต่อ AI รวม "+totalStake+" Gold • เลือกจั่วหรือพอ";
+  $("gameStatus").textContent="เริ่มแจกจาก "+(["NEO AI 01","NEO AI 02","NEO AI 03","คุณ"][lastFirstSeat])+" • เดิมพัน "+currentBet+" Gold ต่อ AI รวม "+totalStake+" Gold • เลือกจั่วหรือพอ";
  }catch(e){$("gameStatus").textContent="เกิดข้อผิดพลาดในการแจกไพ่ กรุณาลองเริ่มรอบใหม่";$("gameStatus").className="status bad";}
 }
-$("startBtn").addEventListener("click",start);
+function scheduleNextRoundCountdown(){
+ if(roundCountdownTimer)clearInterval(roundCountdownTimer);
+ let seconds=6;
+ const display=$("roundCountdown");
+ display.classList.add("counting");
+ display.textContent=(round===0?"เริ่มแจกไพ่รอบแรกใน ":"รอบถัดไปเริ่มใน ")+seconds+" วินาที";
+ roundCountdownTimer=setInterval(()=>{
+  seconds--;
+  if(seconds>0){display.textContent=(round===0?"เริ่มแจกไพ่รอบแรกใน ":"รอบถัดไปเริ่มใน ")+seconds+" วินาที";return;}
+  clearInterval(roundCountdownTimer);roundCountdownTimer=null;
+  display.classList.remove("counting");display.textContent="กำลังแจกไพ่...";
+  start();
+ },1000);
+}
 $("musicBtn").addEventListener("click",()=>{const on=AudioFX.toggleMusic();$("musicBtn").textContent=on?"♫ ดนตรี: เปิด":"♫ ดนตรี: ปิด";$("musicBtn").setAttribute("aria-pressed",String(on));});
 $("soundBtn").addEventListener("click",()=>{const on=AudioFX.toggleSfx();$("soundBtn").textContent=on?"🔊 เอฟเฟกต์: เปิด":"🔇 เอฟเฟกต์: ปิด";$("soundBtn").setAttribute("aria-pressed",String(on));if(on){AudioFX.init();AudioFX.deal();}});
 $("drawBtn").addEventListener("click",()=>{if(finished||player.length>=3)return;player.push(deck.pop());AudioFX.draw();render(false,"draw");$("drawBtn").disabled=true;finish();});
 $("standBtn").addEventListener("click",()=>{if(!finished){AudioFX.stand();finish();}});
 updateDeckCounter();
+scheduleNextRoundCountdown();
 /* APES POK DENG REAL GOLD ROOMS — isolated from the Gold Test practice game. */
 (()=>{
  const $=id=>document.getElementById(id);
