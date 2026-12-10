@@ -7,13 +7,29 @@
 <meta name="description" content="APES MESSENGER — พูดคุยกับเพื่อนในชุมชน APES">
 <title>APES MESSENGER</title>
 <link rel="icon" href="assets/apes-monkey.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/apes-messenger.css?v=15">
+<link rel="stylesheet" href="assets/apes-messenger.css?v=16">
 <link rel="stylesheet" href="assets/apes-notifications.css?v=1">
 </head>
 <body class="messenger-page">
 <header class="messenger-topbar">
   <div class="messenger-brand"><span class="messenger-brand-icon"><img src="assets/apes-monkey.svg" alt=""></span> <span>APES<span>.</span></span></div>
   <div class="messenger-top-title"><b>MESSENGER</b><small>คุยกับเพื่อนในชุมชน APES</small></div>
+  <div class="messenger-request-tools" aria-label="คำขอข้อความ">
+    <div class="messenger-request-tool">
+      <button type="button" class="messenger-request-toggle" id="incomingRequestToggle" aria-expanded="false" aria-controls="incomingRequestMenu">คำขอส่งข้อความ <b id="requestCount">0</b></button>
+      <div class="messenger-request-menu" id="incomingRequestMenu" hidden>
+        <div class="messenger-request-menu-title">คำขอส่งข้อความ</div>
+        <div id="messageRequestList" class="conversation-list request-list"><div class="messenger-loading">ไม่มีคำขอข้อความใหม่</div></div>
+      </div>
+    </div>
+    <div class="messenger-request-tool">
+      <button type="button" class="messenger-request-toggle" id="sentRequestToggle" aria-expanded="false" aria-controls="sentRequestMenu">คำขอที่ส่ง <b id="sentRequestCount">0</b></button>
+      <div class="messenger-request-menu" id="sentRequestMenu" hidden>
+        <div class="messenger-request-menu-title">คำขอที่ส่ง</div>
+        <div id="sentRequestList" class="conversation-list request-list"><div class="messenger-loading">ไม่มีคำขอที่รอตอบรับ</div></div>
+      </div>
+    </div>
+  </div>
   <button class="apes-notifications-button" id="apesNotificationsButton" type="button" title="การแจ้งเตือน" aria-label="การแจ้งเตือน" aria-expanded="false">🔔<span class="apes-notification-count" hidden>0</span></button>
 </header>
 <main class="messenger-layout">
@@ -42,12 +58,6 @@
       <div class="conversation-list-heading">เพื่อนของคุณ <span id="friendDirectoryCount">0</span></div>
       <label class="friend-directory-search"><span>⌕</span><input id="friendDirectorySearch" type="search" placeholder="ค้นหาเพื่อน..."></label>
       <div id="friendDirectory" class="conversation-list friend-directory"><div class="messenger-loading">กำลังโหลดรายชื่อเพื่อน...</div></div>
-    </section>
-    <section class="message-requests-section">
-      <div class="conversation-list-heading request-heading">คำขอข้อความ <span id="requestCount">0</span></div>
-      <div id="messageRequestList" class="conversation-list request-list"><div class="messenger-loading">ไม่มีคำขอข้อความใหม่</div></div>
-      <div class="conversation-list-heading sent-request-heading">คำขอที่ส่ง <span id="sentRequestCount">0</span></div>
-      <div id="sentRequestList" class="conversation-list request-list"><div class="messenger-loading">ไม่มีคำขอที่รอตอบรับ</div></div>
     </section>
     <div class="conversation-list-heading">ข้อความล่าสุด <span id="conversationCount">0</span></div>
     <div id="conversationList" class="conversation-list" aria-live="polite"><div class="messenger-loading">กำลังโหลดบทสนทนา...</div></div>
@@ -81,7 +91,7 @@
 </main>
 <section id="apesCallDialog" class="apes-call-dialog" hidden aria-label="หน้าต่างการโทร"><div class="apes-call-card"><header><div><b id="apesCallTitle">กำลังโทร</b><small id="apesCallStatus">กำลังเชื่อมต่อ...</small></div><button type="button" id="apesCallClose" aria-label="ปิดหน้าต่าง">×</button></header><div class="apes-call-video-stage"><video id="apesRemoteVideo" autoplay playsinline></video><video id="apesLocalVideo" autoplay muted playsinline></video><div id="apesCallAvatar" class="apes-call-avatar">APES</div></div><div class="apes-call-actions"><button type="button" id="apesCallAccept" hidden>รับสาย</button><button type="button" id="apesCallMute">ปิดไมค์</button><button type="button" id="apesCallCamera">ปิดกล้อง</button><button type="button" id="apesCallHangup" class="hangup">วางสาย</button><button type="button" id="apesCallDecline" class="hangup" hidden>ปฏิเสธ</button></div></div></section><div id="messengerToast" class="messenger-toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/apes-messenger.js?v=13"></script>
+<script src="assets/apes-messenger.js?v=14"></script>
 <script src="assets/apes-notifications.js?v=1"></script>
 </body>
 </html>
