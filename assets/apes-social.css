@@ -1048,3 +1048,71 @@ body>.neo-chat-panel{left:auto!important;right:12px!important;top:auto!important
   filter:none!important;
   pointer-events:none!important;
 }
+
+
+/* APES OWNER layout refinement: large ornate frame around the portrait, with no square profile-card outline. */
+.profile-card{
+  border:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+.profile-avatar.apes-owner-frame{
+  width:120px!important;
+  height:120px!important;
+  min-width:120px!important;
+  margin:-60px auto 48px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+  position:relative!important;
+  z-index:5!important;
+}
+.profile-avatar.apes-owner-frame > img:not(.apes-owner-frame-art){
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  width:116px!important;
+  height:116px!important;
+  max-width:none!important;
+  transform:translate(-50%,-50%)!important;
+  display:block!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  border:0!important;
+  border-radius:50%!important;
+  filter:none!important;
+  z-index:2!important;
+}
+.profile-avatar.apes-owner-frame > img.apes-owner-frame-art{
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  width:216px!important;
+  height:216px!important;
+  max-width:none!important;
+  transform:translate(-50%,-50%)!important;
+  object-fit:contain!important;
+  border:0!important;
+  border-radius:0!important;
+  filter:none!important;
+  z-index:10!important;
+  pointer-events:none!important;
+}
+.avatar.apes-owner-frame > img.apes-owner-frame-art{
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  width:62px!important;
+  height:62px!important;
+  max-width:none!important;
+  transform:translate(-50%,-50%)!important;
+  object-fit:contain!important;
+  border:0!important;
+  border-radius:0!important;
+  filter:none!important;
+  z-index:10!important;
+  pointer-events:none!important;
+}
