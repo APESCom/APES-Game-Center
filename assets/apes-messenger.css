@@ -292,3 +292,10 @@ body.messenger-page{background:radial-gradient(ellipse at 55% -15%,rgba(49,161,9
 .message-composer textarea::placeholder{color:#849489!important}
 .reply-preview{background:#f4f7f5!important;color:#31483a!important;border:1px solid #e0e9e2!important}
 .message-request-banner{background:#fff8e6!important;color:#70551b!important;border-color:#f0d68c!important}
+
+
+/* APES Messenger brand identity: gold wordmark and community label */
+.messenger-brand,
+.messenger-brand>span,
+.messenger-brand>span>span{color:#f4ca58!important}
+.messenger-eyebrow{color:#f4ca58!important}
