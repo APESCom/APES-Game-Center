@@ -454,7 +454,7 @@ function finish(){
  playerBalance+=payout;
  systemRevenue=Number((systemRevenue+totalFees).toFixed(1));
  renderBalances();
- $("dealerStatus").textContent=totalFees>0?"ผู้ชนะชำระค่าระบบรวม "+totalFees.toFixed(1)+" Gold Test":"เสมอทั้งหมด • ไม่มีค่าธรรมเนียม";
+ $("dealerStatus").textContent="ผู้ชนะรอบนี้: "+winnerNames[roundWinnerSeat]+" • "+(totalFees>0?"ค่าระบบรวม "+totalFees.toFixed(1)+" Gold Test":"ไม่มีค่าธรรมเนียม");
  $("gameStatus").textContent="ผลรอบนี้: ชนะ "+wins+" • เสมอ "+ties+" • แพ้ "+losses+" | "+(net>0?"กำไรสุทธิ +":net<0?"ขาดทุนสุทธิ ":"เสมอตัว ")+Math.abs(net).toFixed(1)+" Gold Test"+(totalFees>0?" • ค่าระบบทั้งโต๊ะ "+totalFees.toFixed(1):"")+(playerFees>0?" • คุณจ่าย "+playerFees.toFixed(1):"");
  $("gameStatus").className="status "+(net>0?"good":net<0?"bad":"");
  const best=results.reduce((a,b)=>b.cmp>a.cmp?b:a,results[0]);
@@ -469,14 +469,14 @@ function start(){
  try{
   currentBet=Number($("betAmount").value)||10;
   const totalStake=currentBet*3;
-  if(playerBalance<=0){$("gameStatus").textContent="Gold Test หมดแล้ว ออกจากหน้าเกมแล้วเข้าใหม่เพื่อเริ่มต้น 1,000 Gold";$("gameStatus").className="status bad";return;}
-  if(playerBalance<totalStake){$("gameStatus").textContent="Gold Test ไม่พอสำหรับเดิมพัน 3 คู่ ต้องมีอย่างน้อย "+totalStake+" เหรียญ";$("gameStatus").className="status bad";return;}
+  if(playerBalance<=0){$("gameStatus").textContent="Gold Test หมดแล้ว ออกจากหน้าเกมแล้วเข้าใหม่เพื่อเริ่มต้น 1,000 Gold";$("gameStatus").className="status bad";$("roundCountdown").classList.remove("counting");$("roundCountdown").textContent="หยุดเล่น • Gold Test หมดแล้ว";return;}
+  if(playerBalance<totalStake){$("gameStatus").textContent="Gold Test ไม่พอสำหรับเดิมพัน 3 คู่ ต้องมีอย่างน้อย "+totalStake+" เหรียญ";$("gameStatus").className="status bad";$("roundCountdown").classList.remove("counting");$("roundCountdown").textContent="หยุดเล่น • เหรียญไม่พอ";return;}
   if(roundCountdownTimer){clearInterval(roundCountdownTimer);roundCountdownTimer=null;}
   $("roundCountdown").classList.remove("counting");
   AudioFX.init();clearResultFx();$("resultBanner").className="result-banner";$("dealerStatus").textContent="กำลังสับไพ่และแจกวนรอบโต๊ะ...";
   betShares=[currentBet,currentBet,currentBet];
   const unable=aiBalances.findIndex(balance=>balance<currentBet);
-  if(unable!==-1){$("gameStatus").textContent="NEO AI "+(unable+1)+" มีเหรียญไม่พอเดิมพัน "+currentBet+" เหรียญ กรุณาออกจากห้องแล้วเข้าใหม่เพื่อเริ่มยอดใหม่";$("gameStatus").className="status bad";return;}
+  if(unable!==-1){$("gameStatus").textContent="NEO AI "+(unable+1)+" มีเหรียญไม่พอเดิมพัน "+currentBet+" เหรียญ กรุณาออกจากห้องแล้วเข้าใหม่เพื่อเริ่มยอดใหม่";$("gameStatus").className="status bad";$("roundCountdown").classList.remove("counting");$("roundCountdown").textContent="หยุดเล่น • AI มีเหรียญไม่พอ";return;}
   playerBalance-=totalStake;aiBalances=aiBalances.map(balance=>balance-currentBet);deck=newDeck();player=[];aiHands=[[],[],[]];dealOpeningHands();
   round++;finished=false;playerDone=false;
   aiHands.forEach(hand=>{if(handInfo(hand).type!=="pok"&&points(hand)<=5)hand.push(deck.pop());});
