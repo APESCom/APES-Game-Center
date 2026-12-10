@@ -934,185 +934,50 @@ body>.neo-chat-panel{left:auto!important;right:12px!important;top:auto!important
 }
 
 
-/* APES OWNER — decorative profile frame shown only to the verified owner account */
+
+/* APES OWNER — transparent ornate emblem over the real avatar, authenticated owner only. */
+.profile-card{border:0!important;box-shadow:none!important;overflow:visible!important}
 .profile-avatar.apes-owner-frame{
-  z-index:1;
-  border:4px solid #f6d36c;
-  background:linear-gradient(145deg,#fff1a8,#b87916 48%,#fff0a1);
-  box-shadow:0 0 0 3px #56370c,0 0 0 6px #e6bd4d,0 0 18px rgba(255,204,67,.72),inset 0 0 0 2px #fff4bd;
-}
-.profile-avatar.apes-owner-frame::before{
-  content:"♛";
-  position:absolute;
-  z-index:3;
-  left:50%;
-  top:-26px;
-  transform:translateX(-50%);
-  color:#ffe38a;
-  font-size:25px;
-  line-height:1;
-  text-shadow:0 1px 0 #6c4308,0 0 8px rgba(255,208,73,.9);
-  pointer-events:none;
-}
-.profile-avatar.apes-owner-frame::after{
-  content:"✦  ✧  ✦";
-  position:absolute;
-  z-index:3;
-  left:50%;
-  bottom:-13px;
-  transform:translateX(-50%);
-  white-space:nowrap;
-  color:#ffe08a;
-  font-size:10px;
-  letter-spacing:2px;
-  text-shadow:0 1px 3px #422807;
-  pointer-events:none;
-}
-.profile-avatar.apes-owner-frame.has-avatar-image img{
-  width:100%;height:100%;object-fit:cover;border-radius:50%;
-  border:2px solid #e8bf51;box-sizing:border-box;
-}
-.avatar.apes-owner-frame{
-  position:relative;
-  border:2px solid #f4d06a;
-  box-shadow:0 0 0 2px #65420d,0 0 10px rgba(255,205,72,.75);
-}
-.avatar.apes-owner-frame::after{
-  content:"♛";
-  position:absolute;
-  right:-5px;top:-8px;
-  width:17px;height:17px;
-  display:grid;place-items:center;
-  border:1px solid #ffe7a0;border-radius:50%;
-  background:linear-gradient(145deg,#fff0a6,#a96b0d);
-  color:#49300b;font-size:11px;line-height:1;
-  box-shadow:0 1px 5px rgba(0,0,0,.55);
-  pointer-events:none;
-}
-.avatar.apes-owner-frame.has-avatar-image img{
-  width:100%;height:100%;object-fit:cover;border-radius:50%;
-}
-
-/* Actual APES OWNER artwork overlay — owner only */
-.profile-avatar.apes-owner-frame,.avatar.apes-owner-frame{
-  position:relative;
-  overflow:visible;
-  z-index:2;
-}
-.profile-avatar.apes-owner-frame::before,.profile-avatar.apes-owner-frame::after,
-.avatar.apes-owner-frame::before,.avatar.apes-owner-frame::after{
-  content:none!important;
-  display:none!important;
-}
-.apes-owner-frame-art{
-  position:absolute;
-  left:50%;top:50%;
-  width:155%;height:155%;
-  max-width:none;
-  object-fit:contain;
-  transform:translate(-50%,-50%);
-  z-index:8;
-  pointer-events:none;
-  user-select:none;
-}
-
-
-/* FIX: owner frame must sit outside the circular avatar crop and keep its original gold/green colors. */
-.has-avatar-image.apes-owner-frame{
-  overflow:visible!important;
-  padding:0!important;
-}
-.has-avatar-image.apes-owner-frame > img:not(.apes-owner-frame-art){
-  position:relative;
-  z-index:1;
-  display:block;
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  border-radius:50%;
-  filter:none!important;
-}
-.avatar.apes-owner-frame > img.apes-owner-frame-art,
-.profile-avatar.apes-owner-frame > img.apes-owner-frame-art{
-  position:absolute!important;
-  left:50%!important;
-  top:50%!important;
-  width:180%!important;
-  height:180%!important;
-  max-width:none!important;
-  display:block!important;
-  object-fit:contain!important;
-  border-radius:0!important;
-  transform:translate(-50%,-50%)!important;
-  z-index:20!important;
-  filter:none!important;
-  pointer-events:none!important;
-}
-
-
-/* APES OWNER layout refinement: large ornate frame around the portrait, with no square profile-card outline. */
-.profile-card{
-  border:0!important;
-  box-shadow:none!important;
-  overflow:visible!important;
-}
-.profile-avatar.apes-owner-frame{
-  width:120px!important;
-  height:120px!important;
-  min-width:120px!important;
-  margin:-60px auto 48px!important;
-  padding:0!important;
-  border:0!important;
-  border-radius:50%!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  overflow:visible!important;
-  position:relative!important;
-  z-index:5!important;
+  position:relative!important;z-index:5!important;
+  width:92px!important;height:92px!important;min-width:92px!important;
+  margin:-45px auto 70px!important;padding:0!important;border:0!important;
+  border-radius:50%!important;background:transparent!important;
+  box-shadow:none!important;overflow:visible!important;
 }
 .profile-avatar.apes-owner-frame > img:not(.apes-owner-frame-art){
-  position:absolute!important;
-  left:50%!important;
-  top:50%!important;
-  width:116px!important;
-  height:116px!important;
-  max-width:none!important;
-  transform:translate(-50%,-50%)!important;
-  display:block!important;
-  object-fit:cover!important;
-  object-position:center!important;
-  border:0!important;
-  border-radius:50%!important;
-  filter:none!important;
-  z-index:2!important;
+  position:absolute!important;left:50%!important;top:50%!important;
+  width:86px!important;height:86px!important;max-width:none!important;
+  transform:translate(-50%,-50%)!important;display:block!important;
+  object-fit:cover!important;object-position:center!important;
+  border:0!important;border-radius:50%!important;filter:none!important;z-index:2!important;
 }
 .profile-avatar.apes-owner-frame > img.apes-owner-frame-art{
-  position:absolute!important;
-  left:50%!important;
-  top:50%!important;
-  width:216px!important;
-  height:216px!important;
-  max-width:none!important;
-  transform:translate(-50%,-50%)!important;
-  object-fit:contain!important;
-  border:0!important;
-  border-radius:0!important;
-  filter:none!important;
-  z-index:10!important;
-  pointer-events:none!important;
+  position:absolute!important;left:50%!important;top:50%!important;
+  width:170px!important;height:182px!important;max-width:none!important;
+  display:block!important;transform:translate(-50%,-50%)!important;
+  object-fit:contain!important;border:0!important;border-radius:0!important;
+  filter:none!important;z-index:10!important;pointer-events:none!important;user-select:none!important;
+}
+.avatar.apes-owner-frame{
+  position:relative!important;z-index:2!important;overflow:visible!important;
+  padding:0!important;border:0!important;border-radius:50%!important;
+  background:transparent!important;box-shadow:none!important;
+}
+.avatar.apes-owner-frame > img:not(.apes-owner-frame-art){
+  position:relative!important;z-index:1!important;display:block!important;
+  width:100%!important;height:100%!important;object-fit:cover!important;
+  border:0!important;border-radius:50%!important;filter:none!important;
 }
 .avatar.apes-owner-frame > img.apes-owner-frame-art{
-  position:absolute!important;
-  left:50%!important;
-  top:50%!important;
-  width:62px!important;
-  height:62px!important;
-  max-width:none!important;
-  transform:translate(-50%,-50%)!important;
-  object-fit:contain!important;
-  border:0!important;
-  border-radius:0!important;
-  filter:none!important;
-  z-index:10!important;
-  pointer-events:none!important;
+  position:absolute!important;left:50%!important;top:50%!important;
+  width:66px!important;height:71px!important;max-width:none!important;
+  display:block!important;object-fit:contain!important;border:0!important;border-radius:0!important;
+  transform:translate(-50%,-50%)!important;z-index:20!important;
+  filter:none!important;pointer-events:none!important;user-select:none!important;
+}
+@media(max-width:760px){
+  .profile-avatar.apes-owner-frame{width:82px!important;height:82px!important;margin:-40px auto 64px!important}
+  .profile-avatar.apes-owner-frame > img:not(.apes-owner-frame-art){width:76px!important;height:76px!important}
+  .profile-avatar.apes-owner-frame > img.apes-owner-frame-art{width:152px!important;height:163px!important}
+  .avatar.apes-owner-frame > img.apes-owner-frame-art{width:56px!important;height:60px!important}
 }
