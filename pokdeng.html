@@ -6,8 +6,10 @@
 <meta name="theme-color" content="#0b1422">
 <meta name="description" content="APES POK DENG — ห้องฝึกฟรี 4 ที่นั่ง เล่นกับ NEO AI 3 คนด้วยเครดิตจำลอง">
 <title>APES POK DENG BATTLE | APES GAME CENTER</title>
+<link rel="stylesheet" href="assets/apes-insignia.css?v=1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 </script>
+<script src="assets/apes-insignia.js?v=1"></script>
 <style>
 :root{--bg:#0b1422;--panel:#14243a;--line:#314a64;--green:#35d07f;--gold:#ffd16e;--text:#f4f7fb;--muted:#a8b8ca;--red:#ff8585}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1c3a4c 0,#0b1422 55%);color:var(--text);font:15px Arial,Tahoma,sans-serif}
@@ -554,14 +556,16 @@ updateDeckCounter();
   const red=["♥","♦"].includes(card.suit);
   return '<div class="real-card '+(red?"red":"")+'"><span>'+esc(card.rank)+'</span><small>'+esc(card.suit)+'</small></div>';
  }
- function renderState(d){
+ async function renderState(d){
   lastState=d;const m=d.match;
+  const playerInsignias=await window.apesInsignia?.loadForUsers(sb,d.players.map(p=>p.user_id));
   const my=d.players.find(p=>p.is_me);
   const isTurn=m.status==="active"&&my&&m.current_turn===my.seat_no&&!my.stood;
   const seats=d.players.map(p=>{
    const cards=p.hand? p.hand.map(cardHTML).join("") : Array.from({length:p.card_count||2},()=>'<div class="real-card back"></div>').join("");
    const result=m.status==="completed"?(p.place_no?"อันดับ "+p.place_no+" • รับ "+money(p.payout_gold)+" Gold":"ไม่ได้รับรางวัล"):(p.stood?"พอแล้ว":"กำลังเล่น");
-   return '<div class="real-seat '+(p.is_me?"mine":"")+'"><b>ที่นั่ง '+p.seat_no+(p.is_me?" • คุณ":"")+'</b><div>'+esc(p.display_name)+'</div><div class="real-cards">'+cards+'</div><small>'+esc(result)+'</small></div>';
+   const roles=[];const web=playerInsignias?.web?.get(p.user_id);if(web)roles.push(web);roles.push(...(playerInsignias?.trophies?.get(p.user_id)||[]));
+   return '<div class="real-seat '+(p.is_me?"mine":"")+'"><b>ที่นั่ง '+p.seat_no+(p.is_me?" • คุณ":"")+'</b><div>'+esc(p.display_name)+(window.apesInsignia?.htmlBadges(roles)||"")+'</div><div class="real-cards">'+cards+'</div><small>'+esc(result)+'</small></div>';
   }).join("");
   let status=m.status==="waiting"?"กำลังรอผู้เล่นคนที่ 2":m.status==="active"?"กำลังแข่งขัน":m.status==="completed"?"จบการแข่งขันแล้ว":m.status==="expired"?"ห้องหมดเวลารอและคืนเดิมพันแล้ว":m.status;
   let controls="";
