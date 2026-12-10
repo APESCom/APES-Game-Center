@@ -39,7 +39,7 @@
       if (isOwner && (node.id === "topAvatar" || node.id === "profileAvatar")) {
         const frame = document.createElement("img");
         frame.className = "apes-owner-frame-art";
-        frame.src = "assets/apes-owner-frame.svg?v=1";
+        frame.src = "assets/apes-owner-frame.webp?v=2";
         frame.alt = "APES OWNER";
         frame.setAttribute("aria-hidden", "true");
         node.append(frame);
