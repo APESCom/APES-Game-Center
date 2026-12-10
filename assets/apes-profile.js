@@ -246,6 +246,7 @@
       .order("created_at", { ascending: false }).range(offset, offset + pageSize - 1);
     if (error) throw error;
     const rows = posts || [];
+    if (offset === 0) container.replaceChildren();
     if (!rows.length && offset === 0) {
       container.replaceChildren(el("p", "apes-contact-empty", "เพื่อนคนนี้ยังไม่มีโพสต์ที่คุณสามารถดูได้"));
       return;
