@@ -163,7 +163,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 </div>
 <header><a class="brand" href="index.html">APES <span>GAME CENTER</span></a><nav class="nav"><a href="index.html">หน้าแรก</a><a href="games.html">รวมเกม</a><a href="othello.html">Othello</a></nav></header>
 <main>
-<section class="hero"><div class="kicker">APES CARD GAME • FREE PRACTICE</div><h1>🃏 POK <span>DENG</span> BATTLE</h1><p>ห้องฝึกฟรี 4 ที่นั่ง • คุณ 1 คน ปะทะ NEO AI 3 คน • ไพ่ 52 ใบ</p>
+<section class="hero"><div class="kicker">APES CARD GAME • GOLD ARENA</div><h1>🃏 POK <span>DENG</span> BATTLE</h1><p>เลือกห้องที่ต้องการเล่น • ห้องแข่งขัน Gold และห้องทดลองกับ NEO AI</p>
 </section>
 <section class="panel real-rooms" id="realRoomsPanel">
  <div class="real-kicker">APES GOLD ARENA • LIVE MULTIPLAYER</div>
@@ -196,6 +196,8 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
  <div id="realGameMessage" class="real-message">ห้องเงินจริงแยกบัญชีจากห้องทดลอง Gold Test อย่างเด็ดขาด</div>
  <div id="realCurrentMatch"></div>
 </section>
+<section class="panel practice-entry" id="practiceEntryPanel" style="margin-top:16px;text-align:center"><div class="real-kicker">APES LAB • PRACTICE MODE</div><h2 style="margin:6px 0;color:#ffe0a0">🧪 ห้องทดลองป๊อกเด้ง</h2><p class="note">ทดลองเล่นกับ NEO AI ด้วย Gold Test จำลอง ไม่ใช้เงินจริง และไม่เชื่อมกระเป๋าสมาชิก</p><button type="button" class="real-action" id="enterPracticeRoomBtn">เข้าห้องทดลอง</button></section>
+<div id="practiceRoomPanel" hidden>
 <section class="panel practice-wallet">
  <div><div class="note">GOLD TEST • เหรียญทองจำลองเฉพาะห้องทดสอบ AI</div><div class="practice-starting">ทุกที่นั่งเริ่มต้นที่ <strong>1,000</strong> 🟡</div></div>
  <div class="bet-control"><label for="betAmount">เดิมพัน Gold ต่อ AI แต่ละคน</label><select id="betAmount"><option value="10">10 Gold</option><option value="25">25 Gold</option><option value="50">50 Gold</option><option value="100">100 Gold</option></select></div>
@@ -223,7 +225,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 <div class="seat human-seat"><div class="seat-label">👤 YOU • ผู้เล่น</div><div id="playerCards" class="cards"></div><div class="score" id="playerScore">แต้ม: —</div><div class="seat-bankroll">Gold ของคุณ <strong id="playerBalance">1,000</strong> 🟡</div></div>
 </div>
 <div class="audio-controls" aria-label="ตั้งค่าเสียง"><span class="audio-label">🎧 GAME AUDIO</span><button type="button" id="musicBtn" class="btn secondary audio-btn" aria-pressed="true">♫ ดนตรี: เปิด</button><button type="button" id="soundBtn" class="btn secondary audio-btn" aria-pressed="true">🔊 เอฟเฟกต์: เปิด</button></div>
-<div class="actions"><div id="roundCountdown" class="countdown-chip" role="status" aria-live="polite">เตรียมเริ่มรอบแรกใน 6 วินาที</div><button id="drawBtn" class="btn secondary" disabled>จั่วใบที่ 3</button><button id="standBtn" class="btn secondary" disabled>พอ / อยู่</button></div>
+<div class="actions"><div id="roundCountdown" class="countdown-chip" role="status" aria-live="polite">กดเข้าห้องทดลองเพื่อเริ่มเกม</div><button id="drawBtn" class="btn secondary" disabled>จั่วใบที่ 3</button><button id="standBtn" class="btn secondary" disabled>พอ / อยู่</button></div><div style="display:flex;justify-content:center;margin-top:10px"><button type="button" class="btn secondary" id="leavePracticeRoomBtn">กลับหน้าห้องเลือก</button></div>
 <div id="gameStatus" class="status" role="status" aria-live="polite">กดเริ่มแจกไพ่เพื่อเล่นกับ NEO AI ทั้ง 3 คน</div>
 <div id="resultBanner" class="result-banner" aria-live="polite"><div class="result-title" id="resultTitle"></div><div class="result-sub" id="resultSub"></div></div>
 </section>
@@ -235,6 +237,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 <div class="rule"><b>การนับแต้ม</b>ไพ่ A นับ 1, ไพ่ 2–9 นับตามหน้า, 10/J/Q/K นับ 0 แล้วใช้เลขหลักหน่วย</div>
 <div class="rule"><b>ลำดับไพ่พิเศษ</b>ป๊อก 9/8 &gt; ตอง &gt; เรียงสี &gt; สองเด้ง &gt; สามเด้ง &gt; เรียง &gt; เซียน &gt; แต้มธรรมดา</div>
 </div><p class="note">เครดิตนี้อยู่ในหน่วยความจำของหน้าเกมเท่านั้น ไม่สร้างกระเป๋า ไม่บันทึกธุรกรรม ไม่ใช้บัญชีสมาชิก และไม่เกี่ยวข้องกับเหรียญทอง เหรียญเงิน หรือรางวัลใด ๆ</p></section>
+</div>
 </main>
 <script id="apesPokdengAppSource" type="text/plain">
 "use strict";
@@ -505,7 +508,23 @@ $("soundBtn").addEventListener("click",()=>{const on=AudioFX.toggleSfx();$("soun
 $("drawBtn").addEventListener("click",()=>{if(finished||player.length>=3)return;player.push(deck.pop());AudioFX.draw();render(false,"draw");$("drawBtn").disabled=true;finish();});
 $("standBtn").addEventListener("click",()=>{if(!finished){AudioFX.stand();finish();}});
 updateDeckCounter();
-scheduleNextRoundCountdown();
+let practiceRoomActive=false;
+$("enterPracticeRoomBtn").addEventListener("click",()=>{
+ if(practiceRoomActive)return;
+ practiceRoomActive=true;
+ $("practiceEntryPanel").hidden=true;
+ $("practiceRoomPanel").hidden=false;
+ $("gameStatus").textContent="เข้าสู่ห้องทดลองแล้ว • ใช้ Gold Test จำลองเท่านั้น";
+ scheduleNextRoundCountdown();
+});
+$("leavePracticeRoomBtn").addEventListener("click",()=>{
+ if(roundCountdownTimer){clearInterval(roundCountdownTimer);roundCountdownTimer=null;}
+ practiceRoomActive=false;
+ $("practiceRoomPanel").hidden=true;
+ $("practiceEntryPanel").hidden=false;
+ $("roundCountdown").classList.remove("counting");
+ $("roundCountdown").textContent="กดเข้าห้องทดลองเพื่อเริ่มเกม";
+});
 /* APES POK DENG REAL GOLD ROOMS — isolated from the Gold Test practice game. */
 (()=>{
  const $=id=>document.getElementById(id);
