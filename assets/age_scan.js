@@ -9,11 +9,17 @@
 
   async function check() {
     const { data, error } = await client.auth.getSession();
-    if (error || !data.session) return { eligible: false, reason: "authentication_required" };
+    if (error || !data.session) return {
+      eligible: false, age_eligible: false, pass_granted: false,
+      reason: "authentication_required"
+    };
     const response = await fetch(SUPABASE_URL + "/functions/v1/apes-age-gate", {
       method: "POST",
-      headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY,
-        Authorization: "Bearer " + data.session.access_token },
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_KEY,
+        Authorization: "Bearer " + data.session.access_token
+      },
       body: JSON.stringify({ action: "check" })
     });
     const result = await response.json().catch(() => ({}));
@@ -27,9 +33,46 @@
       birth_date_required: "บัญชีนี้ยังไม่มีข้อมูลวันเกิด กรุณาบันทึกวันเกิดในโปรไฟล์ APES",
       invalid_birth_date: "ข้อมูลวันเกิดไม่ถูกต้อง กรุณาตรวจสอบข้อมูลในโปรไฟล์ APES",
       minimum_age_not_met: "บัญชีนี้ยังไม่ผ่านเกณฑ์อายุ 35 ปีบริบูรณ์",
-      minimum_age_35_required: "บัญชีนี้ยังไม่ผ่านเกณฑ์อายุ 35 ปีบริบูรณ์"
+      minimum_age_35_required: "บัญชีนี้ยังไม่ผ่านเกณฑ์อายุ 35 ปีบริบูรณ์",
+      hidden_realm_pass_required: "คุณผ่านเกณฑ์อายุแล้ว แต่ต้องได้รับบัตรผ่านจากแอดมินก่อนจึงจะเข้าแดนลับแลได้"
     };
-    if (node) node.textContent = messages[reason] || "ตรวจสอบอายุไม่สำเร็จ กรุณาลองอีกครั้ง";
+    if (node) node.textContent = messages[reason] || "ตรวจสอบสิทธิ์ไม่สำเร็จ กรุณาลองอีกครั้ง";
+  }
+
+  function requestStatusText(status) {
+    if (status === "requested") return "ส่งคำขอแล้ว กรุณารอแอดมินสอบถามข้อมูลในแชท";
+    if (status === "info_collected") return "แอดมินกำลังตรวจสอบข้อมูลของคุณ";
+    if (status === "terms_sent") return "แอดมินส่งวัตถุประสงค์และกติกาแล้ว กรุณาอ่านในแชท";
+    if (status === "rejected") return "คำขอก่อนหน้านี้ไม่ได้รับอนุมัติ คุณสามารถติดต่อแอดมินเพื่อสอบถามได้";
+    return "คุณผ่านเกณฑ์อายุแล้ว กรุณาขอบัตรผ่านจากแอดมินแดนลับแล";
+  }
+
+  async function openRealmChat(button, status) {
+    if (!button) return;
+    button.disabled = true;
+    const original = button.textContent;
+    button.textContent = "กำลังเปิดแชท...";
+    try {
+      const { data, error } = await client.rpc("create_hidden_realm_access_request");
+      if (error) throw error;
+      if (data?.pass_granted) {
+        location.reload();
+        return;
+      }
+      if (!data?.conversation_id) throw new Error("hidden_realm_conversation_missing");
+      location.href = "messenger.html?conversation=" + encodeURIComponent(data.conversation_id);
+    } catch (error) {
+      const message = String(error?.message || "");
+      const friendly = {
+        authentication_required: "กรุณาเข้าสู่ระบบก่อนขอบัตรผ่าน",
+        birth_date_required: "กรุณาบันทึกวันเกิดในโปรไฟล์ก่อน",
+        minimum_age_35_required: "แดนลับแลเปิดสำหรับสมาชิกอายุ 35 ปีขึ้นไปเท่านั้น",
+        hidden_realm_admin_not_configured: "ยังไม่ได้กำหนดแอดมินแดนลับแล กรุณาติดต่อเจ้าของเว็บไซต์"
+      };
+      if (status) status.textContent = friendly[message] || "เปิดคำขอไม่สำเร็จ: " + message;
+      button.disabled = false;
+      button.textContent = original;
+    }
   }
 
   async function init() {
@@ -38,7 +81,10 @@
       menu.hidden = true;
       try {
         const result = await check();
-        menu.hidden = !result.eligible;
+        menu.hidden = !result.age_eligible;
+        menu.title = result.pass_granted
+          ? "เข้าแดนลับแล"
+          : "อายุผ่านเกณฑ์แล้ว — ต้องขอบัตรผ่านจากแอดมิน";
       } catch (error) {
         console.error("APES age scan:", error);
         menu.hidden = true;
@@ -51,32 +97,59 @@
     const status = document.getElementById("ageStatus") ||
       document.getElementById("apesPokdengAgeMessage");
     const content = document.getElementById("ageGatedContent");
+    const requestPanel = document.getElementById("realmPassPanel");
+    const requestButton = document.getElementById("realmPassRequestButton");
     const retry = document.getElementById("retryButton") ||
       document.getElementById("apesPokdengAgeRetry");
     const login = document.getElementById("apesPokdengAgeLogin");
     const overlay = document.getElementById("apesPokdengAgeGate");
+
+    if (requestButton) {
+      requestButton.addEventListener("click", () => openRealmChat(requestButton, status));
+    }
+
     const runCheck = async () => {
       if (content) content.hidden = true;
+      if (requestPanel) requestPanel.hidden = true;
       if (overlay) overlay.hidden = false;
       if (retry) retry.disabled = true;
       if (status) status.textContent = "กำลังตรวจสอบสิทธิ์สมาชิก APES…";
       try {
         const result = await check();
-        if (!result.eligible) {
+        if (!result.age_eligible) {
           showStatus(status, result.reason || "minimum_age_not_met");
           if (login) login.hidden = result.reason !== "authentication_required";
           return;
         }
+
         if (mode === "redirect") {
           location.replace("hidden-realm-games.html");
           return;
         }
+
+        if (mode === "catalogue" && !result.pass_granted) {
+          if (status) status.textContent = requestStatusText(result.request_status);
+          if (requestPanel) requestPanel.hidden = false;
+          if (requestButton) requestButton.textContent =
+            result.request_status && result.request_status !== "rejected"
+              ? "เปิดแชทกับแอดมิน"
+              : "ขอบัตรผ่านแดนลับแล";
+          if (overlay) overlay.hidden = true;
+          return;
+        }
+
+        if (!result.pass_granted) {
+          showStatus(status, "hidden_realm_pass_required");
+          return;
+        }
+
         if (mode === "catalogue") {
-          if (status) status.textContent = "ผ่านการตรวจสอบอายุแล้ว ยินดีต้อนรับสู่แดนลับแล";
+          if (status) status.textContent = "ตรวจสอบบัตรผ่านสำเร็จ ยินดีต้อนรับสู่แดนลับแล";
           if (content) content.hidden = false;
           if (overlay) overlay.hidden = true;
           return;
         }
+
         if (mode === "launch-script") {
           if (overlay) overlay.hidden = true;
           const source = document.getElementById("apesPokdengAppSource");
@@ -89,7 +162,7 @@
         }
       } catch (error) {
         console.error("APES age scan:", error);
-        if (status) status.textContent = "ตรวจสอบอายุไม่สำเร็จ กรุณาลองอีกครั้ง";
+        if (status) status.textContent = "ตรวจสอบสิทธิ์ไม่สำเร็จ กรุณาลองอีกครั้ง";
       } finally {
         if (retry) retry.disabled = false;
       }
