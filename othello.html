@@ -6,7 +6,9 @@
 <meta name="theme-color" content="#101827">
 <meta name="description" content="OTHELLO BATTLE — เกมโอเทลโลออนไลน์ 1 ต่อ 1 ของ APES GAME CENTER">
 <title>OTHELLO BATTLE | APES GAME CENTER</title>
+<link rel="stylesheet" href="assets/apes-insignia.css?v=1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/apes-insignia.js?v=1"></script>
 <style>
 :root{--bg:#0b1422;--panel:#142235;--panel2:#1b2b40;--line:#30445d;--green:#35d07f;--green2:#9bf0c0;--white:#f4f7fb;--muted:#a7b3c4;--red:#fb7185;--gold:#f5c85b}
 *{box-sizing:border-box}
@@ -528,6 +530,7 @@ async function refreshOnlinePlayers() {
   try {
     const result = await api("online_players");
     const root = $("onlinePlayers"); root.replaceChildren();
+    const playerInsignias = await window.apesInsignia?.loadForUsers(client, result.players.map(player => player.user_id));
     if (!result.players.length) {
       const empty = document.createElement("div"); empty.className = "empty";
       empty.textContent = "ขณะนี้ยังไม่มีสมาชิกออนไลน์ที่พร้อมแข่งขัน";
@@ -539,6 +542,11 @@ async function refreshOnlinePlayers() {
       const name = document.createElement("strong");
       const dot = document.createElement("span"); dot.className = "online-dot";
       name.append(dot, document.createTextNode(player.display_name));
+      const playerBadges = [];
+      const playerRole = playerInsignias?.web?.get(player.user_id);
+      if (playerRole) playerBadges.push(playerRole);
+      playerBadges.push(...(playerInsignias?.trophies?.get(player.user_id) || []));
+      window.apesInsignia?.appendBadges(name, playerBadges);
       const sub = document.createElement("small"); sub.textContent = "ออนไลน์ • มี Silver อย่างน้อย 2 • พร้อมแข่งขัน";
       info.append(name, sub);
       const button = document.createElement("button"); button.className = "primary"; button.textContent = "ท้าดวล";
