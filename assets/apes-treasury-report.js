@@ -32,9 +32,10 @@
       if(error)throw error;
       const totals=$("treasuryReportTotals");totals.replaceChildren();
       const pills=[
-        ["รายรับรวม",data.total_inflow_gold],
+        ["รายรับจากช่องทาง",data.total_inflow_gold],
         ["รายจ่ายรวม",data.total_outflow_gold],
-        ["สุทธิ",data.net_gold]
+        ["Gold ผลิตเข้าคลัง",data.treasury_minted_gold],
+        ["สุทธิในบัญชี",data.net_gold]
       ];
       for(const [label,value] of pills){
         const span=document.createElement("span");span.className="pill good";
