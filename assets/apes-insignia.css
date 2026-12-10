@@ -1,0 +1,17 @@
+.apes-insignia{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;margin-left:5px;padding:2px 5px 2px 3px;border:1px solid currentColor;border-radius:999px;background:rgba(5,17,11,.78);font-size:8px;font-weight:950;letter-spacing:.35px;line-height:1;white-space:nowrap;box-shadow:0 2px 8px #0005}
+.apes-insignia svg{width:15px;height:14px;display:block;flex:0 0 auto}
+.apes-insignia-label{display:inline-block}
+.apes-insignia-owner{color:#f5ce5c;background:rgba(72,48,9,.78)}
+.apes-insignia-executive{color:#c9e3f4;background:rgba(31,48,62,.86)}
+.apes-insignia-group-owner{color:#e9c45b;background:rgba(55,43,14,.72)}
+.apes-insignia-group-admin{color:#8fc7ed;background:rgba(22,46,64,.78)}
+.apes-insignia-trophy-1{color:#f4cb54;background:rgba(68,49,10,.82)}
+.apes-insignia-trophy-2{color:#d6e1e8;background:rgba(36,49,58,.82)}
+.apes-insignia-trophy-3{color:#d99b72;background:rgba(65,36,24,.82)}
+.apes-insignia-avatar{position:relative;overflow:visible!important}
+.apes-insignia-avatar-badge{position:absolute;right:-8px;top:-11px;margin:0;padding:2px;border-radius:50%;width:25px;height:22px;justify-content:center;box-shadow:0 2px 7px #0008}
+.apes-insignia-avatar-badge .apes-insignia-label{display:none}
+.apes-insignia-avatar-badge svg{width:19px;height:17px}
+.apes-insignia-avatar-owner{outline:2px solid rgba(245,206,92,.65);outline-offset:2px}
+.apes-insignia-avatar-executive{outline:2px solid rgba(201,227,244,.65);outline-offset:2px}
+.apes-insignia-avatar-group-owner,.apes-insignia-avatar-group-admin{outline:2px solid rgba(220,210,170,.5);outline-offset:2px}
