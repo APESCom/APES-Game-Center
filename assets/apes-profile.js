@@ -992,6 +992,7 @@
       return;
     }
     hideProfileLayer({ fromHistory: true });
+    if (listLayer) listLayer.hidden = true;
   });
   window.apesOpenMemberProfile = userId => {
     if (userId) openProfile(userId);
