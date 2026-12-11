@@ -474,7 +474,9 @@ Deno.serve(async (req: Request) => {
       const isObserver = !!observerSeat && observerRole.allowed && !isPlayer;
       if (!isPlayer && !isObserver) return reply({ error: "player_not_in_match" }, 403);
       const ids = (players || []).map((p) => p.user_id);
-      const { data: profiles, error: profileError } = await admin.from("profiles").select("id,display_name,username,avatar_url").in("id", ids);
+      const { data: profiles, error: profileError } = ids.length
+        ? await admin.from("profiles").select("id,display_name,username,avatar_url").in("id", ids)
+        : { data: [], error: null };
       if (profileError) throw profileError;
       const profileById = new Map((profiles || []).map((p) => [p.id, p]));
       const safePlayers = (players || []).map((p) => ({
