@@ -847,10 +847,17 @@ function animateDealerToss(mode=true){
  });
 }
 function updateDeckCounter(){const el=$("deckRemaining");if(el)el.textContent=deck.length+" ใบ";}
+function updatePracticeBetPreview(){
+ const bet=Number($("betAmount")?.value)||10;
+ document.querySelectorAll("[data-practice-bet]").forEach(el=>el.textContent=bet+" Gold");
+ const pot=$("practicePotPreview");
+ if(pot)pot.textContent=((PRACTICE_AI_COUNT+1)*bet).toLocaleString("en-US")+" Gold Test";
+}
 function renderBalances(){
  $("systemRevenue").textContent=systemRevenue.toFixed(1);
  $("playerBalance").textContent=playerBalance.toLocaleString("en-US");
  aiBalances.forEach((balance,i)=>$(AI_BALANCE_IDS[i]).textContent=balance.toLocaleString("en-US"));
+ updatePracticeBetPreview();
 }
 function render(showAll=false,dealAnimation=false){
  updateDeckCounter();
@@ -869,7 +876,7 @@ function render(showAll=false,dealAnimation=false){
 }
 function clearResultFx(){
  const table=document.querySelector(".table");
- table.className="table";
+ if(table)table.classList.remove("fx-pok9","fx-pok8","fx-triple","fx-straightFlush","fx-straight","fx-face","fx-win","fx-lose","fx-draw");
  document.querySelectorAll(".fx-particle").forEach(n=>n.remove());
  const banner=$("resultBanner");banner.className="result-banner";
 }
@@ -961,6 +968,7 @@ function finish(){
 function start(){
  try{
   currentBet=Number($("betAmount").value)||10;
+  updatePracticeBetPreview();
   const totalStake=currentBet*PRACTICE_AI_COUNT;
   if(playerBalance<=0){$("gameStatus").textContent="Gold Test หมดแล้ว ออกจากหน้าเกมแล้วเข้าใหม่เพื่อเริ่มต้น 1,000 Gold";$("gameStatus").className="status bad";$("roundCountdown").classList.remove("counting");$("roundCountdown").textContent="หยุดเล่น • Gold Test หมดแล้ว";return;}
   if(playerBalance<totalStake){$("gameStatus").textContent="Gold Test ไม่พอสำหรับเดิมพันรอบนี้ ต้องมีอย่างน้อย "+totalStake+" เหรียญ";$("gameStatus").className="status bad";$("roundCountdown").classList.remove("counting");$("roundCountdown").textContent="หยุดเล่น • เหรียญไม่พอ";return;}
@@ -998,6 +1006,8 @@ $("soundBtn").addEventListener("click",()=>{const on=AudioFX.toggleSfx();$("soun
 $("drawBtn").addEventListener("click",()=>{if(finished||player.length>=3)return;player.push(deck.pop());AudioFX.draw();render(false,"draw");$("drawBtn").disabled=true;finish();});
 $("standBtn").addEventListener("click",()=>{if(!finished){AudioFX.stand();finish();}});
 updateDeckCounter();
+$("betAmount").addEventListener("change",updatePracticeBetPreview);
+updatePracticeBetPreview();
 let practiceRoomActive=false;
 $("enterPracticeRoomBtn").addEventListener("click",()=>{
  if(practiceRoomActive)return;
