@@ -63,6 +63,29 @@
         <label for="address">ที่อยู่</label>
         <textarea id="address" name="address" maxlength="500" autocomplete="street-address" required placeholder="บ้านเลขที่ หมู่บ้าน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
       </div>
+      <div class="field full career-field">
+        <label for="occupationKey">อาชีพ <span>ไม่บังคับ</span></label>
+        <select id="occupationKey" name="occupation_key">
+          <option value="">ยังไม่ระบุอาชีพ / ข้ามไปก่อน</option>
+          <option value="doctor">แพทย์</option>
+          <option value="nurse">พยาบาล</option>
+          <option value="village_health_volunteer">อาสาสมัครสาธารณสุขประจำหมู่บ้าน (อสม.)</option>
+          <option value="teacher">ครู / อาจารย์</option>
+          <option value="farmer">เกษตรกร</option>
+          <option value="computer_technician">ช่างคอมพิวเตอร์</option>
+          <option value="electrician">ช่างไฟฟ้า</option>
+          <option value="mechanic">ช่างยนต์ / ช่างเครื่อง</option>
+          <option value="programmer">โปรแกรมเมอร์ / นักพัฒนาซอฟต์แวร์</option>
+          <option value="designer">นักออกแบบ / กราฟิก</option>
+          <option value="merchant">ค้าขาย / ธุรกิจส่วนตัว</option>
+          <option value="other">อาชีพอื่น ๆ</option>
+        </select>
+        <small>ผู้ที่ระบุอาชีพจะได้รับหมวกประจำอาชีพฟรี สามารถเปลี่ยนข้อมูลภายหลังได้</small>
+      </div>
+      <div class="field full" id="otherOccupationField" hidden>
+        <label for="occupationOther">ระบุอาชีพของคุณ</label>
+        <input id="occupationOther" name="occupation_other" type="text" maxlength="60" placeholder="กรอกอาชีพของคุณ">
+      </div>
       <div class="field">
         <label for="registerPassword">ตั้งรหัสผ่าน</label>
         <input id="registerPassword" name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="8 ตัวขึ้นไป: ตัวเล็ก ตัวใหญ่ และตัวเลข">
