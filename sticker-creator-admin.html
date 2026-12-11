@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07150f"><title>APES Sticker Creator Review</title><link rel="stylesheet" href="assets/apes-sticker-market.css?v=1"></head>
+<body><main class="market-wrap">
+<nav class="market-nav"><a class="market-brand" href="owner.html">APES<span> OWNER</span> · CREATOR REVIEW</a><div class="market-links"><a href="owner.html">Owner Center</a><a href="sticker-shop.html">Sticker Shop</a></div></nav>
+<section class="market-hero"><div class="eyebrow">OWNER MODERATION</div><h1>CREATOR APPLICATIONS</h1><p>ตรวจใบสมัครครีเอเตอร์สติกเกอร์ อนุมัติหรือปฏิเสธพร้อมบันทึกหมายเหตุ การอนุมัติจะเปิดสิทธิ์ให้ผู้สมัครสร้างชุดสติกเกอร์ฉบับร่างได้</p></section>
+<div id="reviewStatus" class="application-status">กำลังตรวจสอบสิทธิ์…</div><section id="applicationList" class="market-grid"></section>
+</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+(() => {
+"use strict";
+const client=window.supabase.createClient("https://kjnhcsyknsmaxvhylzup.supabase.co","sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq",{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
+const status=document.getElementById("reviewStatus"),list=document.getElementById("applicationList");
+const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
+async function init(){
+ const {data:{user}}=await client.auth.getUser();
+ if(!user){status.textContent="กรุณาเข้าสู่ระบบบัญชีแอดมิน APES";return;}
+ const {data:isAdmin,error:adminError}=await client.rpc("is_sticker_admin");
+ if(adminError||!isAdmin){status.textContent="หน้านี้สำหรับผู้ดูแลระบบ APES เท่านั้น";return;}
+ status.textContent="ตรวจสอบสิทธิ์แล้ว · กำลังโหลดใบสมัคร";
+ const {data:apps,error}=await client.from("sticker_creator_applications").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){status.textContent="โหลดใบสมัครไม่สำเร็จ";return;}
+ if(!apps?.length){status.textContent="ยังไม่มีใบสมัครครีเอเตอร์";return;}
+ const ids=[...new Set(apps.map(a=>a.user_id))];
+ const {data:profiles}=await client.from("profiles").select("id,display_name,username").in("id",ids);
+ const names={};(profiles||[]).forEach(p=>names[p.id]=p.display_name||p.username||"สมาชิก APES");
+ list.replaceChildren();
+ for(const app of apps){
+  const card=el("article","sticker-card"),body=el("div","sticker-card-body");
+  body.append(el("h3","",app.creator_name),el("p","", "สมาชิก: "+(names[app.user_id]||"สมาชิก APES")+" · สถานะ: "+app.status));
+  const details=el("div","");details.style.cssText="display:grid;gap:6px;margin:12px 0;color:#c7d9cc;font-size:12px;line-height:1.7;overflow-wrap:anywhere";
+  details.append(el("div","", "อีเมล: "+app.contact_email),el("div","", "โทร: "+(app.contact_phone||"-")+" · LINE: "+(app.line_id||"-")),el("div","", "Portfolio: "+(app.portfolio_url||"-")),el("div","", "ตัวอย่าง: "+(app.sample_work_url||"-")),el("div","", "แนะนำตัว: "+app.introduction));
+  const note=document.createElement("textarea");note.placeholder="หมายเหตุถึงผู้สมัคร (ถ้ามี)";note.value=app.review_note||"";note.style.cssText="width:100%;min-height:75px;margin:8px 0;background:#07170e;color:white;border:1px solid #395744;border-radius:10px;padding:10px";
+  const actions=el("div","sticker-actions");
+  const approve=el("button","","อนุมัติ"),reject=el("button","","ไม่อนุมัติ");approve.type=reject.type="button";
+  const review=async next=>{
+   approve.disabled=reject.disabled=true;
+   const {error}=await client.from("sticker_creator_applications").update({status:next,review_note:note.value.trim()||null,reviewed_by:user.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",app.id);
+   if(error){status.textContent="บันทึกไม่สำเร็จ: "+error.message;approve.disabled=reject.disabled=false;return;}
+   status.textContent="บันทึกผลการพิจารณาแล้ว";await init();
+  };
+  approve.addEventListener("click",()=>review("approved"));reject.addEventListener("click",()=>review("rejected"));
+  actions.append(approve,reject);body.append(details,note,actions);card.append(body);list.append(card);
+ }
+}
+init();
+})();
+</script></body></html>
