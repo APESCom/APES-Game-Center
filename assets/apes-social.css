@@ -1157,3 +1157,6 @@ body[data-apes-age-gate="realm-world"] .profile-avatar:not(.apes-owner-frame):no
 body[data-apes-age-gate="realm-world"] .apes-career-badge{
   border-color:#ffe5f5;background:linear-gradient(145deg,#ff70c8,#9f176c);box-shadow:0 2px 7px #000a,0 0 7px #ff4fbd66;
 }
+
+.apes-career-label{display:block;color:#a5e9bb;font-size:9px;line-height:1.4;font-weight:800;margin-top:2px;overflow-wrap:anywhere}
+body[data-apes-age-gate="realm-world"] .apes-career-label{color:#ffb5e6}
