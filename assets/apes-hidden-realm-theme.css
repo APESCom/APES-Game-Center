@@ -514,3 +514,88 @@ body[data-apes-theme="realm-gold"] .community-post-card .community-comment-list 
   body[data-apes-theme="realm-gold"] .brand-word{font-size:11px!important;letter-spacing:.7px}
   body[data-apes-theme="realm-gold"] .brand-word span{font-size:6.5px!important;letter-spacing:1.15px}
 }
+
+
+/* HIDDEN REALM — POK DENG SHOWCASE BOARD (left rail) */
+body[data-apes-theme="realm-gold"] .realm-pokdeng-board{
+  padding:15px 13px 14px!important;text-align:left!important;overflow:hidden;
+  border:1px solid rgba(255,224,151,.55)!important;border-radius:18px!important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,223,151,.16),transparent 38%),
+    linear-gradient(155deg,#32230f 0%,#171006 62%,#0c0804 100%)!important;
+  box-shadow:0 16px 40px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,242,205,.12)!important;
+}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-board-head{
+  display:flex;justify-content:space-between;align-items:center;gap:5px;
+}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-board .ad-label{
+  color:#e9c879;font-size:7px;letter-spacing:1.2px;
+}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-live{
+  display:inline-flex;align-items:center;gap:5px;color:#f4d992;
+  font-size:7px;font-weight:900;letter-spacing:.8px;white-space:nowrap;
+}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-live i{
+  width:6px;height:6px;border-radius:50%;background:#8be0a0;
+  box-shadow:0 0 8px #8be0a0;
+}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-board h3{
+  margin:11px 0 2px;color:#fff0bd;font-size:19px;font-weight:1000;
+  letter-spacing:1.3px;line-height:1.05;
+}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-board h3 em{
+  color:#e3b95e;font-style:normal;
+}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-caption{
+  margin:5px 0 12px;color:#cbb98d;font-size:9px;
+}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-table{
+  padding:10px 9px 8px;border:3px solid #7c5928;border-radius:48% / 22%;
+  background:
+    radial-gradient(ellipse at 50% 45%,rgba(51,133,83,.68),transparent 60%),
+    linear-gradient(145deg,#12462f,#08251a 75%);
+  box-shadow:inset 0 0 0 1px rgba(255,225,155,.38),inset 0 0 24px rgba(0,0,0,.38),0 8px 18px rgba(0,0,0,.32);
+}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-seats{
+  display:flex;justify-content:space-between;gap:8px;color:#d9e8d5;font-size:7px;font-weight:900;
+}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-hand{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:82px;padding:7px 0;
+}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-card{
+  display:flex;flex-direction:column;justify-content:space-between;
+  width:41px;height:58px;padding:5px;border-radius:6px;
+  background:linear-gradient(145deg,#fffef7,#e8e4d8);color:#17202a;
+  box-shadow:0 4px 9px rgba(0,0,0,.38);transform:rotate(-7deg);
+}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-card+ .realm-pokdeng-card{transform:rotate(7deg)}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-card b{font-size:18px;line-height:1}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-card span{align-self:flex-end;font-size:18px;line-height:1}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-card.red{color:#bf2937}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-pok{
+  color:#ffe7a0;font-size:11px;font-weight:1000;letter-spacing:.8px;
+  text-shadow:0 0 12px rgba(255,220,132,.35);
+}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-table-foot{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-top:5px;border-top:1px solid rgba(255,230,174,.18);
+  color:#e5cc8b;font-size:8px;
+}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-table-foot small{color:#bed2bb;font-size:7px}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-features{
+  display:flex;justify-content:space-between;gap:5px;margin:10px 0;color:#d7c391;font-size:7px;font-weight:800;
+}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-launch{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;padding:10px 8px;border:1px solid #ffe3a0;border-radius:10px;
+  background:linear-gradient(135deg,#fff0bd,#d9a541 52%,#99601a);
+  color:#281a05!important;font-size:10px;font-weight:1000;
+  box-shadow:0 5px 17px rgba(213,165,68,.2),inset 0 1px 0 rgba(255,255,255,.5);
+}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-launch b{font-size:13px}
+body[data-apes-theme="realm-gold"] .realm-pokdeng-launch:hover{filter:brightness(1.08);transform:translateY(-1px)}
+@media(max-width:760px){
+  body[data-apes-theme="realm-gold"] .realm-pokdeng-board{min-width:210px;max-width:270px;flex:1;padding:12px!important}
+  body[data-apes-theme="realm-gold"] .realm-pokdeng-board h3{font-size:17px}
+  body[data-apes-theme="realm-gold"] .realm-pokdeng-table{border-radius:20px}
+}
