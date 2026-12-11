@@ -1092,15 +1092,16 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
   .real-observer-room-row>span>b{font-size:13px;color:#f3f6fb}
   .real-observer-room-row small{font-size:11px;color:#9fb2c7}
   .real-observe-button{flex:0 0 auto;border:1px solid #8e784b;border-radius:8px;background:#26364a;color:#ffe1a0;padding:7px 10px;font-size:11px;font-weight:900;cursor:pointer}
-  .real-observers{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 10px;padding:7px 9px;border:1px solid #78633a;border-radius:9px;background:#1a2633}
-  .real-observers>small{font-size:10px;color:#e8c978;font-weight:900;letter-spacing:.3px}
-  .real-observer-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:999px;border:1px solid #a68d58;background:#101a24;color:#fff;font-size:10px}
-  .real-observer-pill .apes-insignia{margin:0;padding:1px 3px 1px 2px;font-size:0;gap:0}
-  .real-observer-pill .apes-insignia svg{width:14px;height:12px}
+  .real-observers{position:absolute;z-index:8;top:46px;right:14px;width:142px;max-width:30%;display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:7px;border:1px solid #b89552;border-radius:9px;background:linear-gradient(145deg,#10251fef,#081610f2);box-shadow:0 5px 14px #0008;pointer-events:none}
+  .real-observers>small{font-size:10px;color:#f0d28c;font-weight:900;letter-spacing:.3px;text-align:left}
+  .real-observer-pill{display:flex;align-items:center;gap:5px;min-width:0;padding:4px 5px;border:1px solid #8e784b;border-radius:6px;background:#0b1714;color:#fff;font-size:10px}
+  .real-observer-pill .apes-insignia{flex:0 0 auto;margin:0;padding:1px 2px;font-size:0;gap:0}
+  .real-observer-pill .apes-insignia svg{width:18px;height:16px}
   .real-observer-pill .apes-insignia-label{display:none}
-  .real-observer-pill b{font-size:10px}
-  .real-observer-pill em{font-size:9px;color:#e1ca91;font-style:normal}
+  .real-observer-pill b{font-size:10px;overflow-wrap:anywhere}
+  .real-observer-pill em{display:block;font-size:9px;color:#e1ca91;font-style:normal}
   .real-observer-view{border-color:#b28d49;box-shadow:inset 0 0 0 1px #b28d4930}
+  @media(max-width:760px){.casino-table-shell .real-observers{top:43px;right:7px;width:112px;max-width:34%;padding:5px;gap:4px}.casino-table-shell .real-observers>small{font-size:9px}.casino-table-shell .real-observer-pill{padding:3px;gap:3px}.casino-table-shell .real-observer-pill .apes-insignia svg{width:15px;height:14px}.casino-table-shell .real-observer-pill b{font-size:9px}.casino-table-shell .real-observer-pill em{font-size:8px}}
 
   .real-stake-setup-card .real-stake-input{margin-top:6px}
   .real-chat-panel{margin-top:14px;padding:12px;border:1px solid #425b72;border-radius:13px;background:#081522}
@@ -1862,8 +1863,8 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    return '<div class="real-seat casino-seat '+(p.is_me?"mine":"")+' seat-pos-'+seatNo+'"><div class="casino-player-profile"><div class="casino-avatar">'+avatar+'</div><div class="casino-player-copy"><b>'+esc(displayName)+(window.apesInsignia?.htmlBadges(roles)||"")+'</b><small>'+(p.is_me?"คุณ • ผู้เล่น":"ผู้เล่น")+'</small></div></div><div class="real-cards">'+cards+'</div><div class="casino-seat-footer"><span>'+esc(result)+'</span><b>'+money(m.stake)+' Gold</b></div></div>';
   }).join("");
   let status=m.status==="waiting"?"รอเริ่มเกม • ผู้เล่นสามารถกดเริ่มได้เมื่อมีอย่างน้อย 2 คน":m.status==="active"?"กำลังแข่งขัน":m.status==="completed"?"จบการแข่งขันแล้ว":m.status==="expired"?"ห้องหมดเวลารอและคืนเดิมพันแล้ว":m.status;
-  const observerBadges=(d.observers||[]).map(o=>'<span class="real-observer-pill">'+(window.apesInsignia?.htmlBadges([o.role_key])||"👑")+'<b>'+esc(o.display_name)+'</b><em>'+esc(o.role_label)+'</em></span>').join("");
-  const observerStrip=observerBadges?'<div class="real-observers"><small>👁 กำลังสังเกตการณ์</small>'+observerBadges+'</div>':"";
+  const observerBadges=(d.observers||[]).map(o=>'<div class="real-observer-pill">'+(window.apesInsignia?.htmlBadges([o.role_key])||"👑")+'<span><b>'+esc(o.display_name)+'</b><em>'+esc(o.role_label)+'</em></span></div>').join("");
+  const observerStrip=observerBadges?'<aside class="real-observers" aria-label="ผู้คุมห้อง"><small>ผู้คุม:</small>'+observerBadges+'</aside>':"";
   let controls="";
   if(isObserver){
     controls='<div class="real-controls"><button class="real-secondary" id="realLeaveObserver">ออกจากการสังเกตการณ์</button></div>';
