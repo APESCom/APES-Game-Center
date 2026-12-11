@@ -2,7 +2,7 @@ create or replace function public.is_sticker_admin()
 returns boolean
 language sql
 stable
-security definer
+security invoker
 set search_path = ''
 as $$
   select apes_internal.is_coin_admin();
