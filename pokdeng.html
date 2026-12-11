@@ -470,7 +470,7 @@ function finish(){
  $("gameStatus").className="status "+(net>0?"good":net<0?"bad":"");
  const best=results.reduce((a,b)=>b.cmp>a.cmp?b:a,results[0]);
  showResultFx(ph,best.info,best.cmp);
- $("resultTitle").textContent=wins===PRACTICE_AI_COUNT?"🏆 YOU WIN! ชนะ NEO AI":"🎉 YOU WIN THE ROUND!":losses>wins?"🤖 NEO AI TAKES THE ROUND":"🤝 ROUND DRAW";
+ $("resultTitle").textContent=wins>losses?"🏆 YOU WIN! ชนะ NEO AI":losses>wins?"🤖 NEO AI TAKES THE ROUND":"🤝 ROUND DRAW";
  $("resultSub").textContent="เดิมพันกับ NEO AI "+currentBet+" Gold Test • รับคืน "+payout.toFixed(1)+" Gold Test • ค่าระบบ "+totalFees.toFixed(1)+" • กำไรสุทธิ "+net.toFixed(1);
  AudioFX.reveal();AudioFX.result(effectSoundType(ph,best.info,best.cmp),best.cmp===0?null:best.cmp>0);
  $("drawBtn").disabled=true;$("standBtn").disabled=true;
