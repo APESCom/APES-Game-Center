@@ -18,9 +18,22 @@
   let lightbox = null;
   const PROFILE_ROUTE_PARAM = "apesProfile";
   const PROFILE_ID_PATTERN = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+  const profileStorageKey = () => "apes.profile.modal:" + window.location.pathname;
 
-  function readProfileRouteId() {
-    const id = new URL(window.location.href).searchParams.get(PROFILE_ROUTE_PARAM) || "";
+  function storeProfileRoute(userId) {
+    try { sessionStorage.setItem(profileStorageKey(), userId); } catch (_) {}
+  }
+
+  function removeStoredProfileRoute() {
+    try { sessionStorage.removeItem(profileStorageKey()); } catch (_) {}
+  }
+
+  function readProfileRouteId({ includeSession = true } = {}) {
+    const url = new URL(window.location.href);
+    let id = url.searchParams.get(PROFILE_ROUTE_PARAM) || "";
+    if (!id && includeSession) {
+      try { id = sessionStorage.getItem(profileStorageKey()) || ""; } catch (_) {}
+    }
     return PROFILE_ID_PATTERN.test(id) ? id : null;
   }
 
@@ -38,9 +51,11 @@
     };
     if (routeAlreadyActive) history.replaceState(nextState, "", url.href);
     else history.pushState(nextState, "", url.href);
+    storeProfileRoute(userId);
   }
 
   function clearProfileRoute({ goBack = false } = {}) {
+    removeStoredProfileRoute();
     const state = history.state && typeof history.state === "object" ? history.state : {};
     if (goBack && state.apesProfileRoute && state.apesProfilePushed) {
       history.back();
@@ -965,19 +980,20 @@
     const routeProfileId = readProfileRouteId();
     if (routeProfileId) {
       const state = history.state && typeof history.state === "object" ? history.state : {};
-      if (!state.apesProfileRoute) {
-        history.replaceState({
-          ...state,
-          apesProfileRoute: true,
-          apesProfileId: routeProfileId,
-          apesProfilePushed: false
-        }, "", window.location.href);
-      }
+      const url = new URL(window.location.href);
+      url.searchParams.set(PROFILE_ROUTE_PARAM, routeProfileId);
+      history.replaceState({
+        ...state,
+        apesProfileRoute: true,
+        apesProfileId: routeProfileId,
+        apesProfilePushed: state.apesProfileRoute ? Boolean(state.apesProfilePushed) : false
+      }, "", url.href);
+      storeProfileRoute(routeProfileId);
       await openProfile(routeProfileId, { skipRoute: true });
     }
   }
   window.addEventListener("popstate", event => {
-    const routeProfileId = readProfileRouteId();
+    const routeProfileId = readProfileRouteId({ includeSession: false });
     if (routeProfileId) {
       const state = event.state && typeof event.state === "object" ? event.state : {};
       if (!state.apesProfileRoute) {
@@ -991,6 +1007,7 @@
       openProfile(routeProfileId, { skipRoute: true });
       return;
     }
+    removeStoredProfileRoute();
     hideProfileLayer({ fromHistory: true });
     if (listLayer) listLayer.hidden = true;
   });
