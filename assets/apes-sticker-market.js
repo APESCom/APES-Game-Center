@@ -5,6 +5,7 @@
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
   });
+  window.apesStickerMarketClient = client;
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? "");
   const previewUrl = path => path ? client.storage.from("apes-sticker-previews").getPublicUrl(path).data.publicUrl : "";
