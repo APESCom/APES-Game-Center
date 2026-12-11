@@ -15,3 +15,24 @@
 .apes-insignia-avatar-owner{outline:2px solid rgba(245,206,92,.65);outline-offset:2px}
 .apes-insignia-avatar-executive{outline:2px solid rgba(201,227,244,.65);outline-offset:2px}
 .apes-insignia-avatar-group-owner,.apes-insignia-avatar-group-admin{outline:2px solid rgba(220,210,170,.5);outline-offset:2px}
+
+/* Role crowns and insignias stay icon-only; details appear on hover or tap. */
+.apes-insignia-label{display:none!important}
+[data-apes-tooltip]{position:relative;cursor:help}
+[data-apes-tooltip]::after{
+  content:attr(data-apes-tooltip);position:absolute;z-index:1200;left:50%;top:calc(100% + 9px);
+  transform:translate(-50%,-3px);width:max-content;max-width:min(250px,75vw);
+  padding:8px 10px;border:1px solid rgba(220,190,120,.55);border-radius:9px;
+  background:rgba(9,17,13,.97);color:#fff4d7;box-shadow:0 8px 24px #0009;
+  font:700 11px/1.55 system-ui,sans-serif;white-space:pre-line;text-align:left;overflow-wrap:anywhere;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .14s ease,transform .14s ease;
+}
+@media (hover:hover) and (pointer:fine){
+  [data-apes-tooltip]:hover::after,[data-apes-tooltip]:focus-visible::after{opacity:1;visibility:visible;transform:translate(-50%,0)}
+}
+[data-apes-tooltip].apes-tooltip-open::after{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.apes-insignia[data-apes-tooltip]::after{left:0;transform:translate(0,-3px)}
+@media (hover:hover) and (pointer:fine){
+  .apes-insignia[data-apes-tooltip]:hover::after,.apes-insignia[data-apes-tooltip]:focus-visible::after{transform:translate(0,0)}
+}
+.apes-insignia[data-apes-tooltip].apes-tooltip-open::after{transform:translate(0,0)}
