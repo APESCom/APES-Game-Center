@@ -216,6 +216,10 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "my_topup_orders") {
+      const { error: expireError } = await admin.from("coin_topup_orders")
+        .update({ status: "expired" })
+        .eq("user_id", user.id).eq("status", "pending_payment").lte("expires_at", new Date().toISOString());
+      if (expireError) throw expireError;
       const { data, error } = await admin.from("coin_topup_orders")
         .select("id,amount_thb,base_gold,bonus_gold,total_gold,status,created_at,expires_at,slip_submitted_at,reviewed_at,review_note")
         .eq("user_id", user.id).order("created_at", { ascending: false }).limit(20);
@@ -273,6 +277,10 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "owner_topup_dashboard") {
       if (!await requireTopupOwner()) return jsonResponse({ error: "owner_access_required" }, 403);
+      const { error: expireError } = await admin.from("coin_topup_orders")
+        .update({ status: "expired" })
+        .eq("status", "pending_payment").lte("expires_at", new Date().toISOString());
+      if (expireError) throw expireError;
       const [settingsResult, ordersResult] = await Promise.all([
         admin.from("coin_topup_settings").select("*").eq("id", 1).maybeSingle(),
         admin.from("coin_topup_orders")
@@ -320,7 +328,7 @@ Deno.serve(async (req: Request) => {
       const promptpayId = typeof body.promptpay_id === "string" ? body.promptpay_id.replace(/[^0-9]/g, "").slice(0, 30) : "";
       const instructions = typeof body.instructions === "string" ? body.instructions.trim().slice(0, 500) : "";
       if (typeof body.is_enabled !== "boolean") return jsonResponse({ error: "invalid_topup_enabled" }, 400);
-      if (body.is_enabled && method === "promptpay" && !/^\d{10,15}$/.test(promptpayId)) {
+      if (body.is_enabled && method === "promptpay" && ![10, 13, 15].includes(promptpayId.length)) {
         return jsonResponse({ error: "promptpay_id_required" }, 400);
       }
       if (body.is_enabled && method === "bank_transfer" && (!bankName || !accountName || !accountNumber)) {
