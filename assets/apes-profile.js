@@ -420,7 +420,7 @@
       const date = new Intl.DateTimeFormat("th-TH", { dateStyle: "medium", timeStyle: "short" })
         .format(new Date(post.created_at));
       card.append(el("small", "apes-profile-timeline-date", date));
-      if (post.body) card.append(el("p", "apes-profile-timeline-body", post.body));
+      if (post.body) card.append(window.apesCreateRichText?.(post.body, "apes-profile-timeline-body") || el("p", "apes-profile-timeline-body", post.body));
       const media = mediaByPost.get(post.id) || [];
       if (media.length) {
         const grid = el("div", "apes-profile-timeline-media");
@@ -486,7 +486,7 @@
         const card = el("article", "apes-profile-media-card");
         const date = new Intl.DateTimeFormat("th-TH", { dateStyle: "medium" }).format(new Date(post.created_at));
         card.append(el("small", "apes-profile-timeline-date", date));
-        if (post.body) card.append(el("p", "apes-profile-timeline-body", post.body));
+        if (post.body) card.append(window.apesCreateRichText?.(post.body, "apes-profile-timeline-body") || el("p", "apes-profile-timeline-body", post.body));
         if (kind === "videos") {
           const video = document.createElement("video");
           video.src = src; video.controls = true; video.playsInline = true; video.preload = "metadata";
