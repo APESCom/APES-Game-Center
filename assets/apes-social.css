@@ -1171,3 +1171,145 @@ body[data-apes-age-gate="realm-world"] .apes-career-label{color:#ffb5e6}
 .apes-profile-timeline-date{color:#68736b!important}
 .apes-profile-timeline-body{color:#171717!important}
 .apes-profile-timeline-live{color:#8a6415!important}
+
+
+/* APES rich links and YouTube video previews */
+.apes-rich-text{
+  display:block;
+  min-width:0;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  line-height:1.7;
+}
+.apes-rich-link{
+  color:#73dca0;
+  text-decoration:underline;
+  text-decoration-color:rgba(115,220,160,.5);
+  text-underline-offset:2px;
+  overflow-wrap:anywhere;
+}
+.apes-rich-link:hover{color:#b5f5ce}
+.apes-youtube-preview{
+  display:grid;
+  gap:9px;
+  width:min(100%,640px);
+  margin:10px 0;
+  padding:9px;
+  border:1px solid rgba(120,190,145,.26);
+  border-radius:13px;
+  background:rgba(4,18,10,.72);
+  white-space:normal;
+  overflow:hidden;
+}
+.apes-youtube-preview-link{
+  display:grid;
+  grid-template-columns:minmax(112px,38%) minmax(0,1fr);
+  align-items:center;
+  gap:12px;
+  min-width:0;
+  color:inherit;
+  text-decoration:none;
+}
+.apes-youtube-thumbnail{
+  position:relative;
+  display:block;
+  aspect-ratio:16/9;
+  min-width:0;
+  overflow:hidden;
+  border-radius:9px;
+  background:linear-gradient(135deg,#173e29,#07170f);
+}
+.apes-youtube-thumbnail img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.apes-youtube-thumbnail-fallback{background:linear-gradient(135deg,#173e29,#07170f)}
+.apes-youtube-play-icon{
+  position:absolute;
+  left:50%;
+  top:50%;
+  display:grid;
+  place-items:center;
+  width:38px;
+  height:28px;
+  transform:translate(-50%,-50%);
+  border-radius:9px;
+  background:#e62117;
+  color:#fff;
+  font-size:16px;
+  line-height:1;
+  box-shadow:0 3px 12px #0008;
+}
+.apes-youtube-details{
+  display:grid;
+  min-width:0;
+  gap:5px;
+}
+.apes-youtube-provider{
+  color:#ff8d88;
+  font-size:9px;
+  font-weight:950;
+  letter-spacing:1.1px;
+}
+.apes-youtube-title{
+  display:-webkit-box;
+  overflow:hidden;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  color:#f4fff7;
+  font-size:12px;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
+.apes-youtube-channel{
+  color:#a5c4af;
+  font-size:10px;
+  line-height:1.4;
+}
+.apes-youtube-open-label{
+  color:#7de0a7;
+  font-size:10px;
+  font-weight:850;
+}
+.apes-youtube-actions{display:flex;align-items:center;gap:8px}
+.apes-youtube-play-button{
+  min-height:32px;
+  padding:6px 10px;
+  border:1px solid rgba(75,227,148,.3);
+  border-radius:8px;
+  background:rgba(36,188,115,.12);
+  color:#a9f2c5;
+  font-size:10px;
+  font-weight:850;
+}
+.apes-youtube-play-button:hover{background:rgba(36,188,115,.22)}
+.apes-youtube-player{
+  position:relative;
+  width:100%;
+  aspect-ratio:16/9;
+  overflow:hidden;
+  border-radius:10px;
+  background:#000;
+}
+.apes-youtube-player[hidden]{display:none!important}
+.apes-youtube-player iframe{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  border:0;
+}
+.community-comment-rich-text{margin:4px 0 0;font-size:inherit}
+.community-comment-rich-text .apes-youtube-preview{max-width:420px;padding:7px}
+.community-comment-rich-text .apes-youtube-preview-link{grid-template-columns:minmax(96px,34%) minmax(0,1fr);gap:8px}
+.community-comment-rich-text .apes-youtube-title{font-size:10px;-webkit-line-clamp:2}
+.community-comment-rich-text .apes-youtube-channel,
+.community-comment-rich-text .apes-youtube-open-label{font-size:9px}
+.community-comment-rich-text .apes-youtube-play-button{min-height:29px;font-size:9px}
+@media(max-width:540px){
+  .apes-youtube-preview{padding:7px;gap:7px}
+  .apes-youtube-preview-link{grid-template-columns:minmax(100px,38%) minmax(0,1fr);gap:8px}
+  .apes-youtube-title{-webkit-line-clamp:3;font-size:11px}
+}
