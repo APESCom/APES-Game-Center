@@ -1593,10 +1593,21 @@ $("betAmount").addEventListener("change",updatePracticeBetPreview);
 updatePracticeBetPreview();
 const PRACTICE_ROOM_STORAGE_KEY="apesPokdengPracticeRoomActive";
 let practiceRoomActive=false;
+function savePracticeRoomState(active){
+ let saved=false;
+ try{if(active)localStorage.setItem(PRACTICE_ROOM_STORAGE_KEY,"1");else localStorage.removeItem(PRACTICE_ROOM_STORAGE_KEY);saved=true;}catch(_){}
+ try{if(active)sessionStorage.setItem(PRACTICE_ROOM_STORAGE_KEY,"1");else sessionStorage.removeItem(PRACTICE_ROOM_STORAGE_KEY);saved=true;}catch(_){}
+ return saved;
+}
+function hasSavedPracticeRoom(){
+ try{if(localStorage.getItem(PRACTICE_ROOM_STORAGE_KEY)==="1")return true;}catch(_){}
+ try{if(sessionStorage.getItem(PRACTICE_ROOM_STORAGE_KEY)==="1")return true;}catch(_){}
+ return false;
+}
 function enterPracticeRoom(restored=false){
  if(practiceRoomActive)return;
  practiceRoomActive=true;
- try{localStorage.setItem(PRACTICE_ROOM_STORAGE_KEY,"1");}catch(_){}
+ savePracticeRoomState(true);
  $("practiceEntryPanel").hidden=true;
  $("practiceRoomPanel").hidden=false;
  $("practiceStartBtn").hidden=false;
@@ -1609,8 +1620,12 @@ function enterPracticeRoom(restored=false){
   ?"กลับเข้าห้องแล้ว • เริ่มยอด Gold Test ใหม่ 1,000 เหรียญตามกติกาห้องฝึก"
   :"เข้าห้องทดลองแล้ว • กดเริ่มแจกไพ่เมื่อพร้อม";
 }
+function restorePracticeRoomIfNeeded(){
+ if(!practiceRoomActive&&hasSavedPracticeRoom())enterPracticeRoom(true);
+}
 $("enterPracticeRoomBtn").addEventListener("click",()=>enterPracticeRoom(false));
-try{if(localStorage.getItem(PRACTICE_ROOM_STORAGE_KEY)==="1")enterPracticeRoom(true);}catch(_){}
+restorePracticeRoomIfNeeded();
+window.addEventListener("pageshow",restorePracticeRoomIfNeeded);
 $("practiceStartBtn").addEventListener("click",()=>{
  if(!practiceRoomActive||!finished)return;
  $("practiceStartBtn").disabled=true;
@@ -1620,7 +1635,7 @@ $("practiceStartBtn").addEventListener("click",()=>{
 $("leavePracticeRoomBtn").addEventListener("click",()=>{
  if(roundCountdownTimer){clearInterval(roundCountdownTimer);roundCountdownTimer=null;}
  practiceRoomActive=false;
- try{localStorage.removeItem(PRACTICE_ROOM_STORAGE_KEY);}catch(_){}
+ savePracticeRoomState(false);
  $("practiceRoomPanel").hidden=true;
  $("practiceEntryPanel").hidden=false;
  $("roundCountdown").classList.remove("counting");
