@@ -10,7 +10,7 @@
   });
 
   const icons = {
-    friend_request: "👥", friend_accepted: "🤝", friend_declined: "👤",
+    friend_request: "👥", friend_accepted: "🤝", friend_declined: "👤", pokdeng_friend_invite: "🃏",
     message: "✉", post_comment: "💬", comment_reply: "↪",
     post_reaction: "♥", group_comment: "♧", group_reaction: "♥",
     new_follower: "＋", page_follower: "▣", group_join_request: "♧", group_join_approved: "✓", group_join_rejected: "×", page_comment: "▣", page_reaction: "♥", admin_gold_slip_review: "💳", gold_topup_paid: "✦", gold_topup_rejected: "⚠",
