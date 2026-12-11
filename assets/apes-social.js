@@ -20,9 +20,22 @@
   const initials = value => (String(value || "A").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("") || "A").toUpperCase();
   // Owner identity is shown only for the trusted immutable auth UUID.
   const APES_OWNER_USER_IDS = new Set(["619d5c69-c170-485b-917e-3fbdab96db39"]);
-  // Shared crown decorator for owner avatars in posts and comments.
+  // Special profile distinction: graduation honor frame is assigned to this exact member UUID.
+  const APES_GRADUATION_USER_IDS = new Set(["c229586c-9d29-4da4-9e97-d5332e295c16"]);
+  window.apesDecorateGraduationAvatar = (node, userId) => {
+    if (!node || !APES_GRADUATION_USER_IDS.has(String(userId || "")) || node.querySelector(".apes-graduation-mark")) return;
+    node.classList.add("apes-graduation-frame");
+    const mark = document.createElement("span");
+    mark.className = "apes-graduation-mark";
+    mark.setAttribute("aria-label", "บุคคลเกียรติยศด้านการศึกษา");
+    mark.innerHTML = '<svg viewBox="0 0 100 48" aria-hidden="true" focusable="false"><path d="M4 38 Q18 8 36 15 M96 38 Q82 8 64 15" fill="none" stroke="#D6A52E" stroke-width="4" stroke-linecap="round"/><path d="M10 34 Q19 18 30 20 M90 34 Q81 18 70 20" fill="none" stroke="#FFE7A0" stroke-width="2"/><path d="M50 2 L78 15 L50 28 L22 15 Z" fill="#171923" stroke="#F5D36A" stroke-width="2.5" stroke-linejoin="round"/><path d="M35 21 L35 31 Q50 39 65 31 L65 21" fill="#20212A" stroke="#D9AA38" stroke-width="2"/><path d="M78 15 L78 32" stroke="#E8BD4B" stroke-width="2.5"/><circle cx="78" cy="34" r="2.5" fill="#F5D36A"/><path d="M50 5 L56 14 L50 17 L44 14 Z" fill="#F8E5A2"/></svg>';
+    node.append(mark);
+  };
+  // Shared decorator used by feeds and member profile views.
   window.apesDecorateOwnerAvatar = (node, userId) => {
-    if (!node || !APES_OWNER_USER_IDS.has(String(userId || "")) || node.querySelector(".apes-owner-crown")) return;
+    if (!node) return;
+    window.apesDecorateGraduationAvatar(node, userId);
+    if (!APES_OWNER_USER_IDS.has(String(userId || "")) || node.querySelector(".apes-owner-crown")) return;
     node.classList.add("apes-owner-frame", "apes-owner-avatar-inline");
     const crown = document.createElement("span");
     crown.className = "apes-owner-crown";
@@ -60,6 +73,7 @@
         window.apesInsignia.decorateAvatar(node, "web_executive");
       }
 
+      if (currentUser?.id) window.apesDecorateGraduationAvatar?.(node, currentUser.id);
       if (isOwnerTarget) {
         const crown = document.createElement("span");
         crown.className = "apes-owner-crown";
