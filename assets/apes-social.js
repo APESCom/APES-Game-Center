@@ -51,8 +51,12 @@
     node.classList.add("apes-graduation-frame");
     const mark = document.createElement("span");
     mark.className = "apes-graduation-mark";
-    mark.setAttribute("aria-hidden", "true");
     mark.innerHTML = '<svg viewBox="0 0 64 44" aria-hidden="true" focusable="false"><path d="M3 13.5 32 2 61 13.5 32 25Z" fill="#171923" stroke="#D7A83A" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 19 16.8 28Q32 37 47.2 28L48 19 32 26Z" fill="#090B12" stroke="#C9972B" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 14.5 32 5 56 14.5" fill="none" stroke="#FFF0B1" stroke-width="1.2" stroke-linecap="round" opacity=".9"/><path d="M56 14.5Q58 17 57.5 21.5" fill="none" stroke="#F2C65D" stroke-width="1.8" stroke-linecap="round"/><circle cx="57.5" cy="22.5" r="1.8" fill="#FFE8A0" stroke="#9A6918" stroke-width=".8"/><path d="M57.5 24.2 55.5 32.5M57.5 24.2 57.5 34M57.5 24.2 59.5 32.5" fill="none" stroke="#E7B746" stroke-width="1.5" stroke-linecap="round"/><path d="M55.5 32.5 54.8 34.2M57.5 34 57.5 35.2M59.5 32.5 60.2 34.2" fill="none" stroke="#FFE49A" stroke-width="1" stroke-linecap="round"/></svg>';
+    if (window.apesInsignia?.bindTooltip) window.apesInsignia.bindTooltip(mark, "นักศึกษา VIP");
+    else {
+      mark.title = "นักศึกษา VIP";
+      mark.setAttribute("aria-label", "นักศึกษา VIP");
+    }
     node.append(mark);
   };
   // Shared decorator used by feeds and member profile views.
