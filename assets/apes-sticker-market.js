@@ -216,6 +216,36 @@
     const {data:application,error}=await client.from("sticker_creator_applications").select("status,creator_name").eq("user_id",user.id).eq("status","approved").maybeSingle();
     if(error || !application) { $("creatorStudioNotice").textContent="Creator Studio เปิดให้สมาชิกที่ผ่านการอนุมัติเป็นครีเอเตอร์แล้วเท่านั้น"; form.hidden=true; return; }
     $("creatorStudioNotice").textContent="ยินดีต้อนรับ "+application.creator_name+" · ส่งชุดสติกเกอร์เป็นฉบับร่างเพื่อให้ APES ตรวจสอบก่อนเผยแพร่";
+    const earnings=$("creatorEarnings");
+    if(earnings) {
+      const [{data:summary,error:summaryError},{data:wallet,error:walletError}] = await Promise.all([
+        client.rpc("get_my_sticker_creator_sales_summary"),
+        client.from("wallets").select("paid_balance").eq("user_id",user.id).maybeSingle()
+      ]);
+      if(summaryError || walletError) {
+        earnings.textContent="ยังโหลดสรุปรายได้ไม่สำเร็จ กรุณาลองใหม่ภายหลัง";
+      } else {
+        const row=Array.isArray(summary)?summary[0]:summary;
+        const stats=make("div","");
+        stats.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:10px";
+        const metric=(label,value)=>{
+          const box=make("div","");
+          box.style.cssText="padding:12px;border:1px solid #365541;border-radius:12px;background:#0c2115";
+          const small=make("div","",label);small.style.cssText="font-size:11px;color:#a9c5b0";
+          const strong=make("strong","",value);strong.style.cssText="display:block;margin-top:5px;font-size:20px;color:#f2d27a";
+          box.append(small,strong);stats.append(box);
+        };
+        metric("จำนวนยอดขาย",Number(row?.sales_count||0).toLocaleString("th-TH")+" ชุด");
+        metric("รายได้ครีเอเตอร์ 70%",Number(row?.creator_earnings_gold||0).toLocaleString("th-TH")+" Gold");
+        metric("Gold ในกระเป๋า",Number(wallet?.paid_balance||0).toLocaleString("th-TH")+" Gold");
+        earnings.replaceChildren(make("strong","","สรุปผลงานและรายได้"),stats);
+        if(row?.latest_sale_at) {
+          const latest=make("p","","ยอดขายล่าสุด: "+new Date(row.latest_sale_at).toLocaleString("th-TH"));
+          latest.style.cssText="margin:10px 0 0;color:#a9c5b0;font-size:12px";
+          earnings.append(latest);
+        }
+      }
+    }
     form.addEventListener("submit",async event=>{
       event.preventDefault();
       const submit=$("creatorPackSubmit"),message=$("creatorPackMessage");
