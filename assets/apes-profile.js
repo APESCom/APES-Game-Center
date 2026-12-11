@@ -172,7 +172,7 @@
   }
   async function getProfile(userId) {
     const { data, error } = await client.from("profiles")
-      .select("id,username,display_name,avatar_url,cover_url,created_at,display_name_changed_at")
+      .select("id,username,display_name,avatar_url,cover_url,created_at,display_name_changed_at,occupation_key,occupation_label")
       .eq("id", userId).maybeSingle();
     if (error) throw error;
     return data;
@@ -238,6 +238,88 @@
       container.append(row);
     });
   }
+  function careerSection(profile, ownProfile) {
+    const section = el("section", "apes-profile-career");
+    section.append(el("h3", "", "อาชีพ"));
+    const career = window.apesCareerDefinitions || {};
+    const selected = profile.occupation_key && career[profile.occupation_key]
+      ? career[profile.occupation_key] : null;
+    const details = el("div", "apes-profile-career-details");
+    if (selected) {
+      const icon = el("span", "apes-profile-career-icon", selected.icon);
+      const copy = el("div", "apes-profile-career-copy");
+      copy.append(
+        el("b", "", profile.occupation_label || selected.label),
+        el("small", "", "อาชีพที่สมาชิกระบุเอง · ยังไม่ใช่การรับรองคุณวุฒิ")
+      );
+      details.append(icon, copy);
+    } else {
+      details.append(el("p", "apes-contact-empty", ownProfile
+        ? "คุณยังไม่ได้ระบุอาชีพ เลือกได้ตามสมัครใจและรับหมวกอาชีพฟรี"
+        : "สมาชิกยังไม่ได้ระบุอาชีพ"));
+    }
+    section.append(details);
+    if (!ownProfile) return section;
+
+    const form = el("form", "apes-career-editor");
+    const label = el("label", "", "เลือกอาชีพ (ไม่บังคับ)");
+    const select = el("select");
+    select.name = "occupation_key";
+    const blank = el("option", "", "ยังไม่ระบุ / ลบข้อมูลอาชีพ");
+    blank.value = "";
+    select.append(blank);
+    Object.entries(career).forEach(([key, value]) => {
+      const option = el("option", "", value.label);
+      option.value = key;
+      option.selected = key === profile.occupation_key;
+      select.append(option);
+    });
+    const other = el("input");
+    other.type = "text";
+    other.maxLength = 60;
+    other.placeholder = "กรอกอาชีพของคุณ";
+    other.value = profile.occupation_key === "other" ? (profile.occupation_label || "") : "";
+    other.hidden = profile.occupation_key !== "other";
+    const save = el("button", "apes-career-save", "บันทึกอาชีพ");
+    save.type = "submit";
+    const status = el("small", "apes-career-editor-status", "หมวกอาชีพให้ฟรีเมื่อระบุอาชีพ");
+    label.append(select);
+    form.append(label, other, save, status);
+    select.addEventListener("change", () => {
+      other.hidden = select.value !== "other";
+      if (select.value !== "other") other.value = "";
+    });
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const key = select.value || null;
+      const occupationLabel = !key ? null
+        : key === "other" ? other.value.trim()
+        : career[key]?.label || null;
+      if (key === "other" && !occupationLabel) {
+        status.textContent = "กรุณาระบุอาชีพ หรือเลือกไม่ระบุ";
+        return;
+      }
+      save.disabled = true;
+      save.textContent = "กำลังบันทึก…";
+      status.textContent = "";
+      try {
+        const { error } = await client.from("profiles")
+          .update({ occupation_key: key, occupation_label: occupationLabel })
+          .eq("id", currentUser.id);
+        if (error) throw error;
+        await window.apesRefreshCareerAvatar?.();
+        notify("บันทึกข้อมูลอาชีพแล้ว");
+        await openProfile(currentUser.id);
+      } catch (error) {
+        status.textContent = "บันทึกไม่สำเร็จ: " + (error.message || "กรุณาลองอีกครั้ง");
+        save.disabled = false;
+        save.textContent = "ลองบันทึกอีกครั้ง";
+      }
+    });
+    section.append(form);
+    return section;
+  }
+
   async function loadProfileTimeline(userId, container, offset = 0) {
     const pageSize = 30;
     const { data: posts, error } = await client.from("community_feed_posts")
@@ -391,6 +473,7 @@
       const info = el("div", "apes-view-profile-info");
       const avatarNode = avatar(profile.avatar_url, name, "apes-view-avatar");
       window.apesDecorateGraduationAvatar?.(avatarNode, userId);
+      window.apesDecorateCareerAvatar?.(avatarNode, profile);
       if (profile.avatar_url) {
         const img = avatarNode.querySelector("img");
         img.dataset.apesPhoto = "1"; img.dataset.src = profile.avatar_url; img.dataset.alt = "รูปโปรไฟล์ " + name;
@@ -421,6 +504,7 @@
       contactDisplay(contactBox, contacts, own);
       section.append(contactBox);
       body.replaceChildren(cover, info, stats);
+      body.append(careerSection(profile, own));
       if (!own) {
         const actions = el("div", "apes-view-actions");
         const follow = el("button", "apes-follow-button", relation.following ? "กำลังติดตาม" : "＋ ติดตาม");
