@@ -359,3 +359,12 @@ body.messenger-page{background:radial-gradient(ellipse at 55% -15%,rgba(49,161,9
 
 /* Keep the request shortcuts directly beside the notification bell. */
 #apesNotificationsButton{margin-left:0!important}
+
+/* Hidden Realm member avatar frames use the realm's bright pink identity. */
+html.realm-messenger .mini-avatar,
+html.realm-messenger .chat-avatar,
+html.realm-messenger .conversation-avatar,
+html.realm-messenger .message-avatar{
+  border:2px solid #ff4fbd!important;
+  box-shadow:0 0 0 2px rgba(111,14,77,.68),0 0 9px rgba(255,79,189,.3)!important;
+}
