@@ -1103,6 +1103,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
   .real-observer-pill .apes-insignia svg{width:18px;height:16px}
   .real-observer-pill .apes-insignia-label{display:none}
   .real-observer-pill em{display:inline-block;font-size:10px;color:#f0d28c;font-style:normal;font-weight:900}
+  .real-observer-pill.real-observer-empty{min-height:38px;justify-content:center;color:#c9b783;border-style:dashed;background:#101a18;font-size:10px;font-weight:800;letter-spacing:.2px}
   .real-observer-view{border-color:#b28d49;box-shadow:inset 0 0 0 1px #b28d4930}
   @media(max-width:760px){.casino-table-shell .real-observers{top:6px;max-width:82%;gap:3px;padding:3px 5px}.casino-table-shell .real-observer-pill{gap:3px;padding:2px 4px}.casino-table-shell .real-observer-pill .apes-insignia svg{width:15px;height:14px}.casino-table-shell .real-observer-pill em{font-size:9px}}
 
@@ -1893,7 +1894,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   }).join("");
   let status=m.status==="waiting"?"รอเริ่มเกม • ผู้เล่นสามารถกดเริ่มได้เมื่อมีอย่างน้อย 2 คน":m.status==="active"?"กำลังแข่งขัน":m.status==="completed"?"จบการแข่งขันแล้ว":m.status==="expired"?"ห้องหมดเวลารอและคืนเดิมพันแล้ว":m.status;
   const observerBadges=(d.observers||[]).map(o=>'<div class="real-observer-pill"><span class="real-observer-crown">'+(window.apesInsignia?.htmlBadges([o.role_key])||"👑")+'</span><em>ผู้คุม: '+esc(o.role_label)+'</em></div>').join("");
-  const observerStrip=observerBadges?'<aside class="real-observers" aria-label="ผู้คุมห้อง">'+observerBadges+'</aside>':"";
+  const observerStrip='<aside class="real-observers" aria-label="ผู้คุมห้อง">'+(observerBadges||'<div class="real-observer-pill real-observer-empty">ที่นั่งผู้คุม</div>')+'</aside>';
   let controls="";
   if(isObserver){
     controls='<div class="real-controls"><button class="real-secondary" id="realLeaveObserver">ออกจากการสังเกตการณ์</button></div>';
