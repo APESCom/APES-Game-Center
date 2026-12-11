@@ -9,6 +9,7 @@
   const $ = id => document.getElementById(id);
   let currentUser = null;
   let currentWebRole = null;
+  let currentOccupationProfile = null;
   let toastTimer = null;
   const toast = message => {
     const node = $("toast");
@@ -20,6 +21,22 @@
   const initials = value => (String(value || "A").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("") || "A").toUpperCase();
   // Owner identity is shown only for the trusted immutable auth UUID.
   const APES_OWNER_USER_IDS = new Set(["619d5c69-c170-485b-917e-3fbdab96db39"]);
+  const APES_CAREER_DEFINITIONS = {"doctor":{"icon":"⚕","label":"แพทย์"},"nurse":{"icon":"🩺","label":"พยาบาล"},"village_health_volunteer":{"icon":"♥","label":"อาสาสมัครสาธารณสุขประจำหมู่บ้าน (อสม.)"},"teacher":{"icon":"📚","label":"ครู / อาจารย์"},"farmer":{"icon":"🌾","label":"เกษตรกร"},"computer_technician":{"icon":"🖥","label":"ช่างคอมพิวเตอร์"},"electrician":{"icon":"⚡","label":"ช่างไฟฟ้า"},"mechanic":{"icon":"🔧","label":"ช่างยนต์ / ช่างเครื่อง"},"programmer":{"icon":"⌨","label":"โปรแกรมเมอร์ / นักพัฒนาซอฟต์แวร์"},"designer":{"icon":"🎨","label":"นักออกแบบ / กราฟิก"},"merchant":{"icon":"🛍","label":"ค้าขาย / ธุรกิจส่วนตัว"},"other":{"icon":"💼","label":"อาชีพอื่น ๆ"}};
+  window.apesDecorateCareerAvatar = (node, profile) => {
+    if (!node || !profile?.occupation_key || node.querySelector(".apes-career-badge")) return;
+    const career = APES_CAREER_DEFINITIONS[profile.occupation_key];
+    if (!career) return;
+    const label = String(profile.occupation_label || career.label).trim();
+    if (!label) return;
+    node.classList.add("apes-career-avatar");
+    const badge = document.createElement("span");
+    badge.className = "apes-career-badge";
+    badge.textContent = career.icon;
+    badge.title = "สมาชิกระบุอาชีพ: " + label + " · ยังไม่ใช่การรับรองคุณวุฒิ";
+    badge.setAttribute("aria-label", badge.title);
+    node.append(badge);
+  };
+  window.apesCareerDefinitions = APES_CAREER_DEFINITIONS;
   // Special profile distinction: graduation honor frame is assigned to this exact member UUID.
   const APES_GRADUATION_USER_IDS = new Set(["c229586c-9d29-4da4-9e97-d5332e295c16"]);
   window.apesDecorateGraduationAvatar = (node, userId) => {
@@ -73,7 +90,10 @@
         window.apesInsignia.decorateAvatar(node, "web_executive");
       }
 
-      if (node.id !== "composerAvatar" && currentUser?.id) window.apesDecorateGraduationAvatar?.(node, currentUser.id);
+      if (node.id !== "composerAvatar" && currentUser?.id) {
+        window.apesDecorateGraduationAvatar?.(node, currentUser.id);
+        window.apesDecorateCareerAvatar?.(node, currentOccupationProfile);
+      }
       if (isOwnerTarget) {
         const crown = document.createElement("span");
         crown.className = "apes-owner-crown";
@@ -116,6 +136,8 @@
       if (!roleResponse.error) currentWebRole = (roleResponse.data || []).some(row => row.role_key === "web_owner")
         ? "web_owner" : (roleResponse.data || []).some(row => row.role_key === "executive") ? "executive" : null;
     } catch (roleError) { console.warn("APES web role lookup:", roleError); }
+    const profileResponse = await client.from("profiles").select("occupation_key,occupation_label").eq("id", user.id).maybeSingle();
+    if (!profileResponse.error) currentOccupationProfile = profileResponse.data || null;
     const name = user.user_metadata?.display_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "สมาชิก APES";
     $("topName").textContent = name;
     $("leftName").textContent = name;
