@@ -22,7 +22,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.room{border:1px solid #4a6078;border-radius:13px;padding:15px;background:#0d1a2a;text-align:center}.room strong{display:block;font-size:26px;color:var(--gold);margin:5px}.room small{color:var(--muted)}.room button{margin-top:10px;width:100%;padding:10px;border:1px solid #52677e;border-radius:8px;background:#26384e;color:#aab8c8;font-weight:800}
 .table{background:radial-gradient(ellipse at center,#17613f,#0b3a2b 65%,#08251d);border:8px solid #583c27;border-radius:25px;padding:clamp(14px,3vw,25px);box-shadow:inset 0 0 0 2px #b28a55,0 15px 35px #0005}
 .seat{min-height:128px;text-align:center;padding:8px}.seat-label{font-size:12px;color:#d2e9dc;font-weight:800;letter-spacing:1px}.cards{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;min-height:98px;margin:10px 0}
-.card{width:67px;height:94px;background:#fff;border-radius:9px;color:#182334;box-shadow:0 5px 12px #0005;display:flex;flex-direction:column;justify-content:space-between;padding:7px;font-weight:900;text-align:left;backface-visibility:hidden}.card.red{color:#d83242}.card .rank{font-size:22px}.card .suit{font-size:23px;align-self:flex-end}.card.back{background-color:#123b30;background-image:url("assets/apes-monkey.svg"),repeating-linear-gradient(45deg,#174a3b 0 5px,#1d5946 5px 7px);background-size:58% 58%,12px 12px;background-position:center;background-repeat:no-repeat,repeat;border:3px solid #e7c875;box-shadow:inset 0 0 0 2px #f8e7b455,0 5px 12px #0005}
+.card{width:67px;height:94px;background:#fff;border-radius:9px;color:#182334;box-shadow:0 5px 12px #0005;display:flex;flex-direction:column;justify-content:space-between;padding:7px;font-weight:900;text-align:left;backface-visibility:hidden}.card.red{color:#d83242}.card .rank{font-size:22px}.card .suit{font-size:23px;align-self:flex-end}.deal-in-progress .card{visibility:hidden!important}.deal-flight-card{isolation:isolate;contain:paint}.card.back{background-color:#123b30;background-image:url("assets/apes-monkey.svg"),repeating-linear-gradient(45deg,#174a3b 0 5px,#1d5946 5px 7px);background-size:58% 58%,12px 12px;background-position:center;background-repeat:no-repeat,repeat;border:3px solid #e7c875;box-shadow:inset 0 0 0 2px #f8e7b455,0 5px 12px #0005}
 
 .score{font-size:13px;color:#e6f5ec}.score b{font-size:22px;color:var(--gold);margin-left:5px}
 .middle{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;color:#d2e9dc;font-size:12px;border-top:1px solid #ffffff25;border-bottom:1px solid #ffffff25;padding:9px}
@@ -1412,7 +1412,9 @@ function dealOffsetInSeat(el,dx,dy){
 }
 function animateDealerToss(mode=true){
  const source=document.querySelector("#practiceRoomPanel .casino-deck-launch .deck-launch");
- if(!source)return;
+ const roots=["playerCards",...AI_CARD_IDS].map(id=>$(id)).filter(Boolean);
+ const clearLocks=()=>roots.forEach(root=>root.classList.remove("deal-in-progress"));
+ if(!source){clearLocks();return;}
  const sr=source.getBoundingClientRect();
  const sx=sr.left+sr.width/2,sy=sr.top+sr.height/2;
  const targets=[];
@@ -1431,24 +1433,31 @@ function animateDealerToss(mode=true){
   });
  }
  const reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- if(reduceMotion||typeof Element.prototype.animate!=="function")return;
+ if(reduceMotion||typeof Element.prototype.animate!=="function"){clearLocks();return;}
+ if(!targets.length){clearLocks();return;}
+ let remaining=targets.length;
+ const complete=()=>{remaining--;if(remaining<=0)clearLocks();};
  targets.forEach(({el,delay})=>{
   const r=el.getBoundingClientRect();
   const dx=r.left+r.width/2-sx,dy=r.top+r.height/2-sy;
-  // The flight is always the same face-down card back. The real card and its
-  // value are already fixed in the game state; animation never draws or changes a card.
+  // A standalone card-back overlay: no face/rank DOM or .card face styling can leak into flight.
   const flight=document.createElement("div");
-  flight.className="card back deal-flight-card";
+  flight.className="deal-flight-card";
   flight.setAttribute("aria-hidden","true");
+  flight.textContent="🐒";
   flight.style.cssText=[
    "position:fixed","left:"+(sx-r.width/2)+"px","top:"+(sy-r.height/2)+"px",
    "width:"+r.width+"px","height:"+r.height+"px","box-sizing:border-box","margin:0",
-   "z-index:9999","pointer-events:none","padding:0","transform:translate3d(0,0,0) rotate(-12deg) scale(.88)",
+   "z-index:99999","pointer-events:none","display:grid","place-items:center",
+   "font-size:"+Math.max(15,Math.round(r.width*.42))+"px",
+   "color:#ffe6a0","background-color:#123b30",
+   "background-image:repeating-linear-gradient(45deg,#174a3b 0 5px,#1d5946 5px 7px)",
+   "border:3px solid #e7c875","border-radius:7px",
+   "box-shadow:inset 0 0 0 2px #f8e7b455,0 5px 12px #0008",
+   "transform:translate3d(0,0,0) rotate(-12deg) scale(.88)",
    "transform-origin:50% 50%","will-change:transform,opacity","backface-visibility:hidden"
   ].join(";");
   document.body.appendChild(flight);
-  const wasFaceDown=el.classList.contains("back");
-  el.style.visibility="hidden";
   const animation=flight.animate([
    {transform:"translate3d(0,0,0) rotate(-12deg) scale(.88)",opacity:1,offset:0},
    {transform:"translate3d("+(dx*.5)+"px,"+(dy*.5-42)+"px,0) rotate("+(dx>=0?6:-6)+"deg) scale(1.04)",opacity:1,offset:.58},
@@ -1456,16 +1465,17 @@ function animateDealerToss(mode=true){
   ],{duration:640,delay,easing:"cubic-bezier(.18,.72,.2,1)",fill:"forwards"});
   const reveal=()=>{
    flight.remove();
-   if(!el.isConnected)return;
-   el.style.visibility="";
-   // Only face-up cards turn over after reaching the hand. Face-down AI cards stay hidden.
-   if(!wasFaceDown){
-    el.animate(
-     [{transform:"perspective(700px) rotateY(88deg)",opacity:.75},
-      {transform:"perspective(700px) rotateY(0deg)",opacity:1}],
-     {duration:190,easing:"ease-out"}
-    );
+   if(el.isConnected){
+    el.style.visibility="";
+    if(!el.classList.contains("back")){
+     el.animate(
+      [{transform:"perspective(700px) rotateY(88deg)",opacity:.75},
+       {transform:"perspective(700px) rotateY(0deg)",opacity:1}],
+      {duration:190,easing:"ease-out"}
+     );
+    }
    }
+   complete();
   };
   animation.onfinish=reveal;
   animation.oncancel=reveal;
@@ -1489,7 +1499,10 @@ function render(showAll=false,dealAnimation=false){
  renderCards("playerCards",player,false);
  const aiIds=AI_CARD_IDS;
  aiHands.forEach((hand,i)=>renderCards(aiIds[i],hand,!showAll));
- if(dealAnimation)requestAnimationFrame(()=>requestAnimationFrame(()=>animateDealerToss(dealAnimation)));
+ if(dealAnimation){
+  ["playerCards",...aiIds].forEach(id=>$(id)?.classList.add("deal-in-progress"));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>animateDealerToss(dealAnimation)));
+ }
  if(showAll){
   const all=[["playerCards",player],...aiHands.map((h,i)=>[aiIds[i],h])];
   all.forEach(([id,hand])=>{if(handInfo(hand).type!=="normal")$(id).querySelectorAll(".card").forEach(c=>c.classList.add("special-card"));});
