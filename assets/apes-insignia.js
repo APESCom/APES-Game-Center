@@ -67,7 +67,8 @@
     }
   });
   function createBadge(roleKey, titleSuffix, profile) {
-    const def = DEFINITIONS[roleKey];
+    const normalizedRoleKey = roleKey === "executive" ? "web_executive" : roleKey;
+    const def = DEFINITIONS[normalizedRoleKey];
     if (!def) return null;
     const badge = document.createElement("span");
     badge.className = "apes-insignia apes-insignia-" + def.cls;
@@ -87,14 +88,20 @@
       const roleKey = typeof item === "string" ? item : item?.role_key;
       if (!roleKey || seen.has(roleKey)) return;
       seen.add(roleKey);
-      const badge = createBadge(roleKey, typeof item === "object" ? item.competition_key : "", profile);
+      const suffixes = [];
+      if (typeof item === "object") {
+        if (item.competition_key) suffixes.push(item.competition_key);
+        if (item.vip) suffixes.push("VIP");
+      }
+      const badge = createBadge(roleKey, suffixes.join(" · "), profile);
       if (badge) target.append(badge);
     });
   }
   function decorateAvatar(target, roleKey, profile) {
-    if (!target || !DEFINITIONS[roleKey]) return;
-    target.classList.add("apes-insignia-avatar", "apes-insignia-avatar-" + DEFINITIONS[roleKey].cls);
-    const badge = createBadge(roleKey, "", profile);
+    const normalizedRoleKey = roleKey === "executive" ? "web_executive" : roleKey;
+    if (!target || !DEFINITIONS[normalizedRoleKey]) return;
+    target.classList.add("apes-insignia-avatar", "apes-insignia-avatar-" + DEFINITIONS[normalizedRoleKey].cls);
+    const badge = createBadge(normalizedRoleKey, profile?.vip ? "VIP" : "", profile);
     if (badge) { badge.classList.add("apes-insignia-avatar-badge"); target.append(badge); }
   }
   function htmlBadges(roleKeys) {
@@ -104,14 +111,17 @@
   }
   async function loadForUsers(client, userIds) {
     const ids = [...new Set((userIds || []).filter(Boolean))];
-    const result = { web: new Map(), trophies: new Map() };
+    const result = { web: new Map(), trophies: new Map(), vip: new Set() };
     if (!client || !ids.length) return result;
     const [web, trophies] = await Promise.all([
-      client.from("apes_web_insignias").select("user_id,role_key").in("user_id", ids),
+      client.from("apes_web_insignias").select("user_id,role_key,assigned_by").in("user_id", ids),
       client.from("apes_trophy_holders_public").select("user_id,placement,competition_key").in("user_id", ids)
     ]);
     if (web.error) console.warn("APES web insignias:", web.error);
-    else (web.data || []).forEach(row => result.web.set(row.user_id, row.role_key));
+    else (web.data || []).forEach(row => {
+      result.web.set(row.user_id, row.role_key);
+      if (row.role_key !== "web_owner" && row.assigned_by) result.vip.add(row.user_id);
+    });
     if (trophies.error) console.warn("APES trophy insignias:", trophies.error);
     else (trophies.data || []).forEach(row => {
       if (!result.trophies.has(row.user_id)) result.trophies.set(row.user_id, []);
