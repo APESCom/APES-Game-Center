@@ -73,9 +73,12 @@
         actions.append(btn);
       } else {
         const owned = ownedPackIds.has(pack.id);
-        const btn = make("button","",owned ? "เปิดชุดที่ซื้อแล้ว" : "ซื้อชุด "+Number(pack.price_gold).toLocaleString("th-TH")+" Gold");
+        const ownPack = Boolean(currentUser && pack.creator_id === currentUser.id);
+        const btn = make("button","",ownPack ? "ผลงานของคุณ" : owned ? "เปิดชุดที่ซื้อแล้ว" : "ซื้อชุด "+Number(pack.price_gold).toLocaleString("th-TH")+" Gold");
         btn.type="button";
-        if (owned) {
+        if (ownPack) {
+          btn.disabled=true;
+        } else if (owned) {
           btn.addEventListener("click",()=>openPack(pack));
         } else {
           btn.addEventListener("click",async()=>{
