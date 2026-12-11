@@ -48,17 +48,24 @@ Deno.serve(async (req: Request) => {
     if (authError || !authData.user) return reply({ error: "invalid_session" }, 401);
     const user = authData.user;
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const ageCheck = await checkPlayerAge35(admin, user.id);
-    if (!ageCheck.allowed) return reply({ error: ageCheck.reason, minimum_age: 35 }, 403);
-    const observerRole = await getPokdengObserverRole(admin, user.id);
-    if (!observerRole.allowed) {
-      const { data: realmPass, error: realmPassError } = await admin.from("hidden_realm_passes")
-        .select("id").eq("user_id", user.id).eq("is_active", true).maybeSingle();
-      if (realmPassError) throw realmPassError;
-      if (!realmPass) return reply({ error: "hidden_realm_pass_required", minimum_age: 35 }, 403);
-    }
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || "");
+    const observerRole = await getPokdengObserverRole(admin, user.id);
+    const observerOnlyActions = ["lobby", "observe", "observer_ping", "observer_leave", "state"];
+    const privilegedObserverRequest = observerRole.allowed && observerOnlyActions.includes(action);
+
+    // Owners, executives and authorized admins may inspect rooms without age/pass checks.
+    // All non-observer actions retain the normal age and Hidden Realm pass requirements.
+    if (!privilegedObserverRequest) {
+      const ageCheck = await checkPlayerAge35(admin, user.id);
+      if (!ageCheck.allowed) return reply({ error: ageCheck.reason, minimum_age: 35 }, 403);
+      if (!observerRole.allowed) {
+        const { data: realmPass, error: realmPassError } = await admin.from("hidden_realm_passes")
+          .select("id").eq("user_id", user.id).eq("is_active", true).maybeSingle();
+        if (realmPassError) throw realmPassError;
+        if (!realmPass) return reply({ error: "hidden_realm_pass_required", minimum_age: 35 }, 403);
+      }
+    }
 
     if (action === "presence_heartbeat") {
       const now = new Date().toISOString();
@@ -94,8 +101,7 @@ Deno.serve(async (req: Request) => {
       .eq("user_id", user.id)
       .maybeSingle();
     if (accessError) throw accessError;
-    const observerOnlyActions = ["lobby", "observe", "observer_ping", "observer_leave", "state"];
-    if (!accessRow && !(observerRole.allowed && observerOnlyActions.includes(action))) {
+    if (!accessRow && !privilegedObserverRequest) {
       return reply({ error: "invite_required" }, 403);
     }
 
