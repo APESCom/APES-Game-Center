@@ -3,6 +3,18 @@
 <body><main class="market-wrap">
 <nav class="market-nav"><a class="market-brand" href="sticker-shop.html">APES<span> ONE</span> · CREATOR STUDIO</a><div class="market-links"><a href="sticker-shop.html">ร้านสติกเกอร์</a><a href="sticker-creator.html">ข้อมูลครีเอเตอร์</a></div></nav>
 <section class="market-form-card"><div class="eyebrow">CREATE • UPLOAD • SUBMIT</div><h1>สร้างชุดสติกเกอร์ของคุณ</h1><p>อัปโหลดสติกเกอร์แยกเป็นภาพแต่ละตัว ไม่ใช้ Sprite Sheet รวม รองรับ PNG, WEBP และ GIF ไฟล์ละไม่เกิน 1 MB จำนวน 1–40 ภาพต่อชุด ทีมงาน APES จะตรวจสอบก่อนเผยแพร่</p>
+
+<div class="application-status" aria-label="คู่มือเตรียมไฟล์สติกเกอร์">
+<strong>คู่มือขนาดภาพก่อนอัปโหลด</strong>
+<ul>
+<li>ภาพสติกเกอร์แต่ละตัว: กว้างไม่เกิน 370 × สูงไม่เกิน 320 พิกเซล (ขนาดสูงสุด ไม่จำเป็นต้องเต็มกรอบ)</li>
+<li>ภาพหลัก LINE: 240 × 240 พิกเซล · ไอคอนแท็บห้องแชท LINE: 96 × 74 พิกเซล</li>
+<li>เตรียมพื้นหลังโปร่งใส เว้นขอบรอบตัวละครประมาณ 10 พิกเซล และกำหนดความกว้าง/สูงเป็นเลขคู่</li>
+<li>ไฟล์ที่จะส่ง LINE ต้องเป็น PNG ไม่เกิน 1 MB ต่อภาพ ส่วน APES Studio รับ PNG / WEBP / GIF ไม่เกิน 1 MB ต่อไฟล์</li>
+<li>ชุดสติกเกอร์ใน APES Studio ส่งได้ 1–40 ภาพ โดยเลือกไฟล์แยกทีละภาพ ไม่รวมเป็น Sprite Sheet</li>
+</ul>
+<a href="https://creator.line.me/th/guideline/sticker/" target="_blank" rel="noopener">เปิดอ่านข้อกำหนดอย่างเป็นทางการของ LINE</a>
+</div>
 <div class="application-status" id="creatorStudioNotice">กำลังตรวจสอบสิทธิ์ครีเอเตอร์…</div>
 <div class="application-status" id="creatorEarnings">กำลังโหลดสรุปรายได้…</div>
 <section class="market-section-head"><div><div class="eyebrow">YOUR SUBMISSIONS</div><h2>ชุดที่กำลังแก้ไข</h2></div></section><div id="creatorPackQueue" class="market-grid" aria-live="polite"></div>
@@ -13,7 +25,7 @@
 <div class="creator-field"><label for="creatorPackCover">ภาพปกชุด (ไม่บังคับ)</label><input id="creatorPackCover" type="file" accept="image/png,image/webp,image/gif"></div>
 <div class="creator-field full"><label for="creatorPackDescription">คำอธิบายชุดสติกเกอร์</label><textarea id="creatorPackDescription" maxlength="1200" placeholder="บอกแนวคิด ตัวละคร และวิธีใช้งานชุดนี้"></textarea></div>
 <div class="creator-field full"><label>ภาพที่อยู่ในชุดนี้ (กดลบภาพที่ไม่ต้องการได้)</label><div id="creatorExistingItems" class="market-grid"></div></div>
-<div class="creator-field full"><label for="creatorStickerFiles">ไฟล์สติกเกอร์แยกแต่ละภาพ *</label><input id="creatorStickerFiles" type="file" accept="image/png,image/webp,image/gif" multiple><small>เลือกได้ 1–40 ไฟล์ · PNG / WEBP / GIF · ไม่เกิน 1 MB ต่อไฟล์ · ควรมีพื้นหลังโปร่งใสสำหรับสติกเกอร์</small></div>
+<div class="creator-field full"><label for="creatorStickerFiles">ไฟล์สติกเกอร์แยกแต่ละภาพ *</label><input id="creatorStickerFiles" type="file" accept="image/png,image/webp,image/gif" multiple><small>เลือกได้ 1–40 ไฟล์ · PNG / WEBP / GIF · ไม่เกิน 1 MB ต่อไฟล์ · ภาพสติกเกอร์แนะนำไม่เกิน 370 × 320 px · พื้นหลังโปร่งใส · ความกว้างและสูงเป็นเลขคู่</small></div>
 <div class="creator-status" id="creatorPackMessage" role="status"></div>
 <button class="creator-submit" id="creatorPackSubmit" type="submit">ส่งชุดสติกเกอร์ให้ APES ตรวจสอบ</button>
 </form>
