@@ -1181,6 +1181,13 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
  <div id="realFriendInviteModal" class="real-friend-modal" hidden role="dialog" aria-modal="true" aria-label="เชิญเพื่อนเข้าห้องป๊อกเด้ง">
   <div class="real-friend-modal-card" id="realFriendInviteModalCard"></div>
  </div>
+ <div id="realRoomChoiceModal" class="real-friend-modal" hidden role="dialog" aria-modal="true" aria-labelledby="realRoomChoiceTitle">
+  <div class="real-friend-modal-card real-stake-setup-card">
+   <div class="real-friend-modal-head"><h3 id="realRoomChoiceTitle">เลือกวิธีเข้าห้อง</h3><button type="button" class="modal-close" id="realRoomChoiceClose">ปิด</button></div>
+   <p class="real-friend-modal-note">บัญชีผู้ดูแลสามารถเลือกเล่นในฐานะผู้เล่น หรือเข้าสังเกตการณ์โดยไม่ใช้ที่นั่ง</p>
+   <div class="real-friend-modal-footer" style="flex-wrap:wrap"><button type="button" class="real-action" id="realRoomChoicePlay">เข้าร่วมเล่น</button><button type="button" class="real-secondary" id="realRoomChoiceObserve">เข้าสังเกตการณ์</button></div>
+  </div>
+ </div>
  <div id="realStakeSetupModal" class="real-friend-modal" hidden role="dialog" aria-modal="true" aria-labelledby="realStakeSetupTitle">
   <div class="real-friend-modal-card real-stake-setup-card">
    <div class="real-friend-modal-head"><h3 id="realStakeSetupTitle">กำหนดเดิมพัน</h3><button type="button" class="modal-close" id="realStakeSetupClose">ปิด</button></div>
@@ -1580,7 +1587,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
  const SUPABASE_KEY="sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const API=SUPABASE_URL+"/functions/v1/apes-pokdeng-real";
- let session=null,currentMatchId=localStorage.getItem("apesPokdengRealMatch")||localStorage.getItem("apesPokdengObserverMatch")||"",poller=null,lobbyRefreshTimer=null,lastState=null,hasRealAccess=false,stakeSetupMode="",chatLoading=false,observerMode=!localStorage.getItem("apesPokdengRealMatch")&&!!localStorage.getItem("apesPokdengObserverMatch"),observerPingAt=0;
+ let session=null,currentMatchId=localStorage.getItem("apesPokdengRealMatch")||localStorage.getItem("apesPokdengObserverMatch")||"",poller=null,lobbyRefreshTimer=null,lastState=null,hasRealAccess=false,stakeSetupMode="",lobbyMatches=[],observerAccess=false,roomChoiceKey="",chatLoading=false,observerMode=!localStorage.getItem("apesPokdengRealMatch")&&!!localStorage.getItem("apesPokdengObserverMatch"),observerPingAt=0;
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const money=n=>Number(n||0).toFixed(2).replace(/\.00$/,"");
  function msg(t,bad=false){$("realGameMessage").textContent=t;$("realGameMessage").style.color=bad?"#ff9b9b":"#c8d6e5";}
@@ -1676,9 +1683,10 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
     ? (d.observer_access?"คุณมีสิทธิ์สังเกตการณ์การแข่งขัน • ดูได้โดยไม่ใช้ที่นั่งและไม่ร่วมเดิมพัน":hasPendingFriendInvite?"คุณได้รับคำเชิญห้องนัดเพื่อน • ตอบรับคำเชิญด้านบนเพื่อเข้าร่วม":"ห้องนัดเพื่อนเป็นห้องส่วนตัว เมื่อเพื่อนเชิญคุณ คำเชิญจะแสดงที่นี่")
     : d.wagering_enabled?"ห้องเงินจริงพร้อมให้เข้าร่วมเมื่อมี Gold เพียงพอ":(d.status_message||"พักการรับเดิมพันชั่วคราว"),
     hasRealAccess&&!d.wagering_enabled);
-   $("realRoomList").querySelectorAll("button[data-room]").forEach(b=>b.onclick=()=>b.dataset.room==="custom"?openStakeSetup("custom"):joinRoom(b.dataset.room));
-   $("realRoomList").querySelector("[data-friend-create]")?.addEventListener("click",()=>openStakeSetup("friends"));
+   $("realRoomList").querySelectorAll("button[data-room]").forEach(b=>b.onclick=()=>requestRoomEntry(b.dataset.room));
+   $("realRoomList").querySelector("[data-friend-create]")?.addEventListener("click",()=>requestRoomEntry("friends"));
    const matches=(d.matches||[]).filter(m=>["waiting","active"].includes(m.status));
+   lobbyMatches=matches;observerAccess=!!d.observer_access;
    if(d.observer_access){
     $("realLobbyMatches").innerHTML=matches.length?'<div class="real-observer-room-list"><b>👁 ห้องที่เปิดให้สังเกตการณ์</b>'+matches.map(m=>{
      const label=m.room_key==="friends"?"ห้องนัดเพื่อน":m.room_key==="custom"?"ห้องกำหนดเดิมพัน":m.room_key==="gold10"?"ห้อง 10 Gold":m.room_key==="gold50"?"ห้อง 50 Gold":m.room_key==="gold100"?"ห้อง 100 Gold":m.room_key.toUpperCase();
@@ -1716,6 +1724,22 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    if(currentMatchId)await loadState();
   }catch(e){msg(translate(e.message),true);}
  }
+ function requestRoomEntry(room){
+  if(observerAccess){roomChoiceKey=room;$("realRoomChoiceModal").hidden=false;return;}
+  if(room==="custom"||room==="friends")openStakeSetup(room);else joinRoom(room);
+ }
+ function closeRoomChoice(){ $("realRoomChoiceModal").hidden=true;roomChoiceKey=""; }
+ function chooseRoomPlay(){const room=roomChoiceKey;closeRoomChoice();if(room==="custom"||room==="friends")openStakeSetup(room);else joinRoom(room);}
+ function chooseRoomObserve(){
+  const room=roomChoiceKey;closeRoomChoice();
+  const matches=lobbyMatches.filter(m=>m.room_key===room);
+  if(!matches.length){msg("ยังไม่มีห้องประเภทนี้ให้สังเกตการณ์ กรุณาเลือกจากรายการห้องที่เปิดให้สังเกตการณ์",true);return;}
+  const target=matches.find(m=>m.status==="active")||matches[0];openObserverRoom(target.id);
+ }
+ $("realRoomChoiceClose").onclick=closeRoomChoice;
+ $("realRoomChoicePlay").onclick=chooseRoomPlay;
+ $("realRoomChoiceObserve").onclick=chooseRoomObserve;
+ $("realRoomChoiceModal").addEventListener("click",e=>{if(e.target.id==="realRoomChoiceModal")closeRoomChoice();});
  function closeStakeSetup(){
   const modal=$("realStakeSetupModal");
   if(modal)modal.hidden=true;
