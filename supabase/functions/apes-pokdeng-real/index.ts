@@ -333,6 +333,50 @@ Deno.serve(async (req: Request) => {
       return reply({ ok: true, result: data });
     }
 
+    if (action === "chat_history") {
+      const matchId = String(body.match_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(matchId)) return reply({ error: "invalid_match_id" }, 400);
+      const { data: member, error: memberError } = await admin.from("pokdeng_real_players")
+        .select("user_id").eq("match_id", matchId).eq("user_id", user.id).maybeSingle();
+      if (memberError) throw memberError;
+      if (!member) return reply({ error: "player_not_in_match" }, 403);
+      const { data: rows, error: chatError } = await admin.from("pokdeng_real_chat_messages")
+        .select("id,user_id,message,created_at").eq("match_id", matchId)
+        .order("created_at", { ascending: false }).limit(80);
+      if (chatError) throw chatError;
+      const ids = [...new Set((rows || []).map((x) => x.user_id))];
+      const { data: profiles, error: profileError } = ids.length
+        ? await admin.from("profiles").select("id,display_name,username").in("id", ids)
+        : { data: [], error: null };
+      if (profileError) throw profileError;
+      const profileById = new Map((profiles || []).map((p) => [p.id, p]));
+      const messages = (rows || []).reverse().map((x) => ({
+        id: x.id, user_id: x.user_id, message: x.message, created_at: x.created_at,
+        display_name: profileById.get(x.user_id)?.display_name || profileById.get(x.user_id)?.username || "สมาชิก",
+        is_me: x.user_id === user.id,
+      }));
+      return reply({ ok: true, messages });
+    }
+
+    if (action === "chat_send") {
+      const matchId = String(body.match_id || "");
+      const message = String(body.message || "").trim();
+      if (!/^[0-9a-f-]{36}$/i.test(matchId)) return reply({ error: "invalid_match_id" }, 400);
+      if (!message || message.length > 400) return reply({ error: "invalid_chat_message" }, 400);
+      const { data, error } = await admin.rpc("pokdeng_real_chat_send", {
+        p_user_id: user.id, p_match_id: matchId, p_message: message,
+      });
+      if (error) {
+        const msg = String(error.message || "");
+        const known = ["invalid_chat_request","invalid_chat_message","match_not_found",
+          "room_chat_closed","player_not_in_match","chat_rate_limited"];
+        const code = known.find((x) => msg.includes(x));
+        if (code) return reply({ error: code }, code === "chat_rate_limited" ? 429 : 409);
+        throw error;
+      }
+      return reply({ ok: true, result: data });
+    }
+
     if (action === "state") {
       const matchId = String(body.match_id || "");
       if (!/^[0-9a-f-]{36}$/i.test(matchId)) return reply({ error: "invalid_match_id" }, 400);
