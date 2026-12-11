@@ -226,7 +226,8 @@
       const title=$("creatorPackTitle").value.trim(),slug=$("creatorPackSlug").value.trim().toLowerCase();
       if(!/^[a-z0-9][a-z0-9-]{2,79}$/.test(slug)) { message.textContent="รหัสชุดสติกเกอร์ใช้ a-z, 0-9 และขีดกลาง 3–80 ตัว"; return; }
       submit.disabled=true; message.textContent="กำลังสร้างชุดสติกเกอร์…";
-      const price=Math.max(1,Math.floor(Number($("creatorPackPrice").value)||1));
+      const price=Math.floor(Number($("creatorPackPrice").value)||0);
+      if(price<10 || price>100000 || price%10!==0) { message.textContent="ราคาต้องตั้งแต่ 10 ถึง 100,000 Gold และเพิ่มครั้งละ 10 Gold เพื่อแบ่งรายได้ 70/30 ได้พอดี"; submit.disabled=false; return; }
       const {data:pack,error:createError}=await client.from("sticker_packs").insert({creator_id:user.id,source:"creator",title,slug,description:$("creatorPackDescription").value.trim()||null,price_gold:price,status:"draft"}).select("id").single();
       if(createError) { message.textContent="สร้างชุดไม่สำเร็จ: "+createError.message; submit.disabled=false; return; }
       const packId=pack.id,base=user.id+"/"+packId;
