@@ -77,7 +77,7 @@
 
   async function init() {
     const menu = document.getElementById("apesHiddenRealmMenu");
-    if (menu) {
+    if (menu && !document.body.dataset.apesAgeGate) {
       menu.hidden = true;
       try {
         const result = await check();
@@ -131,6 +131,10 @@
           if (!result.pass_granted) {
             location.replace("hidden-realm-games.html");
             return;
+          }
+          if (menu) {
+            menu.hidden = false;
+            menu.title = "คุณอยู่ในแดนลับแล";
           }
           document.body.removeAttribute("data-apes-age-gate");
           return;
