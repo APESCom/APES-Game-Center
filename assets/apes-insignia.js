@@ -39,19 +39,46 @@
     }
     return svg;
   }
-  function createBadge(roleKey, titleSuffix) {
+  function bindTooltip(element, message) {
+    if (!element || !message) return element;
+    const text = String(message).trim();
+    element.dataset.apesTooltip = text;
+    element.title = text;
+    element.setAttribute("aria-label", text);
+    element.tabIndex = 0;
+    const toggle = event => {
+      event?.stopPropagation?.();
+      const opening = !element.classList.contains("apes-tooltip-open");
+      document.querySelectorAll(".apes-tooltip-open").forEach(item => item.classList.remove("apes-tooltip-open"));
+      if (opening && window.matchMedia?.("(hover: none)").matches) element.classList.add("apes-tooltip-open");
+    };
+    element.addEventListener("click", toggle);
+    element.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggle(event); }
+      else if (event.key === "Escape") element.classList.remove("apes-tooltip-open");
+    });
+    element.addEventListener("blur", () => element.classList.remove("apes-tooltip-open"));
+    return element;
+  }
+  document.addEventListener("click", event => {
+    if (!event.target.closest?.("[data-apes-tooltip]")) {
+      document.querySelectorAll(".apes-tooltip-open").forEach(item => item.classList.remove("apes-tooltip-open"));
+    }
+  });
+  function createBadge(roleKey, titleSuffix, profile) {
     const def = DEFINITIONS[roleKey];
     if (!def) return null;
     const badge = document.createElement("span");
     badge.className = "apes-insignia apes-insignia-" + def.cls;
-    badge.title = def.label + (titleSuffix ? " · " + titleSuffix : "");
-    badge.setAttribute("aria-label", badge.title);
+    const roleText = def.label + (titleSuffix ? " · " + titleSuffix : "");
+    const occupation = String(profile?.occupation_label || "").trim();
+    bindTooltip(badge, occupation ? "อาชีพ: " + occupation + "\nตำแหน่ง: " + roleText : "ตำแหน่ง: " + roleText);
     badge.append(svgFor(roleKey), document.createElement("span"));
     badge.lastChild.className = "apes-insignia-label";
     badge.lastChild.textContent = def.short;
     return badge;
   }
-  function appendBadges(target, roleKeys) {
+  function appendBadges(target, roleKeys, profile) {
     if (!target || !roleKeys) return;
     const roles = Array.isArray(roleKeys) ? roleKeys : [roleKeys];
     const seen = new Set();
@@ -59,18 +86,15 @@
       const roleKey = typeof item === "string" ? item : item?.role_key;
       if (!roleKey || seen.has(roleKey)) return;
       seen.add(roleKey);
-      const badge = createBadge(roleKey, typeof item === "object" ? item.competition_key : "");
+      const badge = createBadge(roleKey, typeof item === "object" ? item.competition_key : "", profile);
       if (badge) target.append(badge);
     });
   }
-  function decorateAvatar(target, roleKey) {
+  function decorateAvatar(target, roleKey, profile) {
     if (!target || !DEFINITIONS[roleKey]) return;
     target.classList.add("apes-insignia-avatar", "apes-insignia-avatar-" + DEFINITIONS[roleKey].cls);
-    const badge = createBadge(roleKey);
-    if (badge) {
-      badge.classList.add("apes-insignia-avatar-badge");
-      target.append(badge);
-    }
+    const badge = createBadge(roleKey, "", profile);
+    if (badge) { badge.classList.add("apes-insignia-avatar-badge"); target.append(badge); }
   }
   function htmlBadges(roleKeys) {
     const holder = document.createElement("span");
@@ -94,5 +118,5 @@
     });
     return result;
   }
-  window.apesInsignia = { createBadge, appendBadges, decorateAvatar, htmlBadges, loadForUsers, definitions: DEFINITIONS };
+  window.apesInsignia = { createBadge, appendBadges, decorateAvatar, bindTooltip, htmlBadges, loadForUsers, definitions: DEFINITIONS };
 })();
