@@ -8,7 +8,7 @@
   window.apesStickerMarketClient = client;
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? "");
-  const previewUrl = path => path ? client.storage.from("apes-sticker-previews").getPublicUrl(path).data.publicUrl : "";
+  const previewUrl = async path => { if(!path) return ""; const {data,error}=await client.storage.from("apes-sticker-previews").createSignedUrl(path,3600); return error?"":data?.signedUrl||""; };
   let activeMarket = "official";
   let currentUser = null;
 
@@ -44,10 +44,10 @@
       (data||[]).forEach(p=>profiles[p.id]=p);
     }
     grid.replaceChildren();
-    packs.forEach(pack=>{
+    for(const pack of packs){
       const card=make("article","sticker-card featured-sticker-card");
       const cover=make("div","sticker-cover");
-      const url=previewUrl(pack.cover_path);
+      const url=await previewUrl(pack.cover_path);
       if(url) {const img=document.createElement("img");img.src=url;img.alt=pack.title;img.loading="lazy";cover.append(img);}
       else cover.textContent=pack.source==="apes_official"?"✦":"🎨";
       const body=make("div","sticker-card-body");
@@ -59,7 +59,7 @@
       const actions=make("div","sticker-actions"),button=make("button","","ดูชุดสติกเกอร์");
       button.type="button";button.addEventListener("click",()=>openPack(pack));
       actions.append(button);body.append(meta,actions);card.append(cover,body);grid.append(card);
-    });
+    }
   }
 
   async function loadPacks() {
@@ -100,7 +100,7 @@
     for (const pack of data) {
       const card = make("article","sticker-card");
       const cover = make("div","sticker-cover");
-      const coverUrl = previewUrl(pack.cover_path);
+      const coverUrl = await previewUrl(pack.cover_path);
       if (coverUrl) { const img = document.createElement("img"); img.src=coverUrl; img.alt=esc(pack.title); img.loading="lazy"; cover.append(img); }
       else cover.textContent = activeMarket === "official" ? "🐵" : "🎨";
       const body = make("div","sticker-card-body");
@@ -167,9 +167,9 @@
     const heading=make("h2","",pack.title);
     const intro=make("p","","เลือกดาวน์โหลดสติกเกอร์แต่ละภาพได้เลย");
     const items=make("div",""); items.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;clear:both";
-    data.forEach(item=>{
+    for(const item of data){
       const wrap=make("div",""); wrap.style.cssText="background:#132b1c;border:1px solid #35533d;border-radius:12px;padding:8px;text-align:center";
-      const img=document.createElement("img"); img.src=previewUrl(item.preview_path); img.alt=item.sticker_name || pack.title; img.loading="lazy"; img.style.cssText="width:100%;aspect-ratio:1;object-fit:contain";
+      const img=document.createElement("img"); img.src=await previewUrl(item.preview_path); img.alt=item.sticker_name || pack.title; img.loading="lazy"; img.style.cssText="width:100%;aspect-ratio:1;object-fit:contain";
       const button=make("button","","ดาวน์โหลด"); button.type="button"; button.style.cssText="width:100%;padding:8px;margin-top:6px;border:0;border-radius:8px;background:#24462f;color:#f2d27a;font-size:12px;font-weight:900";
       button.addEventListener("click",async()=>{
         button.disabled=true; button.textContent="กำลังดาวน์โหลด…";
@@ -180,7 +180,7 @@
         setTimeout(()=>URL.revokeObjectURL(url),60000);button.textContent="ดาวน์โหลดแล้ว";button.disabled=false;
       });
       wrap.append(img,button); items.append(wrap);
-    });
+    }
     modal.append(close,heading,intro,items); document.body.append(modal); modal.addEventListener("close",()=>modal.remove()); modal.showModal();
   }
 
