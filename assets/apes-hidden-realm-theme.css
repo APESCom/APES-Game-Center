@@ -115,3 +115,56 @@ body[data-apes-theme="realm-gold"] .realm-catalogue .primary,
 body[data-apes-theme="realm-gold"] .realm-catalogue .realm-game-button{background:var(--realm-button);color:var(--realm-gold-ink);border:1px solid var(--realm-gold)}
 body[data-apes-theme="realm-gold"] .realm-catalogue .secondary{background:var(--realm-panel);color:var(--realm-text);border:1px solid var(--realm-border)}
 body[data-apes-theme="realm-gold"] .realm-catalogue .fine{color:var(--realm-muted)}
+
+/* Final audit: remove remaining APES-green surfaces from the Hidden Realm feed. */
+body[data-apes-theme="realm-gold"] .apes-feed-composer,
+body[data-apes-theme="realm-gold"] .composer.card,
+body[data-apes-theme="realm-gold"] .apes-feed-post-card,
+body[data-apes-theme="realm-gold"] .post-card,
+body[data-apes-theme="realm-gold"] .community-post-composer,
+body[data-apes-theme="realm-gold"] .community-post-card{
+  background:linear-gradient(155deg,#30220f,#1b1308)!important;
+  border-color:var(--realm-border)!important;
+  color:var(--realm-text);
+}
+body[data-apes-theme="realm-gold"] .apes-feed-composer textarea,
+body[data-apes-theme="realm-gold"] .community-post-composer textarea,
+body[data-apes-theme="realm-gold"] .community-comment-form input{
+  background:#130e07!important;border-color:var(--realm-border-strong)!important;color:var(--realm-text)!important;
+}
+body[data-apes-theme="realm-gold"] .apes-feed-composer textarea::placeholder,
+body[data-apes-theme="realm-gold"] .composer-hint{color:var(--realm-muted)!important}
+body[data-apes-theme="realm-gold"] .soft-button,
+body[data-apes-theme="realm-gold"] .community-soft-button,
+body[data-apes-theme="realm-gold"] .neo-button{
+  background:linear-gradient(145deg,#30220f,#1b1308)!important;
+  border-color:var(--realm-border-strong)!important;color:var(--realm-gold-bright)!important;
+}
+body[data-apes-theme="realm-gold"] .apes-feed-composer .primary-button,
+body[data-apes-theme="realm-gold"] .community-primary-button,
+body[data-apes-theme="realm-gold"] .community-open-button{
+  background:var(--realm-button)!important;color:var(--realm-gold-ink)!important;border-color:var(--realm-gold)!important;
+}
+body[data-apes-theme="realm-gold"] .social-count-chip,
+body[data-apes-theme="realm-gold"] .profile-friend-requests,
+body[data-apes-theme="realm-gold"] .profile-image-actions button,
+body[data-apes-theme="realm-gold"] .profile-image-actions label,
+body[data-apes-theme="realm-gold"] .avatar-edit-button,
+body[data-apes-theme="realm-gold"] .cover-edit-button{
+  background:#211707!important;border-color:var(--realm-border-strong)!important;color:var(--realm-gold-bright)!important;
+}
+body[data-apes-theme="realm-gold"] .brand-mark img{filter:sepia(1) saturate(1.8) hue-rotate(350deg) brightness(1.15)}
+body[data-apes-theme="realm-gold"] .sticker-art,
+body[data-apes-theme="realm-gold"] .game-visual,
+body[data-apes-theme="realm-gold"] .market-art,
+body[data-apes-theme="realm-gold"] .quick-icon:not(.gold-icon){
+  background:radial-gradient(circle at 50% 35%,rgba(225,184,94,.2),transparent 68%),#211707!important;
+}
+body[data-apes-theme="realm-gold"] .online-dot,
+body[data-apes-theme="realm-gold"] .live-tag i{background:var(--realm-gold)!important;box-shadow:0 0 10px var(--realm-gold)!important}
+body[data-apes-theme="realm-gold"] .post-tags span{color:var(--realm-gold);background:rgba(226,190,111,.09)}
+body[data-apes-theme="realm-gold"] .post-actions button:hover,
+body[data-apes-theme="realm-gold"] .post-actions button.liked,
+body[data-apes-theme="realm-gold"] .inline-cta,
+body[data-apes-theme="realm-gold"] .mini-game a,
+body[data-apes-theme="realm-gold"] .secondary-link{color:var(--realm-gold)!important}
