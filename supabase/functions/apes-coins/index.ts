@@ -140,6 +140,240 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ ok: true, result: data });
     }
 
+
+    async function requireTopupOwner() {
+      const { data: roleRow, error: roleError } = await admin
+        .from("coin_admins").select("admin_role").eq("user_id", user.id).maybeSingle();
+      if (roleError) throw roleError;
+      if (roleRow?.admin_role !== "owner") return false;
+      return true;
+    }
+
+    function topupBonus(amount: number): number {
+      return amount >= 5000 ? 10 : amount >= 1000 ? 5 : amount >= 100 ? 2 : 0;
+    }
+
+    if (body.action === "create_topup_order") {
+      const amount = body.amount_thb;
+      const key = body.idempotency_key;
+      if (!Number.isSafeInteger(amount) || amount < 20 || amount > 100000) {
+        return jsonResponse({ error: "invalid_topup_amount" }, 400);
+      }
+      if (typeof key !== "string" || !UUID_RE.test(key)) {
+        return jsonResponse({ error: "invalid_idempotency_key" }, 400);
+      }
+      const { data: settings, error: settingsError } = await admin
+        .from("coin_topup_settings").select("*").eq("id", 1).maybeSingle();
+      if (settingsError) throw settingsError;
+      if (!settings?.is_enabled) return jsonResponse({ error: "topup_unavailable" }, 503);
+      if (settings.payment_method === "promptpay" && !settings.promptpay_id) {
+        return jsonResponse({ error: "topup_payment_not_configured" }, 503);
+      }
+      if (settings.payment_method === "bank_transfer" &&
+          (!settings.bank_name || !settings.account_name || !settings.account_number)) {
+        return jsonResponse({ error: "topup_payment_not_configured" }, 503);
+      }
+
+      let { data: order, error: orderError } = await admin.from("coin_topup_orders")
+        .insert({
+          user_id: user.id,
+          amount_thb: amount,
+          base_gold: amount,
+          bonus_gold: topupBonus(amount),
+          total_gold: amount + topupBonus(amount),
+          status: "pending_payment",
+          idempotency_key: key,
+        })
+        .select("id,amount_thb,base_gold,bonus_gold,total_gold,status,created_at,expires_at")
+        .single();
+
+      if (orderError?.code === "23505") {
+        const existing = await admin.from("coin_topup_orders")
+          .select("id,amount_thb,base_gold,bonus_gold,total_gold,status,created_at,expires_at")
+          .eq("user_id", user.id).eq("idempotency_key", key).maybeSingle();
+        if (existing.error) throw existing.error;
+        if (!existing.data) throw orderError;
+        if (Number(existing.data.amount_thb) !== amount) {
+          return jsonResponse({ error: "idempotency_key_conflict" }, 409);
+        }
+        order = existing.data;
+      } else if (orderError) {
+        throw orderError;
+      }
+
+      return jsonResponse({
+        ok: true,
+        order,
+        settings: {
+          payment_method: settings.payment_method,
+          bank_name: settings.bank_name,
+          account_name: settings.account_name,
+          account_number: settings.account_number,
+          promptpay_id: settings.promptpay_id,
+          instructions: settings.instructions,
+        },
+      });
+    }
+
+    if (body.action === "my_topup_orders") {
+      const { data, error } = await admin.from("coin_topup_orders")
+        .select("id,amount_thb,base_gold,bonus_gold,total_gold,status,created_at,expires_at,slip_submitted_at,reviewed_at,review_note")
+        .eq("user_id", user.id).order("created_at", { ascending: false }).limit(20);
+      if (error) throw error;
+      return jsonResponse({ ok: true, orders: data || [] });
+    }
+
+    if (body.action === "submit_topup_slip") {
+      const orderId = body.order_id;
+      const objectPath = body.slip_object_path;
+      if (typeof orderId !== "string" || !UUID_RE.test(orderId) ||
+          typeof objectPath !== "string" || objectPath !== user.id + "/" + orderId + "/slip") {
+        return jsonResponse({ error: "invalid_topup_slip" }, 400);
+      }
+      const { data: order, error: orderError } = await admin.from("coin_topup_orders")
+        .select("id,user_id,status,expires_at,slip_object_path")
+        .eq("id", orderId).eq("user_id", user.id).maybeSingle();
+      if (orderError) throw orderError;
+      if (!order) return jsonResponse({ error: "topup_order_not_found" }, 404);
+      if (order.status === "pending_review" && order.slip_object_path === objectPath) {
+        return jsonResponse({ ok: true, status: "pending_review" });
+      }
+      if (order.status !== "pending_payment") {
+        return jsonResponse({ error: "topup_not_waiting_for_slip" }, 409);
+      }
+      if (new Date(order.expires_at).getTime() <= Date.now()) {
+        await admin.from("coin_topup_orders").update({ status: "expired" }).eq("id", orderId).eq("status", "pending_payment");
+        return jsonResponse({ error: "topup_order_expired" }, 409);
+      }
+
+      const { data: file, error: fileError } = await admin.storage.from("apes-topup-slips").download(objectPath);
+      if (fileError || !file) return jsonResponse({ error: "topup_slip_file_not_found" }, 400);
+      if (file.size > 5 * 1024 * 1024) return jsonResponse({ error: "topup_slip_too_large" }, 413);
+      const mime = file.type || "";
+      if (!["image/jpeg", "image/png", "image/webp"].includes(mime)) {
+        return jsonResponse({ error: "topup_slip_invalid_type" }, 400);
+      }
+      const bytes = await file.arrayBuffer();
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      const slipHash = Array.from(new Uint8Array(digest)).map((v) => v.toString(16).padStart(2, "0")).join("");
+      const { data: updated, error: updateError } = await admin.from("coin_topup_orders")
+        .update({
+          status: "pending_review",
+          slip_object_path: objectPath,
+          slip_submitted_at: new Date().toISOString(),
+          slip_sha256: slipHash,
+        })
+        .eq("id", orderId).eq("user_id", user.id).eq("status", "pending_payment")
+        .select("id,status,slip_submitted_at").maybeSingle();
+      if (updateError?.code === "23505") return jsonResponse({ error: "topup_slip_already_used" }, 409);
+      if (updateError) throw updateError;
+      if (!updated) return jsonResponse({ error: "topup_order_state_changed" }, 409);
+      return jsonResponse({ ok: true, status: updated.status });
+    }
+
+    if (body.action === "owner_topup_dashboard") {
+      if (!await requireTopupOwner()) return jsonResponse({ error: "owner_access_required" }, 403);
+      const [settingsResult, ordersResult] = await Promise.all([
+        admin.from("coin_topup_settings").select("*").eq("id", 1).maybeSingle(),
+        admin.from("coin_topup_orders")
+          .select("id,user_id,amount_thb,base_gold,bonus_gold,total_gold,status,slip_object_path,slip_submitted_at,created_at")
+          .eq("status", "pending_review").order("slip_submitted_at", { ascending: true }).limit(100),
+      ]);
+      if (settingsResult.error || ordersResult.error) throw settingsResult.error || ordersResult.error;
+      const rows = ordersResult.data || [];
+      const userIds = [...new Set(rows.map((row) => row.user_id))];
+      let profiles: Array<{id:string;display_name:string|null;username:string|null}> = [];
+      if (userIds.length) {
+        const profileResult = await admin.from("profiles")
+          .select("id,display_name,username").in("id", userIds);
+        if (profileResult.error) throw profileResult.error;
+        profiles = profileResult.data || [];
+      }
+      const profileMap = new Map(profiles.map((p) => [p.id, p]));
+      const orders = await Promise.all(rows.map(async (row) => {
+        let slip_url: string | null = null;
+        if (row.slip_object_path) {
+          const signed = await admin.storage.from("apes-topup-slips")
+            .createSignedUrl(row.slip_object_path, 600);
+          if (!signed.error) slip_url = signed.data.signedUrl;
+        }
+        const profile = profileMap.get(row.user_id);
+        return {
+          ...row,
+          display_name: profile?.display_name || profile?.username || "สมาชิก APES",
+          username: profile?.username || "",
+          slip_url,
+        };
+      }));
+      return jsonResponse({ ok: true, settings: settingsResult.data || null, orders });
+    }
+
+    if (body.action === "owner_save_topup_settings") {
+      if (!await requireTopupOwner()) return jsonResponse({ error: "owner_access_required" }, 403);
+      const method = body.payment_method;
+      if (!["promptpay", "bank_transfer"].includes(method)) {
+        return jsonResponse({ error: "invalid_topup_payment_method" }, 400);
+      }
+      const bankName = typeof body.bank_name === "string" ? body.bank_name.trim().slice(0, 80) : "";
+      const accountName = typeof body.account_name === "string" ? body.account_name.trim().slice(0, 100) : "";
+      const accountNumber = typeof body.account_number === "string" ? body.account_number.trim().slice(0, 40) : "";
+      const promptpayId = typeof body.promptpay_id === "string" ? body.promptpay_id.replace(/[^0-9]/g, "").slice(0, 30) : "";
+      const instructions = typeof body.instructions === "string" ? body.instructions.trim().slice(0, 500) : "";
+      if (typeof body.is_enabled !== "boolean") return jsonResponse({ error: "invalid_topup_enabled" }, 400);
+      if (body.is_enabled && method === "promptpay" && !/^\d{10,15}$/.test(promptpayId)) {
+        return jsonResponse({ error: "promptpay_id_required" }, 400);
+      }
+      if (body.is_enabled && method === "bank_transfer" && (!bankName || !accountName || !accountNumber)) {
+        return jsonResponse({ error: "bank_details_required" }, 400);
+      }
+      const { data, error } = await admin.from("coin_topup_settings").upsert({
+        id: 1, payment_method: method, bank_name: bankName,
+        account_name: accountName, account_number: accountNumber,
+        promptpay_id: promptpayId, instructions, is_enabled: body.is_enabled,
+        updated_by: user.id, updated_at: new Date().toISOString(),
+      }, { onConflict: "id" }).select("*").single();
+      if (error) throw error;
+      const { error: auditError } = await admin.from("coin_admin_audit_logs").insert({
+        actor_user_id: user.id, action: "topup_settings_updated",
+        target_type: "coin_topup_settings", target_id: "1",
+        details: { payment_method: method, is_enabled: body.is_enabled },
+      });
+      if (auditError) throw auditError;
+      return jsonResponse({ ok: true, settings: data });
+    }
+
+    if (body.action === "owner_process_topup") {
+      if (!await requireTopupOwner()) return jsonResponse({ error: "owner_access_required" }, 403);
+      const orderId = body.order_id;
+      const decision = body.decision;
+      const reviewNote = typeof body.review_note === "string" ? body.review_note.trim().slice(0, 500) : "";
+      if (typeof orderId !== "string" || !UUID_RE.test(orderId) ||
+          !["approve", "reject"].includes(decision)) {
+        return jsonResponse({ error: "invalid_topup_review" }, 400);
+      }
+      const rpc = decision === "approve" ? "approve_coin_topup" : "reject_coin_topup";
+      const { data, error } = await admin.rpc(rpc, {
+        p_order_id: orderId, p_admin_user_id: user.id, p_review_note: reviewNote,
+      });
+      if (error) {
+        const message = String(error.message || "");
+        const known = ["topup_order_not_found", "topup_not_pending_review",
+          "topup_slip_required", "topup_credit_amount_invalid", "wallet_not_found",
+          "admin_access_required"];
+        const code = known.find((item) => message.includes(item));
+        if (code) return jsonResponse({ error: code }, 409);
+        throw error;
+      }
+      const { error: auditError } = await admin.from("coin_admin_audit_logs").insert({
+        actor_user_id: user.id,
+        action: decision === "approve" ? "coin_topup_approved" : "coin_topup_rejected",
+        target_type: "coin_topup_order", target_id: orderId,
+        details: { decision, review_note: reviewNote, result: data },
+      });
+      if (auditError) throw auditError;
+      return jsonResponse({ ok: true, result: data });
+    }
+
     if (body.action === "create_order") {
       // Checkout is intentionally unavailable until a merchant-approved provider,
       // its credentials, and the matching signed-webhook adapter are configured.
