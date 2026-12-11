@@ -1076,3 +1076,38 @@ body>.neo-chat-panel .neo-chat-header>#neoChatHide{width:29px;height:29px;min-wi
 .apes-feed-avatar.apes-graduation-frame .apes-graduation-mark{top:-17px;width:27px;height:17px}
 .apes-feed-avatar.apes-graduation-frame,.apes-view-avatar.apes-graduation-frame{overflow:visible}
 .apes-feed-avatar.apes-graduation-frame>img,.apes-view-avatar.apes-graduation-frame>img{border-radius:50%}
+
+/* APES avatar frame color system.
+   Standard members: APES green. Owners: gold. Executives: silver.
+   Hidden Realm members use vivid pink, while protected leadership colors remain distinct. */
+.avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
+.profile-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
+.apes-feed-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
+.apes-view-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive){
+  border:2px solid #29cf78!important;
+  box-shadow:0 0 0 2px rgba(10,82,47,.62),0 0 9px rgba(41,207,120,.24)!important;
+}
+.profile-avatar:not(.apes-owner-frame):not(.apes-executive-frame){border-width:4px!important}
+
+/* Leadership distinction: owner gold, executives silver. */
+.avatar.apes-owner-frame,.profile-avatar.apes-owner-frame{
+  border-color:#edc34d!important;
+  box-shadow:0 0 0 2px rgba(103,70,10,.82),0 0 10px rgba(245,204,90,.28)!important;
+}
+.avatar.apes-executive-frame,.profile-avatar.apes-executive-frame{
+  border:2px solid #dce8ef!important;
+  box-shadow:0 0 0 2px rgba(86,106,119,.9),0 0 10px rgba(218,235,245,.25)!important;
+}
+.profile-avatar.apes-executive-frame{border-width:4px!important}
+.apes-insignia-avatar-owner{outline:2px solid #edc34d!important;outline-offset:2px}
+.apes-insignia-avatar-executive{outline:2px solid #dce8ef!important;outline-offset:2px}
+
+/* Hidden Realm: vivid pink frame for its members; leadership exceptions remain gold/silver. */
+body[data-apes-age-gate="realm-world"] .avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
+body[data-apes-age-gate="realm-world"] .profile-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
+body[data-apes-age-gate="realm-world"] .apes-feed-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
+body[data-apes-age-gate="realm-world"] .apes-view-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive){
+  border-color:#ff4fbd!important;
+  box-shadow:0 0 0 2px rgba(111,14,77,.72),0 0 12px rgba(255,79,189,.42)!important;
+}
+body[data-apes-age-gate="realm-world"] .profile-avatar:not(.apes-owner-frame):not(.apes-executive-frame){border-width:4px!important}
