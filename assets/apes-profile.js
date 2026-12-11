@@ -390,6 +390,7 @@
       } else cover.append(el("span", "", "APES COMMUNITY"));
       const info = el("div", "apes-view-profile-info");
       const avatarNode = avatar(profile.avatar_url, name, "apes-view-avatar");
+      window.apesDecorateGraduationAvatar?.(avatarNode, userId);
       if (profile.avatar_url) {
         const img = avatarNode.querySelector("img");
         img.dataset.apesPhoto = "1"; img.dataset.src = profile.avatar_url; img.dataset.alt = "รูปโปรไฟล์ " + name;
