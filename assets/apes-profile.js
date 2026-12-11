@@ -549,10 +549,10 @@
         : { web: new Map(), trophies: new Map() };
       const profileBadges = [];
       const profileWebRole = insignias.web.get(userId);
-      if (profileWebRole) profileBadges.push(profileWebRole);
+      if (profileWebRole) profileBadges.push({ role_key: profileWebRole, vip: insignias.vip?.has(userId) });
       profileBadges.push(...(insignias.trophies.get(userId) || []));
       window.apesInsignia?.appendBadges(profileHeading, profileBadges);
-      if (profileWebRole) window.apesInsignia?.decorateAvatar(avatarNode, profileWebRole);
+      if (profileWebRole) window.apesInsignia?.decorateAvatar(avatarNode, profileWebRole, { vip: insignias.vip?.has(userId) });
       title.append(profileHeading, el("small", "", profile.username ? "@" + profile.username : "สมาชิก APES"));
       info.append(avatarNode, title);
       const stats = el("div", "apes-view-stats");
