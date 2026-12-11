@@ -44,12 +44,12 @@ async function init(){
  const creatorNames={};(creatorProfiles||[]).forEach(p=>creatorNames[p.id]=p.display_name||p.username||"ครีเอเตอร์");
  for(const pack of packs||[]){
   const card=el("article","sticker-card"),cover=el("div","sticker-cover");
-  if(pack.cover_path){const img=document.createElement("img");img.src=client.storage.from("apes-sticker-assets").getPublicUrl(pack.cover_path).data.publicUrl;img.alt=pack.title;cover.append(img);}else cover.textContent="🎨";
+  if(pack.cover_path){const img=document.createElement("img");img.src=client.storage.from("apes-sticker-previews").getPublicUrl(pack.cover_path).data.publicUrl;img.alt=pack.title;cover.append(img);}else cover.textContent="🎨";
   const body=el("div","sticker-card-body");body.append(el("h3","",pack.title),el("p","", "โดย "+(creatorNames[pack.creator_id]||"ครีเอเตอร์")+" · "+pack.price_gold+" Gold"));
   body.append(el("p","",pack.description||"ไม่มีคำอธิบาย"));
   const {data:items}=await client.from("sticker_pack_items").select("object_path,sticker_name,sort_order").eq("pack_id",pack.id).order("sort_order");
   const previews=el("div","");previews.style.cssText="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0";
-  (items||[]).slice(0,8).forEach(item=>{const img=document.createElement("img");img.src=client.storage.from("apes-sticker-assets").getPublicUrl(item.object_path).data.publicUrl;img.alt=item.sticker_name||pack.title;img.style.cssText="width:100%;aspect-ratio:1;object-fit:contain;background:#10251a;border-radius:8px";previews.append(img);});
+  (items||[]).slice(0,8).forEach(item=>{const img=document.createElement("img");img.src=client.storage.from("apes-sticker-previews").getPublicUrl(item.object_path).data.publicUrl;img.alt=item.sticker_name||pack.title;img.style.cssText="width:100%;aspect-ratio:1;object-fit:contain;background:#10251a;border-radius:8px";previews.append(img);});
   const note=document.createElement("textarea");note.placeholder="หมายเหตุถึงครีเอเตอร์ (ถ้ามี)";note.style.cssText="width:100%;min-height:70px;margin:8px 0;background:#07170e;color:white;border:1px solid #395744;border-radius:10px;padding:10px";
   const actions=el("div","sticker-actions"),approve=el("button","","อนุมัติชุด"),reject=el("button","","ส่งกลับแก้ไข");
   const review=async next=>{approve.disabled=reject.disabled=true;const patch={status:next,updated_at:new Date().toISOString(),approved_by:next==="approved"?user.id:null,approved_at:next==="approved"?new Date().toISOString():null};const {error}=await client.from("sticker_packs").update(patch).eq("id",pack.id);if(error){status.textContent="บันทึกชุดไม่สำเร็จ: "+error.message;approve.disabled=reject.disabled=false;return;}status.textContent=next==="approved"?"อนุมัติชุดสติกเกอร์แล้ว":"ส่งชุดกลับแก้ไขแล้ว";await init();};
