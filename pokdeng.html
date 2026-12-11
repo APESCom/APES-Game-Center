@@ -1097,7 +1097,8 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
   .real-observer-room-row small{font-size:11px;color:#9fb2c7}
   .real-observe-button{flex:0 0 auto;border:1px solid #8e784b;border-radius:8px;background:#26364a;color:#ffe1a0;padding:7px 10px;font-size:11px;font-weight:900;cursor:pointer}
   .real-observers{position:absolute;z-index:8;top:8px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:76%;display:flex;flex-direction:row;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px;padding:4px 8px;border:1px solid #b89552;border-radius:9px;background:linear-gradient(145deg,#10251ff2,#081610f2);box-shadow:0 4px 12px #0007;pointer-events:none}
-  .real-observer-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;padding:3px 6px;border:1px solid #8e784b;border-radius:7px;background:#0b1714;color:#fff;font-size:10px;white-space:nowrap}
+  .real-observer-pill{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:4px 8px;border:1px solid #8e784b;border-radius:7px;background:#0b1714;color:#fff;font-size:10px;white-space:nowrap}
+  .real-observer-pill .real-observer-crown{display:flex;align-items:center;justify-content:center;min-height:18px}
   .real-observer-pill .apes-insignia{flex:0 0 auto;margin:0;padding:0 2px;font-size:0;gap:0}
   .real-observer-pill .apes-insignia svg{width:18px;height:16px}
   .real-observer-pill .apes-insignia-label{display:none}
@@ -1891,7 +1892,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    return '<div class="real-seat casino-seat '+(p.is_me?"mine":"")+' seat-pos-'+seatNo+'"><div class="casino-player-profile"><div class="casino-avatar">'+avatar+'</div><div class="casino-player-copy"><b>'+esc(displayName)+(window.apesInsignia?.htmlBadges(roles)||"")+'</b><small>'+(p.is_me?"คุณ • ผู้เล่น":"ผู้เล่น")+'</small></div></div><div class="real-cards">'+cards+'</div><div class="casino-seat-footer"><span>'+esc(result)+'</span><b>'+money(m.stake)+' Gold</b></div></div>';
   }).join("");
   let status=m.status==="waiting"?"รอเริ่มเกม • ผู้เล่นสามารถกดเริ่มได้เมื่อมีอย่างน้อย 2 คน":m.status==="active"?"กำลังแข่งขัน":m.status==="completed"?"จบการแข่งขันแล้ว":m.status==="expired"?"ห้องหมดเวลารอและคืนเดิมพันแล้ว":m.status;
-  const observerBadges=(d.observers||[]).map(o=>'<div class="real-observer-pill">'+(window.apesInsignia?.htmlBadges([o.role_key])||"👑")+'<em>'+esc(o.role_label)+'</em></div>').join("");
+  const observerBadges=(d.observers||[]).map(o=>'<div class="real-observer-pill"><span class="real-observer-crown">'+(window.apesInsignia?.htmlBadges([o.role_key])||"👑")+'</span><em>ผู้คุม: '+esc(o.role_label)+'</em></div>').join("");
   const observerStrip=observerBadges?'<aside class="real-observers" aria-label="ผู้คุมห้อง">'+observerBadges+'</aside>':"";
   let controls="";
   if(isObserver){
