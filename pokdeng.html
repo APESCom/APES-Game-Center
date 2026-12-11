@@ -1444,12 +1444,20 @@ function animateDealerToss(mode=true){
    "pointer-events:none","opacity:1","transform:translate3d(0,0,0) rotate(-13deg) scale(.86)",
    "transform-origin:50% 50%","will-change:transform,opacity","backface-visibility:visible"
   ].join(";");
-  // Keep rank and suit on the same composited layer as the card during flight.
-  flight.querySelectorAll(".rank,.suit").forEach(face=>{
-   face.style.transform="translateZ(0)";
-   face.style.backfaceVisibility="visible";
-   face.style.willChange="transform";
-  });
+  // Flatten the card face into one SVG texture during flight.
+  // This prevents rank/suit text from being composited or painted separately.
+  const rank=el.querySelector(".rank")?.textContent||"";
+  const suit=el.querySelector(".suit")?.textContent||"";
+  const ink=el.classList.contains("red")?"#d83242":"#182334";
+  const safeText=value=>value.replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="200" height="280" viewBox="0 0 200 280"><rect x="3" y="3" width="194" height="274" rx="19" fill="#fff" stroke="#d9dce1" stroke-width="5"/><text x="20" y="66" fill="'+ink+'" font-family="Arial,sans-serif" font-size="58" font-weight="900">'+safeText(rank)+'</text><text x="180" y="251" text-anchor="end" fill="'+ink+'" font-family="Arial,sans-serif" font-size="72" font-weight="900">'+safeText(suit)+'</text></svg>';
+  flight.replaceChildren();
+  flight.style.backgroundImage='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'")';
+  flight.style.backgroundSize="100% 100%";
+  flight.style.backgroundRepeat="no-repeat";
+  flight.style.backgroundColor="transparent";
+  flight.style.padding="0";
+  flight.style.border="0";
   document.body.appendChild(flight);
   el.style.visibility="hidden";
   const animation=flight.animate([
