@@ -957,7 +957,9 @@
     const head = el("div", "community-post-head");
     const avatar = el("span", "community-person-avatar", initials(profileLabel(post.author_id, profiles)));
     avatar.dataset.apesProfileId = post.author_id; avatar.classList.add("apes-profile-clickable");
-    window.apesDecorateCareerAvatar?.(avatar, profiles.careers?.get(post.author_id));
+    const careerProfile = profiles.careers?.get(post.author_id);
+    window.apesDecorateOwnerAvatar?.(avatar, post.author_id, careerProfile);
+    window.apesDecorateCareerAvatar?.(avatar, careerProfile);
     const author = el("div", "community-person-copy");
     author.dataset.apesProfileId = post.author_id; author.classList.add("apes-profile-clickable");
     const authorName = el("b", "", profileLabel(post.author_id, profiles));
@@ -967,10 +969,8 @@
     else if (post.author_id === group.created_by || profiles.groupRoles?.get(post.author_id) === "group_owner") authorBadges.push("group_owner");
     else if (profiles.groupRoles?.get(post.author_id) === "group_admin") authorBadges.push("group_admin");
     authorBadges.push(...(profiles.trophies?.get(post.author_id) || []));
-    window.apesInsignia?.appendBadges(authorName, authorBadges);
+    window.apesInsignia?.appendBadges(authorName, authorBadges, careerProfile);
     author.append(authorName);
-    const careerProfile = profiles.careers?.get(post.author_id);
-    if (careerProfile?.occupation_label) author.append(el("small", "apes-career-label", "อาชีพ: " + careerProfile.occupation_label));
     author.append(el("small", "", shortDate(post.created_at) + (post.status === "pending" ? " · รออนุมัติ" : "")));
     if (post.status === "scheduled") author.append(el("small", "apes-scheduled-post-label", scheduledPostLabel(post.scheduled_at)));
     head.append(avatar, author);
@@ -1320,10 +1320,9 @@
     else if (comment.author_id === group.created_by || profiles.groupRoles?.get(comment.author_id) === "group_owner") commentBadges.push("group_owner");
     else if (profiles.groupRoles?.get(comment.author_id) === "group_admin") commentBadges.push("group_admin");
     commentBadges.push(...(profiles.trophies?.get(comment.author_id) || []));
-    window.apesInsignia?.appendBadges(commentAuthor, commentBadges);
-    body.append(commentAuthor);
     const commentCareer = profiles.careers?.get(comment.author_id);
-    if (commentCareer?.occupation_label) body.append(el("small", "apes-career-label", "อาชีพ: " + commentCareer.occupation_label));
+    window.apesInsignia?.appendBadges(commentAuthor, commentBadges, commentCareer);
+    body.append(commentAuthor);
     const sticker = stickerFromBody(comment.body);
     if (sticker) {
       const momoSticker = window.apesStickers?.get(sticker.value);
