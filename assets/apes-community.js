@@ -124,6 +124,10 @@
     return match ? STICKER_TYPES.find(item => item.value === match[1]) || null : null;
   };
   const createStickerComposer = onChoose => {
+    const disabled = el("span", "community-sticker-composer");
+    disabled.hidden = true;
+    disabled.setAttribute("aria-hidden", "true");
+    return disabled;
     if (window.apesStickers) {
       return window.apesStickers.createPicker({ onChoose, buttonLabel: "🎨 Momo" });
     }
@@ -1238,7 +1242,7 @@
             currentInput = thread.querySelector("[data-root-comment-form='true'] input");
           }
           if (currentInput) {
-            currentInput.value = stickerFromBody(originalContent) ? "" : originalContent;
+            currentInput.value = /^\\[\\[APES_STICKER:[a-z0-9-]+\\]\\]$/.test(String(originalContent || "")) ? "" : originalContent;
             currentInput.focus();
           }
         }
@@ -1331,7 +1335,7 @@
         );
         body.append(stickerView);
       }
-    } else {
+    } else if (!/^\\[\\[APES_STICKER:[a-z0-9-]+\\]\\]$/.test(String(comment.body || ""))) {
       body.append(el("p", "", comment.body));
     }
     row.append(body);
