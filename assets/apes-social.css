@@ -1083,7 +1083,10 @@ body>.neo-chat-panel .neo-chat-header>#neoChatHide{width:29px;height:29px;min-wi
 .avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
 .profile-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
 .apes-feed-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
-.apes-view-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive){
+.apes-view-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
+.apes-mini-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
+.community-person-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
+.community-comment-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive){
   border:2px solid #29cf78!important;
   box-shadow:0 0 0 2px rgba(10,82,47,.62),0 0 9px rgba(41,207,120,.24)!important;
 }
@@ -1106,7 +1109,10 @@ body>.neo-chat-panel .neo-chat-header>#neoChatHide{width:29px;height:29px;min-wi
 body[data-apes-age-gate="realm-world"] .avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
 body[data-apes-age-gate="realm-world"] .profile-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
 body[data-apes-age-gate="realm-world"] .apes-feed-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
-body[data-apes-age-gate="realm-world"] .apes-view-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive){
+body[data-apes-age-gate="realm-world"] .apes-view-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
+body[data-apes-age-gate="realm-world"] .apes-mini-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
+body[data-apes-age-gate="realm-world"] .community-person-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
+body[data-apes-age-gate="realm-world"] .community-comment-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive){
   border-color:#ff4fbd!important;
   box-shadow:0 0 0 2px rgba(111,14,77,.72),0 0 12px rgba(255,79,189,.42)!important;
 }
