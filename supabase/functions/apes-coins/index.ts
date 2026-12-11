@@ -180,7 +180,6 @@ Deno.serve(async (req: Request) => {
           amount_thb: amount,
           base_gold: amount,
           bonus_gold: topupBonus(amount),
-          total_gold: amount + topupBonus(amount),
           status: "pending_payment",
           idempotency_key: key,
         })
