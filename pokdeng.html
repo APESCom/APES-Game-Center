@@ -145,6 +145,185 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .apes-age-gate-actions a[hidden],.apes-age-gate-actions button[hidden]{display:none}
 .apes-age-gate-actions button:disabled{opacity:.6}
 .apes-age-gate-card small{display:block;margin-top:18px;color:#9fc7ad;font-size:12px}
+
+/* Oval APES casino table layout — shared by practice and real rooms */
+.table.casino-room-table{
+ position:relative;isolation:isolate;overflow:hidden;min-height:650px;padding:0;
+ border:10px solid #49301f;border-radius:38px;
+ background:radial-gradient(ellipse at 50% 45%,#18252a 0,#0b1115 62%,#050708 100%);
+ box-shadow:inset 0 0 0 2px #b18b55,0 18px 45px #0009;
+}
+.casino-table-shell{
+ position:relative;isolation:isolate;overflow:hidden;min-height:660px;
+ padding:68px 14px 20px;border:10px solid #49301f;border-radius:38px;
+ background:radial-gradient(ellipse at 50% 45%,#18252a 0,#0b1115 62%,#050708 100%);
+ box-shadow:inset 0 0 0 2px #b18b55,0 18px 45px #0009;
+}
+.table.casino-room-table .casino-oval,.casino-table-shell .casino-oval{
+ position:absolute!important;z-index:0!important;pointer-events:none;
+ inset:82px 4.5% 68px;border:14px solid #4a2d1c;border-radius:50% / 44%;
+ background:
+  radial-gradient(ellipse at 50% 42%,#17633c 0,#0c4b30 58%,#07311f 100%),
+  repeating-linear-gradient(12deg,#ffffff08 0 1px,transparent 1px 7px);
+ box-shadow:inset 0 0 0 3px #d1b273, inset 0 0 32px #0009,0 7px 22px #0009;
+}
+.casino-table-shell .casino-oval{inset:90px 4.5% 82px}
+.casino-oval::before{
+ content:"";position:absolute;inset:7px;border:2px solid #d2b77b88;border-radius:inherit;
+ box-shadow:inset 0 0 0 1px #fff2;
+}
+.casino-oval::after{
+ content:"APES";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ color:#d9e8c9;opacity:.065;font-size:clamp(34px,7vw,78px);font-weight:1000;letter-spacing:12px;
+}
+.table.casino-room-table>.dealer-console{
+ position:absolute!important;z-index:5;top:9px;left:50%;transform:translateX(-50%);
+ width:min(430px,58%);margin:0;padding:7px 12px;min-height:58px;
+}
+.casino-seats{position:absolute!important;inset:0;z-index:3;pointer-events:none}
+.casino-seat{
+ position:absolute;width:21%;max-width:176px;min-height:102px;padding:7px 8px;
+ display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+ border:1px solid #b58d59;border-radius:13px;
+ background:linear-gradient(145deg,#24313aee,#10181eee 70%);
+ box-shadow:0 8px 17px #0009,inset 0 0 0 2px #ffffff0a;
+ text-align:center;pointer-events:auto;
+}
+.casino-seat .seat-label{font-size:10px;line-height:1.25;letter-spacing:.4px;color:#f3e2bb;white-space:nowrap}
+.casino-seat .cards{min-height:70px;margin:6px 0 3px;gap:4px;flex-wrap:nowrap;align-items:center}
+.casino-seat .card{width:clamp(34px,4.2vw,52px);height:clamp(48px,5.9vw,72px);padding:5px;border-radius:7px}
+.casino-seat .card .rank{font-size:18px}.casino-seat .card .suit{font-size:18px}
+.casino-seat .score{font-size:10px;line-height:1.2;white-space:nowrap}
+.casino-seat .seat-bankroll{margin-top:4px;padding:3px 6px;font-size:9px;white-space:nowrap}
+.casino-seat .seat-bankroll strong{font-size:13px}
+.casino-seat.empty-seat{border-style:dashed;background:linear-gradient(145deg,#102d26dd,#0a1715ee);border-color:#9cba9c88}
+.casino-seat .seat-empty-mark{width:35px;height:48px;font-size:22px;border-color:#a6c8b166}
+.practice-seats .seat-pos-1{left:4%;top:37%;transform:rotate(90deg)}
+.practice-seats .seat-pos-2{left:23%;top:5%}
+.practice-seats .seat-pos-3{right:23%;top:5%}
+.practice-seats .seat-pos-4{right:4%;top:37%;transform:rotate(-90deg)}
+.practice-seats .seat-pos-5{right:23%;bottom:1%;transform:rotate(180deg)}
+.practice-seats .seat-pos-6{left:23%;bottom:1%;transform:rotate(180deg)}
+.table.casino-room-table .casino-center{
+ position:absolute!important;z-index:2;left:50%;top:51%;transform:translate(-50%,-50%);
+ width:min(40%,390px);margin:0;
+}
+.casino-center .middle{
+ display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;
+ padding:8px 10px;border:1px solid #c5a96b55;border-radius:15px;
+ background:#061a13b8;box-shadow:0 5px 18px #0006;
+}
+.casino-center .deck-launch{left:50%;top:42%}
+.casino-center .deck-counter{margin:4px auto 0;min-width:130px}
+.casino-room-table .practice-seats .human-seat{border-color:#f1d27c;box-shadow:0 0 0 2px #f1d27c33,0 8px 17px #0009,inset 0 0 0 2px #ffffff0a}
+.casino-table-shell .real-info{position:relative;z-index:5;margin:0 4px 5px;color:#f8e4b3}
+.casino-table-shell .real-info span{color:#d2e6dc}
+.casino-table-shell .real-pool-info{position:relative;z-index:5;text-align:center;font-size:11px;color:#e1d3af}
+.casino-table-shell .real-dealer-console{
+ position:absolute!important;z-index:5;top:50px;left:50%;transform:translateX(-50%);
+ width:min(340px,44%);margin:0;padding:7px 10px;min-height:54px;
+}
+.casino-table-shell .real-dealer-console .dealer-avatar{width:40px;height:40px;flex-basis:40px}
+.casino-table-shell .real-dealer-console .dealer-avatar span{font-size:24px}
+.casino-table-shell .real-dealer-console .dealer-copy strong{font-size:10px}
+.casino-table-shell .real-dealer-console .dealer-copy span{font-size:9px}
+.casino-table-shell .real-dealer-console .dealer-copy small{font-size:9px}
+.casino-table-shell .real-seats{position:absolute!important;inset:0;display:block;margin:0;z-index:3;pointer-events:none}
+.casino-table-shell .real-seat{
+ position:absolute;width:20%;max-width:172px;min-height:95px;padding:7px 8px;
+ display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+ border:1px solid #b58d59;border-radius:12px;
+ background:linear-gradient(145deg,#26343bee,#10181eee);
+ box-shadow:0 8px 17px #0009,inset 0 0 0 2px #ffffff0a;
+ text-align:center;pointer-events:auto;color:#fff;
+}
+.casino-table-shell .real-seat b{font-size:10px;color:#f4e4c2}
+.casino-table-shell .real-seat>div:not(.real-cards){font-size:11px;line-height:1.35}
+.casino-table-shell .real-seat .real-cards{display:flex;justify-content:center;gap:4px;flex-wrap:nowrap;min-height:58px;margin:5px 0 3px}
+.casino-table-shell .real-seat .real-card{width:clamp(29px,3.6vw,44px);height:clamp(42px,5vw,60px);font-size:15px}
+.casino-table-shell .real-seat small{font-size:9px;line-height:1.3;color:#d7e8dc}
+.casino-table-shell .real-seat.mine{border-color:#ffe08b;box-shadow:0 0 0 2px #ffd16e55,0 8px 20px #000b}
+.casino-table-shell .real-seat.is-empty{border-style:dashed;border-color:#9abca080;background:linear-gradient(145deg,#0d2a22dd,#0a1715ee)}
+.casino-table-shell .real-seat.is-empty .real-empty-mark{font-size:27px;color:#a8c6ad;margin:8px 0 3px}
+.casino-table-shell .real-seat.seat-pos-1{left:3.5%;top:39%;transform:rotate(90deg)}
+.casino-table-shell .real-seat.seat-pos-2{left:22%;top:17%}
+.casino-table-shell .real-seat.seat-pos-3{right:22%;top:17%}
+.casino-table-shell .real-seat.seat-pos-4{right:3.5%;top:39%;transform:rotate(-90deg)}
+.casino-table-shell .real-seat.seat-pos-5{right:22%;bottom:13%;transform:rotate(180deg)}
+.casino-table-shell .real-seat.seat-pos-6{left:22%;bottom:13%;transform:rotate(180deg)}
+.casino-table-shell .real-turn-note{
+ position:absolute;z-index:5;left:14px;right:14px;bottom:73px;text-align:center;
+ font-size:11px;color:#f5e2ba;pointer-events:none;
+}
+.casino-table-shell .real-controls{
+ position:absolute;z-index:6;left:12px;right:12px;bottom:18px;
+ display:flex;justify-content:center;margin:0;
+}
+.casino-table-shell .real-results{
+ position:absolute;z-index:6;left:12px;right:12px;bottom:112px;
+ text-align:center;padding:5px 10px;border-radius:9px;background:#091b16cc;
+}
+.casino-table-shell .real-action,.casino-table-shell .real-secondary{font-weight:900}
+@media(max-width:760px){
+ .table.casino-room-table{min-height:640px;border-width:7px;border-radius:27px}
+ .table.casino-room-table .casino-oval{inset:92px 1% 88px;border-width:9px}
+ .table.casino-room-table>.dealer-console{width:70%;top:7px;padding:6px 8px}
+ .casino-seat{width:27%;min-height:86px;padding:5px 4px}
+ .practice-seats .seat-pos-1{left:-1%;top:39%}
+ .practice-seats .seat-pos-2{left:16%;top:5%}
+ .practice-seats .seat-pos-3{right:16%;top:5%}
+ .practice-seats .seat-pos-4{right:-1%;top:39%}
+ .practice-seats .seat-pos-5{right:16%;bottom:1%}
+ .practice-seats .seat-pos-6{left:16%;bottom:1%}
+ .casino-seat .seat-label{font-size:8px}
+ .casino-seat .cards{min-height:54px;gap:2px;margin:4px 0 2px}
+ .casino-seat .card{width:34px;height:48px;padding:4px}
+ .casino-seat .card .rank,.casino-seat .card .suit{font-size:15px}
+ .casino-seat .score{font-size:8px}
+ .casino-seat .seat-bankroll{font-size:8px;padding:2px 3px}
+ .casino-seat .seat-bankroll strong{font-size:11px}
+ .casino-center .middle{padding:4px;gap:2px}
+ .casino-center{width:34%!important}
+ .casino-center .middle>span,.casino-center .middle>b,.casino-center .system-dealer-note{display:none}
+ .casino-center .deck-launch{width:34px;height:47px;top:36%}
+ .casino-center .deck-counter{min-width:100px;padding:4px 6px;gap:4px}
+ .casino-center .deck-counter-icon{font-size:17px}
+ .casino-center .deck-counter strong{font-size:15px}
+ .casino-table-shell{min-height:680px;padding:62px 8px 15px;border-width:7px;border-radius:28px}
+ .casino-table-shell .casino-oval{inset:92px 1% 92px;border-width:9px}
+ .casino-table-shell .real-dealer-console{top:54px;width:62%;padding:5px 7px;gap:6px}
+ .casino-table-shell .real-dealer-console .dealer-avatar{width:32px;height:32px;flex-basis:32px}
+ .casino-table-shell .real-dealer-console .dealer-avatar span{font-size:19px}
+ .casino-table-shell .real-dealer-console .dealer-light{font-size:7px}
+ .casino-table-shell .real-seat{width:27%;min-height:84px;padding:5px 3px}
+ .casino-table-shell .real-seat b{font-size:8px}
+ .casino-table-shell .real-seat>div:not(.real-cards){font-size:9px}
+ .casino-table-shell .real-seat .real-cards{min-height:47px;gap:2px;margin:4px 0 2px}
+ .casino-table-shell .real-seat .real-card{width:31px;height:43px;font-size:13px;padding:3px}
+ .casino-table-shell .real-seat small{font-size:8px}
+ .casino-table-shell .real-seat.seat-pos-1{left:-1%;top:40%}
+ .casino-table-shell .real-seat.seat-pos-2{left:16%;top:22%}
+ .casino-table-shell .real-seat.seat-pos-3{right:16%;top:22%}
+ .casino-table-shell .real-seat.seat-pos-4{right:-1%;top:40%}
+ .casino-table-shell .real-seat.seat-pos-5{right:16%;bottom:15%}
+ .casino-table-shell .real-seat.seat-pos-6{left:16%;bottom:15%}
+ .casino-table-shell .real-turn-note{bottom:66px;font-size:9px}
+ .casino-table-shell .real-controls{bottom:12px}
+ .casino-table-shell .real-results{bottom:100px;font-size:11px}
+}
+@media(max-width:420px){
+ .table.casino-room-table{min-height:615px}
+ .casino-table-shell{min-height:655px}
+ .casino-table-shell .real-dealer-console{width:68%}
+ .casino-seat{width:29%}
+ .practice-seats .seat-pos-2{left:14%}.practice-seats .seat-pos-3{right:14%}
+ .practice-seats .seat-pos-5{right:14%;bottom:1%}.practice-seats .seat-pos-6{left:14%;bottom:1%}
+ .casino-table-shell .real-seat{width:29%}
+ .casino-table-shell .real-seat.seat-pos-2{left:14%}.casino-table-shell .real-seat.seat-pos-3{right:14%}
+ .casino-table-shell .real-seat.seat-pos-5{right:14%;bottom:15%}
+ .casino-table-shell .real-seat.seat-pos-6{left:14%;bottom:15%}
+}
+
 </style>
 </head>
 <body data-apes-age-gate="launch-script">
@@ -210,23 +389,22 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 </section>
 <section class="panel">
 <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">โต๊ะฝึก 6 ที่นั่ง • NEO AI 1 คน</h2><span id="roundNo" class="note">พร้อมเริ่มเกม</span></div>
-<div class="table" style="margin-top:14px">
+<div class="table casino-room-table" style="margin-top:14px"><div class="casino-oval" aria-hidden="true"></div>
 <div class="dealer-console" aria-live="polite">
  <div class="dealer-avatar" aria-hidden="true"><span>🤵🏻</span><i>♠</i></div>
  <div class="dealer-copy"><strong>APES SYSTEM DEALER</strong><span>เจ้ามือประจำโต๊ะ • ห้องทดสอบ Gold จำลอง • ไม่ใช้ Gold จริง</span><small id="dealerStatus">พร้อมให้บริการ • รอเริ่มเกม</small></div>
  <div class="dealer-light"><i></i> LIVE</div>
 </div>
-<div class="ai-seat-row practice-seats">
- <div class="seat"><div class="seat-label">🤖 NEO AI • เจ้ามือฝึก</div><div id="ai1Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai1Score">แต้ม: —</div><div class="seat-bankroll">ยอด Gold Test <strong id="ai1Balance">1,000</strong> 🟡</div></div>
- <div class="seat empty-seat"><div class="seat-label">👤 ที่นั่งว่าง 2</div><div class="cards"><div class="seat-empty-mark">＋</div></div><div class="score">รอผู้เล่น</div></div>
- <div class="seat empty-seat"><div class="seat-label">👤 ที่นั่งว่าง 3</div><div class="cards"><div class="seat-empty-mark">＋</div></div><div class="score">รอผู้เล่น</div></div>
- <div class="seat empty-seat"><div class="seat-label">👤 ที่นั่งว่าง 4</div><div class="cards"><div class="seat-empty-mark">＋</div></div><div class="score">รอผู้เล่น</div></div>
- <div class="seat empty-seat"><div class="seat-label">👤 ที่นั่งว่าง 5</div><div class="cards"><div class="seat-empty-mark">＋</div></div><div class="score">รอผู้เล่น</div></div>
- <div class="seat empty-seat"><div class="seat-label">👤 ที่นั่งว่าง 6</div><div class="cards"><div class="seat-empty-mark">＋</div></div><div class="score">รอผู้เล่น</div></div>
+<div class="casino-seats practice-seats">
+ <div class="seat casino-seat empty-seat seat-pos-1"><div class="seat-label">👤 ที่นั่งว่าง 2</div><div class="cards"><div class="seat-empty-mark">＋</div></div><div class="score">รอผู้เล่น</div></div>
+ <div class="seat casino-seat empty-seat seat-pos-2"><div class="seat-label">👤 ที่นั่งว่าง 3</div><div class="cards"><div class="seat-empty-mark">＋</div></div><div class="score">รอผู้เล่น</div></div>
+ <div class="seat casino-seat seat-pos-3"><div class="seat-label">🤖 NEO AI • เจ้ามือฝึก</div><div id="ai1Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai1Score">แต้ม: —</div><div class="seat-bankroll">ยอด Gold Test <strong id="ai1Balance">1,000</strong> 🟡</div></div>
+ <div class="seat casino-seat empty-seat seat-pos-4"><div class="seat-label">👤 ที่นั่งว่าง 4</div><div class="cards"><div class="seat-empty-mark">＋</div></div><div class="score">รอผู้เล่น</div></div>
+ <div class="seat casino-seat human-seat seat-pos-5"><div class="seat-label">👤 YOU • ผู้เล่น</div><div id="playerCards" class="cards"></div><div class="score" id="playerScore">แต้ม: —</div><div class="seat-bankroll">Gold Test ของคุณ <strong id="playerBalance">1,000</strong> 🟡</div></div>
+ <div class="seat casino-seat empty-seat seat-pos-6"><div class="seat-label">👤 ที่นั่งว่าง 5</div><div class="cards"><div class="seat-empty-mark">＋</div></div><div class="score">รอผู้เล่น</div></div>
 </div>
-<div class="middle"><div class="deck-launch" aria-hidden="true"></div><span>♠ ♥ ♦ ♣</span><b>🂠 SYSTEM DEALER • ระบบแจกไพ่</b><small class="system-dealer-note">สุ่มที่นั่งเริ่มต้นและแจกทีละใบ</small><span>♣ ♦ ♥ ♠</span><div class="deck-counter" role="status" aria-live="polite"><span class="deck-counter-icon">🂠</span><span><small>ไพ่คงเหลือในกอง</small><strong id="deckRemaining">52 ใบ</strong></span></div></div>
-<div class="seat human-seat"><div class="seat-label">👤 YOU • ผู้เล่น</div><div id="playerCards" class="cards"></div><div class="score" id="playerScore">แต้ม: —</div><div class="seat-bankroll">Gold ของคุณ <strong id="playerBalance">1,000</strong> 🟡</div></div>
-</div>
+<div class="casino-center"><div class="middle"><div class="deck-launch" aria-hidden="true"></div><span>♠ ♥ ♦ ♣</span><b>🂠 SYSTEM DEALER • ระบบแจกไพ่</b><small class="system-dealer-note">สุ่มที่นั่งเริ่มต้นและแจกทีละใบ</small><span>♣ ♦ ♥ ♠</span><div class="deck-counter" role="status" aria-live="polite"><span class="deck-counter-icon">🂠</span><span><small>ไพ่คงเหลือในกอง</small><strong id="deckRemaining">52 ใบ</strong></span></div></div>
+</div></div>
 <div class="audio-controls" aria-label="ตั้งค่าเสียง"><span class="audio-label">🎧 GAME AUDIO</span><button type="button" id="musicBtn" class="btn secondary audio-btn" aria-pressed="true">♫ ดนตรี: เปิด</button><button type="button" id="soundBtn" class="btn secondary audio-btn" aria-pressed="true">🔊 เอฟเฟกต์: เปิด</button></div>
 <div class="actions"><div id="roundCountdown" class="countdown-chip" role="status" aria-live="polite">รอผู้เล่นกดเริ่มรอบแรก</div><button id="practiceStartBtn" class="btn practice-start-btn">เริ่มแจกไพ่รอบแรก</button><button id="drawBtn" class="btn secondary" disabled>จั่วใบที่ 3</button><button id="standBtn" class="btn secondary" disabled>พอ / อยู่</button></div><div style="display:flex;justify-content:center;margin-top:10px"><button type="button" class="btn secondary" id="leavePracticeRoomBtn">กลับหน้าห้องเลือก</button></div>
 <div id="gameStatus" class="status" role="status" aria-live="polite">กดเริ่มรอบแรกเมื่อพร้อม • เล่นกับ NEO AI 1 คน</div>
@@ -637,7 +815,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    const stake=Number($("realCustomStake").value);
    const d=await call("join",{room_key:room,custom_stake:room==="custom"?stake:null});
    currentMatchId=d.result.match_id;localStorage.setItem("apesPokdengRealMatch",currentMatchId);
-   msg(d.result.status==="active"?"โต๊ะเต็ม 6 คนแล้ว เริ่มเกมอัตโนมัติ!":"จองที่นั่งแล้ว • รอผู้เล่นเพิ่ม หรือให้ผู้เล่นในโต๊ะกดเริ่มเมื่อครบ 2 คน");
+   msg("จองที่นั่งแล้ว • รอผู้เล่นเพิ่ม หรือให้ผู้เล่นในโต๊ะกดเริ่มเมื่อครบ 2 คน");
    await loadState();await loadLobby();startPolling();
   }catch(e){msg(translate(e.message),true);}
  }
@@ -652,11 +830,14 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   const my=d.players.find(p=>p.is_me);
   const isPok=my?.hand_info?.type==="pok"&&(my.card_count||0)===2;
   const isTurn=m.status==="active"&&!!my&&m.current_turn===my.seat_no&&!my.stood;
-  const seats=d.players.map(p=>{
+  const playerBySeat=new Map((d.players||[]).map(p=>[Number(p.seat_no),p]));
+  const seats=Array.from({length:6},(_,index)=>{
+   const seatNo=index+1,p=playerBySeat.get(seatNo);
+   if(!p)return '<div class="real-seat casino-seat is-empty seat-pos-'+seatNo+'"><b>ที่นั่ง '+seatNo+'</b><div class="real-empty-mark">＋</div><small>รอผู้เล่นเข้าร่วม</small></div>';
    const cards=p.hand ? p.hand.map(cardHTML).join("") : (m.status==="waiting" ? "" : Array.from({length:Math.max(2,p.card_count||0)},()=>'<div class="real-card back"></div>').join(""));
    const result=m.status==="waiting"?"รอเริ่มเกม":m.status==="completed"?(p.place_no?"อันดับ "+p.place_no+" • รับ "+money(p.payout_gold)+" Gold":"ไม่ได้รับรางวัล"):(p.stood?"พอแล้ว":"กำลังเล่น");
    const roles=[];const web=playerInsignias?.web?.get(p.user_id);if(web)roles.push(web);roles.push(...(playerInsignias?.trophies?.get(p.user_id)||[]));
-   return '<div class="real-seat '+(p.is_me?"mine":"")+'"><b>ที่นั่ง '+p.seat_no+(p.is_me?" • คุณ":"")+'</b><div>'+esc(p.display_name)+(window.apesInsignia?.htmlBadges(roles)||"")+'</div><div class="real-cards">'+cards+'</div><small>'+esc(result)+'</small></div>';
+   return '<div class="real-seat casino-seat seat-pos-'+seatNo+' '+(p.is_me?"mine":"")+'"><b>ที่นั่ง '+seatNo+(p.is_me?" • คุณ":"")+'</b><div>'+esc(p.display_name)+(window.apesInsignia?.htmlBadges(roles)||"")+'</div><div class="real-cards">'+cards+'</div><small>'+esc(result)+'</small></div>';
   }).join("");
   let status=m.status==="waiting"?"รอเริ่มเกม • ผู้เล่นสามารถกดเริ่มได้เมื่อมีอย่างน้อย 2 คน":m.status==="active"?"กำลังแข่งขัน":m.status==="completed"?"จบการแข่งขันแล้ว":m.status==="expired"?"ห้องหมดเวลารอและคืนเดิมพันแล้ว":m.status;
   let controls="";
@@ -666,7 +847,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   }
   if(m.status==="active")controls='<div class="real-controls"><button class="real-action" id="realDraw" '+(!isTurn||isPok||!my||my.card_count>=3?"disabled":"")+' >จั่วไพ่</button><button class="real-secondary" id="realStand" '+(!isTurn?"disabled":"")+' >'+(isPok?"ยืนยันป๊อก 8/9":"พอ")+'</button></div>';
   if(m.status==="completed"||m.status==="expired")controls='<div class="real-results"><b>กองกลางสุทธิ '+money(m.net_pool)+' Gold</b> • ค่าธรรมเนียม '+money(m.fee_gold)+' Gold<br>ผลการแข่งขันแสดงตามอันดับด้านบน</div><div class="real-controls"><button class="real-secondary" id="realBack">กลับไปเลือกห้อง</button></div>';
-  $("realCurrentMatch").innerHTML='<div class="real-match"><div class="real-info"><b>ห้อง '+esc(m.room_key.toUpperCase())+' • เดิมพัน '+money(m.stake)+' Gold/คน</b><span>'+esc(status)+' • '+m.player_count+'/6 คน</span></div><div class="note">กองกลาง '+money(m.gross_pool)+' Gold • หลังหักค่าธรรมเนียม '+money(m.net_pool)+' Gold</div><div class="real-seats">'+seats+'</div><div class="note">'+(m.status==="active"?(isTurn?(isPok?"คุณได้ป๊อก 8/9 • ยืนยันเพื่อหยุดรอบนี้":"ถึงตาคุณเลือกจั่วหรือพอ"):"รอผู้เล่นที่ถึงตาเลือก"):"")+'</div>'+controls+'</div>';
+  $("realCurrentMatch").innerHTML='<div class="real-match casino-table-shell"><div class="casino-oval" aria-hidden="true"></div><div class="real-info"><b>ห้อง '+esc(m.room_key.toUpperCase())+' • เดิมพัน '+money(m.stake)+' Gold/คน</b><span>'+esc(status)+' • '+m.player_count+'/6 คน</span></div><div class="real-pool-info">กองกลาง '+money(m.gross_pool)+' Gold • หลังหักค่าธรรมเนียม '+money(m.net_pool)+' Gold</div><div class="dealer-console real-dealer-console"><div class="dealer-avatar" aria-hidden="true"><span>🤵🏻</span><i>♠</i></div><div class="dealer-copy"><strong>APES SYSTEM DEALER</strong><span>เจ้ามือประจำโต๊ะ</span><small>แจกไพ่ตามลำดับที่นั่ง</small></div><div class="dealer-light"><i></i> LIVE</div></div><div class="casino-seats real-seats">'+seats+'</div><div class="note real-turn-note">'+(m.status==="active"?(isTurn?(isPok?"คุณได้ป๊อก 8/9 • ยืนยันเพื่อหยุดรอบนี้":"ถึงตาคุณเลือกจั่วหรือพอ"):"รอผู้เล่นที่ถึงตาเลือก"):"")+'</div>'+controls+'</div>';
   if($("realStart"))$("realStart").onclick=()=>startMatch();
   if($("realDraw"))$("realDraw").onclick=()=>play("draw");
   if($("realStand"))$("realStand").onclick=()=>play("stand");
