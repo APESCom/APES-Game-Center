@@ -321,6 +321,7 @@
     const p=profileMap.get(post.author_id);
     if(p?.avatar_url){const img=node("img");img.src=p.avatar_url;img.alt="";avatar.replaceChildren(img);}
     window.apesDecorateOwnerAvatar?.(avatar, post.author_id);
+    window.apesDecorateCareerAvatar?.(avatar, p);
     const copy=node("div","apes-feed-author");
     const authorName=node("b","apes-profile-clickable",profileName(post.author_id));
     authorName.dataset.apesProfileId=post.author_id;
@@ -414,7 +415,7 @@
       commentIds.length
         ?client.from("community_feed_post_comment_reactions").select("comment_id,user_id,reaction").in("comment_id",commentIds)
         :Promise.resolve({data:[],error:null}),
-      client.from("profiles").select("id,display_name,avatar_url").in("id",authorIds)
+      client.from("profiles").select("id,display_name,avatar_url,occupation_key,occupation_label").in("id",authorIds)
     ]);
     if(profilesResult.error)console.warn("APES feed profiles:",profilesResult.error);
     profileMap=new Map((profilesResult.data||[]).map(p=>[p.id,p]));
