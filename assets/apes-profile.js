@@ -601,7 +601,7 @@
       }
       if (!ids.length) { content.replaceChildren(el("p", "apes-contact-empty", "ยังไม่มีรายชื่อ")); return; }
       const { data: profiles, error } = await client.from("profiles")
-        .select("id,display_name,avatar_url").in("id", ids);
+        .select("id,display_name,avatar_url,occupation_key,occupation_label").in("id", ids);
       if (error) throw error;
       const map = new Map((profiles || []).map(row => [row.id,row]));
       content.replaceChildren();
@@ -610,7 +610,9 @@
         if (!p) return;
         const row = el("button", "apes-member-list-row");
         row.type = "button"; row.dataset.userId = id;
-        row.append(avatar(p.avatar_url,p.display_name));
+        const memberAvatar = avatar(p.avatar_url,p.display_name);
+        window.apesDecorateCareerAvatar?.(memberAvatar, p);
+        row.append(memberAvatar);
         const label = el("span", "", p.display_name || "สมาชิก APES");
         const arrow = el("span", "apes-member-arrow", "›");
         row.append(label,arrow); content.append(row);
@@ -772,7 +774,7 @@
     if (!term) { results.replaceChildren(); return; }
     results.replaceChildren(el("p","apes-loading","กำลังค้นหาสมาชิก..."));
     const { data, error } = await client.from("profiles")
-      .select("id,display_name,avatar_url,username")
+      .select("id,display_name,avatar_url,username,occupation_key,occupation_label")
       .ilike("display_name","%" + term + "%").limit(12);
     if (error) { results.replaceChildren(el("p","apes-contact-empty","ค้นหาไม่สำเร็จ: " + error.message)); return; }
     results.replaceChildren();
@@ -781,7 +783,9 @@
     matches.forEach(p => {
       const row = el("button","apes-search-member");
       row.type = "button"; row.dataset.userId = p.id;
-      row.append(avatar(p.avatar_url,p.display_name),el("span","",p.display_name || "สมาชิก APES"));
+      const memberAvatar = avatar(p.avatar_url,p.display_name);
+      window.apesDecorateCareerAvatar?.(memberAvatar, p);
+      row.append(memberAvatar,el("span","",p.display_name || "สมาชิก APES"));
       results.append(row);
     });
   }
