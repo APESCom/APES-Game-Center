@@ -18,6 +18,49 @@
     return node;
   }
 
+  async function loadFeaturedPacks() {
+    const grid=$("featuredStickerGrid");
+    if(!grid) return;
+    const {data:official,error:officialError}=await client.from("sticker_packs")
+      .select("id,creator_id,source,title,description,cover_path,price_gold,created_at")
+      .eq("source","apes_official").eq("status","approved").order("created_at",{ascending:false}).limit(3);
+    const {data:creator,error:creatorError}=await client.from("sticker_packs")
+      .select("id,creator_id,source,title,description,cover_path,price_gold,created_at")
+      .eq("source","creator").eq("status","approved").order("created_at",{ascending:false}).limit(3);
+    if(officialError || creatorError) {
+      grid.replaceChildren(make("div","market-empty","ยังโหลดผลงานแนะนำไม่ได้ กรุณาลองใหม่อีกครั้ง"));
+      return;
+    }
+    const packs=[...(official||[]),...(creator||[])].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,6);
+    if(!packs.length) {
+      grid.replaceChildren(make("div","market-empty","กำลังเตรียมผลงานสติกเกอร์ชุดแรก\nเมื่อมีชุดที่ผ่านการตรวจสอบแล้ว ผลงานบางส่วนจะปรากฏในพื้นที่นี้"));
+      return;
+    }
+    const ids=[...new Set(packs.map(p=>p.creator_id).filter(Boolean))];
+    let profiles={};
+    if(ids.length) {
+      const {data}=await client.from("profiles").select("id,display_name,username").in("id",ids);
+      (data||[]).forEach(p=>profiles[p.id]=p);
+    }
+    grid.replaceChildren();
+    packs.forEach(pack=>{
+      const card=make("article","sticker-card featured-sticker-card");
+      const cover=make("div","sticker-cover");
+      const url=previewUrl(pack.cover_path);
+      if(url) {const img=document.createElement("img");img.src=url;img.alt=pack.title;img.loading="lazy";cover.append(img);}
+      else cover.textContent=pack.source==="apes_official"?"✦":"🎨";
+      const body=make("div","sticker-card-body");
+      body.append(make("h3","",pack.title),make("p","",pack.description||"สติกเกอร์จากชุมชน APES"));
+      const meta=make("div","sticker-meta");
+      const profile=profiles[pack.creator_id];
+      meta.append(make("span","",pack.source==="apes_official"?"APES ONE":"โดย "+(profile?.display_name||profile?.username||"ครีเอเตอร์")));
+      meta.append(make("strong","sticker-price",pack.source==="apes_official"?"ฟรี":Number(pack.price_gold).toLocaleString("th-TH")+" Gold"));
+      const actions=make("div","sticker-actions"),button=make("button","","ดูชุดสติกเกอร์");
+      button.type="button";button.addEventListener("click",()=>openPack(pack));
+      actions.append(button);body.append(meta,actions);card.append(cover,body);grid.append(card);
+    });
+  }
+
   async function loadPacks() {
     const grid = $("stickerPackGrid");
     if (!grid) return;
@@ -295,7 +338,7 @@
     });
   }
 
-  if($("stickerPackGrid")) loadPacks();
+  if($("stickerPackGrid")) { loadFeaturedPacks(); loadPacks(); }
   if($("creatorApplicationForm")) initCreatorForm();
   if($("creatorPackForm")) initCreatorStudio();
 })();
