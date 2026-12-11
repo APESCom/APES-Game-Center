@@ -1759,13 +1759,14 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   let controls="";
   if(m.status==="waiting"){
     const waitingCount=(d.players||[]).length;
-    controls='<div class="real-controls">'+(isFriendOwner?'<button class="real-secondary" id="realInviteFriends">👥 เชิญเพื่อน</button>':'')+'<button class="real-action" id="realStart" '+(waitingCount>=2?"":"disabled")+'>เริ่มเกม ('+waitingCount+'/6 ที่นั่ง)</button></div>';
+    controls='<div class="real-controls">'+(isFriendOwner?'<button class="real-secondary" id="realInviteFriends">👥 เชิญเพื่อน</button>':'')+'<button class="real-action" id="realStart" '+(waitingCount>=2?"":"disabled")+'>เริ่มเกม ('+waitingCount+'/6 ที่นั่ง)</button><button class="real-secondary" id="realLeave">ออกจากห้อง</button></div>';
   }
   if(m.status==="active")controls='<div class="real-controls"><button class="real-action" id="realDraw" '+(!isTurn||isPok||!my||my.card_count>=3?"disabled":"")+' >จั่วไพ่</button><button class="real-secondary" id="realStand" '+(!isTurn?"disabled":"")+' >'+(isPok?"ยืนยันป๊อก 8/9":"พอ")+'</button></div>';
   if(m.status==="completed"||m.status==="expired")controls='<div class="real-results"><b>กองกลางสุทธิ '+money(m.net_pool)+' Gold</b> • ค่าธรรมเนียม '+money(m.fee_gold)+' Gold<br>ผลการแข่งขันแสดงตามอันดับด้านบน</div><div class="real-controls"><button class="real-secondary" id="realBack">กลับไปเลือกห้อง</button></div>';
   $("realCurrentMatch").innerHTML='<div class="real-match casino-table-shell"><div class="casino-oval" aria-hidden="true"></div><div class="real-info"><b>APES POK DENG • '+esc(m.room_key.toUpperCase())+'</b><span>'+esc(status)+' • '+m.player_count+'/6 คน</span></div><div class="casino-seats real-seats">'+seats+'</div><div class="casino-center-hud real-center-hud"><div class="casino-pot"><span>กองกลาง</span><strong>'+money(m.gross_pool)+' Gold</strong><small>สุทธิ '+money(m.net_pool)+' Gold</small></div><div class="casino-dealer-caption"><span class="dealer-mini-avatar">👩🏻‍💼</span><span><b>APES SYSTEM DEALER</b><small>แจกไพ่ตามลำดับที่นั่ง</small></span></div></div><div class="note real-turn-note">'+(m.status==="active"?(isTurn?(isPok?"คุณได้ป๊อก 8/9 • ยืนยันเพื่อหยุดรอบนี้":"ถึงตาคุณเลือกจั่วหรือพอ"):"รอผู้เล่นที่ถึงตาเลือก"):"")+'</div>'+controls+'</div>';
   if($("realInviteFriends"))$("realInviteFriends").onclick=openFriendInviteModal;
   if($("realStart"))$("realStart").onclick=()=>startMatch();
+  if($("realLeave"))$("realLeave").onclick=()=>leaveRoom();
   if($("realDraw"))$("realDraw").onclick=()=>play("draw");
   if($("realStand"))$("realStand").onclick=()=>play("stand");
   if($("realBack"))$("realBack").onclick=()=>{currentMatchId="";localStorage.removeItem("apesPokdengRealMatch");$("realCurrentMatch").innerHTML="";loadLobby();};
@@ -1775,6 +1776,19 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   if(!currentMatchId)return;
   try{const d=await call("state",{match_id:currentMatchId});await renderState(d);}
   catch(e){if(e.message==="match_not_found"||e.message==="player_not_in_match"){currentMatchId="";localStorage.removeItem("apesPokdengRealMatch");stopPolling();}else msg(translate(e.message),true);}
+ }
+ async function leaveRoom(){
+  if(!currentMatchId||!confirm("ออกจากห้องนี้หรือไม่? ระบบจะคืนเดิมพัน Gold เข้ากระเป๋าให้ทันที เพราะเกมยังไม่เริ่ม"))return;
+  try{
+   const matchId=currentMatchId;
+   const d=await call("leave",{match_id:matchId});
+   currentMatchId="";
+   localStorage.removeItem("apesPokdengRealMatch");
+   stopPolling();
+   $( "realCurrentMatch" ).innerHTML="";
+   msg("ออกจากห้องแล้ว • คืนเดิมพัน "+money(d.result?.refunded||0)+" Gold เรียบร้อย");
+   await loadLobby();
+  }catch(e){msg(translate(e.message),true);await loadState();}
  }
  async function startMatch(){
   try{
