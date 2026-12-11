@@ -22,8 +22,8 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.room{border:1px solid #4a6078;border-radius:13px;padding:15px;background:#0d1a2a;text-align:center}.room strong{display:block;font-size:26px;color:var(--gold);margin:5px}.room small{color:var(--muted)}.room button{margin-top:10px;width:100%;padding:10px;border:1px solid #52677e;border-radius:8px;background:#26384e;color:#aab8c8;font-weight:800}
 .table{background:radial-gradient(ellipse at center,#17613f,#0b3a2b 65%,#08251d);border:8px solid #583c27;border-radius:25px;padding:clamp(14px,3vw,25px);box-shadow:inset 0 0 0 2px #b28a55,0 15px 35px #0005}
 .seat{min-height:128px;text-align:center;padding:8px}.seat-label{font-size:12px;color:#d2e9dc;font-weight:800;letter-spacing:1px}.cards{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;min-height:98px;margin:10px 0}
-.card{width:67px;height:94px;background:#fff;border-radius:9px;color:#182334;box-shadow:0 5px 12px #0005;display:flex;flex-direction:column;justify-content:space-between;padding:7px;font-weight:900;text-align:left;animation:deal .22s ease-out}.card.red{color:#d83242}.card .rank{font-size:22px}.card .suit{font-size:23px;align-self:flex-end}.card.back{background-color:#123b30;background-image:url("assets/apes-monkey.svg"),repeating-linear-gradient(45deg,#174a3b 0 5px,#1d5946 5px 7px);background-size:58% 58%,12px 12px;background-position:center;background-repeat:no-repeat,repeat;border:3px solid #e7c875;box-shadow:inset 0 0 0 2px #f8e7b455,0 5px 12px #0005}
-@keyframes deal{from{transform:translateY(-12px) scale(.94);opacity:.3}to{transform:none;opacity:1}}
+.card{width:67px;height:94px;background:#fff;border-radius:9px;color:#182334;box-shadow:0 5px 12px #0005;display:flex;flex-direction:column;justify-content:space-between;padding:7px;font-weight:900;text-align:left;backface-visibility:hidden}.card.red{color:#d83242}.card .rank{font-size:22px}.card .suit{font-size:23px;align-self:flex-end}.card.back{background-color:#123b30;background-image:url("assets/apes-monkey.svg"),repeating-linear-gradient(45deg,#174a3b 0 5px,#1d5946 5px 7px);background-size:58% 58%,12px 12px;background-position:center;background-repeat:no-repeat,repeat;border:3px solid #e7c875;box-shadow:inset 0 0 0 2px #f8e7b455,0 5px 12px #0005}
+
 .score{font-size:13px;color:#e6f5ec}.score b{font-size:22px;color:var(--gold);margin-left:5px}
 .middle{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;color:#d2e9dc;font-size:12px;border-top:1px solid #ffffff25;border-bottom:1px solid #ffffff25;padding:9px}
 .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:15px}.countdown-chip{display:inline-flex;align-items:center;justify-content:center;min-width:220px;padding:12px 18px;border:1px solid #d6bd7b88;border-radius:9px;background:linear-gradient(135deg,#173c32,#10271f);color:#ffe09a;font-weight:900;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px #0004}.countdown-chip.counting{animation:countdownPulse 1s ease-in-out infinite}@keyframes countdownPulse{50%{filter:brightness(1.5);transform:scale(1.025)}}.btn{border:0;border-radius:9px;padding:12px 19px;font-weight:900;cursor:pointer;background:var(--green);color:#082317}.btn.secondary{background:#263b53;color:#eef5fc;border:1px solid #52677e}.btn:disabled{opacity:.45;cursor:not-allowed}
@@ -110,10 +110,11 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .deck-launch{background-color:#123b30;background-image:url("assets/apes-monkey.svg"),linear-gradient(145deg,#1d5946,#0b2b23);background-size:62% 62%,100% 100%;background-position:center;background-repeat:no-repeat;border:2px solid #e7c875;border-radius:6px;box-shadow:0 2px 0 #173f70,0 4px 0 #e8edf4,0 6px 0 #173f70,0 8px 0 #e8edf4,0 10px 0 #173f70,0 12px 0 #e8edf4,0 14px 0 #173f70,0 16px 0 #e8edf4,0 18px 0 #173f70,0 20px 0 #e8edf4,0 22px 0 #173f70,0 24px 0 #e8edf4,0 26px 0 #173f70,0 28px 0 #e8edf4,0 30px 0 #173f70,0 32px 0 #0009}
 .deck-launch.deck-flick{animation:deckKick .38s ease-out 1}@keyframes deckKick{0%{transform:translate(-50%,-50%) scale(1) rotate(0)}35%{transform:translate(-50%,-56%) scale(1.12) rotate(-5deg)}100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}\n@keyframes deckPulse{0%,100%{filter:drop-shadow(0 0 9px #8fe8ff55) drop-shadow(0 10px 12px #000c)}50%{filter:drop-shadow(0 0 20px #8fe8ffcc) drop-shadow(0 10px 14px #000c)}}
 .deck-launch::before,.deck-launch::after{border:2px solid #f8edce;box-shadow:inset 0 0 0 2px #ffffff35,0 0 8px #8fe8ff55}
-.card.dealing{animation:dealerFlick .92s cubic-bezier(.12,.78,.18,1.16) both;animation-delay:var(--deal-delay,0ms);transform-origin:50% 50%;will-change:transform,opacity,filter;box-shadow:0 14px 26px #000b,0 0 20px #9beaff88}
-@keyframes dealerFlick{0%{opacity:0;transform:translate3d(var(--deal-x,0px),var(--deal-y,0px),0) rotate(var(--deal-rot,-24deg)) rotateY(68deg) scale(.52);filter:brightness(1.8) blur(2px)}24%{opacity:.96;filter:brightness(1.55) blur(1px)}38%{opacity:1;transform:translate3d(calc(var(--deal-x)*.43),calc(var(--deal-y)*.43 - 22px),0) rotate(calc(var(--deal-rot)*.48)) rotateY(22deg) scale(1.08);filter:brightness(1.3) blur(0)}72%{transform:translate3d(calc(var(--deal-x)*-.035),-7px,0) rotate(-2deg) rotateY(0) scale(1.04)}86%{transform:translate3d(0,3px,0) rotate(1deg) scale(.98)}100%{opacity:1;transform:translate3d(0,0,0) rotate(0) rotateY(0) scale(1);filter:none}}
-.card.dealing::after{content:"";position:absolute;inset:-4px;border-radius:11px;pointer-events:none;opacity:0;animation:dealGlint .7s ease-out both;animation-delay:var(--deal-delay,0ms);background:linear-gradient(115deg,transparent 20%,#fff 47%,#9deaffaa 53%,transparent 76%)}
-@keyframes dealGlint{0%{opacity:0;transform:translateX(-70%) scale(.8)}32%{opacity:.95}100%{opacity:0;transform:translateX(70%) scale(1.08)}}
+.cards{perspective:900px}
+.card.dealing{animation:dealerFlick .56s cubic-bezier(.22,.72,.2,1) both;animation-delay:var(--deal-delay,0ms);transform-origin:50% 50%;transform-style:preserve-3d;will-change:transform,opacity;box-shadow:0 12px 22px #0009,0 0 14px #9beaff55}
+@keyframes dealerFlick{0%{opacity:0;transform:translate3d(var(--deal-x,0px),var(--deal-y,0px),0) rotate(var(--deal-rot,-15deg)) rotateY(35deg) scale(.72)}46%{opacity:1;transform:translate3d(calc(var(--deal-x)*.42),calc(var(--deal-y)*.42 - 13px),0) rotate(calc(var(--deal-rot)*.42)) rotateY(12deg) scale(1.035)}78%{transform:translate3d(-2px,-2px,0) rotate(-2deg) rotateY(0) scale(1.015)}100%{opacity:1;transform:translate3d(0,0,0) rotate(0) rotateY(0) scale(1)}}
+.card.dealing::after{content:"";position:absolute;inset:-4px;border-radius:11px;pointer-events:none;opacity:0;animation:dealGlint .46s ease-out both;animation-delay:var(--deal-delay,0ms);background:linear-gradient(115deg,transparent 20%,#fff 47%,#9deaff88 53%,transparent 76%)}
+@keyframes dealGlint{0%{opacity:0;transform:translateX(-65%) scale(.82)}35%{opacity:.72}100%{opacity:0;transform:translateX(65%) scale(1.04)}}
 @media(prefers-reduced-motion:reduce){.card.dealing{animation:none;opacity:1;transform:none}.card.dealing::after{display:none}}
 
 
@@ -1361,10 +1362,19 @@ function compareHands(a,b){
  return 0;
 }
 function label(cards){return handInfo(cards).name;}
-function renderCards(target,cards,hide=false,animateIndex=-1){
+function renderCards(target,cards,hide=false){
  const root=$(target);root.replaceChildren();
- if(hide){for(let i=0;i<cards.length;i++){const back=document.createElement("div");back.className="card back";if(animateIndex===-2||i===animateIndex){back.classList.add("dealing");back.style.setProperty("--deal-x",(i===0?"-48px":"48px"));back.style.setProperty("--deal-y",target==="dealerCards"?"68px":"-68px");back.style.setProperty("--deal-rot",i===0?"-13deg":"13deg");back.style.setProperty("--deal-delay",(i*190)+"ms");}root.append(back);}return;}
- for(let i=0;i<cards.length;i++){const c=cards[i];const el=document.createElement("div");el.className="card"+(c.red?" red":"");if(i<=animateIndex){el.classList.add("dealing");el.style.setProperty("--deal-x",(i===0?"-48px":"48px"));el.style.setProperty("--deal-y",target==="dealerCards"?"68px":"-68px");el.style.setProperty("--deal-rot",i===0?"-13deg":"13deg");el.style.setProperty("--deal-delay",(i*190)+"ms");}const top=document.createElement("span");top.className="rank";top.textContent=c.rank;const suit=document.createElement("span");suit.className="suit";suit.textContent=c.suit;el.append(top,suit);root.append(el);}
+ if(hide){
+  for(let i=0;i<cards.length;i++){const back=document.createElement("div");back.className="card back";root.append(back);}
+  return;
+ }
+ for(let i=0;i<cards.length;i++){
+  const card=cards[i],el=document.createElement("div");
+  el.className="card"+(card.red?" red":"");
+  const top=document.createElement("span");top.className="rank";top.textContent=card.rank;
+  const suit=document.createElement("span");suit.className="suit";suit.textContent=card.suit;
+  el.append(top,suit);root.append(el);
+ }
 }
 function dealOpeningHands(){
  const seatIds=["playerCards",...AI_CARD_IDS];
@@ -1381,6 +1391,25 @@ function dealOpeningHands(){
   }
  }
 }
+function dealOffsetInSeat(el,dx,dy){
+ const seat=el.closest(".seat");
+ if(!seat)return{x:dx,y:dy};
+ const transform=getComputedStyle(seat).transform;
+ if(!transform||transform==="none")return{x:dx,y:dy};
+ let a=1,b=0,c=0,d=1;
+ const matrix2d=transform.match(/^matrix\(([^)]+)\)$/);
+ const matrix3d=transform.match(/^matrix3d\(([^)]+)\)$/);
+ if(matrix2d){
+  const v=matrix2d[1].split(",").map(Number);
+  if(v.length===6&&v.every(Number.isFinite)){[a,b,c,d]=[v[0],v[1],v[2],v[3]];}
+ }else if(matrix3d){
+  const v=matrix3d[1].split(",").map(Number);
+  if(v.length===16&&v.every(Number.isFinite)){[a,b,c,d]=[v[0],v[1],v[4],v[5]];}
+ }
+ const determinant=a*d-b*c;
+ if(!Number.isFinite(determinant)||Math.abs(determinant)<0.0001)return{x:dx,y:dy};
+ return{x:(d*dx-c*dy)/determinant,y:(-b*dx+a*dy)/determinant};
+}
 function animateDealerToss(mode=true){
  const source=document.querySelector(".deck-launch");if(!source)return;
  const sr=source.getBoundingClientRect(),sx=sr.left+sr.width/2,sy=sr.top+sr.height/2;
@@ -1394,14 +1423,17 @@ function animateDealerToss(mode=true){
    const cardIndex=dealtCount[seatId]||0;
    dealtCount[seatId]=cardIndex+1;
    const el=cards[cardIndex];
-   if(el)targets.push({el,delay:index*165,seat:seatId==="playerCards"?1:0});
+   if(el)targets.push({el,delay:index*100,seat:seatId==="playerCards"?1:0});
   });
  }
  targets.forEach(({el,delay,seat})=>{
-  const r=el.getBoundingClientRect(),dx=sx-(r.left+r.width/2),dy=sy-(r.top+r.height/2);
-  el.classList.remove("dealing");el.style.setProperty("--deal-x",dx+"px");el.style.setProperty("--deal-y",dy+"px");
-  el.style.setProperty("--deal-rot",(seat?1:-1)*(12+(Math.random()*12))+"deg");
-  el.style.setProperty("--deal-delay",delay+"ms");void el.offsetWidth;el.classList.add("dealing");
+  const r=el.getBoundingClientRect();
+  const offset=dealOffsetInSeat(el,sx-(r.left+r.width/2),sy-(r.top+r.height/2));
+  el.style.setProperty("--deal-x",offset.x+"px");
+  el.style.setProperty("--deal-y",offset.y+"px");
+  el.style.setProperty("--deal-rot",(seat?1:-1)*(10+(Math.random()*7))+"deg");
+  el.style.setProperty("--deal-delay",delay+"ms");
+  el.classList.add("dealing");
  });
 }
 function updateDeckCounter(){const el=$("deckRemaining");if(el)el.textContent=deck.length+" ใบ";}
@@ -1419,9 +1451,9 @@ function renderBalances(){
 }
 function render(showAll=false,dealAnimation=false){
  updateDeckCounter();
- renderCards("playerCards",player,false,dealAnimation===true?-2:dealAnimation==="draw"?player.length-1:-1);
+ renderCards("playerCards",player,false);
  const aiIds=AI_CARD_IDS;
- aiHands.forEach((hand,i)=>renderCards(aiIds[i],hand,!showAll,dealAnimation===true?-2:-1));
+ aiHands.forEach((hand,i)=>renderCards(aiIds[i],hand,!showAll));
  if(dealAnimation)requestAnimationFrame(()=>requestAnimationFrame(()=>animateDealerToss(dealAnimation)));
  if(showAll){
   const all=[["playerCards",player],...aiHands.map((h,i)=>[aiIds[i],h])];
