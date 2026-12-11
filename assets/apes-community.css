@@ -895,7 +895,8 @@ body.apes-one-home .brand-word span,
 body.apes-one-home[data-apes-season] .brand-word span{
   color:#23a66a!important;
 }
-body.apes-one-home .global-search{
+body.apes-one-home .global-search,
+body.apes-one-home[data-apes-season] .global-search{
   border-color:#d9e5dc!important;
   background:#ffffff!important;
   color:#648071!important;
