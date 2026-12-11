@@ -1117,3 +1117,42 @@ body[data-apes-age-gate="realm-world"] .community-comment-avatar:not(.apes-owner
   box-shadow:0 0 0 2px rgba(111,14,77,.72),0 0 12px rgba(255,79,189,.42)!important;
 }
 body[data-apes-age-gate="realm-world"] .profile-avatar:not(.apes-owner-frame):not(.apes-executive-frame){border-width:4px!important}
+
+/* Career hats: small profession markers sit outside the photo and never cover the face. */
+.apes-career-avatar{position:relative!important;overflow:visible!important}
+.apes-career-badge{
+  position:absolute!important;right:-5px!important;bottom:-4px!important;z-index:15!important;
+  width:19px;height:19px;display:grid!important;place-items:center!important;
+  border:1.5px solid #e8fff0;border-radius:50%;
+  background:linear-gradient(145deg,#1b7045,#0b3c26);color:#fff;
+  font-size:10px;line-height:1;box-shadow:0 2px 5px #0009;
+  pointer-events:none;user-select:none;white-space:nowrap;
+}
+.profile-avatar.apes-career-avatar .apes-career-badge,
+.apes-view-avatar.apes-career-avatar .apes-career-badge{width:24px;height:24px;right:-5px!important;bottom:-4px!important;font-size:12px}
+.apes-feed-avatar.apes-career-avatar .apes-career-badge,
+.community-person-avatar.apes-career-avatar .apes-career-badge,
+.community-comment-avatar.apes-career-avatar .apes-career-badge{width:17px;height:17px;right:-4px!important;bottom:-3px!important;font-size:9px}
+.apes-mini-avatar.apes-career-avatar .apes-career-badge{width:15px;height:15px;right:-3px!important;bottom:-3px!important;font-size:8px}
+
+/* Career label and self-edit controls on the member profile card. */
+.apes-profile-career{margin:12px 0;padding:12px;border:1px solid rgba(73,210,133,.2);border-radius:12px;background:rgba(15,55,34,.38)}
+.apes-profile-career>h3{margin:0 0 9px;color:#c9f5d8;font-size:12px}
+.apes-profile-career-details{display:flex;align-items:center;gap:9px;min-height:35px}
+.apes-profile-career-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border:1px solid rgba(75,227,148,.3);border-radius:10px;background:rgba(42,148,89,.16);font-size:18px}
+.apes-profile-career-copy{display:grid;gap:3px;min-width:0}
+.apes-profile-career-copy b{font-size:12px;color:#f1fff5}
+.apes-profile-career-copy small{font-size:9px;color:#8fb89d;line-height:1.45}
+.apes-career-editor{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.apes-career-editor label{grid-column:1/-1;display:grid;gap:5px;color:#a9cbb5;font-size:10px;font-weight:800}
+.apes-career-editor select,.apes-career-editor input{width:100%;min-width:0;min-height:37px;padding:8px 10px;border:1px solid rgba(75,227,148,.25);border-radius:8px;background:#081e12;color:#f2fff6;font:inherit;font-size:11px}
+.apes-career-editor input[hidden]{display:none}
+.apes-career-save{min-height:36px;padding:0 12px;border:1px solid rgba(75,227,148,.35);border-radius:8px;background:linear-gradient(135deg,#40d887,#168e55);color:#052315;font-size:10px;font-weight:900}
+.apes-career-editor-status{align-self:center;color:#92bda2;font-size:9px;line-height:1.4}
+.apes-career-save:disabled{opacity:.55}
+@media(max-width:480px){.apes-profile-career{padding:10px}.apes-career-editor{grid-template-columns:1fr}.apes-career-save{width:100%}}
+
+/* Hidden Realm uses a vivid pink career badge to match its separate realm identity. */
+body[data-apes-age-gate="realm-world"] .apes-career-badge{
+  border-color:#ffe5f5;background:linear-gradient(145deg,#ff70c8,#9f176c);box-shadow:0 2px 7px #000a,0 0 7px #ff4fbd66;
+}
