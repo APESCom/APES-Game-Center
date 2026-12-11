@@ -1188,6 +1188,14 @@
     if (!page || !/^[a-z0-9][a-z0-9-]*\.html$/i.test(page)) return;
     const target = new URL(page, window.location.href);
     if (target.origin !== window.location.origin) return;
+    if (!target.searchParams.has("apesProfile")) {
+      try {
+        const storedProfileId = sessionStorage.getItem("apes.profile.modal:" + target.pathname) || "";
+        if (/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(storedProfileId)) {
+          target.searchParams.set("apesProfile", storedProfileId);
+        }
+      } catch (_) {}
+    }
     openInCentralFrame(target.href, page.replace(/[-_]/g, " ").replace(/\.html$/i, ""), false);
   };
   restoreCentralFrameRoute();
