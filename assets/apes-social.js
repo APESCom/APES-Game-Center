@@ -21,7 +21,7 @@
   const initials = value => (String(value || "A").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("") || "A").toUpperCase();
   // Owner identity is shown only for the trusted immutable auth UUID.
   const APES_OWNER_USER_IDS = new Set(["619d5c69-c170-485b-917e-3fbdab96db39"]);
-  const APES_CAREER_DEFINITIONS = {"doctor":{"icon":"⚕","label":"แพทย์"},"nurse":{"icon":"🩺","label":"พยาบาล"},"village_health_volunteer":{"icon":"♥","label":"อาสาสมัครสาธารณสุขประจำหมู่บ้าน (อสม.)"},"teacher":{"icon":"📚","label":"ครู / อาจารย์"},"farmer":{"icon":"🌾","label":"เกษตรกร"},"computer_technician":{"icon":"🖥","label":"ช่างคอมพิวเตอร์"},"electrician":{"icon":"⚡","label":"ช่างไฟฟ้า"},"mechanic":{"icon":"🔧","label":"ช่างยนต์ / ช่างเครื่อง"},"programmer":{"icon":"⌨","label":"โปรแกรมเมอร์ / นักพัฒนาซอฟต์แวร์"},"designer":{"icon":"🎨","label":"นักออกแบบ / กราฟิก"},"merchant":{"icon":"🛍","label":"ค้าขาย / ธุรกิจส่วนตัว"},"other":{"icon":"💼","label":"อาชีพอื่น ๆ"}};
+  const APES_CAREER_DEFINITIONS = {"doctor":{"icon":"⚕","label":"แพทย์"},"nurse":{"icon":"🩺","label":"พยาบาล"},"village_health_volunteer":{"icon":"♥","label":"อาสาสมัครสาธารณสุขประจำหมู่บ้าน (อสม.)"},"teacher":{"icon":"📚","label":"ครู / อาจารย์"},"farmer":{"icon":"🌾","label":"เกษตรกร"},"computer_technician":{"icon":"🖥","label":"ช่างคอมพิวเตอร์"},"electrician":{"icon":"⚡","label":"ช่างไฟฟ้า"},"mechanic":{"icon":"🔧","label":"ช่างยนต์ / ช่างเครื่อง"},"programmer":{"icon":"⌨","label":"โปรแกรมเมอร์ / นักพัฒนาซอฟต์แวร์"},"designer":{"icon":"🎨","label":"นักออกแบบ / กราฟิก"},"merchant":{"icon":"🪙","label":"ค้าขาย"},"other":{"icon":"💼","label":"อาชีพอื่น ๆ"}};
   window.apesDecorateCareerAvatar = (node, profile) => {
     if (!node || !profile?.occupation_key || node.querySelector(".apes-career-badge")) return;
     const career = APES_CAREER_DEFINITIONS[profile.occupation_key];
@@ -31,7 +31,7 @@
     node.classList.add("apes-career-avatar");
     const badge = document.createElement("span");
     badge.className = "apes-career-badge";
-    badge.textContent = career.icon;
+    if (profile.occupation_key === "merchant") { badge.innerHTML = '<svg viewBox="0 0 64 40" aria-hidden="true" focusable="false"><path d="M22 16C14 7 8 5 3 7c4 3 6 7 6 11-4 1-6 4-7 8 7-3 13-3 21 1M42 16c8-9 14-11 19-9-4 3-6 7-6 11 4 1 6 4 7 8-7-3-13-3-21 1" fill="#AEB8C4" stroke="#647181" stroke-width="1.8" stroke-linejoin="round"/><path d="M32 4 37 8 43 8 45 14 50 18 48 24 50 30 44 33 41 38 34 37 28 39 24 34 18 32 19 25 16 20 21 15 22 9 29 9Z" fill="#DCE3EA" stroke="#718092" stroke-width="1.8"/><circle cx="32" cy="23" r="10" fill="#BBC5D0" stroke="#667587" stroke-width="1.6"/><path d="M35.5 17.5c-1-1-2.2-1.5-3.8-1.5-2.2 0-3.8 1.2-3.8 3 0 4.5 8 1.8 8 6.2 0 1.8-1.7 3.2-4.1 3.2-1.7 0-3.2-.6-4.4-1.8M32 13v20" fill="none" stroke="#687789" stroke-width="1.5" stroke-linecap="round"/></svg>'; } else { badge.textContent = career.icon; }
     const tooltip = "อาชีพ: " + label + " · สมาชิกระบุเอง ไม่ใช่การรับรองคุณวุฒิ";
     if (window.apesInsignia?.bindTooltip) window.apesInsignia.bindTooltip(badge, tooltip);
     else { badge.title = tooltip; badge.setAttribute("aria-label", tooltip); }
