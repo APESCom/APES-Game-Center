@@ -137,7 +137,7 @@ Deno.serve(async (req: Request) => {
           stake: stakeByMatch.get(x.match_id) || 0,
         };
       });
-      return reply({ ok: true, has_real_access: true, observer_access, rooms: rooms || [], matches: matches || [],
+      return reply({ ok: true, has_real_access: !!accessRow, observer_access, rooms: rooms || [], matches: matches || [],
         incoming_friend_invites, gold_balance: wallet?.paid_balance ?? 0,
         wagering_enabled: settings.wagering_enabled, status_message: settings.status_message });
     }
@@ -401,6 +401,10 @@ Deno.serve(async (req: Request) => {
       const matchId = String(body.match_id || "");
       if (!observerRole.allowed) return reply({ error: "observer_forbidden" }, 403);
       if (!/^[0-9a-f-]{36}$/i.test(matchId)) return reply({ error: "invalid_match_id" }, 400);
+      const staleCutoff = new Date(Date.now() - 45000).toISOString();
+      const { error: cleanupError } = await admin.from("pokdeng_real_observers")
+        .delete().lt("last_seen", staleCutoff);
+      if (cleanupError) throw cleanupError;
       const { data: match, error: matchError } = await admin.from("pokdeng_real_matches")
         .select("id,status").eq("id", matchId).maybeSingle();
       if (matchError) throw matchError;
