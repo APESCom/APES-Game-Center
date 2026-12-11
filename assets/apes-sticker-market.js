@@ -263,6 +263,37 @@
     const {data:application,error}=await client.from("sticker_creator_applications").select("status,creator_name").eq("user_id",user.id).eq("status","approved").maybeSingle();
     if(error || !application) { $("creatorStudioNotice").textContent="Creator Studio เปิดให้สมาชิกที่ผ่านการอนุมัติเป็นครีเอเตอร์แล้วเท่านั้น"; form.hidden=true; return; }
     $("creatorStudioNotice").textContent="ยินดีต้อนรับ "+application.creator_name+" · ส่งชุดสติกเกอร์เป็นฉบับร่างเพื่อให้ APES ตรวจสอบก่อนเผยแพร่";
+    let editingPackId=null, existingItemCount=0, editingCoverPath=null;
+    const queue=$("creatorPackQueue");
+    async function loadCreatorPacks(){
+      if(!queue) return;
+      const {data:packs,error}=await client.from("sticker_packs")
+        .select("id,title,slug,description,cover_path,price_gold,status,review_note,created_at")
+        .eq("creator_id",user.id).in("status",["draft","rejected"]).order("updated_at",{ascending:false});
+      queue.replaceChildren();
+      if(error){queue.append(make("div","application-status","โหลดรายการชุดที่ต้องแก้ไขไม่สำเร็จ"));return;}
+      if(!packs?.length){queue.append(make("div","market-empty","ยังไม่มีชุดฉบับร่างหรือชุดที่ถูกส่งกลับแก้ไข"));return;}
+      for(const pack of packs){
+        const card=make("article","sticker-card"),body=make("div","sticker-card-body");
+        body.append(make("h3","",pack.title),make("p","","สถานะ: "+(pack.status==="rejected"?"ส่งกลับแก้ไข":"ฉบับร่าง")+" · "+Number(pack.price_gold).toLocaleString("th-TH")+" Gold"));
+        if(pack.review_note) body.append(make("div","application-status","หมายเหตุจากทีมงาน: "+pack.review_note));
+        const edit=make("button","","แก้ไขและส่งตรวจอีกครั้ง");edit.type="button";
+        edit.addEventListener("click",async()=>{
+          editingPackId=pack.id;editingCoverPath=pack.cover_path||null;
+          $("creatorPackTitle").value=pack.title;$("creatorPackSlug").value=pack.slug;
+          $("creatorPackPrice").value=pack.price_gold;$("creatorPackDescription").value=pack.description||"";
+          const {count,error:itemCountError}=await client.from("sticker_pack_items").select("id",{count:"exact",head:true}).eq("pack_id",pack.id);
+          if(itemCountError){$("creatorPackMessage").textContent="ตรวจสอบไฟล์เดิมไม่สำเร็จ: "+itemCountError.message;return;}
+          existingItemCount=count||0;
+          $("creatorPackSubmit").textContent="บันทึกการแก้ไขและส่งตรวจอีกครั้ง";
+          $("creatorPackMessage").textContent="กำลังแก้ไขชุดเดิม · มีภาพเดิม "+existingItemCount+" ภาพ · สามารถเพิ่มภาพใหม่ได้";
+          form.hidden=false;form.scrollIntoView({behavior:"smooth",block:"start"});
+        });
+        const actions=make("div","sticker-actions");actions.append(edit);body.append(actions);card.append(body);queue.append(card);
+      }
+    }
+    await loadCreatorPacks();
+
     const earnings=$("creatorEarnings");
     if(earnings) {
       const [{data:summary,error:summaryError},{data:wallet,error:walletError}] = await Promise.all([
@@ -298,7 +329,7 @@
       event.preventDefault();
       const submit=$("creatorPackSubmit"),message=$("creatorPackMessage");
       const files=[...$("creatorStickerFiles").files],cover=$("creatorPackCover").files[0];
-      if(!files.length || files.length>40) { message.textContent="เลือกไฟล์สติกเกอร์ 1–40 ภาพ"; return; }
+      if((!files.length && !editingPackId) || files.length>40) { message.textContent="เลือกไฟล์สติกเกอร์อย่างน้อย 1 ภาพ (กรณีแก้ชุดเดิมที่มีภาพอยู่แล้วสามารถไม่เพิ่มภาพได้) และเพิ่มได้ไม่เกิน 40 ภาพต่อครั้ง"; return; }
       if(files.some(file=>file.size>1048576 || !["image/png","image/webp","image/gif"].includes(file.type))) { message.textContent="ไฟล์ต้องเป็น PNG, WEBP หรือ GIF และไม่เกิน 1 MB ต่อภาพ"; return; }
       if(cover && (cover.size>1048576 || !["image/png","image/webp","image/gif"].includes(cover.type))) { message.textContent="ภาพปกต้องเป็น PNG, WEBP หรือ GIF และไม่เกิน 1 MB"; return; }
       const title=$("creatorPackTitle").value.trim(),slug=$("creatorPackSlug").value.trim().toLowerCase();
@@ -306,10 +337,15 @@
       submit.disabled=true; message.textContent="กำลังสร้างชุดสติกเกอร์…";
       const price=Math.floor(Number($("creatorPackPrice").value)||0);
       if(price<10 || price>100000 || price%10!==0) { message.textContent="ราคาต้องตั้งแต่ 10 ถึง 100,000 Gold และเพิ่มครั้งละ 10 Gold เพื่อแบ่งรายได้ 70/30 ได้พอดี"; submit.disabled=false; return; }
-      const {data:pack,error:createError}=await client.from("sticker_packs").insert({creator_id:user.id,source:"creator",title,slug,description:$("creatorPackDescription").value.trim()||null,price_gold:price,status:"draft"}).select("id").single();
-      if(createError) { message.textContent="สร้างชุดไม่สำเร็จ: "+createError.message; submit.disabled=false; return; }
-      const packId=pack.id,base=user.id+"/"+packId;
-      let coverPath=null;
+      let packId=editingPackId;
+      if(!packId){
+        const {data:pack,error:createError}=await client.from("sticker_packs").insert({creator_id:user.id,source:"creator",title,slug,description:$("creatorPackDescription").value.trim()||null,price_gold:price,status:"draft"}).select("id").single();
+        if(createError) { message.textContent="สร้างชุดไม่สำเร็จ: "+createError.message; submit.disabled=false; return; }
+        packId=pack.id;
+      }
+      if(!files.length && existingItemCount===0){message.textContent="ชุดนี้ยังไม่มีภาพสติกเกอร์ กรุณาเพิ่มอย่างน้อย 1 ภาพ";submit.disabled=false;return;}
+      const base=user.id+"/"+packId;
+      let coverPath=editingCoverPath;
       if(cover) {
         try {
           const blob=await makeStickerPreview(cover),path=base+"/cover-"+crypto.randomUUID()+".webp";
@@ -332,10 +368,10 @@
       }
       const {error:itemError}=await client.from("sticker_pack_items").insert(items);
       if(itemError) { message.textContent="อัปโหลดไฟล์แล้ว แต่บันทึกรายการภาพไม่สำเร็จ: "+itemError.message; submit.disabled=false; return; }
-      const {error:coverError}=await client.from("sticker_packs").update({cover_path:coverPath,status:"pending_review",updated_at:new Date().toISOString()}).eq("id",packId);
+      const {error:coverError}=await client.from("sticker_packs").update({title,slug,description:$("creatorPackDescription").value.trim()||null,price_gold:price,cover_path:coverPath,status:"pending_review",review_note:null,updated_at:new Date().toISOString()}).eq("id",packId);
       if(coverError) { message.textContent="ไฟล์ถูกอัปโหลดแล้ว แต่ส่งตรวจไม่สำเร็จ: "+coverError.message; submit.disabled=false; return; }
-      form.reset(); message.textContent="ส่งชุดสติกเกอร์ให้ APES ตรวจสอบแล้ว · ไฟล์ต้นฉบับจะยังไม่เปิดให้ดาวน์โหลดจนกว่าจะซื้อหรือเป็นชุดฟรีจาก APES";
-      submit.disabled=false;
+      form.reset(); editingPackId=null;existingItemCount=0;editingCoverPath=null;$("creatorPackSubmit").textContent="ส่งชุดสติกเกอร์ให้ APES ตรวจสอบ";message.textContent="ส่งชุดสติกเกอร์ให้ APES ตรวจสอบแล้ว · ไฟล์ต้นฉบับจะยังไม่เปิดให้ดาวน์โหลดจนกว่าจะซื้อหรือเป็นชุดฟรีจาก APES";
+      await loadCreatorPacks();submit.disabled=false;
     });
   }
 
