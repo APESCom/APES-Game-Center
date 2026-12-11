@@ -1077,6 +1077,23 @@ body>.neo-chat-panel .neo-chat-header>#neoChatHide{width:29px;height:29px;min-wi
 .apes-feed-avatar.apes-graduation-frame,.apes-view-avatar.apes-graduation-frame{overflow:visible}
 .apes-feed-avatar.apes-graduation-frame>img,.apes-view-avatar.apes-graduation-frame>img{border-radius:50%}
 
+/* Keep the graduation VIP tooltip above its cap, never over the member's face. */
+.apes-graduation-mark[data-apes-tooltip]::after{
+  left:50%;
+  top:auto;
+  bottom:calc(100% + 9px);
+  transform:translate(-50%,3px);
+}
+@media (hover:hover) and (pointer:fine){
+  .apes-graduation-mark[data-apes-tooltip]:hover::after,
+  .apes-graduation-mark[data-apes-tooltip]:focus-visible::after{
+    transform:translate(-50%,0);
+  }
+}
+.apes-graduation-mark[data-apes-tooltip].apes-tooltip-open::after{
+  transform:translate(-50%,0);
+}
+
 /* APES avatar frame color system.
    Standard members: APES green. Owners: gold. Executives: silver.
    Hidden Realm members use vivid pink, while protected leadership colors remain distinct. */
