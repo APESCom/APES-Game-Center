@@ -1309,6 +1309,7 @@
     const isPendingComment = String(comment.id).startsWith("pending-");
     const commentAvatar = el("span", "community-comment-avatar", initials(profileLabel(comment.author_id, profiles)));
     commentAvatar.dataset.apesProfileId = comment.author_id; commentAvatar.classList.add("apes-profile-clickable");
+    window.apesDecorateOwnerAvatar?.(commentAvatar, comment.author_id, profiles.careers?.get(comment.author_id));
     window.apesDecorateCareerAvatar?.(commentAvatar, profiles.careers?.get(comment.author_id));
     row.append(commentAvatar);
     const body = el("div", "community-comment-body");
