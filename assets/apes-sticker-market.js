@@ -236,6 +236,7 @@
           box.append(small,strong);stats.append(box);
         };
         metric("จำนวนยอดขาย",Number(row?.sales_count||0).toLocaleString("th-TH")+" ชุด");
+        metric("ยอดขายรวม",Number(row?.gross_gold||0).toLocaleString("th-TH")+" Gold");
         metric("รายได้ครีเอเตอร์ 70%",Number(row?.creator_earnings_gold||0).toLocaleString("th-TH")+" Gold");
         metric("Gold ในกระเป๋า",Number(wallet?.paid_balance||0).toLocaleString("th-TH")+" Gold");
         earnings.replaceChildren(make("strong","","สรุปผลงานและรายได้"),stats);
