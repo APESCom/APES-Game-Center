@@ -642,6 +642,35 @@
     neoChatMessages.append(item);
     neoChatMessages.scrollTop = neoChatMessages.scrollHeight;
   };
+  let neoHistoryLoaded = false;
+  const loadNeoConversation = async () => {
+    if (neoHistoryLoaded) return;
+    neoHistoryLoaded = true;
+    try {
+      const {data:sessionData} = await client.auth.getSession();
+      const accessToken = sessionData?.session?.access_token;
+      if (!accessToken) return;
+      const response = await fetch(SUPABASE_URL + "/functions/v1/apes-neo", {
+        method:"POST",
+        headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer " + accessToken},
+        body:JSON.stringify({mode:"history"})
+      });
+      if (!response.ok) return;
+      const data = await response.json().catch(() => ({}));
+      const messages = Array.isArray(data.messages) ? data.messages : [];
+      messages.forEach(entry => {
+        const role = entry?.role === "assistant" ? "assistant" : "user";
+        const content = String(entry?.content || "").slice(0,1500);
+        if (!content) return;
+        neoHistory.push({role,content});
+        addNeoMessage(role,content);
+      });
+      if (messages.length) neoChatStatus.textContent = "บทสนทนาต่อเนื่องจาก APES ONE และแดนลับแล";
+    } catch (error) {
+      console.warn("NEO shared conversation could not be loaded:", error);
+    }
+  };
+  loadNeoConversation();
   const openNeoChat = () => {
     showNeo(true);
     neoChatPanel.style.removeProperty("display");
@@ -1076,7 +1105,6 @@
           mode:generationMode?"image_generate":"chat",
           message,
           attachments:sentAttachments,
-          history:neoHistory.slice(-10,-1),
           page:location.hash || location.pathname
         })
       });
