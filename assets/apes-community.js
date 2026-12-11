@@ -995,7 +995,7 @@
       review.append(approve, reject);
       card.append(review);
     }
-    if (post.body) contentPanel.append(el("p", "community-post-body", post.body));
+    if (post.body) contentPanel.append(window.apesCreateRichText?.(post.body, "community-post-body") || el("p", "community-post-body", post.body));
     if (media.length) {
       const imageGrid = el("div", "community-post-image-grid");
       media.forEach((item, index) => {
@@ -1207,8 +1207,10 @@
         if (comment) comment.body = body;
         const wrap = Array.from(thread.querySelectorAll("[data-comment-id]"))
           .find(node => node.dataset.commentId === commentId);
+        const contentNode = wrap?.querySelector(".community-comment-rich-text");
         const paragraph = wrap?.querySelector(".community-comment-body p");
-        if (paragraph) paragraph.textContent = body;
+        if (contentNode) contentNode.replaceWith(window.apesCreateRichText?.(body, "community-comment-rich-text") || el("p", "", body));
+        else if (paragraph) paragraph.replaceWith(window.apesCreateRichText?.(body, "community-comment-rich-text") || el("p", "", body));
       };
       const threadCommentCallbacks = {
         add: addThreadComment,
@@ -1336,7 +1338,7 @@
         body.append(stickerView);
       }
     } else if (!/^\\[\\[APES_STICKER:[a-z0-9-]+\\]\\]$/.test(String(comment.body || ""))) {
-      body.append(el("p", "", comment.body));
+      body.append(window.apesCreateRichText?.(comment.body, "community-comment-rich-text") || el("p", "", comment.body));
     }
     row.append(body);
     if (!isPendingComment && user?.id === comment.author_id) {
