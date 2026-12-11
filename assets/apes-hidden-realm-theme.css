@@ -97,3 +97,21 @@ body[data-apes-theme="realm-gold"] .realm-kingdom-footer{color:var(--realm-muted
 body[data-apes-theme="realm-gold"] .realm-kingdom-footer span{color:var(--realm-gold)}
 body[data-apes-theme="realm-gold"] .avatar-green{background:var(--realm-button)!important;color:var(--realm-gold-ink)!important}
 @media(prefers-reduced-motion:reduce){body[data-apes-theme="realm-gold"] *{scroll-behavior:auto}}
+
+/* Age-gated game catalogue uses the same theme tokens. */
+body[data-apes-theme="realm-gold"].realm-catalogue{background:radial-gradient(ellipse at 50% -15%,var(--realm-bg-glow),transparent 55%),var(--realm-bg);color:var(--realm-text)}
+body[data-apes-theme="realm-gold"] .realm-catalogue .gate{border-color:var(--realm-border-strong);background:linear-gradient(145deg,#33230d,#171006);box-shadow:var(--realm-shadow)}
+body[data-apes-theme="realm-gold"] .realm-catalogue .mark{border-color:var(--realm-border-strong);background:var(--realm-button);color:var(--realm-gold-ink)}
+body[data-apes-theme="realm-gold"] .realm-catalogue .lead,
+body[data-apes-theme="realm-gold"] .realm-catalogue .catalogue,
+body[data-apes-theme="realm-gold"] .realm-catalogue .realm-game-copy p{color:var(--realm-muted)}
+body[data-apes-theme="realm-gold"] .realm-catalogue .status,
+body[data-apes-theme="realm-gold"] .realm-catalogue .catalogue{border-color:var(--realm-border);background:rgba(16,11,5,.55)}
+body[data-apes-theme="realm-gold"] .realm-catalogue .status strong,
+body[data-apes-theme="realm-gold"] .realm-catalogue .realm-game-tag{color:var(--realm-gold)}
+body[data-apes-theme="realm-gold"] .realm-catalogue .realm-game-card{border-color:var(--realm-border);background:linear-gradient(125deg,#33230d,#171006);box-shadow:var(--realm-shadow)}
+body[data-apes-theme="realm-gold"] .realm-catalogue .realm-game-icon{background:var(--realm-button);color:var(--realm-gold-ink)}
+body[data-apes-theme="realm-gold"] .realm-catalogue .primary,
+body[data-apes-theme="realm-gold"] .realm-catalogue .realm-game-button{background:var(--realm-button);color:var(--realm-gold-ink);border:1px solid var(--realm-gold)}
+body[data-apes-theme="realm-gold"] .realm-catalogue .secondary{background:var(--realm-panel);color:var(--realm-text);border:1px solid var(--realm-border)}
+body[data-apes-theme="realm-gold"] .realm-catalogue .fine{color:var(--realm-muted)}
