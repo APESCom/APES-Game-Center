@@ -1068,11 +1068,9 @@ body>.neo-chat-panel .neo-chat-header>#neoChatHide{width:29px;height:29px;min-wi
 .apes-profile-media-card>img{cursor:zoom-in}
 @media(max-width:430px){.apes-profile-media-tabs{gap:5px}.apes-profile-media-tab{padding:9px 10px;font-size:11px}.apes-profile-media-card{padding:9px}.apes-profile-media-card>img,.apes-profile-media-card>video{max-height:300px}}
 
-/* Graduation honor frame: transparent circular overlay around the real profile photo. */
-.apes-graduation-frame{position:relative!important;isolation:isolate;border-color:#d8aa3c!important;box-shadow:0 0 0 2px #38280c,0 0 10px #e5bd4b55!important;overflow:visible!important}
-.apes-graduation-mark{position:absolute;z-index:8;inset:-9px;display:block;pointer-events:none;background:url("apes-graduation-frame.svg?v=1") center/100% 100% no-repeat;filter:drop-shadow(0 1px 2px #0009)}
-.avatar.apes-graduation-frame>.apes-graduation-mark{inset:-6px}
-.profile-avatar.apes-graduation-frame>.apes-graduation-mark{inset:-9px}
-.apes-feed-avatar.apes-graduation-frame>.apes-graduation-mark{inset:-5px}
-.apes-view-avatar.apes-graduation-frame>.apes-graduation-mark{inset:-10px}
-.apes-graduation-frame>img{border-radius:50%;overflow:hidden}
+/* A small, sharp graduation-cap mark above the existing APES avatar frame. */
+.apes-graduation-frame{position:relative!important;isolation:isolate}
+.apes-graduation-mark{position:absolute;z-index:12;left:50%;top:-13px;transform:translateX(-50%);width:28px;height:18px;display:block;pointer-events:none;filter:drop-shadow(0 1px 2px #000b)}
+.apes-graduation-mark svg{display:block;width:100%;height:100%;overflow:visible}
+.profile-avatar.apes-graduation-frame .apes-graduation-mark,.apes-view-avatar.apes-graduation-frame .apes-graduation-mark{top:-16px;width:36px;height:23px}
+.apes-feed-avatar.apes-graduation-frame .apes-graduation-mark{top:-12px;width:27px;height:17px}
