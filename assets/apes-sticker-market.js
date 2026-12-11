@@ -364,7 +364,7 @@
           const {error:previewError}=await client.storage.from("apes-sticker-previews").upload(previewPath,preview,{contentType:"image/webp",upsert:false});
           if(previewError) throw previewError;
         } catch(error) { message.textContent="สร้างภาพตัวอย่างลำดับ "+(i+1)+" ไม่สำเร็จ: "+error.message+" · ชุดยังคงเป็นฉบับร่าง"; submit.disabled=false; return; }
-        items.push({pack_id:packId,object_path:path,preview_path:previewPath,sticker_name:file.name.replace(/\.[^.]+$/,""),sort_order:i});
+        items.push({pack_id:packId,object_path:path,preview_path:previewPath,sticker_name:file.name.replace(/\.[^.]+$/,""),sort_order:existingItemCount+i});
       }
       const {error:itemError}=await client.from("sticker_pack_items").insert(items);
       if(itemError) { message.textContent="อัปโหลดไฟล์แล้ว แต่บันทึกรายการภาพไม่สำเร็จ: "+itemError.message; submit.disabled=false; return; }
