@@ -1085,6 +1085,23 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
   .real-friend-modal{position:fixed;inset:0;z-index:9999;background:#020711d9;display:grid;place-items:center;padding:14px}
   .real-friend-modal-card{width:min(560px,100%);max-height:min(82vh,760px);overflow:auto;padding:18px;border:1px solid #c69d54;border-radius:18px;background:linear-gradient(155deg,#1a2b40,#0b1421);box-shadow:0 24px 80px #000b;color:#eef4fb}
   .real-stake-setup-card{width:min(420px,100%)}
+  .real-observer-room-list{margin:10px 0;padding:10px;border:1px solid #7b693d;border-radius:12px;background:#101c2b}
+  .real-observer-room-list> b{display:block;margin-bottom:8px;color:#ffe1a0;font-size:13px}
+  .real-observer-room-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #ffffff18}
+  .real-observer-room-row>span{min-width:0;display:flex;flex-direction:column;gap:3px}
+  .real-observer-room-row>span>b{font-size:13px;color:#f3f6fb}
+  .real-observer-room-row small{font-size:11px;color:#9fb2c7}
+  .real-observe-button{flex:0 0 auto;border:1px solid #8e784b;border-radius:8px;background:#26364a;color:#ffe1a0;padding:7px 10px;font-size:11px;font-weight:900;cursor:pointer}
+  .real-observers{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 10px;padding:7px 9px;border:1px solid #78633a;border-radius:9px;background:#1a2633}
+  .real-observers>small{font-size:10px;color:#e8c978;font-weight:900;letter-spacing:.3px}
+  .real-observer-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:999px;border:1px solid #a68d58;background:#101a24;color:#fff;font-size:10px}
+  .real-observer-pill .apes-insignia{margin:0;padding:1px 3px 1px 2px;font-size:0;gap:0}
+  .real-observer-pill .apes-insignia svg{width:14px;height:12px}
+  .real-observer-pill .apes-insignia-label{display:none}
+  .real-observer-pill b{font-size:10px}
+  .real-observer-pill em{font-size:9px;color:#e1ca91;font-style:normal}
+  .real-observer-view{border-color:#b28d49;box-shadow:inset 0 0 0 1px #b28d4930}
+
   .real-stake-setup-card .real-stake-input{margin-top:6px}
   .real-chat-panel{margin-top:14px;padding:12px;border:1px solid #425b72;border-radius:13px;background:#081522}
   .real-chat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px}
@@ -1562,7 +1579,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
  const SUPABASE_KEY="sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const API=SUPABASE_URL+"/functions/v1/apes-pokdeng-real";
- let session=null,currentMatchId=localStorage.getItem("apesPokdengRealMatch")||"",poller=null,lobbyRefreshTimer=null,lastState=null,hasRealAccess=false,stakeSetupMode="",chatLoading=false;
+ let session=null,currentMatchId=localStorage.getItem("apesPokdengRealMatch")||localStorage.getItem("apesPokdengObserverMatch")||"",poller=null,lobbyRefreshTimer=null,lastState=null,hasRealAccess=false,stakeSetupMode="",chatLoading=false,observerMode=!localStorage.getItem("apesPokdengRealMatch")&&!!localStorage.getItem("apesPokdengObserverMatch"),observerPingAt=0;
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const money=n=>Number(n||0).toFixed(2).replace(/\.00$/,"");
  function msg(t,bad=false){$("realGameMessage").textContent=t;$("realGameMessage").style.color=bad?"#ff9b9b":"#c8d6e5";}
@@ -1581,6 +1598,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    insufficient_gold:"Gold ไม่เพียงพอสำหรับเดิมพันห้องนี้",real_wagering_paused:"ระบบพักการรับเดิมพันชั่วคราว",
    invite_required:"ห้องแข่งขันนี้เปิดเฉพาะสมาชิกที่ได้รับอนุญาตหรือได้รับคำเชิญส่วนตัว",invalid_invite_code:"รหัสอนุญาตเข้าแข่งขันไม่ถูกต้อง หมดอายุ หรือถูกใช้ครบจำนวนแล้ว",
    invalid_chat_message:"กรุณาพิมพ์ข้อความ 1–400 ตัวอักษร",chat_rate_limited:"ส่งข้อความเร็วเกินไป กรุณารอสักครู่",room_chat_closed:"ห้องนี้ปิดแชทแล้ว",
+   observer_forbidden:"ไม่มีสิทธิ์สังเกตการณ์ห้อง",observer_room_unavailable:"ห้องนี้ปิดหรือจบการแข่งขันแล้ว",observer_already_seated:"คุณเป็นผู้เล่นในห้องนี้อยู่แล้ว",observer_session_missing:"เซสชันสังเกตการณ์หมดอายุ กรุณาเลือกห้องใหม่",
    server_error:"เซิร์ฟเวอร์ขัดข้อง กรุณาลองใหม่"}[code]||code||"เกิดข้อผิดพลาด");
  }
  async function call(action,extra={}){
@@ -1598,10 +1616,16 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    :'<div class="real-auth"><input id="realEmail" type="email" autocomplete="username" placeholder="อีเมลสมาชิก"><input id="realPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่าน"><button id="realLoginBtn">เข้าสู่ระบบ</button></div>';
   if(session){
    $("realMemberLabel").textContent="สมาชิก: "+(session.user.email||"เข้าสู่ระบบแล้ว");
-   $("realLogoutBtn").onclick=async()=>{await sb.auth.signOut();session=null;currentMatchId="";localStorage.removeItem("apesPokdengRealMatch");await refreshSession();};
+   $("realLogoutBtn").onclick=async()=>{await sb.auth.signOut();session=null;currentMatchId="";observerMode=false;localStorage.removeItem("apesPokdengRealMatch");localStorage.removeItem("apesPokdengObserverMatch");await refreshSession();};
    await loadLobby();
    lobbyRefreshTimer=window.setInterval(()=>{if(session&&!poller)loadLobby();},12000);
-   if(currentMatchId){await loadState();if(lastState&&["waiting","active"].includes(lastState.match.status))startPolling();}
+   if(currentMatchId){
+    if(observerMode){
+     try{await call("observer_ping",{match_id:currentMatchId});observerPingAt=Date.now();}
+     catch(e){currentMatchId="";observerMode=false;localStorage.removeItem("apesPokdengObserverMatch");}
+    }
+    if(currentMatchId){await loadState();if(lastState&&["waiting","active"].includes(lastState.match.status))startPolling();}
+   }
   }else{
    hasRealAccess=false;
    $("realFriendInvites").hidden=true;
@@ -1653,8 +1677,18 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
     hasRealAccess&&!d.wagering_enabled);
    $("realRoomList").querySelectorAll("button[data-room]").forEach(b=>b.onclick=()=>b.dataset.room==="custom"?openStakeSetup("custom"):joinRoom(b.dataset.room));
    $("realRoomList").querySelector("[data-friend-create]")?.addEventListener("click",()=>openStakeSetup("friends"));
-   const matches=(d.matches||[]).filter(m=>m.status==="waiting");
-   $("realLobbyMatches").innerHTML=matches.length?'<div class="note">ห้องกำลังรอผู้เล่น: '+matches.map(m=>esc(m.room_key==="friends"?"ห้องนัดเพื่อน":m.room_key==="custom"?"ห้องกำหนดเดิมพัน":m.room_key.toUpperCase())+" • "+esc(m.player_count)+"/6 คน • "+money(m.stake)+" Gold").join(" | ")+'</div>':"";
+   const matches=(d.matches||[]).filter(m=>["waiting","active"].includes(m.status));
+   if(d.observer_access){
+    $("realLobbyMatches").innerHTML=matches.length?'<div class="real-observer-room-list"><b>👁 ห้องที่เปิดให้สังเกตการณ์</b>'+matches.map(m=>{
+     const label=m.room_key==="friends"?"ห้องนัดเพื่อน":m.room_key==="custom"?"ห้องกำหนดเดิมพัน":m.room_key==="gold10"?"ห้อง 10 Gold":m.room_key==="gold50"?"ห้อง 50 Gold":m.room_key==="gold100"?"ห้อง 100 Gold":m.room_key.toUpperCase();
+     const state=m.status==="active"?"กำลังเล่น":"รอเริ่มเกม";
+     return '<div class="real-observer-room-row"><span><b>'+esc(label)+'</b><small>'+esc(state)+' • '+esc(m.player_count)+'/6 คน • '+money(m.stake)+' Gold</small></span><button type="button" class="real-observe-button" data-observe-match="'+esc(m.id)+'">👁 สังเกตการณ์</button></div>';
+    }).join("")+'</div>':"";
+    $("realLobbyMatches").querySelectorAll("[data-observe-match]").forEach(b=>b.onclick=()=>openObserverRoom(b.dataset.observeMatch));
+   }else{
+    const waiting=matches.filter(m=>m.status==="waiting");
+    $("realLobbyMatches").innerHTML=waiting.length?'<div class="note">ห้องกำลังรอผู้เล่น: '+waiting.map(m=>esc(m.room_key==="friends"?"ห้องนัดเพื่อน":m.room_key==="custom"?"ห้องกำหนดเดิมพัน":m.room_key.toUpperCase())+" • "+esc(m.player_count)+"/6 คน • "+money(m.stake)+" Gold").join(" | ")+'</div>':"";
+   }
   }catch(e){
    if(e.message==="invite_required"){
     hasRealAccess=false;
@@ -1809,6 +1843,8 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   lastState=d;const m=d.match;
   const playerInsignias=await window.apesInsignia?.loadForUsers(sb,d.players.map(p=>p.user_id));
   const my=d.players.find(p=>p.is_me);
+  const isObserver=!!d.is_observer&&!my;
+  observerMode=isObserver;
   const isPok=my?.hand_info?.type==="pok"&&(my.card_count||0)===2;
   const isTurn=m.status==="active"&&!!my&&m.current_turn===my.seat_no&&!my.stood;
   const isFriendOwner=m.room_key==="friends"&&m.status==="waiting"&&my?.seat_no===1;
@@ -1826,23 +1862,29 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    return '<div class="real-seat casino-seat '+(p.is_me?"mine":"")+' seat-pos-'+seatNo+'"><div class="casino-player-profile"><div class="casino-avatar">'+avatar+'</div><div class="casino-player-copy"><b>'+esc(displayName)+(window.apesInsignia?.htmlBadges(roles)||"")+'</b><small>'+(p.is_me?"คุณ • ผู้เล่น":"ผู้เล่น")+'</small></div></div><div class="real-cards">'+cards+'</div><div class="casino-seat-footer"><span>'+esc(result)+'</span><b>'+money(m.stake)+' Gold</b></div></div>';
   }).join("");
   let status=m.status==="waiting"?"รอเริ่มเกม • ผู้เล่นสามารถกดเริ่มได้เมื่อมีอย่างน้อย 2 คน":m.status==="active"?"กำลังแข่งขัน":m.status==="completed"?"จบการแข่งขันแล้ว":m.status==="expired"?"ห้องหมดเวลารอและคืนเดิมพันแล้ว":m.status;
+  const observerBadges=(d.observers||[]).map(o=>'<span class="real-observer-pill">'+(window.apesInsignia?.htmlBadges([o.role_key])||"👑")+'<b>'+esc(o.display_name)+'</b><em>'+esc(o.role_label)+'</em></span>').join("");
+  const observerStrip=observerBadges?'<div class="real-observers"><small>👁 กำลังสังเกตการณ์</small>'+observerBadges+'</div>':"";
   let controls="";
-  if(m.status==="waiting"){
+  if(isObserver){
+    controls='<div class="real-controls"><button class="real-secondary" id="realLeaveObserver">ออกจากการสังเกตการณ์</button></div>';
+  }else if(m.status==="waiting"){
     const waitingCount=(d.players||[]).length;
     controls='<div class="real-controls">'+(isFriendOwner?'<button class="real-secondary" id="realInviteFriends">👥 เชิญเพื่อน</button>':'')+'<button class="real-action" id="realStart" '+(waitingCount>=2?"":"disabled")+'>เริ่มเกม ('+waitingCount+'/6 ที่นั่ง)</button><button class="real-secondary" id="realLeave">ออกจากห้อง</button></div>';
   }
   if(m.status==="active")controls='<div class="real-controls"><button class="real-action" id="realDraw" '+(!isTurn||isPok||!my||my.card_count>=3?"disabled":"")+' >จั่วไพ่</button><button class="real-secondary" id="realStand" '+(!isTurn?"disabled":"")+' >'+(isPok?"ยืนยันป๊อก 8/9":"พอ")+'</button></div>';
-  if(m.status==="completed"||m.status==="expired")controls='<div class="real-results"><b>กองกลางสุทธิ '+money(m.net_pool)+' Gold</b> • ค่าธรรมเนียม '+money(m.fee_gold)+' Gold<br>ผลการแข่งขันแสดงตามอันดับด้านบน</div><div class="real-controls"><button class="real-secondary" id="realBack">กลับไปเลือกห้อง</button></div>';
+  if(!isObserver&&(m.status==="completed"||m.status==="expired"))controls='<div class="real-results"><b>กองกลางสุทธิ '+money(m.net_pool)+' Gold</b> • ค่าธรรมเนียม '+money(m.fee_gold)+' Gold<br>ผลการแข่งขันแสดงตามอันดับด้านบน</div><div class="real-controls"><button class="real-secondary" id="realBack">กลับไปเลือกห้อง</button></div>';
+  if(isObserver&&(m.status==="completed"||m.status==="expired"))controls='<div class="real-results">การสังเกตการณ์สิ้นสุดแล้ว</div><div class="real-controls"><button class="real-secondary" id="realLeaveObserver">กลับไปหน้าสังเกตการณ์</button></div>';
   const previousChatDraft=$("realChatInput")?.value||"";
   const previousChatScroll=$("realChatMessages")?.scrollTop||0;
   const previousChatAtBottom=$("realChatMessages")?($("realChatMessages").scrollHeight-$("realChatMessages").scrollTop-$("realChatMessages").clientHeight<45):true;
-  const chatMarkup='<section class="real-chat-panel"><div class="real-chat-head"><b>💬 แชทประจำโต๊ะ</b><small>เฉพาะสมาชิกที่นั่งอยู่โต๊ะนี้ • ข้อความไม่เกิน 400 ตัวอักษร</small></div><div id="realChatMessages" class="real-chat-messages" aria-live="polite"><div class="real-chat-empty">กำลังโหลดข้อความ...</div></div>'+(m.status==="waiting"||m.status==="active"?'<div class="real-chat-compose"><input id="realChatInput" type="text" maxlength="400" autocomplete="off" placeholder="พิมพ์ข้อความถึงเพื่อนร่วมโต๊ะ..."><button type="button" id="realChatSend">ส่ง</button></div>':'<div class="real-chat-empty" style="padding:10px">โต๊ะจบการแข่งขันแล้ว • อ่านประวัติแชทได้</div>')+'</section>';
-  $("realCurrentMatch").innerHTML='<div class="real-match casino-table-shell"><div class="casino-oval" aria-hidden="true"></div><div class="real-info"><b>APES POK DENG • '+esc(m.room_key.toUpperCase())+'</b><span>'+esc(status)+' • '+m.player_count+'/6 คน</span></div><div class="casino-seats real-seats">'+seats+'</div><div class="casino-center-hud real-center-hud"><div class="casino-pot"><span>กองกลาง</span><strong>'+money(m.gross_pool)+' Gold</strong><small>สุทธิ '+money(m.net_pool)+' Gold</small></div><div class="casino-dealer-caption"><span class="dealer-mini-avatar">👩🏻‍💼</span><span><b>APES SYSTEM DEALER</b><small>แจกไพ่ตามลำดับที่นั่ง</small></span></div></div><div class="note real-turn-note">'+(m.status==="active"?(isTurn?(isPok?"คุณได้ป๊อก 8/9 • ยืนยันเพื่อหยุดรอบนี้":"ถึงตาคุณเลือกจั่วหรือพอ"):"รอผู้เล่นที่ถึงตาเลือก"):"")+'</div>'+controls+chatMarkup+'</div>';
+  const chatMarkup=isObserver?"":'<section class="real-chat-panel"><div class="real-chat-head"><b>💬 แชทประจำโต๊ะ</b><small>เฉพาะสมาชิกที่นั่งอยู่โต๊ะนี้ • ข้อความไม่เกิน 400 ตัวอักษร</small></div><div id="realChatMessages" class="real-chat-messages" aria-live="polite"><div class="real-chat-empty">กำลังโหลดข้อความ...</div></div>'+(m.status==="waiting"||m.status==="active"?'<div class="real-chat-compose"><input id="realChatInput" type="text" maxlength="400" autocomplete="off" placeholder="พิมพ์ข้อความถึงเพื่อนร่วมโต๊ะ..."><button type="button" id="realChatSend">ส่ง</button></div>':'<div class="real-chat-empty" style="padding:10px">โต๊ะจบการแข่งขันแล้ว • อ่านประวัติแชทได้</div>')+'</section>';
+  $("realCurrentMatch").innerHTML='<div class="real-match casino-table-shell '+(isObserver?"real-observer-view":"")+'"><div class="casino-oval" aria-hidden="true"></div><div class="real-info"><b>APES POK DENG • '+esc(m.room_key==="friends"?"ห้องนัดเพื่อน":m.room_key==="custom"?"ห้องกำหนดเดิมพัน":m.room_key.toUpperCase())+'</b><span>'+esc(status)+' • '+m.player_count+'/6 คน</span></div>'+observerStrip+'<div class="casino-seats real-seats">'+seats+'</div><div class="casino-center-hud real-center-hud"><div class="casino-pot"><span>กองกลาง</span><strong>'+money(m.gross_pool)+' Gold</strong><small>สุทธิ '+money(m.net_pool)+' Gold</small></div><div class="casino-dealer-caption"><span class="dealer-mini-avatar">👩🏻‍💼</span><span><b>APES SYSTEM DEALER</b><small>แจกไพ่ตามลำดับที่นั่ง</small></span></div></div><div class="note real-turn-note">'+(m.status==="active"?(isTurn?(isPok?"คุณได้ป๊อก 8/9 • ยืนยันเพื่อหยุดรอบนี้":"ถึงตาคุณเลือกจั่วหรือพอ"):"รอผู้เล่นที่ถึงตาเลือก"):"")+'</div>'+controls+chatMarkup+'</div>';
   if($("realChatInput"))$("realChatInput").value=previousChatDraft;
   if($("realChatMessages")&&!previousChatAtBottom)$("realChatMessages").scrollTop=previousChatScroll;
   if($("realChatSend"))$("realChatSend").onclick=sendRoomChat;
   if($("realChatInput"))$("realChatInput").onkeydown=(event)=>{if(event.key==="Enter"){event.preventDefault();sendRoomChat();}};
-  await loadRoomChat(previousChatAtBottom);
+  if(!isObserver)await loadRoomChat(previousChatAtBottom);
+  if($("realLeaveObserver"))$("realLeaveObserver").onclick=leaveObserverRoom;
   if($("realInviteFriends"))$("realInviteFriends").onclick=openFriendInviteModal;
   if($("realStart"))$("realStart").onclick=()=>startMatch();
   if($("realLeave"))$("realLeave").onclick=()=>leaveRoom();
@@ -1893,13 +1935,34 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   try{const d=await call("state",{match_id:currentMatchId});await renderState(d);}
   catch(e){if(e.message==="match_not_found"||e.message==="player_not_in_match"){currentMatchId="";localStorage.removeItem("apesPokdengRealMatch");stopPolling();}else msg(translate(e.message),true);}
  }
+ async function openObserverRoom(matchId){
+  try{
+   const data=await call("observe",{match_id:matchId});
+   currentMatchId=matchId;observerMode=true;observerPingAt=Date.now();
+   localStorage.removeItem("apesPokdengRealMatch");
+   localStorage.setItem("apesPokdengObserverMatch",matchId);
+   msg("เข้าสู่โหมดสังเกตการณ์แล้ว • ไม่ใช้ที่นั่งและไม่ร่วมเดิมพัน");
+   await loadState();startPolling();
+  }catch(e){msg(translate(e.message),true);}
+ }
+ async function leaveObserverRoom(){
+  const matchId=currentMatchId;
+  try{if(matchId)await call("observer_leave",{match_id:matchId});}
+  catch(e){console.warn("observer leave:",e);}
+  currentMatchId="";observerMode=false;observerPingAt=0;
+  localStorage.removeItem("apesPokdengObserverMatch");
+  stopPolling();$("realCurrentMatch").innerHTML="";
+  msg("ออกจากการสังเกตการณ์แล้ว");
+  await loadLobby();
+ }
  async function leaveRoom(){
   if(!currentMatchId||!confirm("ออกจากห้องนี้หรือไม่? ระบบจะคืนเดิมพัน Gold เข้ากระเป๋าให้ทันที เพราะเกมยังไม่เริ่ม"))return;
   try{
    const matchId=currentMatchId;
    const d=await call("leave",{match_id:matchId});
-   currentMatchId="";
+   currentMatchId="";observerMode=false;
    localStorage.removeItem("apesPokdengRealMatch");
+   localStorage.removeItem("apesPokdengObserverMatch");
    stopPolling();
    $( "realCurrentMatch" ).innerHTML="";
    msg("ออกจากห้องแล้ว • คืนเดิมพัน "+money(d.result?.refunded||0)+" Gold เรียบร้อย");
@@ -1918,7 +1981,13 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   try{await call("play",{match_id:currentMatchId,game_action:action});await loadState();}
   catch(e){msg(translate(e.message),true);await loadState();}
  }
- function startPolling(){stopPolling();poller=setInterval(async()=>{await loadState();await loadLobby();},2500);}
+ function startPolling(){stopPolling();poller=setInterval(async()=>{
+  if(observerMode&&currentMatchId&&Date.now()-observerPingAt>12000){
+   try{await call("observer_ping",{match_id:currentMatchId});observerPingAt=Date.now();}
+   catch(e){msg(translate(e.message),true);await leaveObserverRoom();return;}
+  }
+  await loadState();await loadLobby();
+ },2500);}
  function stopPolling(){if(poller){clearInterval(poller);poller=null;}}
  $("realRedeemBtn").onclick=redeemInvite;
  sb.auth.onAuthStateChange((_event,newSession)=>{session=newSession;});
