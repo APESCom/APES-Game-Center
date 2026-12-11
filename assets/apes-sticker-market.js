@@ -263,7 +263,7 @@
     const {data:application,error}=await client.from("sticker_creator_applications").select("status,creator_name").eq("user_id",user.id).eq("status","approved").maybeSingle();
     if(error || !application) { $("creatorStudioNotice").textContent="Creator Studio เปิดให้สมาชิกที่ผ่านการอนุมัติเป็นครีเอเตอร์แล้วเท่านั้น"; form.hidden=true; return; }
     $("creatorStudioNotice").textContent="ยินดีต้อนรับ "+application.creator_name+" · ส่งชุดสติกเกอร์เป็นฉบับร่างเพื่อให้ APES ตรวจสอบก่อนเผยแพร่";
-    let editingPackId=null, existingItemCount=0, editingCoverPath=null;
+    let editingPackId=null, existingItemCount=0, existingNextSortOrder=0, editingCoverPath=null;
     const queue=$("creatorPackQueue");
     async function loadCreatorPacks(){
       if(!queue) return;
@@ -285,7 +285,7 @@
           const {data:existingItems,error:itemCountError}=await client.from("sticker_pack_items")
             .select("id,object_path,preview_path,sticker_name,sort_order").eq("pack_id",pack.id).order("sort_order");
           if(itemCountError){$("creatorPackMessage").textContent="ตรวจสอบไฟล์เดิมไม่สำเร็จ: "+itemCountError.message;return;}
-          existingItemCount=(existingItems||[]).length;
+          existingItemCount=(existingItems||[]).length;existingNextSortOrder=(existingItems||[]).reduce((max,item)=>Math.max(max,Number(item.sort_order)||0),-1)+1;
           const existingRoot=$("creatorExistingItems");
           if(existingRoot){
             existingRoot.replaceChildren();
@@ -392,13 +392,13 @@
           const {error:previewError}=await client.storage.from("apes-sticker-previews").upload(previewPath,preview,{contentType:"image/webp",upsert:false});
           if(previewError) throw previewError;
         } catch(error) { message.textContent="สร้างภาพตัวอย่างลำดับ "+(i+1)+" ไม่สำเร็จ: "+error.message+" · ชุดยังคงเป็นฉบับร่าง"; submit.disabled=false; return; }
-        items.push({pack_id:packId,object_path:path,preview_path:previewPath,sticker_name:file.name.replace(/\.[^.]+$/,""),sort_order:existingItemCount+i});
+        items.push({pack_id:packId,object_path:path,preview_path:previewPath,sticker_name:file.name.replace(/\.[^.]+$/,""),sort_order:existingNextSortOrder+i});
       }
       const {error:itemError}=await client.from("sticker_pack_items").insert(items);
       if(itemError) { message.textContent="อัปโหลดไฟล์แล้ว แต่บันทึกรายการภาพไม่สำเร็จ: "+itemError.message; submit.disabled=false; return; }
       const {error:coverError}=await client.from("sticker_packs").update({title,slug,description:$("creatorPackDescription").value.trim()||null,price_gold:price,cover_path:coverPath,status:"pending_review",review_note:null,updated_at:new Date().toISOString()}).eq("id",packId);
       if(coverError) { message.textContent="ไฟล์ถูกอัปโหลดแล้ว แต่ส่งตรวจไม่สำเร็จ: "+coverError.message; submit.disabled=false; return; }
-      form.reset(); editingPackId=null;existingItemCount=0;editingCoverPath=null;if($("creatorExistingItems"))$("creatorExistingItems").replaceChildren();$("creatorPackSubmit").textContent="ส่งชุดสติกเกอร์ให้ APES ตรวจสอบ";message.textContent="ส่งชุดสติกเกอร์ให้ APES ตรวจสอบแล้ว · ไฟล์ต้นฉบับจะยังไม่เปิดให้ดาวน์โหลดจนกว่าจะซื้อหรือเป็นชุดฟรีจาก APES";
+      form.reset(); editingPackId=null;existingItemCount=0;existingNextSortOrder=0;editingCoverPath=null;if($("creatorExistingItems"))$("creatorExistingItems").replaceChildren();$("creatorPackSubmit").textContent="ส่งชุดสติกเกอร์ให้ APES ตรวจสอบ";message.textContent="ส่งชุดสติกเกอร์ให้ APES ตรวจสอบแล้ว · ไฟล์ต้นฉบับจะยังไม่เปิดให้ดาวน์โหลดจนกว่าจะซื้อหรือเป็นชุดฟรีจาก APES";
       await loadCreatorPacks();submit.disabled=false;
     });
   }
