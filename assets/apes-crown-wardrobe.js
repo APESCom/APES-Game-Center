@@ -1,0 +1,46 @@
+(() => {
+"use strict";
+const OWNER_ID="619d5c69-c170-485b-917e-3fbdab96db39";
+const ZONE=document.body?.dataset?.apesCrownZone||"apes-one";
+const STORAGE_KEY="apes.crown-wardrobe.v1."+OWNER_ID+"."+ZONE;
+const PRESETS=[
+{id:"gold",name:"มงกุฎทอง",description:"APES OWNER",base:"#F3C64F",shadow:"#8A5B12",edge:"#80500D",highlight:"#FFF0A6",band:"#D9971D",gem:"#087B49",gemEdge:"#06492E",sparkle:"#FFE58B"},
+{id:"black",name:"มงกุฎดำ",description:"แอดมินประจำห้องแดนลับแล",base:"#17191F",shadow:"#030407",edge:"#05070B",highlight:"#D7DEE8",band:"#080A10",gem:"#E7E9EF",gemEdge:"#7D8796",sparkle:"#E9EDF4"},
+{id:"red",name:"มงกุฎแดง",description:"เจ้าของร้านค้า",base:"#D62839",shadow:"#570B18",edge:"#780E1D",highlight:"#FFD0D6",band:"#9E1425",gem:"#FFE7EA",gemEdge:"#8E1020",sparkle:"#FFC4CC"}
+];
+let dialog=null,switcher=null;
+function selectedId(){try{const v=localStorage.getItem(STORAGE_KEY);if(PRESETS.some(p=>p.id===v))return v;}catch(_){}return ZONE==="hidden-realm"?"black":ZONE==="sticker-shop"?"red":"gold";}
+function selectedPreset(){return PRESETS.find(p=>p.id===selectedId())||PRESETS[0];}
+function displayLabel(p){if(ZONE==="hidden-realm"&&p.id==="black")return"แอดมินประจำห้องนี้";if(ZONE==="sticker-shop"&&p.id==="red")return"เจ้าของร้านค้า";if(p.id==="gold")return"APES OWNER";return p.name;}
+function svgMarkup(p,c){return '<svg class="'+(c||"")+'" viewBox="0 0 96 64" role="img" aria-hidden="true" focusable="false">'+
+'<path d="M8 15 L25 29 L33 7 L48 25 L63 7 L71 29 L88 15 L80 48 Q48 57 16 48 Z" fill="'+p.shadow+'" opacity=".8" transform="translate(0 3)"/>'+
+'<path d="M8 13 L25 27 L33 5 L48 23 L63 5 L71 27 L88 13 L80 46 Q48 55 16 46 Z" fill="'+p.base+'" stroke="'+p.edge+'" stroke-width="2.8" stroke-linejoin="round"/>'+
+'<path d="M13 18 L25 28 L32 10 M83 18 L71 28 L64 10 M48 25 L48 43" fill="none" stroke="'+p.highlight+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'+
+'<path d="M16 39 Q48 47 80 39 L78 51 Q48 59 18 51 Z" fill="'+p.band+'" stroke="'+p.edge+'" stroke-width="2.4" stroke-linejoin="round"/>'+
+'<path d="M20 42 Q48 49 76 42" fill="none" stroke="'+p.highlight+'" stroke-width="1.5" stroke-linecap="round"/>'+
+'<path d="M48 29 L55 37 L48 45 L41 37 Z" fill="'+p.gem+'" stroke="'+p.gemEdge+'" stroke-width="1.8"/>'+
+'<path d="M48 31 L52 37 L48 42 Z" fill="'+p.highlight+'" opacity=".9"/>'+
+'<circle cx="8" cy="13" r="3.3" fill="'+p.sparkle+'" stroke="'+p.edge+'" stroke-width="1.5"/><circle cx="33" cy="5" r="3.3" fill="'+p.sparkle+'" stroke="'+p.edge+'" stroke-width="1.5"/><circle cx="48" cy="23" r="3.3" fill="'+p.sparkle+'" stroke="'+p.edge+'" stroke-width="1.5"/><circle cx="63" cy="5" r="3.3" fill="'+p.sparkle+'" stroke="'+p.edge+'" stroke-width="1.5"/><circle cx="88" cy="13" r="3.3" fill="'+p.sparkle+'" stroke="'+p.edge+'" stroke-width="1.5"/></svg>';}
+function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
+function injectStyles(){if(document.getElementById("apesCrownWardrobeStyles"))return;const s=el("style");s.id="apesCrownWardrobeStyles";s.textContent=[
+".apes-crown-switcher{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:6px 10px;border:1px solid rgba(224,190,111,.65);border-radius:10px;background:linear-gradient(145deg,#332711,#171108);color:#f8e8b8;font:800 12px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap}",
+".apes-crown-switcher svg{width:25px;height:18px;display:block;overflow:visible;filter:drop-shadow(0 1px 2px #0009)}.apes-crown-switcher:hover{filter:brightness(1.12)}",
+".apes-crown-dialog{width:min(460px,calc(100vw - 28px));max-width:460px;padding:0;border:1px solid #8b713e;border-radius:20px;background:linear-gradient(150deg,#1b2119,#0c100d);color:#f7f2e5;box-shadow:0 22px 70px #000c}",
+".apes-crown-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}.apes-crown-dialog-inner{padding:20px}",
+".apes-crown-dialog h2{margin:0;color:#f3d58e;font:900 22px/1.3 system-ui,sans-serif}.apes-crown-dialog p{margin:8px 0 16px;color:#c9d1c8;font:13px/1.7 system-ui,sans-serif}",
+".apes-crown-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.apes-crown-choice{display:grid;justify-items:center;align-content:center;gap:8px;min-height:116px;padding:12px 8px;border:1px solid #53604f;border-radius:13px;background:#111a13;color:#f4f4ec;font:800 12px/1.4 system-ui,sans-serif;cursor:pointer}",
+".apes-crown-choice svg{width:68px;height:46px;filter:drop-shadow(0 2px 3px #000a)}.apes-crown-choice small{color:#b9c5b9;font-size:10px;font-weight:600}",
+".apes-crown-choice[aria-pressed=true]{border:2px solid #e5bf60;background:#29220f;box-shadow:0 0 0 2px #e5bf6030}.apes-crown-dialog-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px}",
+".apes-crown-dialog-note{color:#9eaa9f;font:11px/1.6 system-ui,sans-serif}.apes-crown-close{border:1px solid #58614f;border-radius:9px;padding:8px 13px;background:#182118;color:#f0e5c8;font:800 12px system-ui,sans-serif;cursor:pointer}",
+"@media(max-width:520px){.apes-crown-dialog-inner{padding:16px}.apes-crown-grid{gap:6px}.apes-crown-choice{padding:8px 4px;min-height:105px}.apes-crown-choice svg{width:56px;height:40px}.apes-crown-choice span{font-size:11px}.apes-crown-choice small{font-size:9px}}"
+].join("");document.head.append(s);}
+function decorateAvatar(node,userId){if(!node||String(userId||"")!==OWNER_ID)return;const p=selectedPreset();node.querySelectorAll(".apes-owner-crown,.apes-owner-title").forEach(x=>x.remove());node.classList.add("apes-owner-frame");const crown=el("span","apes-owner-crown apes-owner-crown-"+p.id);crown.innerHTML=svgMarkup(p,"apes-owner-crown-art");crown.title=displayLabel(p);crown.setAttribute("aria-label",displayLabel(p));node.append(crown);if(node.id==="profileAvatar")node.append(el("span","apes-owner-title",displayLabel(p)));}
+function updateSwitcher(){if(!switcher)return;const p=selectedPreset();switcher.innerHTML=svgMarkup(p,"apes-crown-switcher-art")+'<span>เลือกมงกุฎ</span>';switcher.title="มงกุฎปัจจุบัน: "+displayLabel(p)+" · คลิกเพื่อเปลี่ยน";switcher.setAttribute("aria-label",switcher.title);}
+function refresh(){document.querySelectorAll(".apes-owner-frame").forEach(n=>decorateAvatar(n,OWNER_ID));updateSwitcher();}
+function openWardrobe(){if(!dialog)return;const grid=dialog.querySelector(".apes-crown-grid"),active=selectedId();grid.replaceChildren();PRESETS.forEach(p=>{const b=el("button","apes-crown-choice");b.type="button";b.setAttribute("aria-pressed",String(p.id===active));b.innerHTML=svgMarkup(p,"")+'<span>'+p.name+'</span><small>'+p.description+'</small>';b.addEventListener("click",()=>{try{localStorage.setItem(STORAGE_KEY,p.id);}catch(_){}refresh();dialog.close();});grid.append(b);});if(typeof dialog.showModal==="function")dialog.showModal();}
+function ensureDialog(){if(dialog)return;dialog=el("dialog","apes-crown-dialog");const inner=el("div","apes-crown-dialog-inner");inner.append(el("h2","","ตู้มงกุฎของ APES OWNER"));inner.append(el("p","","คุณปลดล็อกมงกุฎทุกแบบแล้ว เลือกใช้ให้เหมาะกับพื้นที่ได้ มงกุฎจะจำแยกตามแต่ละห้อง และเป็นการเปลี่ยนรูปลักษณ์เท่านั้น ไม่เปลี่ยนสิทธิ์การดูแลระบบ"));inner.append(el("div","apes-crown-grid"));const foot=el("div","apes-crown-dialog-foot");foot.append(el("small","apes-crown-dialog-note","บันทึกไว้ในเบราว์เซอร์นี้ แยกตามบัญชีและพื้นที่"));const close=el("button","apes-crown-close","ปิด");close.type="button";close.addEventListener("click",()=>dialog.close());foot.append(close);inner.append(foot);dialog.append(inner);dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});document.body.append(dialog);}
+function ensureSwitcher(){if(switcher)return;switcher=el("button","apes-crown-switcher");switcher.type="button";switcher.addEventListener("click",openWardrobe);if(ZONE==="hidden-realm"){const area=document.querySelector(".profile-image-actions");if(area)area.append(switcher);}else if(ZONE==="sticker-shop"){const area=document.querySelector(".market-links");if(area)area.insertBefore(switcher,area.firstChild);}updateSwitcher();}
+function activate(userId){if(String(userId||"")!==OWNER_ID)return;injectStyles();ensureDialog();ensureSwitcher();refresh();}
+window.apesCrownWardrobe={activate,decorateAvatar,refresh,current:selectedPreset,currentLabel:()=>displayLabel(selectedPreset()),zone:ZONE};
+if(ZONE==="sticker-shop"){const client=window.apesStickerMarketClient||window.apesSupabaseClient;if(client?.auth?.getSession){client.auth.getSession().then(({data,error})=>{if(!error)activate(data?.session?.user?.id);}).catch(()=>{});client.auth.onAuthStateChange?.((_event,session)=>activate(session?.user?.id));}}
+})();
