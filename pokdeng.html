@@ -592,6 +592,81 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 }
 @media(prefers-reduced-motion:reduce){.casino-avatar,.casino-pot,.casino-deck-launch .deck-launch{animation:none!important}}
 
+
+/* FINAL TABLE POSITION FIX: reset every inherited inset from legacy layouts */
+.practice-seats .casino-seat,
+.casino-table-shell .real-seat{
+ position:absolute!important;
+ transform:none!important;
+}
+.practice-seats .seat-pos-1,
+.casino-table-shell .real-seat.seat-pos-1{
+ left:6%!important;right:auto!important;top:5%!important;bottom:auto!important;
+}
+.practice-seats .seat-pos-2,
+.casino-table-shell .real-seat.seat-pos-2{
+ left:auto!important;right:6%!important;top:5%!important;bottom:auto!important;
+}
+.practice-seats .seat-pos-3,
+.casino-table-shell .real-seat.seat-pos-3{
+ left:auto!important;right:.5%!important;top:40%!important;bottom:auto!important;
+}
+.practice-seats .seat-pos-4,
+.casino-table-shell .real-seat.seat-pos-4{
+ left:auto!important;right:6%!important;top:auto!important;bottom:4%!important;
+}
+.practice-seats .seat-pos-5,
+.casino-table-shell .real-seat.seat-pos-5{
+ left:6%!important;right:auto!important;top:auto!important;bottom:4%!important;
+}
+.practice-seats .seat-pos-6,
+.casino-table-shell .real-seat.seat-pos-6{
+ left:.5%!important;right:auto!important;top:40%!important;bottom:auto!important;
+}
+/* Keep the deck in the center stack; legacy absolute offsets caused it to cover the dealer. */
+.casino-center-hud .casino-deck-launch .deck-launch{
+ position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+ transform:none!important;margin:0!important;
+}
+.casino-center-hud{
+ top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;
+ transform:translate(-50%,-50%)!important;width:230px!important;gap:9px!important;
+}
+.casino-center-hud .casino-deck-launch{height:48px!important;display:grid!important;place-items:center!important}
+.casino-center-hud .casino-deck-launch .deck-launch{width:33px!important;height:46px!important}
+.casino-center-hud .casino-dealer-caption{position:relative!important;transform:none!important;margin:0!important}
+.casino-center-hud .deck-counter{position:relative!important;margin:0 auto!important}
+@media(max-width:760px){
+ .practice-seats .casino-seat,.casino-table-shell .real-seat{width:28%!important;max-width:none!important;min-height:104px!important}
+ .practice-seats .seat-pos-1,.casino-table-shell .real-seat.seat-pos-1{left:4%!important;right:auto!important;top:4%!important;bottom:auto!important}
+ .practice-seats .seat-pos-2,.casino-table-shell .real-seat.seat-pos-2{left:auto!important;right:4%!important;top:4%!important;bottom:auto!important}
+ .practice-seats .seat-pos-3,.casino-table-shell .real-seat.seat-pos-3{left:auto!important;right:0!important;top:40%!important;bottom:auto!important}
+ .practice-seats .seat-pos-4,.casino-table-shell .real-seat.seat-pos-4{left:auto!important;right:4%!important;top:auto!important;bottom:3%!important}
+ .practice-seats .seat-pos-5,.casino-table-shell .real-seat.seat-pos-5{left:4%!important;right:auto!important;top:auto!important;bottom:3%!important}
+ .practice-seats .seat-pos-6,.casino-table-shell .real-seat.seat-pos-6{left:0!important;right:auto!important;top:40%!important;bottom:auto!important}
+ .casino-center-hud{width:190px!important;gap:6px!important}
+ .casino-pot{min-width:112px!important}
+ .casino-center-hud .casino-deck-launch{height:39px!important}
+ .casino-center-hud .casino-deck-launch .deck-launch{width:28px!important;height:39px!important}
+}
+@media(max-width:440px){
+ .table.casino-style-table{min-height:610px!important}
+ .casino-table-shell{min-height:620px!important}
+ .practice-seats .casino-seat,.casino-table-shell .real-seat{width:30%!important;min-height:98px!important;padding:5px 3px!important}
+ .practice-seats .seat-pos-1,.casino-table-shell .real-seat.seat-pos-1{left:2%!important;right:auto!important;top:3%!important}
+ .practice-seats .seat-pos-2,.casino-table-shell .real-seat.seat-pos-2{left:auto!important;right:2%!important;top:3%!important}
+ .practice-seats .seat-pos-3,.casino-table-shell .real-seat.seat-pos-3{left:auto!important;right:0!important;top:41%!important}
+ .practice-seats .seat-pos-4,.casino-table-shell .real-seat.seat-pos-4{left:auto!important;right:2%!important;bottom:2%!important;top:auto!important}
+ .practice-seats .seat-pos-5,.casino-table-shell .real-seat.seat-pos-5{left:2%!important;right:auto!important;bottom:2%!important;top:auto!important}
+ .practice-seats .seat-pos-6,.casino-table-shell .real-seat.seat-pos-6{left:0!important;right:auto!important;top:41%!important;bottom:auto!important}
+ .casino-center-hud{width:158px!important;gap:5px!important}
+ .casino-pot{min-width:100px!important;padding:5px 7px!important}
+ .casino-pot strong{font-size:14px!important}
+ .casino-dealer-caption{transform:none!important;padding:4px 6px!important}
+ .casino-dealer-caption b{font-size:7px!important}
+ .casino-dealer-caption small{font-size:7px!important}
+}
+
 </style>
 </head>
 <body data-apes-age-gate="launch-script">
