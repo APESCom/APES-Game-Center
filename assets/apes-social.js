@@ -31,7 +31,7 @@
     node.classList.add("apes-career-avatar");
     const badge = document.createElement("span");
     badge.className = "apes-career-badge";
-    if (profile.occupation_key === "merchant") { badge.innerHTML = '<svg viewBox="0 0 64 40" aria-hidden="true" focusable="false"><path d="M22 16C14 7 8 5 3 7c4 3 6 7 6 11-4 1-6 4-7 8 7-3 13-3 21 1M42 16c8-9 14-11 19-9-4 3-6 7-6 11 4 1 6 4 7 8-7-3-13-3-21 1" fill="#AEB8C4" stroke="#647181" stroke-width="1.8" stroke-linejoin="round"/><path d="M32 4 37 8 43 8 45 14 50 18 48 24 50 30 44 33 41 38 34 37 28 39 24 34 18 32 19 25 16 20 21 15 22 9 29 9Z" fill="#DCE3EA" stroke="#718092" stroke-width="1.8"/><circle cx="32" cy="23" r="10" fill="#BBC5D0" stroke="#667587" stroke-width="1.6"/><path d="M35.5 17.5c-1-1-2.2-1.5-3.8-1.5-2.2 0-3.8 1.2-3.8 3 0 4.5 8 1.8 8 6.2 0 1.8-1.7 3.2-4.1 3.2-1.7 0-3.2-.6-4.4-1.8M32 13v20" fill="none" stroke="#687789" stroke-width="1.5" stroke-linecap="round"/></svg>'; } else { badge.textContent = career.icon; }
+    if (profile.occupation_key === "nurse") { badge.innerHTML = '<svg viewBox="0 0 64 48" aria-hidden="true" focusable="false"><path d="M13 24Q13 8 32 7Q51 8 51 24L55 31Q32 42 9 31Z" fill="#F8FBFF" stroke="#91A6BA" stroke-width="2.2" stroke-linejoin="round"/><path d="M13 24Q32 31 51 24" fill="none" stroke="#C5D2DE" stroke-width="1.8"/><path d="M29 12h6v6h6v6h-6v6h-6v-6h-6v-6h6Z" fill="#D94A54" stroke="#A72D39" stroke-width="1"/></svg>'; } else if (profile.occupation_key === "merchant") { badge.innerHTML = 
     const tooltip = "อาชีพ: " + label + " · สมาชิกระบุเอง ไม่ใช่การรับรองคุณวุฒิ";
     if (window.apesInsignia?.bindTooltip) window.apesInsignia.bindTooltip(badge, tooltip);
     else { badge.title = tooltip; badge.setAttribute("aria-label", tooltip); }
