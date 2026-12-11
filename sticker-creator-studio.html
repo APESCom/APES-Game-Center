@@ -12,6 +12,7 @@
 <div class="creator-field"><label for="creatorPackPrice">ราคาที่ต้องการเสนอ (Gold) *</label><input id="creatorPackPrice" type="number" min="10" max="100000" step="10" value="10" required><small>ราคานี้เป็นข้อเสนอให้ทีมงานพิจารณา · ตั้งแต่ 10–100,000 Gold เพิ่มครั้งละ 10 เพื่อแบ่งรายได้ 70% ให้ครีเอเตอร์ และ 30% ให้ APES</small></div>
 <div class="creator-field"><label for="creatorPackCover">ภาพปกชุด (ไม่บังคับ)</label><input id="creatorPackCover" type="file" accept="image/png,image/webp,image/gif"></div>
 <div class="creator-field full"><label for="creatorPackDescription">คำอธิบายชุดสติกเกอร์</label><textarea id="creatorPackDescription" maxlength="1200" placeholder="บอกแนวคิด ตัวละคร และวิธีใช้งานชุดนี้"></textarea></div>
+<div class="creator-field full"><label>ภาพที่อยู่ในชุดนี้ (กดลบภาพที่ไม่ต้องการได้)</label><div id="creatorExistingItems" class="market-grid"></div></div>
 <div class="creator-field full"><label for="creatorStickerFiles">ไฟล์สติกเกอร์แยกแต่ละภาพ *</label><input id="creatorStickerFiles" type="file" accept="image/png,image/webp,image/gif" multiple required><small>เลือกได้ 1–40 ไฟล์ · PNG / WEBP / GIF · ไม่เกิน 1 MB ต่อไฟล์ · ควรมีพื้นหลังโปร่งใสสำหรับสติกเกอร์</small></div>
 <div class="creator-status" id="creatorPackMessage" role="status"></div>
 <button class="creator-submit" id="creatorPackSubmit" type="submit">ส่งชุดสติกเกอร์ให้ APES ตรวจสอบ</button>
