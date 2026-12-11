@@ -889,8 +889,9 @@
     box.append(head);
     requests.forEach(request => {
       const row = el("div", "community-request-row");
-      row.append(el("span", "community-person-avatar", initials(profileLabel(request.user_id, profiles))),
-        el("div", "community-person-copy", profileLabel(request.user_id, profiles)));
+      const requestAvatar = el("span", "community-person-avatar", initials(profileLabel(request.user_id, profiles)));
+      window.apesDecorateCareerAvatar?.(requestAvatar, profiles.careers?.get(request.user_id));
+      row.append(requestAvatar, el("div", "community-person-copy", profileLabel(request.user_id, profiles)));
       const actions = el("div", "community-inline-actions");
       const accept = actionButton("อนุมัติ", "approve", "community-primary-button");
       const reject = actionButton("ปฏิเสธ", "reject", "community-danger-button");
@@ -910,6 +911,7 @@
       const row = el("div", "community-member-row");
       const memberAvatar = el("span", "community-person-avatar", initials(profileLabel(member.user_id, profiles)));
       memberAvatar.dataset.apesProfileId = member.user_id; memberAvatar.classList.add("apes-profile-clickable");
+      window.apesDecorateCareerAvatar?.(memberAvatar, profiles.careers?.get(member.user_id));
       row.append(memberAvatar);
       const copy = el("div", "community-person-copy");
       copy.dataset.apesProfileId = member.user_id; copy.classList.add("apes-profile-clickable");
@@ -951,6 +953,7 @@
     const head = el("div", "community-post-head");
     const avatar = el("span", "community-person-avatar", initials(profileLabel(post.author_id, profiles)));
     avatar.dataset.apesProfileId = post.author_id; avatar.classList.add("apes-profile-clickable");
+    window.apesDecorateCareerAvatar?.(avatar, profiles.careers?.get(post.author_id));
     const author = el("div", "community-person-copy");
     author.dataset.apesProfileId = post.author_id; author.classList.add("apes-profile-clickable");
     const authorName = el("b", "", profileLabel(post.author_id, profiles));
