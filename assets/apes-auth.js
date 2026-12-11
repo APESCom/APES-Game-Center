@@ -240,6 +240,18 @@
   registerButton.addEventListener("click",()=>{showMessage("");dialog.showModal();});
   $("closeRegister").addEventListener("click",()=>dialog.close());
   dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
+  const occupationSelect=$("occupationKey");
+  const otherOccupationField=$("otherOccupationField");
+  const otherOccupationInput=$("occupationOther");
+  const syncOtherOccupationField=()=>{
+    const show=occupationSelect?.value==="other";
+    if(otherOccupationField) otherOccupationField.hidden=!show;
+    if(otherOccupationInput) otherOccupationInput.required=show;
+    if(!show && otherOccupationInput) otherOccupationInput.value="";
+  };
+  occupationSelect?.addEventListener("change",syncOtherOccupationField);
+  syncOtherOccupationField();
+
   const birth=$("birthDate");
   const today=new Date();
   birth.max=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
@@ -250,10 +262,13 @@
     const phone=$("phone").value.trim().replace(/[\s()-]/g,"");
     const birthDate=birth.value;
     const address=$("address").value.trim();
+    const occupationKey=occupationSelect?.value||"";
+    const occupationOther=otherOccupationInput?.value.trim().replace(/\s+/g," ")||"";
     const password=$("registerPassword").value;
     const confirmation=$("confirmPassword").value;
     const formMessage=$("registerMessage");
     if(!fullName||!email||!phone||!birthDate||!address){formMessage.textContent="กรุณากรอกข้อมูลให้ครบทุกช่อง";return;}
+    if(occupationKey==="other"&&!occupationOther){formMessage.textContent="กรุณาระบุอาชีพของคุณ หรือเลือกข้ามไปก่อน";return;}
     if(!/^\+?\d{8,15}$/.test(phone)){formMessage.textContent="กรุณาตรวจสอบรูปแบบเบอร์โทรศัพท์";return;}
     if(new Date(birthDate+"T00:00:00")>new Date()){formMessage.textContent="วันเกิดต้องไม่เป็นวันที่ในอนาคต";return;}
     if(password.length<8){formMessage.textContent="รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร";return;}
@@ -267,12 +282,16 @@
       const {data,error}=await supabase.auth.signUp({
         email,password,
         options:{
-          data:{display_name:fullName,full_name:fullName,phone,birth_date:birthDate,address},
+          data:{
+            display_name:fullName,full_name:fullName,phone,birth_date:birthDate,address,
+            occupation_key:occupationKey||null,
+            occupation_label:occupationKey==="other"?occupationOther:null
+          },
           emailRedirectTo:new URL("index.html",location.href).href
         }
       });
       if(error) throw error;
-      registerForm.reset(); dialog.close();
+      registerForm.reset(); syncOtherOccupationField(); dialog.close();
       if(data.session) enterApp();
       else showMessage("สมัครสมาชิกเรียบร้อยแล้ว กรุณาเปิดอีเมลเพื่อยืนยันบัญชีก่อนเข้าสู่ระบบ","success");
     } catch(error) {formMessage.textContent=errorText(error);}
