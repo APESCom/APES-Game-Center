@@ -122,8 +122,20 @@
           return;
         }
 
+        if (mode === "rules") {
+          if (status) status.textContent = "ผ่านเกณฑ์อายุ 35 ปีบริบูรณ์แล้ว กรุณาอ่านวัตถุประสงค์และกติกาให้ครบก่อนดำเนินการ";
+          if (content) content.hidden = false;
+          if (overlay) overlay.hidden = true;
+          return;
+        }
+
         if (mode === "redirect") {
-          location.replace("hidden-realm-games.html");
+          location.replace("hidden-realm-rules.html");
+          return;
+        }
+
+        if (mode === "catalogue" && !sessionStorage.getItem("apesHiddenRealmRulesAccepted")) {
+          location.replace("hidden-realm-rules.html");
           return;
         }
 
