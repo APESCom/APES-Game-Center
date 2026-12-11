@@ -134,7 +134,7 @@
           return;
         }
 
-        if (mode === "catalogue" && !sessionStorage.getItem("apesHiddenRealmRulesAccepted")) {
+        if (mode !== "rules" && !sessionStorage.getItem("apesHiddenRealmRulesAccepted")) {
           location.replace("hidden-realm-rules.html");
           return;
         }
