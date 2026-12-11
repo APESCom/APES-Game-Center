@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07150f"><title>สมัคร APES Sticker Creator</title><link rel="stylesheet" href="assets/apes-sticker-market.css?v=1"></head>
+<body><main class="market-wrap">
+<nav class="market-nav"><a class="market-brand" href="sticker-shop.html">APES<span> ONE</span> · CREATOR</a><div class="market-links"><a href="sticker-shop.html">กลับร้านสติกเกอร์</a><a href="index.html">APES ONE</a></div></nav>
+<section class="market-form-card"><div class="eyebrow">APES CREATOR PROGRAM</div><h1>สมัครเป็นครีเอเตอร์สติกเกอร์</h1><p>เปิดพื้นที่ให้สมาชิก APES สร้างผลงานสติกเกอร์ของตัวเอง ส่งผลงานให้ทีมงานตรวจสอบ และเมื่อได้รับอนุมัติจึงเริ่มสร้างชุดสติกเกอร์เพื่อเสนอขายใน CREATOR MARKET ได้</p>
+<div id="creatorApplicationState" aria-live="polite"></div>
+<form id="creatorApplicationForm" class="creator-form">
+<div class="creator-field"><label for="creatorName">ชื่อครีเอเตอร์ / ชื่อแบรนด์ *</label><input id="creatorName" name="creator_name" required minlength="2" maxlength="60" placeholder="ชื่อที่ต้องการให้แสดงในร้าน"></div>
+<div class="creator-field"><label for="creatorEmail">อีเมลติดต่อ *</label><input id="creatorEmail" name="contact_email" type="email" required maxlength="254" placeholder="อีเมลที่ติดต่อได้"></div>
+<div class="creator-field"><label for="creatorPhone">เบอร์โทรศัพท์</label><input id="creatorPhone" name="contact_phone" type="tel" maxlength="30" placeholder="เบอร์โทรศัพท์"></div>
+<div class="creator-field"><label for="creatorLine">LINE ID</label><input id="creatorLine" name="line_id" maxlength="80" placeholder="LINE ID สำหรับติดต่อ"></div>
+<div class="creator-field full"><label for="creatorPortfolio">ลิงก์ผลงาน / Portfolio</label><input id="creatorPortfolio" name="portfolio_url" type="url" maxlength="500" placeholder="https://..."><small>ใส่ลิงก์เว็บไซต์หรือช่องทางที่แสดงผลงานของคุณ (ถ้ามี)</small></div>
+<div class="creator-field full"><label for="creatorSample">ลิงก์ตัวอย่างสติกเกอร์</label><input id="creatorSample" name="sample_work_url" type="url" maxlength="500" placeholder="https://..."><small>แนะนำให้แนบตัวอย่างผลงานที่คุณสร้างเอง เพื่อให้ทีมงานพิจารณาได้เร็วขึ้น</small></div>
+<div class="creator-field full"><label for="creatorIntro">แนะนำตัวและแนวทางผลงาน *</label><textarea id="creatorIntro" name="introduction" required minlength="20" maxlength="1200" placeholder="คุณสร้างสติกเกอร์แนวไหน มีประสบการณ์หรือไอเดียอะไรที่อยากนำเสนอ (อย่างน้อย 20 ตัวอักษร)"></textarea></div>
+<label class="creator-check"><input id="creatorTerms" type="checkbox" required><span>ข้าพเจ้ายืนยันว่าเป็นเจ้าของผลงานหรือได้รับอนุญาตให้ใช้ภาพ ตัวละคร และองค์ประกอบทั้งหมด ไม่ละเมิดลิขสิทธิ์ เครื่องหมายการค้า หรือสิทธิของบุคคลอื่น และยินยอมให้ APES ตรวจสอบ/ปฏิเสธผลงานที่ไม่เหมาะสม</span></label>
+<div class="creator-status" id="creatorApplicationMessage" role="status"></div>
+<button class="creator-submit" id="creatorApplicationSubmit" type="submit">ส่งใบสมัครครีเอเตอร์</button>
+</form>
+</section>
+</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/apes-sticker-market.js?v=1"></script></body></html>
