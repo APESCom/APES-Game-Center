@@ -278,7 +278,9 @@
       name.dataset.apesProfileId = comment.author_id;
       name.setAttribute("role", "button");
       name.tabIndex = 0;
-      body.append(name, renderCommentContent(comment.body));
+      body.append(name);
+      if (author.occupation_label) body.append(make("small", "apes-career-label", "อาชีพ: " + author.occupation_label));
+      body.append(renderCommentContent(comment.body));
       row.append(body);
       if (comment.author_id === user?.id && !String(comment.id).startsWith("pending-")) {
         const edit = make("button", "community-comment-edit", "แก้ไข");
