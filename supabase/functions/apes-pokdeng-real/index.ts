@@ -13,6 +13,27 @@ const reply = (body: unknown, status = 200) =>
 
 
 
+async function getPokdengObserverRole(admin: any, userId: string) {
+  const [{ data: adminRow, error: adminError }, { data: realmAdmin, error: realmAdminError },
+    { data: webInsignia, error: insigniaError }] = await Promise.all([
+    admin.from("coin_admins").select("admin_role").eq("user_id", userId).maybeSingle(),
+    admin.from("hidden_realm_admins").select("user_id").eq("user_id", userId).eq("is_active", true).maybeSingle(),
+    admin.from("apes_web_insignias").select("role_key").eq("user_id", userId).maybeSingle(),
+  ]);
+  if (adminError || realmAdminError || insigniaError) throw adminError || realmAdminError || insigniaError;
+
+  const adminRole = String(adminRow?.admin_role || "");
+  const insigniaRole = String(webInsignia?.role_key || "");
+  const isOwner = adminRole === "owner" || insigniaRole === "web_owner";
+  const isExecutive = adminRole === "executive" || insigniaRole === "web_executive";
+  const isAdmin = !!realmAdmin || ["admin", "moderator", "finance", "support"].includes(adminRole);
+
+  if (isOwner) return { allowed: true, role_key: "web_owner", role_label: "เจ้าของเว็บ", role_level: "ระดับสูงสุด" };
+  if (isExecutive) return { allowed: true, role_key: "web_executive", role_label: "ผู้บริหารเว็บ", role_level: "ระดับผู้บริหาร" };
+  if (isAdmin) return { allowed: true, role_key: "web_executive", role_label: "ผู้ดูแลระบบ", role_level: "ระดับแอดมิน" };
+  return { allowed: false, role_key: null, role_label: null, role_level: null };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "method_not_allowed" }, 405);
@@ -29,17 +50,12 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const ageCheck = await checkPlayerAge35(admin, user.id);
     if (!ageCheck.allowed) return reply({ error: ageCheck.reason, minimum_age: 35 }, 403);
-    const { data: adminRole, error: adminRoleError } = await admin.from("coin_admins")
-      .select("admin_role").eq("user_id", user.id).maybeSingle();
-    if (adminRoleError) throw adminRoleError;
-    const passExempt = ["owner", "finance", "moderator"].includes(adminRole?.admin_role || "");
-    if (!passExempt) {
-      const [{ data: realmPass, error: realmPassError }, { data: realmAdmin, error: realmAdminError }] = await Promise.all([
-        admin.from("hidden_realm_passes").select("id").eq("user_id", user.id).eq("is_active", true).maybeSingle(),
-        admin.from("hidden_realm_admins").select("user_id").eq("user_id", user.id).eq("is_active", true).maybeSingle(),
-      ]);
-      if (realmPassError || realmAdminError) throw realmPassError || realmAdminError;
-      if (!realmPass && !realmAdmin) return reply({ error: "hidden_realm_pass_required", minimum_age: 35 }, 403);
+    const observerRole = await getPokdengObserverRole(admin, user.id);
+    if (!observerRole.allowed) {
+      const { data: realmPass, error: realmPassError } = await admin.from("hidden_realm_passes")
+        .select("id").eq("user_id", user.id).eq("is_active", true).maybeSingle();
+      if (realmPassError) throw realmPassError;
+      if (!realmPass) return reply({ error: "hidden_realm_pass_required", minimum_age: 35 }, 403);
     }
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || "");
@@ -78,7 +94,10 @@ Deno.serve(async (req: Request) => {
       .eq("user_id", user.id)
       .maybeSingle();
     if (accessError) throw accessError;
-    if (!accessRow) return reply({ error: "invite_required" }, 403);
+    const observerOnlyActions = ["lobby", "observe", "observer_ping", "observer_leave", "state"];
+    if (!accessRow && !(observerRole.allowed && observerOnlyActions.includes(action))) {
+      return reply({ error: "invite_required" }, 403);
+    }
 
     if (action === "lobby") {
       const { error: expiryError } = await admin.rpc("pokdeng_real_expire_waiting");
@@ -92,6 +111,7 @@ Deno.serve(async (req: Request) => {
         admin.from("pokdeng_real_settings").select("wagering_enabled,status_message").eq("id", 1).single(),
       ]);
       if (roomError || matchError || walletError || settingsError) throw roomError || matchError || walletError || settingsError;
+      const observer_access = observerRole.allowed;
       const nowIso = new Date().toISOString();
       const { data: incomingRows, error: incomingError } = await admin.from("pokdeng_real_room_invites")
         .select("id,match_id,inviter_id,expires_at")
@@ -117,7 +137,7 @@ Deno.serve(async (req: Request) => {
           stake: stakeByMatch.get(x.match_id) || 0,
         };
       });
-      return reply({ ok: true, has_real_access: true, rooms: rooms || [], matches: matches || [],
+      return reply({ ok: true, has_real_access: true, observer_access, rooms: rooms || [], matches: matches || [],
         incoming_friend_invites, gold_balance: wallet?.paid_balance ?? 0,
         wagering_enabled: settings.wagering_enabled, status_message: settings.status_message });
     }
@@ -377,6 +397,50 @@ Deno.serve(async (req: Request) => {
       return reply({ ok: true, result: data });
     }
 
+    if (action === "observe") {
+      const matchId = String(body.match_id || "");
+      if (!observerRole.allowed) return reply({ error: "observer_forbidden" }, 403);
+      if (!/^[0-9a-f-]{36}$/i.test(matchId)) return reply({ error: "invalid_match_id" }, 400);
+      const { data: match, error: matchError } = await admin.from("pokdeng_real_matches")
+        .select("id,status").eq("id", matchId).maybeSingle();
+      if (matchError) throw matchError;
+      if (!match || !["waiting", "active"].includes(match.status)) return reply({ error: "observer_room_unavailable" }, 409);
+      const { data: seated, error: seatedError } = await admin.from("pokdeng_real_players")
+        .select("user_id").eq("match_id", matchId).eq("user_id", user.id).maybeSingle();
+      if (seatedError) throw seatedError;
+      if (seated) return reply({ error: "observer_already_seated" }, 409);
+      const now = new Date().toISOString();
+      const { error: upsertError } = await admin.from("pokdeng_real_observers").upsert(
+        { match_id: matchId, user_id: user.id, entered_at: now, last_seen: now },
+        { onConflict: "match_id,user_id" }
+      );
+      if (upsertError) throw upsertError;
+      return reply({ ok: true, match_id: matchId, observer_role: observerRole });
+    }
+
+    if (action === "observer_ping") {
+      const matchId = String(body.match_id || "");
+      if (!observerRole.allowed) return reply({ error: "observer_forbidden" }, 403);
+      if (!/^[0-9a-f-]{36}$/i.test(matchId)) return reply({ error: "invalid_match_id" }, 400);
+      const now = new Date().toISOString();
+      const { data, error } = await admin.from("pokdeng_real_observers")
+        .update({ last_seen: now }).eq("match_id", matchId).eq("user_id", user.id)
+        .select("match_id").maybeSingle();
+      if (error) throw error;
+      if (!data) return reply({ error: "observer_session_missing" }, 404);
+      return reply({ ok: true, last_seen: now });
+    }
+
+    if (action === "observer_leave") {
+      const matchId = String(body.match_id || "");
+      if (!observerRole.allowed) return reply({ error: "observer_forbidden" }, 403);
+      if (!/^[0-9a-f-]{36}$/i.test(matchId)) return reply({ error: "invalid_match_id" }, 400);
+      const { error } = await admin.from("pokdeng_real_observers")
+        .delete().eq("match_id", matchId).eq("user_id", user.id);
+      if (error) throw error;
+      return reply({ ok: true, left: true });
+    }
+
     if (action === "state") {
       const matchId = String(body.match_id || "");
       if (!/^[0-9a-f-]{36}$/i.test(matchId)) return reply({ error: "invalid_match_id" }, 400);
@@ -388,7 +452,13 @@ Deno.serve(async (req: Request) => {
       const { data: players, error: playersError } = await admin.from("pokdeng_real_players")
         .select("user_id,seat_no,hand,stood,payout_gold,place_no,hand_info").eq("match_id", matchId).order("seat_no");
       if (playersError) throw playersError;
-      if (!(players || []).some((p) => p.user_id === user.id)) return reply({ error: "player_not_in_match" }, 403);
+      const isPlayer = (players || []).some((p) => p.user_id === user.id);
+      const { data: observerSeat, error: observerSeatError } = await admin.from("pokdeng_real_observers")
+        .select("user_id").eq("match_id", matchId).eq("user_id", user.id)
+        .gt("last_seen", new Date(Date.now() - 45000).toISOString()).maybeSingle();
+      if (observerSeatError) throw observerSeatError;
+      const isObserver = !!observerSeat && observerRole.allowed && !isPlayer;
+      if (!isPlayer && !isObserver) return reply({ error: "player_not_in_match" }, 403);
       const ids = (players || []).map((p) => p.user_id);
       const { data: profiles, error: profileError } = await admin.from("profiles").select("id,display_name,username,avatar_url").in("id", ids);
       if (profileError) throw profileError;
@@ -405,7 +475,33 @@ Deno.serve(async (req: Request) => {
         hand_info: match.status === "completed" || p.user_id === user.id ? p.hand_info : null,
         is_me: p.user_id === user.id,
       }));
-      return reply({ ok: true, match, players: safePlayers });
+      const observerCutoff = new Date(Date.now() - 45000).toISOString();
+      const { data: observerRows, error: observerError } = await admin.from("pokdeng_real_observers")
+        .select("user_id,last_seen").eq("match_id", matchId).gt("last_seen", observerCutoff)
+        .order("entered_at", { ascending: true });
+      if (observerError) throw observerError;
+      const observerIds = [...new Set((observerRows || []).map((x) => x.user_id))];
+      const { data: observerProfiles, error: observerProfileError } = observerIds.length
+        ? await admin.from("profiles").select("id,display_name,username").in("id", observerIds)
+        : { data: [], error: null };
+      if (observerProfileError) throw observerProfileError;
+      const observerProfileById = new Map((observerProfiles || []).map((p) => [p.id, p]));
+      const observerDetails = await Promise.all(observerIds.map(async (observerId) => {
+        const role = await getPokdengObserverRole(admin, observerId);
+        const profile = observerProfileById.get(observerId);
+        if (!role.allowed) return null;
+        return {
+          user_id: observerId,
+          display_name: profile?.display_name || profile?.username || "ผู้สังเกตการณ์",
+          role_key: role.role_key,
+          role_label: role.role_label,
+          role_level: role.role_level,
+          is_me: observerId === user.id,
+        };
+      }));
+      const observers = observerDetails.filter(Boolean);
+      return reply({ ok: true, match, players: safePlayers, is_observer: isObserver,
+        observer_role: isObserver ? observerRole : null, observers });
     }
     return reply({ error: "unknown_action" }, 400);
   } catch (error) {
