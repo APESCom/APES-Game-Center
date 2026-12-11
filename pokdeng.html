@@ -122,6 +122,10 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .real-rooms{border:1px solid #8b6b31;background:linear-gradient(145deg,#2a261b,#111e30)}
 .real-kicker{color:#ffd16e;font-size:11px;font-weight:900;letter-spacing:2px}
 .real-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.real-room-choice-actions{display:flex;gap:7px;margin-top:auto;flex-wrap:wrap}
+.real-room-choice-actions button{flex:1 1 105px;min-height:34px;padding:7px 9px;border:1px solid #b89552;border-radius:8px;background:#17271f;color:#f5e4b2;font-weight:800;font-size:12px}
+.real-room-choice-actions button[data-room-observe]{background:#263124;border-color:#d1b56f}
+.real-room-choice-actions button:disabled{opacity:.45}
 .real-room{background:#172b40;border:1px solid #53657b;border-radius:13px;padding:13px;display:flex;flex-direction:column;gap:8px}
 .real-room h3{margin:0;color:#ffe0a0;font-size:16px}.real-room p{margin:0;font-size:12px;min-height:36px}
 .real-room button,.real-action{border:0;border-radius:9px;padding:11px 12px;background:linear-gradient(120deg,#dba93d,#ffe29a);color:#211707;font-weight:900;cursor:pointer}
@@ -1674,9 +1678,9 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
     }
     const label=r.room_key==="custom"?"ห้องกำหนดเดิมพัน":esc(r.title);
     if(r.room_key==="custom"){
-     return '<div class="real-room custom-stake-room"><h3>'+label+'</h3><p>เข้าไปตั้งจำนวนเดิมพันภายในห้อง • 10–100,000 Gold ต่อคน</p><button data-room="custom" '+(d.wagering_enabled?"":"disabled")+'>'+(d.wagering_enabled?"เข้าห้องกำหนดเดิมพัน":"ปิดเดิมพันชั่วคราว")+'</button></div>';
+     return '<div class="real-room custom-stake-room"><h3>'+label+'</h3><p>เข้าไปตั้งจำนวนเดิมพันภายในห้อง • 10–100,000 Gold ต่อคน</p>'+(d.observer_access?'<div class="real-room-choice-actions"><button data-room-play="custom" '+(d.wagering_enabled?"":"disabled")+'>เข้าร่วมเล่น</button><button type="button" data-room-observe="custom">เข้าสังเกตการณ์</button></div>':'<button data-room="custom" '+(d.wagering_enabled?"":"disabled")+'>'+(d.wagering_enabled?"เข้าห้องกำหนดเดิมพัน":"ปิดเดิมพันชั่วคราว")+'</button>')+'</div>';
     }
-    return '<div class="real-room"><h3>'+label+'</h3><p>'+esc(fixed)+' ต่อคน • สูงสุด 6 คน</p><button data-room="'+esc(r.room_key)+'" '+(d.wagering_enabled?"":"disabled")+'>'+(d.wagering_enabled?"เข้าร่วมห้อง":"ปิดเดิมพันชั่วคราว")+'</button></div>';
+    return '<div class="real-room"><h3>'+label+'</h3><p>'+esc(fixed)+' ต่อคน • สูงสุด 6 คน</p>'+(d.observer_access?'<div class="real-room-choice-actions"><button data-room-play="'+esc(r.room_key)+'" '+(d.wagering_enabled?"":"disabled")+'>เข้าร่วมเล่น</button><button type="button" data-room-observe="'+esc(r.room_key)+'">เข้าสังเกตการณ์</button></div>':'<button data-room="'+esc(r.room_key)+'" '+(d.wagering_enabled?"":"disabled")+'>'+(d.wagering_enabled?"เข้าร่วมห้อง":"ปิดเดิมพันชั่วคราว")+'</button>')+'</div>';
    }).join("");
    const hasPendingFriendInvite=(d.incoming_friend_invites||[]).length>0;
    msg(!hasRealAccess
@@ -1684,6 +1688,8 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
     : d.wagering_enabled?"ห้องเงินจริงพร้อมให้เข้าร่วมเมื่อมี Gold เพียงพอ":(d.status_message||"พักการรับเดิมพันชั่วคราว"),
     hasRealAccess&&!d.wagering_enabled);
    $("realRoomList").querySelectorAll("button[data-room]").forEach(b=>b.onclick=()=>requestRoomEntry(b.dataset.room));
+   $("realRoomList").querySelectorAll("button[data-room-play]").forEach(b=>b.onclick=()=>{const room=b.dataset.roomPlay;if(room==="custom")openStakeSetup("custom");else joinRoom(room);});
+   $("realRoomList").querySelectorAll("button[data-room-observe]").forEach(b=>b.onclick=()=>{const room=b.dataset.roomObserve;const found=lobbyMatches.filter(m=>m.room_key===room);const target=found.find(m=>m.status==="active")||found[0];if(target)openObserverRoom(target.id);else msg("ยังไม่มีห้องประเภทนี้ให้สังเกตการณ์",true);});
    $("realRoomList").querySelector("[data-friend-create]")?.addEventListener("click",()=>requestRoomEntry("friends"));
    const matches=(d.matches||[]).filter(m=>["waiting","active"].includes(m.status));
    lobbyMatches=matches;observerAccess=!!d.observer_access;
