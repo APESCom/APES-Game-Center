@@ -1248,6 +1248,26 @@ html body[data-apes-theme="realm-gold"] .casino-table-shell .casino-oval{
   radial-gradient(ellipse at 50% 45%,#33734a 0,#165b37 58%,#0a3926 100%),
   repeating-linear-gradient(18deg,#ffffff07 0 1px,transparent 1px 8px)!important;
 }
+
+/* Seasonal page styling must not recolor live gameplay controls or its frame. */
+html body[data-apes-theme="realm-gold"] #practiceRoomPanel .casino-game-panel,
+html body[data-apes-theme="realm-gold"] #realCurrentMatch .casino-game-panel{
+ background:linear-gradient(145deg,#121b2a,#0c1420)!important;
+ border-color:#84683c!important;
+}
+html body[data-apes-theme="realm-gold"] #practiceRoomPanel #practiceStartBtn{
+ background:linear-gradient(135deg,#e6c476,#a9792e)!important;color:#211807!important;border:1px solid #ffdf9a!important;
+}
+html body[data-apes-theme="realm-gold"] #practiceRoomPanel #drawBtn{
+ background:linear-gradient(135deg,#f6c94b,#d88915)!important;color:#251700!important;border:1px solid #ffe39b!important;
+}
+html body[data-apes-theme="realm-gold"] #practiceRoomPanel #standBtn{
+ background:linear-gradient(135deg,#26885e,#0e5639)!important;color:#effff5!important;border:1px solid #64d49a!important;
+}
+html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-room-choice-actions button{
+ background:linear-gradient(145deg,#30220f,#1b1308)!important;
+ border-color:rgba(232,190,100,.42)!important;color:#ffe7a6!important;
+}
 </style>
 
 </head>
