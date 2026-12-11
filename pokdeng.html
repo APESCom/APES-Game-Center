@@ -66,7 +66,14 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .result-banner.face{border-color:#ffffffaa}
 @keyframes bannerIn{from{transform:translateY(20px) scale(.8);opacity:0}to{transform:none;opacity:1}}
 .fx-particle{position:absolute;z-index:5;pointer-events:none;font-size:clamp(17px,4vw,30px);animation:particleFly 1.25s ease-out forwards;filter:drop-shadow(0 2px 5px #0008)}
-/* Knock fireworks stay anchored to the winning player seat only */
+/* Result FX are confined to the winning seat; never flash the whole table */
+.practice-seats .seat{position:relative}
+.practice-seats .seat.seat-result-winner{z-index:4;border:2px solid #ffd66b;border-radius:14px;background:linear-gradient(145deg,#f5c45125,#0a251dcc);box-shadow:0 0 0 2px #ffd66b33,0 0 24px #ffd66b88;animation:seatWinnerPulse 1s ease-in-out 2}
+.seat-result-label{display:inline-flex;align-items:center;justify-content:center;gap:5px;margin:5px auto 0;padding:5px 10px;border:1px solid #ffe08a;border-radius:999px;background:linear-gradient(110deg,#593b0d,#a66c16);color:#fff5ce;font-size:12px;font-weight:1000;letter-spacing:.2px;box-shadow:0 3px 12px #0008}
+.seat-result-label.pok9{background:linear-gradient(110deg,#7c4b05,#e6ae28);color:#fff8d6}
+.seat-result-label.pok8{background:linear-gradient(110deg,#124c77,#258bc2)}
+.seat-result-label.triple{background:linear-gradient(110deg,#782b0d,#d45a1b)}
+@keyframes seatWinnerPulse{50%{filter:brightness(1.45);box-shadow:0 0 0 3px #ffe08a66,0 0 32px #ffd66baa}}
 .seat-knock-fireworks{position:absolute;left:50%;top:42%;width:1px;height:1px;z-index:30;pointer-events:none;overflow:visible}
 .seat-knock-fireworks .knock-spark{position:absolute;left:0;top:0;font-size:clamp(16px,3.4vw,27px);line-height:1;transform:translate(-50%,-50%);animation:seatKnockBurst 1.45s cubic-bezier(.12,.72,.25,1) forwards;filter:drop-shadow(0 0 7px #ffd66b);will-change:transform,opacity}
 @keyframes seatKnockBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--kx)),calc(-50% + var(--ky))) scale(.65) rotate(var(--kr))}}
@@ -1328,51 +1335,36 @@ function render(showAll=false,dealAnimation=false){
  renderBalances();
 }
 function clearResultFx(){
- const table=document.querySelector(".table");
- if(table)table.classList.remove("fx-pok9","fx-pok8","fx-triple","fx-straightFlush","fx-straight","fx-face","fx-win","fx-lose","fx-draw");
- document.querySelectorAll(".fx-particle,.seat-knock-fireworks").forEach(n=>n.remove());
- const banner=$("resultBanner");banner.className="result-banner";
+ document.querySelectorAll(".fx-particle,.seat-knock-fireworks,.seat-result-label").forEach(n=>n.remove());
+ document.querySelectorAll(".practice-seats .seat-result-winner").forEach(n=>n.classList.remove("seat-result-winner"));
+ $("resultBanner").className="result-banner";
 }
 function showResultFx(ph,dh,cmp){
  clearResultFx();
- const table=document.querySelector(".table"),banner=$("resultBanner");
- const winner=cmp>0?ph:cmp<0?dh:null;
- const effectType=winner?winner.type:(ph.type!=="normal"?ph.type:dh.type);
- const fxClass=effectType==="pok"?(winner&&winner.rank===9?"pok9":"pok8"):(({triple:"triple",straightFlush:"straightFlush",straight:"straight",face:"face",normal:""})[effectType]||"");
- let title="🤝 เสมอกัน!",sub=ph.name+" ปะทะ "+dh.name,emojis=["✨","⚡"];
- if(cmp>0){title="🏆 VICTORY! คุณชนะ";emojis=["🎉","⭐","💎","✨"];}
- if(cmp<0){title="🤖 NEO AI WINS";emojis=["💥","⚡","🌪️"];}
- if(ph.type==="pok"&&cmp>0)title=(ph.rank===9?"👑 MEGA POK 9!":"💠 POK 8!")+" คุณชนะ!";
- else if(ph.type==="triple"&&cmp>0)title="🔥 TRIPLE KNOCK! ไพ่ตอง "+ph.name.slice(-1)+"!";
- else if(ph.type==="straightFlush"&&cmp>0)title="🌈 ROYAL FLASH! เรียงสีชนะ!";
- else if(ph.type==="straight"&&cmp>0)title="⚔️ STRAIGHT HIT! ไพ่เรียงชนะ!";
- else if(dh.type==="pok"&&cmp<0)title=(dh.rank===9?"👑 NEO MEGA POK 9!":"💠 NEO POK 8!");
- else if(dh.type==="triple"&&cmp<0)title="🔥 NEO TRIPLE KNOCK!";
- if(effectType==="pok"&&winner&&winner.rank===9)emojis=["👑","💫","🌟","💎"];
- if(effectType==="triple")emojis=["🔥","💥","⚡","🟠"];
- if(effectType==="straightFlush")emojis=["🌈","💎","✨","🦄"];
- if(effectType==="straight")emojis=["⚔️","💨","✨"];
- if(cmp===0)emojis=["🤝","✨","🟡"];
- if(cmp>0)table.classList.add("fx-win");else if(cmp<0)table.classList.add("fx-lose");else table.classList.add("fx-draw");
- if(fxClass)table.classList.add("fx-"+fxClass);
+ const banner=$("resultBanner"),winner=cmp>0?ph:cmp<0?dh:null,effectType=winner?winner.type:"normal";
+ const fxClass=effectType==="pok"?(winner.rank===9?"pok9":"pok8"):(({triple:"triple",straightFlush:"straightFlush",straight:"straight",face:"face",normal:""})[effectType]||"");
+ const typeNames={pok:winner&&winner.rank===9?"ป๊อก 9":"ป๊อก 8",triple:"ตอง "+(winner?.name||"").slice(-1),straightFlush:"เรียงสี",straight:"เรียง",face:"เซียน",normal:"แต้มธรรมดา"};
+ let title=cmp===0?"🤝 เสมอกัน!":cmp>0?"🏆 คุณชนะ!":"🤖 NEO AI ชนะ!";
+ if(winner)title=(cmp>0?"🏆 คุณชนะด้วย ":"🤖 NEO AI ชนะด้วย ")+(typeNames[effectType]||"แต้มธรรมดา")+"!";
  banner.className="result-banner show"+(fxClass?" "+fxClass:"");
- $("resultTitle").textContent=title;$("resultSub").textContent=sub+" • แต้ม "+ph.points+" : "+dh.points+" • ตัวคูณจำลอง ×"+ph.multiplier+" : ×"+dh.multiplier;
- // Fireworks are reserved for a true knock hand and originate at that winner's seat.
- const isKnockWinner=!!winner&&(winner.type==="pok"||winner.type==="triple");
- if(isKnockWinner){
-  const winningSeat=cmp>0?document.querySelector(".practice-seats .human-seat"):document.querySelector(".practice-seats .seat-pos-2");
-  if(winningSeat){
-   const burst=document.createElement("div");burst.className="seat-knock-fireworks";burst.setAttribute("aria-hidden","true");
-   const sparks=["🎆","✨","💥","🌟","🎇","💫"];
-   for(let i=0;i<22;i++){
-    const p=document.createElement("span");p.className="knock-spark";p.textContent=sparks[i%sparks.length];
-    const angle=(Math.PI*2*i/22)+(Math.random()-.5)*.28,dist=58+Math.random()*58;
-    p.style.setProperty("--kx",(Math.cos(angle)*dist)+"px");p.style.setProperty("--ky",(Math.sin(angle)*dist)+"px");
-    p.style.setProperty("--kr",(Math.random()*300-150)+"deg");p.style.animationDelay=(Math.random()*.18)+"s";burst.append(p);
-   }
-   winningSeat.append(burst);
-   setTimeout(()=>burst.remove(),1900);
+ $("resultTitle").textContent=title;
+ $("resultSub").textContent=ph.name+" ปะทะ "+dh.name+" • แต้ม "+ph.points+" : "+dh.points+" • ตัวคูณ ×"+ph.multiplier+" : ×"+dh.multiplier;
+ if(!winner)return;
+ const winningSeat=cmp>0?document.querySelector(".practice-seats .human-seat"):document.querySelector(".practice-seats .seat-pos-2");
+ if(!winningSeat)return;
+ winningSeat.classList.add("seat-result-winner");
+ const label=document.createElement("div");label.className="seat-result-label"+(fxClass?" "+fxClass:"");
+ label.textContent="🏆 "+(cmp>0?"ผู้ชนะ":"NEO AI")+" • "+(typeNames[effectType]||"แต้มธรรมดา");winningSeat.append(label);
+ if(winner.type==="pok"||winner.type==="triple"){
+  const burst=document.createElement("div");burst.className="seat-knock-fireworks";burst.setAttribute("aria-hidden","true");
+  const sparks=["🎆","✨","💥","🌟","🎇","💫"];
+  for(let i=0;i<22;i++){
+   const p=document.createElement("span");p.className="knock-spark";p.textContent=sparks[i%sparks.length];
+   const angle=(Math.PI*2*i/22)+(Math.random()-.5)*.28,dist=58+Math.random()*58;
+   p.style.setProperty("--kx",(Math.cos(angle)*dist)+"px");p.style.setProperty("--ky",(Math.sin(angle)*dist)+"px");
+   p.style.setProperty("--kr",(Math.random()*300-150)+"deg");p.style.animationDelay=(Math.random()*.18)+"s";burst.append(p);
   }
+  winningSeat.append(burst);setTimeout(()=>burst.remove(),1900);
  }
 }
 function effectSoundType(ph,dh,cmp){const h=cmp>0?ph:cmp<0?dh:(ph.type!=="normal"?ph:dh);return h.type;}
@@ -1421,8 +1413,7 @@ function finish(){
  $("gameStatus").className="status "+(net>0?"good":net<0?"bad":"");
  const best=results.reduce((a,b)=>b.cmp>a.cmp?b:a,results[0]);
  showResultFx(ph,best.info,best.cmp);
- $("resultTitle").textContent=wins>losses?"🏆 YOU WIN! ชนะ NEO AI":losses>wins?"🤖 NEO AI TAKES THE ROUND":"🤝 ROUND DRAW";
- $("resultSub").textContent="เดิมพันกับ NEO AI "+currentBet+" Gold Test • รับคืน "+payout.toFixed(1)+" Gold Test • ค่าระบบ "+totalFees.toFixed(1)+" • กำไรสุทธิ "+net.toFixed(1);
+ $("resultSub").textContent+=" • เดิมพัน "+currentBet+" Gold Test • รับคืน "+payout.toFixed(1)+" • ค่าระบบ "+totalFees.toFixed(1)+" • กำไรสุทธิ "+net.toFixed(1);
  AudioFX.reveal();AudioFX.result(effectSoundType(ph,best.info,best.cmp),best.cmp===0?null:best.cmp>0);
  $("drawBtn").disabled=true;$("standBtn").disabled=true;
  scheduleNextRoundCountdown();
