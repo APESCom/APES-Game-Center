@@ -1,0 +1,262 @@
+:root[data-apes-season="christmas"] {
+  color-scheme: dark;
+  --apes-season-bg: #09190f;
+  --apes-season-panel: #11291c;
+  --apes-season-panel-raised: #183a28;
+  --apes-season-panel-soft: #0d2115;
+  --apes-season-text: #f3f8f1;
+  --apes-season-muted: #afc6b4;
+  --apes-season-accent: #e6c474;
+  --apes-season-accent-2: #b83f4a;
+  --apes-season-border: rgba(225,188,103,.27);
+  --apes-season-glow: rgba(51,131,81,.2);
+  --apes-season-button: linear-gradient(135deg,#e6c474,#a96a28);
+  --bg: var(--apes-season-bg);
+  --panel: var(--apes-season-panel);
+  --panel2: var(--apes-season-panel-raised);
+  --green: #79d69a;
+  --green2: #287b4c;
+  --gold: var(--apes-season-accent);
+  --text: var(--apes-season-text);
+  --muted: var(--apes-season-muted);
+  --line: var(--apes-season-border);
+}
+
+:root[data-apes-season="winter"] {
+  color-scheme: dark;
+  --apes-season-bg: #091827;
+  --apes-season-panel: #13283a;
+  --apes-season-panel-raised: #1b3950;
+  --apes-season-panel-soft: #0e2030;
+  --apes-season-text: #f0f8ff;
+  --apes-season-muted: #b2c9dc;
+  --apes-season-accent: #b9e5f8;
+  --apes-season-accent-2: #7daed0;
+  --apes-season-border: rgba(169,216,242,.27);
+  --apes-season-glow: rgba(91,157,198,.2);
+  --apes-season-button: linear-gradient(135deg,#d9f2ff,#7eb8d9);
+  --bg: var(--apes-season-bg);
+  --panel: var(--apes-season-panel);
+  --panel2: var(--apes-season-panel-raised);
+  --green: #9adcf5;
+  --green2: #477f9e;
+  --gold: #d6ecf8;
+  --text: var(--apes-season-text);
+  --muted: var(--apes-season-muted);
+  --line: var(--apes-season-border);
+}
+
+:root[data-apes-season="newyear"] {
+  color-scheme: dark;
+  --apes-season-bg: #0d1224;
+  --apes-season-panel: #181f34;
+  --apes-season-panel-raised: #252e49;
+  --apes-season-panel-soft: #121a2c;
+  --apes-season-text: #f7f7fb;
+  --apes-season-muted: #b9c2d4;
+  --apes-season-accent: #f0cf82;
+  --apes-season-accent-2: #c6d0df;
+  --apes-season-border: rgba(214,190,135,.29);
+  --apes-season-glow: rgba(185,157,93,.2);
+  --apes-season-button: linear-gradient(135deg,#f0cf82,#a9b6c9);
+  --bg: var(--apes-season-bg);
+  --panel: var(--apes-season-panel);
+  --panel2: var(--apes-season-panel-raised);
+  --green: #e3c47e;
+  --green2: #9c8654;
+  --gold: #f0cf82;
+  --text: var(--apes-season-text);
+  --muted: var(--apes-season-muted);
+  --line: var(--apes-season-border);
+}
+
+body[data-apes-season] {
+  background:
+    radial-gradient(ellipse at 50% -12%,var(--apes-season-glow),transparent 44%),
+    var(--apes-season-bg) !important;
+  color: var(--apes-season-text) !important;
+}
+
+body[data-apes-season] .topbar,
+body[data-apes-season] header,
+body[data-apes-season] .market-nav,
+body[data-apes-season] .messenger-header {
+  background: var(--apes-season-panel-soft) !important;
+  border-color: var(--apes-season-border) !important;
+}
+
+body[data-apes-season] .profile-card,
+body[data-apes-season] .rail-card,
+body[data-apes-season] .ad-card,
+body[data-apes-season] .right-card,
+body[data-apes-season] .neo-card,
+body[data-apes-season] .community-post-card,
+body[data-apes-season] .panel,
+body[data-apes-season] .market-form-card,
+body[data-apes-season] .application-status,
+body[data-apes-season] .sticker-card,
+body[data-apes-season] .creator-invite,
+body[data-apes-season] .wallet-panel,
+body[data-apes-season] .settings-panel {
+  background-color: var(--apes-season-panel) !important;
+  border-color: var(--apes-season-border) !important;
+}
+
+body[data-apes-season] .profile-card,
+body[data-apes-season] .rail-card,
+body[data-apes-season] .right-card,
+body[data-apes-season] .neo-card,
+body[data-apes-season] .community-post-card,
+body[data-apes-season] .panel,
+body[data-apes-season] .market-form-card,
+body[data-apes-season] .sticker-card {
+  box-shadow: 0 16px 40px rgba(0,0,0,.24) !important;
+}
+
+body[data-apes-season] .global-search,
+body[data-apes-season] .coin-chip,
+body[data-apes-season] .profile-pill,
+body[data-apes-season] .icon-button,
+body[data-apes-season] .section-tabs,
+body[data-apes-season] input,
+body[data-apes-season] textarea,
+body[data-apes-season] select {
+  border-color: var(--apes-season-border) !important;
+}
+
+body[data-apes-season] .global-search,
+body[data-apes-season] .coin-chip,
+body[data-apes-season] .profile-pill,
+body[data-apes-season] .icon-button {
+  background-color: var(--apes-season-panel-soft) !important;
+}
+
+body[data-apes-season] .brand-word,
+body[data-apes-season] .eyebrow,
+body[data-apes-season] .ad-label,
+body[data-apes-season] .text-link,
+body[data-apes-season] .outline-link,
+body[data-apes-season] .market-brand {
+  color: var(--apes-season-accent) !important;
+}
+
+body[data-apes-season] .brand-word span {
+  color: var(--apes-season-accent-2) !important;
+}
+
+body[data-apes-season] .welcome-strip {
+  border-color: var(--apes-season-border) !important;
+  background:
+    radial-gradient(circle at 82% 35%,var(--apes-season-glow),transparent 35%),
+    linear-gradient(115deg,var(--apes-season-panel-raised),var(--apes-season-panel-soft)) !important;
+}
+
+body[data-apes-season] .profile-cover {
+  background:
+    radial-gradient(circle at 70% 15%,var(--apes-season-glow),transparent 30%),
+    linear-gradient(115deg,var(--apes-season-panel-raised),var(--apes-season-panel-soft)) !important;
+}
+
+body[data-apes-season] .primary-button,
+body[data-apes-season] .community-primary-button,
+body[data-apes-season] .community-open-button,
+body[data-apes-season] .creator-submit,
+body[data-apes-season] .market-button.primary,
+body[data-apes-season] .btn:not(.secondary),
+body[data-apes-season] button.primary,
+body[data-apes-season] a.primary {
+  background: var(--apes-season-button) !important;
+  border-color: var(--apes-season-accent) !important;
+  color: #172018 !important;
+}
+
+body[data-apes-season] .market-tabs .market-tab[aria-pressed="true"],
+body[data-apes-season] .section-tab.active {
+  background: var(--apes-season-button) !important;
+  border-color: var(--apes-season-accent) !important;
+  color: #172018 !important;
+}
+
+/* Hidden Realm retains its layout, but its ambient and surface colors follow the
+   holiday palette. Crown and role insignia colors remain unchanged. */
+body[data-apes-theme="realm-gold"][data-apes-season="christmas"] {
+  --realm-bg: #0d1710;
+  --realm-bg-glow: rgba(176,54,63,.18);
+  --realm-panel: #17271c;
+  --realm-panel-raised: #223a29;
+  --realm-panel-soft: #121f16;
+  --realm-text: #fff5e6;
+  --realm-muted: #c8b99a;
+  --realm-gold: #e8c777;
+  --realm-gold-bright: #fff0bd;
+  --realm-gold-deep: #9c3944;
+  --realm-gold-ink: #25190a;
+  --realm-border: rgba(226,190,111,.28);
+  --realm-border-strong: rgba(226,190,111,.45);
+  --realm-button: linear-gradient(135deg,#f0d18a,#a93a46);
+  --realm-button-hover: linear-gradient(135deg,#ffebae,#c14b55);
+}
+
+body[data-apes-theme="realm-gold"][data-apes-season="winter"] {
+  --realm-bg: #0b1927;
+  --realm-bg-glow: rgba(118,180,216,.2);
+  --realm-panel: #142a3d;
+  --realm-panel-raised: #1d3a50;
+  --realm-panel-soft: #102337;
+  --realm-text: #f1f9ff;
+  --realm-muted: #b8cede;
+  --realm-gold: #b9e5f8;
+  --realm-gold-bright: #e9f8ff;
+  --realm-gold-deep: #5687a8;
+  --realm-gold-ink: #10212c;
+  --realm-border: rgba(169,216,242,.28);
+  --realm-border-strong: rgba(169,216,242,.46);
+  --realm-button: linear-gradient(135deg,#e2f5ff,#7eb8d9);
+  --realm-button-hover: linear-gradient(135deg,#f5fbff,#9bcce5);
+}
+
+body[data-apes-theme="realm-gold"][data-apes-season="newyear"] {
+  --realm-bg: #10172a;
+  --realm-bg-glow: rgba(202,177,112,.2);
+  --realm-panel: #1b2438;
+  --realm-panel-raised: #2a354d;
+  --realm-panel-soft: #151e31;
+  --realm-text: #fffaf0;
+  --realm-muted: #c6cbd5;
+  --realm-gold: #efcf85;
+  --realm-gold-bright: #fff0c5;
+  --realm-gold-deep: #8c9aad;
+  --realm-gold-ink: #211a0d;
+  --realm-border: rgba(217,195,145,.3);
+  --realm-border-strong: rgba(217,195,145,.48);
+  --realm-button: linear-gradient(135deg,#f3d590,#9daec4);
+  --realm-button-hover: linear-gradient(135deg,#fff0bd,#c2cfdf);
+}
+
+body[data-apes-season]::after {
+  content: "";
+  position: fixed;
+  z-index: 99999;
+  inset: 0 0 auto;
+  height: 3px;
+  pointer-events: none;
+  background: linear-gradient(90deg,var(--apes-season-accent-2),var(--apes-season-accent),var(--apes-season-accent-2));
+  opacity: .9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body[data-apes-season="christmas"] .welcome-strip::after {
+    content: "✦";
+    position: absolute;
+    right: 22px;
+    top: 14px;
+    color: var(--apes-season-accent);
+    font-size: 22px;
+    opacity: .75;
+    pointer-events: none;
+    animation: apesSeasonTwinkle 2.6s ease-in-out infinite;
+  }
+  @keyframes apesSeasonTwinkle {
+    50% { opacity: .25; transform: scale(.82) rotate(18deg); }
+  }
+}
