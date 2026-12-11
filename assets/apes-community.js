@@ -360,6 +360,7 @@
       ? await window.apesInsignia.loadForUsers(client, Array.from(userIds))
       : { web: new Map(), trophies: new Map() };
     profiles.webRoles = insignias.web;
+    profiles.webVip = insignias.vip;
     profiles.trophies = insignias.trophies;
     if (requestId !== loadSequence) return;
     renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postResponse.error);
@@ -922,7 +923,7 @@
       const memberName = el("b", "", profileLabel(member.user_id, profiles));
       const memberBadges = [];
       const memberWebRole = profiles.webRoles?.get(member.user_id);
-      if (memberWebRole) memberBadges.push(memberWebRole);
+      if (memberWebRole) memberBadges.push({ role_key: memberWebRole, vip: profiles.webVip?.has(member.user_id) });
       else if (profiles.groupRoles?.has(member.user_id)) memberBadges.push(profiles.groupRoles.get(member.user_id));
       memberBadges.push(...(profiles.trophies?.get(member.user_id) || []));
       window.apesInsignia?.appendBadges(memberName, memberBadges);
@@ -965,7 +966,7 @@
     const authorName = el("b", "", profileLabel(post.author_id, profiles));
     const authorBadges = [];
     const authorWebRole = profiles.webRoles?.get(post.author_id);
-    if (authorWebRole) authorBadges.push(authorWebRole);
+    if (authorWebRole) authorBadges.push({ role_key: authorWebRole, vip: profiles.webVip?.has(post.author_id) });
     else if (post.author_id === group.created_by || profiles.groupRoles?.get(post.author_id) === "group_owner") authorBadges.push("group_owner");
     else if (profiles.groupRoles?.get(post.author_id) === "group_admin") authorBadges.push("group_admin");
     authorBadges.push(...(profiles.trophies?.get(post.author_id) || []));
@@ -1317,7 +1318,7 @@
     commentAuthor.dataset.apesProfileId = comment.author_id; commentAuthor.classList.add("apes-profile-clickable");
     const commentBadges = [];
     const commentWebRole = profiles.webRoles?.get(comment.author_id);
-    if (commentWebRole) commentBadges.push(commentWebRole);
+    if (commentWebRole) commentBadges.push({ role_key: commentWebRole, vip: profiles.webVip?.has(comment.author_id) });
     else if (comment.author_id === group.created_by || profiles.groupRoles?.get(comment.author_id) === "group_owner") commentBadges.push("group_owner");
     else if (profiles.groupRoles?.get(comment.author_id) === "group_admin") commentBadges.push("group_admin");
     commentBadges.push(...(profiles.trophies?.get(comment.author_id) || []));
