@@ -1074,8 +1074,8 @@ body>.neo-chat-panel .neo-chat-header>#neoChatHide{width:29px;height:29px;min-wi
 .apes-graduation-mark svg{display:block;width:100%;height:100%;overflow:visible}
 .profile-avatar.apes-graduation-frame .apes-graduation-mark,.apes-view-avatar.apes-graduation-frame .apes-graduation-mark{top:-23px;width:36px;height:23px}
 .apes-feed-avatar.apes-graduation-frame .apes-graduation-mark{top:-17px;width:27px;height:17px}
-.apes-feed-avatar.apes-graduation-frame,.apes-view-avatar.apes-graduation-frame{overflow:visible}
-.apes-feed-avatar.apes-graduation-frame>img,.apes-view-avatar.apes-graduation-frame>img{border-radius:50%}
+.apes-feed-avatar.apes-graduation-frame,.apes-view-avatar.apes-graduation-frame,.profile-avatar.apes-graduation-frame{overflow:visible!important}
+.apes-feed-avatar.apes-graduation-frame>img,.apes-view-avatar.apes-graduation-frame>img,.profile-avatar.apes-graduation-frame>img{border-radius:50%}
 
 /* Keep the graduation VIP tooltip above its cap, never over the member's face. */
 .apes-graduation-mark[data-apes-tooltip]::after{
