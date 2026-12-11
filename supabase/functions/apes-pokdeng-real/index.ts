@@ -150,11 +150,14 @@ Deno.serve(async (req: Request) => {
       if (playersError) throw playersError;
       if (!(players || []).some((p) => p.user_id === user.id)) return reply({ error: "player_not_in_match" }, 403);
       const ids = (players || []).map((p) => p.user_id);
-      const { data: profiles, error: profileError } = await admin.from("profiles").select("id,display_name,username").in("id", ids);
+      const { data: profiles, error: profileError } = await admin.from("profiles").select("id,display_name,username,avatar_url").in("id", ids);
       if (profileError) throw profileError;
-      const names = new Map((profiles || []).map((p) => [p.id, p.display_name || p.username || "สมาชิก"]));
+      const profileById = new Map((profiles || []).map((p) => [p.id, p]));
       const safePlayers = (players || []).map((p) => ({
-        user_id: p.user_id, display_name: names.get(p.user_id) || "สมาชิก", seat_no: p.seat_no,
+        user_id: p.user_id,
+        display_name: profileById.get(p.user_id)?.display_name || profileById.get(p.user_id)?.username || "สมาชิก",
+        avatar_url: profileById.get(p.user_id)?.avatar_url || null,
+        seat_no: p.seat_no,
         hand: match.status === "completed" || p.user_id === user.id ? p.hand : null,
         card_count: Array.isArray(p.hand) ? p.hand.length : 0, stood: p.stood,
         payout_gold: match.status === "completed" ? p.payout_gold : null,
