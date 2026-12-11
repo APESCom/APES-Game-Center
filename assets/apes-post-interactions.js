@@ -170,7 +170,7 @@
 
   function renderCommentContent(body) {
     const sticker = stickerFromBody(body);
-    if (!sticker) return make("p", "", body);
+    if (!sticker) return window.apesCreateRichText?.(body, "community-comment-rich-text") || make("p", "", body);
     if (window.apesStickers?.render) {
       const rendered = window.apesStickers.render(sticker);
       if (rendered) return rendered;
