@@ -1535,7 +1535,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
  const SUPABASE_KEY="sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const API=SUPABASE_URL+"/functions/v1/apes-pokdeng-real";
- let session=null,currentMatchId=localStorage.getItem("apesPokdengRealMatch")||"",poller=null,lastState=null,hasRealAccess=false;
+ let session=null,currentMatchId=localStorage.getItem("apesPokdengRealMatch")||"",poller=null,lobbyRefreshTimer=null,lastState=null,hasRealAccess=false;
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const money=n=>Number(n||0).toFixed(2).replace(/\.00$/,"");
  function msg(t,bad=false){$("realGameMessage").textContent=t;$("realGameMessage").style.color=bad?"#ff9b9b":"#c8d6e5";}
@@ -1563,6 +1563,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   return data;
  }
  async function refreshSession(){
+  if(lobbyRefreshTimer){clearInterval(lobbyRefreshTimer);lobbyRefreshTimer=null;}
   const {data}=await sb.auth.getSession();session=data.session;
   $("realAuthArea").innerHTML=session
    ?'<div class="real-auth"><button id="realLogoutBtn" class="real-secondary">ออกจากระบบ</button></div>'
@@ -1571,9 +1572,12 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    $("realMemberLabel").textContent="สมาชิก: "+(session.user.email||"เข้าสู่ระบบแล้ว");
    $("realLogoutBtn").onclick=async()=>{await sb.auth.signOut();session=null;currentMatchId="";localStorage.removeItem("apesPokdengRealMatch");await refreshSession();};
    await loadLobby();
+   lobbyRefreshTimer=window.setInterval(()=>{if(session&&!poller)loadLobby();},12000);
    if(currentMatchId){await loadState();if(lastState&&["waiting","active"].includes(lastState.match.status))startPolling();}
   }else{
    hasRealAccess=false;
+   $("realFriendInvites").hidden=true;
+   $("realFriendInvites").innerHTML="";
    $("realInviteArea").hidden=true;
    $("realMemberLabel").textContent="กรุณาเข้าสู่ระบบเพื่อดูห้องเงินจริง";
    $("realGoldBalance").textContent="Gold: —";
