@@ -1181,6 +1181,17 @@
     else homeView();
   });
 
+  // Restore an opened in-frame page after a browser refresh. The URL hash is the durable route;
+  // history.state alone is lost when the user reloads the top-level APES page.
+  const restoreCentralFrameRoute = () => {
+    const page = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("page");
+    if (!page || !/^[a-z0-9][a-z0-9-]*\.html$/i.test(page)) return;
+    const target = new URL(page, window.location.href);
+    if (target.origin !== window.location.origin) return;
+    openInCentralFrame(target.href, page.replace(/[-_]/g, " ").replace(/\.html$/i, ""), false);
+  };
+  restoreCentralFrameRoute();
+
 
   // APES Community groups and pages — real Supabase-backed directory.
   const communityGroupList = $("communityGroupList");
