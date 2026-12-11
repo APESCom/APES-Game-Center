@@ -41,3 +41,11 @@
 .apes-owner-crown[data-apes-tooltip],.apes-career-badge[data-apes-tooltip]{
   position:absolute!important;pointer-events:auto!important;cursor:help!important
 }
+
+/* Avatar ornaments need visible overflow so their tooltips are not clipped by circular photos. */
+.apes-feed-avatar.apes-owner-avatar-inline,
+.community-person-avatar.apes-owner-avatar-inline,
+.community-comment-avatar.apes-owner-avatar-inline{overflow:visible!important}
+.apes-feed-avatar.apes-owner-avatar-inline>img,
+.community-person-avatar.apes-owner-avatar-inline>img,
+.community-comment-avatar.apes-owner-avatar-inline>img{border-radius:50%!important}
