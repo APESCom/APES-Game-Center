@@ -1571,7 +1571,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    $("realRoomList").querySelector("[data-friend-create]")?.addEventListener("click",createFriendRoom);
    $("realRoomList").querySelector("[data-friend-join]")?.addEventListener("click",joinFriendRoom);
    const matches=(d.matches||[]).filter(m=>m.status==="waiting");
-   $("realLobbyMatches").innerHTML=matches.length?'<div class="note">ห้องกำลังรอผู้เล่น: '+matches.map(m=>esc(m.room_key.toUpperCase())+" • "+esc(m.player_count)+"/6 คน • "+money(m.stake)+" Gold").join(" | ")+'</div>':"";
+   $("realLobbyMatches").innerHTML=matches.length?'<div class="note">ห้องกำลังรอผู้เล่น: '+matches.map(m=>esc(m.room_key==="friends"?"ห้องนัดเพื่อนเล่น":m.room_key==="custom"?"ห้องกำหนดเดิมพัน":m.room_key.toUpperCase())+" • "+esc(m.player_count)+"/6 คน • "+money(m.stake)+" Gold").join(" | ")+'</div>':"";
   }catch(e){
    if(e.message==="invite_required"){
     hasRealAccess=false;
@@ -1659,7 +1659,11 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   }
   if(m.status==="active")controls='<div class="real-controls"><button class="real-action" id="realDraw" '+(!isTurn||isPok||!my||my.card_count>=3?"disabled":"")+' >จั่วไพ่</button><button class="real-secondary" id="realStand" '+(!isTurn?"disabled":"")+' >'+(isPok?"ยืนยันป๊อก 8/9":"พอ")+'</button></div>';
   if(m.status==="completed"||m.status==="expired")controls='<div class="real-results"><b>กองกลางสุทธิ '+money(m.net_pool)+' Gold</b> • ค่าธรรมเนียม '+money(m.fee_gold)+' Gold<br>ผลการแข่งขันแสดงตามอันดับด้านบน</div><div class="real-controls"><button class="real-secondary" id="realBack">กลับไปเลือกห้อง</button></div>';
-  $("realCurrentMatch").innerHTML='<div class="real-match casino-table-shell"><div class="casino-oval" aria-hidden="true"></div><div class="real-info"><b>APES POK DENG • '+esc(m.room_key.toUpperCase())+'</b><span>'+esc(status)+' • '+m.player_count+'/6 คน</span></div><div class="casino-seats real-seats">'+seats+'</div><div class="casino-center-hud real-center-hud"><div class="casino-pot"><span>กองกลาง</span><strong>'+money(m.gross_pool)+' Gold</strong><small>สุทธิ '+money(m.net_pool)+' Gold</small></div><div class="casino-dealer-caption"><span class="dealer-mini-avatar">👩🏻‍💼</span><span><b>APES SYSTEM DEALER</b><small>แจกไพ่ตามลำดับที่นั่ง</small></span></div></div><div class="note real-turn-note">'+(m.status==="active"?(isTurn?(isPok?"คุณได้ป๊อก 8/9 • ยืนยันเพื่อหยุดรอบนี้":"ถึงตาคุณเลือกจั่วหรือพอ"):"รอผู้เล่นที่ถึงตาเลือก"):"")+'</div>'+controls+'</div>';
+  $("realCurrentMatch").innerHTML='<div class="real-match casino-table-shell"><div class="casino-oval" aria-hidden="true"></div><div class="real-info"><b>APES POK DENG • '+esc(m.room_key.toUpperCase())+'</b><span>'+esc(status)+' • '+m.player_count+'/6 คน</span></div>'+(m.room_key==="friends"&&m.status==="waiting"&&m.friend_code?'<div class="real-friend-code"><span>รหัสนัดเพื่อน</span><strong>'+esc(m.friend_code)+'</strong><button type="button" id="copyFriendRoomCode">คัดลอกรหัส</button></div>':'')+'<div class="casino-seats real-seats">'+seats+'</div><div class="casino-center-hud real-center-hud"><div class="casino-pot"><span>กองกลาง</span><strong>'+money(m.gross_pool)+' Gold</strong><small>สุทธิ '+money(m.net_pool)+' Gold</small></div><div class="casino-dealer-caption"><span class="dealer-mini-avatar">👩🏻‍💼</span><span><b>APES SYSTEM DEALER</b><small>แจกไพ่ตามลำดับที่นั่ง</small></span></div></div><div class="note real-turn-note">'+(m.status==="active"?(isTurn?(isPok?"คุณได้ป๊อก 8/9 • ยืนยันเพื่อหยุดรอบนี้":"ถึงตาคุณเลือกจั่วหรือพอ"):"รอผู้เล่นที่ถึงตาเลือก"):"")+'</div>'+controls+'</div>';
+  if($("copyFriendRoomCode"))$("copyFriendRoomCode").onclick=async()=>{
+   try{await navigator.clipboard.writeText(String(m.friend_code));msg("คัดลอกรหัสนัดเพื่อนแล้ว ส่งให้เพื่อนเข้าห้องได้เลย");}
+   catch(e){msg("คัดลอกอัตโนมัติไม่ได้ กรุณาจดรหัส "+m.friend_code,true);}
+  };
   if($("realStart"))$("realStart").onclick=()=>startMatch();
   if($("realDraw"))$("realDraw").onclick=()=>play("draw");
   if($("realStand"))$("realStand").onclick=()=>play("stand");
