@@ -22,6 +22,8 @@
     const grid = $("stickerPackGrid");
     if (!grid) return;
     grid.replaceChildren(make("div","market-empty","กำลังโหลดร้านค้าสติกเกอร์…"));
+    const {data:{user}} = await client.auth.getUser();
+    currentUser = user || null;
     const source = activeMarket === "official" ? "apes_official" : "creator";
     const { data, error } = await client.from("sticker_packs")
       .select("id,creator_id,source,title,slug,description,cover_path,price_gold,status,created_at")
@@ -36,6 +38,13 @@
         ? "กำลังเตรียมสติกเกอร์ชุดใหม่จาก APES ONE\nเราจะเปิดให้ดาวน์โหลดเมื่อไฟล์ภาพคมชัดแยกเป็นตัว ๆ พร้อมแล้ว"
         : "ยังไม่มีชุดสติกเกอร์จากครีเอเตอร์ที่ผ่านการตรวจสอบ\nคุณสามารถสมัครเป็นครีเอเตอร์และส่งผลงานได้ที่นี่"));
       return;
+    }
+    let ownedPackIds = new Set();
+    if (activeMarket === "creator" && currentUser) {
+      const {data:owned,error:ownedError} = await client.from("sticker_purchases")
+        .select("pack_id").eq("buyer_id",currentUser.id).eq("status","paid");
+      if (!ownedError) ownedPackIds = new Set((owned || []).map(x=>x.pack_id));
+      else console.warn("APES sticker ownership lookup:",ownedError);
     }
     grid.replaceChildren();
     const creatorIds = [...new Set(data.map(x=>x.creator_id).filter(Boolean))];
@@ -63,8 +72,37 @@
         btn.addEventListener("click",()=>openPack(pack));
         actions.append(btn);
       } else {
-        const btn = make("button","disabled","เปิดขายเร็ว ๆ นี้");
-        btn.type="button"; btn.disabled=true;
+        const owned = ownedPackIds.has(pack.id);
+        const btn = make("button","",owned ? "เปิดชุดที่ซื้อแล้ว" : "ซื้อชุด "+Number(pack.price_gold).toLocaleString("th-TH")+" Gold");
+        btn.type="button";
+        if (owned) {
+          btn.addEventListener("click",()=>openPack(pack));
+        } else {
+          btn.addEventListener("click",async()=>{
+            if (!currentUser) {
+              window.location.href="login.html?next=sticker-shop.html";
+              return;
+            }
+            btn.disabled=true; btn.textContent="กำลังซื้อ…";
+            const {data:purchase,error:purchaseError} = await client.rpc("purchase_creator_sticker_pack",{
+              p_pack_id:pack.id,
+              p_idempotency_key:"sticker-"+crypto.randomUUID()
+            });
+            if (purchaseError) {
+              const reason=purchaseError.message || "";
+              btn.textContent=reason.includes("insufficient_gold")?"Gold ไม่เพียงพอ":reason.includes("sticker_already_owned")?"ซื้อชุดนี้แล้ว":"ลองซื้ออีกครั้ง";
+              btn.disabled=false;
+              if (reason.includes("sticker_already_owned")) loadPacks();
+              return;
+            }
+            if (!purchase?.ok) {
+              btn.textContent="ซื้อไม่สำเร็จ"; btn.disabled=false; return;
+            }
+            alert("ซื้อสำเร็จ! ใช้ "+purchase.total_gold+" Gold\nครีเอเตอร์ได้รับ "+purchase.creator_share_gold+" Gold (70%)\nAPES ได้รับ "+purchase.apes_share_gold+" Gold (30%)");
+            await openPack(pack);
+            await loadPacks();
+          });
+        }
         actions.append(btn);
       }
       body.append(meta,actions); card.append(cover,body); grid.append(card);
