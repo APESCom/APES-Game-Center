@@ -463,7 +463,7 @@
     try {
       const scheduledAt = scheduledAtFromInput(byId("feedScheduleAt"));
       const {data:post,error}=await client.from("community_feed_posts").insert({
-        author_id:user.id,body,audience:"public",post_type:"post",source_realm:document.body.dataset.apesTheme==="realm-gold"?"hidden_realm":"apes_one",scheduled_at:scheduledAt,publish_ready:!(scheduledAt && selectedMedia.length)
+        author_id:user.id,body,audience:"public",post_type:"post",source_realm:(document.body?.dataset?.apesTheme==="realm-gold" || /hidden-realm-world\.html$/i.test(location.pathname))?"hidden_realm":"apes_one",scheduled_at:scheduledAt,publish_ready:!(scheduledAt && selectedMedia.length)
       }).select("id").single();
       if(error)throw error;postId=post.id;
       const mediaRows=[];
