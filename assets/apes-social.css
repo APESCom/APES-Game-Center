@@ -1067,3 +1067,13 @@ body>.neo-chat-panel .neo-chat-header>#neoChatHide{width:29px;height:29px;min-wi
 .apes-profile-media-card>img,.apes-profile-media-card>video{display:block;width:100%;max-height:460px;object-fit:contain;border-radius:10px;background:#050b08}
 .apes-profile-media-card>img{cursor:zoom-in}
 @media(max-width:430px){.apes-profile-media-tabs{gap:5px}.apes-profile-media-tab{padding:9px 10px;font-size:11px}.apes-profile-media-card{padding:9px}.apes-profile-media-card>img,.apes-profile-media-card>video{max-height:300px}}
+
+/* Special graduation honor frame — assigned only to the designated member. */
+.apes-graduation-frame{position:relative;isolation:isolate;border:2px solid #d8aa3c!important;box-shadow:0 0 0 2px #38280c,0 0 12px #e5bd4b66!important}
+.apes-graduation-mark{position:absolute;z-index:5;left:50%;top:-15px;width:58px;height:29px;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 2px 3px #000b)}
+.apes-graduation-mark svg{display:block;width:100%;height:100%;overflow:visible}
+.apes-graduation-frame .apes-graduation-mark{top:-17px}
+.apes-view-avatar.apes-graduation-frame{overflow:visible}
+.apes-view-avatar.apes-graduation-frame>img{border-radius:50%;overflow:hidden}
+.apes-feed-avatar.apes-graduation-frame{overflow:visible}
+.apes-feed-avatar.apes-graduation-frame>img{border-radius:50%;overflow:hidden}
