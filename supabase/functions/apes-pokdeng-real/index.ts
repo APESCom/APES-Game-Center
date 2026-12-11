@@ -34,13 +34,25 @@ Deno.serve(async (req: Request) => {
     if (adminRoleError) throw adminRoleError;
     const passExempt = ["owner", "finance", "moderator"].includes(adminRole?.admin_role || "");
     if (!passExempt) {
-      const { data: realmPass, error: realmPassError } = await admin.from("hidden_realm_passes")
-        .select("id").eq("user_id", user.id).eq("is_active", true).maybeSingle();
-      if (realmPassError) throw realmPassError;
-      if (!realmPass) return reply({ error: "hidden_realm_pass_required", minimum_age: 35 }, 403);
+      const [{ data: realmPass, error: realmPassError }, { data: realmAdmin, error: realmAdminError }] = await Promise.all([
+        admin.from("hidden_realm_passes").select("id").eq("user_id", user.id).eq("is_active", true).maybeSingle(),
+        admin.from("hidden_realm_admins").select("user_id").eq("user_id", user.id).eq("is_active", true).maybeSingle(),
+      ]);
+      if (realmPassError || realmAdminError) throw realmPassError || realmAdminError;
+      if (!realmPass && !realmAdmin) return reply({ error: "hidden_realm_pass_required", minimum_age: 35 }, 403);
     }
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || "");
+
+    if (action === "presence_heartbeat") {
+      const now = new Date().toISOString();
+      const { error } = await admin.from("othello_presence").upsert(
+        { user_id: user.id, last_seen: now },
+        { onConflict: "user_id" }
+      );
+      if (error) throw error;
+      return reply({ ok: true, last_seen: now });
+    }
 
     // Invite redemption is the only action available before membership is allowlisted.
     if (action === "redeem") {
@@ -80,8 +92,57 @@ Deno.serve(async (req: Request) => {
         admin.from("pokdeng_real_settings").select("wagering_enabled,status_message").eq("id", 1).single(),
       ]);
       if (roomError || matchError || walletError || settingsError) throw roomError || matchError || walletError || settingsError;
-      return reply({ ok: true, has_real_access: true, rooms: rooms || [], matches: matches || [], gold_balance: wallet?.paid_balance ?? 0,
+      const nowIso = new Date().toISOString();
+      const { data: incomingRows, error: incomingError } = await admin.from("pokdeng_real_room_invites")
+        .select("id,match_id,inviter_id,expires_at")
+        .eq("invitee_id", user.id).eq("status", "pending").gt("expires_at", nowIso)
+        .order("created_at", { ascending: false });
+      if (incomingError) throw incomingError;
+      const inviterIds = [...new Set((incomingRows || []).map((x) => x.inviter_id))];
+      const matchIds = [...new Set((incomingRows || []).map((x) => x.match_id))];
+      const [{ data: inviterProfiles, error: inviterProfileError }, { data: inviteMatches, error: inviteMatchError }] =
+        await Promise.all([
+          inviterIds.length ? admin.from("profiles").select("id,display_name,username,avatar_url").in("id", inviterIds) : Promise.resolve({ data: [], error: null }),
+          matchIds.length ? admin.from("pokdeng_real_matches").select("id,stake").in("id", matchIds) : Promise.resolve({ data: [], error: null }),
+        ]);
+      if (inviterProfileError || inviteMatchError) throw inviterProfileError || inviteMatchError;
+      const inviterById = new Map((inviterProfiles || []).map((p) => [p.id, p]));
+      const stakeByMatch = new Map((inviteMatches || []).map((m) => [m.id, m.stake]));
+      const incoming_friend_invites = (incomingRows || []).map((x) => {
+        const profile = inviterById.get(x.inviter_id);
+        return {
+          id: x.id, match_id: x.match_id, expires_at: x.expires_at,
+          inviter_name: profile?.display_name || profile?.username || "เพื่อน",
+          inviter_avatar: profile?.avatar_url || null,
+          stake: stakeByMatch.get(x.match_id) || 0,
+        };
+      });
+      return reply({ ok: true, has_real_access: true, rooms: rooms || [], matches: matches || [],
+        incoming_friend_invites, gold_balance: wallet?.paid_balance ?? 0,
         wagering_enabled: settings.wagering_enabled, status_message: settings.status_message });
+    }
+
+    if (action === "create_friend_room") {
+      const stake = Number(body.stake);
+      if (!Number.isFinite(stake) || stake < 10 || stake > 100000 || Math.round(stake * 100) !== stake * 100) {
+        return reply({ error: "invalid_stake" }, 400);
+      }
+      const { data: settings, error: settingsError } = await admin.from("pokdeng_real_settings")
+        .select("wagering_enabled,status_message").eq("id", 1).single();
+      if (settingsError) throw settingsError;
+      if (!settings.wagering_enabled) return reply({ error: "real_wagering_paused", message: settings.status_message }, 503);
+      const { data, error } = await admin.rpc("pokdeng_real_create_friend_room", {
+        p_user_id: user.id, p_stake: stake,
+      });
+      if (error) {
+        const msg = String(error.message || "");
+        const known = ["invalid_stake","room_unavailable","player_already_in_real_room","wallet_not_found",
+          "insufficient_gold","real_wagering_paused","friend_code_generation_failed"];
+        const code = known.find((x) => msg.includes(x));
+        if (code) return reply({ error: code }, code === "insufficient_gold" ? 422 : 409);
+        throw error;
+      }
+      return reply({ ok: true, result: data });
     }
 
     if (action === "join") {
@@ -100,6 +161,141 @@ Deno.serve(async (req: Request) => {
         const known = ["invalid_room_request","room_unavailable","invalid_stake","player_already_in_real_room","wallet_not_found","insufficient_gold","room_full_or_started","real_wagering_paused","pok_hand_cannot_draw"];
         const code = known.find((x) => msg.includes(x));
         if (code) return reply({ error: code }, code === "insufficient_gold" ? 422 : 409);
+        throw error;
+      }
+      return reply({ ok: true, result: data });
+    }
+
+    if (action === "friend_candidates") {
+      const matchId = String(body.match_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(matchId)) return reply({ error: "invalid_match_id" }, 400);
+      const { data: match, error: matchError } = await admin.from("pokdeng_real_matches")
+        .select("id,room_key,stake,status,player_count,waiting_expires_at")
+        .eq("id", matchId).maybeSingle();
+      if (matchError) throw matchError;
+      if (!match || match.room_key !== "friends" || match.status !== "waiting" ||
+          new Date(match.waiting_expires_at).getTime() <= Date.now()) {
+        return reply({ error: "friend_room_not_waiting" }, 409);
+      }
+      const { data: ownerSeat, error: ownerError } = await admin.from("pokdeng_real_players")
+        .select("user_id,seat_no").eq("match_id", matchId).eq("user_id", user.id).eq("seat_no", 1).maybeSingle();
+      if (ownerError) throw ownerError;
+      if (!ownerSeat) return reply({ error: "not_friend_room_owner" }, 403);
+
+      const nowIso = new Date().toISOString();
+      const onlineCutoff = new Date(Date.now() - 45000).toISOString();
+      const [{ data: friendships, error: friendshipsError }, { data: pendingRows, error: pendingError },
+        { data: room, error: roomError }] = await Promise.all([
+        admin.from("profile_friendships").select("user_low,user_high").eq("status", "accepted")
+          .or("user_low.eq." + user.id + ",user_high.eq." + user.id),
+        admin.from("pokdeng_real_room_invites").select("id,invitee_id,expires_at")
+          .eq("match_id", matchId).eq("status", "pending").gt("expires_at", nowIso),
+        admin.from("pokdeng_real_rooms").select("max_players").eq("room_key", "friends").single(),
+      ]);
+      if (friendshipsError || pendingError || roomError) throw friendshipsError || pendingError || roomError;
+      const friendIds = [...new Set((friendships || []).map((f) =>
+        f.user_low === user.id ? f.user_high : f.user_low
+      ))];
+      const pendingIds = [...new Set((pendingRows || []).map((x) => x.invitee_id))];
+      const [{ data: profiles, error: profilesError }, { data: passes, error: passesError },
+        { data: realmAdmins, error: realmAdminsError }, { data: presence, error: presenceError },
+        { data: locks, error: locksError }] = await Promise.all([
+        friendIds.length ? admin.from("profiles").select("id,display_name,username,avatar_url").in("id", friendIds) : Promise.resolve({ data: [], error: null }),
+        friendIds.length ? admin.from("hidden_realm_passes").select("user_id").in("user_id", friendIds).eq("is_active", true) : Promise.resolve({ data: [], error: null }),
+        friendIds.length ? admin.from("hidden_realm_admins").select("user_id").in("user_id", friendIds).eq("is_active", true) : Promise.resolve({ data: [], error: null }),
+        friendIds.length ? admin.from("othello_presence").select("user_id").in("user_id", friendIds).gt("last_seen", onlineCutoff) : Promise.resolve({ data: [], error: null }),
+        friendIds.length ? admin.from("pokdeng_real_player_locks").select("user_id").in("user_id", friendIds) : Promise.resolve({ data: [], error: null }),
+      ]);
+      if (profilesError || passesError || realmAdminsError || presenceError || locksError) {
+        throw profilesError || passesError || realmAdminsError || presenceError || locksError;
+      }
+      const memberSet = new Set([...(passes || []).map((x) => x.user_id), ...(realmAdmins || []).map((x) => x.user_id)]);
+      const onlineSet = new Set((presence || []).map((x) => x.user_id));
+      const busySet = new Set((locks || []).map((x) => x.user_id));
+      const pendingSet = new Set(pendingIds);
+      const candidates = (profiles || [])
+        .filter((p) => memberSet.has(p.id) && onlineSet.has(p.id) && !busySet.has(p.id) && !pendingSet.has(p.id))
+        .map((p) => ({ user_id: p.id, display_name: p.display_name || p.username || "สมาชิก", avatar_url: p.avatar_url || null }));
+      const pendingProfiles = pendingIds.filter((id) => !friendIds.includes(id));
+      let extraProfiles = [];
+      if (pendingProfiles.length) {
+        const { data, error } = await admin.from("profiles").select("id,display_name,username").in("id", pendingProfiles);
+        if (error) throw error;
+        extraProfiles = data || [];
+      }
+      const profileMap = new Map([...(profiles || []), ...extraProfiles].map((p) => [p.id, p]));
+      const pending_invites = (pendingRows || []).map((x) => {
+        const p = profileMap.get(x.invitee_id);
+        return { invite_id: x.id, display_name: p?.display_name || p?.username || "สมาชิก", expires_at: x.expires_at };
+      });
+      const available_seats = Math.max(0, Number(room.max_players || 6) - Number(match.player_count || 0) - pending_invites.length);
+      return reply({ ok: true, candidates, pending_invites, available_seats });
+    }
+
+    if (action === "send_friend_invites") {
+      const matchId = String(body.match_id || "");
+      const inviteeIds = Array.isArray(body.invitee_ids) ? body.invitee_ids : [];
+      if (!/^[0-9a-f-]{36}$/i.test(matchId)) return reply({ error: "invalid_match_id" }, 400);
+      const { data, error } = await admin.rpc("pokdeng_real_send_friend_invites", {
+        p_user_id: user.id, p_match_id: matchId, p_invitee_ids: inviteeIds,
+      });
+      if (error) {
+        const msg = String(error.message || "");
+        const known = ["invalid_friend_invites","friend_room_not_waiting","not_friend_room_owner",
+          "room_unavailable","duplicate_friend_invite_target","friend_room_not_enough_seats",
+          "invalid_friend_invite_target","friendship_required","hidden_realm_member_required",
+          "friend_not_online","friend_busy","friend_already_invited"];
+        const code = known.find((x) => msg.includes(x));
+        if (code) return reply({ error: code }, 409);
+        throw error;
+      }
+      return reply({ ok: true, result: data });
+    }
+
+    if (action === "respond_friend_invite") {
+      const inviteId = String(body.invite_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(inviteId)) return reply({ error: "invalid_friend_invite_response" }, 400);
+      const accept = body.accept === true;
+      const { data, error } = await admin.rpc("pokdeng_real_respond_friend_invite", {
+        p_user_id: user.id, p_invite_id: inviteId, p_accept: accept,
+      });
+      if (error) {
+        const msg = String(error.message || "");
+        const known = ["invalid_friend_invite_response","friend_invite_unavailable","friend_invite_expired",
+          "friend_room_not_waiting","friendship_required","hidden_realm_member_required",
+          "player_already_in_real_room","wallet_not_found","insufficient_gold","room_full_or_started"];
+        const code = known.find((x) => msg.includes(x));
+        if (code) return reply({ error: code }, 409);
+        throw error;
+      }
+      return reply({ ok: true, result: data });
+    }
+
+    if (action === "cancel_friend_invite") {
+      const inviteId = String(body.invite_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(inviteId)) return reply({ error: "invalid_friend_invite_cancel" }, 400);
+      const { data, error } = await admin.rpc("pokdeng_real_cancel_friend_invite", {
+        p_user_id: user.id, p_invite_id: inviteId,
+      });
+      if (error) {
+        const msg = String(error.message || "");
+        const known = ["invalid_friend_invite_cancel","friend_invite_unavailable"];
+        const code = known.find((x) => msg.includes(x));
+        if (code) return reply({ error: code }, 409);
+        throw error;
+      }
+      return reply({ ok: true, result: data });
+    }
+
+    if (action === "leave") {
+      const matchId = String(body.match_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(matchId)) return reply({ error: "invalid_match_id" }, 400);
+      const { data, error } = await admin.rpc("pokdeng_real_leave", { p_user_id: user.id, p_match_id: matchId });
+      if (error) {
+        const msg = String(error.message || "");
+        const known = ["invalid_match_id","match_not_found","room_already_started","player_not_in_match"];
+        const code = known.find((x) => msg.includes(x));
+        if (code) return reply({ error: code }, 409);
         throw error;
       }
       return reply({ ok: true, result: data });
