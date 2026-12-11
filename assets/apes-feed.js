@@ -332,6 +332,7 @@
     if (authorWebRole) authorBadges.push(authorWebRole);
     authorBadges.push(...(insigniaMap.trophies.get(post.author_id) || []));
     window.apesInsignia?.appendBadges(authorName, authorBadges);
+    if (p?.occupation_label) copy.append(node("small","apes-career-label","อาชีพ: " + p.occupation_label));
     copy.append(node("small","",new Intl.DateTimeFormat("th-TH",{dateStyle:"medium",timeStyle:"short"}).format(new Date(post.created_at))));
     if (post.status === "scheduled") copy.append(node("small","apes-scheduled-post-label",scheduledPostLabel(post.scheduled_at)));
     head.append(avatar,copy);
