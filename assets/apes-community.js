@@ -330,9 +330,10 @@
     pendingRequests.forEach(row => userIds.add(row.user_id));
     if (user?.id) userIds.add(user.id);
     if (userIds.size) {
-      const profileResponse = await client.from("profiles").select("id,display_name").in("id", Array.from(userIds));
+      const profileResponse = await client.from("profiles").select("id,display_name,occupation_key,occupation_label").in("id", Array.from(userIds));
       if (!profileResponse.error) {
         profiles = new Map((profileResponse.data || []).map(profile => [profile.id, profile.display_name || "สมาชิก APES"]));
+        profiles.careers = new Map((profileResponse.data || []).map(profile => [profile.id, profile]));
       }
     }
     if (requestId !== loadSequence) return;
@@ -1297,6 +1298,7 @@
     const isPendingComment = String(comment.id).startsWith("pending-");
     const commentAvatar = el("span", "community-comment-avatar", initials(profileLabel(comment.author_id, profiles)));
     commentAvatar.dataset.apesProfileId = comment.author_id; commentAvatar.classList.add("apes-profile-clickable");
+    window.apesDecorateCareerAvatar?.(commentAvatar, profiles.careers?.get(comment.author_id));
     row.append(commentAvatar);
     const body = el("div", "community-comment-body");
     const commentAuthor = el("b", "", profileLabel(comment.author_id, profiles));
