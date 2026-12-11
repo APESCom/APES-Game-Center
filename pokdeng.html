@@ -1411,11 +1411,15 @@ function dealOffsetInSeat(el,dx,dy){
  return{x:(d*dx-c*dy)/determinant,y:(-b*dx+a*dy)/determinant};
 }
 function animateDealerToss(mode=true){
- const source=document.querySelector(".deck-launch");if(!source)return;
- const sr=source.getBoundingClientRect(),sx=sr.left+sr.width/2,sy=sr.top+sr.height/2;
+ const source=document.querySelector("#practiceRoomPanel .casino-deck-launch .deck-launch");
+ if(!source)return;
+ const sr=source.getBoundingClientRect();
+ const sx=sr.left+sr.width/2,sy=sr.top+sr.height/2;
  const targets=[];
  if(mode==="draw"){
-  const cards=$("playerCards").querySelectorAll(".card");const el=cards[cards.length-1];if(el)targets.push({el,delay:0,seat:1});
+  const cards=$("playerCards").querySelectorAll(".card");
+  const el=cards[cards.length-1];
+  if(el)targets.push({el,delay:0});
  }else{
   const dealtCount={};
   lastDealOrder.forEach((seatId,index)=>{
@@ -1423,17 +1427,38 @@ function animateDealerToss(mode=true){
    const cardIndex=dealtCount[seatId]||0;
    dealtCount[seatId]=cardIndex+1;
    const el=cards[cardIndex];
-   if(el)targets.push({el,delay:index*100,seat:seatId==="playerCards"?1:0});
+   if(el)targets.push({el,delay:index*145});
   });
  }
- targets.forEach(({el,delay,seat})=>{
+ const reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(reduceMotion||typeof Element.prototype.animate!=="function")return;
+ targets.forEach(({el,delay})=>{
   const r=el.getBoundingClientRect();
-  const offset=dealOffsetInSeat(el,sx-(r.left+r.width/2),sy-(r.top+r.height/2));
-  el.style.setProperty("--deal-x",offset.x+"px");
-  el.style.setProperty("--deal-y",offset.y+"px");
-  el.style.setProperty("--deal-rot",(seat?1:-1)*(10+(Math.random()*7))+"deg");
-  el.style.setProperty("--deal-delay",delay+"ms");
-  el.classList.add("dealing");
+  const dx=r.left+r.width/2-sx,dy=r.top+r.height/2-sy;
+  const flight=el.cloneNode(true);
+  flight.className=el.className+" deal-flight-card";
+  flight.removeAttribute("id");
+  flight.style.cssText=[
+   "position:fixed","left:"+(sx-r.width/2)+"px","top:"+(sy-r.height/2)+"px",
+   "width:"+r.width+"px","height:"+r.height+"px","margin:0","z-index:9999",
+   "pointer-events:none","opacity:1","transform:translate3d(0,0,0) rotate(-13deg) scale(.86)",
+   "transform-origin:50% 50%","will-change:transform,opacity"
+  ].join(";");
+  document.body.appendChild(flight);
+  el.style.visibility="hidden";
+  const animation=flight.animate([
+   {transform:"translate3d(0,0,0) rotate(-13deg) scale(.86)",opacity:1,offset:0},
+   {transform:"translate3d("+(dx*.48)+"px,"+(dy*.48-48)+"px,0) rotate("+(dx>=0?5:-5)+"deg) scale(1.04)",opacity:1,offset:.58},
+   {transform:"translate3d("+dx+"px,"+dy+"px,0) rotate(0deg) scale(1)",opacity:1,offset:1}
+  ],{duration:690,delay,easing:"cubic-bezier(.16,.72,.18,1)",fill:"forwards"});
+  animation.onfinish=()=>{
+   flight.remove();
+   if(el.isConnected)el.style.visibility="";
+  };
+  animation.oncancel=()=>{
+   flight.remove();
+   if(el.isConnected)el.style.visibility="";
+  };
  });
 }
 function updateDeckCounter(){const el=$("deckRemaining");if(el)el.textContent=deck.length+" ใบ";}
