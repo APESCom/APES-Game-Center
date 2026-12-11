@@ -1,0 +1,113 @@
+CREATE OR REPLACE FUNCTION public.pokdeng_real_join(p_user_id uuid, p_room_key text, p_custom_stake numeric DEFAULT NULL::numeric)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_room public.pokdeng_real_rooms%ROWTYPE;
+  v_match public.pokdeng_real_matches%ROWTYPE;
+  v_wallet public.wallets%ROWTYPE;
+  v_stake numeric(20,2);
+  v_seat integer;
+  v_count integer;
+  v_group uuid := pg_catalog.gen_random_uuid();
+BEGIN
+  IF p_user_id IS NULL OR p_room_key NOT IN ('custom','gold10','gold50','gold100') THEN
+    RAISE EXCEPTION 'invalid_room_request';
+  END IF;
+
+  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_user_id::text, 44721));
+  PERFORM public.pokdeng_real_expire_waiting();
+
+  SELECT * INTO v_room
+  FROM public.pokdeng_real_rooms
+  WHERE room_key = p_room_key AND is_active = true;
+  IF NOT FOUND THEN RAISE EXCEPTION 'room_unavailable'; END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.pokdeng_real_settings
+    WHERE id = 1 AND wagering_enabled = true
+  ) THEN
+    RAISE EXCEPTION 'real_wagering_paused';
+  END IF;
+
+  v_stake := CASE WHEN p_room_key = 'custom' THEN p_custom_stake ELSE v_room.fixed_stake END;
+  IF v_stake IS NULL OR v_stake < 10 OR v_stake > 100000 OR v_stake <> round(v_stake, 2) THEN
+    RAISE EXCEPTION 'invalid_stake';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.pokdeng_real_player_locks WHERE user_id = p_user_id) THEN
+    RAISE EXCEPTION 'player_already_in_real_room';
+  END IF;
+
+  SELECT * INTO v_wallet FROM public.wallets WHERE user_id = p_user_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'wallet_not_found'; END IF;
+  IF v_wallet.paid_balance < v_stake THEN RAISE EXCEPTION 'insufficient_gold'; END IF;
+
+  SELECT * INTO v_match
+  FROM public.pokdeng_real_matches
+  WHERE room_key = p_room_key AND stake = v_stake
+    AND status = 'waiting'
+    AND waiting_expires_at > pg_catalog.clock_timestamp()
+  ORDER BY created_at
+  FOR UPDATE SKIP LOCKED
+  LIMIT 1;
+
+  IF NOT FOUND THEN
+    INSERT INTO public.pokdeng_real_matches(room_key, stake)
+    VALUES (p_room_key, v_stake)
+    RETURNING * INTO v_match;
+  END IF;
+
+  SELECT count(*)::integer INTO v_count
+  FROM public.pokdeng_real_players WHERE match_id = v_match.id;
+  IF v_count >= v_room.max_players OR v_match.status <> 'waiting' THEN
+    RAISE EXCEPTION 'room_full_or_started';
+  END IF;
+  v_seat := v_count + 1;
+
+  UPDATE public.wallets
+  SET paid_balance = paid_balance - v_stake,
+      balance = balance - v_stake,
+      updated_at = pg_catalog.clock_timestamp()
+  WHERE user_id = p_user_id;
+
+  INSERT INTO public.coin_ledger(
+    transaction_group_id,user_id,bucket,amount,entry_type,
+    reference_type,reference_id,idempotency_key,description,metadata
+  )
+  VALUES (
+    v_group,p_user_id,'paid',-v_stake,'pokdeng_real_stake',
+    'pokdeng_real_match',v_match.id::text,
+    'pokdeng-real:'||v_match.id::text||':'||p_user_id::text||':stake',
+    'วางเดิมพันห้องป๊อกเด้งเงินจริง',
+    pg_catalog.jsonb_build_object('room_key',p_room_key,'stake',v_stake,'seat_no',v_seat,'max_players',v_room.max_players)
+  );
+
+  INSERT INTO public.pokdeng_real_players(match_id,user_id,seat_no)
+  VALUES (v_match.id,p_user_id,v_seat);
+
+  INSERT INTO public.pokdeng_real_player_locks(user_id,match_id)
+  VALUES (p_user_id,v_match.id);
+
+  v_count := v_count + 1;
+  UPDATE public.pokdeng_real_matches
+  SET player_count = v_count,
+      gross_pool = v_stake * v_count,
+      fee_gold = CASE WHEN v_stake < 50 THEN 0.10 WHEN v_stake < 100 THEN 0.25
+                      WHEN v_stake < 500 THEN 0.50 ELSE 1.00 END,
+      net_pool = (v_stake * v_count) - CASE
+        WHEN v_stake < 50 THEN 0.10 WHEN v_stake < 100 THEN 0.25
+        WHEN v_stake < 500 THEN 0.50 ELSE 1.00 END,
+      updated_at = pg_catalog.clock_timestamp()
+  WHERE id = v_match.id;
+
+  -- Even a full six-seat table waits for a seated player to start the first round.
+  RETURN pg_catalog.jsonb_build_object(
+    'ok',true,'match_id',v_match.id,
+    'status','waiting',
+    'seat_no',v_seat,'player_count',v_count,'max_players',v_room.max_players,'stake',v_stake
+  );
+END;
+$function$
