@@ -9,6 +9,7 @@
   const $ = id => document.getElementById(id);
   let currentUser = null;
   let currentWebRole = null;
+  let currentWebRoleVip = false;
   let currentOccupationProfile = null;
   let toastTimer = null;
   const toast = message => {
@@ -102,7 +103,7 @@
       }
 
       if (isExecutiveTarget && window.apesInsignia) {
-        window.apesInsignia.decorateAvatar(node, "web_executive");
+        window.apesInsignia.decorateAvatar(node, "web_executive", { vip: currentWebRoleVip });
       }
 
       if (node.id !== "composerAvatar" && currentUser?.id) {
@@ -159,9 +160,13 @@
     currentUser = data.user;
     const user = currentUser;
     try {
-      const roleResponse = await client.from("apes_web_insignias").select("role_key").eq("user_id", user.id);
-      if (!roleResponse.error) currentWebRole = (roleResponse.data || []).some(row => row.role_key === "web_owner")
-        ? "web_owner" : (roleResponse.data || []).some(row => row.role_key === "executive") ? "executive" : null;
+      const roleResponse = await client.from("apes_web_insignias").select("role_key,assigned_by").eq("user_id", user.id);
+      if (!roleResponse.error) {
+        currentWebRole = (roleResponse.data || []).some(row => row.role_key === "web_owner")
+          ? "web_owner" : (roleResponse.data || []).some(row => row.role_key === "executive") ? "executive" : null;
+        currentWebRoleVip = currentWebRole === "executive" &&
+          (roleResponse.data || []).some(row => row.role_key === "executive" && row.assigned_by);
+      }
     } catch (roleError) { console.warn("APES web role lookup:", roleError); }
     const profileResponse = await client.from("profiles").select("occupation_key,occupation_label").eq("id", user.id).maybeSingle();
     if (!profileResponse.error) currentOccupationProfile = profileResponse.data || null;
