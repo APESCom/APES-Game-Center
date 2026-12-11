@@ -16,6 +16,53 @@
   let profileLayer = null;
   let listLayer = null;
   let lightbox = null;
+  const PROFILE_ROUTE_PARAM = "apesProfile";
+  const PROFILE_ID_PATTERN = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+  function readProfileRouteId() {
+    const id = new URL(window.location.href).searchParams.get(PROFILE_ROUTE_PARAM) || "";
+    return PROFILE_ID_PATTERN.test(id) ? id : null;
+  }
+
+  function updateProfileRoute(userId) {
+    if (!PROFILE_ID_PATTERN.test(String(userId || ""))) return;
+    const url = new URL(window.location.href);
+    const state = history.state && typeof history.state === "object" ? history.state : {};
+    const routeAlreadyActive = Boolean(state.apesProfileRoute || url.searchParams.has(PROFILE_ROUTE_PARAM));
+    url.searchParams.set(PROFILE_ROUTE_PARAM, userId);
+    const nextState = {
+      ...state,
+      apesProfileRoute: true,
+      apesProfileId: userId,
+      apesProfilePushed: routeAlreadyActive ? Boolean(state.apesProfilePushed) : true
+    };
+    if (routeAlreadyActive) history.replaceState(nextState, "", url.href);
+    else history.pushState(nextState, "", url.href);
+  }
+
+  function clearProfileRoute({ goBack = false } = {}) {
+    const state = history.state && typeof history.state === "object" ? history.state : {};
+    if (goBack && state.apesProfileRoute && state.apesProfilePushed) {
+      history.back();
+      return;
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.delete(PROFILE_ROUTE_PARAM);
+    const nextState = { ...state };
+    delete nextState.apesProfileRoute;
+    delete nextState.apesProfileId;
+    delete nextState.apesProfilePushed;
+    history.replaceState(Object.keys(nextState).length ? nextState : null, "", url.href);
+  }
+
+  function hideProfileLayer({ fromHistory = false, replaceRoute = false } = {}) {
+    const wasVisible = Boolean(profileLayer && !profileLayer.hidden);
+    if (profileLayer) profileLayer.hidden = true;
+    if (!wasVisible) return;
+    activeProfileId = null;
+    if (!fromHistory) clearProfileRoute({ goBack: !replaceRoute });
+  }
+
   const notify = message => {
     const node = $("toast");
     if (!node) { window.alert(message); return; }
@@ -107,8 +154,8 @@
       profileLayer.hidden = true;
       profileLayer.innerHTML = '<div class="apes-profile-dialog" role="dialog" aria-modal="true" aria-labelledby="apesProfileTitle"><button class="apes-layer-close" type="button" aria-label="ปิด">×</button><div class="apes-profile-content" id="apesProfileContent"></div></div>';
       document.body.append(profileLayer);
-      profileLayer.querySelector(".apes-layer-close").addEventListener("click", () => { profileLayer.hidden = true; });
-      profileLayer.addEventListener("click", event => { if (event.target === profileLayer) profileLayer.hidden = true; });
+      profileLayer.querySelector(".apes-layer-close").addEventListener("click", () => hideProfileLayer());
+      profileLayer.addEventListener("click", event => { if (event.target === profileLayer) hideProfileLayer(); });
       profileLayer.addEventListener("click", async event => {
         const target = event.target.closest("[data-apes-profile-action]");
         if (!target) return;
@@ -451,9 +498,10 @@
     }
   }
 
-  async function openProfile(userId) {
+  async function openProfile(userId, { skipRoute = false } = {}) {
     try {
       ensureLayers();
+      if (!skipRoute) updateProfileRoute(userId);
       activeProfileId = userId;
       showLayer("profile");
       const body = $("apesProfileContent");
@@ -575,8 +623,8 @@
   async function openMemberList(userId, kind) {
     try {
       ensureLayers();
+      hideProfileLayer({ replaceRoute: true });
       listLayer.hidden = false;
-      profileLayer.hidden = true;
       const content = $("apesListContent");
       const title = $("apesListTitle");
       title.textContent = kind === "friends" ? "รายชื่อเพื่อน" : kind === "requests" ? "คำขอเป็นเพื่อน" : "ผู้ติดตาม";
@@ -914,7 +962,37 @@
     $("profileMemberSearchButton")?.addEventListener("click",searchMembers);
     $("profileMemberSearch")?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();searchMembers();}});
     await refreshOwnContacts();
+    const routeProfileId = readProfileRouteId();
+    if (routeProfileId) {
+      const state = history.state && typeof history.state === "object" ? history.state : {};
+      if (!state.apesProfileRoute) {
+        history.replaceState({
+          ...state,
+          apesProfileRoute: true,
+          apesProfileId: routeProfileId,
+          apesProfilePushed: false
+        }, "", window.location.href);
+      }
+      await openProfile(routeProfileId, { skipRoute: true });
+    }
   }
+  window.addEventListener("popstate", event => {
+    const routeProfileId = readProfileRouteId();
+    if (routeProfileId) {
+      const state = event.state && typeof event.state === "object" ? event.state : {};
+      if (!state.apesProfileRoute) {
+        history.replaceState({
+          ...state,
+          apesProfileRoute: true,
+          apesProfileId: routeProfileId,
+          apesProfilePushed: false
+        }, "", window.location.href);
+      }
+      openProfile(routeProfileId, { skipRoute: true });
+      return;
+    }
+    hideProfileLayer({ fromHistory: true });
+  });
   window.apesOpenMemberProfile = userId => {
     if (userId) openProfile(userId);
   };
