@@ -814,6 +814,25 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
  .casino-bottom-dock #resultBanner .result-sub{font-size:8px!important}
 }
 
+
+/* one compact utility row saves room for the live game result */
+.casino-bottom-dock .casino-utility-row{gap:7px!important;min-height:25px!important}
+.casino-bottom-dock .casino-utility-row #leavePracticeRoomBtn{
+ margin:0!important;min-height:25px!important;padding:4px 10px!important;
+ font-size:9px!important;line-height:1.1!important;
+}
+.casino-bottom-dock #resultBanner{padding:4px 8px!important}
+.casino-bottom-dock #resultBanner .result-title{font-size:12px!important}
+.casino-bottom-dock #resultBanner .result-sub{font-size:8px!important;margin-top:1px!important}
+@media(max-width:760px){
+ .casino-bottom-dock .casino-utility-row{gap:5px!important}
+ .casino-bottom-dock .casino-utility-row #leavePracticeRoomBtn{font-size:8px!important;padding:4px 7px!important}
+}
+@media(max-width:440px){
+ .casino-bottom-dock .casino-utility-row{gap:3px!important}
+ .casino-bottom-dock .casino-utility-row #leavePracticeRoomBtn{font-size:7px!important;padding:3px 5px!important}
+}
+
 </style>
 </head>
 <body data-apes-age-gate="launch-script">
@@ -929,8 +948,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
   <button id="drawBtn" class="btn casino-draw-btn" disabled>จั่วใบที่ 3</button>
   <button id="standBtn" class="btn casino-stand-btn" disabled>พอ / อยู่</button>
  </div>
- <div class="audio-controls" aria-label="ตั้งค่าเสียง"><span class="audio-label">🎧 เสียงเกม</span><button type="button" id="musicBtn" class="btn secondary audio-btn" aria-pressed="true">♫ ดนตรี: เปิด</button><button type="button" id="soundBtn" class="btn secondary audio-btn" aria-pressed="true">🔊 เอฟเฟกต์: เปิด</button></div>
- <div style="display:flex;justify-content:center;margin-top:10px"><button type="button" class="btn secondary" id="leavePracticeRoomBtn">กลับหน้าห้องเลือก</button></div>
+ <div class="audio-controls casino-utility-row" aria-label="ตั้งค่าเสียง"><span class="audio-label">🎧 เสียงเกม</span><button type="button" id="musicBtn" class="btn secondary audio-btn" aria-pressed="true">♫ ดนตรี: เปิด</button><button type="button" id="soundBtn" class="btn secondary audio-btn" aria-pressed="true">🔊 เอฟเฟกต์: เปิด</button><button type="button" class="btn secondary" id="leavePracticeRoomBtn">กลับหน้าห้องเลือก</button></div>
  <div id="gameStatus" class="status" role="status" aria-live="polite">กดเริ่มรอบแรกเมื่อพร้อม • เล่นกับ NEO AI 1 คน</div>
  <div id="resultBanner" class="result-banner" aria-live="polite"><div class="result-title" id="resultTitle"></div><div class="result-sub" id="resultSub"></div></div>
   </div>
