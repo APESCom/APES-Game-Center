@@ -481,13 +481,13 @@ function start(){
   currentBet=Number($("betAmount").value)||10;
   const totalStake=currentBet*PRACTICE_AI_COUNT;
   if(playerBalance<=0){$("gameStatus").textContent="Gold Test หมดแล้ว ออกจากหน้าเกมแล้วเข้าใหม่เพื่อเริ่มต้น 1,000 Gold";$("gameStatus").className="status bad";$("roundCountdown").classList.remove("counting");$("roundCountdown").textContent="หยุดเล่น • Gold Test หมดแล้ว";return;}
-  if(playerBalance<totalStake){$("gameStatus").textContent="Gold Test ไม่พอสำหรับเดิมพัน 5 คู่ ต้องมีอย่างน้อย "+totalStake+" เหรียญ";$("gameStatus").className="status bad";$("roundCountdown").classList.remove("counting");$("roundCountdown").textContent="หยุดเล่น • เหรียญไม่พอ";return;}
+  if(playerBalance<totalStake){$("gameStatus").textContent="Gold Test ไม่พอสำหรับเดิมพันรอบนี้ ต้องมีอย่างน้อย "+totalStake+" เหรียญ";$("gameStatus").className="status bad";$("roundCountdown").classList.remove("counting");$("roundCountdown").textContent="หยุดเล่น • เหรียญไม่พอ";return;}
   if(roundCountdownTimer){clearInterval(roundCountdownTimer);roundCountdownTimer=null;}
   $("roundCountdown").classList.remove("counting");
   AudioFX.init();clearResultFx();$("resultBanner").className="result-banner";$("dealerStatus").textContent="กำลังสับไพ่และแจกวนรอบโต๊ะ...";
   betShares=Array(PRACTICE_AI_COUNT).fill(currentBet);
   const unable=aiBalances.findIndex(balance=>balance<currentBet);
-  if(unable!==-1){$("gameStatus").textContent="NEO AI "+(unable+1)+" มีเหรียญไม่พอเดิมพัน "+currentBet+" เหรียญ กรุณาออกจากห้องแล้วเข้าใหม่เพื่อเริ่มยอดใหม่";$("gameStatus").className="status bad";$("roundCountdown").classList.remove("counting");$("roundCountdown").textContent="หยุดเล่น • AI มีเหรียญไม่พอ";return;}
+  if(unable!==-1){$("gameStatus").textContent="NEO AI มีเหรียญไม่พอเดิมพัน "+currentBet+" เหรียญ กรุณาออกจากห้องแล้วเข้าใหม่เพื่อเริ่มยอดใหม่";$("gameStatus").className="status bad";$("roundCountdown").classList.remove("counting");$("roundCountdown").textContent="หยุดเล่น • AI มีเหรียญไม่พอ";return;}
   playerBalance-=totalStake;aiBalances=aiBalances.map(balance=>balance-currentBet);deck=newDeck();player=[];aiHands=Array.from({length:PRACTICE_AI_COUNT},()=>[]);dealOpeningHands();
   round++;finished=false;playerDone=false;
   aiHands.forEach(hand=>{if(handInfo(hand).type!=="pok"&&points(hand)<=5)hand.push(deck.pop());});
