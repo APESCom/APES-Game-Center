@@ -1611,7 +1611,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    $("realRoomList").innerHTML=orderedRooms.map(r=>{
     const fixed=r.fixed_stake==null?"กำหนดเดิมพันเอง":money(r.fixed_stake)+" Gold";
     if(r.room_key==="friends"){
-     return '<div class="real-room friend-room"><h3>👥 '+esc(r.title)+'</h3><p>โต๊ะส่วนตัวสำหรับเพื่อนที่เป็นสมาชิกแดนลับแลและออนไลน์อยู่ • สูงสุด 6 คน</p><button class="friend-create-btn" data-friend-create '+(d.wagering_enabled?"":"disabled")+'>ห้องนัดเพื่อน</button></div>';
+     return '<div class="real-room friend-room"><h3>👥 ห้องนัดเพื่อน</h3><p>โต๊ะส่วนตัวสำหรับเพื่อนที่เป็นสมาชิกแดนลับแลและออนไลน์อยู่ • สูงสุด 6 คน</p><button class="friend-create-btn" data-friend-create '+(d.wagering_enabled?"":"disabled")+'>สร้างห้องนัด</button></div>';
     }
     const label=r.room_key==="custom"?"ห้องกำหนดเดิมพัน":esc(r.title);
     return '<div class="real-room"><h3>'+label+'</h3><p>'+esc(fixed)+' ต่อคน • สูงสุด 6 คน</p><button data-room="'+esc(r.room_key)+'" '+(d.wagering_enabled?"":"disabled")+'>'+(d.wagering_enabled?"เข้าร่วมห้อง":"ปิดเดิมพันชั่วคราว")+'</button></div>';
@@ -1624,7 +1624,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    $("realRoomList").querySelectorAll("button[data-room]").forEach(b=>b.onclick=()=>joinRoom(b.dataset.room));
    $("realRoomList").querySelector("[data-friend-create]")?.addEventListener("click",createFriendRoom);
    const matches=(d.matches||[]).filter(m=>m.status==="waiting");
-   $("realLobbyMatches").innerHTML=matches.length?'<div class="note">ห้องกำลังรอผู้เล่น: '+matches.map(m=>esc(m.room_key==="friends"?"ห้องนัดเพื่อนเล่น":m.room_key==="custom"?"ห้องกำหนดเดิมพัน":m.room_key.toUpperCase())+" • "+esc(m.player_count)+"/6 คน • "+money(m.stake)+" Gold").join(" | ")+'</div>':"";
+   $("realLobbyMatches").innerHTML=matches.length?'<div class="note">ห้องกำลังรอผู้เล่น: '+matches.map(m=>esc(m.room_key==="friends"?"ห้องนัดเพื่อน":m.room_key==="custom"?"ห้องกำหนดเดิมพัน":m.room_key.toUpperCase())+" • "+esc(m.player_count)+"/6 คน • "+money(m.stake)+" Gold").join(" | ")+'</div>':"";
   }catch(e){
    if(e.message==="invite_required"){
     hasRealAccess=false;
