@@ -7,10 +7,15 @@
   const STYLE_ID = "apes-seasonal-theme-link";
   const DEFAULT_THEME_COLOR = (document.querySelector('meta[name="theme-color"]') || {}).content || "#092016";
   const SEASONS = {
-    christmas: { themeColor: "#0b1b12" },
-    winter: { themeColor: "#0b1b2b" },
-    newyear: { themeColor: "#11172a" }
+    christmas: { themeColor: "#0b1b12", realmThemeColor: "#171108" },
+    winter: { themeColor: "#0b1b2b", realmThemeColor: "#102337" },
+    newyear: { themeColor: "#11172a", realmThemeColor: "#151e31" }
   };
+
+  function isHiddenRealm() {
+    return !!(document.body && document.body.dataset.apesTheme === "realm-gold") ||
+      document.documentElement.classList.contains("realm-messenger");
+  }
 
   function bangkokDate() {
     const parts = new Intl.DateTimeFormat("en-GB", {
@@ -37,7 +42,7 @@
     const link = document.createElement("link");
     link.id = STYLE_ID;
     link.rel = "stylesheet";
-    link.href = "assets/apes-seasonal-theme.css?v=1";
+    link.href = "assets/apes-seasonal-theme.css?v=2";
     document.head.appendChild(link);
   }
 
@@ -69,7 +74,7 @@
         meta.dataset.apesOriginalColor = meta.content || DEFAULT_THEME_COLOR;
         meta.dataset.apesSeasonManaged = "true";
       }
-      meta.content = SEASONS[season].themeColor;
+      meta.content = isHiddenRealm() ? SEASONS[season].realmThemeColor : SEASONS[season].themeColor;
     }
   }
 
