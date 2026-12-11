@@ -28,6 +28,7 @@
     const mark = document.createElement("span");
     mark.className = "apes-graduation-mark";
     mark.setAttribute("aria-hidden", "true");
+    mark.innerHTML = '<svg viewBox="0 0 64 40" aria-hidden="true" focusable="false"><path d="M3 13.5 32 2 61 13.5 32 25Z" fill="#171923" stroke="#D7A83A" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 19 16.8 28Q32 37 47.2 28L48 19 32 26Z" fill="#090B12" stroke="#C9972B" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 14.5 32 5 56 14.5" fill="none" stroke="#FFF0B1" stroke-width="1.2" stroke-linecap="round" opacity=".9"/></svg>';
     node.append(mark);
   };
   // Shared decorator used by feeds and member profile views.
