@@ -1442,15 +1442,21 @@ function animateDealerToss(mode=true){
    "position:fixed","left:"+(sx-r.width/2)+"px","top:"+(sy-r.height/2)+"px",
    "width:"+r.width+"px","height:"+r.height+"px","margin:0","z-index:9999",
    "pointer-events:none","opacity:1","transform:translate3d(0,0,0) rotate(-13deg) scale(.86)",
-   "transform-origin:50% 50%","will-change:transform,opacity"
+   "transform-origin:50% 50%","will-change:transform,opacity","backface-visibility:visible"
   ].join(";");
+  // Keep rank and suit on the same composited layer as the card during flight.
+  flight.querySelectorAll(".rank,.suit").forEach(face=>{
+   face.style.transform="translateZ(0)";
+   face.style.backfaceVisibility="visible";
+   face.style.willChange="transform";
+  });
   document.body.appendChild(flight);
   el.style.visibility="hidden";
   const animation=flight.animate([
    {transform:"translate3d(0,0,0) rotate(-13deg) scale(.86)",opacity:1,offset:0},
    {transform:"translate3d("+(dx*.48)+"px,"+(dy*.48-48)+"px,0) rotate("+(dx>=0?5:-5)+"deg) scale(1.04)",opacity:1,offset:.58},
    {transform:"translate3d("+dx+"px,"+dy+"px,0) rotate(0deg) scale(1)",opacity:1,offset:1}
-  ],{duration:690,delay,easing:"cubic-bezier(.16,.72,.18,1)",fill:"forwards"});
+  ],{duration:690,delay,easing:"cubic-bezier(.16,.72,.18,1)",fill:"forwards",composite:"replace"});
   animation.onfinish=()=>{
    flight.remove();
    if(el.isConnected)el.style.visibility="";
