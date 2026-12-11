@@ -1004,6 +1004,7 @@
           apesProfilePushed: false
         }, "", window.location.href);
       }
+      storeProfileRoute(routeProfileId);
       openProfile(routeProfileId, { skipRoute: true });
       return;
     }
