@@ -333,6 +333,12 @@
     authorBadges.push(...(insigniaMap.trophies.get(post.author_id) || []));
     window.apesInsignia?.appendBadges(authorName, authorBadges, p);
     copy.append(node("small","",new Intl.DateTimeFormat("th-TH",{dateStyle:"medium",timeStyle:"short"}).format(new Date(post.created_at))));
+    if(post.source_realm==="hidden_realm") {
+      const origin=node("span","apes-post-origin-badge","✦ แดนลับแล");
+      origin.setAttribute("aria-label","โพสต์จากแดนลับแล");
+      Object.assign(origin.style,{display:"inline-flex",alignItems:"center",width:"fit-content",marginTop:"5px",padding:"3px 9px",border:"1px solid #c99b42",borderRadius:"999px",background:"linear-gradient(135deg,#fff0bd,#e2b653)",color:"#392407",fontSize:"10px",fontWeight:"900",lineHeight:"1.35",letterSpacing:".2px"});
+      copy.append(origin);
+    }
     if (post.status === "scheduled") copy.append(node("small","apes-scheduled-post-label",scheduledPostLabel(post.scheduled_at)));
     head.append(avatar,copy);
     if(post.post_type==="live") {
@@ -397,7 +403,7 @@
     if(!list||!user)return;
     list.replaceChildren(node("p","apes-feed-loading","กำลังโหลดโพสต์..."));
     const {data:posts,error}=await client.from("community_feed_posts")
-      .select("id,author_id,body,audience,post_type,live_room_name,live_status,status,scheduled_at,created_at,updated_at")
+      .select("id,author_id,body,audience,post_type,live_room_name,live_status,status,scheduled_at,created_at,updated_at,source_realm")
       .order("created_at",{ascending:false}).limit(40);
     if(error){list.replaceChildren(node("p","apes-feed-empty","โหลดฟีดไม่สำเร็จ: "+error.message));return;}
     postRows=posts||[];
@@ -457,7 +463,7 @@
     try {
       const scheduledAt = scheduledAtFromInput(byId("feedScheduleAt"));
       const {data:post,error}=await client.from("community_feed_posts").insert({
-        author_id:user.id,body,audience:"public",post_type:"post",scheduled_at:scheduledAt,publish_ready:!(scheduledAt && selectedMedia.length)
+        author_id:user.id,body,audience:"public",post_type:"post",source_realm:document.body.dataset.apesTheme==="realm-gold"?"hidden_realm":"apes_one",scheduled_at:scheduledAt,publish_ready:!(scheduledAt && selectedMedia.length)
       }).select("id").single();
       if(error)throw error;postId=post.id;
       const mediaRows=[];
