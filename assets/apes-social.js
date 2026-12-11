@@ -110,6 +110,15 @@
       }
     });
   }
+  window.apesRefreshCareerAvatar = async () => {
+    if (!currentUser?.id) return;
+    const { data, error } = await client.from("profiles")
+      .select("occupation_key,occupation_label").eq("id", currentUser.id).maybeSingle();
+    if (error) throw error;
+    currentOccupationProfile = data || null;
+    const name = $("topName")?.textContent || "สมาชิก APES";
+    setAvatar(currentUser.user_metadata?.avatar_url || "", name);
+  };
   function setCover(url) {
     const cover = $("profileCover");
     const image = $("coverImage");
