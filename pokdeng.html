@@ -976,6 +976,76 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
  .casino-center-hud .deck-counter strong{font-size:11px!important}
 }
 
+
+/* APES TABLE REDESIGN — rounded-rectangle felt, shared by practice and real rooms */
+.table.casino-room-table,
+.table.casino-style-table,
+.casino-table-shell{
+ border-radius:34px!important;
+ border:12px solid #3a261b!important;
+ background:
+  linear-gradient(145deg,#6d4b2d 0%,#24180f 22%,#100d0b 70%,#68472a 100%)!important;
+ box-shadow:
+  inset 0 0 0 2px #d8b66f,
+  inset 0 0 0 5px #24180f,
+  0 18px 42px #000c!important;
+}
+.table.casino-room-table .casino-oval,
+.table.casino-style-table .casino-oval,
+.casino-table-shell .casino-oval{
+ border:13px solid #563a25!important;
+ border-radius:34px!important;
+ background:
+  radial-gradient(ellipse at 50% 38%,#26734a 0%,#155638 52%,#0a3825 100%),
+  repeating-linear-gradient(14deg,#ffffff08 0 1px,transparent 1px 8px)!important;
+ box-shadow:
+  inset 0 0 0 3px #d9bd80,
+  inset 0 0 0 6px #4c3524,
+  inset 0 0 42px #000b,
+  0 8px 20px #000a!important;
+}
+.table.casino-room-table .casino-oval::before,
+.table.casino-style-table .casino-oval::before,
+.casino-table-shell .casino-oval::before{
+ inset:8px!important;
+ border:1px solid #f4dfad66!important;
+ border-radius:26px!important;
+ box-shadow:inset 0 0 0 1px #ffffff12!important;
+}
+.table.casino-room-table .casino-oval::after,
+.table.casino-style-table .casino-oval::after,
+.casino-table-shell .casino-oval::after{
+ width:30%!important;height:46%!important;
+ border-radius:28px!important;
+ background:radial-gradient(ellipse,#e5c57718,transparent 72%)!important;
+}
+@media(max-width:760px){
+ .table.casino-room-table,.table.casino-style-table,.casino-table-shell{
+  border-radius:27px!important;border-width:9px!important;
+ }
+ .table.casino-room-table .casino-oval,
+ .table.casino-style-table .casino-oval,
+ .casino-table-shell .casino-oval{
+  border-radius:25px!important;border-width:10px!important;
+ }
+ .table.casino-room-table .casino-oval::before,
+ .table.casino-style-table .casino-oval::before,
+ .casino-table-shell .casino-oval::before{border-radius:17px!important;inset:6px!important}
+}
+@media(max-width:440px){
+ .table.casino-room-table,.table.casino-style-table,.casino-table-shell{
+  border-radius:22px!important;border-width:8px!important;
+ }
+ .table.casino-room-table .casino-oval,
+ .table.casino-style-table .casino-oval,
+ .casino-table-shell .casino-oval{
+  border-radius:20px!important;border-width:8px!important;
+ }
+ .table.casino-room-table .casino-oval::before,
+ .table.casino-style-table .casino-oval::before,
+ .casino-table-shell .casino-oval::before{border-radius:13px!important;inset:5px!important}
+}
+
 </style>
 </head>
 <body data-apes-age-gate="launch-script">
