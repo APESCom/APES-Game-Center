@@ -320,7 +320,7 @@
     avatar.setAttribute("role","button");avatar.tabIndex=0;
     const p=profileMap.get(post.author_id);
     if(p?.avatar_url){const img=node("img");img.src=p.avatar_url;img.alt="";avatar.replaceChildren(img);}
-    window.apesDecorateOwnerAvatar?.(avatar, post.author_id);
+    window.apesDecorateOwnerAvatar?.(avatar, post.author_id, p);
     window.apesDecorateCareerAvatar?.(avatar, p);
     const copy=node("div","apes-feed-author");
     const authorName=node("b","apes-profile-clickable",profileName(post.author_id));
@@ -331,8 +331,7 @@
     const authorWebRole = insigniaMap.web.get(post.author_id);
     if (authorWebRole) authorBadges.push(authorWebRole);
     authorBadges.push(...(insigniaMap.trophies.get(post.author_id) || []));
-    window.apesInsignia?.appendBadges(authorName, authorBadges);
-    if (p?.occupation_label) copy.append(node("small","apes-career-label","อาชีพ: " + p.occupation_label));
+    window.apesInsignia?.appendBadges(authorName, authorBadges, p);
     copy.append(node("small","",new Intl.DateTimeFormat("th-TH",{dateStyle:"medium",timeStyle:"short"}).format(new Date(post.created_at))));
     if (post.status === "scheduled") copy.append(node("small","apes-scheduled-post-label",scheduledPostLabel(post.scheduled_at)));
     head.append(avatar,copy);
