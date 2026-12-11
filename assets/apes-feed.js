@@ -329,7 +329,7 @@
     copy.append(authorName);
     const authorBadges = [];
     const authorWebRole = insigniaMap.web.get(post.author_id);
-    if (authorWebRole) authorBadges.push(authorWebRole);
+    if (authorWebRole) authorBadges.push({ role_key: authorWebRole, vip: insigniaMap.vip?.has(post.author_id) });
     authorBadges.push(...(insigniaMap.trophies.get(post.author_id) || []));
     window.apesInsignia?.appendBadges(authorName, authorBadges, p);
     copy.append(node("small","",new Intl.DateTimeFormat("th-TH",{dateStyle:"medium",timeStyle:"short"}).format(new Date(post.created_at))));
