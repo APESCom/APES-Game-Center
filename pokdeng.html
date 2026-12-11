@@ -66,6 +66,10 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .result-banner.face{border-color:#ffffffaa}
 @keyframes bannerIn{from{transform:translateY(20px) scale(.8);opacity:0}to{transform:none;opacity:1}}
 .fx-particle{position:absolute;z-index:5;pointer-events:none;font-size:clamp(17px,4vw,30px);animation:particleFly 1.25s ease-out forwards;filter:drop-shadow(0 2px 5px #0008)}
+/* Knock fireworks stay anchored to the winning player seat only */
+.seat-knock-fireworks{position:absolute;left:50%;top:42%;width:1px;height:1px;z-index:30;pointer-events:none;overflow:visible}
+.seat-knock-fireworks .knock-spark{position:absolute;left:0;top:0;font-size:clamp(16px,3.4vw,27px);line-height:1;transform:translate(-50%,-50%);animation:seatKnockBurst 1.45s cubic-bezier(.12,.72,.25,1) forwards;filter:drop-shadow(0 0 7px #ffd66b);will-change:transform,opacity}
+@keyframes seatKnockBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--kx)),calc(-50% + var(--ky))) scale(.65) rotate(var(--kr))}}
 @keyframes particleFly{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(var(--rot));opacity:0}}
 .card.special-card{animation:cardLegend .9s ease-in-out 2;outline:2px solid #ffe27a;outline-offset:2px}
 @keyframes cardLegend{50%{transform:translateY(-9px) scale(1.07);box-shadow:0 0 25px #ffe27acc}}
@@ -1256,7 +1260,7 @@ function render(showAll=false,dealAnimation=false){
 function clearResultFx(){
  const table=document.querySelector(".table");
  if(table)table.classList.remove("fx-pok9","fx-pok8","fx-triple","fx-straightFlush","fx-straight","fx-face","fx-win","fx-lose","fx-draw");
- document.querySelectorAll(".fx-particle").forEach(n=>n.remove());
+ document.querySelectorAll(".fx-particle,.seat-knock-fireworks").forEach(n=>n.remove());
  const banner=$("resultBanner");banner.className="result-banner";
 }
 function showResultFx(ph,dh,cmp){
@@ -1283,13 +1287,22 @@ function showResultFx(ph,dh,cmp){
  if(fxClass)table.classList.add("fx-"+fxClass);
  banner.className="result-banner show"+(fxClass?" "+fxClass:"");
  $("resultTitle").textContent=title;$("resultSub").textContent=sub+" • แต้ม "+ph.points+" : "+dh.points+" • ตัวคูณจำลอง ×"+ph.multiplier+" : ×"+dh.multiplier;
- const count=effectType==="pok"||effectType==="triple"||effectType==="straightFlush"?24:16;
- for(let i=0;i<count;i++){
-  const p=document.createElement("span");p.className="fx-particle";p.textContent=emojis[i%emojis.length];
-  p.style.left=(5+Math.random()*90)+"%";p.style.top=(15+Math.random()*70)+"%";
-  p.style.setProperty("--dx",(Math.random()*240-120)+"px");p.style.setProperty("--dy",(Math.random()*-210-25)+"px");
-  p.style.setProperty("--rot",(Math.random()*420-210)+"deg");p.style.animationDelay=(Math.random()*.35)+"s";table.append(p);
-  setTimeout(()=>p.remove(),1900);
+ // Fireworks are reserved for a true knock hand and originate at that winner's seat.
+ const isKnockWinner=!!winner&&(winner.type==="pok"||winner.type==="triple");
+ if(isKnockWinner){
+  const winningSeat=cmp>0?document.querySelector(".practice-seats .human-seat"):document.querySelector(".practice-seats .seat-pos-2");
+  if(winningSeat){
+   const burst=document.createElement("div");burst.className="seat-knock-fireworks";burst.setAttribute("aria-hidden","true");
+   const sparks=["🎆","✨","💥","🌟","🎇","💫"];
+   for(let i=0;i<22;i++){
+    const p=document.createElement("span");p.className="knock-spark";p.textContent=sparks[i%sparks.length];
+    const angle=(Math.PI*2*i/22)+(Math.random()-.5)*.28,dist=58+Math.random()*58;
+    p.style.setProperty("--kx",(Math.cos(angle)*dist)+"px");p.style.setProperty("--ky",(Math.sin(angle)*dist)+"px");
+    p.style.setProperty("--kr",(Math.random()*300-150)+"deg");p.style.animationDelay=(Math.random()*.18)+"s";burst.append(p);
+   }
+   winningSeat.append(burst);
+   setTimeout(()=>burst.remove(),1900);
+  }
  }
 }
 function effectSoundType(ph,dh,cmp){const h=cmp>0?ph:cmp<0?dh:(ph.type!=="normal"?ph:dh);return h.type;}
