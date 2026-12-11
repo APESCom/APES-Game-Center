@@ -1120,6 +1120,7 @@ body[data-apes-age-gate="realm-world"] .profile-avatar:not(.apes-owner-frame):no
 
 /* Career hats: small profession markers sit outside the photo and never cover the face. */
 .apes-career-avatar{position:relative!important;overflow:visible!important}
+.apes-career-avatar>img{border-radius:50%!important}
 .apes-career-badge{
   position:absolute!important;right:-5px!important;bottom:-4px!important;z-index:15!important;
   width:19px;height:19px;display:grid!important;place-items:center!important;
