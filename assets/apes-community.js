@@ -964,8 +964,10 @@
     else if (profiles.groupRoles?.get(post.author_id) === "group_admin") authorBadges.push("group_admin");
     authorBadges.push(...(profiles.trophies?.get(post.author_id) || []));
     window.apesInsignia?.appendBadges(authorName, authorBadges);
-    author.append(authorName, el("small", "",
-      shortDate(post.created_at) + (post.status === "pending" ? " · รออนุมัติ" : "")));
+    author.append(authorName);
+    const careerProfile = profiles.careers?.get(post.author_id);
+    if (careerProfile?.occupation_label) author.append(el("small", "apes-career-label", "อาชีพ: " + careerProfile.occupation_label));
+    author.append(el("small", "", shortDate(post.created_at) + (post.status === "pending" ? " · รออนุมัติ" : "")));
     if (post.status === "scheduled") author.append(el("small", "apes-scheduled-post-label", scheduledPostLabel(post.scheduled_at)));
     head.append(avatar, author);
     if (post.is_pinned) head.append(el("span", "community-pinned-label", "📌 ปักหมุด"));
@@ -1314,6 +1316,8 @@
     commentBadges.push(...(profiles.trophies?.get(comment.author_id) || []));
     window.apesInsignia?.appendBadges(commentAuthor, commentBadges);
     body.append(commentAuthor);
+    const commentCareer = profiles.careers?.get(comment.author_id);
+    if (commentCareer?.occupation_label) body.append(el("small", "apes-career-label", "อาชีพ: " + commentCareer.occupation_label));
     const sticker = stickerFromBody(comment.body);
     if (sticker) {
       const momoSticker = window.apesStickers?.get(sticker.value);
