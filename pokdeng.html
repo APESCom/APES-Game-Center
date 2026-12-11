@@ -1427,7 +1427,7 @@ function animateDealerToss(mode=true){
    const cardIndex=dealtCount[seatId]||0;
    dealtCount[seatId]=cardIndex+1;
    const el=cards[cardIndex];
-   if(el)targets.push({el,delay:index*145});
+   if(el)targets.push({el,delay:index*130});
   });
  }
  const reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1435,44 +1435,40 @@ function animateDealerToss(mode=true){
  targets.forEach(({el,delay})=>{
   const r=el.getBoundingClientRect();
   const dx=r.left+r.width/2-sx,dy=r.top+r.height/2-sy;
-  const flight=el.cloneNode(true);
-  flight.className=el.className+" deal-flight-card";
-  flight.removeAttribute("id");
+  // The flight is always the same face-down card back. The real card and its
+  // value are already fixed in the game state; animation never draws or changes a card.
+  const flight=document.createElement("div");
+  flight.className="card back deal-flight-card";
+  flight.setAttribute("aria-hidden","true");
   flight.style.cssText=[
    "position:fixed","left:"+(sx-r.width/2)+"px","top:"+(sy-r.height/2)+"px",
-   "width:"+r.width+"px","height:"+r.height+"px","margin:0","z-index:9999",
-   "pointer-events:none","opacity:1","transform:translate3d(0,0,0) rotate(-13deg) scale(.86)",
-   "transform-origin:50% 50%","will-change:transform,opacity","backface-visibility:visible"
+   "width:"+r.width+"px","height:"+r.height+"px","box-sizing:border-box","margin:0",
+   "z-index:9999","pointer-events:none","padding:0","transform:translate3d(0,0,0) rotate(-12deg) scale(.88)",
+   "transform-origin:50% 50%","will-change:transform,opacity","backface-visibility:hidden"
   ].join(";");
-  // Flatten the card face into one SVG texture during flight.
-  // This prevents rank/suit text from being composited or painted separately.
-  const rank=el.querySelector(".rank")?.textContent||"";
-  const suit=el.querySelector(".suit")?.textContent||"";
-  const ink=el.classList.contains("red")?"#d83242":"#182334";
-  const safeText=value=>value.replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="200" height="280" viewBox="0 0 200 280"><rect x="3" y="3" width="194" height="274" rx="19" fill="#fff" stroke="#d9dce1" stroke-width="5"/><text x="20" y="66" fill="'+ink+'" font-family="Arial,sans-serif" font-size="58" font-weight="900">'+safeText(rank)+'</text><text x="180" y="251" text-anchor="end" fill="'+ink+'" font-family="Arial,sans-serif" font-size="72" font-weight="900">'+safeText(suit)+'</text></svg>';
-  flight.replaceChildren();
-  flight.style.backgroundImage='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'")';
-  flight.style.backgroundSize="100% 100%";
-  flight.style.backgroundRepeat="no-repeat";
-  flight.style.backgroundColor="transparent";
-  flight.style.padding="0";
-  flight.style.border="0";
   document.body.appendChild(flight);
+  const wasFaceDown=el.classList.contains("back");
   el.style.visibility="hidden";
   const animation=flight.animate([
-   {transform:"translate3d(0,0,0) rotate(-13deg) scale(.86)",opacity:1,offset:0},
-   {transform:"translate3d("+(dx*.48)+"px,"+(dy*.48-48)+"px,0) rotate("+(dx>=0?5:-5)+"deg) scale(1.04)",opacity:1,offset:.58},
+   {transform:"translate3d(0,0,0) rotate(-12deg) scale(.88)",opacity:1,offset:0},
+   {transform:"translate3d("+(dx*.5)+"px,"+(dy*.5-42)+"px,0) rotate("+(dx>=0?6:-6)+"deg) scale(1.04)",opacity:1,offset:.58},
    {transform:"translate3d("+dx+"px,"+dy+"px,0) rotate(0deg) scale(1)",opacity:1,offset:1}
-  ],{duration:690,delay,easing:"cubic-bezier(.16,.72,.18,1)",fill:"forwards",composite:"replace"});
-  animation.onfinish=()=>{
+  ],{duration:640,delay,easing:"cubic-bezier(.18,.72,.2,1)",fill:"forwards"});
+  const reveal=()=>{
    flight.remove();
-   if(el.isConnected)el.style.visibility="";
+   if(!el.isConnected)return;
+   el.style.visibility="";
+   // Only face-up cards turn over after reaching the hand. Face-down AI cards stay hidden.
+   if(!wasFaceDown){
+    el.animate(
+     [{transform:"perspective(700px) rotateY(88deg)",opacity:.75},
+      {transform:"perspective(700px) rotateY(0deg)",opacity:1}],
+     {duration:190,easing:"ease-out"}
+    );
+   }
   };
-  animation.oncancel=()=>{
-   flight.remove();
-   if(el.isConnected)el.style.visibility="";
-  };
+  animation.onfinish=reveal;
+  animation.oncancel=reveal;
  });
 }
 function updateDeckCounter(){const el=$("deckRemaining");if(el)el.textContent=deck.length+" ใบ";}
