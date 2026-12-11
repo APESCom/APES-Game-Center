@@ -5,7 +5,7 @@
 <link rel="icon" href="assets/apes-favicon.svg?v=1" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1422">
-<meta name="description" content="APES POK DENG — ห้องฝึกฟรี 4 ที่นั่ง เล่นกับ NEO AI 3 คนด้วยเครดิตจำลอง">
+<meta name="description" content="APES POK DENG — โต๊ะป๊อกเด้งสูงสุด 6 ที่นั่ง ทั้งสนาม Gold และห้องฝึกกับ NEO AI">
 <title>APES POK DENG BATTLE | APES GAME CENTER</title>
 <link rel="stylesheet" href="assets/apes-insignia.css?v=1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
@@ -71,7 +71,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 @keyframes cardLegend{50%{transform:translateY(-9px) scale(1.07);box-shadow:0 0 25px #ffe27acc}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 @media(max-width:650px){.rooms{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.card{width:59px;height:84px}.seat{min-height:115px}.table{border-width:5px}}.practice-wallet{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.practice-balance{font-size:34px;font-weight:1000;color:#67efa5}.bet-control{display:grid;gap:6px;min-width:170px}.bet-control label{font-size:12px;color:var(--muted);font-weight:800}.bet-control select{padding:11px;border:1px solid #4a765e;border-radius:9px;background:#0b1728;color:#fff;font-weight:800}.ai-seat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ai-seat-row .seat{min-width:0}.seat-bankroll{margin-top:6px;padding:5px 8px;border-radius:8px;background:#071d16aa;border:1px solid #5eac7a66;color:#c8e8d2;font-size:11px;font-weight:700}.seat-bankroll strong{color:#ffe09a;font-size:17px;font-variant-numeric:tabular-nums;margin-left:4px}.practice-starting{font-size:23px;font-weight:900;color:#e8f5ec;margin-top:5px}.practice-starting strong{color:#74f3a9;font-variant-numeric:tabular-nums}human-seat{border-top:1px solid #ffffff35;margin-top:5px;padding-top:16px}.seat-label{font-size:11px}.ai-seat-row .cards{gap:5px}.ai-seat-row .card{width:clamp(43px,6vw,61px);height:84px}@media(max-width:650px){.dealer-console{padding:9px 10px;gap:9px}.dealer-avatar{flex-basis:46px;width:46px;height:46px}.dealer-avatar span{font-size:26px}.dealer-copy strong{font-size:10px}.dealer-copy span{font-size:10px}.dealer-light{font-size:8px}.system-bank{min-width:100%;justify-content:center}}
-@media(max-width:560px){.ai-seat-row{grid-template-columns:1fr}.ai-seat-row .seat{min-height:100px}.ai-seat-row .cards{min-height:72px}.practice-balance{font-size:28px}}
+@media(max-width:560px){.ai-seat-row{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-seat-row .seat{min-height:100px}.ai-seat-row .cards{min-height:72px}.practice-balance{font-size:28px}}
 .audio-controls{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0 2px}.audio-label{font-size:11px;font-weight:900;letter-spacing:1.2px;color:#b8d8ce}.audio-btn{padding:9px 13px;font-size:12px}.audio-btn[aria-pressed="false"]{opacity:.58;border-style:dashed}@media(max-width:480px){.audio-controls{gap:7px}.audio-btn{flex:1;min-width:130px}}
 
 /* APES deal animation: cards launch from the center deck toward each seat */
@@ -122,7 +122,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .real-info{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .real-balance{font-weight:900;color:#ffd16e}.real-message{padding:10px 12px;border-radius:9px;background:#0b1726;color:#c8d6e5;margin:10px 0;min-height:40px}
 .real-match{background:#0b1726;border:1px solid #405a72;border-radius:13px;padding:14px;margin-top:14px}
-.real-seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.real-seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
 .real-seat{background:#162a40;border:1px solid #3b526a;border-radius:10px;padding:10px;min-height:100px}
 .real-seat.mine{border-color:#ffd16e;box-shadow:0 0 0 1px #ffd16e44}
 .real-cards{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
@@ -168,7 +168,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 <section class="panel real-rooms" id="realRoomsPanel">
  <div class="real-kicker">APES GOLD ARENA • LIVE MULTIPLAYER</div>
  <h2 style="margin:6px 0;color:#ffe0a0">🏆 ห้องแข่งขันเงินจริง</h2>
- <p>เดิมพันด้วย Gold จากกระเป๋าสมาชิก • ห้องละ 4 ที่นั่ง • เริ่มทันทีเมื่อมีผู้เล่นอย่างน้อย 2 คน</p>
+ <p>เดิมพันด้วย Gold จากกระเป๋าสมาชิก • สูงสุด 6 ที่นั่ง • ครบ 6 คนเริ่มอัตโนมัติ หรือผู้เล่นในโต๊ะกดเริ่มเมื่อมีอย่างน้อย 2 คน</p>
  <div id="realAuthArea">
   <div class="real-auth">
    <input id="realEmail" type="email" autocomplete="username" placeholder="อีเมลสมาชิก">
@@ -209,7 +209,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
  </div>
 </section>
 <section class="panel">
-<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">โต๊ะฝึก 4 ที่นั่งกับ NEO AI</h2><span id="roundNo" class="note">พร้อมเริ่มเกม</span></div>
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">โต๊ะฝึก 6 ที่นั่งกับ NEO AI</h2><span id="roundNo" class="note">พร้อมเริ่มเกม</span></div>
 <div class="table" style="margin-top:14px">
 <div class="dealer-console" aria-live="polite">
  <div class="dealer-avatar" aria-hidden="true"><span>🤵🏻</span><i>♠</i></div>
@@ -220,19 +220,21 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
  <div class="seat"><div class="seat-label">🤖 NEO AI • 01</div><div id="ai1Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai1Score">แต้ม: —</div><div class="seat-bankroll">ยอด Gold <strong id="ai1Balance">1,000</strong> 🟡</div></div>
  <div class="seat"><div class="seat-label">🤖 NEO AI • 02</div><div id="ai2Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai2Score">แต้ม: —</div><div class="seat-bankroll">ยอด Gold <strong id="ai2Balance">1,000</strong> 🟡</div></div>
  <div class="seat"><div class="seat-label">🤖 NEO AI • 03</div><div id="ai3Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai3Score">แต้ม: —</div><div class="seat-bankroll">ยอด Gold <strong id="ai3Balance">1,000</strong> 🟡</div></div>
+ <div class="seat"><div class="seat-label">🤖 NEO AI • 04</div><div id="ai4Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai4Score">แต้ม: —</div><div class="seat-bankroll">ยอด Gold <strong id="ai4Balance">1,000</strong> 🟡</div></div>
+ <div class="seat"><div class="seat-label">🤖 NEO AI • 05</div><div id="ai5Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai5Score">แต้ม: —</div><div class="seat-bankroll">ยอด Gold <strong id="ai5Balance">1,000</strong> 🟡</div></div>
 </div>
 <div class="middle"><div class="deck-launch" aria-hidden="true"></div><span>♠ ♥ ♦ ♣</span><b>🂠 SYSTEM DEALER • ระบบแจกไพ่</b><small class="system-dealer-note">สุ่มที่นั่งเริ่มต้นและแจกทีละใบ</small><span>♣ ♦ ♥ ♠</span><div class="deck-counter" role="status" aria-live="polite"><span class="deck-counter-icon">🂠</span><span><small>ไพ่คงเหลือในกอง</small><strong id="deckRemaining">52 ใบ</strong></span></div></div>
 <div class="seat human-seat"><div class="seat-label">👤 YOU • ผู้เล่น</div><div id="playerCards" class="cards"></div><div class="score" id="playerScore">แต้ม: —</div><div class="seat-bankroll">Gold ของคุณ <strong id="playerBalance">1,000</strong> 🟡</div></div>
 </div>
 <div class="audio-controls" aria-label="ตั้งค่าเสียง"><span class="audio-label">🎧 GAME AUDIO</span><button type="button" id="musicBtn" class="btn secondary audio-btn" aria-pressed="true">♫ ดนตรี: เปิด</button><button type="button" id="soundBtn" class="btn secondary audio-btn" aria-pressed="true">🔊 เอฟเฟกต์: เปิด</button></div>
 <div class="actions"><div id="roundCountdown" class="countdown-chip" role="status" aria-live="polite">กดเข้าห้องทดลองเพื่อเริ่มเกม</div><button id="drawBtn" class="btn secondary" disabled>จั่วใบที่ 3</button><button id="standBtn" class="btn secondary" disabled>พอ / อยู่</button></div><div style="display:flex;justify-content:center;margin-top:10px"><button type="button" class="btn secondary" id="leavePracticeRoomBtn">กลับหน้าห้องเลือก</button></div>
-<div id="gameStatus" class="status" role="status" aria-live="polite">กดเริ่มแจกไพ่เพื่อเล่นกับ NEO AI ทั้ง 3 คน</div>
+<div id="gameStatus" class="status" role="status" aria-live="polite">กดเริ่มแจกไพ่เพื่อเล่นกับ NEO AI ทั้ง 5 คน</div>
 <div id="resultBanner" class="result-banner" aria-live="polite"><div class="result-title" id="resultTitle"></div><div class="result-sub" id="resultSub"></div></div>
 </section>
 <section class="panel"><h2>กติกาห้องฝึก</h2><div class="rules">
-<div class="rule"><b>ผู้เล่น 4 ที่นั่ง</b>ผู้เล่นจริง 1 คน และ NEO AI 3 คน เล่นพร้อมกันในโต๊ะเดียว</div>
+<div class="rule"><b>ผู้เล่น 6 ที่นั่ง</b>ผู้เล่นจริง 1 คน และ NEO AI 5 คน เล่นพร้อมกันในโต๊ะเดียว</div>
 <div class="rule"><b>Gold Test จำลอง</b>ทุกที่นั่งเริ่มต้น 1,000 Gold เดิมพันแยกกับ AI แต่ละคน ไม่เชื่อมกระเป๋า Gold จริง</div>
-<div class="rule"><b>การคิดผลเดิมพัน</b>เริ่มรอบหักเงินเดิมพัน 3 คู่ • ชนะคู่ใดรับคืน 2 เท่าของเดิมพันคู่นั้น • เสมอคืนเดิมพัน • แพ้เสียเดิมพัน</div>
+<div class="rule"><b>การคิดผลเดิมพัน</b>เริ่มรอบหักเงินเดิมพัน 5 คู่ • ชนะคู่ใดรับคืน 2 เท่าของเดิมพันคู่นั้น • เสมอคืนเดิมพัน • แพ้เสียเดิมพัน</div>
 <div class="rule"><b>เริ่มใหม่เมื่อหมด</b>เมื่อเหรียญหมดให้ออกจากหน้าเกมแล้วเข้าใหม่ ยอดจะเริ่ม 1,000 เหรียญอีกครั้ง</div>
 <div class="rule"><b>การนับแต้ม</b>ไพ่ A นับ 1, ไพ่ 2–9 นับตามหน้า, 10/J/Q/K นับ 0 แล้วใช้เลขหลักหน่วย</div>
 <div class="rule"><b>ลำดับไพ่พิเศษ</b>ป๊อก 9/8 &gt; ตอง &gt; เรียงสี &gt; สองเด้ง &gt; สามเด้ง &gt; เรียง &gt; เซียน &gt; แต้มธรรมดา</div>
@@ -262,7 +264,12 @@ return{init,deal,draw,stand,reveal,result,toggleMusic,toggleSfx};})();
 const suits=[{s:"♠",red:false},{s:"♥",red:true},{s:"♦",red:true},{s:"♣",red:false}];
 const ranks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
 const SYSTEM_FEE_PER_WIN=0.5;
-let deck=[],player=[],aiHands=[[],[],[]],betShares=[0,0,0],aiBalances=[1000,1000,1000],round=0,finished=true,playerDone=false,playerBalance=1000,currentBet=10,lastDealOrder=[],systemRevenue=0,lastFirstSeat=0,nextFirstSeat=null,roundCountdownTimer=null;
+const PRACTICE_AI_COUNT=5;
+const AI_CARD_IDS=Array.from({length:PRACTICE_AI_COUNT},(_,i)=>"ai"+(i+1)+"Cards");
+const AI_SCORE_IDS=Array.from({length:PRACTICE_AI_COUNT},(_,i)=>"ai"+(i+1)+"Score");
+const AI_BALANCE_IDS=Array.from({length:PRACTICE_AI_COUNT},(_,i)=>"ai"+(i+1)+"Balance");
+const AI_NAMES=Array.from({length:PRACTICE_AI_COUNT},(_,i)=>"NEO AI 0"+(i+1));
+let deck=[],player=[],aiHands=Array.from({length:PRACTICE_AI_COUNT},()=>[]),betShares=Array(PRACTICE_AI_COUNT).fill(0),aiBalances=Array(PRACTICE_AI_COUNT).fill(1000),round=0,finished=true,playerDone=false,playerBalance=1000,currentBet=10,lastDealOrder=[],systemRevenue=0,lastFirstSeat=0,nextFirstSeat=null,roundCountdownTimer=null;
 const $=id=>document.getElementById(id);
 function secureIndex(max){
   if(!Number.isInteger(max)||max<1||max>0x100000000)throw new Error("invalid_random_range");
@@ -319,7 +326,7 @@ function renderCards(target,cards,hide=false,animateIndex=-1){
  for(let i=0;i<cards.length;i++){const c=cards[i];const el=document.createElement("div");el.className="card"+(c.red?" red":"");if(i<=animateIndex){el.classList.add("dealing");el.style.setProperty("--deal-x",(i===0?"-48px":"48px"));el.style.setProperty("--deal-y",target==="dealerCards"?"68px":"-68px");el.style.setProperty("--deal-rot",i===0?"-13deg":"13deg");el.style.setProperty("--deal-delay",(i*190)+"ms");}const top=document.createElement("span");top.className="rank";top.textContent=c.rank;const suit=document.createElement("span");suit.className="suit";suit.textContent=c.suit;el.append(top,suit);root.append(el);}
 }
 function dealOpeningHands(){
- const seatIds=["playerCards","ai1Cards","ai2Cards","ai3Cards"];
+ const seatIds=["playerCards",...AI_CARD_IDS];
  const hands=[player,...aiHands];
  const firstSeat=nextFirstSeat===null?secureIndex(seatIds.length):nextFirstSeat;
  lastFirstSeat=firstSeat;
@@ -360,12 +367,12 @@ function updateDeckCounter(){const el=$("deckRemaining");if(el)el.textContent=de
 function renderBalances(){
  $("systemRevenue").textContent=systemRevenue.toFixed(1);
  $("playerBalance").textContent=playerBalance.toLocaleString("en-US");
- aiBalances.forEach((balance,i)=>$([ "ai1Balance","ai2Balance","ai3Balance" ][i]).textContent=balance.toLocaleString("en-US"));
+ aiBalances.forEach((balance,i)=>$(AI_BALANCE_IDS[i]).textContent=balance.toLocaleString("en-US"));
 }
 function render(showAll=false,dealAnimation=false){
  updateDeckCounter();
  renderCards("playerCards",player,false,dealAnimation===true?-2:dealAnimation==="draw"?player.length-1:-1);
- const aiIds=["ai1Cards","ai2Cards","ai3Cards"];
+ const aiIds=AI_CARD_IDS;
  aiHands.forEach((hand,i)=>renderCards(aiIds[i],hand,!showAll,dealAnimation===true?-2:-1));
  if(dealAnimation)requestAnimationFrame(()=>requestAnimationFrame(()=>animateDealerToss(dealAnimation)));
  if(showAll){
@@ -373,7 +380,7 @@ function render(showAll=false,dealAnimation=false){
   all.forEach(([id,hand])=>{if(handInfo(hand).type!=="normal")$(id).querySelectorAll(".card").forEach(c=>c.classList.add("special-card"));});
  }
  $("playerScore").textContent="แต้ม: "+(player.length?label(player):"—");
- aiHands.forEach((hand,i)=>$(["ai1Score","ai2Score","ai3Score"][i]).textContent="แต้ม: "+(showAll&&hand.length?label(hand):"กำลังเล่น"));
+ aiHands.forEach((hand,i)=>$(AI_SCORE_IDS[i]).textContent="แต้ม: "+(showAll&&hand.length?label(hand):"กำลังเล่น"));
  $("roundNo").textContent="รอบที่ "+round;
  renderBalances();
 }
@@ -429,7 +436,7 @@ function finish(){
   if(compareHands(roundHands[candidate],roundHands[roundWinnerSeat])>0)roundWinnerSeat=candidate;
  }
  nextFirstSeat=roundWinnerSeat;
- const winnerNames=["NEO AI 01","NEO AI 02","NEO AI 03","คุณ"];
+ const winnerNames=["คุณ",...AI_NAMES];
  $("dealerStatus").textContent="ผู้ชนะรอบนี้: "+winnerNames[roundWinnerSeat]+" • รอบถัดไปจะเริ่มแจกจากที่นั่งนี้";
  const ph=handInfo(player),results=aiHands.map(hand=>({hand,info:handInfo(hand),cmp:compareHands(player,hand)}));
  let wins=0,losses=0,ties=0,payout=0,playerFees=0,totalFees=0;
@@ -452,7 +459,7 @@ function finish(){
    aiBalances[i]+=stake;
   }
  });
- const totalStake=currentBet*3;
+ const totalStake=currentBet*PRACTICE_AI_COUNT;
  const net=payout-totalStake;
  playerBalance+=payout;
  systemRevenue=Number((systemRevenue+totalFees).toFixed(1));
@@ -462,8 +469,8 @@ function finish(){
  $("gameStatus").className="status "+(net>0?"good":net<0?"bad":"");
  const best=results.reduce((a,b)=>b.cmp>a.cmp?b:a,results[0]);
  showResultFx(ph,best.info,best.cmp);
- $("resultTitle").textContent=wins===3?"🏆 PERFECT TABLE! ชนะ NEO AI ทั้ง 3 คน":wins>losses?"🎉 YOU WIN THE ROUND!":losses>wins?"🤖 NEO AI TAKES THE ROUND":"🤝 ROUND DRAW";
- $("resultSub").textContent="เดิมพัน "+currentBet+" Gold/AI • รวม "+(currentBet*3)+" Gold • รับคืน "+payout.toFixed(1)+" Gold • ค่าระบบทั้งโต๊ะ "+totalFees.toFixed(1)+" • คุณจ่ายค่าระบบ "+playerFees.toFixed(1)+" • กำไรสุทธิ "+net.toFixed(1);
+ $("resultTitle").textContent=wins===PRACTICE_AI_COUNT?"🏆 PERFECT TABLE! ชนะ NEO AI ทั้ง 5 คน":wins>losses?"🎉 YOU WIN THE ROUND!":losses>wins?"🤖 NEO AI TAKES THE ROUND":"🤝 ROUND DRAW";
+ $("resultSub").textContent="เดิมพัน "+currentBet+" Gold/AI • รวม "+(currentBet*PRACTICE_AI_COUNT)+" Gold • รับคืน "+payout.toFixed(1)+" Gold • ค่าระบบทั้งโต๊ะ "+totalFees.toFixed(1)+" • คุณจ่ายค่าระบบ "+playerFees.toFixed(1)+" • กำไรสุทธิ "+net.toFixed(1);
  AudioFX.reveal();AudioFX.result(effectSoundType(ph,best.info,best.cmp),best.cmp===0?null:best.cmp>0);
  $("drawBtn").disabled=true;$("standBtn").disabled=true;
  scheduleNextRoundCountdown();
@@ -471,22 +478,22 @@ function finish(){
 function start(){
  try{
   currentBet=Number($("betAmount").value)||10;
-  const totalStake=currentBet*3;
+  const totalStake=currentBet*PRACTICE_AI_COUNT;
   if(playerBalance<=0){$("gameStatus").textContent="Gold Test หมดแล้ว ออกจากหน้าเกมแล้วเข้าใหม่เพื่อเริ่มต้น 1,000 Gold";$("gameStatus").className="status bad";$("roundCountdown").classList.remove("counting");$("roundCountdown").textContent="หยุดเล่น • Gold Test หมดแล้ว";return;}
-  if(playerBalance<totalStake){$("gameStatus").textContent="Gold Test ไม่พอสำหรับเดิมพัน 3 คู่ ต้องมีอย่างน้อย "+totalStake+" เหรียญ";$("gameStatus").className="status bad";$("roundCountdown").classList.remove("counting");$("roundCountdown").textContent="หยุดเล่น • เหรียญไม่พอ";return;}
+  if(playerBalance<totalStake){$("gameStatus").textContent="Gold Test ไม่พอสำหรับเดิมพัน 5 คู่ ต้องมีอย่างน้อย "+totalStake+" เหรียญ";$("gameStatus").className="status bad";$("roundCountdown").classList.remove("counting");$("roundCountdown").textContent="หยุดเล่น • เหรียญไม่พอ";return;}
   if(roundCountdownTimer){clearInterval(roundCountdownTimer);roundCountdownTimer=null;}
   $("roundCountdown").classList.remove("counting");
   AudioFX.init();clearResultFx();$("resultBanner").className="result-banner";$("dealerStatus").textContent="กำลังสับไพ่และแจกวนรอบโต๊ะ...";
-  betShares=[currentBet,currentBet,currentBet];
+  betShares=Array(PRACTICE_AI_COUNT).fill(currentBet);
   const unable=aiBalances.findIndex(balance=>balance<currentBet);
   if(unable!==-1){$("gameStatus").textContent="NEO AI "+(unable+1)+" มีเหรียญไม่พอเดิมพัน "+currentBet+" เหรียญ กรุณาออกจากห้องแล้วเข้าใหม่เพื่อเริ่มยอดใหม่";$("gameStatus").className="status bad";$("roundCountdown").classList.remove("counting");$("roundCountdown").textContent="หยุดเล่น • AI มีเหรียญไม่พอ";return;}
-  playerBalance-=totalStake;aiBalances=aiBalances.map(balance=>balance-currentBet);deck=newDeck();player=[];aiHands=[[],[],[]];dealOpeningHands();
+  playerBalance-=totalStake;aiBalances=aiBalances.map(balance=>balance-currentBet);deck=newDeck();player=[];aiHands=Array.from({length:PRACTICE_AI_COUNT},()=>[]);dealOpeningHands();
   round++;finished=false;playerDone=false;
   aiHands.forEach(hand=>{if(handInfo(hand).type!=="pok"&&points(hand)<=5)hand.push(deck.pop());});
   AudioFX.deal();render(false,true);
   if(handInfo(player).type==="pok"){finish();return;}
   $("drawBtn").disabled=false;$("standBtn").disabled=false;
-  $("gameStatus").textContent="เริ่มแจกจาก "+(["NEO AI 01","NEO AI 02","NEO AI 03","คุณ"][lastFirstSeat])+" • เดิมพัน "+currentBet+" Gold ต่อ AI รวม "+totalStake+" Gold • เลือกจั่วหรือพอ";
+  $("gameStatus").textContent="เริ่มแจกจาก "+(["คุณ",...AI_NAMES][lastFirstSeat])+" • เดิมพัน "+currentBet+" Gold ต่อ AI รวม "+totalStake+" Gold • เลือกจั่วหรือพอ";
  }catch(e){$("gameStatus").textContent="เกิดข้อผิดพลาดในการแจกไพ่ กรุณาลองเริ่มรอบใหม่";$("gameStatus").className="status bad";}
 }
 function scheduleNextRoundCountdown(){
@@ -541,7 +548,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    insufficient_gold:"Gold ไม่เพียงพอสำหรับเดิมพันห้องนี้",player_already_in_real_room:"คุณกำลังอยู่ในห้องแข่งขันอื่น",
    invalid_stake:"เดิมพันต้องอยู่ระหว่าง 10 ถึง 100,000 Gold และใช้ทศนิยมได้ไม่เกิน 2 ตำแหน่ง",
    not_your_turn:"ยังไม่ถึงตาของคุณ",player_already_stood:"คุณเลือกพอไปแล้ว",hand_already_full:"คุณมีไพ่ครบ 3 ใบแล้ว",pok_hand_cannot_draw:"ได้ป๊อก 8 หรือ 9 แล้ว ต้องเลือกพอ ไม่สามารถจั่วใบที่ 3 ได้",
-   match_not_active:"รอบนี้ไม่ได้อยู่ในสถานะกำลังเล่น",player_not_in_match:"ไม่พบที่นั่งของคุณในห้องนี้",
+   match_not_active:"รอบนี้ไม่ได้อยู่ในสถานะกำลังเล่น",player_not_in_match:"ไม่พบที่นั่งของคุณในห้องนี้",room_not_waiting:"โต๊ะนี้เริ่มเกมไปแล้ว",minimum_two_players_required:"ต้องมีผู้เล่นอย่างน้อย 2 คนก่อนเริ่มเกม",
    invalid_room_request:"ข้อมูลห้องไม่ถูกต้อง",real_wagering_paused:"ระบบพักการรับเดิมพันชั่วคราว",
    invite_required:"ห้องนี้เปิดเฉพาะสมาชิกที่ได้รับรหัสเชิญ",invalid_invite_code:"รหัสเชิญไม่ถูกต้อง หมดอายุ หรือถูกใช้ครบจำนวนแล้ว",
    server_error:"เซิร์ฟเวอร์ขัดข้อง กรุณาลองใหม่"}[code]||code||"เกิดข้อผิดพลาด");
@@ -585,12 +592,12 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    $("realGoldBalance").textContent="Gold: "+money(d.gold_balance);
    $("realRoomList").innerHTML=(d.rooms||[]).map(r=>{
     const fixed=r.fixed_stake==null?"กำหนดเอง":money(r.fixed_stake)+" Gold";
-    return '<div class="real-room"><h3>'+esc(r.title)+'</h3><p>'+esc(fixed)+' ต่อคน • สูงสุด 4 คน</p><button data-room="'+esc(r.room_key)+'" '+(d.wagering_enabled?"":"disabled")+'>'+(d.wagering_enabled?"เข้าร่วมห้อง":"ปิดเดิมพันชั่วคราว")+'</button></div>';
+    return '<div class="real-room"><h3>'+esc(r.title)+'</h3><p>'+esc(fixed)+' ต่อคน • สูงสุด 6 คน</p><button data-room="'+esc(r.room_key)+'" '+(d.wagering_enabled?"":"disabled")+'>'+(d.wagering_enabled?"เข้าร่วมห้อง":"ปิดเดิมพันชั่วคราว")+'</button></div>';
    }).join("");
    msg(d.wagering_enabled?"ห้องเงินจริงพร้อมให้เข้าร่วมเมื่อมี Gold เพียงพอ":(d.status_message||"พักการรับเดิมพันชั่วคราว"),!d.wagering_enabled);
    $("realRoomList").querySelectorAll("button[data-room]").forEach(b=>b.onclick=()=>joinRoom(b.dataset.room));
    const matches=(d.matches||[]).filter(m=>m.status==="waiting");
-   $("realLobbyMatches").innerHTML=matches.length?'<div class="note">ห้องกำลังรอผู้เล่น: '+matches.map(m=>esc(m.room_key.toUpperCase())+" • "+esc(m.player_count)+"/4 คน • "+money(m.stake)+" Gold").join(" | ")+'</div>':"";
+   $("realLobbyMatches").innerHTML=matches.length?'<div class="note">ห้องกำลังรอผู้เล่น: '+matches.map(m=>esc(m.room_key.toUpperCase())+" • "+esc(m.player_count)+"/6 คน • "+money(m.stake)+" Gold").join(" | ")+'</div>':"";
   }catch(e){
    if(e.message==="invite_required"){
     hasRealAccess=false;
@@ -621,7 +628,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    const stake=Number($("realCustomStake").value);
    const d=await call("join",{room_key:room,custom_stake:room==="custom"?stake:null});
    currentMatchId=d.result.match_id;localStorage.setItem("apesPokdengRealMatch",currentMatchId);
-   msg(d.result.status==="active"?"เริ่มเกมแล้ว! ถึงตาใครให้ดูสถานะที่นั่งด้านล่าง":"หักเดิมพันและจองที่นั่งแล้ว กำลังรอผู้เล่นคนที่ 2");
+   msg(d.result.status==="active"?"โต๊ะเต็ม 6 คนแล้ว เริ่มเกมอัตโนมัติ!":"จองที่นั่งแล้ว • รอผู้เล่นเพิ่ม หรือให้ผู้เล่นในโต๊ะกดเริ่มเมื่อครบ 2 คน");
    await loadState();await loadLobby();startPolling();
   }catch(e){msg(translate(e.message),true);}
  }
@@ -637,16 +644,21 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   const isPok=my?.hand_info?.type==="pok"&&(my.card_count||0)===2;
   const isTurn=m.status==="active"&&!!my&&m.current_turn===my.seat_no&&!my.stood;
   const seats=d.players.map(p=>{
-   const cards=p.hand? p.hand.map(cardHTML).join("") : Array.from({length:p.card_count||2},()=>'<div class="real-card back"></div>').join("");
-   const result=m.status==="completed"?(p.place_no?"อันดับ "+p.place_no+" • รับ "+money(p.payout_gold)+" Gold":"ไม่ได้รับรางวัล"):(p.stood?"พอแล้ว":"กำลังเล่น");
+   const cards=p.hand ? p.hand.map(cardHTML).join("") : (m.status==="waiting" ? "" : Array.from({length:Math.max(2,p.card_count||0)},()=>'<div class="real-card back"></div>').join(""));
+   const result=m.status==="waiting"?"รอเริ่มเกม":m.status==="completed"?(p.place_no?"อันดับ "+p.place_no+" • รับ "+money(p.payout_gold)+" Gold":"ไม่ได้รับรางวัล"):(p.stood?"พอแล้ว":"กำลังเล่น");
    const roles=[];const web=playerInsignias?.web?.get(p.user_id);if(web)roles.push(web);roles.push(...(playerInsignias?.trophies?.get(p.user_id)||[]));
    return '<div class="real-seat '+(p.is_me?"mine":"")+'"><b>ที่นั่ง '+p.seat_no+(p.is_me?" • คุณ":"")+'</b><div>'+esc(p.display_name)+(window.apesInsignia?.htmlBadges(roles)||"")+'</div><div class="real-cards">'+cards+'</div><small>'+esc(result)+'</small></div>';
   }).join("");
-  let status=m.status==="waiting"?"กำลังรอผู้เล่นคนที่ 2":m.status==="active"?"กำลังแข่งขัน":m.status==="completed"?"จบการแข่งขันแล้ว":m.status==="expired"?"ห้องหมดเวลารอและคืนเดิมพันแล้ว":m.status;
+  let status=m.status==="waiting"?"รอเริ่มเกม • ผู้เล่นสามารถกดเริ่มได้เมื่อมีอย่างน้อย 2 คน":m.status==="active"?"กำลังแข่งขัน":m.status==="completed"?"จบการแข่งขันแล้ว":m.status==="expired"?"ห้องหมดเวลารอและคืนเดิมพันแล้ว":m.status;
   let controls="";
+  if(m.status==="waiting"){
+    const waitingCount=(d.players||[]).length;
+    controls='<div class="real-controls"><button class="real-action" id="realStart" '+(waitingCount>=2?"":"disabled")+'>เริ่มเกม ('+waitingCount+'/6 ที่นั่ง)</button></div>';
+  }
   if(m.status==="active")controls='<div class="real-controls"><button class="real-action" id="realDraw" '+(!isTurn||isPok||!my||my.card_count>=3?"disabled":"")+' >จั่วไพ่</button><button class="real-secondary" id="realStand" '+(!isTurn?"disabled":"")+' >'+(isPok?"ยืนยันป๊อก 8/9":"พอ")+'</button></div>';
   if(m.status==="completed"||m.status==="expired")controls='<div class="real-results"><b>กองกลางสุทธิ '+money(m.net_pool)+' Gold</b> • ค่าธรรมเนียม '+money(m.fee_gold)+' Gold<br>ผลการแข่งขันแสดงตามอันดับด้านบน</div><div class="real-controls"><button class="real-secondary" id="realBack">กลับไปเลือกห้อง</button></div>';
-  $("realCurrentMatch").innerHTML='<div class="real-match"><div class="real-info"><b>ห้อง '+esc(m.room_key.toUpperCase())+' • เดิมพัน '+money(m.stake)+' Gold/คน</b><span>'+esc(status)+' • '+m.player_count+'/4 คน</span></div><div class="note">กองกลาง '+money(m.gross_pool)+' Gold • หลังหักค่าธรรมเนียม '+money(m.net_pool)+' Gold</div><div class="real-seats">'+seats+'</div><div class="note">'+(m.status==="active"?(isTurn?(isPok?"คุณได้ป๊อก 8/9 • ยืนยันเพื่อหยุดรอบนี้":"ถึงตาคุณเลือกจั่วหรือพอ"):"รอผู้เล่นที่ถึงตาเลือก"):"")+'</div>'+controls+'</div>';
+  $("realCurrentMatch").innerHTML='<div class="real-match"><div class="real-info"><b>ห้อง '+esc(m.room_key.toUpperCase())+' • เดิมพัน '+money(m.stake)+' Gold/คน</b><span>'+esc(status)+' • '+m.player_count+'/6 คน</span></div><div class="note">กองกลาง '+money(m.gross_pool)+' Gold • หลังหักค่าธรรมเนียม '+money(m.net_pool)+' Gold</div><div class="real-seats">'+seats+'</div><div class="note">'+(m.status==="active"?(isTurn?(isPok?"คุณได้ป๊อก 8/9 • ยืนยันเพื่อหยุดรอบนี้":"ถึงตาคุณเลือกจั่วหรือพอ"):"รอผู้เล่นที่ถึงตาเลือก"):"")+'</div>'+controls+'</div>';
+  if($("realStart"))$("realStart").onclick=()=>startMatch();
   if($("realDraw"))$("realDraw").onclick=()=>play("draw");
   if($("realStand"))$("realStand").onclick=()=>play("stand");
   if($("realBack"))$("realBack").onclick=()=>{currentMatchId="";localStorage.removeItem("apesPokdengRealMatch");$("realCurrentMatch").innerHTML="";loadLobby();};
@@ -656,6 +668,14 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   if(!currentMatchId)return;
   try{const d=await call("state",{match_id:currentMatchId});await renderState(d);}
   catch(e){if(e.message==="match_not_found"||e.message==="player_not_in_match"){currentMatchId="";localStorage.removeItem("apesPokdengRealMatch");stopPolling();}else msg(translate(e.message),true);}
+ }
+ async function startMatch(){
+  try{
+   await call("start",{match_id:currentMatchId});
+   msg("เริ่มการแข่งขันแล้ว! ตรวจสอบลำดับที่นั่งและรอถึงตาของคุณ");
+   await loadState();
+   await loadLobby();
+  }catch(e){msg(translate(e.message),true);await loadState();}
  }
  async function play(action){
   try{await call("play",{match_id:currentMatchId,game_action:action});await loadState();}
