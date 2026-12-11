@@ -22,7 +22,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.room{border:1px solid #4a6078;border-radius:13px;padding:15px;background:#0d1a2a;text-align:center}.room strong{display:block;font-size:26px;color:var(--gold);margin:5px}.room small{color:var(--muted)}.room button{margin-top:10px;width:100%;padding:10px;border:1px solid #52677e;border-radius:8px;background:#26384e;color:#aab8c8;font-weight:800}
 .table{background:radial-gradient(ellipse at center,#17613f,#0b3a2b 65%,#08251d);border:8px solid #583c27;border-radius:25px;padding:clamp(14px,3vw,25px);box-shadow:inset 0 0 0 2px #b28a55,0 15px 35px #0005}
 .seat{min-height:128px;text-align:center;padding:8px}.seat-label{font-size:12px;color:#d2e9dc;font-weight:800;letter-spacing:1px}.cards{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;min-height:98px;margin:10px 0}
-.card{width:67px;height:94px;background:#fff;border-radius:9px;color:#182334;box-shadow:0 5px 12px #0005;display:flex;flex-direction:column;justify-content:space-between;padding:7px;font-weight:900;text-align:left;backface-visibility:hidden}.card.red{color:#d83242}.card .rank{font-size:22px}.card .suit{font-size:23px;align-self:flex-end}.deal-in-progress .card{visibility:hidden!important}.deal-flight-card{isolation:isolate;contain:paint}.card.back{background-color:#211707;background-image:url("assets/apes-monkey.svg"),repeating-linear-gradient(45deg,#4a3517 0 5px,#2a1e0d 5px 7px);background-size:58% 58%,12px 12px;background-position:center;background-repeat:no-repeat,repeat;border:3px solid #e7c875;box-shadow:inset 0 0 0 2px #f8e7b455,0 5px 12px #0005}
+.card{width:67px;height:94px;background:#fff;border-radius:9px;color:#182334;box-shadow:0 5px 12px #0005;display:flex;flex-direction:column;justify-content:space-between;padding:7px;font-weight:900;text-align:left;backface-visibility:hidden}.card.red{color:#d83242}.card .rank{font-size:22px}.card .suit{font-size:23px;align-self:flex-end}.deal-in-progress .card{visibility:hidden!important}.deal-flight-card{isolation:isolate;contain:paint}.card.back{background-color:#123b30;background-image:url("assets/apes-monkey.svg"),repeating-linear-gradient(45deg,#174a3b 0 5px,#1d5946 5px 7px);background-size:58% 58%,12px 12px;background-position:center;background-repeat:no-repeat,repeat;border:3px solid #e7c875;box-shadow:inset 0 0 0 2px #f8e7b455,0 5px 12px #0005}
 
 .score{font-size:13px;color:#e6f5ec}.score b{font-size:22px;color:var(--gold);margin-left:5px}
 .middle{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;color:#d2e9dc;font-size:12px;border-top:1px solid #ffffff25;border-bottom:1px solid #ffffff25;padding:9px}
@@ -103,11 +103,11 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .practice-wallet{align-items:center}
 .system-dealer-note{font-size:10px;color:#d7eadf;letter-spacing:.2px;white-space:nowrap}.middle b{font-size:12px;letter-spacing:.5px}@media(max-width:650px){.system-dealer-note{width:100%;text-align:center}}
 .deck-launch{position:absolute;left:50%;top:50%;width:34px;height:47px;transform:translate(-50%,-50%);pointer-events:none;z-index:4;filter:drop-shadow(0 5px 7px #0009)}
-.deck-launch::before,.deck-launch::after{content:"";position:absolute;inset:0;border:2px solid #e7c875;border-radius:5px;background-color:#211707;background-image:repeating-linear-gradient(45deg,#4a3517 0 5px,#2a1e0d 5px 7px);background-size:12px 12px;box-shadow:inset 0 0 0 2px #f8e7b455}
+.deck-launch::before,.deck-launch::after{content:"";position:absolute;inset:0;border:2px solid #e7c875;border-radius:5px;background-color:#123b30;background-image:repeating-linear-gradient(45deg,#174a3b 0 5px,#1d5946 5px 7px);background-size:12px 12px;box-shadow:inset 0 0 0 2px #f8e7b455}
 .deck-launch::before{transform:translate(-4px,-3px) rotate(-9deg)}
-.deck-launch::after{transform:translate(3px,1px) rotate(8deg);background:repeating-linear-gradient(45deg,#4a3517 0 5px,#2a1e0d 5px 7px)}
+.deck-launch::after{transform:translate(3px,1px) rotate(8deg);background:repeating-linear-gradient(45deg,#174a3b 0 5px,#1d5946 5px 7px)}
 .deck-launch{width:50px;height:68px;filter:drop-shadow(0 0 16px #8fe8ff99) drop-shadow(0 10px 12px #000c);animation:deckPulse 2.4s ease-in-out infinite}
-.deck-launch{background-color:#211707;background-image:url("assets/apes-monkey.svg"),repeating-linear-gradient(45deg,#4a3517 0 5px,#2a1e0d 5px 7px);background-size:58% 58%,12px 12px;background-position:center;background-repeat:no-repeat,repeat;border:3px solid #e7c875;border-radius:6px;box-shadow:0 2px 0 #211707,0 4px 0 #e7c875,0 6px 0 #211707,0 8px 0 #e7c875,0 10px 0 #0009,inset 0 0 0 2px #f8e7b455}
+.deck-launch{background-color:#123b30;background-image:url("assets/apes-monkey.svg"),repeating-linear-gradient(45deg,#174a3b 0 5px,#1d5946 5px 7px);background-size:58% 58%,12px 12px;background-position:center;background-repeat:no-repeat,repeat;border:3px solid #e7c875;border-radius:6px;box-shadow:0 2px 0 #123b30,0 4px 0 #e7c875,0 6px 0 #123b30,0 8px 0 #e7c875,0 10px 0 #0009,inset 0 0 0 2px #f8e7b455}
 .deck-launch.deck-flick{animation:deckKick .38s ease-out 1}@keyframes deckKick{0%{transform:translate(-50%,-50%) scale(1) rotate(0)}35%{transform:translate(-50%,-56%) scale(1.12) rotate(-5deg)}100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}\n@keyframes deckPulse{0%,100%{filter:drop-shadow(0 0 9px #8fe8ff55) drop-shadow(0 10px 12px #000c)}50%{filter:drop-shadow(0 0 20px #8fe8ffcc) drop-shadow(0 10px 14px #000c)}}
 .deck-launch::before,.deck-launch::after{border:2px solid #f8edce;box-shadow:inset 0 0 0 2px #ffffff35,0 0 8px #8fe8ff55}
 .cards{perspective:900px}
@@ -118,7 +118,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 @media(prefers-reduced-motion:reduce){.card.dealing{animation:none;opacity:1;transform:none}.card.dealing::after{display:none}}
 
 
-.test-login{display:grid;grid-template-columns:1fr;gap:8px;max-width:420px}.test-login label{font-size:12px;color:var(--muted);font-weight:800}.test-login input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#0b1728;color:#fff;margin-bottom:5px}.test-login button{margin-top:5px}.test-wallet{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#0b2a20;border:1px solid #238a59;border-radius:12px;padding:13px;margin:12px 0}.test-wallet strong{font-size:24px;color:#67efa5}.test-wallet button{padding:8px 12px}.test-room-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.test-room{display:grid;gap:7px;text-align:center;padding:14px 10px;background:#0d1a2a;border:1px solid #315844;border-radius:12px}.test-room b{font-size:12px;color:#9bf0c0}.test-room strong{font-size:24px;color:#67efa5}.test-room small{color:var(--muted)}.test-room button{padding:9px 7px;font-size:12px}.test-waiting,.test-match{margin-top:14px;padding:14px;border:1px solid #365a48;border-radius:13px;background:#0d1d1a}.test-match-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#9bf0c0}.test-seats{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-top:15px;text-align:center}.test-seats>div>small{color:#dcefe5;font-weight:800}.test-vs{font-weight:900;color:#ffd16e}.test-cards{display:flex;justify-content:center;gap:6px;min-height:76px;margin:9px 0}.test-card{width:48px;height:68px;border-radius:7px;background:#fff;color:#182334;padding:6px;display:flex;flex-direction:column;justify-content:space-between;font-weight:900;box-shadow:0 4px 10px #0005}.test-card.red{color:#d83242}.test-card strong{font-size:19px}.test-card span{align-self:flex-end;font-size:19px}.test-card.back{background-color:#211707;background-image:url("assets/apes-monkey.svg"),repeating-linear-gradient(45deg,#4a3517 0 5px,#2a1e0d 5px 7px);background-size:58% 58%,10px 10px;background-position:center;background-repeat:no-repeat,repeat;border:2px solid #e7c875;box-shadow:inset 0 0 0 2px #f8e7b455}.test-match .actions{margin-top:10px}.test-match .actions button{min-width:135px}@media(max-width:650px){.test-room-grid{grid-template-columns:1fr}.test-seats{gap:5px}.test-card{width:42px;height:61px}}
+.test-login{display:grid;grid-template-columns:1fr;gap:8px;max-width:420px}.test-login label{font-size:12px;color:var(--muted);font-weight:800}.test-login input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#0b1728;color:#fff;margin-bottom:5px}.test-login button{margin-top:5px}.test-wallet{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#0b2a20;border:1px solid #238a59;border-radius:12px;padding:13px;margin:12px 0}.test-wallet strong{font-size:24px;color:#67efa5}.test-wallet button{padding:8px 12px}.test-room-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.test-room{display:grid;gap:7px;text-align:center;padding:14px 10px;background:#0d1a2a;border:1px solid #315844;border-radius:12px}.test-room b{font-size:12px;color:#9bf0c0}.test-room strong{font-size:24px;color:#67efa5}.test-room small{color:var(--muted)}.test-room button{padding:9px 7px;font-size:12px}.test-waiting,.test-match{margin-top:14px;padding:14px;border:1px solid #365a48;border-radius:13px;background:#0d1d1a}.test-match-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#9bf0c0}.test-seats{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-top:15px;text-align:center}.test-seats>div>small{color:#dcefe5;font-weight:800}.test-vs{font-weight:900;color:#ffd16e}.test-cards{display:flex;justify-content:center;gap:6px;min-height:76px;margin:9px 0}.test-card{width:48px;height:68px;border-radius:7px;background:#fff;color:#182334;padding:6px;display:flex;flex-direction:column;justify-content:space-between;font-weight:900;box-shadow:0 4px 10px #0005}.test-card.red{color:#d83242}.test-card strong{font-size:19px}.test-card span{align-self:flex-end;font-size:19px}.test-card.back{background-color:#123b30;background-image:url("assets/apes-monkey.svg"),repeating-linear-gradient(45deg,#174a3b 0 5px,#1d5946 5px 7px);background-size:58% 58%,10px 10px;background-position:center;background-repeat:no-repeat,repeat;border:2px solid #e7c875;box-shadow:inset 0 0 0 2px #f8e7b455}.test-match .actions{margin-top:10px}.test-match .actions button{min-width:135px}@media(max-width:650px){.test-room-grid{grid-template-columns:1fr}.test-seats{gap:5px}.test-card{width:42px;height:61px}}
 
 .real-rooms{border:1px solid #8b6b31;background:linear-gradient(145deg,#2a261b,#111e30)}
 .real-kicker{color:#ffd16e;font-size:11px;font-weight:900;letter-spacing:2px}
@@ -148,7 +148,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .real-seat.mine{border-color:#ffd16e;box-shadow:0 0 0 1px #ffd16e44}
 .real-cards{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
 .real-card{width:42px;height:60px;border-radius:6px;background:#f8f4e9;color:#182334;display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:900;font-size:17px;box-shadow:0 3px 8px #0005}
-.real-card.red{color:#c62b3a}.real-card.back{background-color:#211707;background-image:url("assets/apes-monkey.svg"),repeating-linear-gradient(45deg,#4a3517 0 5px,#2a1e0d 5px 7px);background-size:58% 58%,10px 10px;background-position:center;background-repeat:no-repeat,repeat;border:2px solid #e7c875;box-shadow:inset 0 0 0 2px #f8e7b455}
+.real-card.red{color:#c62b3a}.real-card.back{background-color:#123b30;background-image:url("assets/apes-monkey.svg"),repeating-linear-gradient(45deg,#174a3b 0 5px,#1d5946 5px 7px);background-size:58% 58%,10px 10px;background-position:center;background-repeat:no-repeat,repeat;border:2px solid #e7c875;box-shadow:inset 0 0 0 2px #f8e7b455}
 .real-card small{font-size:12px}.real-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .real-results{margin-top:12px;line-height:1.8}
 @media(max-width:760px){.real-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.real-seats{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1137,6 +1137,119 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
   .real-friend-pending{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid #ffffff1c;padding:8px 0;font-size:13px}
   @media(max-width:420px){.real-friend-modal-card{padding:14px}.real-invite-card{align-items:flex-start}}
 </style>
+
+<style id="apes-pokdeng-hidden-realm-theme">
+/* Hidden Realm page chrome only. The casino table and in-game cards deliberately
+   retain their vivid green felt and original deck artwork. */
+html body[data-apes-theme="realm-gold"]{
+ background:radial-gradient(ellipse at 50% -12%,rgba(186,132,39,.2),transparent 42%),#100b05!important;
+ color:#fff5dc!important;
+}
+html body[data-apes-theme="realm-gold"] header{
+ background:linear-gradient(110deg,#1b1308,#100b05)!important;
+ border-bottom:1px solid rgba(232,190,100,.3)!important;
+}
+html body[data-apes-theme="realm-gold"] a,
+html body[data-apes-theme="realm-gold"] .brand,
+html body[data-apes-theme="realm-gold"] .kicker,
+html body[data-apes-theme="realm-gold"] .real-kicker,
+html body[data-apes-theme="realm-gold"] h1 span{
+ color:#f4cf78!important;
+}
+html body[data-apes-theme="realm-gold"] .brand span{color:#fff0c1!important}
+html body[data-apes-theme="realm-gold"] .nav a{color:#c5ae7d!important}
+html body[data-apes-theme="realm-gold"] .nav a:hover{color:#ffe7a6!important}
+html body[data-apes-theme="realm-gold"] main>section.hero>p{color:#c5ae7d!important}
+
+/* Lobby, entry and rules panels: dark bronze surfaces with gold trim. */
+html body[data-apes-theme="realm-gold"] #realRoomsPanel,
+html body[data-apes-theme="realm-gold"] #practiceEntryPanel,
+html body[data-apes-theme="realm-gold"] #practiceRoomPanel>.practice-wallet,
+html body[data-apes-theme="realm-gold"] #practiceRoomPanel>.panel:not(.casino-game-panel){
+ background:linear-gradient(145deg,#30220f,#171006)!important;
+ border-color:rgba(232,190,100,.34)!important;
+ color:#fff5dc!important;
+ box-shadow:0 15px 35px #0006!important;
+}
+html body[data-apes-theme="realm-gold"] #realRoomsPanel>h2,
+html body[data-apes-theme="realm-gold"] #practiceEntryPanel>h2,
+html body[data-apes-theme="realm-gold"] #practiceRoomPanel>.panel:not(.casino-game-panel) h2,
+html body[data-apes-theme="realm-gold"] #practiceRoomPanel>.practice-wallet strong{
+ color:#ffe7a6!important;
+}
+html body[data-apes-theme="realm-gold"] #realRoomsPanel>p,
+html body[data-apes-theme="realm-gold"] #practiceEntryPanel>p,
+html body[data-apes-theme="realm-gold"] #practiceRoomPanel>.panel:not(.casino-game-panel) p,
+html body[data-apes-theme="realm-gold"] #practiceRoomPanel>.practice-wallet .note{
+ color:#c5ae7d!important;
+}
+
+/* Room selection cards, login and lobby controls only. */
+html body[data-apes-theme="realm-gold"] #realRoomList>.real-room{
+ background:linear-gradient(145deg,#38280e,#1d1609)!important;
+ border-color:rgba(232,190,100,.34)!important;
+ color:#fff5dc!important;
+}
+html body[data-apes-theme="realm-gold"] #realRoomList>.real-room h3,
+html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-balance{
+ color:#ffe7a6!important;
+}
+html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-auth button,
+html body[data-apes-theme="realm-gold"] #realRoomList>.real-room button:not(:disabled),
+html body[data-apes-theme="realm-gold"] #practiceEntryPanel .real-action,
+html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-action{
+ background:linear-gradient(135deg,#ffe9a6,#c58a22)!important;
+ border:1px solid #e7bd62!important;color:#261805!important;
+}
+html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-secondary,
+html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-observe-button{
+ background:linear-gradient(145deg,#30220f,#1b1308)!important;
+ border:1px solid rgba(232,190,100,.42)!important;color:#ffe7a6!important;
+}
+html body[data-apes-theme="realm-gold"] #realRoomsPanel input,
+html body[data-apes-theme="realm-gold"] #realRoomsPanel textarea,
+html body[data-apes-theme="realm-gold"] #realRoomsPanel select{
+ background:#130e07!important;border-color:rgba(232,190,100,.42)!important;color:#fff5dc!important;
+}
+html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-message,
+html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-friend-modal-card{
+ background:linear-gradient(145deg,#30220f,#171006)!important;
+ border-color:rgba(232,190,100,.34)!important;color:#fff5dc!important;
+}
+html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-friend-option{
+ background:#211707!important;border-color:rgba(232,190,100,.25)!important;color:#fff5dc!important;
+}
+
+/* Age gate follows the realm; this does not touch the playable table. */
+html body[data-apes-theme="realm-gold"] .apes-age-gate{
+ background:rgba(10,7,3,.985)!important;
+}
+html body[data-apes-theme="realm-gold"] .apes-age-gate-card{
+ background:linear-gradient(145deg,#30220f,#100b05)!important;
+ border-color:rgba(232,190,100,.42)!important;color:#fff5dc!important;
+}
+html body[data-apes-theme="realm-gold"] .apes-age-gate-mark,
+html body[data-apes-theme="realm-gold"] .apes-age-gate-card h1{color:#ffe7a6!important}
+html body[data-apes-theme="realm-gold"] .apes-age-gate-card p,
+html body[data-apes-theme="realm-gold"] .apes-age-gate-card small{color:#c5ae7d!important}
+html body[data-apes-theme="realm-gold"] .apes-age-gate-actions a,
+html body[data-apes-theme="realm-gold"] .apes-age-gate-actions button{
+ background:#211707!important;border-color:rgba(232,190,100,.34)!important;color:#ffe7a6!important;
+}
+html body[data-apes-theme="realm-gold"] .apes-age-gate-actions a#apesPokdengAgeLogin{
+ background:linear-gradient(135deg,#ffe9a6,#c58a22)!important;color:#261805!important;border:0!important;
+}
+
+/* Keep the main practice table lively: green felt, green card backs, gold trim. */
+html body[data-apes-theme="realm-gold"] .table.casino-room-table .casino-oval,
+html body[data-apes-theme="realm-gold"] .table.casino-style-table .casino-oval,
+html body[data-apes-theme="realm-gold"] .casino-table-shell .casino-oval{
+ background:
+  radial-gradient(ellipse at 50% 45%,#33734a 0,#165b37 58%,#0a3926 100%),
+  repeating-linear-gradient(18deg,#ffffff07 0 1px,transparent 1px 8px)!important;
+}
+</style>
+
 </head>
 <body data-apes-theme="realm-gold" data-apes-crown-zone="hidden-realm" data-apes-age-gate="launch-script">
 <div id="apesPokdengAgeGate" class="apes-age-gate" role="dialog" aria-modal="true" aria-labelledby="apesPokdengAgeTitle">
@@ -1448,7 +1561,7 @@ function animateDealerToss(mode=true){
    "position:fixed","left:"+(sx-r.width/2)+"px","top:"+(sy-r.height/2)+"px",
    "width:"+r.width+"px","height:"+r.height+"px","box-sizing:border-box","margin:0",
    "z-index:99999","pointer-events:none","padding:0","overflow:hidden",
-   "background-color:#211707","background-image:url(assets/apes-monkey.svg),repeating-linear-gradient(45deg,#4a3517 0 5px,#2a1e0d 5px 7px)",
+   "background-color:#123b30","background-image:url(assets/apes-monkey.svg),repeating-linear-gradient(45deg,#174a3b 0 5px,#1d5946 5px 7px)",
    "background-size:58% 58%,12px 12px","background-position:center","background-repeat:no-repeat,repeat",
    "border:3px solid #e7c875","border-radius:7px",
    "box-shadow:inset 0 0 0 2px #f8e7b455,0 5px 12px #0005",
@@ -2134,179 +2247,5 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
 
 
 <script src="assets/apes-seasonal-theme.js?v=1"></script>
-
-<style id="apes-pokdeng-hidden-realm-theme">
-:root{
- --realm-bg:#100b05;--realm-bg-glow:rgba(186,132,39,.22);
- --realm-panel:#211707;--realm-panel-raised:#30220d;--realm-panel-soft:#1a1208;
- --realm-text:#fff5dc;--realm-muted:#c5ae7d;--realm-gold:#f4cf78;
- --realm-gold-bright:#ffe7a6;--realm-gold-deep:#9c6718;--realm-gold-ink:#261805;
- --realm-border:rgba(232,190,100,.24);--realm-border-strong:rgba(232,190,100,.42);
- --realm-button:linear-gradient(135deg,#ffe9a6,#c58a22);
-}
-body[data-apes-theme="realm-gold"]{
- color-scheme:dark;--bg:var(--realm-bg);--panel:var(--realm-panel);--panel2:var(--realm-panel-raised);
- --green:var(--realm-gold);--green2:var(--realm-gold-deep);--gold:var(--realm-gold-bright);
- --text:var(--realm-text);--muted:var(--realm-muted);--line:var(--realm-border);
- background:radial-gradient(ellipse at 50% -12%,var(--realm-bg-glow),transparent 42%),var(--realm-bg)!important;
- color:var(--realm-text)!important;
-}
-body[data-apes-theme="realm-gold"] a{color:var(--realm-gold)!important}
-body[data-apes-theme="realm-gold"] header{
- background:var(--realm-panel-soft)!important;border-color:var(--realm-border)!important;
-}
-body[data-apes-theme="realm-gold"] .brand,
-body[data-apes-theme="realm-gold"] .kicker,
-body[data-apes-theme="realm-gold"] .real-kicker,
-body[data-apes-theme="realm-gold"] h1 span{color:var(--realm-gold)!important}
-body[data-apes-theme="realm-gold"] .nav a{color:var(--realm-muted)!important}
-body[data-apes-theme="realm-gold"] .nav a:hover{color:var(--realm-gold-bright)!important}
-body[data-apes-theme="realm-gold"] .panel,
-body[data-apes-theme="realm-gold"] .room,
-body[data-apes-theme="realm-gold"] .rule,
-body[data-apes-theme="realm-gold"] .real-rooms,
-body[data-apes-theme="realm-gold"] .real-room,
-body[data-apes-theme="realm-gold"] .real-chat-panel,
-body[data-apes-theme="realm-gold"] .real-friend-option{
- background:linear-gradient(145deg,var(--realm-panel-raised),var(--realm-panel))!important;
- border-color:var(--realm-border)!important;color:var(--realm-text)!important;
-}
-body[data-apes-theme="realm-gold"] .room strong,
-body[data-apes-theme="realm-gold"] .rule b,
-body[data-apes-theme="realm-gold"] .real-room h3{color:var(--realm-gold-bright)!important}
-body[data-apes-theme="realm-gold"] .room button,
-body[data-apes-theme="realm-gold"] .btn.secondary,
-body[data-apes-theme="realm-gold"] .real-observe-button{
- background:linear-gradient(145deg,#30220f,#1b1308)!important;
- border-color:var(--realm-border-strong)!important;color:var(--realm-gold-bright)!important;
-}
-body[data-apes-theme="realm-gold"] .btn:not(.secondary),
-body[data-apes-theme="realm-gold"] .casino-stand-btn,
-body[data-apes-theme="realm-gold"] .test-room button,
-body[data-apes-theme="realm-gold"] .real-room-choice-actions button,
-body[data-apes-theme="realm-gold"] .real-chat-compose button,
-body[data-apes-theme="realm-gold"] .apes-age-gate-actions a#apesPokdengAgeLogin{
- background:var(--realm-button)!important;border-color:var(--realm-gold)!important;
- color:var(--realm-gold-ink)!important;
-}
-body[data-apes-theme="realm-gold"] .status.good,
-body[data-apes-theme="realm-gold"] .practice-balance,
-body[data-apes-theme="realm-gold"] .test-wallet strong,
-body[data-apes-theme="realm-gold"] .test-room b,
-body[data-apes-theme="realm-gold"] .test-room strong,
-body[data-apes-theme="realm-gold"] .test-match-head,
-body[data-apes-theme="realm-gold"] .practice-starting strong,
-body[data-apes-theme="realm-gold"] .deck-counter strong,
-body[data-apes-theme="realm-gold"] .system-bank-copy strong,
-body[data-apes-theme="realm-gold"] .dealer-copy strong,
-body[data-apes-theme="realm-gold"] .real-online-mark{color:var(--realm-gold-bright)!important}
-body[data-apes-theme="realm-gold"] .seat-label,
-body[data-apes-theme="realm-gold"] .score,
-body[data-apes-theme="realm-gold"] .middle,
-body[data-apes-theme="realm-gold"] .system-dealer-note,
-body[data-apes-theme="realm-gold"] .dealer-copy span,
-body[data-apes-theme="realm-gold"] .audio-label,
-body[data-apes-theme="realm-gold"] .deck-counter small,
-body[data-apes-theme="realm-gold"] .casino-dealer-caption small,
-body[data-apes-theme="realm-gold"] .casino-pot small,
-body[data-apes-theme="realm-gold"] .casino-seat .score,
-body[data-apes-theme="realm-gold"] .casino-table-shell .real-info span,
-body[data-apes-theme="realm-gold"] .casino-table-shell .real-seat small{color:var(--realm-muted)!important}
-body[data-apes-theme="realm-gold"] .table{
- background:radial-gradient(ellipse at center,#493316 0,#2b1e0d 64%,#160f07 100%)!important;
- border-color:#6d4c20!important;box-shadow:inset 0 0 0 2px #d1b273,0 15px 35px #0008!important;
-}
-body[data-apes-theme="realm-gold"] .table.casino-room-table,
-body[data-apes-theme="realm-gold"] .casino-table-shell{
- background:radial-gradient(ellipse at 50% 45%,#271b0b 0,#171006 62%,#0d0904 100%)!important;
- border-color:#785727!important;
-}
-body[data-apes-theme="realm-gold"] .table.casino-room-table .casino-oval,
-body[data-apes-theme="realm-gold"] .table.casino-style-table .casino-oval,
-body[data-apes-theme="realm-gold"] .casino-table-shell .casino-oval{
- background:radial-gradient(ellipse at 50% 44%,#503918 0,#30210e 58%,#191006 100%)!important;
- border-color:#765322!important;
- box-shadow:inset 0 0 0 3px #d8bc7c,inset 0 0 0 6px #4d3517,inset 0 0 48px #000b,0 9px 25px #000b!important;
-}
-body[data-apes-theme="realm-gold"] .table.casino-room-table .casino-oval::after{color:var(--realm-gold-bright)!important}
-body[data-apes-theme="realm-gold"] .casino-seat,
-body[data-apes-theme="realm-gold"] .casino-table-shell .real-seat{
- background:linear-gradient(145deg,#352712f2,#1b1308f2 72%)!important;
- border-color:var(--realm-border-strong)!important;color:var(--realm-text)!important;
-}
-body[data-apes-theme="realm-gold"] .casino-control-bar,
-body[data-apes-theme="realm-gold"] .dealer-console,
-body[data-apes-theme="realm-gold"] .casino-dealer-caption,
-body[data-apes-theme="realm-gold"] .deck-counter,
-body[data-apes-theme="realm-gold"] .system-bank,
-body[data-apes-theme="realm-gold"] .casino-pot,
-body[data-apes-theme="realm-gold"] .real-observer-room-list,
-body[data-apes-theme="realm-gold"] .real-observer-pill,
-body[data-apes-theme="realm-gold"] .real-chat-message.mine,
-body[data-apes-theme="realm-gold"] .seat-bankroll,
-body[data-apes-theme="realm-gold"] .test-wallet,
-body[data-apes-theme="realm-gold"] .test-room,
-body[data-apes-theme="realm-gold"] .test-waiting,
-body[data-apes-theme="realm-gold"] .test-match{
- background:linear-gradient(145deg,#30220f,#171006)!important;
- border-color:var(--realm-border)!important;color:var(--realm-text)!important;
-}
-body[data-apes-theme="realm-gold"] .casino-deck-launch .deck-launch,
-body[data-apes-theme="realm-gold"] .card.back,
-body[data-apes-theme="realm-gold"] .test-card.back,
-body[data-apes-theme="realm-gold"] .real-card.back{
- background-color:#211707!important;
- background-image:url("assets/apes-monkey.svg"),repeating-linear-gradient(45deg,#4a3517 0 5px,#2a1e0d 5px 7px)!important;
- background-size:58% 58%,12px 12px!important;background-position:center!important;background-repeat:no-repeat,repeat!important;
- border-color:var(--realm-gold)!important;box-shadow:inset 0 0 0 2px #f8e7b455,0 5px 12px #0005!important;
-}
-body[data-apes-theme="realm-gold"] .deck-launch::before,
-body[data-apes-theme="realm-gold"] .deck-launch::after{
- background-color:#211707!important;
- background-image:repeating-linear-gradient(45deg,#4a3517 0 5px,#2a1e0d 5px 7px)!important;
- border-color:var(--realm-gold)!important;
-}
-body[data-apes-theme="realm-gold"] .deck-launch{box-shadow:0 2px 0 #211707,0 4px 0 var(--realm-gold-deep),0 6px 0 #211707,0 8px 0 var(--realm-gold-deep),0 10px 0 #0009!important}
-body[data-apes-theme="realm-gold"] .deck-counter-icon{filter:drop-shadow(0 0 5px rgba(226,183,83,.35))}
-body[data-apes-theme="realm-gold"] .dealer-avatar i{background:#1a1208!important;color:var(--realm-gold-bright)!important}
-body[data-apes-theme="realm-gold"] .dealer-copy small,
-body[data-apes-theme="realm-gold"] .dealer-light{color:var(--realm-gold)!important}
-body[data-apes-theme="realm-gold"] .dealer-light i{background:var(--realm-gold)!important;box-shadow:0 0 9px var(--realm-gold)!important}
-body[data-apes-theme="realm-gold"] .casino-stand-btn:hover,
-body[data-apes-theme="realm-gold"] .btn:not(.secondary):hover{filter:brightness(1.08)}
-body[data-apes-theme="realm-gold"] input,
-body[data-apes-theme="realm-gold"] select,
-body[data-apes-theme="realm-gold"] textarea{
- background-color:#130e07!important;border-color:var(--realm-border-strong)!important;color:var(--realm-text)!important;
-}
-body[data-apes-theme="realm-gold"] .apes-age-gate{background:rgba(10,7,3,.985)!important}
-body[data-apes-theme="realm-gold"] .apes-age-gate-card{
- background:linear-gradient(145deg,#30220f,#100b05)!important;
- border-color:var(--realm-border-strong)!important;color:var(--realm-text)!important;
-}
-body[data-apes-theme="realm-gold"] .apes-age-gate-card p,
-body[data-apes-theme="realm-gold"] .apes-age-gate-card small{color:var(--realm-muted)!important}
-body[data-apes-theme="realm-gold"] .apes-age-gate-mark,
-body[data-apes-theme="realm-gold"] .apes-age-gate-card h1{color:var(--realm-gold-bright)!important}
-body[data-apes-theme="realm-gold"] .apes-age-gate-actions a,
-body[data-apes-theme="realm-gold"] .apes-age-gate-actions button{
- background:var(--realm-panel-soft)!important;border-color:var(--realm-border)!important;color:var(--realm-gold-bright)!important;
-}
-body[data-apes-theme="realm-gold"] .real-chat-compose input{background:#130e07!important}
-@media(prefers-reduced-motion:reduce){body[data-apes-theme="realm-gold"] .casino-seat{transition:none}}
-
-body[data-apes-theme="realm-gold"] .countdown-chip{
- background:linear-gradient(135deg,#38280e,#1d1609)!important;border-color:var(--realm-border-strong)!important;color:var(--realm-gold-bright)!important;
-}
-body[data-apes-theme="realm-gold"] .practice-starting,
-body[data-apes-theme="realm-gold"] .test-seats>div>small,
-body[data-apes-theme="realm-gold"] .casino-revenue-inline small,
-body[data-apes-theme="realm-gold"] .casino-bottom-dock #gameStatus{color:var(--realm-muted)!important}
-body[data-apes-theme="realm-gold"] .seat-empty-mark,
-body[data-apes-theme="realm-gold"] .casino-table-shell .real-seat.is-empty .real-empty-mark{
- border-color:var(--realm-border-strong)!important;color:var(--realm-gold)!important;
-}
-</style>
-
 </body>
 </html>
