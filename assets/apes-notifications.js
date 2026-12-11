@@ -19,7 +19,7 @@
   let user = null, channel = null, notifications = [], open = false, refreshTimer = null, unreadTotal = 0;
   let soundEnabled = false, audioContext = null;
   try { soundEnabled = localStorage.getItem("apesNotificationSound") === "on"; } catch (_) {}
-  const soundButton = panel.querySelector(".apes-notification-sound");
+  let soundButton = null;
   function updateSoundButton() {
     soundButton.textContent = soundEnabled ? "🔊 ปิดเสียงแจ้งเตือน" : "🔇 เปิดเสียงแจ้งเตือน";
     soundButton.setAttribute("aria-pressed", String(soundEnabled));
@@ -63,6 +63,7 @@
     </div>
     <div class="apes-notification-list" aria-live="polite"><div class="apes-notification-empty">กำลังโหลด...</div></div>`;
   document.body.appendChild(panel);
+  soundButton = panel.querySelector(".apes-notification-sound");
 
   const badge = button.querySelector(".apes-notification-count");
   const list = panel.querySelector(".apes-notification-list");
