@@ -27,7 +27,7 @@
 .apes-notification-head b{font-size:14px;color:#f4ca58}
 .apes-notification-head small{font-size:10px;color:#91ad9c}
 .apes-notification-close{width:29px;height:29px;border:1px solid rgba(194,235,208,.15);border-radius:50%;background:#193725;color:#eafff1;font-size:19px}
-.apes-notification-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid rgba(194,235,208,.1)}
+.apes-notification-tools{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:7px;padding:9px 12px;border-bottom:1px solid rgba(194,235,208,.1)}
 .apes-notification-tools button{padding:7px 9px;border:1px solid rgba(244,202,88,.24);border-radius:8px;background:rgba(244,202,88,.08);color:#f4d987;font-size:9px;font-weight:800}
 .apes-notification-tools button:disabled{opacity:.55}
 .apes-notification-list{min-height:100px;overflow:auto;overscroll-behavior:contain}
