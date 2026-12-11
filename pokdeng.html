@@ -324,6 +324,33 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
  .casino-table-shell .real-seat.seat-pos-6{left:14%;bottom:15%}
 }
 
+
+/* Keep card faces and player labels upright for clear table reading */
+.practice-seats .seat-pos-1,.practice-seats .seat-pos-4,
+.practice-seats .seat-pos-5,.practice-seats .seat-pos-6,
+.casino-table-shell .real-seat.seat-pos-1,.casino-table-shell .real-seat.seat-pos-4,
+.casino-table-shell .real-seat.seat-pos-5,.casino-table-shell .real-seat.seat-pos-6{transform:none!important}
+.practice-seats .seat-pos-2{left:8%}.practice-seats .seat-pos-3{right:8%}
+.practice-seats .seat-pos-5{right:8%}.practice-seats .seat-pos-6{left:8%}
+.casino-table-shell .real-seat.seat-pos-2{left:8%}
+.casino-table-shell .real-seat.seat-pos-3{right:8%}
+.casino-table-shell .real-seat.seat-pos-5{right:8%}
+.casino-table-shell .real-seat.seat-pos-6{left:8%}
+@media(max-width:760px){
+ .table.casino-room-table>.dealer-console{width:48%}
+ .practice-seats .seat-pos-2{left:2%}.practice-seats .seat-pos-3{right:2%}
+ .practice-seats .seat-pos-5{right:16%}.practice-seats .seat-pos-6{left:16%}
+ .casino-table-shell .real-dealer-console{width:46%}
+ .casino-table-shell .real-seat.seat-pos-2{left:2%}
+ .casino-table-shell .real-seat.seat-pos-3{right:2%}
+ .casino-table-shell .real-seat.seat-pos-5{right:16%}
+ .casino-table-shell .real-seat.seat-pos-6{left:16%}
+}
+@media(max-width:420px){
+ .table.casino-room-table>.dealer-console{width:48%}
+ .casino-table-shell .real-dealer-console{width:48%}
+}
+
 </style>
 </head>
 <body data-apes-age-gate="launch-script">
@@ -391,7 +418,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">โต๊ะฝึก 6 ที่นั่ง • NEO AI 1 คน</h2><span id="roundNo" class="note">พร้อมเริ่มเกม</span></div>
 <div class="table casino-room-table" style="margin-top:14px"><div class="casino-oval" aria-hidden="true"></div>
 <div class="dealer-console" aria-live="polite">
- <div class="dealer-avatar" aria-hidden="true"><span>🤵🏻</span><i>♠</i></div>
+ <div class="dealer-avatar" aria-hidden="true"><span>👩🏻‍💼</span><i>♠</i></div>
  <div class="dealer-copy"><strong>APES SYSTEM DEALER</strong><span>เจ้ามือประจำโต๊ะ • ห้องทดสอบ Gold จำลอง • ไม่ใช้ Gold จริง</span><small id="dealerStatus">พร้อมให้บริการ • รอเริ่มเกม</small></div>
  <div class="dealer-light"><i></i> LIVE</div>
 </div>
@@ -847,7 +874,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   }
   if(m.status==="active")controls='<div class="real-controls"><button class="real-action" id="realDraw" '+(!isTurn||isPok||!my||my.card_count>=3?"disabled":"")+' >จั่วไพ่</button><button class="real-secondary" id="realStand" '+(!isTurn?"disabled":"")+' >'+(isPok?"ยืนยันป๊อก 8/9":"พอ")+'</button></div>';
   if(m.status==="completed"||m.status==="expired")controls='<div class="real-results"><b>กองกลางสุทธิ '+money(m.net_pool)+' Gold</b> • ค่าธรรมเนียม '+money(m.fee_gold)+' Gold<br>ผลการแข่งขันแสดงตามอันดับด้านบน</div><div class="real-controls"><button class="real-secondary" id="realBack">กลับไปเลือกห้อง</button></div>';
-  $("realCurrentMatch").innerHTML='<div class="real-match casino-table-shell"><div class="casino-oval" aria-hidden="true"></div><div class="real-info"><b>ห้อง '+esc(m.room_key.toUpperCase())+' • เดิมพัน '+money(m.stake)+' Gold/คน</b><span>'+esc(status)+' • '+m.player_count+'/6 คน</span></div><div class="real-pool-info">กองกลาง '+money(m.gross_pool)+' Gold • หลังหักค่าธรรมเนียม '+money(m.net_pool)+' Gold</div><div class="dealer-console real-dealer-console"><div class="dealer-avatar" aria-hidden="true"><span>🤵🏻</span><i>♠</i></div><div class="dealer-copy"><strong>APES SYSTEM DEALER</strong><span>เจ้ามือประจำโต๊ะ</span><small>แจกไพ่ตามลำดับที่นั่ง</small></div><div class="dealer-light"><i></i> LIVE</div></div><div class="casino-seats real-seats">'+seats+'</div><div class="note real-turn-note">'+(m.status==="active"?(isTurn?(isPok?"คุณได้ป๊อก 8/9 • ยืนยันเพื่อหยุดรอบนี้":"ถึงตาคุณเลือกจั่วหรือพอ"):"รอผู้เล่นที่ถึงตาเลือก"):"")+'</div>'+controls+'</div>';
+  $("realCurrentMatch").innerHTML='<div class="real-match casino-table-shell"><div class="casino-oval" aria-hidden="true"></div><div class="real-info"><b>ห้อง '+esc(m.room_key.toUpperCase())+' • เดิมพัน '+money(m.stake)+' Gold/คน</b><span>'+esc(status)+' • '+m.player_count+'/6 คน</span></div><div class="real-pool-info">กองกลาง '+money(m.gross_pool)+' Gold • หลังหักค่าธรรมเนียม '+money(m.net_pool)+' Gold</div><div class="dealer-console real-dealer-console"><div class="dealer-avatar" aria-hidden="true"><span>👩🏻‍💼</span><i>♠</i></div><div class="dealer-copy"><strong>APES SYSTEM DEALER</strong><span>เจ้ามือประจำโต๊ะ</span><small>แจกไพ่ตามลำดับที่นั่ง</small></div><div class="dealer-light"><i></i> LIVE</div></div><div class="casino-seats real-seats">'+seats+'</div><div class="note real-turn-note">'+(m.status==="active"?(isTurn?(isPok?"คุณได้ป๊อก 8/9 • ยืนยันเพื่อหยุดรอบนี้":"ถึงตาคุณเลือกจั่วหรือพอ"):"รอผู้เล่นที่ถึงตาเลือก"):"")+'</div>'+controls+'</div>';
   if($("realStart"))$("realStart").onclick=()=>startMatch();
   if($("realDraw"))$("realDraw").onclick=()=>play("draw");
   if($("realStand"))$("realStand").onclick=()=>play("stand");
