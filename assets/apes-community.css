@@ -876,3 +876,77 @@
   border-color:#e5e7e5!important;
   color:#171717!important;
 }
+
+
+/* APES ONE — BRIGHT TOPBAR
+   Keep the main site header light and clean without changing Hidden Realm. */
+body.apes-one-home .topbar,
+body.apes-one-home[data-apes-season] .topbar{
+  color:#274433!important;
+  background:linear-gradient(115deg,#ffffff 0%,#f7fbf8 52%,#edf5ef 100%)!important;
+  border-bottom:1px solid #dce8df!important;
+  box-shadow:0 8px 26px rgba(8,35,19,.10)!important;
+}
+body.apes-one-home .brand-word,
+body.apes-one-home[data-apes-season] .brand-word{
+  color:#173e2a!important;
+}
+body.apes-one-home .brand-word span,
+body.apes-one-home[data-apes-season] .brand-word span{
+  color:#23a66a!important;
+}
+body.apes-one-home .global-search{
+  border-color:#d9e5dc!important;
+  background:#ffffff!important;
+  color:#648071!important;
+  box-shadow:inset 0 1px 2px rgba(20,55,34,.035);
+}
+body.apes-one-home .global-search input{color:#263d2e!important}
+body.apes-one-home .global-search input::placeholder{color:#8a9b90!important}
+body.apes-one-home .coin-chip,
+body.apes-one-home[data-apes-season] .coin-chip,
+body.apes-one-home .profile-pill,
+body.apes-one-home[data-apes-season] .profile-pill,
+body.apes-one-home .icon-button{
+  border-color:#dce7df!important;
+  background:#ffffff!important;
+  color:#294635!important;
+  box-shadow:0 2px 7px rgba(24,62,39,.045);
+}
+body.apes-one-home .coin-chip small{color:#788b7e!important}
+body.apes-one-home .coin-chip b{color:#294635!important}
+body.apes-one-home .coin-chip.gold b{color:#a87809!important}
+body.apes-one-home .coin-chip.silver>span{color:#788994!important}
+body.apes-one-home .coin-chip.gold>span{color:#c18a13!important}
+body.apes-one-home .social-count-chip{
+  border-color:#dce7df!important;
+  background:#ffffff!important;
+  color:#294635!important;
+  box-shadow:0 2px 7px rgba(24,62,39,.045);
+}
+body.apes-one-home .social-count-chip b{color:#23764b!important}
+body.apes-one-home .social-count-chip small{color:#788b7e!important}
+body.apes-one-home .social-count-chip:hover{
+  border-color:#9bc8aa!important;
+  background:#eff8f1!important;
+}
+body.apes-one-home .profile-pill .profile-name{color:#294635!important}
+body.apes-one-home .profile-pill .chevron{color:#718779!important}
+body.apes-one-home .icon-button,
+body.apes-one-home .messenger-top-link,
+body.apes-one-home .apes-notifications-button{
+  border-color:#dce7df!important;
+  background:#ffffff!important;
+  color:#34704d!important;
+  box-shadow:0 2px 7px rgba(24,62,39,.045);
+}
+body.apes-one-home .icon-button:hover,
+body.apes-one-home .messenger-top-link:hover,
+body.apes-one-home .apes-notifications-button:hover,
+body.apes-one-home .apes-notifications-button[aria-expanded="true"]{
+  border-color:#9bc8aa!important;
+  background:#eff8f1!important;
+  color:#1d6840!important;
+  box-shadow:0 3px 12px rgba(35,115,70,.10)!important;
+}
+body.apes-one-home .messenger-top-link span{border-color:#ffffff!important}
