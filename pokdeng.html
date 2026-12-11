@@ -1611,7 +1611,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    $("realRoomList").innerHTML=orderedRooms.map(r=>{
     const fixed=r.fixed_stake==null?"กำหนดเดิมพันเอง":money(r.fixed_stake)+" Gold";
     if(r.room_key==="friends"){
-     return '<div class="real-room friend-room"><h3>👥 '+esc(r.title)+'</h3><p>โต๊ะส่วนตัวสำหรับเพื่อนที่เป็นสมาชิกแดนลับแลและออนไลน์อยู่ • สูงสุด 6 คน</p><button class="friend-create-btn" data-friend-create '+(d.wagering_enabled?"":"disabled")+'>สร้างห้อง</button></div>';
+     return '<div class="real-room friend-room"><h3>👥 '+esc(r.title)+'</h3><p>โต๊ะส่วนตัวสำหรับเพื่อนที่เป็นสมาชิกแดนลับแลและออนไลน์อยู่ • สูงสุด 6 คน</p><button class="friend-create-btn" data-friend-create '+(d.wagering_enabled?"":"disabled")+'>ห้องนัดเพื่อน</button></div>';
     }
     const label=r.room_key==="custom"?"ห้องกำหนดเดิมพัน":esc(r.title);
     return '<div class="real-room"><h3>'+label+'</h3><p>'+esc(fixed)+' ต่อคน • สูงสุด 6 คน</p><button data-room="'+esc(r.room_key)+'" '+(d.wagering_enabled?"":"disabled")+'>'+(d.wagering_enabled?"เข้าร่วมห้อง":"ปิดเดิมพันชั่วคราว")+'</button></div>';
