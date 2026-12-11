@@ -359,7 +359,11 @@ Deno.serve(async (req: Request) => {
       const { data: member, error: memberError } = await admin.from("pokdeng_real_players")
         .select("user_id").eq("match_id", matchId).eq("user_id", user.id).maybeSingle();
       if (memberError) throw memberError;
-      if (!member) return reply({ error: "player_not_in_match" }, 403);
+      const { data: observer, error: observerError } = await admin.from("pokdeng_real_observers")
+        .select("user_id").eq("match_id", matchId).eq("user_id", user.id)
+        .gt("last_seen", new Date(Date.now() - 45000).toISOString()).maybeSingle();
+      if (observerError) throw observerError;
+      if (!member && !(observer && observerRole.allowed)) return reply({ error: "player_not_in_match" }, 403);
       const { data: rows, error: chatError } = await admin.from("pokdeng_real_chat_messages")
         .select("id,user_id,message,created_at").eq("match_id", matchId)
         .order("created_at", { ascending: false }).limit(80);
