@@ -45,6 +45,7 @@
     element.dataset.apesTooltip = text;
     element.title = text;
     element.setAttribute("aria-label", text);
+    element.setAttribute("role", "button");
     element.tabIndex = 0;
     const toggle = event => {
       event?.stopPropagation?.();
