@@ -31,6 +31,11 @@
         keepalive: true
       });
       if (response.ok) lastPing = Date.now();
+      else if (response.status === 403) {
+        // Not an active Hidden Realm member: stop retrying until the page or session reloads.
+        if (timer) clearInterval(timer);
+        timer = null;
+      }
     } catch (_) {
       // Presence is best-effort; ordinary APES pages remain usable offline.
     } finally {
