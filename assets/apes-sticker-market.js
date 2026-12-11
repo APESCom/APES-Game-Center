@@ -85,7 +85,7 @@
     data.forEach(item=>{
       const wrap=make("div",""); wrap.style.cssText="background:#132b1c;border:1px solid #35533d;border-radius:12px;padding:8px;text-align:center";
       const img=document.createElement("img"); img.src=storageUrl(item.object_path); img.alt=item.sticker_name || pack.title; img.loading="lazy"; img.style.cssText="width:100%;aspect-ratio:1;object-fit:contain";
-      const link=make("a","","ดาวน์โหลด PNG"); link.href=img.src; link.download=(item.sticker_name || "apes-sticker")+".png"; link.style.cssText="display:block;padding:8px;color:#e9c96d;font-size:12px";
+      const link=make("a","","ดาวน์โหลด PNG"); link.href=img.src; const ext=(item.object_path.split(".").pop() || "png").toLowerCase(); link.download=(item.sticker_name || "apes-sticker")+"."+ext; link.style.cssText="display:block;padding:8px;color:#e9c96d;font-size:12px";
       wrap.append(img,link); items.append(wrap);
     });
     modal.append(close,heading,intro,items); document.body.append(modal); modal.addEventListener("close",()=>modal.remove()); modal.showModal();
@@ -152,6 +152,59 @@
     });
   }
 
+  async function initCreatorStudio() {
+    const form=$("creatorPackForm");
+    if(!form) return;
+    const {data:{user}}=await client.auth.getUser();
+    if(!user) { $("creatorStudioNotice").textContent="กรุณาเข้าสู่ระบบ APES ONE ก่อนใช้งาน Creator Studio"; form.hidden=true; return; }
+    const {data:application,error}=await client.from("sticker_creator_applications").select("status,creator_name").eq("user_id",user.id).eq("status","approved").maybeSingle();
+    if(error || !application) { $("creatorStudioNotice").textContent="Creator Studio เปิดให้สมาชิกที่ผ่านการอนุมัติเป็นครีเอเตอร์แล้วเท่านั้น"; form.hidden=true; return; }
+    $("creatorStudioNotice").textContent="ยินดีต้อนรับ "+application.creator_name+" · ส่งชุดสติกเกอร์เป็นฉบับร่างเพื่อให้ APES ตรวจสอบก่อนเผยแพร่";
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();
+      const submit=$("creatorPackSubmit"),message=$("creatorPackMessage");
+      const files=[...$("creatorStickerFiles").files],cover=$("creatorPackCover").files[0];
+      if(!files.length || files.length>40) { message.textContent="เลือกไฟล์สติกเกอร์ 1–40 ภาพ"; return; }
+      if(files.some(file=>file.size>1048576 || !["image/png","image/webp","image/gif"].includes(file.type))) { message.textContent="ไฟล์ต้องเป็น PNG, WEBP หรือ GIF และไม่เกิน 1 MB ต่อภาพ"; return; }
+      if(cover && (cover.size>1048576 || !["image/png","image/webp","image/gif"].includes(cover.type))) { message.textContent="ภาพปกต้องเป็น PNG, WEBP หรือ GIF และไม่เกิน 1 MB"; return; }
+      const title=$("creatorPackTitle").value.trim();
+      const slug=$("creatorPackSlug").value.trim().toLowerCase();
+      if(!/^[a-z0-9][a-z0-9-]{2,79}$/.test(slug)) { message.textContent="รหัสชุดสติกเกอร์ใช้ a-z, 0-9 และขีดกลาง 3–80 ตัว"; return; }
+      submit.disabled=true; message.textContent="กำลังสร้างชุดสติกเกอร์…";
+      const price=Math.max(1,Math.floor(Number($("creatorPackPrice").value)||1));
+      const {data:pack,error:createError}=await client.from("sticker_packs").insert({
+        creator_id:user.id,source:"creator",title,slug,
+        description:$("creatorPackDescription").value.trim()||null,
+        price_gold:price,status:"draft"
+      }).select("id").single();
+      if(createError) { message.textContent="สร้างชุดไม่สำเร็จ: "+createError.message; submit.disabled=false; return; }
+      const packId=pack.id,base=user.id+"/"+packId;
+      let coverPath=null;
+      if(cover) {
+        const ext=cover.name.split(".").pop().toLowerCase(),path=base+"/cover-"+crypto.randomUUID()+"."+ext;
+        const {error}=await client.storage.from("apes-sticker-assets").upload(path,cover,{contentType:cover.type,upsert:false});
+        if(error) { message.textContent="อัปโหลดภาพปกไม่สำเร็จ: "+error.message+" · บันทึกชุดเป็นฉบับร่างแล้ว"; submit.disabled=false; return; }
+        coverPath=path;
+      }
+      const items=[];
+      for(let i=0;i<files.length;i++) {
+        const file=files[i],ext=file.name.split(".").pop().toLowerCase(),path=base+"/"+String(i+1).padStart(2,"0")+"-"+crypto.randomUUID()+"."+ext;
+        const {error}=await client.storage.from("apes-sticker-assets").upload(path,file,{contentType:file.type,upsert:false});
+        if(error) { message.textContent="อัปโหลดไฟล์ลำดับ "+(i+1)+" ไม่สำเร็จ: "+error.message+" · ชุดยังคงเป็นฉบับร่าง"; submit.disabled=false; return; }
+        items.push({pack_id:packId,object_path:path,sticker_name:file.name.replace(/\.[^.]+$/,""),sort_order:i});
+      }
+      if(items.length) {
+        const {error}=await client.from("sticker_pack_items").insert(items);
+        if(error) { message.textContent="อัปโหลดไฟล์แล้ว แต่บันทึกรายการภาพไม่สำเร็จ: "+error.message; submit.disabled=false; return; }
+      }
+      const {error:coverError}=await client.from("sticker_packs").update({cover_path:coverPath,status:"pending_review",updated_at:new Date().toISOString()}).eq("id",packId);
+      if(coverError) { message.textContent="ไฟล์ถูกอัปโหลดแล้ว แต่ส่งตรวจไม่สำเร็จ: "+coverError.message; submit.disabled=false; return; }
+      form.reset(); message.textContent="ส่งชุดสติกเกอร์ให้ APES ตรวจสอบแล้ว · เมื่ออนุมัติจึงจะแสดงใน CREATOR MARKET";
+      submit.disabled=false;
+    });
+  }
+
   if($("stickerPackGrid")) loadPacks();
   if($("creatorApplicationForm")) initCreatorForm();
+  if($("creatorPackForm")) initCreatorStudio();
 })();
