@@ -105,6 +105,23 @@ Deno.serve(async (req: Request) => {
       return reply({ ok: true, result: data });
     }
 
+    if (action === "start") {
+      const matchId = String(body.match_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(matchId)) return reply({ error: "invalid_match_id" }, 400);
+      const { data, error } = await admin.rpc("pokdeng_real_start", {
+        p_user_id: user.id,
+        p_match_id: matchId,
+      });
+      if (error) {
+        const msg = String(error.message || "");
+        const known = ["room_not_waiting", "player_not_in_match", "minimum_two_players_required", "room_capacity_exceeded"];
+        const code = known.find((x) => msg.includes(x));
+        if (code) return reply({ error: code }, 409);
+        throw error;
+      }
+      return reply({ ok: true, result: data });
+    }
+
     if (action === "play") {
       const matchId = String(body.match_id || "");
       const gameAction = String(body.game_action || "");
