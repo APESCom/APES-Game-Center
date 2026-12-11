@@ -86,6 +86,10 @@
   }
 
   function render(value) {
+    const disabled = document.createElement("span");
+    disabled.hidden = true;
+    disabled.setAttribute("aria-hidden", "true");
+    return disabled;
     const sticker = get(value);
     if (!sticker) return null;
     const view = document.createElement("span");
@@ -98,6 +102,10 @@
   }
 
   function createPicker(options = {}) {
+    const disabled = document.createElement("span");
+    disabled.hidden = true;
+    disabled.setAttribute("aria-hidden", "true");
+    return disabled;
     const onChoose = typeof options.onChoose === "function" ? options.onChoose : () => {};
     const wrap = document.createElement("div");
     wrap.className = "apes-sticker-picker-wrap";
