@@ -1591,17 +1591,26 @@ $("standBtn").addEventListener("click",()=>{if(!finished){AudioFX.stand();finish
 updateDeckCounter();
 $("betAmount").addEventListener("change",updatePracticeBetPreview);
 updatePracticeBetPreview();
+const PRACTICE_ROOM_STORAGE_KEY="apesPokdengPracticeRoomActive";
 let practiceRoomActive=false;
-$("enterPracticeRoomBtn").addEventListener("click",()=>{
+function enterPracticeRoom(restored=false){
  if(practiceRoomActive)return;
  practiceRoomActive=true;
+ try{localStorage.setItem(PRACTICE_ROOM_STORAGE_KEY,"1");}catch(_){}
  $("practiceEntryPanel").hidden=true;
  $("practiceRoomPanel").hidden=false;
  $("practiceStartBtn").hidden=false;
  $("practiceStartBtn").disabled=false;
- $("roundCountdown").textContent="มีผู้เล่น 1 คน + NEO AI 1 คน • พร้อมเริ่มรอบแรก";
- $("gameStatus").textContent="เข้าห้องทดลองแล้ว • กดเริ่มแจกไพ่เมื่อพร้อม";
-});
+ $("roundCountdown").classList.remove("counting");
+ $("roundCountdown").textContent=restored
+  ?"กลับเข้าห้องทดลองแล้ว • พร้อมเริ่มรอบใหม่"
+  :"มีผู้เล่น 1 คน + NEO AI 1 คน • พร้อมเริ่มรอบแรก";
+ $("gameStatus").textContent=restored
+  ?"กลับเข้าห้องแล้ว • เริ่มยอด Gold Test ใหม่ 1,000 เหรียญตามกติกาห้องฝึก"
+  :"เข้าห้องทดลองแล้ว • กดเริ่มแจกไพ่เมื่อพร้อม";
+}
+$("enterPracticeRoomBtn").addEventListener("click",()=>enterPracticeRoom(false));
+try{if(localStorage.getItem(PRACTICE_ROOM_STORAGE_KEY)==="1")enterPracticeRoom(true);}catch(_){}
 $("practiceStartBtn").addEventListener("click",()=>{
  if(!practiceRoomActive||!finished)return;
  $("practiceStartBtn").disabled=true;
@@ -1611,6 +1620,7 @@ $("practiceStartBtn").addEventListener("click",()=>{
 $("leavePracticeRoomBtn").addEventListener("click",()=>{
  if(roundCountdownTimer){clearInterval(roundCountdownTimer);roundCountdownTimer=null;}
  practiceRoomActive=false;
+ try{localStorage.removeItem(PRACTICE_ROOM_STORAGE_KEY);}catch(_){}
  $("practiceRoomPanel").hidden=true;
  $("practiceEntryPanel").hidden=false;
  $("roundCountdown").classList.remove("counting");
