@@ -70,7 +70,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .card.special-card{animation:cardLegend .9s ease-in-out 2;outline:2px solid #ffe27a;outline-offset:2px}
 @keyframes cardLegend{50%{transform:translateY(-9px) scale(1.07);box-shadow:0 0 25px #ffe27acc}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
-@media(max-width:650px){.rooms{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.card{width:59px;height:84px}.seat{min-height:115px}.table{border-width:5px}}.practice-wallet{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.practice-balance{font-size:34px;font-weight:1000;color:#67efa5}.bet-control{display:grid;gap:6px;min-width:170px}.bet-control label{font-size:12px;color:var(--muted);font-weight:800}.bet-control select{padding:11px;border:1px solid #4a765e;border-radius:9px;background:#0b1728;color:#fff;font-weight:800}.ai-seat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ai-seat-row .seat{min-width:0}.seat-bankroll{margin-top:6px;padding:5px 8px;border-radius:8px;background:#071d16aa;border:1px solid #5eac7a66;color:#c8e8d2;font-size:11px;font-weight:700}.seat-bankroll strong{color:#ffe09a;font-size:17px;font-variant-numeric:tabular-nums;margin-left:4px}.practice-starting{font-size:23px;font-weight:900;color:#e8f5ec;margin-top:5px}.practice-starting strong{color:#74f3a9;font-variant-numeric:tabular-nums}human-seat{border-top:1px solid #ffffff35;margin-top:5px;padding-top:16px}.seat-label{font-size:11px}.ai-seat-row .cards{gap:5px}.ai-seat-row .card{width:clamp(43px,6vw,61px);height:84px}@media(max-width:650px){.dealer-console{padding:9px 10px;gap:9px}.dealer-avatar{flex-basis:46px;width:46px;height:46px}.dealer-avatar span{font-size:26px}.dealer-copy strong{font-size:10px}.dealer-copy span{font-size:10px}.dealer-light{font-size:8px}.system-bank{min-width:100%;justify-content:center}}
+@media(max-width:650px){.rooms{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.card{width:59px;height:84px}.seat{min-height:115px}.table{border-width:5px}}.practice-wallet{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.practice-balance{font-size:34px;font-weight:1000;color:#67efa5}.bet-control{display:grid;gap:6px;min-width:170px}.bet-control label{font-size:12px;color:var(--muted);font-weight:800}.bet-control select{padding:11px;border:1px solid #4a765e;border-radius:9px;background:#0b1728;color:#fff;font-weight:800}.ai-seat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ai-seat-row .seat{min-width:0}.seat-bankroll{margin-top:6px;padding:5px 8px;border-radius:8px;background:#071d16aa;border:1px solid #5eac7a66;color:#c8e8d2;font-size:11px;font-weight:700}.seat-bankroll strong{color:#ffe09a;font-size:17px;font-variant-numeric:tabular-nums;margin-left:4px}.practice-starting{font-size:23px;font-weight:900;color:#e8f5ec;margin-top:5px}.practice-starting strong{color:#74f3a9;font-variant-numeric:tabular-nums}human-seat{border-top:1px solid #ffffff35;margin-top:5px;padding-top:16px}.seat-label{font-size:11px}.ai-seat-row .cards{gap:5px}.practice-seats{grid-template-columns:repeat(3,minmax(0,1fr))}.empty-seat{border:1px dashed #8ab7a077;border-radius:12px;background:#09251e66}.seat-empty-mark{width:48px;height:66px;border:1px dashed #a6c8b188;border-radius:8px;display:grid;place-items:center;color:#a6c8b1;font-size:28px}.practice-start-btn{min-width:190px}.ai-seat-row .card{width:clamp(43px,6vw,61px);height:84px}@media(max-width:650px){.dealer-console{padding:9px 10px;gap:9px}.dealer-avatar{flex-basis:46px;width:46px;height:46px}.dealer-avatar span{font-size:26px}.dealer-copy strong{font-size:10px}.dealer-copy span{font-size:10px}.dealer-light{font-size:8px}.system-bank{min-width:100%;justify-content:center}}
 @media(max-width:560px){.ai-seat-row{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-seat-row .seat{min-height:100px}.ai-seat-row .cards{min-height:72px}.practice-balance{font-size:28px}}
 .audio-controls{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0 2px}.audio-label{font-size:11px;font-weight:900;letter-spacing:1.2px;color:#b8d8ce}.audio-btn{padding:9px 13px;font-size:12px}.audio-btn[aria-pressed="false"]{opacity:.58;border-style:dashed}@media(max-width:480px){.audio-controls{gap:7px}.audio-btn{flex:1;min-width:130px}}
 
@@ -216,24 +216,25 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
  <div class="dealer-copy"><strong>APES SYSTEM DEALER</strong><span>เจ้ามือประจำโต๊ะ • ห้องทดสอบ Gold จำลอง • ไม่ใช้ Gold จริง</span><small id="dealerStatus">พร้อมให้บริการ • รอเริ่มเกม</small></div>
  <div class="dealer-light"><i></i> LIVE</div>
 </div>
-<div class="ai-seat-row">
- <div class="seat"><div class="seat-label">🤖 NEO AI • 01</div><div id="ai1Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai1Score">แต้ม: —</div><div class="seat-bankroll">ยอด Gold <strong id="ai1Balance">1,000</strong> 🟡</div></div>
- <div class="seat"><div class="seat-label">🤖 NEO AI • 02</div><div id="ai2Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai2Score">แต้ม: —</div><div class="seat-bankroll">ยอด Gold <strong id="ai2Balance">1,000</strong> 🟡</div></div>
- <div class="seat"><div class="seat-label">🤖 NEO AI • 03</div><div id="ai3Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai3Score">แต้ม: —</div><div class="seat-bankroll">ยอด Gold <strong id="ai3Balance">1,000</strong> 🟡</div></div>
- <div class="seat"><div class="seat-label">🤖 NEO AI • 04</div><div id="ai4Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai4Score">แต้ม: —</div><div class="seat-bankroll">ยอด Gold <strong id="ai4Balance">1,000</strong> 🟡</div></div>
- <div class="seat"><div class="seat-label">🤖 NEO AI • 05</div><div id="ai5Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai5Score">แต้ม: —</div><div class="seat-bankroll">ยอด Gold <strong id="ai5Balance">1,000</strong> 🟡</div></div>
+<div class="ai-seat-row practice-seats">
+ <div class="seat"><div class="seat-label">🤖 NEO AI • เจ้ามือฝึก</div><div id="ai1Cards" class="cards"><div class="card back"></div><div class="card back"></div></div><div class="score" id="ai1Score">แต้ม: —</div><div class="seat-bankroll">ยอด Gold Test <strong id="ai1Balance">1,000</strong> 🟡</div></div>
+ <div class="seat empty-seat"><div class="seat-label">👤 ที่นั่งว่าง 2</div><div class="cards"><div class="seat-empty-mark">＋</div></div><div class="score">รอผู้เล่น</div></div>
+ <div class="seat empty-seat"><div class="seat-label">👤 ที่นั่งว่าง 3</div><div class="cards"><div class="seat-empty-mark">＋</div></div><div class="score">รอผู้เล่น</div></div>
+ <div class="seat empty-seat"><div class="seat-label">👤 ที่นั่งว่าง 4</div><div class="cards"><div class="seat-empty-mark">＋</div></div><div class="score">รอผู้เล่น</div></div>
+ <div class="seat empty-seat"><div class="seat-label">👤 ที่นั่งว่าง 5</div><div class="cards"><div class="seat-empty-mark">＋</div></div><div class="score">รอผู้เล่น</div></div>
+ <div class="seat empty-seat"><div class="seat-label">👤 ที่นั่งว่าง 6</div><div class="cards"><div class="seat-empty-mark">＋</div></div><div class="score">รอผู้เล่น</div></div>
 </div>
 <div class="middle"><div class="deck-launch" aria-hidden="true"></div><span>♠ ♥ ♦ ♣</span><b>🂠 SYSTEM DEALER • ระบบแจกไพ่</b><small class="system-dealer-note">สุ่มที่นั่งเริ่มต้นและแจกทีละใบ</small><span>♣ ♦ ♥ ♠</span><div class="deck-counter" role="status" aria-live="polite"><span class="deck-counter-icon">🂠</span><span><small>ไพ่คงเหลือในกอง</small><strong id="deckRemaining">52 ใบ</strong></span></div></div>
 <div class="seat human-seat"><div class="seat-label">👤 YOU • ผู้เล่น</div><div id="playerCards" class="cards"></div><div class="score" id="playerScore">แต้ม: —</div><div class="seat-bankroll">Gold ของคุณ <strong id="playerBalance">1,000</strong> 🟡</div></div>
 </div>
 <div class="audio-controls" aria-label="ตั้งค่าเสียง"><span class="audio-label">🎧 GAME AUDIO</span><button type="button" id="musicBtn" class="btn secondary audio-btn" aria-pressed="true">♫ ดนตรี: เปิด</button><button type="button" id="soundBtn" class="btn secondary audio-btn" aria-pressed="true">🔊 เอฟเฟกต์: เปิด</button></div>
-<div class="actions"><div id="roundCountdown" class="countdown-chip" role="status" aria-live="polite">กดเข้าห้องทดลองเพื่อเริ่มเกม</div><button id="drawBtn" class="btn secondary" disabled>จั่วใบที่ 3</button><button id="standBtn" class="btn secondary" disabled>พอ / อยู่</button></div><div style="display:flex;justify-content:center;margin-top:10px"><button type="button" class="btn secondary" id="leavePracticeRoomBtn">กลับหน้าห้องเลือก</button></div>
-<div id="gameStatus" class="status" role="status" aria-live="polite">กดเริ่มแจกไพ่เพื่อเล่นกับ NEO AI ทั้ง 5 คน</div>
+<div class="actions"><div id="roundCountdown" class="countdown-chip" role="status" aria-live="polite">รอผู้เล่นกดเริ่มรอบแรก</div><button id="practiceStartBtn" class="btn practice-start-btn">เริ่มแจกไพ่รอบแรก</button><button id="drawBtn" class="btn secondary" disabled>จั่วใบที่ 3</button><button id="standBtn" class="btn secondary" disabled>พอ / อยู่</button></div><div style="display:flex;justify-content:center;margin-top:10px"><button type="button" class="btn secondary" id="leavePracticeRoomBtn">กลับหน้าห้องเลือก</button></div>
+<div id="gameStatus" class="status" role="status" aria-live="polite">กดเริ่มรอบแรกเมื่อพร้อม • เล่นกับ NEO AI 1 คน</div>
 <div id="resultBanner" class="result-banner" aria-live="polite"><div class="result-title" id="resultTitle"></div><div class="result-sub" id="resultSub"></div></div>
 </section>
 <section class="panel"><h2>กติกาห้องฝึก</h2><div class="rules">
-<div class="rule"><b>ผู้เล่น 6 ที่นั่ง</b>ผู้เล่นจริง 1 คน และ NEO AI 5 คน เล่นพร้อมกันในโต๊ะเดียว</div>
-<div class="rule"><b>Gold Test จำลอง</b>ทุกที่นั่งเริ่มต้น 1,000 Gold เดิมพันแยกกับ AI แต่ละคน ไม่เชื่อมกระเป๋า Gold จริง</div>
+<div class="rule"><b>โต๊ะ 6 ที่นั่ง</b>มี NEO AI 1 คน อีก 5 ที่นั่งเว้นไว้สำหรับผู้เล่น</div>
+<div class="rule"><b>Gold Test จำลอง</b>ผู้เล่นและ NEO AI ใช้ยอดจำลอง ไม่เชื่อมกระเป๋า Gold จริง</div>
 <div class="rule"><b>การคิดผลเดิมพัน</b>เริ่มรอบหักเงินเดิมพัน 5 คู่ • ชนะคู่ใดรับคืน 2 เท่าของเดิมพันคู่นั้น • เสมอคืนเดิมพัน • แพ้เสียเดิมพัน</div>
 <div class="rule"><b>เริ่มใหม่เมื่อหมด</b>เมื่อเหรียญหมดให้ออกจากหน้าเกมแล้วเข้าใหม่ ยอดจะเริ่ม 1,000 เหรียญอีกครั้ง</div>
 <div class="rule"><b>การนับแต้ม</b>ไพ่ A นับ 1, ไพ่ 2–9 นับตามหน้า, 10/J/Q/K นับ 0 แล้วใช้เลขหลักหน่วย</div>
@@ -264,11 +265,11 @@ return{init,deal,draw,stand,reveal,result,toggleMusic,toggleSfx};})();
 const suits=[{s:"♠",red:false},{s:"♥",red:true},{s:"♦",red:true},{s:"♣",red:false}];
 const ranks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
 const SYSTEM_FEE_PER_WIN=0.5;
-const PRACTICE_AI_COUNT=5;
-const AI_CARD_IDS=Array.from({length:PRACTICE_AI_COUNT},(_,i)=>"ai"+(i+1)+"Cards");
-const AI_SCORE_IDS=Array.from({length:PRACTICE_AI_COUNT},(_,i)=>"ai"+(i+1)+"Score");
-const AI_BALANCE_IDS=Array.from({length:PRACTICE_AI_COUNT},(_,i)=>"ai"+(i+1)+"Balance");
-const AI_NAMES=Array.from({length:PRACTICE_AI_COUNT},(_,i)=>"NEO AI 0"+(i+1));
+const PRACTICE_AI_COUNT=1;
+const AI_CARD_IDS=["ai1Cards"];
+const AI_SCORE_IDS=["ai1Score"];
+const AI_BALANCE_IDS=["ai1Balance"];
+const AI_NAMES=["NEO AI"];
 let deck=[],player=[],aiHands=Array.from({length:PRACTICE_AI_COUNT},()=>[]),betShares=Array(PRACTICE_AI_COUNT).fill(0),aiBalances=Array(PRACTICE_AI_COUNT).fill(1000),round=0,finished=true,playerDone=false,playerBalance=1000,currentBet=10,lastDealOrder=[],systemRevenue=0,lastFirstSeat=0,nextFirstSeat=null,roundCountdownTimer=null;
 const $=id=>document.getElementById(id);
 function secureIndex(max){
@@ -469,8 +470,8 @@ function finish(){
  $("gameStatus").className="status "+(net>0?"good":net<0?"bad":"");
  const best=results.reduce((a,b)=>b.cmp>a.cmp?b:a,results[0]);
  showResultFx(ph,best.info,best.cmp);
- $("resultTitle").textContent=wins===PRACTICE_AI_COUNT?"🏆 PERFECT TABLE! ชนะ NEO AI ทั้ง 5 คน":wins>losses?"🎉 YOU WIN THE ROUND!":losses>wins?"🤖 NEO AI TAKES THE ROUND":"🤝 ROUND DRAW";
- $("resultSub").textContent="เดิมพัน "+currentBet+" Gold/AI • รวม "+(currentBet*PRACTICE_AI_COUNT)+" Gold • รับคืน "+payout.toFixed(1)+" Gold • ค่าระบบทั้งโต๊ะ "+totalFees.toFixed(1)+" • คุณจ่ายค่าระบบ "+playerFees.toFixed(1)+" • กำไรสุทธิ "+net.toFixed(1);
+ $("resultTitle").textContent=wins===PRACTICE_AI_COUNT?"🏆 YOU WIN! ชนะ NEO AI":"🎉 YOU WIN THE ROUND!":losses>wins?"🤖 NEO AI TAKES THE ROUND":"🤝 ROUND DRAW";
+ $("resultSub").textContent="เดิมพันกับ NEO AI "+currentBet+" Gold Test • รับคืน "+payout.toFixed(1)+" Gold Test • ค่าระบบ "+totalFees.toFixed(1)+" • กำไรสุทธิ "+net.toFixed(1);
  AudioFX.reveal();AudioFX.result(effectSoundType(ph,best.info,best.cmp),best.cmp===0?null:best.cmp>0);
  $("drawBtn").disabled=true;$("standBtn").disabled=true;
  scheduleNextRoundCountdown();
@@ -493,7 +494,7 @@ function start(){
   AudioFX.deal();render(false,true);
   if(handInfo(player).type==="pok"){finish();return;}
   $("drawBtn").disabled=false;$("standBtn").disabled=false;
-  $("gameStatus").textContent="เริ่มแจกจาก "+(["คุณ",...AI_NAMES][lastFirstSeat])+" • เดิมพัน "+currentBet+" Gold ต่อ AI รวม "+totalStake+" Gold • เลือกจั่วหรือพอ";
+  $("gameStatus").textContent="เริ่มแจกจาก "+(["คุณ",...AI_NAMES][lastFirstSeat])+" • เดิมพัน "+currentBet+" Gold Test • เลือกจั่วหรือพอ";
  }catch(e){$("gameStatus").textContent="เกิดข้อผิดพลาดในการแจกไพ่ กรุณาลองเริ่มรอบใหม่";$("gameStatus").className="status bad";}
 }
 function scheduleNextRoundCountdown(){
@@ -501,10 +502,10 @@ function scheduleNextRoundCountdown(){
  let seconds=6;
  const display=$("roundCountdown");
  display.classList.add("counting");
- display.textContent=(round===0?"เริ่มแจกไพ่รอบแรกใน ":"รอบถัดไปเริ่มใน ")+seconds+" วินาที";
+ display.textContent="รอบถัดไปเริ่มอัตโนมัติใน "+seconds+" วินาที";
  roundCountdownTimer=setInterval(()=>{
   seconds--;
-  if(seconds>0){display.textContent=(round===0?"เริ่มแจกไพ่รอบแรกใน ":"รอบถัดไปเริ่มใน ")+seconds+" วินาที";return;}
+  if(seconds>0){display.textContent="รอบถัดไปเริ่มอัตโนมัติใน "+seconds+" วินาที";return;}
   clearInterval(roundCountdownTimer);roundCountdownTimer=null;
   display.classList.remove("counting");display.textContent="กำลังแจกไพ่...";
   start();
@@ -521,8 +522,16 @@ $("enterPracticeRoomBtn").addEventListener("click",()=>{
  practiceRoomActive=true;
  $("practiceEntryPanel").hidden=true;
  $("practiceRoomPanel").hidden=false;
- $("gameStatus").textContent="เข้าสู่ห้องทดลองแล้ว • ใช้ Gold Test จำลองเท่านั้น";
- scheduleNextRoundCountdown();
+ $("practiceStartBtn").hidden=false;
+ $("practiceStartBtn").disabled=false;
+ $("roundCountdown").textContent="มีผู้เล่น 1 คน + NEO AI 1 คน • พร้อมเริ่มรอบแรก";
+ $("gameStatus").textContent="เข้าห้องทดลองแล้ว • กดเริ่มแจกไพ่เมื่อพร้อม";
+});
+$("practiceStartBtn").addEventListener("click",()=>{
+ if(!practiceRoomActive||!finished)return;
+ $("practiceStartBtn").disabled=true;
+ $("practiceStartBtn").hidden=true;
+ start();
 });
 $("leavePracticeRoomBtn").addEventListener("click",()=>{
  if(roundCountdownTimer){clearInterval(roundCountdownTimer);roundCountdownTimer=null;}
@@ -530,7 +539,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
  $("practiceRoomPanel").hidden=true;
  $("practiceEntryPanel").hidden=false;
  $("roundCountdown").classList.remove("counting");
- $("roundCountdown").textContent="กดเข้าห้องทดลองเพื่อเริ่มเกม";
+ $("roundCountdown").textContent="กดเข้าห้องทดลองเพื่อเริ่มเกม";$("practiceStartBtn").hidden=false;$("practiceStartBtn").disabled=false;
 });
 /* APES POK DENG REAL GOLD ROOMS — isolated from the Gold Test practice game. */
 (()=>{
