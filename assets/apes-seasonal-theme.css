@@ -245,7 +245,7 @@ body[data-apes-season]::after {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  body[data-apes-season="christmas"] .welcome-strip::after {
+  body[data-apes-season="christmas"] .welcome-strip::before {
     content: "✦";
     position: absolute;
     right: 22px;
@@ -259,4 +259,72 @@ body[data-apes-season]::after {
   @keyframes apesSeasonTwinkle {
     50% { opacity: .25; transform: scale(.82) rotate(18deg); }
   }
+}
+
+/* Hidden Realm seasonal guard: festive accents may change, but the realm
+   keeps its own gold/imperial surfaces instead of inheriting APES-green. */
+body[data-apes-theme="realm-gold"][data-apes-season]{
+  background:radial-gradient(ellipse at 50% -12%,var(--realm-bg-glow),transparent 44%),var(--realm-bg)!important;
+  color:var(--realm-text)!important;
+}
+body[data-apes-theme="realm-gold"][data-apes-season] .topbar,
+body[data-apes-theme="realm-gold"][data-apes-season] header,
+body[data-apes-theme="realm-gold"][data-apes-season] .profile-card,
+body[data-apes-theme="realm-gold"][data-apes-season] .rail-card,
+body[data-apes-theme="realm-gold"][data-apes-season] .ad-card,
+body[data-apes-theme="realm-gold"][data-apes-season] .right-card,
+body[data-apes-theme="realm-gold"][data-apes-season] .neo-card,
+body[data-apes-theme="realm-gold"][data-apes-season] .community-post-card,
+body[data-apes-theme="realm-gold"][data-apes-season] .panel{
+  background-color:var(--realm-panel)!important;
+  border-color:var(--realm-border)!important;
+  color:var(--realm-text);
+}
+body[data-apes-theme="realm-gold"][data-apes-season] .topbar{
+  background:rgba(17,12,5,.96)!important;
+}
+body[data-apes-theme="realm-gold"][data-apes-season] .global-search,
+body[data-apes-theme="realm-gold"][data-apes-season] .coin-chip,
+body[data-apes-theme="realm-gold"][data-apes-season] .profile-pill,
+body[data-apes-theme="realm-gold"][data-apes-season] .icon-button,
+body[data-apes-theme="realm-gold"][data-apes-season] input,
+body[data-apes-theme="realm-gold"][data-apes-season] textarea,
+body[data-apes-theme="realm-gold"][data-apes-season] select{
+  background-color:var(--realm-panel-soft)!important;
+  border-color:var(--realm-border)!important;
+  color:var(--realm-text)!important;
+}
+body[data-apes-theme="realm-gold"][data-apes-season] .welcome-strip{
+  border-color:var(--realm-border-strong)!important;
+  background:radial-gradient(circle at 80% 50%,rgba(226,190,111,.2),transparent 25%),linear-gradient(115deg,var(--realm-panel-raised),var(--realm-panel))!important;
+}
+body[data-apes-theme="realm-gold"][data-apes-season] .primary-button,
+body[data-apes-theme="realm-gold"][data-apes-season] .community-primary-button,
+body[data-apes-theme="realm-gold"][data-apes-season] .community-open-button,
+body[data-apes-theme="realm-gold"][data-apes-season] button.primary,
+body[data-apes-theme="realm-gold"][data-apes-season] a.primary{
+  background:var(--realm-button)!important;
+  border-color:var(--realm-gold)!important;
+  color:var(--realm-gold-ink)!important;
+}
+
+/* Messenger opened from Hidden Realm uses the same seasonal restraint. */
+html.realm-messenger body[data-apes-season]{
+  background:radial-gradient(ellipse at 55% -15%,rgba(174,119,28,.2),transparent 42%),var(--m-bg)!important;
+  color:var(--m-text)!important;
+}
+html.realm-messenger body[data-apes-season] .messenger-topbar{
+  background:rgba(17,13,7,.96)!important;
+  border-color:var(--m-line)!important;
+}
+html.realm-messenger body[data-apes-season] .messenger-layout,
+html.realm-messenger body[data-apes-season] .messenger-sidebar{
+  background:rgba(24,18,9,.96)!important;
+  border-color:var(--m-line)!important;
+}
+html.realm-messenger body[data-apes-season] .messenger-back,
+html.realm-messenger body[data-apes-season] .messenger-layout button,
+html.realm-messenger body[data-apes-season] .messenger-layout input,
+html.realm-messenger body[data-apes-season] .messenger-layout textarea{
+  border-color:var(--m-line)!important;
 }
