@@ -271,6 +271,7 @@
         avatar.replaceChildren(img);
       }
       window.apesDecorateOwnerAvatar?.(avatar, comment.author_id);
+      window.apesDecorateCareerAvatar?.(avatar, author);
       row.append(avatar);
       const body = make("div", "community-comment-body");
       const name = make("b", "apes-profile-clickable", author.display_name || "สมาชิก APES");
