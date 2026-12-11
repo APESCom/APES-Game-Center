@@ -38,6 +38,23 @@ body{background:radial-gradient(ellipse at 50% -12%,rgba(174,119,28,.24),transpa
 .realm-return-link{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid rgba(226,190,111,.35);border-radius:10px;color:#f5d98e;background:#241a0b;font-size:11px;font-weight:900;white-space:nowrap}
 .realm-return-link:hover{background:#3a2a10}
 @media(max-width:720px){.realm-return-link{padding:8px;font-size:10px}.topbar{gap:10px;padding-left:12px;padding-right:12px}.brand{flex-basis:auto}.brand-word{font-size:18px}}
+
+/* Hidden Realm kingdom presentation: CSS-only ornaments keep mobile loading light */
+.welcome-strip{position:relative;overflow:hidden;min-height:150px;padding:clamp(20px,3vw,30px);background:radial-gradient(ellipse at 78% 110%,rgba(246,211,127,.23),transparent 38%),linear-gradient(115deg,#4a3210 0%,#211706 54%,#100d08 100%)}
+.welcome-strip:after{content:"";position:absolute;right:9%;bottom:-54px;width:160px;height:112px;border:2px solid rgba(247,216,137,.36);border-bottom:0;border-radius:90px 90px 0 0;box-shadow:0 0 0 9px rgba(247,216,137,.045),0 0 35px rgba(226,183,83,.13);pointer-events:none}
+.realm-game-intro{margin:24px 0 14px;padding:20px;border:1px solid rgba(226,190,111,.25);border-radius:16px;text-align:center;background:linear-gradient(120deg,rgba(77,52,16,.65),rgba(24,18,9,.9))}
+.realm-game-intro>span{color:#f7d889;font-size:9px;font-weight:900;letter-spacing:2.5px}
+.realm-game-intro h3{margin:7px 0;color:#ffedbd;font-size:clamp(17px,2.5vw,23px)}
+.realm-game-intro p{margin:0;color:#c2ad82;font-size:11px;line-height:1.7}
+.realm-game-grid{gap:12px}
+.realm-game-feature{position:relative;overflow:hidden;border-color:rgba(226,190,111,.22)!important;background:linear-gradient(150deg,#33250f,#171108)!important;transition:transform .18s,border-color .18s}
+.realm-game-feature:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,#e9c36e,transparent);opacity:.65}
+.realm-game-feature h3{color:#f6d98e}.realm-game-feature p{color:#c2ad82}.realm-game-feature a{color:#f7d889;border-color:rgba(226,190,111,.28)}
+.realm-kingdom-footer{margin-top:18px;padding:14px 10px;text-align:center;color:#c8ad73;font-size:10px;line-height:1.8;border-top:1px solid rgba(226,190,111,.14);border-bottom:1px solid rgba(226,190,111,.14)}
+.realm-kingdom-footer span{color:#f7d889;padding:0 5px}
+@media(max-width:600px){.welcome-strip{min-height:130px}.welcome-strip:after{right:5%;opacity:.55}.realm-game-intro{padding:16px 12px}.realm-game-grid{grid-template-columns:1fr 1fr}.realm-game-feature{padding:13px}.realm-game-feature p{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.realm-game-feature{transition:none}}
+
 </style>
 </head>
 <body data-apes-age-gate="realm-world">
@@ -157,7 +174,14 @@ body{background:radial-gradient(ellipse at 50% -12%,rgba(174,119,28,.24),transpa
     <section class="view-panel" id="view-games">
       <div class="view-heading"><span class="eyebrow">PLAY & COMPETE</span><h2>APES GAME CENTER</h2><p>เข้าสู่สนามเกมและกิจกรรมของชุมชน</p></div>
       <div class="feature-game card"><div class="game-visual meteor">☄️<span>✦</span></div><div class="game-info"><span class="game-kicker">ARCADE CHALLENGE</span><h3>NEO METEOR DODGE</h3><p>หลบอุกกาบาต ทำคะแนน และท้าทายสถิติของตัวเอง</p><a class="primary-button link-button" href="game-center.html">เข้าสู่ GAME CENTER ↗</a></div></div>
-      <div class="mini-game-grid"><article class="mini-game card"><span>⚫⚪</span><h3>OTHELLO BATTLE</h3><p>วางแผน พลิกเกม และประชันไหวพริบ</p><a href="othello.html">เปิดเกม ↗</a></article><article class="mini-game card"><span>🃏</span><h3>POK DENG</h3><p>พบกับห้องเล่นและการแข่งขันป๊อกเด้ง</p><a href="game-center.html">ดูห้องเกม ↗</a></article></div>
+      <div class="realm-game-intro"><span>✧ THE GOLDEN KINGDOM ✧</span><h3>ประตูสู่สนามแห่งเกียรติยศ</h3><p>เลือกสนามที่คุณต้องการ แล้วออกเดินทางในแดนลับแล</p></div>
+      <div class="mini-game-grid realm-game-grid">
+        <article class="mini-game card realm-game-feature"><span>⚫⚪</span><h3>OTHELLO BATTLE</h3><p>วางแผน พลิกเกม และประชันไหวพริบกับผู้เล่นคนอื่น</p><a href="othello.html">เข้าสู่สนาม ↗</a></article>
+        <article class="mini-game card realm-game-feature"><span>🔠</span><h3>CROSSWORD</h3><p>ท้าทายคลังคำศัพท์และแข่งขันทำคะแนน</p><a href="crossword.html">เข้าสู่สนาม ↗</a></article>
+        <article class="mini-game card realm-game-feature"><span>➗</span><h3>A-MATH</h3><p>ประลองทักษะคณิตศาสตร์ วางแผนทุกตัวเลข</p><a href="amath.html">เข้าสู่สนาม ↗</a></article>
+        <article class="mini-game card realm-game-feature"><span>🃏</span><h3>POK DENG</h3><p>ห้องฝึกและสนามแข่งขันป๊อกเด้งสำหรับสมาชิกที่ผ่านเงื่อนไข</p><a href="pokdeng.html">เข้าสู่สนาม ↗</a></article>
+      </div>
+      <div class="realm-kingdom-footer"><span>✦</span> เกียรติยศไม่ได้มาจากชัยชนะเพียงครั้งเดียว แต่มาจากการรักษาคำมั่น <span>✦</span></div>
     </section>
 
     <section class="view-panel" id="view-groups">
