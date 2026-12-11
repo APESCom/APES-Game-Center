@@ -1089,7 +1089,7 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
   .real-friend-modal{position:fixed;inset:0;z-index:9999;background:#020711d9;display:grid;place-items:center;padding:14px}
   .real-friend-modal-card{width:min(560px,100%);max-height:min(82vh,760px);overflow:auto;padding:18px;border:1px solid #c69d54;border-radius:18px;background:linear-gradient(155deg,#1a2b40,#0b1421);box-shadow:0 24px 80px #000b;color:#eef4fb}
   .real-stake-setup-card{width:min(420px,100%)}
-  .real-observer-room-list{margin:10px 0;padding:10px;border:1px solid #7b693d;border-radius:12px;background:#101c2b}
+  .real-observer-room-list{margin:10px 0;padding:12px;border:1px solid #c5a45e;border-radius:12px;background:linear-gradient(135deg,#201a0e,#101b16);box-shadow:0 5px 18px #0005} #realLobbyMatches{display:block!important;visibility:visible!important;min-height:0} #realLobbyMatches:empty{display:none!important}
   .real-observer-room-list> b{display:block;margin-bottom:8px;color:#ffe1a0;font-size:13px}
   .real-observer-room-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #ffffff18}
   .real-observer-room-row>span{min-width:0;display:flex;flex-direction:column;gap:3px}
@@ -1172,13 +1172,13 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
   <div class="real-auth"><input id="realInviteCode" type="text" maxlength="20" autocomplete="off" placeholder="รหัสเชิญ APES"><button id="realRedeemBtn">ยืนยันรหัสเชิญ</button></div>
  </div>
  <div class="real-info"><span id="realMemberLabel">กรุณาเข้าสู่ระบบเพื่อดูห้องเงินจริง</span><span class="real-balance" id="realGoldBalance">Gold: —</span></div>
+ <div id="realLobbyMatches"></div>
  <div class="real-grid" id="realRoomList">
   <div class="real-room"><h3>ห้องกำหนดเดิมพันเอง</h3><p>เลือกเดิมพันตั้งแต่ 10 Gold</p><button disabled>รอเข้าสู่ระบบ</button></div>
   <div class="real-room"><h3>ห้อง 10 Gold</h3><p>เดิมพัน 10 Gold ต่อคน</p><button disabled>รอเข้าสู่ระบบ</button></div>
   <div class="real-room"><h3>ห้อง 50 Gold</h3><p>เดิมพัน 50 Gold ต่อคน</p><button disabled>รอเข้าสู่ระบบ</button></div>
   <div class="real-room"><h3>ห้อง 100 Gold</h3><p>เดิมพัน 100 Gold ต่อคน</p><button disabled>รอเข้าสู่ระบบ</button></div>
  </div>
- <div id="realLobbyMatches"></div>
  <div id="realFriendInvites" class="real-friend-invites" hidden></div>
  <div id="realGameMessage" class="real-message">ห้องเงินจริงแยกบัญชีจากห้องทดลอง Gold Test อย่างเด็ดขาด</div>
  <div id="realCurrentMatch"></div>
@@ -1670,7 +1670,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
     {room_key:"custom",title:"ห้องกำหนดเดิมพัน",fixed_stake:null,max_players:6}
    ];
    const availableRooms=Array.isArray(d.rooms)&&d.rooms.length?d.rooms:fallbackRooms;
-   const orderedRooms=hasRealAccess?[...availableRooms].sort((a,b)=>(roomOrder[a.room_key]??99)-(roomOrder[b.room_key]??99)):[];
+   const orderedRooms=(hasRealAccess||d.observer_access)?[...availableRooms].sort((a,b)=>(roomOrder[a.room_key]??99)-(roomOrder[b.room_key]??99)):[];
    $("realRoomList").innerHTML=orderedRooms.map(r=>{
     const fixed=r.fixed_stake==null?"กำหนดเดิมพันเอง":money(r.fixed_stake)+" Gold";
     if(r.room_key==="friends"){
