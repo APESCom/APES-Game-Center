@@ -1599,7 +1599,15 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    $("realCustomStake").parentElement.hidden=!hasRealAccess;
    renderIncomingFriendInvites(d.incoming_friend_invites||[]);
    const roomOrder={friends:0,gold10:1,gold50:2,gold100:3,custom:4};
-   const orderedRooms=hasRealAccess?[...(d.rooms||[])].sort((a,b)=>(roomOrder[a.room_key]??99)-(roomOrder[b.room_key]??99)):[];
+   const fallbackRooms=[
+    {room_key:"friends",title:"ห้องนัดเพื่อนเล่น",fixed_stake:null,max_players:6},
+    {room_key:"gold10",title:"ห้อง 10 เหรียญ",fixed_stake:10,max_players:6},
+    {room_key:"gold50",title:"ห้อง 50 เหรียญ",fixed_stake:50,max_players:6},
+    {room_key:"gold100",title:"ห้อง 100 เหรียญ",fixed_stake:100,max_players:6},
+    {room_key:"custom",title:"ห้องกำหนดเดิมพัน",fixed_stake:null,max_players:6}
+   ];
+   const availableRooms=Array.isArray(d.rooms)&&d.rooms.length?d.rooms:fallbackRooms;
+   const orderedRooms=hasRealAccess?[...availableRooms].sort((a,b)=>(roomOrder[a.room_key]??99)-(roomOrder[b.room_key]??99)):[];
    $("realRoomList").innerHTML=orderedRooms.map(r=>{
     const fixed=r.fixed_stake==null?"กำหนดเดิมพันเอง":money(r.fixed_stake)+" Gold";
     if(r.room_key==="friends"){
