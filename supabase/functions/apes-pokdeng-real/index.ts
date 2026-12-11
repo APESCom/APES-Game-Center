@@ -80,7 +80,7 @@ Deno.serve(async (req: Request) => {
         admin.from("pokdeng_real_settings").select("wagering_enabled,status_message").eq("id", 1).single(),
       ]);
       if (roomError || matchError || walletError || settingsError) throw roomError || matchError || walletError || settingsError;
-      return reply({ ok: true, rooms: rooms || [], matches: matches || [], gold_balance: wallet?.paid_balance ?? 0,
+      return reply({ ok: true, has_real_access: true, rooms: rooms || [], matches: matches || [], gold_balance: wallet?.paid_balance ?? 0,
         wagering_enabled: settings.wagering_enabled, status_message: settings.status_message });
     }
 
