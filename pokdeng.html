@@ -1871,7 +1871,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
     const waitingCount=(d.players||[]).length;
     controls='<div class="real-controls">'+(isFriendOwner?'<button class="real-secondary" id="realInviteFriends">👥 เชิญเพื่อน</button>':'')+'<button class="real-action" id="realStart" '+(waitingCount>=2?"":"disabled")+'>เริ่มเกม ('+waitingCount+'/6 ที่นั่ง)</button><button class="real-secondary" id="realLeave">ออกจากห้อง</button></div>';
   }
-  if(m.status==="active")controls='<div class="real-controls"><button class="real-action" id="realDraw" '+(!isTurn||isPok||!my||my.card_count>=3?"disabled":"")+' >จั่วไพ่</button><button class="real-secondary" id="realStand" '+(!isTurn?"disabled":"")+' >'+(isPok?"ยืนยันป๊อก 8/9":"พอ")+'</button></div>';
+  if(!isObserver&&m.status==="active")controls='<div class="real-controls"><button class="real-action" id="realDraw" '+(!isTurn||isPok||!my||my.card_count>=3?"disabled":"")+' >จั่วไพ่</button><button class="real-secondary" id="realStand" '+(!isTurn?"disabled":"")+' >'+(isPok?"ยืนยันป๊อก 8/9":"พอ")+'</button></div>';
   if(!isObserver&&(m.status==="completed"||m.status==="expired"))controls='<div class="real-results"><b>กองกลางสุทธิ '+money(m.net_pool)+' Gold</b> • ค่าธรรมเนียม '+money(m.fee_gold)+' Gold<br>ผลการแข่งขันแสดงตามอันดับด้านบน</div><div class="real-controls"><button class="real-secondary" id="realBack">กลับไปเลือกห้อง</button></div>';
   if(isObserver&&(m.status==="completed"||m.status==="expired"))controls='<div class="real-results">การสังเกตการณ์สิ้นสุดแล้ว</div><div class="real-controls"><button class="real-secondary" id="realLeaveObserver">กลับไปหน้าสังเกตการณ์</button></div>';
   const previousChatDraft=$("realChatInput")?.value||"";
