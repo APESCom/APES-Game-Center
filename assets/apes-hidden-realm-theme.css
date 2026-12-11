@@ -599,3 +599,15 @@ body[data-apes-theme="realm-gold"] .realm-pokdeng-launch:hover{filter:brightness
   body[data-apes-theme="realm-gold"] .realm-pokdeng-board h3{font-size:17px}
   body[data-apes-theme="realm-gold"] .realm-pokdeng-table{border-radius:20px}
 }
+
+
+/* Final welcome banner lock: Hidden Realm must never inherit APES-green. */
+body[data-apes-theme="realm-gold"] .welcome-strip,
+body[data-apes-theme="realm-gold"][data-apes-season] .welcome-strip{
+  background:
+    radial-gradient(ellipse at 82% 22%,rgba(255,224,151,.22),transparent 34%),
+    radial-gradient(ellipse at 12% 120%,rgba(155,101,24,.26),transparent 42%),
+    linear-gradient(115deg,#49320f 0%,#241a0b 54%,#100b05 100%)!important;
+  border:1px solid rgba(255,218,133,.58)!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.42),0 0 28px rgba(218,166,63,.12),inset 0 1px 0 rgba(255,245,213,.16)!important;
+}
