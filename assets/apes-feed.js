@@ -345,7 +345,7 @@
       del.addEventListener("click",()=>deletePost(post,card));head.append(del);
     }
     card.append(head);
-    if(post.body)card.append(node("p","apes-feed-post-body",post.body));
+    if(post.body)card.append(window.apesCreateRichText?.(post.body,"apes-feed-post-body") || node("p","apes-feed-post-body",post.body));
     if(media.length)card.append(renderMedia(media));
     if(post.post_type==="live"&&post.live_status==="live") {
       const isHost = post.author_id === user?.id;
