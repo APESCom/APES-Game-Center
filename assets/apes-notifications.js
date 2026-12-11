@@ -14,9 +14,37 @@
     message: "✉", post_comment: "💬", comment_reply: "↪",
     post_reaction: "♥", group_comment: "♧", group_reaction: "♥",
     new_follower: "＋", page_follower: "▣", group_join_request: "♧", group_join_approved: "✓", group_join_rejected: "×", page_comment: "▣", page_reaction: "♥", admin_gold_slip_review: "💳", gold_topup_paid: "✦", gold_topup_rejected: "⚠",
-    reward_approved: "🏆", reward_rejected: "🎁", reward_fulfilled: "🎉"
+    reward_approved: "🏆", reward_rejected: "🎁", reward_fulfilled: "🎉", new_member_registration: "🆕"
   };
   let user = null, channel = null, notifications = [], open = false, refreshTimer = null, unreadTotal = 0;
+  let soundEnabled = false, audioContext = null;
+  try { soundEnabled = localStorage.getItem("apesNotificationSound") === "on"; } catch (_) {}
+  const soundButton = panel.querySelector(".apes-notification-sound");
+  function updateSoundButton() {
+    soundButton.textContent = soundEnabled ? "🔊 ปิดเสียงแจ้งเตือน" : "🔇 เปิดเสียงแจ้งเตือน";
+    soundButton.setAttribute("aria-pressed", String(soundEnabled));
+  }
+  function playNotificationSound() {
+    if (!soundEnabled) return;
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      audioContext = audioContext || new AudioContextClass();
+      if (audioContext.state === "suspended") audioContext.resume();
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const now = audioContext.currentTime;
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(880, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.055, now + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start(now);
+      oscillator.stop(now + 0.21);
+    } catch (error) { console.warn("APES notification sound:", error); }
+  }
 
   const panel = document.createElement("section");
   panel.className = "apes-notification-panel";
@@ -31,6 +59,7 @@
     <div class="apes-notification-tools">
       <button type="button" class="apes-notification-markall">อ่านทั้งหมดแล้ว</button>
       <button type="button" class="apes-notification-permission">🔔 อนุญาตแจ้งเตือนบนเบราว์เซอร์</button>
+      <button type="button" class="apes-notification-sound">🔇 เปิดเสียงแจ้งเตือน</button>
     </div>
     <div class="apes-notification-list" aria-live="polite"><div class="apes-notification-empty">กำลังโหลด...</div></div>`;
   document.body.appendChild(panel);
@@ -125,6 +154,7 @@
   function onNewNotification(n) {
     refresh();
     if (!n || n.recipient_id !== user?.id) return;
+    if (n.notification_type === "new_member_registration") playNotificationSound();
     if (document.hidden && "Notification" in window && Notification.permission === "granted") {
       try {
         const notice = new Notification(n.title || "APES", { body: n.body || "มีการแจ้งเตือนใหม่", icon: "assets/apes-monkey.svg", tag: "apes-" + n.id });
@@ -139,6 +169,13 @@
     panel.hidden = !open;
     button.setAttribute("aria-expanded", String(open));
     if (open) await refresh();
+  });
+  updateSoundButton();
+  soundButton.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    try { localStorage.setItem("apesNotificationSound", soundEnabled ? "on" : "off"); } catch (_) {}
+    updateSoundButton();
+    if (soundEnabled) playNotificationSound();
   });
   panel.querySelector(".apes-notification-close").addEventListener("click", close);
   panel.querySelector(".apes-notification-markall").addEventListener("click", async () => {
