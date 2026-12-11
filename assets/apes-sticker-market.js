@@ -122,6 +122,7 @@
       const state=make("div","application-status");
       state.append(make("strong","",labels[existing.status] || existing.status),document.createTextNode(" · ชื่อครีเอเตอร์: "+existing.creator_name));
       if(existing.review_note) state.append(make("p","", "หมายเหตุจากทีมงาน: "+existing.review_note));
+      if(existing.status==="approved") { const studio=make("a","market-button primary","เปิด Creator Studio ↗"); studio.href="sticker-creator-studio.html"; state.append(studio); }
       $("creatorApplicationState").replaceChildren(state);
       if(existing.status!=="rejected") { form.hidden=true; return; }
     }
