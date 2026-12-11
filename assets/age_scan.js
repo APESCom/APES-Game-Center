@@ -127,6 +127,20 @@
           return;
         }
 
+        if (mode === "realm-world") {
+          if (!result.pass_granted) {
+            location.replace("hidden-realm-games.html");
+            return;
+          }
+          document.body.removeAttribute("data-apes-age-gate");
+          return;
+        }
+
+        if (mode === "catalogue" && result.pass_granted) {
+          location.replace("hidden-realm-world.html");
+          return;
+        }
+
         if (mode === "catalogue" && !result.pass_granted) {
           if (status) status.textContent = requestStatusText(result.request_status);
           if (requestPanel) requestPanel.hidden = false;
