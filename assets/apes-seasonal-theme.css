@@ -245,7 +245,7 @@ body[data-apes-season]::after {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  body[data-apes-season="christmas"] .welcome-strip::before {
+  body[data-apes-season="christmas"] .welcome-strip h1::after {
     content: "✦";
     position: absolute;
     right: 22px;
