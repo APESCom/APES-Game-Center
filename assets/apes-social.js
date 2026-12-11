@@ -1155,6 +1155,8 @@
     if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:") || href.startsWith("javascript:")) return;
     const parsed = new URL(href, window.location.href);
     if (parsed.origin !== window.location.origin || !/\.html?$/i.test(parsed.pathname)) return;
+    // Hidden Realm is a separate destination, not an APES central-frame page.
+    if (/\/hidden-realm-(world|games)\.html$/i.test(parsed.pathname)) return;
     event.preventDefault();
     openInCentralFrame(parsed.href, link.textContent.trim() || link.getAttribute("aria-label") || link.title);
   }, true);
