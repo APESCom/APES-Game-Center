@@ -267,6 +267,13 @@ function renderMessages(){
   const mine=m.sender_id===state.user.id,p=profile(m.sender_id),reply=state.messages.find(x=>x.id===m.reply_to_id);
   return '<article class="message-row '+(mine?"mine":"")+'">'+(mine?"":avatarMarkup(p,"message-avatar"))+'<div class="message-content">'+(mine?"":'<div class="message-sender">'+esc(p.display_name)+'</div>')+'<div class="message-bubble">'+(reply?'<div class="message-reply">↳ '+esc(reply.body.slice(0,110))+'</div>':"")+esc(m.body)+'</div><div class="message-meta"><time>'+timeLabel(m.created_at)+'</time>'+(mine&&m.id===lastMine?.id&&readByOthers?" · อ่านแล้ว":"")+' <button type="button" class="reply-action" data-reply="'+m.id+'">ตอบกลับ</button></div></div></article>'
  }).join("");
+ const messageBubbles=$("messageList").querySelectorAll(".message-bubble");
+ state.messages.forEach((message,index)=>{
+  const bubble=messageBubbles[index];if(!bubble)return;
+  const replyNode=bubble.querySelector(".message-reply");
+  const richText=window.apesCreateRichText?.(message.body,"apes-messenger-rich-text");
+  if(richText)bubble.replaceChildren(...(replyNode?[replyNode]:[]),richText);
+ });
  $("messageList").querySelectorAll("[data-reply]").forEach(btn=>btn.addEventListener("click",()=>setReply(btn.dataset.reply)));
  const area=document.querySelector(".chat-message-area");area.scrollTop=area.scrollHeight;
 }
