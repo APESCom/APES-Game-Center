@@ -111,9 +111,9 @@ Deno.serve(async (req: Request) => {
       const [{ data: rooms, error: roomError }, { data: matches, error: matchError },
         { data: wallet, error: walletError }, { data: settings, error: settingsError }] = await Promise.all([
         admin.from("pokdeng_real_rooms").select("room_key,title,fixed_stake,max_players").eq("is_active", true).order("room_key"),
-        admin.from("pokdeng_real_matches").select("id,room_key,stake,status,player_count,waiting_expires_at,created_at")
+        admin.from("pokdeng_real_matches").select("id,room_key,stake,currency_type,status,player_count,waiting_expires_at,created_at")
           .in("status", ["waiting", "active"]).order("created_at", { ascending: false }).limit(30),
-        admin.from("wallets").select("paid_balance").eq("user_id", user.id).maybeSingle(),
+        admin.from("wallets").select("paid_balance,earned_balance").eq("user_id", user.id).maybeSingle(),
         admin.from("pokdeng_real_settings").select("wagering_enabled,status_message").eq("id", 1).single(),
       ]);
       if (roomError || matchError || walletError || settingsError) throw roomError || matchError || walletError || settingsError;
@@ -129,43 +129,46 @@ Deno.serve(async (req: Request) => {
       const [{ data: inviterProfiles, error: inviterProfileError }, { data: inviteMatches, error: inviteMatchError }] =
         await Promise.all([
           inviterIds.length ? admin.from("profiles").select("id,display_name,username,avatar_url").in("id", inviterIds) : Promise.resolve({ data: [], error: null }),
-          matchIds.length ? admin.from("pokdeng_real_matches").select("id,stake").in("id", matchIds) : Promise.resolve({ data: [], error: null }),
+          matchIds.length ? admin.from("pokdeng_real_matches").select("id,stake,currency_type").in("id", matchIds) : Promise.resolve({ data: [], error: null }),
         ]);
       if (inviterProfileError || inviteMatchError) throw inviterProfileError || inviteMatchError;
       const inviterById = new Map((inviterProfiles || []).map((p) => [p.id, p]));
-      const stakeByMatch = new Map((inviteMatches || []).map((m) => [m.id, m.stake]));
+      const stakeByMatch = new Map((inviteMatches || []).map((m) => [m.id, {stake:m.stake,currency_type:m.currency_type}]));
       const incoming_friend_invites = (incomingRows || []).map((x) => {
         const profile = inviterById.get(x.inviter_id);
         return {
           id: x.id, match_id: x.match_id, expires_at: x.expires_at,
           inviter_name: profile?.display_name || profile?.username || "เพื่อน",
           inviter_avatar: profile?.avatar_url || null,
-          stake: stakeByMatch.get(x.match_id) || 0,
+          stake: stakeByMatch.get(x.match_id)?.stake || 0,
+          currency_type: stakeByMatch.get(x.match_id)?.currency_type || "gold",
         };
       });
       return reply({ ok: true, has_real_access: !!accessRow, observer_access, rooms: rooms || [], matches: matches || [],
-        incoming_friend_invites, gold_balance: wallet?.paid_balance ?? 0,
+        incoming_friend_invites, gold_balance: wallet?.paid_balance ?? 0, silver_balance: wallet?.earned_balance ?? 0,
         wagering_enabled: settings.wagering_enabled, status_message: settings.status_message });
     }
 
     if (action === "create_friend_room") {
       const stake = Number(body.stake);
-      if (!Number.isFinite(stake) || stake < 10 || stake > 100000 || Math.round(stake * 100) !== stake * 100) {
-        return reply({ error: "invalid_stake" }, 400);
-      }
+      const currencyType = body.currency_type === "silver" ? "silver" : "gold";
+      const validStake = currencyType === "silver"
+        ? Number.isSafeInteger(stake) && stake >= 1000 && stake <= 10000000
+        : Number.isFinite(stake) && stake >= 10 && stake <= 100000 && Math.round(stake * 100) === stake * 100;
+      if (!validStake) return reply({ error: "invalid_stake" }, 400);
       const { data: settings, error: settingsError } = await admin.from("pokdeng_real_settings")
         .select("wagering_enabled,status_message").eq("id", 1).single();
       if (settingsError) throw settingsError;
       if (!settings.wagering_enabled) return reply({ error: "real_wagering_paused", message: settings.status_message }, 503);
       const { data, error } = await admin.rpc("pokdeng_real_create_friend_room", {
-        p_user_id: user.id, p_stake: stake,
+        p_user_id: user.id, p_stake: stake, p_currency_type: currencyType,
       });
       if (error) {
         const msg = String(error.message || "");
         const known = ["invalid_stake","room_unavailable","player_already_in_real_room","wallet_not_found",
-          "insufficient_gold","real_wagering_paused","friend_code_generation_failed"];
+          "insufficient_gold","insufficient_currency","real_wagering_paused","friend_code_generation_failed"];
         const code = known.find((x) => msg.includes(x));
-        if (code) return reply({ error: code }, code === "insufficient_gold" ? 422 : 409);
+        if (code) return reply({ error: code }, ["insufficient_gold","insufficient_currency"].includes(code) ? 422 : 409);
         throw error;
       }
       return reply({ ok: true, result: data });
@@ -176,17 +179,19 @@ Deno.serve(async (req: Request) => {
       if (settingsError) throw settingsError;
       if (!settings.wagering_enabled) return reply({ error: "real_wagering_paused", message: settings.status_message }, 503);
       const roomKey = String(body.room_key || "");
+      const currencyType = body.currency_type === "silver" ? "silver" : "gold";
       const stake = body.custom_stake == null ? null : Number(body.custom_stake);
       if (!["custom", "gold10", "gold50", "gold100"].includes(roomKey)) return reply({ error: "invalid_room_request" }, 400);
-      if (roomKey === "custom" && (!Number.isFinite(stake) || stake < 10 || stake > 100000 || Math.round(stake * 100) !== stake * 100)) {
-        return reply({ error: "invalid_stake" }, 400);
-      }
-      const { data, error } = await admin.rpc("pokdeng_real_join", { p_user_id: user.id, p_room_key: roomKey, p_custom_stake: stake });
+      const customValid = currencyType === "silver"
+        ? Number.isSafeInteger(stake) && stake >= 1000 && stake <= 10000000
+        : Number.isFinite(stake) && stake >= 10 && stake <= 100000 && Math.round(stake * 100) === stake * 100;
+      if (roomKey === "custom" && !customValid) return reply({ error: "invalid_stake" }, 400);
+      const { data, error } = await admin.rpc("pokdeng_real_join", { p_user_id: user.id, p_room_key: roomKey, p_custom_stake: stake, p_currency_type: currencyType });
       if (error) {
         const msg = String(error.message || "");
-        const known = ["invalid_room_request","room_unavailable","invalid_stake","player_already_in_real_room","wallet_not_found","insufficient_gold","room_full_or_started","real_wagering_paused","pok_hand_cannot_draw"];
+        const known = ["invalid_room_request","room_unavailable","invalid_stake","player_already_in_real_room","wallet_not_found","insufficient_gold","insufficient_currency","room_full_or_started","real_wagering_paused","pok_hand_cannot_draw"];
         const code = known.find((x) => msg.includes(x));
-        if (code) return reply({ error: code }, code === "insufficient_gold" ? 422 : 409);
+        if (code) return reply({ error: code }, ["insufficient_gold","insufficient_currency"].includes(code) ? 422 : 409);
         throw error;
       }
       return reply({ ok: true, result: data });
@@ -196,7 +201,7 @@ Deno.serve(async (req: Request) => {
       const matchId = String(body.match_id || "");
       if (!/^[0-9a-f-]{36}$/i.test(matchId)) return reply({ error: "invalid_match_id" }, 400);
       const { data: match, error: matchError } = await admin.from("pokdeng_real_matches")
-        .select("id,room_key,stake,status,player_count,waiting_expires_at")
+        .select("id,room_key,stake,currency_type,status,player_count,waiting_expires_at")
         .eq("id", matchId).maybeSingle();
       if (matchError) throw matchError;
       if (!match || match.room_key !== "friends" || match.status !== "waiting" ||
@@ -459,12 +464,12 @@ Deno.serve(async (req: Request) => {
       const matchId = String(body.match_id || "");
       if (!/^[0-9a-f-]{36}$/i.test(matchId)) return reply({ error: "invalid_match_id" }, 400);
       const { data: match, error: matchError } = await admin.from("pokdeng_real_matches")
-        .select("id,room_key,stake,status,player_count,current_turn,gross_pool,fee_gold,net_pool,result,created_at,started_at,finished_at")
+        .select("id,room_key,stake,currency_type,fee_amount,status,player_count,current_turn,gross_pool,fee_gold,net_pool,result,created_at,started_at,finished_at")
         .eq("id", matchId).maybeSingle();
       if (matchError) throw matchError;
       if (!match) return reply({ error: "match_not_found" }, 404);
       const { data: players, error: playersError } = await admin.from("pokdeng_real_players")
-        .select("user_id,seat_no,hand,stood,payout_gold,place_no,hand_info").eq("match_id", matchId).order("seat_no");
+        .select("user_id,seat_no,hand,stood,payout_gold,payout_silver,place_no,hand_info").eq("match_id", matchId).order("seat_no");
       if (playersError) throw playersError;
       const isPlayer = (players || []).some((p) => p.user_id === user.id);
       const { data: observerSeat, error: observerSeatError } = await admin.from("pokdeng_real_observers")
@@ -487,6 +492,7 @@ Deno.serve(async (req: Request) => {
         hand: match.status === "completed" || p.user_id === user.id ? p.hand : null,
         card_count: Array.isArray(p.hand) ? p.hand.length : 0, stood: p.stood,
         payout_gold: match.status === "completed" ? p.payout_gold : null,
+        payout_silver: match.status === "completed" ? p.payout_silver : null,
         place_no: match.status === "completed" ? p.place_no : null,
         hand_info: match.status === "completed" || p.user_id === user.id ? p.hand_info : null,
         is_me: p.user_id === user.id,
