@@ -4,6 +4,7 @@
   const DEFINITIONS = {
     web_owner: { label: "เจ้าของเว็บ APES", short: "OWNER", cls: "owner", art: "crown" },
     web_executive: { label: "ผู้บริหารเว็บ APES", short: "EXECUTIVE", cls: "executive", art: "crown" },
+    web_auditor: { label: "ผู้ควบคุม / ตรวจสอบ APES", short: "AUDIT", cls: "auditor", art: "crown" },
     group_owner: { label: "เจ้าของกลุ่ม", short: "GROUP OWNER", cls: "group-owner", art: "crown" },
     group_admin: { label: "แอดมินกลุ่ม", short: "GROUP ADMIN", cls: "group-admin", art: "shield" },
     trophy_1: { label: "ถ้วยรางวัลอันดับ 1", short: "1ST", cls: "trophy-1", art: "trophy" },
