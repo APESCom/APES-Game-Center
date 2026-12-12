@@ -66,6 +66,9 @@
     window.apesDecorateGraduationAvatar(node, userId);
     if (!APES_OWNER_USER_IDS.has(String(userId || ""))) return;
     node.classList.add("apes-owner-frame", "apes-owner-avatar-inline");
+    // Keep the dedicated APES OWNER crown only; remove any generic web-owner crown left by another renderer.
+    node.querySelectorAll(":scope > .apes-insignia-avatar-badge").forEach(badge => badge.remove());
+    node.classList.remove("apes-insignia-avatar-owner");
     if (window.apesCrownWardrobe) { window.apesCrownWardrobe.decorateAvatar(node, userId, profile); return; }
     if (node.querySelector(".apes-owner-crown")) return;
     const crown = document.createElement("span");
