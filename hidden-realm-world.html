@@ -65,6 +65,35 @@ body{background:radial-gradient(ellipse at 50% -12%,rgba(174,119,28,.24),transpa
 .right-rail .apes-install-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px}.right-rail #apesInstallButton{border:0;border-radius:10px;padding:11px 12px;background:#e8c875;color:#241a08;font-weight:900;cursor:pointer}
 .right-rail #apesInstallDismiss{border:1px solid #806a3c;border-radius:9px;padding:8px 10px;background:transparent;color:#e3d2a8;cursor:pointer}
 </style>
+
+<style id="hidden-realm-white-background-test">
+/* HIDDEN REALM WHITE BACKGROUND TEST — retain the imperial gold panels. */
+html:has(body[data-apes-theme="realm-gold"]),
+html:has(body[data-apes-theme="realm-gold"]) body{
+  background:#fff!important;
+  background-image:none!important;
+}
+body[data-apes-theme="realm-gold"]{
+  background:#fff!important;
+  background-image:none!important;
+  background-attachment:initial!important;
+}
+/* Remove the dark ambient star layer from the page canvas only. */
+body[data-apes-theme="realm-gold"]::before{
+  content:none!important;
+  display:none!important;
+}
+/* The outer canvas is white; retain existing gold/dark cards and headers. */
+body[data-apes-theme="realm-gold"] .page-grid{
+  background:transparent!important;
+}
+body[data-apes-theme="realm-gold"]::-webkit-scrollbar-track{
+  background:#f1eee7!important;
+}
+body[data-apes-theme="realm-gold"]::-webkit-scrollbar-thumb{
+  border-color:#f1eee7!important;
+}
+</style>
 </head>
 <body data-apes-theme="realm-gold" data-apes-age-gate="realm-world" data-apes-crown-zone="hidden-realm">
 <header class="topbar">
