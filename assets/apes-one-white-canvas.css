@@ -16,3 +16,35 @@ body.apes-one-home .content-layout,
 body.apes-one-home .feed-column,
 body.apes-one-home .left-rail,
 body.apes-one-home .right-rail{background:transparent!important}
+
+
+/* APES ONE welcome banner: restore the clean white canvas and keep the headline visible. */
+body.apes-one-home .main-column > .welcome-strip{
+  position:relative;
+  isolation:isolate;
+  z-index:1;
+  background:#ffffff!important;
+  background-image:none!important;
+  border:1px solid rgba(24,75,48,.14)!important;
+  box-shadow:0 8px 26px rgba(18,55,35,.07)!important;
+  color:#183326!important;
+}
+body.apes-one-home .main-column > .welcome-strip .eyebrow{
+  color:#a87809!important;
+}
+body.apes-one-home .main-column > .welcome-strip h1{
+  color:#183326!important;
+}
+body.apes-one-home .main-column > .welcome-strip h1 em{
+  color:#218653!important;
+}
+body.apes-one-home .main-column > .welcome-strip p{
+  color:#62766a!important;
+}
+body.apes-one-home .main-column > .welcome-strip .welcome-symbol{
+  color:rgba(168,120,9,.82)!important;
+  text-shadow:none!important;
+}
+body.apes-one-home .main-column > .welcome-strip .welcome-symbol span{
+  color:#218653!important;
+}
