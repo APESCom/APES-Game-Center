@@ -76,7 +76,7 @@ async function boot(){
  $("friendDirectorySearch").addEventListener("input",renderFriendDirectory);
  $("createGroupButton").addEventListener("click",createGroup);
  $("messageForm").addEventListener("submit",sendMessage);
- $("mobileBack").addEventListener("click",()=>{$("messengerChat").classList.remove("mobile-open")});
+ $("mobileBack").addEventListener("click",()=>{$("messengerChat").classList.remove("mobile-open");document.querySelector(".messenger-layout")?.classList.remove("chat-open")});
   $("closeChatWindow").addEventListener("click",closeChatWindow);
  $("cancelReply").addEventListener("click",clearReply);
 }
@@ -204,7 +204,8 @@ async function createGroup(){
  selectedGroup.clear();$("groupTitle").value="";$("groupFriendSearch").value="";$("groupSelectedFriends").innerHTML="";$("newGroupPanel").hidden=true;
  await loadConversations();await openConversation(data);toast("สร้างกลุ่มเรียบร้อยแล้ว");
 }
-function closeChatWindow(){ $("messengerChat").classList.remove("open","mobile-open");state.selected=null;$("chatActive").hidden=true;$("chatEmpty").hidden=true;renderConversations(); }
+function isMobileMessenger(){return window.matchMedia("(hover: none) and (pointer: coarse)").matches;}
+function closeChatWindow(){ $("messengerChat").classList.remove("open","mobile-open");document.querySelector(".messenger-layout")?.classList.remove("chat-open");state.selected=null;$("chatActive").hidden=true;$("chatEmpty").hidden=true;renderConversations(); }
 async function openConversation(id){
  let c=state.conversations.find(x=>x.id===id);if(!c)return;
  // If this pending DM is now between accepted friends, promote it in the database
@@ -218,7 +219,7 @@ async function openConversation(id){
    c=state.conversations.find(x=>x.id===id)||c;
   }
  }
- state.selected=c;state.requesterHasSent=false;$("messengerChat").classList.add("open");if(window.matchMedia("(max-width:800px)").matches)$("messengerChat").classList.add("mobile-open");else $("messengerChat").classList.remove("mobile-open");
+ state.selected=c;state.requesterHasSent=false;const mobileMode=isMobileMessenger();$("messengerChat").classList.add("open");$("messengerChat").classList.toggle("mobile-open",mobileMode);document.querySelector(".messenger-layout")?.classList.toggle("chat-open",mobileMode);
  $("chatEmpty").hidden=true;$("chatActive").hidden=false;
  $("chatTitle").innerHTML=esc(conversationName(c))+(c.conversation_type==="direct"?insigniaHtml((c.members.find(m=>m.user_id!==state.user.id)||{}).user_id):"");
  const other=c.members.filter(m=>m.user_id!==state.user.id);
