@@ -748,6 +748,7 @@ async function onlineInvoke(action, extra = {}) {
       not_your_turn: "ยังไม่ถึงตาของคุณ",
       match_state_conflict: "สถานะเกมเปลี่ยนไปแล้ว กรุณาโหลดกระดานอีกครั้ง",
       insufficient_silver: "ดวล A-Math ต้องมี Silver อย่างน้อย 5 เหรียญต่อคน",
+      insufficient_currency: "ยอดเหรียญ "+($("duelCurrencyType")?.value==="gold"?"Gold":"Silver")+" ไม่เพียงพอสำหรับการดวล",
       opponent_not_found: "ไม่พบ Username นี้ กรุณาตรวจสอบชื่อผู้เล่น",
       invalid_opponent_username: "Username ต้องมี 3–20 ตัว ใช้ a-z, 0-9 หรือ _",
       self_invite_not_allowed: "ไม่สามารถท้าดวลบัญชีของตัวเองได้",
@@ -898,7 +899,9 @@ async function refreshDuelInvites(quiet = true) {
       for(const invite of data.invites){
         const row=document.createElement("div");row.className="duel-invite-item";
         const label=document.createElement("span");
-        label.textContent=(invite.challenger_name||"สมาชิก")+" (@"+(invite.challenger_username||"—")+") • เดิมพัน 5 Silver";
+        const inviteCurrency=invite.currency_type==="gold"?"gold":"silver";
+        const inviteStake=Number(invite.stake_amount??(inviteCurrency==="gold"?0.05:5));
+        label.textContent=(invite.challenger_name||"สมาชิก")+" (@"+(invite.challenger_username||"—")+") • เดิมพัน "+inviteStake+" "+(inviteCurrency==="gold"?"Gold":"Silver");
         const actions=document.createElement("span");
         const accept=document.createElement("button");accept.type="button";accept.textContent="รับคำท้า";
         accept.addEventListener("click",()=>void respondDuelInvite(invite.id,true));
@@ -911,14 +914,15 @@ async function refreshDuelInvites(quiet = true) {
     for(const sent of data.sent||[]){
       const row=document.createElement("div");row.className="duel-invite-item";
       const status=sent.status==="pending"?"รอตอบรับ":sent.status==="accepted"?"รับคำท้าแล้ว":sent.status==="declined"?"ปฏิเสธแล้ว":sent.status==="expired"?"หมดอายุ":"ยกเลิก";
-      const label=document.createElement("span");label.textContent="คำท้าถึง @"+(sent.opponent_username||sent.opponent_name||"เพื่อน")+" • "+status;
+      const sentCurrency=sent.currency_type==="gold"?"Gold":"Silver";
+      const label=document.createElement("span");label.textContent="คำท้าถึง @"+(sent.opponent_username||sent.opponent_name||"เพื่อน")+" • "+status+" • "+sentCurrency;
       row.append(label);outgoingRoot.append(row);
       if(sent.status==="accepted"&&sent.match_id&&lastAcceptedInviteId!==sent.id&&!currentOnlineMatch){
         lastAcceptedInviteId=sent.id;
         try{
           const matchResult=await onlineInvoke("online_match_state",{match_id:sent.match_id});
           if(matchResult.match)await activateOnlineMatch(matchResult.match);
-          setOnlineStatus("เพื่อนรับคำท้าแล้ว • เริ่มดวล 5 Silver");
+          setOnlineStatus("เพื่อนรับคำท้าแล้ว • เริ่มดวล "+(sent.currency_type==="gold"?"Gold 0.05":"Silver 5"));
         }catch(error){if(!quiet)setOnlineStatus(error.message||"เปิดแมตช์จากคำท้าไม่สำเร็จ");}
       }
     }
@@ -954,7 +958,7 @@ async function respondDuelInvite(inviteId,accept) {
     const result=await onlineInvoke("respond_duel_invite",{invite_id:inviteId,accept});
     if(result.match){
       await activateOnlineMatch(result.match);
-      setOnlineStatus("เริ่มดวลกับเพื่อนแล้ว • วางเดิมพันคนละ 5 Silver");
+      setOnlineStatus("เริ่มดวลกับเพื่อนแล้ว • "+(result.match.currency_type==="gold"?"เดิมพันคนละ 0.05 Gold":"เดิมพันคนละ 5 Silver"));
     }else{
       $("duelInviteStatus").textContent=accept?"รับคำท้าแล้ว":"ปฏิเสธคำท้าแล้ว";
     }
