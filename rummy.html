@@ -39,14 +39,14 @@ button.secondary{background:#211707;color:#f8e5b3;border-color:#80602b}button:di
 <div class="hero"><div class="eyebrow">HIDDEN REALM • CLASSIC CARD TABLE</div><h1>APES RUMMY</h1><p>ดัมมี่ไทย • ห้องฝึกกับ NEO AI</p></div>
 <div class="panel" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span>โหมด: <b>ฝึกเดี่ยวกับ NEO AI</b></span><span>Gold: <b>ไม่ใช้เหรียญในห้องฝึก</b></span><span class="small">แต้มและผลเป็นการฝึกเท่านั้น</span></div>
 <div class="table">
-<div class="seat"><b>🤖 NEO AI</b><div id="aiMelds" class="melds"></div><div id="aiCards" class="back-row"></div><div id="aiCount" class="small">ไพ่ 13 ใบ</div></div>
+<div class="seat"><b>🤖 NEO AI • ที่นั่ง 2</b><div id="aiMelds" class="melds"></div><div id="aiCards" class="back-row"></div><div id="aiCount" class="small">ไพ่ 11 ใบ</div></div><div class="seat"><b>🤖 NEO AI • ที่นั่ง 3</b><div id="ai2Melds" class="melds"></div><div id="ai2Cards" class="back-row"></div><div id="ai2Count" class="small">ไพ่ 11 ใบ</div></div><div class="seat"><b>🤖 NEO AI • ที่นั่ง 4</b><div id="ai3Melds" class="melds"></div><div id="ai3Cards" class="back-row"></div><div id="ai3Count" class="small">ไพ่ 11 ใบ</div></div>
 <div class="center-info"><span id="turnInfo">เริ่มเกมใหม่เพื่อแจกไพ่</span><span>กองจั่ว: <b id="deckCount">—</b></span><span>กองทิ้ง: <b id="discardTop">—</b></span><span>แต้มเสียสเปโต: <b id="spetoPenalty">0 แต้ม</b></span></div>
 <div class="pile-center"><button id="stockPile" class="stock-pile" type="button" aria-label="จั่วไพ่จากกองจั่ว"><span class="stock-card">✦</span><span class="stock-label">กองจั่ว • <b id="stockCount">—</b></span></button><div style="display:flex;flex-direction:column;align-items:center;gap:7px"><div class="small">กองทิ้ง • เลือกไพ่ที่จะเก็บ</div><div id="discardPile" class="discard-pile" aria-label="กองไพ่ทิ้ง"></div><button id="drawDiscard" class="secondary">เก็บไพ่ที่เลือก</button></div></div><div class="small" style="text-align:center">แตะกองไพ่คว่ำเพื่อจั่ว หรือแตะไพ่ในกองทิ้งเพื่อเลือกเก็บใบนั้นและไพ่ที่ทับอยู่</div>
 <div class="seat"><b>👤 คุณ</b><div id="playerMelds" class="melds"></div><div id="playerHand" class="hand"></div><div id="playerCount" class="small">ไพ่ 13 ใบ</div></div>
 <div class="actions"><button id="layMeld" class="secondary">เกิด / ลงชุดที่เลือก</button><button id="discardCard">ทิ้งไพ่ที่เลือก</button><button id="newGame" class="secondary">เริ่มเกมใหม่</button></div>
 <div id="status" class="status" role="status" aria-live="polite">กดเริ่มเกมใหม่เพื่อเริ่มเล่น</div>
 </div>
-<div class="panel"><b style="color:#ffe5a0">กติกาห้องฝึก</b><div class="rules" style="margin-top:10px"><div class="rule">เล่น 2 คน แจกคนละ 11 ใบ</div><div class="rule">ถึงตาจั่ว 1 ใบ แล้วทิ้ง 1 ใบ</div><div class="rule">ชุดตอง: เลขเดียวกัน 3–4 ใบ คนละดอก</div><div class="rule">ชุดเรียง: ดอกเดียวกัน 3 ใบขึ้นไป เรียงลำดับ</div><div class="rule">เกิดครั้งแรกด้วยไพ่จากกองทิ้งและไพ่ในมืออย่างน้อย 2 ใบ จากนั้นลงชุดและฝากไพ่ได้</div><div class="rule">จัดชุดหรือฝากให้หมดมือ เหลือไพ่ 1 ใบไว้คว่ำน็อก</div></div><p class="small">ลากไพ่ในมือเพื่อเรียงเองได้ • เวอร์ชันนี้เป็นห้องฝึกกับ AI ยังไม่มีการแข่งขันระหว่างสมาชิกหรือการเดิมพัน Gold</p></div>
+<div class="panel"><b style="color:#ffe5a0">กติกาห้องฝึก</b><div class="rules" style="margin-top:10px"><div class="rule">เล่น 4 คน ใช้ไพ่ 2 สำรับ รวม 104 ใบ แจกคนละ 11 ใบ</div><div class="rule">ถึงตาจั่ว 1 ใบ แล้วทิ้ง 1 ใบ</div><div class="rule">ชุดตอง: เลขเดียวกัน 3–4 ใบ คนละดอก</div><div class="rule">ชุดเรียง: ดอกเดียวกัน 3 ใบขึ้นไป เรียงลำดับ</div><div class="rule">เกิดครั้งแรกด้วยไพ่จากกองทิ้งและไพ่ในมืออย่างน้อย 2 ใบ จากนั้นลงชุดและฝากไพ่ได้</div><div class="rule">จัดชุดหรือฝากให้หมดมือ เหลือไพ่ 1 ใบไว้คว่ำน็อก</div></div><p class="small">ลากไพ่ในมือเพื่อเรียงเองได้ • เวอร์ชันนี้เป็นห้องฝึกกับ AI ยังไม่มีการแข่งขันระหว่างสมาชิกหรือการเดิมพัน Gold</p></div>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -55,25 +55,25 @@ button.secondary{background:#211707;color:#f8e5b3;border-color:#80602b}button:di
 (() => {
 "use strict";
 const $=id=>document.getElementById(id), suits=["♠","♥","♦","♣"], names=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
-let deck=[],hand=[],ai=[],discard=[],playerMelds=[],aiMelds=[],selected=new Set(),turn="player",drawn=false,ended=false,born=false,pickupCardId=null,discardPick=-1,dragId=null,pointerStart=null,pointerMoved=false,suppressCardClick=false,spetoPenalty=0;
+let deck=[],hand=[],ai=[],ai2=[],ai3=[],discard=[],playerMelds=[],aiMelds=[],ai2Melds=[],ai3Melds=[],selected=new Set(),turn="player",drawn=false,ended=false,born=false,pickupCardId=null,discardPick=-1,dragId=null,pointerStart=null,pointerMoved=false,suppressCardClick=false,spetoPenalty=0;
 const red=s=>s==="♥"||s==="♦",label=c=>c.r+suits[c.s],sort=(a,b)=>a.s-b.s||a.v-b.v;
 const SAVE_KEY="apes_hidden_realm_rummy_v1";
-function saveGame(){try{sessionStorage.setItem(SAVE_KEY,JSON.stringify({deck,hand,ai,discard,playerMelds,aiMelds,selected:[...selected],turn,drawn,ended,born,pickupCardId,discardPick,status:$("status").textContent,spetoPenalty}));}catch(e){console.warn("Rummy save failed",e);}}
-function restoreGame(){try{const raw=sessionStorage.getItem(SAVE_KEY);if(!raw)return false;const s=JSON.parse(raw);if(!s||!Array.isArray(s.deck)||!Array.isArray(s.hand)||!Array.isArray(s.ai)||!Array.isArray(s.discard))return false;deck=s.deck;hand=s.hand;ai=s.ai;discard=s.discard;playerMelds=Array.isArray(s.playerMelds)?s.playerMelds:[];aiMelds=Array.isArray(s.aiMelds)?s.aiMelds:[];selected=new Set(Array.isArray(s.selected)?s.selected:[]);turn=s.turn||"player";drawn=!!s.drawn;ended=!!s.ended;born=!!s.born;pickupCardId=s.pickupCardId||null;discardPick=Number.isInteger(s.discardPick)?s.discardPick:-1;spetoPenalty=Number.isFinite(s.spetoPenalty)?s.spetoPenalty:0;status(s.status||"กู้คืนเกมเดิมแล้ว");return true;}catch(e){console.warn("Rummy restore failed",e);return false;}}
-function makeDeck(){const d=[];for(let s=0;s<4;s++)for(let v=1;v<=13;v++)d.push({s,v,r:names[v-1],id:s+"-"+v});for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}return d;}
+function saveGame(){try{sessionStorage.setItem(SAVE_KEY,JSON.stringify({deck,hand,ai,ai2,ai3,discard,playerMelds,aiMelds,ai2Melds,ai3Melds,selected:[...selected],turn,drawn,ended,born,pickupCardId,discardPick,status:$("status").textContent,spetoPenalty}));}catch(e){console.warn("Rummy save failed",e);}}
+function restoreGame(){try{const raw=sessionStorage.getItem(SAVE_KEY);if(!raw)return false;const s=JSON.parse(raw);if(!s||!Array.isArray(s.deck)||!Array.isArray(s.hand)||!Array.isArray(s.ai)||!Array.isArray(s.ai2)||!Array.isArray(s.ai3)||!Array.isArray(s.discard))return false;deck=s.deck;hand=s.hand;ai=s.ai;ai2=s.ai2;ai3=s.ai3;discard=s.discard;playerMelds=Array.isArray(s.playerMelds)?s.playerMelds:[];aiMelds=Array.isArray(s.aiMelds)?s.aiMelds:[];ai2Melds=Array.isArray(s.ai2Melds)?s.ai2Melds:[];ai3Melds=Array.isArray(s.ai3Melds)?s.ai3Melds:[];selected=new Set(Array.isArray(s.selected)?s.selected:[]);turn=s.turn||"player";drawn=!!s.drawn;ended=!!s.ended;born=!!s.born;pickupCardId=s.pickupCardId||null;discardPick=Number.isInteger(s.discardPick)?s.discardPick:-1;spetoPenalty=Number.isFinite(s.spetoPenalty)?s.spetoPenalty:0;status(s.status||"กู้คืนเกมเดิมแล้ว");return true;}catch(e){console.warn("Rummy restore failed",e);return false;}}
+function makeDeck(){const d=[];for(let pack=0;pack<2;pack++)for(let s=0;s<4;s++)for(let v=1;v<=13;v++)d.push({s,v,r:names[v-1],id:pack+"-"+s+"-"+v,pack});for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}return d;}
 function status(t){$("status").textContent=t;}
 function card(c,back=false){if(back)return '<div class="playing-card back">✦</div>';return '<div class="playing-card '+(red(suits[c.s])?"red ":"")+(selected.has(c.id)?"selected":"")+'" data-card="'+c.id+'" draggable="true"><span class="rank">'+c.r+'</span><span class="suit">'+suits[c.s]+'</span></div>';}
 function isMeld(cards){if(cards.length<3||cards.length>13)return false;const vals=cards.map(c=>c.v),ss=cards.map(c=>c.s);if(new Set(vals).size===1&&new Set(ss).size===cards.length)return true;if(new Set(ss).size===1){const a=vals.slice().sort((x,y)=>x-y);if(new Set(a).size===a.length&&a.every((v,i)=>i===0||v===a[i-1]+1))return true;}return false;}
 function render(){
  $("playerHand").innerHTML=hand.map(c=>card(c)).join("");
- $("aiCards").innerHTML=Array.from({length:ai.length},()=>card(null,true)).join("");
+ $("aiCards").innerHTML=Array.from({length:ai.length},()=>card(null,true)).join("");$("ai2Cards").innerHTML=Array.from({length:ai2.length},()=>card(null,true)).join("");$("ai3Cards").innerHTML=Array.from({length:ai3.length},()=>card(null,true)).join("");
  $("playerCount").textContent="ไพ่ในมือ "+hand.length+" ใบ"+(born?" • เกิดแล้ว":" • ยังไม่เกิด");
- $("aiCount").textContent="ไพ่ในมือ "+ai.length+" ใบ"+(aiMelds.length?" • AI เกิดแล้ว":"");
+ $("aiCount").textContent="ไพ่ในมือ "+ai.length+" ใบ"+(aiMelds.length?" • เกิดแล้ว":"");$("ai2Count").textContent="ไพ่ในมือ "+ai2.length+" ใบ"+(ai2Melds.length?" • เกิดแล้ว":"");$("ai3Count").textContent="ไพ่ในมือ "+ai3.length+" ใบ"+(ai3Melds.length?" • เกิดแล้ว":"");
  $("deckCount").textContent=deck.length;$("stockCount").textContent=deck.length;
  $("discardTop").textContent=discard.length?label(discard[discard.length-1]):"—";$("spetoPenalty").textContent=(spetoPenalty>0?"-"+spetoPenalty:spetoPenalty)+" แต้ม";
  $("discardPile").innerHTML=discard.map((c,i)=>'<div class="playing-card '+(red(suits[c.s])?"red ":"")+(i===discardPick?"discard-pick":"")+'" data-discard-index="'+i+'" title="เลือกเก็บตั้งแต่ '+label(c)+' เป็นต้นไป"><span class="rank">'+c.r+'</span><span class="suit">'+suits[c.s]+'</span></div>').join("");
  $("playerMelds").innerHTML=playerMelds.map((g,i)=>'<div class="meld-group" data-player-meld-index="'+i+'" title="แตะเพื่อฝากไพ่ที่เลือก">'+g.map(c=>card(c)).join("")+'</div>').join("");
- $("aiMelds").innerHTML=aiMelds.map(g=>'<div class="small">ชุดที่ AI วางแล้ว • '+g.map(label).join(" ")+'</div>').join("");
+ $("aiMelds").innerHTML=aiMelds.map(g=>'<div class="small">'+g.map(label).join(" ")+'</div>').join("");$("ai2Melds").innerHTML=ai2Melds.map(g=>'<div class="small">'+g.map(label).join(" ")+'</div>').join("");$("ai3Melds").innerHTML=ai3Melds.map(g=>'<div class="small">'+g.map(label).join(" ")+'</div>').join("");
  $("turnInfo").textContent=ended?"จบเกมแล้ว":turn==="player"?(drawn?"ถึงตาคุณ • ลงชุด/ฝาก หรือทิ้งไพ่":"ถึงตาคุณ • จั่วหรือเก็บไพ่"): "NEO AI กำลังเล่น";
  $("stockPile").disabled=ended||turn!=="player"||drawn||!deck.length;
  $("drawDiscard").disabled=ended||turn!=="player"||drawn||discardPick<0;
@@ -122,21 +122,25 @@ function discardOne(){
 function findMelds(cards){const rem=cards.slice(),groups=[];let changed=true;while(changed){changed=false;let found=null;for(let i=0;i<rem.length&&!found;i++)for(let j=i+1;j<rem.length&&!found;j++)for(let k=j+1;k<rem.length&&!found;k++){const g=[rem[i],rem[j],rem[k]];if(isMeld(g))found=g;}if(found){groups.push(found);const ids=new Set(found.map(c=>c.id));for(let i=rem.length-1;i>=0;i--)if(ids.has(rem[i].id))rem.splice(i,1);changed=true;}}return {groups,remaining:rem};}
 function findMeldWithCard(cards,requiredId){let ordinary=null;for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++)for(let k=j+1;k<cards.length;k++){const g=[cards[i],cards[j],cards[k]];if(g.some(c=>c.id===requiredId)&&isMeld(g)){if(g.some(isSpeto))return g;if(!ordinary)ordinary=g;}}return ordinary;}
 function isSpeto(c){return (c.s===3&&c.v===2)||(c.s===0&&c.v===12);}
+function playAISeat(seat){
+ const hands=[ai,ai2,ai3],melds=[aiMelds,ai2Melds,ai3Melds],h=hands[seat],m=melds[seat];
+ let tookDiscard=false;const top=discard[discard.length-1];
+ if(top){const candidate=findMeldWithCard([...h,top],top.id);if(candidate){discard.pop();h.push(top);const spetos=candidate.filter(isSpeto).length;if(spetos)spetoPenalty+=spetos*50;m.push(candidate);const ids=new Set(candidate.map(c=>c.id));hands[seat]=h.filter(c=>!ids.has(c.id));tookDiscard=true;}}
+ if(!tookDiscard){const c=deck.pop();if(!c)return false;h.push(c);}
+ const found=findMelds(h);if(found.groups.length){m.push(...found.groups);hands[seat]=found.remaining;}
+ if(!hands[seat].length)return false;
+ const toss=hands[seat].reduce((best,x,i)=>{const score=x.v===1?1:x.v>=11?10:x.v;return !best||score>best.score?{i,score}:{...best};},null);
+ discard.push(hands[seat].splice(toss.i,1)[0]);return true;
+}
 function aiTurn(){
- if(ended)return;turn="ai";render();setTimeout(()=>{
-  if(ended)return;
-  let tookDiscard=false;const top=discard[discard.length-1];
-  if(top){const candidate=findMeldWithCard([...ai,top],top.id);if(candidate){discard.pop();ai.push(top);const spetos=candidate.filter(isSpeto).length;if(spetos){spetoPenalty+=spetos*50;status("NEO AI เก็บไพ่ไปเกิดสเปโต • คุณเสีย "+(spetos*50)+" แต้ม");}aiMelds.push(candidate);const ids=new Set(candidate.map(c=>c.id));ai=ai.filter(c=>!ids.has(c.id));tookDiscard=true;}}
-  if(!tookDiscard){let c=deck.pop();if(!c){finish(false,"ไพ่กองจั่วหมด • จบรอบ");return;}ai.push(c);}
-  let found=findMelds(ai);if(found.groups.length){aiMelds.push(...found.groups);ai=found.remaining;}
-  if(!ai.length){finish(false,"NEO AI น็อก!");return;}
-  const toss=ai.reduce((best,x,i)=>{const score=x.v===1?1:x.v>=11?10:x.v;return !best||score>best.score?{i,score}:{...best};},null);
-  discard.push(ai.splice(toss.i,1)[0]);if(!deck.length){finish(false,"ไพ่กองจั่วหมด • จบรอบ");return;}
-  turn="player";status("NEO AI เล่นเสร็จแล้ว • ถึงตาคุณจั่วหรือเลือกเก็บไพ่");render();
- },700);
+ if(ended)return;turn="ai";render();let seat=0;
+ const next=()=>{if(ended)return;if(seat>=3){turn="player";status("NEO AI ทั้ง 3 ที่นั่งเล่นครบแล้ว • ถึงตาคุณ");render();return;}
+ const ok=playAISeat(seat);if(!ok){finish(false,"NEO AI ที่นั่ง "+(seat+2)+" น็อกหรือกองจั่วหมด!");return;}
+ seat++;render();setTimeout(next,520);};
+ setTimeout(next,650);
 }
 function finish(playerWin,message){ended=true;turn="none";status(message||(playerWin?"🏆 คุณชนะ!":"NEO AI ชนะ"));render();}
-function start(){deck=makeDeck();hand=deck.splice(0,11);ai=deck.splice(0,11);discard=[deck.pop()];playerMelds=[];aiMelds=[];selected.clear();turn="player";drawn=false;ended=false;born=false;pickupCardId=null;discardPick=-1;spetoPenalty=0;status("แจกไพ่คนละ 11 ใบ • เริ่มจากคุณ เลือกจั่วหรือเก็บจากกองทิ้ง");render();}
+function start(){deck=makeDeck();hand=deck.splice(0,11);ai=deck.splice(0,11);ai2=deck.splice(0,11);ai3=deck.splice(0,11);discard=[deck.pop()];playerMelds=[];aiMelds=[];ai2Melds=[];ai3Melds=[];selected.clear();turn="player";drawn=false;ended=false;born=false;pickupCardId=null;discardPick=-1;spetoPenalty=0;status("แจกไพ่ 4 ที่นั่ง คนละ 11 ใบ • เริ่มจากคุณ");render();}
 $("newGame").addEventListener("click",start);$("stockPile").addEventListener("click",drawStock);$("drawDiscard").addEventListener("click",takeDiscard);$("layMeld").addEventListener("click",lay);$("discardCard").addEventListener("click",discardOne);
 $("playerHand").addEventListener("click",e=>{const el=e.target.closest("[data-card]");if(!el||ended||turn!=="player")return;if(suppressCardClick){suppressCardClick=false;e.preventDefault();return;}const id=el.dataset.card;if(id===pickupCardId&&drawn){status("ไพ่ที่เก็บจากกองทิ้งถูกเลือกไว้สำหรับเกิดแล้ว เลือกไพ่ในมือเพิ่มอีกอย่างน้อย 2 ใบให้เข้าชุด");return;}if(selected.has(id))selected.delete(id);else selected.add(id);render();});
 // Pointer-based reordering supports touch screens as well as mouse.
