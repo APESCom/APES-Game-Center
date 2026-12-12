@@ -81,7 +81,7 @@ function lay(){
  const group=selectedCards();
  if(pickupCardId&&!group.some(c=>c.id===pickupCardId)){status("เมื่อเก็บไพ่จากกองทิ้ง ต้องนำไพ่ใบนั้นไปใช้เกิดชุดหรือลงชุดในตานี้ก่อน");return;}
  if(!isMeld(group)){status("ไพ่ที่เลือกยังไม่เป็นชุดตองหรือชุดเรียงที่ถูกต้อง");return;}
- if(!born){if(!pickupCardId||group.length<3){status("การเกิดครั้งแรกต้องเก็บไพ่จากกองทิ้ง แล้วใช้ใบนั้นรวมกับไพ่ในมืออีกอย่างน้อย 2 ใบให้เป็นชุด");return;}born=true;}
+ if(!born){if(!pickupCardId||!group.some(c=>c.id===pickupCardId)||group.length<3){status("การเกิดครั้งแรกต้องใช้ไพ่ใบที่เก็บจากกองทิ้ง รวมกับไพ่ในมืออีกอย่างน้อย 2 ใบให้เป็นชุดตองหรือชุดเรียง");return;}born=true;}
  playerMelds.push(group);hand=hand.filter(c=>!selected.has(c.id));selected.clear();pickupCardId=null;status("ลงชุดสำเร็จ • "+group.map(label).join(" "));
  if(!hand.length){finish(true,"🏆 คุณน็อก!");return;}render();
 }
@@ -107,7 +107,7 @@ function aiTurn(){
 function finish(playerWin,message){ended=true;turn="none";status(message||(playerWin?"🏆 คุณชนะ!":"NEO AI ชนะ"));render();}
 function start(){deck=makeDeck();hand=deck.splice(0,11);ai=deck.splice(0,11);discard=[deck.pop()];playerMelds=[];aiMelds=[];selected.clear();turn="player";drawn=false;ended=false;born=false;pickupCardId=null;discardPick=-1;status("แจกไพ่คนละ 11 ใบ • เริ่มจากคุณ เลือกจั่วหรือเก็บจากกองทิ้ง");render();}
 $("newGame").addEventListener("click",start);$("drawDeck").addEventListener("click",drawStock);$("drawDiscard").addEventListener("click",takeDiscard);$("layMeld").addEventListener("click",lay);$("discardCard").addEventListener("click",discardOne);
-$("playerHand").addEventListener("click",e=>{const el=e.target.closest("[data-card]");if(!el||ended||turn!=="player")return;if(suppressCardClick){suppressCardClick=false;e.preventDefault();return;}const id=el.dataset.card;if(selected.has(id))selected.delete(id);else selected.add(id);render();});
+$("playerHand").addEventListener("click",e=>{const el=e.target.closest("[data-card]");if(!el||ended||turn!=="player")return;if(suppressCardClick){suppressCardClick=false;e.preventDefault();return;}const id=el.dataset.card;if(id===pickupCardId&&drawn){status("ไพ่ที่เก็บจากกองทิ้งถูกเลือกไว้สำหรับเกิดแล้ว เลือกไพ่ในมือเพิ่มอีกอย่างน้อย 2 ใบให้เข้าชุด");return;}if(selected.has(id))selected.delete(id);else selected.add(id);render();});
 // Pointer-based reordering supports touch screens as well as mouse.
 $("playerHand").addEventListener("pointerdown",e=>{
  const el=e.target.closest("[data-card]");if(!el||ended||turn!=="player"||e.button!==0)return;
