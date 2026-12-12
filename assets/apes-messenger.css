@@ -82,7 +82,8 @@
 
 /* Ensure hidden request controls stay hidden despite the flex layout. */
 .message-request-actions[hidden],
-.message-request-banner[hidden]{display:none!important}
+.message-request-banner[hidden],
+.reply-preview[hidden]{display:none!important}
 
 /* Voice and video calling */
 .chat-call-actions{display:flex;align-items:center;gap:7px;margin-left:auto}
