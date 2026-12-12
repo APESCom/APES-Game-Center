@@ -508,6 +508,7 @@ async function crosswordInvoke(action,extra={}){
   if(!apesSupabase)throw new Error("โหลดระบบเชื่อมต่อไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ");
   const friendly={
     insufficient_silver:"การดวล Crossword ทั่วไปต้องมี 5 Silver ระบบจะหักเมื่อจับคู่สำเร็จเท่านั้น",
+    insufficient_currency:"ยอด "+(selectedOnlineCurrency()==="gold"?"Gold":"Silver")+" ไม่เพียงพอสำหรับการดวล",
     wallet_not_found:"ไม่พบกระเป๋าเหรียญของสมาชิก",
     treasury_gold_insufficient:"คลัง Gold ส่วนกลางไม่พอสำหรับกันรางวัล 3 อันดับ",
     tournament_top_three_gold_prizes_required:"ต้องกำหนดรางวัล Gold ให้ครบทั้ง 3 อันดับก่อนเปิดรับสมัคร",
@@ -550,12 +551,14 @@ function setModeButtons(mode){
   $("tournamentFeaturePanels").hidden=mode!=="tournament";
 }
 function currentHasActiveMatch(){return Boolean(currentOnlineMatch&&currentOnlineMatch.status==="active")}
+const selectedOnlineCurrency=()=> $("onlineCurrencyType")?.value==="gold"?"gold":"silver";
+const onlineCurrencyLabel=()=>selectedOnlineCurrency()==="gold"?"0.05 Gold":"5 Silver";
 function setPracticeMode(){
   if(currentHasActiveMatch()){status("กำลังแข่งออนไลน์อยู่ กรุณาจบแมตช์หรือยอมแพ้ก่อนกลับไปฝึกกับ AI","warn");return}
   if(onlineQueueActive)void cancelOnlineQueue();
   onlineMode=false;onlineTournamentId=null;onlineMatchId=null;currentOnlineMatch=null;stopOnlinePolling();
   setModeButtons("practice");$("lobbyTitle").textContent="จับคู่แข่งขัน CROSSWORD";
-  $("lobbyHint").textContent="ดวลทั่วไปใช้เงินประกัน 5 Silver ต่อคน • หักเมื่อจับคู่สำเร็จ • ผู้ชนะรับ 9 Silver หรือเสมอคืนคนละ 5 Silver";
+  $("lobbyHint").textContent="ดวลทั่วไปเลือกใช้ "+onlineCurrencyLabel()+" ต่อคน • ระบบแยกคิวตามสกุลเงินและคืน/จ่ายเข้ากระเป๋าเดิม";
   $("aiScoreBox").querySelector("small").textContent="AI SCORE";
   newState();
 }
@@ -563,7 +566,8 @@ function setOnlineMode(tournamentId=null,requestedMode="online"){
   if(currentHasActiveMatch()&&onlineTournamentId!==tournamentId){status("กำลังแข่งขันอยู่ในแมตช์นี้ ให้จบแมตช์ก่อนเปลี่ยนสนาม","warn");return}
   onlineMode=true;onlineTournamentId=tournamentId;setModeButtons(tournamentId||requestedMode==="tournament"?"tournament":"online");
   $("lobbyTitle").textContent=tournamentId?"สนามทัวร์นาเมนต์ CROSSWORD":"จับคู่แข่งขัน CROSSWORD";
-  $("lobbyHint").textContent=tournamentId?"แมตช์นี้นับผลในตารางทัวร์นาเมนต์ที่เลือก • เล่นฟรี ไม่หัก Silver":"ดวลทั่วไปใช้เงินประกัน 5 Silver ต่อคน หักเมื่อจับคู่สำเร็จเท่านั้น • ผู้ชนะรับ 9 Silver เสมอคืนคนละ 5 Silver";
+  $("onlineCurrencyType").disabled=Boolean(tournamentId);
+  $("lobbyHint").textContent=tournamentId?"แมตช์นี้นับผลในตารางทัวร์นาเมนต์ที่เลือก • เล่นฟรี ไม่หัก Silver/Gold":"ดวลทั่วไปเลือกใช้ "+onlineCurrencyLabel()+" ต่อคน • จับคู่เฉพาะสกุลเดียวกันและคืน/จ่ายเข้ากระเป๋าเดิม";
   if(!currentOnlineMatch){state.board=emptyBoard();state.bag=[];state.playerRack=[];state.aiRack=[];state.staged=[];state.playerScore=0;state.aiScore=0;state.turn="ai";state.busy=false;state.finished=true;state.history=[];render()}
   setOnlineStatus(tournamentId?"กดเข้าคิวเพื่อพบคู่แข่งในทัวร์นาเมนต์":"กดจับคู่ด่วนเพื่อค้นหาคู่แข่ง");
   updateOnlineButtons();
@@ -768,6 +772,7 @@ async function initializeOnlineFeatures(){
   $("cancelQueueBtn").addEventListener("click",()=>void cancelOnlineQueue());
   $("resignMatchBtn").addEventListener("click",()=>void resignOnlineMatch());
   $("practiceModeBtn").addEventListener("click",setPracticeMode);
+  $("onlineCurrencyType").addEventListener("change",()=>{if(onlineMode&&!onlineTournamentId&&!currentHasActiveMatch())setOnlineMode(null)});
   $("onlineModeBtn").addEventListener("click",()=>setOnlineMode(null));
   $("tournamentModeBtn").addEventListener("click",()=>{setOnlineMode(null,"tournament");void loadTournaments()});
   $("refreshLeaderboard").addEventListener("click",()=>void loadLeaderboard());
