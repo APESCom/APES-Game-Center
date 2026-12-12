@@ -25,7 +25,7 @@ button{border:1px solid #e8c66f;border-radius:10px;padding:11px 15px;background:
 button.secondary{background:#211707;color:#f8e5b3;border-color:#80602b}button:disabled{opacity:.4;cursor:not-allowed}
 .status{text-align:center;min-height:26px;color:#ffe5a0;font-weight:800;margin:9px}
 .meld-box{display:flex;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px;border-top:1px dashed #ffffff45}
-.meld-group{display:flex;gap:3px;padding:5px;border:1px solid #d8b85e;border-radius:9px;background:#052f21}
+.meld-group{display:flex;gap:3px;padding:5px;border:1px solid #d8b85e;border-radius:9px;background:#052f21;cursor:pointer}.meld-group:active{outline:2px solid #ffd45f}
 .small{font-size:11px;color:#d5c49e}.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rule{background:#1c150a;border:1px solid #65491f;border-radius:10px;padding:10px;font-size:12px;color:#e7d6ae}
 .gate{max-width:560px;margin:10vh auto;text-align:center}.hidden{display:none!important}
 @media(max-width:620px){header{padding:12px}.rules{grid-template-columns:1fr}.playing-card{width:41px;height:59px;padding:4px}.playing-card .rank{font-size:15px}.playing-card .suit{font-size:16px}.table{border-width:5px;border-radius:20px}}
@@ -72,7 +72,7 @@ function render(){
  $("deckCount").textContent=deck.length;$("stockCount").textContent=deck.length;
  $("discardTop").textContent=discard.length?label(discard[discard.length-1]):"—";$("spetoPenalty").textContent=(spetoPenalty>0?"-"+spetoPenalty:spetoPenalty)+" แต้ม";
  $("discardPile").innerHTML=discard.map((c,i)=>'<div class="playing-card '+(red(suits[c.s])?"red ":"")+(i===discardPick?"discard-pick":"")+'" data-discard-index="'+i+'" title="เลือกเก็บตั้งแต่ '+label(c)+' เป็นต้นไป"><span class="rank">'+c.r+'</span><span class="suit">'+suits[c.s]+'</span></div>').join("");
- $("playerMelds").innerHTML=playerMelds.map(g=>'<div class="meld-group">'+g.map(c=>card(c)).join("")+'</div>').join("");
+ $("playerMelds").innerHTML=playerMelds.map((g,i)=>'<div class="meld-group" data-player-meld-index="'+i+'" title="แตะเพื่อฝากไพ่ที่เลือก">'+g.map(c=>card(c)).join("")+'</div>').join("");
  $("aiMelds").innerHTML=aiMelds.map(g=>'<div class="small">ชุดที่ AI วางแล้ว • '+g.map(label).join(" ")+'</div>').join("");
  $("turnInfo").textContent=ended?"จบเกมแล้ว":turn==="player"?(drawn?"ถึงตาคุณ • ลงชุด/ฝาก หรือทิ้งไพ่":"ถึงตาคุณ • จั่วหรือเก็บไพ่"): "NEO AI กำลังเล่น";
  $("stockPile").disabled=ended||turn!=="player"||drawn||!deck.length;
@@ -90,8 +90,27 @@ function lay(){
  if(pickupCardId&&!group.some(c=>c.id===pickupCardId)){status("เมื่อเก็บไพ่จากกองทิ้ง ต้องนำไพ่ใบนั้นไปใช้เกิดชุดหรือลงชุดในตานี้ก่อน");return;}
  if(!isMeld(group)){status("ไพ่ที่เลือกยังไม่เป็นชุดตองหรือชุดเรียงที่ถูกต้อง");return;}
  if(!born){if(!pickupCardId||!group.some(c=>c.id===pickupCardId)||group.length<3){status("การเกิดครั้งแรกต้องใช้ไพ่ใบที่เก็บจากกองทิ้ง รวมกับไพ่ในมืออีกอย่างน้อย 2 ใบให้เป็นชุดตองหรือชุดเรียง");return;}born=true;}
- playerMelds.push(group);hand=hand.filter(c=>!selected.has(c.id));selected.clear();pickupCardId=null;status("ลงชุดสำเร็จ • "+group.map(label).join(" "));
- if(!hand.length){finish(true,"🏆 คุณน็อก!");return;}render();
+ if(hand.length-group.length<1){status("ต้องเหลือไพ่ในมืออย่างน้อย 1 ใบไว้ทิ้งเพื่อปิดเกม");return;}
+ playerMelds.push(group);hand=hand.filter(c=>!selected.has(c.id));selected.clear();pickupCardId=null;status("ลงชุดสำเร็จ • "+group.map(label).join(" ")+" • หากเหลือไพ่ 1 ใบ ให้ทิ้งเพื่อประกาศน็อก");render();
+}
+function canLayOff(group,c){
+ if(group.length>=4&&new Set(group.map(x=>x.v)).size===1)return false;
+ if(group.every(x=>x.v===group[0].v))return group.length<4&&!group.some(x=>x.s===c.s)&&c.v===group[0].v;
+ if(group.every(x=>x.s===group[0].s)){
+  const vals=group.map(x=>x.v).sort((a,b)=>a-b);
+  return c.s===group[0].s&&!vals.includes(c.v)&&(c.v===vals[0]-1||c.v===vals[vals.length-1]+1);
+ }
+ return false;
+}
+function layOff(meldIndex){
+ if(ended||turn!=="player"||!drawn||!born){status("ต้องจั่วไพ่และเกิดชุดแล้ว จึงจะฝากไพ่ได้");return;}
+ if(selected.size!==1){status("เลือกไพ่ในมือ 1 ใบ แล้วแตะชุดที่ต้องการฝาก");return;}
+ const id=[...selected][0],c=hand.find(x=>x.id===id),group=playerMelds[meldIndex];
+ if(!c||!group)return;
+ if(pickupCardId===c.id&&!group.some(x=>x.id===c.id)){status("ไพ่ที่เก็บจากกองทิ้งต้องนำไปเกิดชุดใหม่ ไม่สามารถฝากลงชุดเดิมได้");return;}
+ if(!canLayOff(group,c)){status("ไพ่ใบนี้ยังต่อชุดที่เลือกไม่ได้ • ชุดเรียงต้องต่อหัวหรือท้าย และชุดตองต้องเป็นดอกที่ยังไม่มี");return;}
+ if(hand.length<=1){status("ต้องเหลือไพ่ในมืออย่างน้อย 1 ใบไว้ทิ้งเพื่อปิดเกม");return;}
+ group.push(c);hand=hand.filter(x=>x.id!==id);selected.clear();status("ฝาก "+label(c)+" ลงชุดของคุณแล้ว • เหลือไพ่ "+hand.length+" ใบ หากเหลือใบสุดท้ายให้ทิ้งเพื่อน็อก");render();
 }
 function discardOne(){
  if(selected.size!==1)return;const id=[...selected][0];
@@ -145,6 +164,7 @@ function finishPointerDrag(e){
 $("playerHand").addEventListener("pointerup",finishPointerDrag);
 $("playerHand").addEventListener("pointercancel",finishPointerDrag);
 $("discardPile").addEventListener("click",e=>{const el=e.target.closest("[data-discard-index]");if(!el||drawn||turn!=="player")return;discardPick=Number(el.dataset.discardIndex);render();});
+$("playerMelds").addEventListener("click",e=>{const el=e.target.closest("[data-player-meld-index]");if(!el)return;layOff(Number(el.dataset.playerMeldIndex));});
 $("playerHand").addEventListener("dragstart",e=>{const el=e.target.closest("[data-card]");if(!el||turn!=="player"||ended){e.preventDefault();return;}dragId=el.dataset.card;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",dragId);el.classList.add("dragging");});
 $("playerHand").addEventListener("dragover",e=>{const el=e.target.closest("[data-card]");if(!el||!dragId)return;e.preventDefault();el.classList.add("drag-over");});
 $("playerHand").addEventListener("dragleave",e=>{const el=e.target.closest("[data-card]");if(el)el.classList.remove("drag-over");});
