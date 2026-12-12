@@ -22,8 +22,8 @@ body.apes-one-home .right-rail{background:transparent!important}
 body.apes-one-home .main-column > .creator-recruit-banner{
   display:flex;align-items:center;justify-content:space-between;gap:20px;
   min-height:190px;padding:24px 28px;margin:14px 0 20px;
-  border:1px solid #a9d9b8!important;border-radius:18px;
-  background:linear-gradient(125deg,#e8f7ec 0%,#d8f0df 52%,#c7e8d1 100%)!important;
+  border:1px solid #75b98a!important;border-radius:18px;
+  background:linear-gradient(125deg,#c5e8cf 0%,#a9d9b7 52%,#8fcaa2 100%)!important;
   box-shadow:0 8px 26px rgba(24,92,51,.10)!important;color:#174b2d!important;
 }
 body.apes-one-home .creator-recruit-copy{min-width:0;max-width:690px}
