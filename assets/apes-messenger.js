@@ -333,9 +333,15 @@ const callBuildPeer=()=>{
  callState.remote=new MediaStream();
  $("apesRemoteVideo").srcObject=callState.remote;
  $("apesRemoteVideo").style.display=callState.kind==="video"?"block":"none";
- $("apesCallAvatar").hidden=callState.kind==="video";
+ $("apesCallAvatar").hidden=false;
+ $("apesCallAvatar").textContent=callState.kind==="video"?"รอภาพจากคู่สนทนา":"กำลังเชื่อมต่อเสียง";
  callState.local.getTracks().forEach(track=>pc.addTrack(track,callState.local));
- pc.ontrack=event=>event.streams[0]?.getTracks().forEach(track=>{if(!callState.remote.getTracks().some(t=>t.id===track.id))callState.remote.addTrack(track)});
+ pc.ontrack=event=>{
+  const incoming=event.streams[0]?.getTracks?.()||[event.track].filter(Boolean);
+  incoming.forEach(track=>{if(track&&!callState.remote.getTracks().some(t=>t.id===track.id))callState.remote.addTrack(track)});
+  if(callState.remote.getVideoTracks().some(track=>track.readyState==="live"))$("apesCallAvatar").hidden=true;
+  $("apesRemoteVideo").play?.().catch(()=>{});
+ };
  pc.onicecandidate=event=>{if(event.candidate)callSend("ice",{candidate:event.candidate.toJSON()}).catch(showError)};
  pc.onconnectionstatechange=()=>{if(pc.connectionState==="connected"){callStatus("เชื่อมต่อแล้ว")}else if(["failed","disconnected"].includes(pc.connectionState)){callStatus("การเชื่อมต่อขัดข้อง");if(pc.connectionState==="failed")toast("เชื่อมต่อสายไม่ได้ เครือข่ายอาจต้องใช้ TURN server")}else if(pc.connectionState==="closed"){callStatus("สิ้นสุดการโทร")}};
  return pc;
