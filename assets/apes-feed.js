@@ -320,7 +320,8 @@
     avatar.setAttribute("role","button");avatar.tabIndex=0;
     const p=profileMap.get(post.author_id);
     if(p?.avatar_url){const img=node("img");img.src=p.avatar_url;img.alt="";avatar.replaceChildren(img);}
-    window.apesDecorateOwnerAvatar?.(avatar, post.author_id, p);
+    const crownZone = post.source_realm === "hidden_realm" ? "hidden-realm" : "apes-one";
+    window.apesDecorateOwnerAvatar?.(avatar, post.author_id, p, crownZone);
     window.apesDecorateCareerAvatar?.(avatar, p);
     const authorWebRole = insigniaMap.web.get(post.author_id);
     if (authorWebRole) window.apesInsignia?.decorateAvatar(avatar, authorWebRole, { ...(p || {}), vip: insigniaMap.vip?.has(post.author_id) });
