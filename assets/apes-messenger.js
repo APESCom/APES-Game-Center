@@ -206,7 +206,7 @@ function isMobileMessenger(){return document.documentElement.classList.contains(
 function closeChatWindow(){
  $("messengerChat").classList.remove("open","mobile-open");
  document.querySelector(".messenger-layout")?.classList.remove("chat-open");
- state.selected=null;$("chatActive").hidden=true;$("chatEmpty").hidden=true;renderConversations();
+ state.selected=null;$("chatActive").hidden=true;$("chatEmpty").hidden=false;renderConversations();
 }
 async function openConversation(id){
  let c=state.conversations.find(x=>x.id===id);if(!c)return;
