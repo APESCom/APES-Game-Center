@@ -67,8 +67,8 @@ body{background:radial-gradient(ellipse at 50% -12%,rgba(174,119,28,.24),transpa
   <label class="global-search"><span>⌕</span><input id="globalSearch" type="search" placeholder="ค้นหาเพื่อน โพสต์ กลุ่ม หรือเกม..." aria-label="ค้นหา"></label>
   <a class="realm-return-link" href="https://apesone.com/" target="_top">↩ กลับสู่ APES ONE</a>
   <div class="top-actions">
-    <a class="coin-chip silver" href="game-center.html" title="เปิดศูนย์สมาชิก"><span>◆</span><small>SILVER</small><b id="silverBalance">—</b></a>
-    <a class="coin-chip gold" href="game-center.html" title="เปิดศูนย์สมาชิก"><span>✦</span><small>GOLD</small><b id="goldBalance">—</b></a>
+    <div class="coin-chip silver" title="ยอด Silver ของคุณ (ไม่สามารถคลิกหรือเปลี่ยนแปลงจากแถบนี้ได้)" aria-label="ยอด Silver ของคุณ"><span>◆</span><small>SILVER</small><b id="silverBalance">—</b></div>
+    <button class="coin-chip gold" id="goldTopupButton" type="button" title="คลิกเพื่อเติมเงิน Gold"><span>✦</span><small>GOLD</small><b id="goldBalance">—</b></button>
     <button class="social-count-chip" id="topFriendsButton" type="button" title="ดูรายชื่อเพื่อน"><b id="topFriendCount">0</b><small>เพื่อน</small></button>
     <button class="social-count-chip" id="topFollowersButton" type="button" title="ดูรายชื่อผู้ติดตาม"><b id="topFollowerCount">0</b><small>ผู้ติดตาม</small></button>
     <button class="apes-notifications-button" id="apesNotificationsButton" type="button" title="การแจ้งเตือน" aria-label="การแจ้งเตือน" aria-expanded="false">🔔<span class="apes-notification-count" hidden>0</span></button>
@@ -345,5 +345,6 @@ body{background:radial-gradient(ellipse at 50% -12%,rgba(174,119,28,.24),transpa
 <script src="assets/apes-notifications.js?v=1"></script>
 <script src="assets/age_scan.js?v=6"></script>
 <script src="assets/apes-seasonal-theme.js?v=2"></script>
+<script src="assets/apes-gold-topup-modal.js?v=1"></script>
 </body>
 </html>
