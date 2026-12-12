@@ -24,6 +24,9 @@
     invalid_hidden_realm_applicant_info:"กรุณากรอกชื่อ อายุอย่างน้อย 35 ปี และจุดประสงค์ให้ครบ",
     hidden_realm_applicant_info_incomplete:"ข้อมูลผู้ขอยังไม่ครบ กรุณาบันทึกชื่อ อายุ และจุดประสงค์ก่อนส่งกติกา",
     terms_acknowledgement_required:"ก่อนออกบัตร ต้องยืนยันว่าผู้ขออ่านและเข้าใจกติกาแล้ว",
+    hidden_realm_history_check_required:"ต้องบันทึกผลตรวจประวัติว่า 'ผ่าน' ก่อนตรวจทรัพย์สินและออกบัตร",
+    hidden_realm_history_check_failed:"คำขอนี้ไม่ผ่านการตรวจประวัติ จึงยังออกบัตรไม่ได้",
+    hidden_realm_request_not_ready_for_history_review:"คำขอยังไม่อยู่ในขั้นตอนตรวจประวัติ",
     insufficient_gold:"Gold ไม่ถึงเกณฑ์ ต้องมีอย่างน้อย 100 Gold",
     insufficient_silver:"Silver ไม่ถึงเกณฑ์ ต้องมีอย่างน้อย 1,000 Silver",
     minimum_age_35_required:"บัญชีนี้ไม่ผ่านเกณฑ์อายุ 35 ปี",
@@ -59,6 +62,15 @@
       const silverAmount=Number(item.silver_balance||0).toLocaleString("th-TH");
       assets.textContent="ตรวจทรัพย์สินครั้งแรก • Gold "+goldAmount+" / 100 ขั้นต่ำ • Silver "+silverAmount+" / 1,000 ขั้นต่ำ • "+(item.asset_eligible?"ผ่านเกณฑ์ทั้งสองสกุล":"ยังไม่ผ่านเกณฑ์");
       card.append(assets);
+      if(item.status==="terms_sent"){
+        const historyStatus=item.history_check_status||"pending";
+        const history=document.createElement("div");
+        history.className="request-assets "+(historyStatus==="passed"?"eligible":"ineligible");
+        history.textContent="ผลตรวจประวัติ • "+(historyStatus==="passed"?"ผ่านแล้ว":historyStatus==="failed"?"ไม่ผ่าน":"รอแอดมินตรวจสอบ")+
+          (item.history_checked_at?" • "+new Date(item.history_checked_at).toLocaleString("th-TH"):"")+
+          (item.history_check_note?" • "+item.history_check_note:"");
+        card.append(history);
+      }
 
       const fields=document.createElement("div");fields.className="fields";
       const applicantName=field("ชื่อผู้ขอ",item.applicant_name||item.display_name||"");
@@ -86,20 +98,44 @@
       },item.status!=="info_collected"));
 
       if(item.status==="terms_sent"){
-        const confirmWrap=document.createElement("label");confirmWrap.className="confirm-row";
-        const confirmRead=document.createElement("input");confirmRead.type="checkbox";
-        const confirmText=document.createElement("span");confirmText.textContent="ยืนยันว่าผู้ขออ่านและตอบรับว่าเข้าใจวัตถุประสงค์และกติกาแดนลับแลแล้ว";
-        confirmWrap.append(confirmRead,confirmText);card.append(confirmWrap);
-        actions.append(button("ออกบัตรผ่าน • ตรวจทรัพย์สิน","",async()=>{
-          if(!confirmRead.checked){status("กรุณายืนยันว่าผู้ขออ่านและเข้าใจกติกาแล้วก่อนออกบัตร","bad");return;}
-          if(!confirm("ยืนยันตรวจทรัพย์สินครั้งแรกใช่หรือไม่? ต้องมี Gold อย่างน้อย 100 และ Silver อย่างน้อย 1,000 เหรียญ โดยระบบจะไม่หักเหรียญใด ๆ และบัตรที่ออกจะติดบัญชีตลอดชีพ"))return;
-          try{
-            const result=await call("issue_hidden_realm_pass",{p_request_id:item.id,p_confirmed_read:true});
-            status(result.already_issued?"บัญชีนี้มีบัตรผ่านตลอดชีพอยู่แล้ว ไม่ตรวจซ้ำและไม่หักเหรียญ":
-              "ออกบัตรผ่านตลอดชีพสำเร็จ • Gold "+Number(result.gold_balance||0).toLocaleString("th-TH")+" • Silver "+Number(result.silver_balance||0).toLocaleString("th-TH")+" • ไม่มีการหักเหรียญ","good");
-            await load();
-          }catch(e){status(friendly(e.message),"bad");}
-        }));
+        const historyPassed=item.history_check_status==="passed";
+        if(!historyPassed){
+          actions.append(button("บันทึกผลตรวจประวัติ • ผ่าน","",async()=>{
+            if(!confirm("ยืนยันว่าตรวจสอบประวัติสมาชิกแล้วและผลผ่านใช่หรือไม่?"))return;
+            try{
+              await call("record_hidden_realm_history_review",{
+                p_request_id:item.id,p_passed:true,p_note:"แอดมินตรวจประวัติแล้ว: ผ่าน"
+              });
+              status("บันทึกผลตรวจประวัติผ่านแล้ว • ขั้นต่อไปจึงตรวจทรัพย์สิน","good");
+              await load();
+            }catch(e){status(friendly(e.message),"bad");}
+          }));
+          actions.append(button("บันทึกผลตรวจประวัติ • ไม่ผ่าน","danger",async()=>{
+            if(!confirm("ยืนยันว่าผลตรวจประวัติไม่ผ่านใช่หรือไม่? คำขอนี้จะยังออกบัตรผ่านไม่ได้"))return;
+            try{
+              await call("record_hidden_realm_history_review",{
+                p_request_id:item.id,p_passed:false,p_note:"แอดมินตรวจประวัติแล้ว: ไม่ผ่าน"
+              });
+              status("บันทึกผลตรวจประวัติไม่ผ่านแล้ว • ยังไม่สามารถตรวจทรัพย์สินหรือออกบัตรได้","bad");
+              await load();
+            }catch(e){status(friendly(e.message),"bad");}
+          }));
+        }else{
+          const confirmWrap=document.createElement("label");confirmWrap.className="confirm-row";
+          const confirmRead=document.createElement("input");confirmRead.type="checkbox";
+          const confirmText=document.createElement("span");confirmText.textContent="ยืนยันว่าผู้ขออ่านและตอบรับว่าเข้าใจวัตถุประสงค์และกติกาแดนลับแลแล้ว";
+          confirmWrap.append(confirmRead,confirmText);card.append(confirmWrap);
+          actions.append(button("ออกบัตรผ่าน • ตรวจทรัพย์สิน","",async()=>{
+            if(!confirmRead.checked){status("กรุณายืนยันว่าผู้ขออ่านและเข้าใจกติกาแล้วก่อนออกบัตร","bad");return;}
+            if(!confirm("ยืนยันตรวจทรัพย์สินครั้งแรกใช่หรือไม่? ต้องมี Gold อย่างน้อย 100 และ Silver อย่างน้อย 1,000 เหรียญ โดยระบบจะไม่หักเหรียญใด ๆ และบัตรที่ออกจะติดบัญชีตลอดชีพ"))return;
+            try{
+              const result=await call("issue_hidden_realm_pass",{p_request_id:item.id,p_confirmed_read:true});
+              status(result.already_issued?"บัญชีนี้มีบัตรผ่านตลอดชีพอยู่แล้ว ไม่ตรวจซ้ำและไม่หักเหรียญ":
+                "ออกบัตรผ่านตลอดชีพสำเร็จ • Gold "+Number(result.gold_balance||0).toLocaleString("th-TH")+" • Silver "+Number(result.silver_balance||0).toLocaleString("th-TH")+" • ไม่มีการหักเหรียญ","good");
+              await load();
+            }catch(e){status(friendly(e.message),"bad");}
+          }));
+        }
       }
       actions.append(button("ปฏิเสธคำขอ","danger",async()=>{
         if(!confirm("ยืนยันปฏิเสธคำขอบัตรผ่านนี้หรือไม่?"))return;
