@@ -244,6 +244,7 @@ function updateCurrencyCopy(){
   $("createButton").textContent="＋ สร้างห้อง • "+currencyLabel(type,stake);
   $("createButton").disabled=Boolean(currentMatch&&["waiting","active"].includes(currentMatch.status))||selectedBalance()<stake;
   $("randomButton").disabled=Boolean(currentMatch&&["waiting","active"].includes(currentMatch.status))||selectedBalance()<stake;
+  $("currencyType").disabled=Boolean(currentMatch&&["waiting","active"].includes(currentMatch.status));
   $("stakeCurrencyBadge").textContent=type==="gold"?"GOLD":"SILVER";
   $("stakeCurrencyDetail").textContent="เดิมพัน "+currencyLabel(type,stake)+" ต่อคน • ระบบหักจากกระเป๋า "+type.toUpperCase();
   $("stakeRuleNote").textContent="เมื่อเริ่มเกม ระบบกัน "+currencyLabel(type,stake)+" ต่อคน • ผู้ชนะรับเงินประกันคืนและรับ "+currencyLabel(type,stake*0.8)+" จากผู้แพ้ หลังหักค่าระบบ "+currencyLabel(type,stake*0.2)+" • กรณีเสมอหรือยกเลิกห้องก่อนเริ่ม คืนเงินประกันเต็มจำนวน";
