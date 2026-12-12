@@ -64,7 +64,7 @@
 
   dismissButton?.addEventListener("click", () => {
     hideCard();
-    try { localStorage.setItem("apesInstallDismissedUntil", String(Date.now() + 7 * 86400000)); } catch (_) {}
+    try { localStorage.setItem("apesInstallDismissedUntil", String(Date.now() + 1 * 86400000)); } catch (_) {}
   });
   closeHelp?.addEventListener("click", () => helpDialog.close());
   helpDialog?.addEventListener("click", event => { if (event.target === helpDialog) helpDialog.close(); });
