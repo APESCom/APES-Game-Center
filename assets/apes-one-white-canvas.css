@@ -22,18 +22,18 @@ body.apes-one-home .right-rail{background:transparent!important}
 body.apes-one-home .main-column > .creator-recruit-banner{
   display:flex;align-items:center;justify-content:space-between;gap:20px;
   min-height:190px;padding:24px 28px;margin:14px 0 20px;
-  border:1px solid #75b98a!important;border-radius:18px;
-  background:linear-gradient(125deg,#c5e8cf 0%,#a9d9b7 52%,#8fcaa2 100%)!important;
-  box-shadow:0 8px 26px rgba(24,92,51,.10)!important;color:#174b2d!important;
+  border:1px solid #176b40!important;border-radius:18px;
+  background:#218653!important;
+  box-shadow:0 8px 26px rgba(24,92,51,.18)!important;color:#fff!important;
 }
 body.apes-one-home .creator-recruit-copy{min-width:0;max-width:690px}
-body.apes-one-home .creator-recruit-banner .eyebrow{color:#a87809!important;font-weight:900;letter-spacing:.12em}
-body.apes-one-home .creator-recruit-banner h1{margin:8px 0;color:#174b2d!important;font-size:clamp(20px,3vw,29px);line-height:1.3}
-body.apes-one-home .creator-recruit-banner h1 em{color:#218653!important;font-style:normal}
-body.apes-one-home .creator-recruit-banner p{margin:0 0 16px;color:#426b50!important;line-height:1.65}
-body.apes-one-home .creator-recruit-button{display:inline-flex;align-items:center;gap:10px;padding:11px 17px;border-radius:11px;background:#218653;color:#fff!important;text-decoration:none;font-weight:900;box-shadow:0 5px 14px rgba(33,134,83,.2)}
-body.apes-one-home .creator-recruit-button:hover{background:#176b40}
-body.apes-one-home .creator-recruit-art{display:flex;align-items:center;gap:3px;flex:0 0 auto;padding:16px;border-radius:16px;background:#b9e2c5;border:1px solid #91cda3;font-size:40px}
+body.apes-one-home .creator-recruit-banner .eyebrow{color:#ffe58a!important;font-weight:900;letter-spacing:.12em}
+body.apes-one-home .creator-recruit-banner h1{margin:8px 0;color:#fff!important;font-size:clamp(20px,3vw,29px);line-height:1.3}
+body.apes-one-home .creator-recruit-banner h1 em{color:#ffe58a!important;font-style:normal}
+body.apes-one-home .creator-recruit-banner p{margin:0 0 16px;color:#e8fff0!important;line-height:1.65}
+body.apes-one-home .creator-recruit-button{display:inline-flex;align-items:center;gap:10px;padding:11px 17px;border-radius:11px;background:#fff;color:#176b40!important;text-decoration:none;font-weight:900;border:2px solid #fff;box-shadow:0 5px 14px rgba(0,0,0,.16)}
+body.apes-one-home .creator-recruit-button:hover{background:#ffe58a;border-color:#ffe58a;color:#174b2d!important}
+body.apes-one-home .creator-recruit-art{display:flex;align-items:center;gap:3px;flex:0 0 auto;padding:16px;border-radius:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.38);font-size:40px}
 body.apes-one-home .creator-recruit-art b{align-self:flex-start;color:#c18a17;font-size:20px}
 @media(max-width:600px){
  body.apes-one-home .main-column > .creator-recruit-banner{align-items:flex-start;gap:12px;padding:18px 16px;min-height:0}
