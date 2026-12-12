@@ -54,6 +54,9 @@ button.secondary{background:#211707;color:#f8e5b3;border-color:#80602b}button:di
 const $=id=>document.getElementById(id), suits=["♠","♥","♦","♣"], names=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
 let deck=[],hand=[],ai=[],discard=[],playerMelds=[],aiMelds=[],selected=new Set(),turn="player",drawn=false,ended=false,born=false,pickupCardId=null,discardPick=-1,dragId=null,pointerStart=null,pointerMoved=false,suppressCardClick=false;
 const red=s=>s==="♥"||s==="♦",label=c=>c.r+suits[c.s],sort=(a,b)=>a.s-b.s||a.v-b.v;
+const SAVE_KEY="apes_hidden_realm_rummy_v1";
+function saveGame(){try{sessionStorage.setItem(SAVE_KEY,JSON.stringify({deck,hand,ai,discard,playerMelds,aiMelds,selected:[...selected],turn,drawn,ended,born,pickupCardId,discardPick,status:$("status").textContent}));}catch(e){console.warn("Rummy save failed",e);}}
+function restoreGame(){try{const raw=sessionStorage.getItem(SAVE_KEY);if(!raw)return false;const s=JSON.parse(raw);if(!s||!Array.isArray(s.deck)||!Array.isArray(s.hand)||!Array.isArray(s.ai)||!Array.isArray(s.discard))return false;deck=s.deck;hand=s.hand;ai=s.ai;discard=s.discard;playerMelds=Array.isArray(s.playerMelds)?s.playerMelds:[];aiMelds=Array.isArray(s.aiMelds)?s.aiMelds:[];selected=new Set(Array.isArray(s.selected)?s.selected:[]);turn=s.turn||"player";drawn=!!s.drawn;ended=!!s.ended;born=!!s.born;pickupCardId=s.pickupCardId||null;discardPick=Number.isInteger(s.discardPick)?s.discardPick:-1;status(s.status||"กู้คืนเกมเดิมแล้ว");return true;}catch(e){console.warn("Rummy restore failed",e);return false;}}
 function makeDeck(){const d=[];for(let s=0;s<4;s++)for(let v=1;v<=13;v++)d.push({s,v,r:names[v-1],id:s+"-"+v});for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}return d;}
 function status(t){$("status").textContent=t;}
 function card(c,back=false){if(back)return '<div class="playing-card back">✦</div>';return '<div class="playing-card '+(red(suits[c.s])?"red ":"")+(selected.has(c.id)?"selected":"")+'" data-card="'+c.id+'" draggable="true"><span class="rank">'+c.r+'</span><span class="suit">'+suits[c.s]+'</span></div>';}
@@ -73,6 +76,7 @@ function render(){
  $("drawDiscard").disabled=ended||turn!=="player"||drawn||discardPick<0;
  $("discardCard").disabled=ended||turn!=="player"||!drawn||selected.size!==1;
  $("layMeld").disabled=ended||turn!=="player"||!drawn||selected.size<3;
+ saveGame();
 }
 function selectedCards(){return hand.filter(c=>selected.has(c.id));}
 function drawStock(){if(ended||turn!=="player"||drawn||!deck.length)return;const c=deck.pop();hand.push(c);drawn=true;pickupCardId=null;discardPick=-1;selected.clear();status("จั่ว "+label(c)+" แล้ว • ลากไพ่จัดลำดับได้ตามใจ");render();}
@@ -90,7 +94,7 @@ function discardOne(){
  if(pickupCardId===id){status("ห้ามทิ้งไพ่ที่เพิ่งเก็บจากกองทิ้ง ต้องนำไปเกิด/ลงชุดก่อน");return;}
  if(!born&&pickupCardId){status("ต้องเกิดด้วยไพ่ที่เก็บจากกองทิ้งก่อน จึงจะทิ้งเพื่อจบตาได้");return;}
  const idx=hand.findIndex(c=>c.id===id);if(idx<0)return;discard.push(hand.splice(idx,1)[0]);selected.clear();drawn=false;pickupCardId=null;
- if(!hand.length){finish(true,"🏆 คุณน็อก!");return;}render();setTimeout(aiTurn,650);
+ if(!hand.length){finish(true,"🏆 คุณน็อก!");return;}turn="ai";render();setTimeout(aiTurn,650);
 }
 function findMelds(cards){const rem=cards.slice(),groups=[];let changed=true;while(changed){changed=false;let found=null;for(let i=0;i<rem.length&&!found;i++)for(let j=i+1;j<rem.length&&!found;j++)for(let k=j+1;k<rem.length&&!found;k++){const g=[rem[i],rem[j],rem[k]];if(isMeld(g))found=g;}if(found){groups.push(found);const ids=new Set(found.map(c=>c.id));for(let i=rem.length-1;i>=0;i--)if(ids.has(rem[i].id))rem.splice(i,1);changed=true;}}return {groups,remaining:rem};}
 function aiTurn(){
@@ -138,7 +142,7 @@ $("playerHand").addEventListener("dragover",e=>{const el=e.target.closest("[data
 $("playerHand").addEventListener("dragleave",e=>{const el=e.target.closest("[data-card]");if(el)el.classList.remove("drag-over");});
 $("playerHand").addEventListener("drop",e=>{const el=e.target.closest("[data-card]");if(!el||!dragId)return;e.preventDefault();const from=hand.findIndex(c=>c.id===dragId),to=hand.findIndex(c=>c.id===el.dataset.card);if(from>=0&&to>=0&&from!==to){const [m]=hand.splice(from,1);hand.splice(to,0,m);}dragId=null;render();});
 $("playerHand").addEventListener("dragend",()=>{dragId=null;render();});
-$("rummyApp").classList.remove("hidden");$("apesPokdengAgeGate").classList.add("hidden");start();
+$("rummyApp").classList.remove("hidden");$("apesPokdengAgeGate").classList.add("hidden");if(restoreGame()){render();if(turn==="ai"&&!ended)setTimeout(aiTurn,120);}else start();
 })();
 </script>
 <script src="assets/age_scan.js?v=6"></script>
