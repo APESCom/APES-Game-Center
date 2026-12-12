@@ -49,7 +49,12 @@ async function boot(){
  await loadConversations();
  subscribeMemberships();
  const requestedConversation=new URLSearchParams(location.search).get("conversation");
- if(requestedConversation){await openConversation(requestedConversation);history.replaceState(null,"","messenger.html");}
+ if(requestedConversation){
+  await openConversation(requestedConversation);
+  // Keep dock/realm mode flags so the standalone chat window retains its parent controls.
+  const cleanUrl=new URL(location.href);cleanUrl.searchParams.delete("conversation");
+  history.replaceState(null,"",cleanUrl.pathname+cleanUrl.search+cleanUrl.hash);
+ }
  const acceptButton=$("acceptMessageRequest"),declineButton=$("declineMessageRequest");
  acceptButton.addEventListener("click",acceptMessageRequest);
  declineButton.addEventListener("click",declineMessageRequest);
@@ -236,6 +241,14 @@ async function openConversation(id){
    await loadConversations();
    c=state.conversations.find(x=>x.id===id)||c;
   }
+ }
+ // In the APES shell inbox dock, open the conversation only in the separate outer chat window.
+ // Do not render a second chat panel inside the inbox iframe.
+ if(messengerDockMode()==="inbox"){
+  const other=(c.members||[]).find(m=>m.user_id!==state.user.id);
+  if(c.conversation_type==="group")notifyParentActiveChat(c,{display_name:c.title||"กลุ่ม APES",avatar_url:null});
+  else notifyParentActiveChat(c,other?profile(other.user_id):profile(state.user.id));
+  return;
  }
  state.selected=c;state.requesterHasSent=false;const mobileMode=isMobileMessenger();$("messengerChat").classList.add("open");$("messengerChat").classList.toggle("mobile-open",mobileMode);document.querySelector(".messenger-layout")?.classList.toggle("chat-open",mobileMode);
  $("chatEmpty").hidden=true;$("chatActive").hidden=false;
