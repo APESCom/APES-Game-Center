@@ -83,6 +83,9 @@
     const unread = unreadTotal;
     badge.textContent = unread > 99 ? "99+" : String(unread);
     badge.hidden = unread === 0;
+    // Mirror unread totals to the installed APES icon where the OS supports app badging.
+    if (navigator.setAppBadge && unread > 0) navigator.setAppBadge(unread).catch(() => {});
+    else if (navigator.clearAppBadge && unread === 0) navigator.clearAppBadge().catch(() => {});
     if (!notifications.length) {
       list.innerHTML = '<div class="apes-notification-empty"><span>✧</span><b>ยังไม่มีการแจ้งเตือน</b><small>เมื่อมีความเคลื่อนไหว ระบบจะแสดงไว้ที่นี่</small></div>';
       return;
@@ -157,10 +160,24 @@
     if (!n || n.recipient_id !== user?.id) return;
     if (n.notification_type === "new_member_registration") playNotificationSound();
     if (document.hidden && "Notification" in window && Notification.permission === "granted") {
-      try {
-        const notice = new Notification(n.title || "APES", { body: n.body || "มีการแจ้งเตือนใหม่", icon: "assets/apes-monkey.svg", tag: "apes-" + n.id });
-        notice.onclick = () => { window.focus(); location.href = safeTarget(n.target_url); };
-      } catch (error) { console.warn("Browser notification:", error); }
+      (async () => {
+        const options = {
+          body: n.body || "มีการแจ้งเตือนใหม่",
+          icon: new URL("assets/apes-favicon.svg", location.href).href,
+          badge: new URL("assets/apes-favicon.svg", location.href).href,
+          tag: "apes-" + n.id,
+          data: { url: safeTarget(n.target_url) }
+        };
+        try {
+          if ("serviceWorker" in navigator) {
+            const registration = await navigator.serviceWorker.ready;
+            await registration.showNotification(n.title || "APES", options);
+          } else if (!/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+            const notice = new Notification(n.title || "APES", options);
+            notice.onclick = () => { window.focus(); location.href = safeTarget(n.target_url); };
+          }
+        } catch (error) { console.warn("APES system notification:", error); }
+      })();
     } else if (!document.hidden) {
       toast(n);
     }
@@ -193,16 +210,29 @@
       control.disabled = true;
       return;
     }
+    const onIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    if (onIOS && !standalone) {
+      control.textContent = "iPhone: เพิ่ม APES ลงหน้าจอโฮมก่อน";
+      return;
+    }
     if (Notification.permission === "granted") {
-      control.textContent = "✓ เปิดแจ้งเตือนแล้ว";
+      control.textContent = "✓ อนุญาตแจ้งเตือนแล้ว";
       return;
     }
     if (Notification.permission === "denied") {
       control.textContent = "ถูกปิดไว้ในการตั้งค่าเบราว์เซอร์";
       return;
     }
-    const result = await Notification.requestPermission();
-    control.textContent = result === "granted" ? "✓ เปิดแจ้งเตือนแล้ว" : "ยังไม่ได้อนุญาต";
+    try {
+      const result = await Notification.requestPermission();
+      control.textContent = result === "granted" ? "✓ อนุญาตแจ้งเตือนแล้ว" : "ยังไม่ได้อนุญาต";
+      if (result === "granted" && "serviceWorker" in navigator) await navigator.serviceWorker.ready;
+    } catch (error) {
+      console.warn("APES notification permission:", error);
+      control.textContent = "ขออนุญาตไม่สำเร็จ กรุณาลองใหม่";
+    }
   });
   document.addEventListener("click", event => {
     if (open && !panel.contains(event.target) && !button.contains(event.target)) close();
