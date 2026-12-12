@@ -1101,13 +1101,13 @@ body>.neo-chat-panel .neo-chat-header>#neoChatHide{width:29px;height:29px;min-wi
 /* APES avatar frame color system.
    Standard members: APES green. Owners: gold. Executives: silver.
    Hidden Realm members use vivid pink, while protected leadership colors remain distinct. */
-.avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
-.profile-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
-.apes-feed-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
-.apes-view-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
-.apes-mini-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
-.community-person-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
-.community-comment-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive){
+.avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor),
+.profile-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor),
+.apes-feed-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor),
+.apes-view-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor),
+.apes-mini-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor),
+.community-person-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor),
+.community-comment-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor){
   border:2px solid #29cf78!important;
   box-shadow:0 0 0 2px rgba(10,82,47,.62),0 0 9px rgba(41,207,120,.24)!important;
 }
@@ -1125,15 +1125,23 @@ body>.neo-chat-panel .neo-chat-header>#neoChatHide{width:29px;height:29px;min-wi
 .profile-avatar.apes-executive-frame{border-width:4px!important}
 .apes-insignia-avatar-owner{outline:2px solid #edc34d!important;outline-offset:2px}
 .apes-insignia-avatar-executive{outline:2px solid #dce8ef!important;outline-offset:2px}
+.avatar.apes-insignia-avatar-auditor,.profile-avatar.apes-insignia-avatar-auditor,
+.apes-feed-avatar.apes-insignia-avatar-auditor,.apes-view-avatar.apes-insignia-avatar-auditor,
+.apes-mini-avatar.apes-insignia-avatar-auditor,.community-person-avatar.apes-insignia-avatar-auditor,
+.community-comment-avatar.apes-insignia-avatar-auditor{
+  border:2px solid #dce3eb!important;
+  box-shadow:0 0 0 2px rgba(83,99,117,.82),0 0 10px rgba(220,230,241,.28)!important;
+}
+.profile-avatar.apes-insignia-avatar-auditor{border-width:4px!important}
 
 /* Hidden Realm: vivid pink frame for its members; leadership exceptions remain gold/silver. */
-body[data-apes-age-gate="realm-world"] .avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
-body[data-apes-age-gate="realm-world"] .profile-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
-body[data-apes-age-gate="realm-world"] .apes-feed-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
-body[data-apes-age-gate="realm-world"] .apes-view-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
-body[data-apes-age-gate="realm-world"] .apes-mini-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
-body[data-apes-age-gate="realm-world"] .community-person-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive),
-body[data-apes-age-gate="realm-world"] .community-comment-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive){
+body[data-apes-age-gate="realm-world"] .avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor),
+body[data-apes-age-gate="realm-world"] .profile-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor),
+body[data-apes-age-gate="realm-world"] .apes-feed-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor),
+body[data-apes-age-gate="realm-world"] .apes-view-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor),
+body[data-apes-age-gate="realm-world"] .apes-mini-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor),
+body[data-apes-age-gate="realm-world"] .community-person-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor),
+body[data-apes-age-gate="realm-world"] .community-comment-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor){
   border-color:#ff4fbd!important;
   box-shadow:0 0 0 2px rgba(111,14,77,.72),0 0 12px rgba(255,79,189,.42)!important;
 }
