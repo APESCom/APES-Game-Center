@@ -767,6 +767,7 @@ function syncOnlineMatch(match) {
   if (!match || !Array.isArray(match.board)) return;
   onlineMatchId = match.id;
   currentOnlineMatch = match;
+  if(match.currency_type==="gold"||match.currency_type==="silver")$("duelCurrencyType").value=match.currency_type;
   onlineQueueActive = false;
   state.board = match.board;
   state.bag = Array(Math.max(0,Number(match.bag_count || 0))).fill(null);
