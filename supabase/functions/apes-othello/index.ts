@@ -28,6 +28,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 function mapError(message: string): { error: string; status: number } | null {
   const known: Record<string, { error: string; status: number }> = {
     insufficient_silver: { error: "insufficient_silver", status: 422 },
+    insufficient_currency: { error: "insufficient_currency", status: 422 },
+    room_currency_mismatch: { error: "room_currency_mismatch", status: 409 },
     wallet_not_found: { error: "wallet_not_found", status: 404 },
     othello_existing_match: { error: "existing_match", status: 409 },
     othello_match_not_found: { error: "match_not_found", status: 404 },
@@ -95,15 +97,15 @@ Deno.serve(async (req: Request) => {
 
       const [walletResult, waitingResult, ownResult] = await Promise.all([
         admin.from("wallets")
-          .select("earned_balance")
+          .select("earned_balance,paid_balance")
           .eq("user_id", user.id).maybeSingle(),
         admin.from("othello_matches")
-          .select("id,player1_id,created_at,waiting_expires_at")
+          .select("id,player1_id,created_at,waiting_expires_at,currency_type,stake_amount")
           .eq("status", "waiting")
           .neq("player1_id", user.id)
           .order("created_at", { ascending: true }).limit(30),
         admin.from("othello_matches")
-          .select("id,status,player1_id,player2_id,created_at,started_at,waiting_expires_at,move_number,current_turn_user_id")
+          .select("id,status,player1_id,player2_id,created_at,started_at,waiting_expires_at,move_number,current_turn_user_id,currency_type,stake_amount")
           .or("player1_id.eq." + user.id + ",player2_id.eq." + user.id)
           .in("status", ["waiting", "active"])
           .order("created_at", { ascending: false }).limit(1),
@@ -135,6 +137,8 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({
         ok: true,
         silver_balance: walletResult.data?.earned_balance ?? 0,
+        gold_balance: walletResult.data?.paid_balance ?? 0,
+        selected_currency_type: body.currency_type === "gold" ? "gold" : "silver",
         waiting_matches: waiting.map(decorate),
         my_match: own ? decorate(own) : null,
       });
@@ -207,9 +211,10 @@ Deno.serve(async (req: Request) => {
       const target = body.target_user_id;
       if (typeof target !== "string" || !UUID_RE.test(target) || target === user.id)
         return jsonResponse({ error: "invalid_invite_target" }, 400);
+      const currencyType=body.currency_type==="gold"?"gold":"silver";
       const [myWallet, targetWallet, targetProfile, myMatch, targetMatch] = await Promise.all([
-        admin.from("wallets").select("earned_balance").eq("user_id", user.id).maybeSingle(),
-        admin.from("wallets").select("earned_balance").eq("user_id", target).maybeSingle(),
+        admin.from("wallets").select("earned_balance,paid_balance").eq("user_id", user.id).maybeSingle(),
+        admin.from("wallets").select("earned_balance,paid_balance").eq("user_id", target).maybeSingle(),
         admin.from("profiles").select("id").eq("id", target).maybeSingle(),
         admin.from("othello_matches").select("id").in("status", ["waiting","active"])
           .or("player1_id.eq." + user.id + ",player2_id.eq." + user.id).limit(1),
@@ -218,7 +223,10 @@ Deno.serve(async (req: Request) => {
       ]);
       if (myWallet.error || targetWallet.error || targetProfile.error || myMatch.error || targetMatch.error)
         throw myWallet.error || targetWallet.error || targetProfile.error || myMatch.error || targetMatch.error;
-      if (Number(myWallet.data?.earned_balance || 0) < 5 || Number(targetWallet.data?.earned_balance || 0) < 5 || !targetProfile.data)
+      const myBalance=currencyType==="gold"?Number(myWallet.data?.paid_balance||0):Number(myWallet.data?.earned_balance||0);
+      const targetBalance=currencyType==="gold"?Number(targetWallet.data?.paid_balance||0):Number(targetWallet.data?.earned_balance||0);
+      const minStake=currencyType==="gold"?0.05:5;
+      if (myBalance<minStake || targetBalance<minStake || !targetProfile.data)
         return jsonResponse({ error: "invite_player_not_eligible" }, 422);
       if (myMatch.data?.length || targetMatch.data?.length)
         return jsonResponse({ error: "invite_player_busy" }, 409);
@@ -226,8 +234,8 @@ Deno.serve(async (req: Request) => {
       await admin.from("othello_invites").update({ status: "expired", responded_at: now })
         .eq("status", "pending").or("challenger_id.eq." + user.id + ",challenged_id.eq." + user.id);
       const { data, error } = await admin.from("othello_invites").insert({
-        challenger_id: user.id, challenged_id: target
-      }).select("id,expires_at").single();
+        challenger_id: user.id, challenged_id: target, currency_type: currencyType
+      }).select("id,expires_at,currency_type").single();
       if (error) throw error;
       return jsonResponse({ ok: true, invite: data });
     }
@@ -249,7 +257,7 @@ Deno.serve(async (req: Request) => {
         if (error) throw error;
         return jsonResponse({ ok: true, declined: true });
       }
-      const { data: result, error: joinError } = await admin.rpc("othello_create_match", { p_user_id: invite.challenger_id });
+      const { data: result, error: joinError } = await admin.rpc("othello_create_match", { p_user_id: invite.challenger_id, p_currency_type: invite.currency_type || "silver" });
       if (joinError) {
         const mapped = mapError(String(joinError.message || ""));
         if (mapped) return jsonResponse(mapped, mapped.status);
@@ -309,7 +317,8 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "quick_match") {
-      const { data, error } = await admin.rpc("othello_quick_match", { p_user_id: user.id });
+      const currencyType=body.currency_type==="gold"?"gold":"silver";
+      const { data, error } = await admin.rpc("othello_quick_match", { p_user_id: user.id, p_currency_type: currencyType });
       if (error) {
         const mapped = mapError(String(error.message || ""));
         if (mapped) return jsonResponse(mapped, mapped.status);
@@ -319,7 +328,8 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "create_match") {
-      const { data, error } = await admin.rpc("othello_create_match", { p_user_id: user.id });
+      const currencyType=body.currency_type==="gold"?"gold":"silver";
+      const { data, error } = await admin.rpc("othello_create_match", { p_user_id: user.id, p_currency_type: currencyType });
       if (error) {
         const mapped = mapError(String(error.message || ""));
         if (mapped) return jsonResponse(mapped, mapped.status);
