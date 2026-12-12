@@ -87,7 +87,8 @@
     const seen = new Set();
     roles.forEach(item => {
       const roleKey = typeof item === "string" ? item : item?.role_key;
-      if (!roleKey || seen.has(roleKey)) return;
+      // APES web crowns belong above the avatar, never beside the display name.
+      if (!roleKey || roleKey === "executive" || roleKey.startsWith("web_") || seen.has(roleKey)) return;
       seen.add(roleKey);
       const suffixes = [];
       if (typeof item === "object") {
@@ -101,9 +102,16 @@
   function decorateAvatar(target, roleKey, profile) {
     const normalizedRoleKey = roleKey === "executive" ? "web_executive" : roleKey;
     if (!target || !DEFINITIONS[normalizedRoleKey]) return;
+    // Make decoration idempotent: repeated profile/feed renders must never stack crowns.
+    target.querySelectorAll(":scope > .apes-insignia-avatar-badge").forEach(node => node.remove());
+    Object.values(DEFINITIONS).forEach(def => target.classList.remove("apes-insignia-avatar-" + def.cls));
     target.classList.add("apes-insignia-avatar", "apes-insignia-avatar-" + DEFINITIONS[normalizedRoleKey].cls);
     const badge = createBadge(normalizedRoleKey, profile?.vip ? "VIP" : "", profile);
-    if (badge) { badge.classList.add("apes-insignia-avatar-badge"); target.append(badge); }
+    if (badge) {
+      badge.classList.add("apes-insignia-avatar-badge");
+      badge.dataset.apesRoleKey = normalizedRoleKey;
+      target.append(badge);
+    }
   }
   function htmlBadges(roleKeys) {
     const holder = document.createElement("span");
@@ -119,10 +127,14 @@
       client.from("apes_trophy_holders_public").select("user_id,placement,competition_key").in("user_id", ids)
     ]);
     if (web.error) console.warn("APES web insignias:", web.error);
-    else (web.data || []).forEach(row => {
-      result.web.set(row.user_id, row.role_key);
-      if (row.role_key !== "web_owner" && row.assigned_by) result.vip.add(row.user_id);
-    });
+    else {
+      const priority = { web_owner: 3, web_auditor: 2, web_executive: 1, executive: 1 };
+      (web.data || []).forEach(row => {
+        const current = result.web.get(row.user_id);
+        if (!current || (priority[row.role_key] || 0) > (priority[current] || 0)) result.web.set(row.user_id, row.role_key);
+        if (row.role_key !== "web_owner" && row.assigned_by) result.vip.add(row.user_id);
+      });
+    }
     if (trophies.error) console.warn("APES trophy insignias:", trophies.error);
     else (trophies.data || []).forEach(row => {
       if (!result.trophies.has(row.user_id)) result.trophies.set(row.user_id, []);
