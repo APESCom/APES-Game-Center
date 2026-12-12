@@ -52,7 +52,7 @@ button.secondary{background:#211707;color:#f8e5b3;border-color:#80602b}button:di
 (() => {
 "use strict";
 const $=id=>document.getElementById(id), suits=["♠","♥","♦","♣"], names=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
-let deck=[],hand=[],ai=[],discard=[],playerMelds=[],aiMelds=[],selected=new Set(),turn="player",drawn=false,ended=false,born=false,pickupCardId=null,discardPick=-1,dragId=null;
+let deck=[],hand=[],ai=[],discard=[],playerMelds=[],aiMelds=[],selected=new Set(),turn="player",drawn=false,ended=false,born=false,pickupCardId=null,discardPick=-1,dragId=null,pointerStart=null,pointerMoved=false,suppressCardClick=false;
 const red=s=>s==="♥"||s==="♦",label=c=>c.r+suits[c.s],sort=(a,b)=>a.s-b.s||a.v-b.v;
 function makeDeck(){const d=[];for(let s=0;s<4;s++)for(let v=1;v<=13;v++)d.push({s,v,r:names[v-1],id:s+"-"+v});for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}return d;}
 function status(t){$("status").textContent=t;}
@@ -107,7 +107,31 @@ function aiTurn(){
 function finish(playerWin,message){ended=true;turn="none";status(message||(playerWin?"🏆 คุณชนะ!":"NEO AI ชนะ"));render();}
 function start(){deck=makeDeck();hand=deck.splice(0,11);ai=deck.splice(0,11);discard=[deck.pop()];playerMelds=[];aiMelds=[];selected.clear();turn="player";drawn=false;ended=false;born=false;pickupCardId=null;discardPick=-1;status("แจกไพ่คนละ 11 ใบ • เริ่มจากคุณ เลือกจั่วหรือเก็บจากกองทิ้ง");render();}
 $("newGame").addEventListener("click",start);$("drawDeck").addEventListener("click",drawStock);$("drawDiscard").addEventListener("click",takeDiscard);$("layMeld").addEventListener("click",lay);$("discardCard").addEventListener("click",discardOne);
-$("playerHand").addEventListener("click",e=>{const el=e.target.closest("[data-card]");if(!el||ended||turn!=="player")return;const id=el.dataset.card;if(selected.has(id))selected.delete(id);else selected.add(id);render();});
+$("playerHand").addEventListener("click",e=>{const el=e.target.closest("[data-card]");if(!el||ended||turn!=="player")return;if(suppressCardClick){suppressCardClick=false;e.preventDefault();return;}const id=el.dataset.card;if(selected.has(id))selected.delete(id);else selected.add(id);render();});
+// Pointer-based reordering supports touch screens as well as mouse.
+$("playerHand").addEventListener("pointerdown",e=>{
+ const el=e.target.closest("[data-card]");if(!el||ended||turn!=="player"||e.button!==0)return;
+ pointerStart={id:el.dataset.card,x:e.clientX,y:e.clientY,pointerId:e.pointerId};pointerMoved=false;
+});
+$("playerHand").addEventListener("pointermove",e=>{
+ if(!pointerStart||pointerStart.pointerId!==e.pointerId)return;
+ const dx=e.clientX-pointerStart.x,dy=e.clientY-pointerStart.y;
+ if(!pointerMoved&&Math.hypot(dx,dy)<9)return;
+ pointerMoved=true;e.preventDefault();
+ const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-card]");
+ if(!target)return;
+ const from=hand.findIndex(c=>c.id===pointerStart.id),to=hand.findIndex(c=>c.id===target.dataset.card);
+ if(from<0||to<0||from===to)return;
+ const [moving]=hand.splice(from,1);hand.splice(to,0,moving);
+ pointerStart.x=e.clientX;pointerStart.y=e.clientY;render();
+});
+function finishPointerDrag(e){
+ if(!pointerStart||pointerStart.pointerId!==e.pointerId)return;
+ if(pointerMoved){suppressCardClick=true;render();}
+ pointerStart=null;pointerMoved=false;
+}
+$("playerHand").addEventListener("pointerup",finishPointerDrag);
+$("playerHand").addEventListener("pointercancel",finishPointerDrag);
 $("discardPile").addEventListener("click",e=>{const el=e.target.closest("[data-discard-index]");if(!el||drawn||turn!=="player")return;discardPick=Number(el.dataset.discardIndex);render();});
 $("playerHand").addEventListener("dragstart",e=>{const el=e.target.closest("[data-card]");if(!el||turn!=="player"||ended){e.preventDefault();return;}dragId=el.dataset.card;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",dragId);el.classList.add("dragging");});
 $("playerHand").addEventListener("dragover",e=>{const el=e.target.closest("[data-card]");if(!el||!dragId)return;e.preventDefault();el.classList.add("drag-over");});
