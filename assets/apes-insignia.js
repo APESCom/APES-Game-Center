@@ -102,6 +102,12 @@
   function decorateAvatar(target, roleKey, profile) {
     const normalizedRoleKey = roleKey === "executive" ? "web_executive" : roleKey;
     if (!target || !DEFINITIONS[normalizedRoleKey]) return;
+    // The immutable APES owner already has a dedicated owner crown. Never draw a second web_owner crown.
+    if (normalizedRoleKey === "web_owner" && target.classList.contains("apes-owner-frame")) {
+      target.querySelectorAll(":scope > .apes-insignia-avatar-badge").forEach(node => node.remove());
+      target.classList.remove("apes-insignia-avatar-owner");
+      return;
+    }
     // Make decoration idempotent: repeated profile/feed renders must never stack crowns.
     target.querySelectorAll(":scope > .apes-insignia-avatar-badge").forEach(node => node.remove());
     Object.values(DEFINITIONS).forEach(def => target.classList.remove("apes-insignia-avatar-" + def.cls));
