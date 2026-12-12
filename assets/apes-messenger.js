@@ -13,19 +13,6 @@ const shortTime=value=>{const d=new Date(value),now=new Date();if(d.toDateString
 const profile=id=>state.profiles.get(id)||{id,display_name:"สมาชิก APES",avatar_url:null};
 function insigniaHtml(userId){const roles=[];const web=state.insignias.web.get(userId);if(web)roles.push(web);roles.push(...(state.insignias.trophies.get(userId)||[]));return window.apesInsignia?.htmlBadges(roles)||"";}
 async function refreshInsignias(){if(!window.apesInsignia)return;state.insignias=await window.apesInsignia.loadForUsers(db,[...state.profiles.keys()]);}
-function messengerDockMode(){return new URLSearchParams(location.search).get("dock")||"";}
-function notifyParentActiveChat(conversation,p){
- try{
-  // Only the inbox frame asks the APES shell to create an independent chat frame.
-  // The chat frame itself must not recursively create another chat window.
-  if(messengerDockMode()==="inbox"&&window.parent&&window.parent!==window)window.parent.postMessage({
-   type:"apes-messenger-active-chat",conversationId:conversation.id,
-   displayName:p?.display_name||conversation.title||"กลุ่ม APES",
-   avatarUrl:conversation.conversation_type==="direct"?(p?.avatar_url||null):null,
-   isGroup:conversation.conversation_type==="group"
-  },location.origin);
- }catch(error){console.warn("Could not notify APES dock",error)}
-}
 function syncVisibleViewport(){
  const height=window.visualViewport?.height||window.innerHeight;
  document.documentElement.style.setProperty("--apes-visual-height",Math.max(240,height)+"px");
@@ -85,11 +72,7 @@ async function boot(){
  $("createGroupButton").addEventListener("click",createGroup);
  $("messageForm").addEventListener("submit",sendMessage);
  $("mobileBack").addEventListener("click",()=>{
-  if(messengerDockMode()==="chat"&&window.parent&&window.parent!==window){
-   window.parent.postMessage({type:"apes-messenger-chat-back",conversationId:state.selected?.id||""},location.origin);
-   return;
-  }
-  $("messengerChat").classList.remove("mobile-open");
+  $("messengerChat").classList.remove("open","mobile-open");
   document.querySelector(".messenger-layout")?.classList.remove("chat-open");
  });
   $("closeChatWindow").addEventListener("click",closeChatWindow);
@@ -219,67 +202,57 @@ async function createGroup(){
  selectedGroup.clear();$("groupTitle").value="";$("groupFriendSearch").value="";$("groupSelectedFriends").innerHTML="";$("newGroupPanel").hidden=true;
  await loadConversations();await openConversation(data);toast("สร้างกลุ่มเรียบร้อยแล้ว");
 }
-function isMobileMessenger(){return window.matchMedia("(hover: none) and (pointer: coarse)").matches;}
+function isMobileMessenger(){return document.documentElement.classList.contains("messenger-dock")||window.matchMedia("(hover: none) and (pointer: coarse)").matches;}
 function closeChatWindow(){
- if(messengerDockMode()==="chat"&&window.parent&&window.parent!==window){
-  window.parent.postMessage({type:"apes-messenger-close-chat",conversationId:state.selected?.id||""},location.origin);
-  return;
- }
  $("messengerChat").classList.remove("open","mobile-open");
  document.querySelector(".messenger-layout")?.classList.remove("chat-open");
  state.selected=null;$("chatActive").hidden=true;$("chatEmpty").hidden=true;renderConversations();
 }
 async function openConversation(id){
  let c=state.conversations.find(x=>x.id===id);if(!c)return;
- // If this pending DM is now between accepted friends, promote it in the database
- // before rendering request controls. This also repairs conversations created earlier.
  if(c.conversation_type==="direct"&&c.request_status==="pending"){
   const otherMember=(c.members||[]).find(m=>m.user_id!==state.user.id);
   if(otherMember&&state.friends.some(p=>p.id===otherMember.user_id)){
    const {error:syncError}=await db.rpc("apes_sync_friend_message_requests");
    if(syncError)console.warn("Friend conversation promotion:",syncError);
-   await loadConversations();
-   c=state.conversations.find(x=>x.id===id)||c;
+   await loadConversations();c=state.conversations.find(x=>x.id===id)||c;
   }
  }
- // In the APES shell inbox dock, open the conversation only in the separate outer chat window.
- // Do not render a second chat panel inside the inbox iframe.
- if(messengerDockMode()==="inbox"){
-  const other=(c.members||[]).find(m=>m.user_id!==state.user.id);
-  if(c.conversation_type==="group")notifyParentActiveChat(c,{display_name:c.title||"กลุ่ม APES",avatar_url:null});
-  else notifyParentActiveChat(c,other?profile(other.user_id):profile(state.user.id));
-  return;
- }
- state.selected=c;state.requesterHasSent=false;const mobileMode=isMobileMessenger();$("messengerChat").classList.add("open");$("messengerChat").classList.toggle("mobile-open",mobileMode);document.querySelector(".messenger-layout")?.classList.toggle("chat-open",mobileMode);
+ state.selected=c;state.requesterHasSent=false;
+ const mobileMode=isMobileMessenger();
+ $("messengerChat").classList.add("open");
+ $("messengerChat").classList.toggle("mobile-open",mobileMode);
+ document.querySelector(".messenger-layout")?.classList.toggle("chat-open",mobileMode);
  $("chatEmpty").hidden=true;$("chatActive").hidden=false;
  $("chatTitle").innerHTML=esc(conversationName(c))+(c.conversation_type==="direct"?insigniaHtml((c.members.find(m=>m.user_id!==state.user.id)||{}).user_id):"");
- const other=c.members.filter(m=>m.user_id!==state.user.id);
- const otherUserId=other[0]?.user_id;
+ const other=c.members.filter(m=>m.user_id!==state.user.id),otherUserId=other[0]?.user_id;
  const isFriend=c.conversation_type==="direct"&&!!otherUserId&&state.friends.some(p=>p.id===otherUserId);
  const isPending=c.conversation_type==="direct"&&c.request_status==="pending"&&!isFriend;
  const isIncoming=isPending&&c.requester_id!==state.user.id;
  $("chatSubtitle").textContent=c.conversation_type==="group"?(c.members.length+" สมาชิก"):isIncoming?"คำขอข้อความจากสมาชิกที่ยังไม่ใช่เพื่อน":isPending?"ส่งคำขอแล้ว · รอการตอบรับ":"แชทส่วนตัว";
- $("messageRequestBanner").hidden=!isPending;
- $("messageRequestActions").hidden=!isIncoming;
+ $("messageRequestBanner").hidden=!isPending;$("messageRequestActions").hidden=!isIncoming;
  $("messageRequestBanner").textContent=isIncoming?"บุคคลนี้ยังไม่ใช่เพื่อนของคุณ หากยอมรับคำขอ คุณจะสามารถสนทนากันได้ตามปกติ":isPending?"คำขอข้อความของคุณกำลังรอการตอบรับ":"";
  $("messageRequestBanner").classList.toggle("incoming",isIncoming);
  $("messageForm").hidden=isIncoming||(c.request_status==="declined");
  $("messageForm").classList.toggle("composer-request-waiting",isPending&&!isIncoming);
  $("messageInput").disabled=isIncoming||(isPending&&state.requesterHasSent);
  $("sendMessageButton").disabled=isIncoming||(isPending&&state.requesterHasSent);
- if(isIncoming){$("messageInput").placeholder="ยอมรับคำขอก่อนจึงจะตอบกลับได้";}
- else if(isPending){$("messageInput").placeholder="ส่งข้อความแรกเพื่อเริ่มคำขอ";}
- else{$("messageInput").placeholder="พิมพ์ข้อความ...";}
- if(c.conversation_type==="group"){$("chatAvatar").textContent="♧";$("chatAvatar").classList.add("group");notifyParentActiveChat(c,{display_name:c.title||"กลุ่ม APES",avatar_url:null})}
- else{const p=other[0]?profile(other[0].user_id):profile(state.user.id);$("chatAvatar").classList.remove("group");if(p.avatar_url)$("chatAvatar").innerHTML='<img src="'+esc(p.avatar_url)+'" alt="">';else $("chatAvatar").textContent=initials(p.display_name);notifyParentActiveChat(c,p)}
+ if(isIncoming)$("messageInput").placeholder="ยอมรับคำขอก่อนจึงจะตอบกลับได้";
+ else if(isPending)$("messageInput").placeholder="ส่งข้อความแรกเพื่อเริ่มคำขอ";
+ else $("messageInput").placeholder="พิมพ์ข้อความ...";
+ if(c.conversation_type==="group"){$("chatAvatar").textContent="♧";$("chatAvatar").classList.add("group");}
+ else{
+  const p=other[0]?profile(other[0].user_id):profile(state.user.id);
+  $("chatAvatar").classList.remove("group");
+  if(p.avatar_url)$("chatAvatar").innerHTML='<img src="'+esc(p.avatar_url)+'" alt="">';
+  else $("chatAvatar").textContent=initials(p.display_name);
+ }
  clearReply();await loadMessages(id);
  state.requesterHasSent=state.messages.some(m=>m.sender_id===state.user.id);
  if(isPending&&state.requesterHasSent){$("messageInput").disabled=true;$("sendMessageButton").disabled=true;$("messageInput").placeholder="ส่งคำขอแล้ว รอผู้รับตอบรับ";}
  if(!isIncoming&&c.request_status!=="declined"){
-   $("messageForm").hidden=false;
-   $("messageInput").disabled=isPending&&state.requesterHasSent;
-   $("sendMessageButton").disabled=isPending&&state.requesterHasSent;
-   requestAnimationFrame(()=>{$("messageInput").focus({preventScroll:true});$("messageList").scrollTop=$("messageList").scrollHeight;});
+  $("messageForm").hidden=false;$("messageInput").disabled=isPending&&state.requesterHasSent;$("sendMessageButton").disabled=isPending&&state.requesterHasSent;
+  requestAnimationFrame(()=>{$("messageInput").focus({preventScroll:true});$("messageList").scrollTop=$("messageList").scrollHeight;});
  }
  await markRead(id);renderConversations();renderMessageRequests();subscribeMessages(id);
 }
