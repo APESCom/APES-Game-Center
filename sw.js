@@ -1,0 +1,81 @@
+/* APES PWA service worker.
+   Network-first app pages; only the offline fallback is cached.
+   No private pages, API responses, auth tokens, or member data are cached.
+*/
+const CACHE_NAME = "apes-pwa-shell-v1";
+const APP_SCOPE = new URL(self.registration.scope);
+const OFFLINE_URL = new URL("offline.html", APP_SCOPE).href;
+
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.add(new Request(OFFLINE_URL, { cache: "reload" }));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith("apes-pwa-") && key !== CACHE_NAME).map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET" || request.mode !== "navigate") return;
+
+  const url = new URL(request.url);
+  if (url.origin !== APP_SCOPE.origin || !url.pathname.startsWith(APP_SCOPE.pathname)) return;
+  if (url.search || /\/(rest\/v1|auth\/v1|functions\/v1|storage\/v1|realtime\/v1)(\/|$)/i.test(url.pathname)) return;
+
+  event.respondWith((async () => {
+    try {
+      return await fetch(request);
+    } catch (_) {
+      const cache = await caches.open(CACHE_NAME);
+      return (await cache.match(OFFLINE_URL)) ||
+        new Response("APES ต้องเชื่อมต่ออินเทอร์เน็ตเพื่อใช้งาน กรุณาตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง", {
+          status: 503,
+          headers: { "Content-Type": "text/plain; charset=utf-8" }
+        });
+    }
+  })());
+});
+
+// Ready for standards-based Web Push once APES server-side subscriptions are enabled.
+self.addEventListener("push", event => {
+  event.waitUntil((async () => {
+    let payload = {};
+    try { payload = event.data ? event.data.json() : {}; }
+    catch (_) { payload = { body: event.data ? event.data.text() : "มีการแจ้งเตือนใหม่" }; }
+    const title = payload.title || "APES";
+    const target = new URL(payload.url || payload.target_url || "./index.html", APP_SCOPE);
+    if (target.origin !== APP_SCOPE.origin) target.href = new URL("./index.html", APP_SCOPE).href;
+    await self.registration.showNotification(title, {
+      body: payload.body || "มีความเคลื่อนไหวใหม่ใน APES",
+      icon: new URL("assets/apes-app-icon.svg", APP_SCOPE).href,
+      badge: new URL("assets/apes-favicon.svg", APP_SCOPE).href,
+      tag: payload.tag || (payload.id ? "apes-" + payload.id : "apes-notification"),
+      data: { url: target.href },
+      renotify: false
+    });
+  })());
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const target = new URL(event.notification.data?.url || "./index.html", APP_SCOPE);
+    if (target.origin !== APP_SCOPE.origin) target.href = new URL("./index.html", APP_SCOPE).href;
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if (client.url.startsWith(APP_SCOPE.origin) && "focus" in client) {
+        if ("navigate" in client) await client.navigate(target.href);
+        return client.focus();
+      }
+    }
+    if (self.clients.openWindow) return self.clients.openWindow(target.href);
+  })());
+});
