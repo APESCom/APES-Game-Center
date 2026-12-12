@@ -323,7 +323,7 @@
     window.apesDecorateOwnerAvatar?.(avatar, post.author_id, p);
     window.apesDecorateCareerAvatar?.(avatar, p);
     const authorWebRole = insigniaMap.web.get(post.author_id);
-    if (authorWebRole) window.apesInsignia?.decorateAvatar(avatar, authorWebRole, { vip: insigniaMap.vip?.has(post.author_id) });
+    if (authorWebRole) window.apesInsignia?.decorateAvatar(avatar, authorWebRole, { ...(p || {}), vip: insigniaMap.vip?.has(post.author_id) });
     const copy=node("div","apes-feed-author");
     const authorName=node("b","apes-profile-clickable",profileName(post.author_id));
     authorName.dataset.apesProfileId=post.author_id;
