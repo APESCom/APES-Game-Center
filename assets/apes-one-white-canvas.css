@@ -48,3 +48,28 @@ body.apes-one-home .main-column > .welcome-strip .welcome-symbol{
 body.apes-one-home .main-column > .welcome-strip .welcome-symbol span{
   color:#218653!important;
 }
+
+
+/* Public Sticker Creator recruitment banner on APES ONE home */
+body.apes-one-home .main-column > .creator-recruit-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  min-height:190px;padding:24px 28px;margin:14px 0 20px;
+  border:1px solid rgba(33,134,83,.18)!important;border-radius:18px;
+  background:linear-gradient(115deg,#fff 0%,#f5fff8 100%)!important;
+  box-shadow:0 8px 26px rgba(18,55,35,.07)!important;color:#183326!important;
+}
+body.apes-one-home .creator-recruit-copy{min-width:0;max-width:690px}
+body.apes-one-home .creator-recruit-banner .eyebrow{color:#a87809!important;font-weight:900;letter-spacing:.12em}
+body.apes-one-home .creator-recruit-banner h1{margin:8px 0;color:#183326!important;font-size:clamp(20px,3vw,29px);line-height:1.3}
+body.apes-one-home .creator-recruit-banner h1 em{color:#218653!important;font-style:normal}
+body.apes-one-home .creator-recruit-banner p{margin:0 0 16px;color:#62766a!important;line-height:1.65}
+body.apes-one-home .creator-recruit-button{display:inline-flex;align-items:center;gap:10px;padding:11px 17px;border-radius:11px;background:#218653;color:#fff!important;text-decoration:none;font-weight:900;box-shadow:0 5px 14px rgba(33,134,83,.2)}
+body.apes-one-home .creator-recruit-button:hover{background:#176b40}
+body.apes-one-home .creator-recruit-art{display:flex;align-items:center;gap:3px;flex:0 0 auto;padding:16px;border-radius:16px;background:#fff4d9;border:1px solid #f1dfad;font-size:40px}
+body.apes-one-home .creator-recruit-art b{align-self:flex-start;color:#c18a17;font-size:20px}
+@media(max-width:600px){
+ body.apes-one-home .main-column > .creator-recruit-banner{align-items:flex-start;gap:12px;padding:18px 16px;min-height:0}
+ body.apes-one-home .creator-recruit-art{gap:0;padding:9px;font-size:27px}
+ body.apes-one-home .creator-recruit-banner p{font-size:13px}
+ body.apes-one-home .creator-recruit-button{font-size:12px;padding:10px 12px}
+}
