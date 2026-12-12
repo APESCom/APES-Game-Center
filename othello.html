@@ -360,7 +360,8 @@ function renderMatch() {
   $("matchArea").classList.toggle("hidden", status !== "active" && status !== "finished");
   if (status === "waiting") {
     $("turnBadge").textContent = "รอคู่แข่ง";
-    $("noMatch").textContent = "ห้องเปิดรอคู่แข่งแล้ว ระบบกันไว้ 5 Silver และจะคืนให้เมื่อยกเลิกหรือหมดเวลา";
+    const waitingType=currentMatch.currency_type||"silver",waitingStake=Number(currentMatch.stake_amount??currencyStake(waitingType));
+    $("noMatch").textContent = "ห้องเปิดรอคู่แข่งแล้ว ระบบกัน "+currencyLabel(waitingType,waitingStake)+" และจะคืนให้เมื่อยกเลิกหรือหมดเวลา";
   } else if (status === "active") {
     const isTurn = currentMatch.current_turn_user_id === session.user.id;
     $("turnBadge").textContent = isTurn ? "ตาคุณเดิน" : "รอ " + playerName(currentMatch.current_turn_user_id) + " เดิน";
@@ -374,9 +375,10 @@ function renderMatch() {
       const won = currentMatch.winner_user_id === session.user.id;
       const draw = result === "draw";
       $("resultBox").classList.remove("hidden");
-      $("resultBox").textContent = draw ? "เสมอกัน! คืนเงินประกัน 5 Silver ให้ทั้งสองคน" :
-        won ? "🏆 คุณชนะ! รับคืน 5 Silver + รางวัล 4 Silver รวม 9 Silver (หักค่าธรรมเนียม 1 Silver) แล้ว" :
-        "จบการแข่งขัน — คุณแพ้และเสีย 5 Silver ตามกติกา";
+      const resultType=currentMatch.currency_type||"silver",resultStake=Number(currentMatch.stake_amount??currencyStake(resultType));
+      $("resultBox").textContent = draw ? "เสมอกัน! คืนเงินประกัน "+currencyLabel(resultType,resultStake)+" ให้ทั้งสองคน" :
+        won ? "🏆 คุณชนะ! รับคืนเงินประกันและรางวัลรวม "+currencyLabel(resultType,resultStake*1.8)+" (หักค่าระบบ "+currencyLabel(resultType,resultStake*0.2)+") แล้ว" :
+        "จบการแข่งขัน — คุณแพ้และเสีย "+currencyLabel(resultType,resultStake)+" ตามกติกา";
       $("resignButton").classList.add("hidden");
     } else {
       $("resultBox").classList.add("hidden");
@@ -422,6 +424,7 @@ async function refreshLobby(quiet = false) {
     currentGold = Number(result.gold_balance || 0);
     $("silverBalance").textContent = formatCoins(currentSilver);
     $("goldBalance").textContent = formatCoins(currentGold);
+    updateCurrencyCopy();
     renderWaitingRooms(result.waiting_matches || []);
     const mine = result.my_match;
     if (mine) {
@@ -557,7 +560,8 @@ async function refreshOnlinePlayers() {
   if (!session || onlineRefreshBusy) return;
   onlineRefreshBusy = true;
   try {
-    const result = await api("online_players");
+    const type=selectedCurrency();
+    const result = await api("online_players",{currency_type:type});
     const root = $("onlinePlayers"); root.replaceChildren();
     const playerInsignias = await window.apesInsignia?.loadForUsers(client, result.players.map(player => player.user_id));
     if (!result.players.length) {
@@ -576,10 +580,10 @@ async function refreshOnlinePlayers() {
       if (playerRole) playerBadges.push(playerRole);
       playerBadges.push(...(playerInsignias?.trophies?.get(player.user_id) || []));
       window.apesInsignia?.appendBadges(name, playerBadges);
-      const sub = document.createElement("small"); sub.textContent = "ออนไลน์ • มี Silver อย่างน้อย 2 • พร้อมแข่งขัน";
+      const sub = document.createElement("small"); sub.textContent = "ออนไลน์ • มี "+(type==="gold"?"Gold อย่างน้อย 0.05":"Silver อย่างน้อย 5")+" • พร้อมแข่งขัน";
       info.append(name, sub);
       const button = document.createElement("button"); button.className = "primary"; button.textContent = "ท้าดวล";
-      button.disabled = actionBusy || !!(currentMatch && ["waiting","active"].includes(currentMatch.status)) || currentSilver < 5;
+      button.disabled = actionBusy || !!(currentMatch && ["waiting","active"].includes(currentMatch.status)) || selectedBalance()<currencyStake(type);
       button.addEventListener("click", () => sendChallenge(player.user_id, player.display_name));
       item.append(info, button); root.append(item);
     }
@@ -602,12 +606,14 @@ async function refreshIncomingInvites() {
       const item = document.createElement("div"); item.className = "room";
       const info = document.createElement("div");
       const name = document.createElement("strong"); name.textContent = invite.challenger_name + " ท้าคุณดวล!";
-      const sub = document.createElement("small"); sub.textContent = "ต้องมี 5 Silver เพื่อเข้าร่วม • คำท้าหมดอายุใน 2 นาที";
+      const inviteType=invite.currency_type==="gold"?"gold":"silver";
+      const inviteStake=currencyStake(inviteType);
+      const sub = document.createElement("small"); sub.textContent = "เดิมพัน "+currencyLabel(inviteType,inviteStake)+" • คำท้าหมดอายุใน 2 นาที";
       info.append(name, sub);
       const actions = document.createElement("div"); actions.className = "invite-actions";
       const accept = document.createElement("button"); accept.className = "primary"; accept.textContent = "รับคำท้า";
-      accept.disabled = actionBusy || currentSilver < 5;
-      accept.addEventListener("click", () => respondChallenge(invite.id, true));
+      accept.disabled = actionBusy || (inviteType==="gold"?currentGold<inviteStake:currentSilver<inviteStake);
+      accept.addEventListener("click", () => respondChallenge(invite.id, true, inviteType));
       const decline = document.createElement("button"); decline.className = "secondary"; decline.textContent = "ปฏิเสธ";
       decline.disabled = actionBusy;
       decline.addEventListener("click", () => respondChallenge(invite.id, false));
@@ -617,17 +623,19 @@ async function refreshIncomingInvites() {
 }
 async function sendChallenge(targetId, targetName) {
   if (actionBusy) return;
-  if (currentSilver < 5) { setStatus("lobbyStatus", "คุณต้องมีอย่างน้อย 5 Silver ก่อนท้าดวล", "bad"); return; }
+  const type=selectedCurrency(),stake=currencyStake(type);
+  if (selectedBalance()<stake) { setStatus("lobbyStatus", "ยอด "+type.toUpperCase()+" ไม่พอสำหรับท้าดวล", "bad"); return; }
   actionBusy = true;
   try {
-    await api("send_invite", { target_user_id: targetId });
-    setStatus("lobbyStatus", "ส่งคำท้าดวลให้ " + targetName + " แล้ว รออีกฝ่ายตอบรับ (2 นาที)", "good");
+    await api("send_invite", { target_user_id: targetId, currency_type:type });
+    setStatus("lobbyStatus", "ส่งคำท้าดวล "+currencyLabel(type,stake)+" ให้ " + targetName + " แล้ว รออีกฝ่ายตอบรับ (2 นาที)", "good");
   } catch (error) { setStatus("lobbyStatus", error.message, "bad"); }
   finally { actionBusy = false; await refreshLobby(true); await refreshOnlinePlayers(); }
 }
-async function respondChallenge(inviteId, accept) {
+async function respondChallenge(inviteId, accept, currencyType="silver") {
   if (actionBusy) return;
-  if (accept && !window.confirm("รับคำท้าดวลหรือไม่? ระบบจะกัน 5 Silver ของคุณ และผู้ท้าดวลอีก 5 Silver")) return;
+  const stake=currencyStake(currencyType);
+  if (accept && !window.confirm("รับคำท้าดวลหรือไม่? ระบบจะกัน "+currencyLabel(currencyType,stake)+" จากกระเป๋าของคุณและผู้ท้าดวล")) return;
   actionBusy = true;
   try {
     const result = await api("respond_invite", { invite_id: inviteId, accept });
@@ -692,6 +700,7 @@ $("soundButton").addEventListener("click", () => {
 $("createButton").addEventListener("click", createMatch);
 $("randomButton").addEventListener("click", randomMatchmaking);
 $("currencyType").addEventListener("change", () => { updateCurrencyCopy(); refreshLobby(true); });
+$("currencyType").addEventListener("change", () => { updateCurrencyCopy(); refreshLobby(true); refreshOnlinePlayers(); });
 $("refreshButton").addEventListener("click", () => refreshLobby());
 $("stateButton").addEventListener("click", () => currentMatch?.id && loadMatch(currentMatch.id));
 $("cancelButton").addEventListener("click", cancelMatch);
