@@ -96,12 +96,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <main class="shell">
   <section class="hero">
     <div><div class="kicker">ONLINE 1 VS 1 STRATEGY</div><h1>♟ OTHELLO BATTLE</h1><p>วางแผน พลิกหมาก ยึดพื้นที่ และเอาชนะคู่แข่งแบบเรียลไทม์</p></div>
-    <div class="rules-chip"><strong>5 SILVER</strong><small>ผู้แพ้เสีย 5 Silver • ผู้ชนะรับ 9 Silver (หักค่าธรรมเนียม 1 Silver)</small></div>
+    <div class="rules-chip"><strong id="stakeCurrencyBadge">SILVER</strong><small id="stakeCurrencyDetail">เลือก Silver หรือ Gold ก่อนสร้างห้องหรือจับคู่</small></div>
   </section>
 
   <div id="loginNotice" class="login hidden">
     <h2>ต้องเข้าสู่ระบบสมาชิกก่อนลงสนาม</h2>
-    <p class="note">ใช้บัญชี APES GAME CENTER ของคุณเพื่อเชื่อมกระเป๋าเหรียญเงิน</p>
+    <p class="note">ใช้บัญชี APES GAME CENTER ของคุณเพื่อเชื่อมกระเป๋า Silver และ Gold</p>
     <a class="back" href="index.html#authPanel">เข้าสู่ระบบ / สมัครสมาชิก</a>
   </div>
 
@@ -120,7 +120,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
         <button class="secondary" id="createButton">＋ สร้างห้องแข่งขันเอง</button>
         <button class="secondary" id="refreshButton">↻ รีเฟรชห้อง</button>
       </div>
-      <p class="note" style="margin:12px 0 0">เมื่อเริ่มเกม ระบบกันไว้ 5 Silver ต่อคน เมื่อจบเกมผู้ชนะได้คืนเงินประกัน 5 Silver และรับรางวัล 4 Silver จากผู้แพ้ โดยหักค่าธรรมเนียมระบบ 1 Silver ส่วนผู้แพ้เสีย 5 Silver หากเสมอหรือยกเลิกห้องก่อนเริ่ม จะคืนเงินประกันให้ทั้งสองฝ่าย/เจ้าของห้อง</p>
+      <p class="note" id="stakeRuleNote" style="margin:12px 0 0">เลือก Silver หรือ Gold ก่อนสร้างห้องหรือจับคู่ ระบบจะหักและคืนเงินจากกระเป๋าสกุลเดียวกับห้อง</p>
       <details class="rules">
         <summary>วิธีเล่น Othello</summary>
         <ul>
@@ -129,12 +129,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
           <li>ต้องพลิกหมากฝ่ายตรงข้ามได้อย่างน้อย 1 ตัวจึงจะวางได้</li>
           <li>หากไม่มีช่องที่เดินได้ ระบบจะข้ามตาให้อัตโนมัติ</li>
           <li>เมื่อไม่มีฝ่ายใดเดินได้หรือกระดานเต็ม ผู้ที่มีหมากมากกว่าจะชนะ</li>
-          <li>เสมอคืนเงินประกัน 5 Silver ให้ทั้งสองฝ่าย หากมีผู้ชนะ จะได้รับเงินประกัน 5 Silver คืน พร้อมรางวัล 4 Silver หลังหักค่าธรรมเนียมระบบ 1 Silver</li>
+          <li id="stakeRuleItem">เสมอคืนเงินประกันให้ทั้งสองฝ่าย หากมีผู้ชนะจะได้รับเงินประกันคืนและรางวัลหลังหักค่าธรรมเนียมตามสกุลเงินของห้อง</li>
         </ul>
       </details>
       <p id="lobbyStatus" class="status" aria-live="polite"></p>
       <h2 class="section-mini">🟢 สมาชิกออนไลน์ที่พร้อมดวล</h2>
-      <p class="note">แสดงเฉพาะสมาชิกออนไลน์ที่มีอย่างน้อย 5 Silver และยังไม่มีแมตช์</p>
+      <p class="note" id="onlinePlayersHint">แสดงเฉพาะสมาชิกออนไลน์ที่มีเหรียญตามสกุลเงินที่เลือกและยังไม่มีแมตช์</p>
       <div id="onlinePlayers" class="room-list"><div class="empty">กำลังตรวจสอบสมาชิกออนไลน์...</div></div>
       <h2 class="section-mini">📨 คำท้าดวลที่ได้รับ</h2>
       <div id="incomingInvites" class="room-list"><div class="empty">ยังไม่มีคำท้าดวล</div></div>
@@ -142,7 +142,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
       <div id="waitingRooms" class="room-list"><div class="empty">กำลังค้นหาห้อง...</div></div>
       <div id="myWaitingPanel" class="hidden" style="margin-top:15px">
         <div class="empty"><strong>ห้องของคุณกำลังรอผู้เล่น</strong><br>ห้องจะหมดอายุภายใน 10 นาทีหากยังไม่มีคู่แข่ง</div>
-        <button class="danger" id="cancelButton" style="width:100%;margin-top:9px">ยกเลิกห้องและรับ 5 Silver คืน</button>
+        <button class="danger" id="cancelButton" style="width:100%;margin-top:9px">ยกเลิกห้องและรับเงินประกันคืน</button>
       </div>
     </aside>
 
@@ -162,7 +162,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
         <div id="resultBox" class="result hidden"></div>
         <div class="arena-actions">
           <button class="secondary" id="stateButton">รีเฟรชกระดาน</button>
-          <button class="danger hidden" id="resignButton">ยอมแพ้ (เสีย 5 Silver)</button>
+          <button class="danger hidden" id="resignButton">ยอมแพ้</button>
         </div>
       </div>
     </section>
@@ -244,6 +244,13 @@ function updateCurrencyCopy(){
   $("createButton").textContent="＋ สร้างห้อง • "+currencyLabel(type,stake);
   $("createButton").disabled=Boolean(currentMatch&&["waiting","active"].includes(currentMatch.status))||selectedBalance()<stake;
   $("randomButton").disabled=Boolean(currentMatch&&["waiting","active"].includes(currentMatch.status))||selectedBalance()<stake;
+  $("stakeCurrencyBadge").textContent=type==="gold"?"GOLD":"SILVER";
+  $("stakeCurrencyDetail").textContent="เดิมพัน "+currencyLabel(type,stake)+" ต่อคน • ระบบหักจากกระเป๋า "+type.toUpperCase();
+  $("stakeRuleNote").textContent="เมื่อเริ่มเกม ระบบกัน "+currencyLabel(type,stake)+" ต่อคน • ผู้ชนะรับเงินประกันคืนและรับ "+currencyLabel(type,stake*0.8)+" จากผู้แพ้ หลังหักค่าระบบ "+currencyLabel(type,stake*0.2)+" • กรณีเสมอหรือยกเลิกห้องก่อนเริ่ม คืนเงินประกันเต็มจำนวน";
+  $("stakeRuleItem").textContent="เสมอคืน "+currencyLabel(type,stake)+" ให้ทั้งสองฝ่าย • ผู้ชนะรับเงินประกันคืน พร้อมรางวัล "+currencyLabel(type,stake*0.8)+" หลังหักค่าระบบ "+currencyLabel(type,stake*0.2);
+  $("onlinePlayersHint").textContent="แสดงเฉพาะสมาชิกออนไลน์ที่มีอย่างน้อย "+currencyLabel(type,stake)+" และยังไม่มีแมตช์";
+  $("cancelButton").textContent="ยกเลิกห้องและรับ "+currencyLabel(type,stake)+" คืน";
+  $("resignButton").textContent="ยอมแพ้ (เสีย "+currencyLabel(type,stake)+")";
 }
 async function api(action, data = {}) {
   const { data: result, error } = await client.functions.invoke("apes-othello", {
@@ -261,7 +268,7 @@ async function api(action, data = {}) {
       insufficient_silver: "Silver ไม่พอ ต้องมีอย่างน้อย 5 เหรียญ",
       insufficient_currency: "ยอด "+(selectedCurrency()==="gold"?"Gold":"Silver")+" ไม่เพียงพอสำหรับห้องนี้",
       room_currency_mismatch: "สกุลเงินที่เลือกไม่ตรงกับห้องนี้",
-      invite_player_not_eligible: "สมาชิกเป้าหมายไม่มี Silver ครบ 5 เหรียญ หรือไม่พบสมาชิก",
+      invite_player_not_eligible: "สมาชิกเป้าหมายไม่มีเหรียญครบตามสกุลเงินที่เลือก หรือไม่พบสมาชิก",
       invite_player_busy: "คุณหรือสมาชิกเป้าหมายกำลังอยู่ในห้องแข่งขันแล้ว",
       invite_expired_or_unavailable: "คำท้านี้หมดอายุหรือถูกใช้ไปแล้ว",
       existing_match: "คุณมีห้องรอหรือแมตช์ที่กำลังเล่นอยู่แล้ว",
@@ -516,7 +523,7 @@ async function cancelMatch() {
   try {
     await api("cancel_match", { match_id: currentMatch.id });
     currentMatch = null; renderMatch();
-    setStatus("lobbyStatus", "ยกเลิกห้องแล้ว คืน 5 Silver ให้เรียบร้อย", "good");
+    setStatus("lobbyStatus", "ยกเลิกห้องแล้ว คืนเงินประกันตามสกุลห้องให้เรียบร้อย", "good");
   } catch (error) { setStatus("lobbyStatus", error.message, "bad"); }
   finally { actionBusy = false; await refreshLobby(true); }
 }
