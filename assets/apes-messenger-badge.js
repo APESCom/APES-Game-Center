@@ -48,16 +48,16 @@ function installMessengerDock(){
  #apesMessengerChatDock.is-open{display:flex}
  .apes-dock-bar{
   height:42px;min-height:42px;display:flex;align-items:center;justify-content:space-between;
-  padding:0 10px 0 13px;background:#1877f2;color:#fff;font:700 13px Arial,sans-serif;
+  padding:0 10px 0 13px;background:linear-gradient(135deg,#17452e 0%,#0b2116 58%,#07170f 100%);color:#f4ca58;font:800 13px Arial,sans-serif;border-bottom:1px solid rgba(244,202,88,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
   cursor:grab;touch-action:none;user-select:none
  }
  .apes-dock-bar:active{cursor:grabbing}
  .apes-dock-controls{display:flex;align-items:center;gap:7px}
  #apesMessengerDock button,#apesMessengerChatDock button{
   min-width:30px;height:29px;padding:0 8px;border:0;border-radius:8px;
-  background:rgba(255,255,255,.2);color:#fff;font:700 13px Arial,sans-serif;line-height:1
+  background:rgba(75,227,148,.13);border:1px solid rgba(244,202,88,.34);color:#f4ca58;font:800 13px Arial,sans-serif;line-height:1
  }
- #apesMessengerDock button:hover,#apesMessengerChatDock button:hover{background:rgba(255,255,255,.34)}
+ #apesMessengerDock button:hover,#apesMessengerChatDock button:hover{background:rgba(75,227,148,.27);border-color:rgba(244,202,88,.72);color:#ffe58b}
  #apesMessengerDock iframe{width:100%;height:calc(100% - 42px);border:0;background:#fff}
  #apesMessengerChatDock iframe{display:block;flex:1 1 auto;width:100%;height:calc(100% - 42px);min-height:0;border:0;background:#fff}
  #apesMessengerRestore,#apesMessengerChatRestore{
