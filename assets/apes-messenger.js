@@ -13,9 +13,12 @@ const shortTime=value=>{const d=new Date(value),now=new Date();if(d.toDateString
 const profile=id=>state.profiles.get(id)||{id,display_name:"สมาชิก APES",avatar_url:null};
 function insigniaHtml(userId){const roles=[];const web=state.insignias.web.get(userId);if(web)roles.push(web);roles.push(...(state.insignias.trophies.get(userId)||[]));return window.apesInsignia?.htmlBadges(roles)||"";}
 async function refreshInsignias(){if(!window.apesInsignia)return;state.insignias=await window.apesInsignia.loadForUsers(db,[...state.profiles.keys()]);}
+function messengerDockMode(){return new URLSearchParams(location.search).get("dock")||"";}
 function notifyParentActiveChat(conversation,p){
  try{
-  if(window.parent&&window.parent!==window)window.parent.postMessage({
+  // Only the inbox frame asks the APES shell to create an independent chat frame.
+  // The chat frame itself must not recursively create another chat window.
+  if(messengerDockMode()==="inbox"&&window.parent&&window.parent!==window)window.parent.postMessage({
    type:"apes-messenger-active-chat",conversationId:conversation.id,
    displayName:p?.display_name||conversation.title||"กลุ่ม APES",
    avatarUrl:conversation.conversation_type==="direct"?(p?.avatar_url||null):null,
@@ -76,7 +79,14 @@ async function boot(){
  $("friendDirectorySearch").addEventListener("input",renderFriendDirectory);
  $("createGroupButton").addEventListener("click",createGroup);
  $("messageForm").addEventListener("submit",sendMessage);
- $("mobileBack").addEventListener("click",()=>{$("messengerChat").classList.remove("mobile-open");document.querySelector(".messenger-layout")?.classList.remove("chat-open")});
+ $("mobileBack").addEventListener("click",()=>{
+  if(messengerDockMode()==="chat"&&window.parent&&window.parent!==window){
+   window.parent.postMessage({type:"apes-messenger-chat-back",conversationId:state.selected?.id||""},location.origin);
+   return;
+  }
+  $("messengerChat").classList.remove("mobile-open");
+  document.querySelector(".messenger-layout")?.classList.remove("chat-open");
+ });
   $("closeChatWindow").addEventListener("click",closeChatWindow);
  $("cancelReply").addEventListener("click",clearReply);
 }
@@ -205,7 +215,15 @@ async function createGroup(){
  await loadConversations();await openConversation(data);toast("สร้างกลุ่มเรียบร้อยแล้ว");
 }
 function isMobileMessenger(){return window.matchMedia("(hover: none) and (pointer: coarse)").matches;}
-function closeChatWindow(){ $("messengerChat").classList.remove("open","mobile-open");document.querySelector(".messenger-layout")?.classList.remove("chat-open");state.selected=null;$("chatActive").hidden=true;$("chatEmpty").hidden=true;renderConversations(); }
+function closeChatWindow(){
+ if(messengerDockMode()==="chat"&&window.parent&&window.parent!==window){
+  window.parent.postMessage({type:"apes-messenger-close-chat",conversationId:state.selected?.id||""},location.origin);
+  return;
+ }
+ $("messengerChat").classList.remove("open","mobile-open");
+ document.querySelector(".messenger-layout")?.classList.remove("chat-open");
+ state.selected=null;$("chatActive").hidden=true;$("chatEmpty").hidden=true;renderConversations();
+}
 async function openConversation(id){
  let c=state.conversations.find(x=>x.id===id);if(!c)return;
  // If this pending DM is now between accepted friends, promote it in the database
