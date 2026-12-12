@@ -168,7 +168,7 @@ Deno.serve(async (req: Request) => {
       if (!ids.length) return jsonResponse({ ok: true, players: [] });
 
       const [walletsResult, profilesResult, matchesResult] = await Promise.all([
-        admin.from("wallets").select("user_id,earned_balance").in("user_id", ids),
+        admin.from("wallets").select("user_id,earned_balance,paid_balance").in("user_id", ids),
         admin.from("profiles").select("id,display_name,username").in("id", ids),
         admin.from("othello_matches").select("player1_id,player2_id")
           .in("status", ["waiting","active"])
@@ -178,8 +178,10 @@ Deno.serve(async (req: Request) => {
         throw walletsResult.error || profilesResult.error || matchesResult.error;
       const busy = new Set((matchesResult.data || []).flatMap((m) => [m.player1_id,m.player2_id].filter(Boolean)));
       const profiles = new Map((profilesResult.data || []).map((p) => [p.id,p]));
+      const currencyType=body.currency_type==="gold"?"gold":"silver";
+      const minStake=currencyType==="gold"?0.05:5;
       const players = (walletsResult.data || [])
-        .filter((w) => Number(w.earned_balance || 0) >= 5 && !busy.has(w.user_id))
+        .filter((w) => Number(currencyType==="gold"?(w.paid_balance||0):(w.earned_balance||0)) >= minStake && !busy.has(w.user_id))
         .map((w) => {
           const p = profiles.get(w.user_id);
           return { user_id: w.user_id, display_name: p?.display_name || p?.username || "สมาชิก" };
@@ -192,7 +194,7 @@ Deno.serve(async (req: Request) => {
       await admin.from("othello_invites").update({ status: "expired", responded_at: now })
         .eq("status", "pending").lt("expires_at", now);
       const { data, error } = await admin.from("othello_invites")
-        .select("id,challenger_id,challenged_id,status,created_at,expires_at,match_id")
+        .select("id,challenger_id,challenged_id,status,created_at,expires_at,match_id,currency_type")
         .eq("challenged_id", user.id).eq("status", "pending")
         .gt("expires_at", now).order("created_at", { ascending: false }).limit(20);
       if (error) throw error;
