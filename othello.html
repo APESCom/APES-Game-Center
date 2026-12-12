@@ -435,6 +435,9 @@ async function refreshLobby(quiet = false) {
     updateCurrencyCopy();
     renderWaitingRooms(result.waiting_matches || []);
     const mine = result.my_match;
+    if (mine?.currency_type && ["waiting","active"].includes(mine.status)) {
+      $("currencyType").value=mine.currency_type;
+    }
     if (mine) {
       if (currentMatch?.id !== mine.id || currentMatch?.status !== mine.status ||
           (mine.status === "active" && currentMatch?.move_number !== mine.move_number)) {
@@ -456,6 +459,7 @@ async function refreshLobby(quiet = false) {
       $("createButton").disabled = selectedBalance() < currencyStake(selectedCurrency());
       $("randomButton").disabled = selectedBalance() < currencyStake(selectedCurrency());
     }
+    updateCurrencyCopy();
     if (!quiet) setStatus("lobbyStatus", "อัปเดตสนามแข่งขันแล้ว", "good");
   } catch (error) {
     if (!quiet) setStatus("lobbyStatus", error.message, "bad");
@@ -506,6 +510,7 @@ async function joinMatch(roomOrId) {
   const matchId=room?.id||roomOrId;
   const type=room?.currency_type==="gold"?"gold":"silver";
   const stake=Number(room?.stake_amount??currencyStake(type));
+  $("currencyType").value=type;updateCurrencyCopy();
   if (!window.confirm("เข้าร่วมแมตช์นี้หรือไม่? ระบบจะกัน "+currencyLabel(type,stake)+" จากกระเป๋า "+type.toUpperCase()+" ของคุณ หากชนะจะได้รับเงินประกันคืนและรับรางวัลหลังหักค่าระบบ")) return;
   actionBusy = true;
   try {
@@ -646,6 +651,7 @@ async function sendChallenge(targetId, targetName) {
 async function respondChallenge(inviteId, accept, currencyType="silver") {
   if (actionBusy) return;
   const stake=currencyStake(currencyType);
+  if(accept){$("currencyType").value=currencyType;updateCurrencyCopy();}
   if (accept && !window.confirm("รับคำท้าดวลหรือไม่? ระบบจะกัน "+currencyLabel(currencyType,stake)+" จากกระเป๋าของคุณและผู้ท้าดวล")) return;
   actionBusy = true;
   try {
