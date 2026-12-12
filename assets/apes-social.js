@@ -61,7 +61,7 @@
     node.append(mark);
   };
   // Shared decorator used by feeds and member profile views.
-  window.apesDecorateOwnerAvatar = (node, userId, profile) => {
+  window.apesDecorateOwnerAvatar = (node, userId, profile, crownZone) => {
     if (!node) return;
     window.apesDecorateGraduationAvatar(node, userId);
     if (!APES_OWNER_USER_IDS.has(String(userId || ""))) return;
@@ -69,7 +69,7 @@
     // Keep the dedicated APES OWNER crown only; remove any generic web-owner crown left by another renderer.
     node.querySelectorAll(":scope > .apes-insignia-avatar-badge").forEach(badge => badge.remove());
     node.classList.remove("apes-insignia-avatar-owner");
-    if (window.apesCrownWardrobe) { window.apesCrownWardrobe.decorateAvatar(node, userId, profile); return; }
+    if (window.apesCrownWardrobe) { window.apesCrownWardrobe.decorateAvatar(node, userId, profile, crownZone); return; }
     if (node.querySelector(".apes-owner-crown")) return;
     const crown = document.createElement("span");
     crown.className = "apes-owner-crown";
