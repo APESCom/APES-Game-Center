@@ -101,7 +101,7 @@ function discardOne(){
  if(!hand.length){finish(true,"🏆 คุณน็อก!");return;}turn="ai";render();setTimeout(aiTurn,650);
 }
 function findMelds(cards){const rem=cards.slice(),groups=[];let changed=true;while(changed){changed=false;let found=null;for(let i=0;i<rem.length&&!found;i++)for(let j=i+1;j<rem.length&&!found;j++)for(let k=j+1;k<rem.length&&!found;k++){const g=[rem[i],rem[j],rem[k]];if(isMeld(g))found=g;}if(found){groups.push(found);const ids=new Set(found.map(c=>c.id));for(let i=rem.length-1;i>=0;i--)if(ids.has(rem[i].id))rem.splice(i,1);changed=true;}}return {groups,remaining:rem};}
-function findMeldWithCard(cards,requiredId){for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++)for(let k=j+1;k<cards.length;k++){const g=[cards[i],cards[j],cards[k]];if(g.some(c=>c.id===requiredId)&&isMeld(g))return g;}return null;}
+function findMeldWithCard(cards,requiredId){let ordinary=null;for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++)for(let k=j+1;k<cards.length;k++){const g=[cards[i],cards[j],cards[k]];if(g.some(c=>c.id===requiredId)&&isMeld(g)){if(g.some(isSpeto))return g;if(!ordinary)ordinary=g;}}return ordinary;}
 function isSpeto(c){return (c.s===3&&c.v===2)||(c.s===0&&c.v===12);}
 function aiTurn(){
  if(ended)return;turn="ai";render();setTimeout(()=>{
