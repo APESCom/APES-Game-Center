@@ -667,6 +667,7 @@ function updateOnlineButtons() {
   $("matchmakeBtn").hidden = onlineQueueActive || inMatch;
   $("cancelQueueBtn").hidden = !onlineQueueActive;
   $("resignMatchBtn").hidden = !inMatch;
+  $("duelCurrencyType").disabled = onlineQueueActive || inMatch;
   $("challengeOpponentBtn").disabled = onlineQueueActive || inMatch;
   $("duelOpponentUsername").disabled = onlineQueueActive || inMatch;
 }
