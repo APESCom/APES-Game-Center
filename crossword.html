@@ -147,6 +147,11 @@ footer{text-align:center;padding:22px;color:var(--muted);background:#09111c;font
         <button class="action warn" id="resignMatchBtn" hidden>ยอมแพ้</button>
       </div>
     </div>
+    <label for="onlineCurrencyType" class="muted-note">สกุลเงินสำหรับดวลทั่วไป</label>
+    <select id="onlineCurrencyType" style="max-width:220px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);font:inherit;font-weight:800">
+      <option value="silver">Silver • 5 ต่อคน</option>
+      <option value="gold">Gold • 0.05 ต่อคน</option>
+    </select>
     <p id="onlineStatus" role="status" aria-live="polite">เข้าสู่ระบบสมาชิกก่อนเริ่มแข่งขันออนไลน์</p>
   </section>
   <section class="feature-grid" id="tournamentFeaturePanels" hidden>
@@ -595,7 +600,9 @@ async function startQueue(tournamentId=null){
   stopOnlinePolling();onlineMatchId=null;currentOnlineMatch=null;onlineTournamentId=tournamentId;onlineQueueActive=true;updateOnlineButtons();
   setOnlineStatus("กำลังค้นหาคู่แข่งที่พร้อมเล่น...");
   try{
-    const result=await crosswordInvoke(tournamentId?"tournament_join_queue":"quick_match",tournamentId?{tournament_id:tournamentId}:{});
+    const currencyType=$("onlineCurrencyType")?.value==="gold"?"gold":"silver";
+    const extra=tournamentId?{tournament_id:tournamentId}:{currency_type:currencyType};
+    const result=await crosswordInvoke(tournamentId?"tournament_join_queue":"quick_match",extra);
     if(result.queue?.status==="matched"&&result.match){await activateOnlineMatch(result.match);return}
     setOnlineStatus("อยู่ในคิวแล้ว — ระบบจะจับคู่ให้อัตโนมัติ");onlinePollTimer=window.setInterval(()=>{void pollQueue()},1800);
   }catch(error){onlineQueueActive=false;updateOnlineButtons();setOnlineStatus(error.message||"จับคู่ไม่สำเร็จ")}
