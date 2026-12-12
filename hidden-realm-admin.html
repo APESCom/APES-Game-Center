@@ -23,6 +23,9 @@
     .request-card{border:1px solid #344b64;border-radius:13px;background:#102034;padding:16px}
     .request-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
     .request-head strong{font-size:17px}.request-meta{color:var(--muted);font-size:12px;line-height:1.7;margin-top:5px}
+    .request-assets{margin-top:12px;padding:10px 12px;border:1px solid #665b39;border-radius:9px;background:#211d12;color:#f4d98f;font-size:12px;line-height:1.65}
+    .request-assets.eligible{border-color:#3e885c;background:#10291d;color:#a7f0bd}
+    .request-assets.ineligible{border-color:#8b6544;background:#2b1e16;color:#ffd0a2}
     .badge{display:inline-flex;padding:5px 9px;border:1px solid #806536;border-radius:30px;color:var(--gold);font-size:11px;font-weight:800}
     .fields{display:grid;grid-template-columns:1fr 130px;gap:12px;margin-top:15px}.wide{grid-column:1/-1}
     .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.actions button{font-size:12px}
@@ -40,7 +43,7 @@
 <main>
   <section class="panel">
     <h1>🗝️ จัดการบัตรผ่านแดนลับแล</h1>
-    <p>ตรวจสอบคำขอ เปิดแชทสอบถามข้อมูล ส่งข้อความชี้แจง และออกบัตรผ่านตลอดชีพ ค่าธรรมเนียม 20 Gold จะถูกหักจากกระเป๋าผู้ขอและเข้าคลังกลางในหมวดแดนลับแลเมื่อกดออกบัตรเท่านั้น</p>
+    <p>ตรวจสอบคำขอ เปิดแชทสอบถามข้อมูล ส่งกติกา และออกบัตรผ่านตลอดชีพ หลังผู้ขออ่านกติกาและผ่านการตรวจประวัติแล้ว ต้องตรวจทรัพย์สินครั้งแรกให้มี Gold อย่างน้อย 100 และ Silver อย่างน้อย 1,000 เหรียญ โดยไม่หักค่าธรรมเนียมใด ๆ</p>
     <div class="toolbar"><button type="button" id="refreshRealmRequests">รีเฟรชรายการ</button><span id="realmRequestCount" class="badge">กำลังโหลด...</span></div>
     <div id="realmAdminStatus" class="status" role="status" aria-live="polite">กำลังตรวจสอบสิทธิ์ผู้ดูแล...</div>
     <div id="realmRequestList" class="request-list"></div>
