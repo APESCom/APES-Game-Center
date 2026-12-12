@@ -510,3 +510,74 @@ html.realm-messenger .message-avatar{
  .messenger-chat .chat-header{flex:0 0 58px!important;min-height:58px!important;height:58px!important}
  .messenger-chat .chat-window-close{display:none!important}
 }
+
+
+/* APES Messenger desktop: independent inbox and conversation windows. */
+@media(min-width:801px){
+ body.messenger-page{
+   min-height:100dvh;
+   overflow:hidden;
+ }
+ .messenger-layout{
+   position:fixed!important;
+   right:24px!important;
+   bottom:0!important;
+   top:auto!important;
+   left:auto!important;
+   width:340px!important;
+   height:min(680px,calc(100dvh - 92px))!important;
+   min-height:420px!important;
+   margin:0!important;
+   display:block!important;
+   overflow:hidden!important;
+   border:1px solid #d8dadf!important;
+   border-bottom:0!important;
+   border-radius:15px 15px 0 0!important;
+   background:#fff!important;
+   box-shadow:0 8px 35px rgba(0,0,0,.22)!important;
+   z-index:8990!important;
+ }
+ .messenger-sidebar{
+   width:100%!important;
+   height:100%!important;
+   min-height:0!important;
+   overflow:hidden!important;
+   border:0!important;
+   display:flex!important;
+   flex-direction:column!important;
+   background:#fff!important;
+   color:#1c1e21!important;
+ }
+ .messenger-sidebar .sidebar-heading{
+   flex:0 0 auto;
+   padding:17px 17px 12px!important;
+   background:#fff!important;
+ }
+ .messenger-sidebar .sidebar-heading h1{font-size:22px!important;color:#1c1e21!important}
+ .messenger-sidebar .conversation-search{flex:0 0 38px}
+ .messenger-sidebar .friend-directory-section{
+   flex:0 1 42%;
+   min-height:110px;
+   display:flex;
+   flex-direction:column;
+   overflow:hidden;
+ }
+ .messenger-sidebar .friend-directory{
+   min-height:0;
+   overflow-y:auto!important;
+   flex:1 1 auto!important;
+ }
+ .messenger-sidebar #conversationList{
+   min-height:90px;
+   overflow-y:auto!important;
+   flex:1 1 auto!important;
+ }
+ .messenger-sidebar .messenger-sidebar-foot{flex:0 0 auto}
+ .messenger-chat{
+   right:376px!important;
+   bottom:0!important;
+   width:360px!important;
+   height:min(560px,calc(100dvh - 112px))!important;
+   z-index:9000!important;
+ }
+}
