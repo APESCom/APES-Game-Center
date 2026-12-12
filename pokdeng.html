@@ -2001,43 +2001,47 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   stakeSetupMode="";
  }
  function openStakeSetup(mode){
-  stakeSetupMode=mode;
-  const modal=$("realStakeSetupModal");
-  $("realStakeSetupTitle").textContent=mode==="friends"?"ตั้งเดิมพัน • ห้องนัดเพื่อน":"กำหนดเดิมพัน • ห้องกำหนดเดิมพัน";
-  $("realStakeSetupNote").textContent=mode==="friends"
-   ?"กำหนดเดิมพันต่อคนก่อนสร้างโต๊ะ แล้วจึงเลือกเชิญเพื่อนที่ออนไลน์อยู่"
-   :"กำหนดเดิมพันต่อคนเพื่อค้นหาโต๊ะที่มีเดิมพันเท่ากัน หรือสร้างโต๊ะใหม่";
-  $("realStakeSetupConfirm").textContent=mode==="friends"?"สร้างห้องนัด":"ยืนยันและเข้าห้อง";
-  $("realStakeSetupAmount").value="10";
-  modal.hidden=false;
-  $("realStakeSetupAmount").focus();
- }
- async function confirmStakeSetup(){
-  const amount=Number($("realStakeSetupAmount").value);
-  if(!Number.isFinite(amount)||amount<10||amount>100000||Math.round(amount*100)!==amount*100){
-   msg("เดิมพันต้องอยู่ระหว่าง 10 ถึง 100,000 Gold และใช้ทศนิยมได้ไม่เกิน 2 ตำแหน่ง",true);
-   return;
+   stakeSetupMode=mode;
+   const modal=$("realStakeSetupModal"),currency=selectedCurrency(),silver=currency==="silver",input=$("realStakeSetupAmount");
+   $("realStakeSetupTitle").textContent=(mode==="friends"?"ตั้งเดิมพัน • ห้องนัดเพื่อน":"กำหนดเดิมพัน • ห้องกำหนดเดิมพัน")+" ("+currencyName(currency)+")";
+   $("realStakeSetupNote").textContent=mode==="friends"
+    ?"กำหนดเดิมพันต่อคนก่อนสร้างโต๊ะ แล้วจึงเลือกเชิญเพื่อนที่ออนไลน์อยู่"
+    :"กำหนดเดิมพันต่อคนเพื่อค้นหาโต๊ะที่มีเดิมพันเท่ากัน หรือสร้างโต๊ะใหม่";
+   $("realStakeSetupConfirm").textContent=mode==="friends"?"สร้างห้องนัด":"ยืนยันและเข้าห้อง";
+   $("realStakeSetupAmountLabel").textContent="จำนวนเดิมพันต่อคน ("+currencyName(currency)+")";
+   input.min=silver?"1000":"10";input.max=silver?"10000000":"100000";input.step=silver?"1":"0.01";
+   input.value=silver?"1000":"10";
+   modal.hidden=false;
+   input.focus();
   }
-  const mode=stakeSetupMode;
-  closeStakeSetup();
-  if(mode==="friends")await createFriendRoom(amount);
-  else if(mode==="custom")await joinRoom("custom",amount);
- }
- $("realStakeSetupClose").onclick=closeStakeSetup;
+  async function confirmStakeSetup(){
+   const amount=Number($("realStakeSetupAmount").value),currency=selectedCurrency();
+   const valid=currency==="silver"
+    ?Number.isSafeInteger(amount)&&amount>=1000&&amount<=10000000
+    :Number.isFinite(amount)&&amount>=10&&amount<=100000&&Math.round(amount*100)===amount*100;
+   if(!valid){msg(currency==="silver"?"เดิมพัน Silver ต้องเป็นจำนวนเต็มตั้งแต่ 1,000 ถึง 10,000,000":"เดิมพัน Gold ต้องอยู่ระหว่าง 10 ถึง 100,000 และใช้ทศนิยมได้ไม่เกิน 2 ตำแหน่ง",true);return;}
+   const mode=stakeSetupMode;
+   closeStakeSetup();
+   if(mode==="friends")await createFriendRoom(amount);
+   else if(mode==="custom")await joinRoom("custom",amount);
+  }
+  $("realStakeSetupClose").onclick=closeStakeSetup;
  $("realStakeSetupCancel").onclick=closeStakeSetup;
  $("realStakeSetupConfirm").onclick=confirmStakeSetup;
 
  async function createFriendRoom(stake){
-  try{
-   if(!Number.isFinite(stake)||stake<10||stake>100000||Math.round(stake*100)!==stake*100)throw new Error("invalid_stake");
-   const d=await call("create_friend_room",{stake});
-   currentMatchId=d.result.match_id;
-   localStorage.setItem("apesPokdengRealMatch",currentMatchId);
-   msg("สร้างห้องนัดเพื่อนแล้ว • คุณเป็นเจ้าของที่นั่ง 1 • กดปุ่มเชิญเพื่อนบนโต๊ะเพื่อเลือกสมาชิกที่ออนไลน์");
-   await loadState();await loadLobby();startPolling();
-  }catch(e){msg(translate(e.message),true);}
- }
- function renderIncomingFriendInvites(invites){
+   try{
+    const currency=selectedCurrency();
+    const valid=currency==="silver"?Number.isSafeInteger(stake)&&stake>=1000&&stake<=10000000:Number.isFinite(stake)&&stake>=10&&stake<=100000&&Math.round(stake*100)===stake*100;
+    if(!valid)throw new Error("invalid_stake");
+    const d=await call("create_friend_room",{stake,currency_type:currency});
+    currentMatchId=d.result.match_id;
+    localStorage.setItem("apesPokdengRealMatch",currentMatchId);
+    msg("สร้างห้องนัดเพื่อนแล้ว • ใช้ "+currencyName(currency)+" • คุณเป็นเจ้าของที่นั่ง 1 • กดปุ่มเชิญเพื่อนบนโต๊ะเพื่อเลือกสมาชิกที่ออนไลน์");
+    await loadState();await loadLobby();startPolling();
+   }catch(e){msg(translate(e.message),true);}
+  }
+  function renderIncomingFriendInvites(invites){
   const root=$("realFriendInvites");
   if(!root)return;
   if(!Array.isArray(invites)||!invites.length){root.hidden=true;root.innerHTML="";return;}
@@ -2053,21 +2057,23 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   if(location.hash==="#friend-invites")root.scrollIntoView({behavior:"smooth",block:"center"});
  }
  async function respondFriendInvite(inviteId,accept){
-  try{
-   if(accept&&!confirm("ยอมรับคำเชิญหรือไม่? ระบบจะหักเดิมพัน Gold ตามจำนวนที่แสดงเมื่อคุณกดยอมรับ"))return;
-   const d=await call("respond_friend_invite",{invite_id:inviteId,accept});
-   if(accept&&d.result?.match_id){
-    currentMatchId=d.result.match_id;
-    localStorage.setItem("apesPokdengRealMatch",currentMatchId);
-    msg("ตอบรับคำเชิญแล้ว • เข้าห้อง "+currencyName(inviteType)+" เรียบร้อย");
-    await loadState();await loadLobby();startPolling();
-   }else{
-    msg("ปฏิเสธคำเชิญแล้ว");
-    await loadLobby();
-   }
-  }catch(e){msg(translate(e.message),true);await loadLobby();}
- }
- function closeFriendInviteModal(){
+   try{
+    const inviteNode=$('[data-invite-card="'+inviteId+'"]');
+    const inviteType=inviteNode?.querySelector(".real-invite-copy small")?.textContent?.includes("Silver")?"silver":"gold";
+    if(accept&&!confirm("ยอมรับคำเชิญหรือไม่? ระบบจะหักเดิมพันจากกระเป๋า "+currencyName(inviteType)+" ตามจำนวนที่แสดง"))return;
+    const d=await call("respond_friend_invite",{invite_id:inviteId,accept});
+    if(accept&&d.result?.match_id){
+     currentMatchId=d.result.match_id;
+     localStorage.setItem("apesPokdengRealMatch",currentMatchId);
+     msg("ตอบรับคำเชิญแล้ว • เข้าห้อง "+currencyName(inviteType)+" เรียบร้อย");
+     await loadState();await loadLobby();startPolling();
+    }else{
+     msg("ปฏิเสธคำเชิญแล้ว");
+     await loadLobby();
+    }
+   }catch(e){msg(translate(e.message),true);await loadLobby();}
+  }
+  function closeFriendInviteModal(){
   const modal=$("realFriendInviteModal");modal.hidden=true;
   $("realFriendInviteModalCard").innerHTML="";
  }
@@ -2106,16 +2112,19 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   }catch(e){msg(translate(e.message),true);}
  }
  async function joinRoom(room,customStake=null){
-  try{
-   const stake=room==="custom"?Number(customStake):null;
-   if(room==="custom"&&(!Number.isFinite(stake)||stake<10||stake>100000||Math.round(stake*100)!==stake*100))throw new Error("invalid_stake");
-   const d=await call("join",{room_key:room,custom_stake:stake});
-   currentMatchId=d.result.match_id;localStorage.setItem("apesPokdengRealMatch",currentMatchId);
-   msg("จองที่นั่งแล้ว • รอผู้เล่นเพิ่ม หรือให้ผู้เล่นในโต๊ะกดเริ่มเมื่อครบ 2 คน");
-   await loadState();await loadLobby();startPolling();
-  }catch(e){msg(translate(e.message),true);}
- }
- function cardHTML(card){
+   try{
+    const currency=selectedCurrency(),stake=room==="custom"?Number(customStake):null;
+    if(room==="custom"){
+     const valid=currency==="silver"?Number.isSafeInteger(stake)&&stake>=1000&&stake<=10000000:Number.isFinite(stake)&&stake>=10&&stake<=100000&&Math.round(stake*100)===stake*100;
+     if(!valid)throw new Error("invalid_stake");
+    }
+    const d=await call("join",{room_key:room,custom_stake:stake,currency_type:currency});
+    currentMatchId=d.result.match_id;localStorage.setItem("apesPokdengRealMatch",currentMatchId);
+    msg("จองที่นั่งแล้ว • เดิมพัน "+formatStake(d.result.stake,currency)+" • รอผู้เล่นเพิ่ม หรือให้ผู้เล่นในโต๊ะกดเริ่มเมื่อครบ 2 คน");
+    await loadState();await loadLobby();startPolling();
+   }catch(e){msg(translate(e.message),true);}
+  }
+  function cardHTML(card){
   if(!card)return "";
   const red=["♥","♦"].includes(card.suit);
   return '<div class="real-card '+(red?"red":"")+'"><span>'+esc(card.rank)+'</span><small>'+esc(card.suit)+'</small></div>';
@@ -2277,6 +2286,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
  },2500);}
  function stopPolling(){if(poller){clearInterval(poller);poller=null;}}
  $("realRedeemBtn").onclick=redeemInvite;
+  $("realCurrencyType").addEventListener("change",()=>{if(session)loadLobby();});
  sb.auth.onAuthStateChange((_event,newSession)=>{session=newSession;});
  refreshSession();
 })();
