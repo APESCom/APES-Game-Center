@@ -1287,12 +1287,12 @@ html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-room-choice-action
 </div>
 <header><a class="brand" href="index.html">APES <span>GAME CENTER</span></a><nav class="nav"><a href="index.html">หน้าแรก</a><a href="games.html">รวมเกม</a><a href="othello.html">Othello</a></nav></header>
 <main>
-<section class="hero"><div class="kicker">APES CARD GAME • GOLD ARENA</div><h1>🃏 POK <span>DENG</span> BATTLE</h1><p>เลือกห้องที่ต้องการเล่น • ห้องแข่งขัน Gold และห้องทดลองกับ NEO AI</p>
+<section class="hero"><div class="kicker">APES CARD GAME • LIVE ARENA</div><h1>🃏 POK <span>DENG</span> BATTLE</h1><p>เลือกห้องแข่งขัน Silver หรือ Gold • ห้องทดลองกับ NEO AI แยกจากกระเป๋าจริง</p>
 </section>
 <section class="panel real-rooms" id="realRoomsPanel">
- <div class="real-kicker">APES GOLD ARENA • LIVE MULTIPLAYER</div>
+ <div class="real-kicker">APES SILVER / GOLD ARENA • LIVE MULTIPLAYER</div>
  <h2 style="margin:6px 0;color:#ffe0a0">🏆 ห้องแข่งขันเงินจริง</h2>
- <p>เดิมพันด้วย Gold จากกระเป๋าสมาชิก • สูงสุด 6 ที่นั่ง • ครบ 6 คนเริ่มอัตโนมัติ หรือผู้เล่นในโต๊ะกดเริ่มเมื่อมีอย่างน้อย 2 คน</p>
+ <p>เลือกเดิมพันด้วย Silver หรือ Gold จากกระเป๋าสมาชิก • สูงสุด 6 ที่นั่ง • ระบบจะแยกห้องตามสกุลเงินที่เลือก</p>
  <div id="realAuthArea">
   <div class="real-auth">
    <input id="realEmail" type="email" autocomplete="username" placeholder="อีเมลสมาชิก">
@@ -1302,16 +1302,20 @@ html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-room-choice-action
  </div>
  <div id="realInviteArea" class="panel" hidden style="margin:12px 0;background:#101d2e;border-color:#c99b42">
   <b style="color:#ffe0a0">🔐 พื้นที่ทดสอบเฉพาะผู้ได้รับเชิญ</b>
-  <p class="note">กรอกรหัสเชิญที่เจ้าของห้องส่งให้ เพื่อปลดล็อกห้องแข่งขัน Gold</p>
+  <p class="note">กรอกรหัสเชิญที่เจ้าของห้องส่งให้ เพื่อปลดล็อกห้องแข่งขัน</p>
   <div class="real-auth"><input id="realInviteCode" type="text" maxlength="20" autocomplete="off" placeholder="รหัสเชิญ APES"><button id="realRedeemBtn">ยืนยันรหัสเชิญ</button></div>
  </div>
- <div class="real-info"><span id="realMemberLabel">กรุณาเข้าสู่ระบบเพื่อดูห้องเงินจริง</span><span class="real-balance" id="realGoldBalance">Gold: —</span></div>
+ <div class="real-info"><span id="realMemberLabel">กรุณาเข้าสู่ระบบเพื่อดูห้องแข่งขัน</span><span class="real-balance" id="realGoldBalance">Gold: —</span><span class="real-balance" id="realSilverBalance">Silver: —</span></div>
+  <label class="real-stake-label" for="realCurrencyType">สกุลเงินที่ใช้แข่งขัน</label>
+  <select id="realCurrencyType" class="real-stake-input" style="max-width:220px;margin:0 0 12px">
+   <option value="gold">Gold</option><option value="silver">Silver</option>
+  </select>
  <div id="realLobbyMatches"></div>
  <div class="real-grid" id="realRoomList">
-  <div class="real-room"><h3>ห้องกำหนดเดิมพันเอง</h3><p>เลือกเดิมพันตั้งแต่ 10 Gold</p><button disabled>รอเข้าสู่ระบบ</button></div>
-  <div class="real-room"><h3>ห้อง 10 Gold</h3><p>เดิมพัน 10 Gold ต่อคน</p><button disabled>รอเข้าสู่ระบบ</button></div>
-  <div class="real-room"><h3>ห้อง 50 Gold</h3><p>เดิมพัน 50 Gold ต่อคน</p><button disabled>รอเข้าสู่ระบบ</button></div>
-  <div class="real-room"><h3>ห้อง 100 Gold</h3><p>เดิมพัน 100 Gold ต่อคน</p><button disabled>รอเข้าสู่ระบบ</button></div>
+  <div class="real-room"><h3>ห้องกำหนดเดิมพันเอง</h3><p>เลือกเดิมพัน Gold หรือ Silver ได้</p><button disabled>รอเข้าสู่ระบบ</button></div>
+  <div class="real-room"><h3>ห้อง 10 Gold</h3><p>เดิมพัน 10 Gold หรือ 1,000 Silver ต่อคน</p><button disabled>รอเข้าสู่ระบบ</button></div>
+  <div class="real-room"><h3>ห้อง 50 Gold</h3><p>เดิมพัน 50 Gold หรือ 5,000 Silver ต่อคน</p><button disabled>รอเข้าสู่ระบบ</button></div>
+  <div class="real-room"><h3>ห้อง 100 Gold</h3><p>เดิมพัน 100 Gold หรือ 10,000 Silver ต่อคน</p><button disabled>รอเข้าสู่ระบบ</button></div>
  </div>
  <div id="realFriendInvites" class="real-friend-invites" hidden></div>
  <div id="realGameMessage" class="real-message">ห้องเงินจริงแยกบัญชีจากห้องทดลอง Gold Test อย่างเด็ดขาด</div>
@@ -1329,8 +1333,8 @@ html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-room-choice-action
  <div id="realStakeSetupModal" class="real-friend-modal" hidden role="dialog" aria-modal="true" aria-labelledby="realStakeSetupTitle">
   <div class="real-friend-modal-card real-stake-setup-card">
    <div class="real-friend-modal-head"><h3 id="realStakeSetupTitle">กำหนดเดิมพัน</h3><button type="button" class="modal-close" id="realStakeSetupClose">ปิด</button></div>
-   <p class="real-friend-modal-note" id="realStakeSetupNote">กำหนดจำนวน Gold ก่อนเข้าร่วมโต๊ะ</p>
-   <label class="real-stake-label" for="realStakeSetupAmount">จำนวนเดิมพันต่อคน (Gold)</label>
+   <p class="real-friend-modal-note" id="realStakeSetupNote">กำหนดจำนวนเดิมพันก่อนเข้าร่วมโต๊ะ</p>
+   <label class="real-stake-label" id="realStakeSetupAmountLabel" for="realStakeSetupAmount">จำนวนเดิมพันต่อคน (Gold)</label>
    <input id="realStakeSetupAmount" class="real-stake-input" type="number" min="10" max="100000" step="0.01" value="10" inputmode="decimal">
    <div class="real-friend-modal-footer"><button type="button" class="real-secondary" id="realStakeSetupCancel">ยกเลิก</button><button type="button" class="real-action" id="realStakeSetupConfirm">ยืนยันเดิมพัน</button></div>
   </div>
