@@ -32,6 +32,19 @@
 <link rel="stylesheet" href="assets/apes-stickers.css?v=2">
 <link rel="stylesheet" href="assets/apes-notifications.css?v=2">
 <style>#apesHiddenRealmMenu[hidden]{display:none!important}</style>
+<style>
+.right-rail .apes-install-card{display:flex;flex-direction:column;align-items:stretch;gap:14px;margin:0 0 16px;padding:18px 16px;border:1px solid #315c45;border-radius:16px;background:linear-gradient(145deg,#102c1d,#12251d);box-shadow:0 8px 26px #06201218}
+.right-rail .apes-install-card[hidden]{display:none!important}
+.right-rail .apes-install-copy{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
+.right-rail .apes-install-icon{display:block;width:54px;height:54px;flex:0 0 54px;border-radius:14px;overflow:hidden}
+.right-rail .apes-install-icon img{display:block;width:100%;height:100%;object-fit:cover}
+.right-rail .apes-install-text b{display:block;color:#e9fff0;font-size:14px;line-height:1.4}
+.right-rail .apes-install-text p{margin:5px 0 0;color:#b4cbbb;font-size:12px;line-height:1.55}
+.right-rail .apes-install-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.right-rail #apesInstallButton{border:0;border-radius:10px;padding:11px 12px;background:#9ce9ba;color:#092016;font-weight:900;cursor:pointer}
+.right-rail #apesInstallDismiss{border:1px solid #456451;border-radius:9px;padding:8px 10px;background:transparent;color:#c8dfd0;cursor:pointer}
+@media(max-width:900px){.right-rail .apes-install-card{margin-bottom:12px}}
+</style>
 </head>
 <body class="apes-one-home" data-apes-crown-zone="apes-one">
 <header class="topbar">
@@ -110,16 +123,7 @@
       <div><span class="eyebrow">WELCOME TO APES</span><h1>โลกของคุณ <em>เชื่อมต่อได้</em></h1><p>พื้นที่สำหรับเพื่อน ความคิดสร้างสรรค์ เกม และโอกาสใหม่ ๆ</p></div>
       <div class="welcome-symbol">APES<span>✦</span></div>
     </section>
-    <aside class="apes-install-card" id="apesInstallCard" hidden aria-label="ติดตั้ง APES บนมือถือ">
-      <div class="apes-install-copy">
-        <span class="apes-install-icon"><img src="assets/apes-favicon.svg" alt="APES"></span>
-        <span class="apes-install-text"><b>เพิ่ม APES ไว้บนหน้าจอมือถือ</b><p>แตะไอคอนครั้งเดียว เข้าสู่ชุมชน APES ได้ทันที ไม่ต้องค้นหาเว็บใหม่</p></span>
-      </div>
-      <div class="apes-install-actions">
-        <button type="button" id="apesInstallButton">ติดตั้ง APES</button>
-        <button type="button" id="apesInstallDismiss" aria-label="ซ่อนคำแนะนำติดตั้ง">ไว้ทีหลัง</button>
-      </div>
-    </aside>
+
     <dialog id="apesInstallHelp" aria-labelledby="apesInstallHelpTitle">
       <h2 id="apesInstallHelpTitle">เพิ่ม APES ไปยังหน้าจอโฮม</h2>
       <ol id="apesInstallHelpSteps"></ol>
@@ -248,11 +252,16 @@
   </main>
 
   <aside class="right-rail">
-    <section class="neo-card">
-      <div class="neo-top"><div class="neo-orb">N</div><div><span class="eyebrow">YOUR AI COMPANION</span><h3>NEO AI</h3></div></div>
-      <p>ผู้ช่วยอัจฉริยะประจำชุมชน APES พร้อมช่วยค้นหาและตอบคำถาม</p>
-
-    </section>
+    <aside class="apes-install-card" id="apesInstallCard" hidden aria-label="ติดตั้ง APES บนมือถือ">
+  <div class="apes-install-copy">
+    <span class="apes-install-icon"><img src="assets/apes-favicon.svg" alt="APES"></span>
+    <span class="apes-install-text"><b>เพิ่ม APES ไว้บนหน้าจอมือถือ</b><p>ติดตั้งไว้บนหน้าจอ เพื่อเข้าใช้งาน APES ได้ทันที</p></span>
+  </div>
+  <div class="apes-install-actions">
+    <button type="button" id="apesInstallButton">ติดตั้ง APES</button>
+    <button type="button" id="apesInstallDismiss" aria-label="ซ่อนคำแนะนำติดตั้ง">ไว้ทีหลัง</button>
+  </div>
+</aside>
     <section class="right-card">
       <div class="right-title"><h3>สำรวจ APES</h3><span>✦</span></div>
       <a class="quick-link" href="game-center.html"><span class="quick-icon">🎮</span><span><b>Game Center</b><small>สนามแข่งขันของคุณ</small></span><i>↗</i></a>
@@ -315,7 +324,7 @@
 <script src="assets/apes-notifications.js?v=3"></script>
 <script src="assets/age_scan.js?v=3"></script>
 <script src="assets/apes-seasonal-theme.js?v=1"></script>
-<script src="assets/apes-pwa.js?v=1"></script>
+<script src="assets/apes-pwa.js?v=2"></script>
 <script src="assets/apes-gold-topup-modal.js?v=1"></script>
 </body>
 </html>
