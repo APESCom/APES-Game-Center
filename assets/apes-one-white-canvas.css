@@ -95,3 +95,21 @@ body.apes-one-home #view-feed > .apes-feed-composer .primary-button{
   color:#07331c!important;
 }
 
+/* Make the scheduled-post date/time control clearly readable on the dark composer. */
+body.apes-one-home #view-feed .apes-feed-composer-actions .apes-schedule-field{
+  background:#205c3b!important;
+  border:1px solid #8bd9a8!important;
+  color:#ffffff!important;
+}
+body.apes-one-home #view-feed .apes-feed-composer-actions .apes-schedule-input{
+  background:#ffffff!important;
+  color:#183326!important;
+  border:1px solid #c7dfcf!important;
+  color-scheme:light!important;
+  opacity:1!important;
+}
+body.apes-one-home #view-feed .apes-feed-composer-actions .apes-schedule-input::-webkit-calendar-picker-indicator{
+  opacity:1!important;
+  cursor:pointer;
+}
+
