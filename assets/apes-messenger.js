@@ -204,6 +204,7 @@ async function createGroup(){
  selectedGroup.clear();$("groupTitle").value="";$("groupFriendSearch").value="";$("groupSelectedFriends").innerHTML="";$("newGroupPanel").hidden=true;
  await loadConversations();await openConversation(data);toast("สร้างกลุ่มเรียบร้อยแล้ว");
 }
+function closeChatWindow(){ $("messengerChat").classList.remove("open","mobile-open");state.selected=null;$("chatActive").hidden=true;$("chatEmpty").hidden=true;renderConversations(); }
 async function openConversation(id){
  let c=state.conversations.find(x=>x.id===id);if(!c)return;
  // If this pending DM is now between accepted friends, promote it in the database
