@@ -72,17 +72,16 @@ function render(){
  $("drawDeck").disabled=ended||turn!=="player"||drawn||!deck.length;
  $("drawDiscard").disabled=ended||turn!=="player"||drawn||discardPick<0;
  $("discardCard").disabled=ended||turn!=="player"||!drawn||selected.size!==1;
- $("layMeld").disabled=ended||turn!=="player"||!drawn||selected.size<1;
+ $("layMeld").disabled=ended||turn!=="player"||!drawn||selected.size<3;
 }
 function selectedCards(){return hand.filter(c=>selected.has(c.id));}
 function drawStock(){if(ended||turn!=="player"||drawn||!deck.length)return;const c=deck.pop();hand.push(c);drawn=true;pickupCardId=null;discardPick=-1;selected.clear();status("จั่ว "+label(c)+" แล้ว • ลากไพ่จัดลำดับได้ตามใจ");render();}
-function takeDiscard(){if(ended||turn!=="player"||drawn||discardPick<0)return;const idx=discardPick,picked=discard[idx],taken=discard.splice(idx);hand.push(...taken);drawn=true;pickupCardId=picked.id;selected.clear();selected.add(picked.id);discardPick=-1;status("เก็บ "+label(picked)+" และไพ่ทิ้งใหม่กว่าทั้งหมดแล้ว • ต้องนำไพ่ที่เก็บมาเกิด/ลงชุดทันที โดยใช้ไพ่ในมือร่วมอย่างน้อย 2 ใบ");render();}
+function takeDiscard(){if(ended||turn!=="player"||drawn||discardPick<0)return;const idx=discardPick,picked=discard[idx],taken=discard.splice(idx);hand.push(...taken);drawn=true;pickupCardId=picked.id;selected.clear();selected.add(picked.id);discardPick=-1;status("เก็บ "+label(picked)+" พร้อมไพ่ทุกใบที่ทับอยู่ด้านบน • ต้องนำไพ่ที่เลือกไปเข้าชุดในตานี้ ส่วนใบที่ติดขึ้นมาสามารถเก็บไว้จัดชุดภายหลังได้");render();}
 function lay(){
  const group=selectedCards();
- if(!born){
-  if(!pickupCardId||!group.some(c=>c.id===pickupCardId)||group.length<3||!isMeld(group)){status("การเกิดต้องเก็บไพ่จากกองทิ้ง แล้วนำใบนั้นมาจัดชุดกับไพ่ในมืออย่างน้อย 2 ใบ");return;}
-  born=true;
- }else if(!isMeld(group)){status("ไพ่ที่เลือกยังไม่เป็นชุดตองหรือชุดเรียงที่ถูกต้อง");return;}
+ if(pickupCardId&&!group.some(c=>c.id===pickupCardId)){status("เมื่อเก็บไพ่จากกองทิ้ง ต้องนำไพ่ใบนั้นไปใช้เกิดชุดหรือลงชุดในตานี้ก่อน");return;}
+ if(!isMeld(group)){status("ไพ่ที่เลือกยังไม่เป็นชุดตองหรือชุดเรียงที่ถูกต้อง");return;}
+ if(!born){if(!pickupCardId||group.length<3){status("การเกิดครั้งแรกต้องเก็บไพ่จากกองทิ้ง แล้วใช้ใบนั้นรวมกับไพ่ในมืออีกอย่างน้อย 2 ใบให้เป็นชุด");return;}born=true;}
  playerMelds.push(group);hand=hand.filter(c=>!selected.has(c.id));selected.clear();pickupCardId=null;status("ลงชุดสำเร็จ • "+group.map(label).join(" "));
  if(!hand.length){finish(true,"🏆 คุณน็อก!");return;}render();
 }
