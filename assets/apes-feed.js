@@ -322,14 +322,14 @@
     if(p?.avatar_url){const img=node("img");img.src=p.avatar_url;img.alt="";avatar.replaceChildren(img);}
     window.apesDecorateOwnerAvatar?.(avatar, post.author_id, p);
     window.apesDecorateCareerAvatar?.(avatar, p);
+    const authorWebRole = insigniaMap.web.get(post.author_id);
+    if (authorWebRole) window.apesInsignia?.decorateAvatar(avatar, authorWebRole, { vip: insigniaMap.vip?.has(post.author_id) });
     const copy=node("div","apes-feed-author");
     const authorName=node("b","apes-profile-clickable",profileName(post.author_id));
     authorName.dataset.apesProfileId=post.author_id;
     authorName.setAttribute("role","button");authorName.tabIndex=0;
     copy.append(authorName);
     const authorBadges = [];
-    const authorWebRole = insigniaMap.web.get(post.author_id);
-    if (authorWebRole) authorBadges.push({ role_key: authorWebRole, vip: insigniaMap.vip?.has(post.author_id) });
     authorBadges.push(...(insigniaMap.trophies.get(post.author_id) || []));
     window.apesInsignia?.appendBadges(authorName, authorBadges, p);
     copy.append(node("small","",new Intl.DateTimeFormat("th-TH",{dateStyle:"medium",timeStyle:"short"}).format(new Date(post.created_at))));
