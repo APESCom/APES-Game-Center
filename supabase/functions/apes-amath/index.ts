@@ -343,6 +343,74 @@ Deno.serve(async (req: Request) => {
     }
 
 
+    if (body.action === "send_duel_invite") {
+      const opponentUsername=String(body.opponent_username||"").trim().replace(/^@/,"").toLowerCase();
+      if(!/^[a-z0-9_]{3,20}$/.test(opponentUsername))return json({error:"invalid_invite_request"},400);
+      const currencyType=body.currency_type==="gold"?"gold":"silver";
+      const {data,error}=await admin.rpc("amath_send_duel_invite",{
+        p_challenger_id:user.id,p_opponent_username:opponentUsername,p_currency_type:currencyType
+      });
+      if(error){
+        const message=String(error.message||"");
+        const known=["opponent_not_found","self_invite_not_allowed","invite_already_pending","player_already_in_match","insufficient_currency","wallet_not_found","opponent_wallet_not_found"];
+        const code=known.find(item=>message.includes(item));
+        if(code)return json({error:code},code==="opponent_not_found"?404:code==="insufficient_currency"?422:409);
+        throw error;
+      }
+      return json({ok:true,invite:data,currency_type:currencyType});
+    }
+
+    if (body.action === "pending_duel_invites") {
+      const now=new Date().toISOString();
+      const {error:expireError}=await admin.from("amath_online_duel_invites")
+        .update({status:"expired",responded_at:now}).eq("status","pending").lt("expires_at",now);
+      if(expireError)throw expireError;
+      const {data:rows,error}=await admin.from("amath_online_duel_invites")
+        .select("id,challenger_id,challenged_id,status,expires_at,created_at,match_id,currency_type,stake_amount")
+        .or("challenged_id.eq."+user.id+",challenger_id.eq."+user.id)
+        .in("status",["pending","accepted","declined","expired","cancelled"])
+        .order("created_at",{ascending:false}).limit(40);
+      if(error)throw error;
+      const profileIds=[...new Set((rows||[]).flatMap(row=>[row.challenger_id,row.challenged_id]))];
+      const {data:profiles,error:profileError}=profileIds.length
+        ?await admin.from("profiles").select("id,display_name,username").in("id",profileIds)
+        :{data:[],error:null};
+      if(profileError)throw profileError;
+      const profileMap=new Map((profiles||[]).map(profile=>[profile.id,profile]));
+      const invites=(rows||[]).filter(row=>row.challenged_id===user.id&&row.status==="pending").map(row=>{
+        const challenger=profileMap.get(row.challenger_id);
+        return {...row,challenger_name:challenger?.display_name||challenger?.username||"สมาชิก",
+          challenger_username:challenger?.username||null};
+      });
+      const sent=(rows||[]).filter(row=>row.challenger_id===user.id).map(row=>{
+        const opponent=profileMap.get(row.challenged_id);
+        return {...row,opponent_name:opponent?.display_name||opponent?.username||"สมาชิก",
+          opponent_username:opponent?.username||null};
+      });
+      return json({ok:true,invites,sent});
+    }
+
+    if (body.action === "respond_duel_invite") {
+      if(!uuid(body.invite_id)||typeof body.accept!=="boolean")return json({error:"invalid_invite_request"},400);
+      const {data,error}=await admin.rpc("amath_respond_duel_invite",{
+        p_invite_id:body.invite_id,p_user_id:user.id,p_accept:body.accept
+      });
+      if(error){
+        const message=String(error.message||"");
+        const known=["invite_not_found","invite_access_denied","invite_not_pending","invite_expired","player_already_in_match","insufficient_currency","invalid_duel_players","wallet_not_found"];
+        const code=known.find(item=>message.includes(item));
+        if(code)return json({error:code},code==="invite_not_found"?404:code==="invite_access_denied"?403:code==="insufficient_currency"?422:409);
+        throw error;
+      }
+      if(data?.match_id&&uuid(data.match_id)){
+        const {data:match,error:matchError}=await admin.from("amath_online_matches").select("*").eq("id",data.match_id).maybeSingle();
+        if(matchError)throw matchError;
+        if(!match)return json({error:"match_not_found"},404);
+        return json({ok:true,result:data,match:await onlineMatchPayload(admin,match,user.id)});
+      }
+      return json({ok:true,result:data});
+    }
+
     if (body.action === "online_join_queue") {
       if (!AMATH_ONLINE_RELEASE_ENABLED) return json({error:"online_match_not_released"},423);
       const currencyType=body.currency_type==="gold"?"gold":"silver";
