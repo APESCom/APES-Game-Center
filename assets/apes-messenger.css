@@ -581,3 +581,80 @@ html.realm-messenger .message-avatar{
    z-index:9000!important;
  }
 }
+
+
+/* APES Messenger responsive window manager: desktop split windows, mobile screen switch. */
+@media (hover:hover) and (pointer:fine){
+ body.messenger-page{min-height:100dvh;overflow:hidden}
+ .messenger-layout{
+   position:fixed!important;right:24px!important;bottom:0!important;top:auto!important;left:auto!important;
+   width:340px!important;height:min(680px,calc(100dvh - 92px))!important;min-height:420px!important;
+   margin:0!important;display:block!important;overflow:hidden!important;z-index:8990!important;
+   border:1px solid #d8dadf!important;border-bottom:0!important;border-radius:15px 15px 0 0!important;
+   background:#fff!important;box-shadow:0 8px 35px rgba(0,0,0,.22)!important;
+ }
+ .messenger-sidebar{
+   width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;
+   border:0!important;display:flex!important;flex-direction:column!important;
+   background:#fff!important;color:#1c1e21!important;
+ }
+ .messenger-sidebar .sidebar-heading{flex:0 0 auto;padding:17px 17px 12px!important;background:#fff!important}
+ .messenger-sidebar .sidebar-heading h1{font-size:22px!important;color:#1c1e21!important}
+ .messenger-sidebar .conversation-search{flex:0 0 38px}
+ .messenger-sidebar .friend-directory-section{flex:0 1 42%;min-height:110px;display:flex;flex-direction:column;overflow:hidden}
+ .messenger-sidebar .friend-directory{min-height:0;overflow-y:auto!important;flex:1 1 auto!important}
+ .messenger-sidebar #conversationList{min-height:90px;overflow-y:auto!important;flex:1 1 auto!important}
+ .messenger-sidebar .messenger-sidebar-foot{flex:0 0 auto}
+ .messenger-chat{
+   display:none!important;position:fixed!important;
+   right:376px!important;bottom:0!important;top:auto!important;left:auto!important;
+   width:360px!important;height:min(560px,calc(100dvh - 112px))!important;min-height:360px!important;
+   z-index:9000!important;overflow:hidden!important;
+   border:1px solid #d8dadf!important;border-bottom:0!important;border-radius:14px 14px 0 0!important;
+   background:#fff!important;box-shadow:0 8px 35px rgba(0,0,0,.22)!important;
+ }
+ .messenger-chat.open{display:block!important}
+ .messenger-chat .chat-empty{display:none!important}
+ .messenger-chat .chat-active:not([hidden]){display:flex!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+ .messenger-chat .chat-header{height:60px!important;min-height:60px!important;flex:0 0 60px!important;padding:0 10px!important;gap:8px!important}
+ .messenger-chat .chat-secure-label{display:none}
+ .messenger-chat .chat-window-close{display:block!important;width:30px;height:30px;flex:0 0 30px;border:0;border-radius:50%;background:#e4e6eb;color:#606770;font-size:22px;line-height:1}
+ .messenger-chat .chat-message-area{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;background:#fff!important;padding:12px!important}
+ .messenger-chat .message-composer:not([hidden]){flex:0 0 auto!important;margin:0 9px 10px!important}
+ .messenger-chat .mobile-back{display:none!important}
+}
+/* Narrow desktop browser: stack the two independent windows vertically. */
+@media (hover:hover) and (pointer:fine) and (max-width:779px){
+ .messenger-layout{
+   right:12px!important;bottom:0!important;left:auto!important;top:auto!important;
+   width:min(340px,calc(100vw - 24px))!important;height:min(34dvh,280px)!important;min-height:190px!important;
+ }
+ .messenger-chat{
+   right:12px!important;bottom:calc(min(34dvh,280px) + 10px)!important;top:auto!important;left:auto!important;
+   width:min(360px,calc(100vw - 24px))!important;height:min(54dvh,460px)!important;min-height:220px!important;
+ }
+}
+/* Touch devices: never show inbox and conversation as overlapping panels. */
+@media (hover:none) and (pointer:coarse){
+ body.messenger-page{overflow:hidden;min-height:100dvh}
+ .messenger-layout{
+   position:fixed!important;inset:64px 0 0!important;width:100%!important;height:auto!important;min-height:0!important;
+   margin:0!important;display:block!important;overflow:hidden!important;border:0!important;border-radius:0!important;
+   box-shadow:none!important;background:#fff!important;z-index:8990!important;
+ }
+ .messenger-sidebar{width:100%!important;height:100%!important;min-height:0!important;border:0!important;overflow:hidden!important}
+ .messenger-layout.chat-open{display:none!important}
+ .messenger-chat{
+   display:none!important;position:fixed!important;inset:64px 0 0!important;width:100%!important;height:auto!important;
+   min-height:0!important;top:64px!important;right:0!important;bottom:0!important;left:0!important;
+   z-index:9500!important;overflow:hidden!important;border:0!important;border-radius:0!important;
+   background:#fff!important;box-shadow:none!important;
+ }
+ .messenger-chat.mobile-open{display:block!important}
+ .messenger-chat .chat-active:not([hidden]){display:flex!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+ .messenger-chat .chat-header{height:58px!important;min-height:58px!important;flex:0 0 58px!important;padding:0 10px!important;gap:8px!important}
+ .messenger-chat .chat-window-close{display:none!important}
+ .messenger-chat .mobile-back{display:block!important}
+ .messenger-chat .chat-message-area{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;background:#fff!important;padding:12px 10px!important}
+ .messenger-chat .message-composer:not([hidden]){flex:0 0 auto!important;margin:0 9px max(10px,env(safe-area-inset-bottom))!important}
+}
