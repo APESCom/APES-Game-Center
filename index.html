@@ -7,6 +7,25 @@
 <meta name="description" content="APES Social — เชื่อมต่อ เล่น และสร้างสรรค์ไปด้วยกัน">
 <title>APES • Home</title>
 <link rel="icon" href="assets/apes-favicon.svg?v=1" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/apes-favicon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="APES">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+.apes-install-card{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:14px 0 18px;padding:14px 16px;border:1px solid #315c45;border-radius:16px;background:linear-gradient(120deg,#102c1d,#12251d);box-shadow:0 8px 26px #06201218}
+.apes-install-card[hidden]{display:none!important}.apes-install-copy{display:flex;align-items:center;gap:12px;min-width:0}
+.apes-install-icon{width:48px;height:48px;flex:0 0 48px;border-radius:13px;overflow:hidden}.apes-install-icon img{width:100%;height:100%;display:block}
+.apes-install-text b{display:block;color:#e9fff0;font-size:14px}.apes-install-text p{margin:4px 0 0;color:#b4cbbb;font-size:12px;line-height:1.5}
+.apes-install-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+#apesInstallButton{border:0;border-radius:10px;padding:10px 14px;background:#9ce9ba;color:#092016;font-weight:900;cursor:pointer}
+#apesInstallButton:disabled{opacity:.6;cursor:wait}#apesInstallDismiss{border:1px solid #456451;border-radius:9px;padding:8px 10px;background:transparent;color:#c8dfd0;cursor:pointer}
+#apesInstallHelp{width:min(92vw,440px);border:1px solid #456b53;border-radius:18px;padding:22px;background:#10251a;color:#f4fff7;box-shadow:0 24px 80px #0008}
+#apesInstallHelp::backdrop{background:#020805b8;backdrop-filter:blur(3px)}#apesInstallHelp h2{margin:0 0 12px;font-size:19px;color:#a9efc1}
+#apesInstallHelp ol{padding-left:22px;margin:0;line-height:1.75;color:#e1eee5}#apesInstallHelp li{padding:4px 0}
+#apesInstallHelpClose{margin-top:16px;padding:10px 16px;border:0;border-radius:9px;background:#9ce9ba;color:#092016;font-weight:800}
+@media(max-width:560px){.apes-install-card{align-items:flex-start;flex-direction:column}.apes-install-actions{width:100%}#apesInstallButton{flex:1}.apes-install-icon{width:42px;height:42px;flex-basis:42px}}
+</style>
 <link rel="stylesheet" href="assets/apes-social.css?v=194">
 <link rel="stylesheet" href="assets/apes-insignia.css?v=4">
 <link rel="stylesheet" href="assets/apes-community.css?v=25">
@@ -83,6 +102,22 @@
       <div><span class="eyebrow">WELCOME TO APES</span><h1>โลกของคุณ <em>เชื่อมต่อได้</em></h1><p>พื้นที่สำหรับเพื่อน ความคิดสร้างสรรค์ เกม และโอกาสใหม่ ๆ</p></div>
       <div class="welcome-symbol">APES<span>✦</span></div>
     </section>
+    <aside class="apes-install-card" id="apesInstallCard" hidden aria-label="ติดตั้ง APES บนมือถือ">
+      <div class="apes-install-copy">
+        <span class="apes-install-icon"><img src="assets/apes-favicon.svg" alt="APES"></span>
+        <span class="apes-install-text"><b>เพิ่ม APES ไว้บนหน้าจอมือถือ</b><p>แตะไอคอนครั้งเดียว เข้าสู่ชุมชน APES ได้ทันที ไม่ต้องค้นหาเว็บใหม่</p></span>
+      </div>
+      <div class="apes-install-actions">
+        <button type="button" id="apesInstallButton">ติดตั้ง APES</button>
+        <button type="button" id="apesInstallDismiss" aria-label="ซ่อนคำแนะนำติดตั้ง">ไว้ทีหลัง</button>
+      </div>
+    </aside>
+    <dialog id="apesInstallHelp" aria-labelledby="apesInstallHelpTitle">
+      <h2 id="apesInstallHelpTitle">เพิ่ม APES ไปยังหน้าจอโฮม</h2>
+      <ol id="apesInstallHelpSteps"></ol>
+      <button type="button" id="apesInstallHelpClose">เข้าใจแล้ว</button>
+    </dialog>
+
 
     <nav class="section-tabs" aria-label="เมนูหลัก">
       <button class="section-tab active" data-view="feed"><span>◉</span> ฟีด</button>
@@ -279,5 +314,6 @@
 <script src="assets/apes-notifications.js?v=3"></script>
 <script src="assets/age_scan.js?v=3"></script>
 <script src="assets/apes-seasonal-theme.js?v=1"></script>
+<script src="assets/apes-pwa.js?v=1"></script>
 </body>
 </html>
