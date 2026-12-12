@@ -1932,7 +1932,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    const hasPendingFriendInvite=(d.incoming_friend_invites||[]).length>0;
    msg(!hasRealAccess
     ? (d.observer_access?"คุณมีสิทธิ์สังเกตการณ์การแข่งขัน • ดูได้โดยไม่ใช้ที่นั่งและไม่ร่วมเดิมพัน":hasPendingFriendInvite?"คุณได้รับคำเชิญห้องนัดเพื่อน • ตอบรับคำเชิญด้านบนเพื่อเข้าร่วม":"ห้องนัดเพื่อนเป็นห้องส่วนตัว เมื่อเพื่อนเชิญคุณ คำเชิญจะแสดงที่นี่")
-    : d.wagering_enabled?"ห้องเงินจริงพร้อมให้เข้าร่วมเมื่อมี Gold เพียงพอ":(d.status_message||"พักการรับเดิมพันชั่วคราว"),
+    : d.wagering_enabled?"ห้องแข่งขันเปิดอยู่ • เลือกใช้ Silver หรือ Gold และระบบจะหักจากกระเป๋าตามสกุลเงินของห้อง":(d.status_message||"พักการรับเดิมพันชั่วคราว"),
     hasRealAccess&&!d.wagering_enabled);
    $("realRoomList").querySelectorAll("button[data-room]").forEach(b=>b.onclick=()=>requestRoomEntry(b.dataset.room));
    $("realRoomList").querySelectorAll("button[data-room-play]").forEach(b=>b.onclick=()=>{const room=b.dataset.roomPlay;if(room==="custom")openStakeSetup("custom");else joinRoom(room);});
@@ -2060,6 +2060,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    try{
     const inviteNode=$('[data-invite-card="'+inviteId+'"]');
     const inviteType=inviteNode?.querySelector(".real-invite-copy small")?.textContent?.includes("Silver")?"silver":"gold";
+    if(accept){$("realCurrencyType").value=inviteType;}
     if(accept&&!confirm("ยอมรับคำเชิญหรือไม่? ระบบจะหักเดิมพันจากกระเป๋า "+currencyName(inviteType)+" ตามจำนวนที่แสดง"))return;
     const d=await call("respond_friend_invite",{invite_id:inviteId,accept});
     if(accept&&d.result?.match_id){
@@ -2131,6 +2132,8 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
  }
  async function renderState(d){
   lastState=d;const m=d.match;
+   if(m.currency_type==="silver"||m.currency_type==="gold")$("realCurrencyType").value=m.currency_type;
+   $("realCurrencyType").disabled=!d.is_observer&&["waiting","active"].includes(m.status);
   const playerInsignias=await window.apesInsignia?.loadForUsers(sb,d.players.map(p=>p.user_id));
   const my=d.players.find(p=>p.is_me);
   const isObserver=!!d.is_observer&&!my;
@@ -2252,20 +2255,24 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   await loadLobby();
  }
  async function leaveRoom(){
-  if(!currentMatchId||!confirm("ออกจากห้องนี้หรือไม่? ระบบจะคืนเดิมพัน Gold เข้ากระเป๋าให้ทันที เพราะเกมยังไม่เริ่ม"))return;
-  try{
-   const matchId=currentMatchId;
-   const d=await call("leave",{match_id:matchId});
-   currentMatchId="";observerMode=false;
-   localStorage.removeItem("apesPokdengRealMatch");
-   localStorage.removeItem("apesPokdengObserverMatch");
-   stopPolling();
-   $( "realCurrentMatch" ).innerHTML="";
-   msg("ออกจากห้องแล้ว • คืนเดิมพัน "+money(d.result?.refunded||0)+" Gold เรียบร้อย");
-   await loadLobby();
-  }catch(e){msg(translate(e.message),true);await loadState();}
- }
- async function startMatch(){
+   if(!currentMatchId)return;
+   const roomCurrency=lastState?.match?.currency_type==="silver"?"silver":"gold";
+   const roomStake=Number(lastState?.match?.stake||0);
+   if(!confirm("ออกจากห้องนี้หรือไม่? ระบบจะคืนเดิมพัน "+formatStake(roomStake,roomCurrency)+" เข้ากระเป๋าให้ทันที เพราะเกมยังไม่เริ่ม"))return;
+   try{
+    const matchId=currentMatchId;
+    const d=await call("leave",{match_id:matchId});
+    currentMatchId="";observerMode=false;
+    localStorage.removeItem("apesPokdengRealMatch");
+    localStorage.removeItem("apesPokdengObserverMatch");
+    stopPolling();
+    $("realCurrencyType").disabled=false;
+    $("realCurrentMatch").innerHTML="";
+    msg("ออกจากห้องแล้ว • คืนเดิมพัน "+formatStake(d.result?.refunded||0,roomCurrency)+" เรียบร้อย");
+    await loadLobby();
+   }catch(e){msg(translate(e.message),true);await loadState();}
+  }
+  async function startMatch(){
   try{
    await call("start",{match_id:currentMatchId});
    msg("เริ่มการแข่งขันแล้ว! ตรวจสอบลำดับที่นั่งและรอถึงตาของคุณ");
