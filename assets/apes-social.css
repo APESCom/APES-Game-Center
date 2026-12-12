@@ -1344,28 +1344,87 @@ body[data-apes-age-gate="realm-world"] .apes-career-label{color:#ffb5e6}
 }
 
 
-/* Mobile portrait: make the left navigation/profile rail an independently scrollable touch pane. */
+/* iPhone / mobile Safari: keep the full left profile rail inside a real scroll pane. */
 @media (max-width:640px) and (orientation:portrait){
   .left-rail{
     position:relative!important;
     top:auto!important;
     align-self:stretch!important;
     width:100%!important;
-    height:70vh!important;
-    height:70dvh!important;
+    height:min(68vh,560px)!important;
+    height:min(68svh,560px)!important;
     max-height:calc(100vh - 84px)!important;
-    max-height:calc(100dvh - 84px)!important;
-    min-height:280px!important;
-    overflow-y:auto!important;
-    overflow-x:hidden!important;
+    max-height:calc(100svh - 84px)!important;
+    min-height:0!important;
     display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
     grid-auto-rows:max-content!important;
     align-content:start!important;
+    overflow-y:scroll!important;
+    overflow-x:hidden!important;
     overscroll-behavior-y:contain;
-    -webkit-overflow-scrolling:touch;
+    -webkit-overflow-scrolling:touch!important;
     touch-action:pan-y;
     scrollbar-width:thin;
   }
+  /* The profile panel was hidden on phones, leaving only two short cards.
+     Restore it so the rail has its full navigation content and can genuinely scroll. */
+  .left-rail>.profile-card{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+  }
+  .left-rail>.sticker-card,
+  .left-rail>.ad-card{
+    width:100%!important;
+    min-width:0!important;
+    flex:none!important;
+  }
   .left-rail::-webkit-scrollbar{width:5px}
   .left-rail::-webkit-scrollbar-thumb{background:rgba(244,202,88,.62);border-radius:8px}
+}
+
+/* Short landscape phone screens: avoid sticky positioning on iOS scroll panes. */
+@media (max-width:760px) and (orientation:landscape) and (max-height:520px){
+  .left-rail{
+    position:relative!important;
+    top:auto!important;
+    align-self:start!important;
+    height:calc(100vh - 16px)!important;
+    height:calc(100svh - 16px)!important;
+    max-height:calc(100vh - 16px)!important;
+    max-height:calc(100svh - 16px)!important;
+    min-height:0!important;
+    overflow-y:scroll!important;
+    overflow-x:hidden!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-auto-rows:max-content!important;
+    align-content:start!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior-y:contain;
+    touch-action:pan-y;
+  }
+  .left-rail>.profile-card{display:block!important;width:100%!important;min-width:0!important}
+}
+
+/* iOS Safari: sticky elements with nested overflow can fail to respond to touch. */
+@supports (-webkit-touch-callout:none){
+  @media (min-width:761px) and (orientation:landscape) and (max-height:700px){
+    .left-rail{
+      position:relative!important;
+      top:auto!important;
+      height:calc(100vh - 16px)!important;
+      height:calc(100svh - 16px)!important;
+      max-height:calc(100vh - 16px)!important;
+      max-height:calc(100svh - 16px)!important;
+      min-height:0!important;
+      overflow-y:scroll!important;
+      overflow-x:hidden!important;
+      -webkit-overflow-scrolling:touch!important;
+      overscroll-behavior-y:contain;
+      touch-action:pan-y;
+    }
+  }
 }
