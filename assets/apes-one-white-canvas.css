@@ -1,0 +1,18 @@
+/* APES ONE — clean white canvas trial; preserve APES green/gold identity. */
+html:has(body.apes-one-home){background:#fff!important;color-scheme:light}
+body.apes-one-home{
+  --bg:#ffffff!important;
+  --text:#183326!important;
+  --muted:#62766a!important;
+  --line:rgba(24,75,48,.14)!important;
+  background:#fff!important;
+  background-image:none!important;
+  color:#183326!important;
+}
+body.apes-one-home::before,
+body.apes-one-home::after{background-image:none!important}
+body.apes-one-home .main-layout,
+body.apes-one-home .content-layout,
+body.apes-one-home .feed-column,
+body.apes-one-home .left-rail,
+body.apes-one-home .right-rail{background:transparent!important}
