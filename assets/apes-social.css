@@ -1428,3 +1428,44 @@ body[data-apes-age-gate="realm-world"] .apes-career-label{color:#ffb5e6}
     }
   }
 }
+
+/* iPhone portrait: use a grid parent and a dedicated vertical scroll viewport.
+   This replaces the legacy mobile flex row (overflow-x) rather than layering
+   another scroll rule on top of it. */
+@media screen and (max-width:640px) and (orientation:portrait){
+  .page-grid{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    align-items:start!important;
+    overflow:visible!important;
+  }
+  .page-grid>.left-rail{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-auto-rows:max-content!important;
+    align-content:start!important;
+    order:0!important;
+    position:relative!important;
+    inset:auto!important;
+    width:100%!important;
+    height:68vh!important;
+    height:68dvh!important;
+    max-height:560px!important;
+    min-height:0!important;
+    margin:0!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    overscroll-behavior-y:contain;
+    -webkit-overflow-scrolling:touch!important;
+    touch-action:pan-y!important;
+    flex:none!important;
+  }
+  .page-grid>.left-rail>*{
+    min-width:0!important;
+    width:100%!important;
+    flex:none!important;
+  }
+  .page-grid>.left-rail>.profile-card{display:block!important}
+  .page-grid>.main-column{order:1!important;min-width:0!important;width:100%!important}
+  .page-grid>.right-rail{order:2!important}
+}
