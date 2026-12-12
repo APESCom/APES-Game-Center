@@ -71,10 +71,7 @@ async function boot(){
  $("friendDirectorySearch").addEventListener("input",renderFriendDirectory);
  $("createGroupButton").addEventListener("click",createGroup);
  $("messageForm").addEventListener("submit",sendMessage);
- $("mobileBack").addEventListener("click",()=>{
-  $("messengerChat").classList.remove("open","mobile-open");
-  document.querySelector(".messenger-layout")?.classList.remove("chat-open");
- });
+ $("mobileBack").addEventListener("click",closeChatWindow);
   $("closeChatWindow").addEventListener("click",closeChatWindow);
  $("cancelReply").addEventListener("click",clearReply);
 }
