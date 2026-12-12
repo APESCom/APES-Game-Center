@@ -357,3 +357,28 @@ body[data-apes-theme="realm-gold"][data-apes-season]::-webkit-scrollbar-track{
 body[data-apes-theme="realm-gold"][data-apes-season]::-webkit-scrollbar-thumb{
   border-color:#f1eee7!important;
 }
+
+/* APES ONE white-canvas preview: keep this after all seasonal rules so the
+   seasonal stylesheet cannot flash the old dark background back in. */
+html:has(body.apes-one-home),
+html:has(body.apes-one-home) body.apes-one-home{
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color-scheme:light!important;
+}
+body.apes-one-home[data-apes-season],
+body.apes-one-home[data-apes-season]::before,
+body.apes-one-home[data-apes-season]::after{
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#183326!important;
+}
+body.apes-one-home[data-apes-season] .main-layout,
+body.apes-one-home[data-apes-season] .content-layout,
+body.apes-one-home[data-apes-season] .feed-column,
+body.apes-one-home[data-apes-season] .left-rail,
+body.apes-one-home[data-apes-season] .right-rail{
+  background:transparent!important;
+}
