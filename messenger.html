@@ -74,14 +74,15 @@ html.realm-messenger .messenger-back{display:inline-flex;background:#241a0b;bord
     <div id="conversationList" class="conversation-list" aria-live="polite"><div class="messenger-loading">กำลังโหลดบทสนทนา...</div></div>
     <div class="messenger-sidebar-foot"><span class="secure-dot"></span> ข้อความส่วนตัวสำหรับสมาชิกในบทสนทนาเท่านั้น</div>
   </aside>
-  <section class="messenger-chat" id="messengerChat">
+</main>
+<section class="messenger-chat" id="messengerChat">
     <div class="chat-empty" id="chatEmpty"><div class="empty-orbit">✉</div><h2>ทุกบทสนทนาเริ่มต้นที่นี่</h2><p>เลือกเพื่อนจากรายการ หรือกด “แชทใหม่” เพื่อเริ่มพูดคุย</p><button type="button" id="emptyNewChat">＋ เริ่มแชทใหม่</button></div>
     <div class="chat-active" id="chatActive" hidden>
       <header class="chat-header">
         <button type="button" class="mobile-back" id="mobileBack" aria-label="กลับรายการข้อความ">←</button>
         <div class="chat-avatar" id="chatAvatar">A</div>
         <div class="chat-heading"><b id="chatTitle">สมาชิก APES</b><small id="chatSubtitle">บทสนทนาส่วนตัว</small></div>
-        <div class="chat-call-actions"><button type="button" id="voiceCallButton" title="โทรด้วยเสียง" aria-label="โทรด้วยเสียง"><span class="call-icon">☎</span><span class="call-label">โทร</span></button><button type="button" id="videoCallButton" title="วิดีโอคอล" aria-label="วิดีโอคอล"><span class="call-icon">▣</span><span class="call-label">วิดีโอ</span></button></div><span class="chat-secure-label">🔒 ส่วนตัว</span>
+        <div class="chat-call-actions"><button type="button" id="voiceCallButton" title="โทรด้วยเสียง" aria-label="โทรด้วยเสียง"><span class="call-icon">☎</span><span class="call-label">โทร</span></button><button type="button" id="videoCallButton" title="วิดีโอคอล" aria-label="วิดีโอคอล"><span class="call-icon">▣</span><span class="call-label">วิดีโอ</span></button></div><span class="chat-secure-label">🔒 ส่วนตัว</span><button type="button" class="chat-window-close" id="closeChatWindow" aria-label="ปิดหน้าต่างแชท" title="ปิดแชท">×</button>
       </header>
       <div class="message-request-banner" id="messageRequestBanner" hidden></div>
       <div class="message-request-actions" id="messageRequestActions" hidden>
@@ -98,8 +99,7 @@ html.realm-messenger .messenger-back{display:inline-flex;background:#241a0b;bord
         <div class="composer-bottom"><span>กด Enter เพื่อขึ้นบรรทัดใหม่</span><button type="submit" id="sendMessageButton">ส่ง <b>➤</b></button></div>
       </form>
     </div>
-  </section>
-</main>
+</section>
 <section id="apesCallDialog" class="apes-call-dialog" hidden aria-label="หน้าต่างการโทร"><div class="apes-call-card"><header><div><b id="apesCallTitle">กำลังโทร</b><small id="apesCallStatus">กำลังเชื่อมต่อ...</small></div><button type="button" id="apesCallClose" aria-label="ปิดหน้าต่าง">×</button></header><div class="apes-call-video-stage"><video id="apesRemoteVideo" autoplay playsinline></video><video id="apesLocalVideo" autoplay muted playsinline></video><div id="apesCallAvatar" class="apes-call-avatar">APES</div></div><div class="apes-call-actions"><button type="button" id="apesCallAccept" hidden>รับสาย</button><button type="button" id="apesCallMute">ปิดไมค์</button><button type="button" id="apesCallCamera">ปิดกล้อง</button><button type="button" id="apesCallHangup" class="hangup">วางสาย</button><button type="button" id="apesCallDecline" class="hangup" hidden>ปฏิเสธ</button></div></div></section><div id="messengerToast" class="messenger-toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/apes-insignia.js?v=7"></script>
