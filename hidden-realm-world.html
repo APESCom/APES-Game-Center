@@ -57,6 +57,14 @@ body{background:radial-gradient(ellipse at 50% -12%,rgba(174,119,28,.24),transpa
 
 </style>
 <link rel="stylesheet" href="assets/apes-hidden-realm-theme.css?v=9">
+<style>
+.right-rail .apes-install-card{display:flex;flex-direction:column;align-items:stretch;gap:14px;margin:0 0 16px;padding:18px 16px;border:1px solid rgba(226,190,111,.35);border-radius:16px;background:linear-gradient(145deg,#2b200e,#181209);box-shadow:0 8px 26px #0003}
+.right-rail .apes-install-card[hidden]{display:none!important}.right-rail .apes-install-copy{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
+.right-rail .apes-install-icon{display:block;width:54px;height:54px;flex:0 0 54px;border-radius:14px;overflow:hidden}.right-rail .apes-install-icon img{display:block;width:100%;height:100%;object-fit:cover}
+.right-rail .apes-install-text b{display:block;color:#f5dfaa;font-size:14px;line-height:1.4}.right-rail .apes-install-text p{margin:5px 0 0;color:#d5c49e;font-size:12px;line-height:1.55}
+.right-rail .apes-install-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px}.right-rail #apesInstallButton{border:0;border-radius:10px;padding:11px 12px;background:#e8c875;color:#241a08;font-weight:900;cursor:pointer}
+.right-rail #apesInstallDismiss{border:1px solid #806a3c;border-radius:9px;padding:8px 10px;background:transparent;color:#e3d2a8;cursor:pointer}
+</style>
 </head>
 <body data-apes-theme="realm-gold" data-apes-age-gate="realm-world" data-apes-crown-zone="hidden-realm">
 <header class="topbar">
@@ -279,11 +287,10 @@ body{background:radial-gradient(ellipse at 50% -12%,rgba(174,119,28,.24),transpa
   </main>
 
   <aside class="right-rail">
-    <section class="neo-card">
-      <div class="neo-top"><div class="neo-orb">N</div><div><span class="eyebrow">YOUR AI COMPANION</span><h3>NEO AI</h3></div></div>
-      <p>ผู้ช่วยอัจฉริยะประจำแดนลับแล พร้อมช่วยค้นหาและตอบคำถาม</p>
-
-    </section>
+    <aside class="apes-install-card" id="apesInstallCard" hidden aria-label="ติดตั้ง APES บนมือถือ">
+  <div class="apes-install-copy"><span class="apes-install-icon"><img src="assets/apes-favicon.svg" alt="APES"></span><span class="apes-install-text"><b>เพิ่ม APES ไว้บนหน้าจอมือถือ</b><p>ติดตั้งไว้บนหน้าจอ เพื่อเข้าใช้งาน APES ได้ทันที</p></span></div>
+  <div class="apes-install-actions"><button type="button" id="apesInstallButton">ติดตั้ง APES</button><button type="button" id="apesInstallDismiss" aria-label="ซ่อนคำแนะนำติดตั้ง">ไว้ทีหลัง</button></div>
+</aside>
     <section class="right-card">
       <div class="right-title"><h3>สำรวจแดนลับแล</h3><span>✦</span></div>
       <a class="quick-link" href="hidden-realm-games.html"><span class="quick-icon">🎮</span><span><b>สนามเกมแดนลับแล</b><small>เข้าสู่เกมสำหรับสมาชิกที่ได้รับบัตรผ่าน</small></span><i>↗</i></a>
@@ -326,6 +333,7 @@ body{background:radial-gradient(ellipse at 50% -12%,rgba(174,119,28,.24),transpa
         <img class="neo-character-image" src="assets/neo-mascot.webp?v=1" alt="หุ่นยนต์ NEO สีเขียว" width="120" height="204" loading="eager" decoding="async">
       </div>
 </div>
+<dialog id="apesInstallHelp" aria-labelledby="apesInstallHelpTitle"><h2 id="apesInstallHelpTitle">เพิ่ม APES ไปยังหน้าจอโฮม</h2><ol id="apesInstallHelpSteps"></ol><button type="button" id="apesInstallHelpClose">เข้าใจแล้ว</button></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/apes-route-guard.js?v=3"></script>
@@ -346,5 +354,6 @@ body{background:radial-gradient(ellipse at 50% -12%,rgba(174,119,28,.24),transpa
 <script src="assets/age_scan.js?v=6"></script>
 <script src="assets/apes-seasonal-theme.js?v=2"></script>
 <script src="assets/apes-gold-topup-modal.js?v=1"></script>
+<script src="assets/apes-pwa.js?v=2"></script>
 </body>
 </html>
