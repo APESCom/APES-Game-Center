@@ -359,7 +359,7 @@ Deno.serve(async (req:Request)=>{
           if(settleError)throw settleError;
         }
         const {error:queueError}=await admin.from("crossword_queue").update({status:"cancelled",match_id:null,updated_at:now}).eq("match_id",match.id);
-        if(queueError)console.error("crossword queue cleanup failed",queueError.message);
+        if(queueError)throw queueError;
         // Release the room lock last: settlement/result recording must succeed first.
         const {error:lockError}=await admin.from("crossword_player_locks").delete().eq("match_id",updated.id);
         if(lockError)throw lockError;
