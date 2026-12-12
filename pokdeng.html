@@ -1834,6 +1834,10 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
  let session=null,currentMatchId=localStorage.getItem("apesPokdengRealMatch")||localStorage.getItem("apesPokdengObserverMatch")||"",poller=null,lobbyRefreshTimer=null,lastState=null,hasRealAccess=false,stakeSetupMode="",lobbyMatches=[],observerAccess=false,roomChoiceKey="",chatLoading=false,observerMode=!localStorage.getItem("apesPokdengRealMatch")&&!!localStorage.getItem("apesPokdengObserverMatch"),observerPingAt=0;
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const money=n=>Number(n||0).toFixed(2).replace(/\.00$/,"");
+ const selectedCurrency=()=> $("realCurrencyType")?.value==="silver"?"silver":"gold";
+ const currencyName=type=>type==="silver"?"Silver":"Gold";
+ const formatStake=(amount,type=selectedCurrency())=>money(amount)+" "+currencyName(type);
+ const silverEquivalent=gold=>Number(gold||0)*100;
  function msg(t,bad=false){$("realGameMessage").textContent=t;$("realGameMessage").style.color=bad?"#ff9b9b":"#c8d6e5";}
  function translate(code){
   return ({authentication_required:"กรุณาเข้าสู่ระบบก่อนเล่น",invalid_session:"เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่",
@@ -1948,6 +1952,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    if(e.message==="invite_required"){
     hasRealAccess=false;
     $("realGoldBalance").textContent="Gold: —";
+    $("realSilverBalance").textContent="Silver: —";
     $("realRoomList").innerHTML="";
     $("realLobbyMatches").innerHTML="";
     $("realCurrentMatch").innerHTML="";
@@ -2124,7 +2129,9 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    const seatNo=index+1,p=playerBySeat.get(seatNo);
    if(!p)return '<div class="real-seat casino-seat is-empty seat-pos-'+seatNo+'"><div class="casino-player-profile"><div class="casino-avatar empty-avatar">＋</div><div class="casino-player-copy"><b>ที่นั่ง '+seatNo+'</b><small>รอผู้เล่น</small></div></div><div class="casino-seat-footer"><span>สถานะ</span><b>ว่าง</b></div></div>';
    const cards=p.hand ? p.hand.map(cardHTML).join("") : (m.status==="waiting" ? '<div class="real-card back"></div><div class="real-card back"></div>' : Array.from({length:Math.max(2,p.card_count||0)},()=>'<div class="real-card back"></div>').join(""));
-   const result=m.status==="waiting"?"รอเริ่มเกม":m.status==="completed"?(p.place_no?"อันดับ "+p.place_no+" • รับ "+money(p.payout_gold)+" Gold":"ไม่ได้รับรางวัล"):(p.stood?"พอแล้ว":"กำลังเล่น");
+   const currency=m.currency_type==="silver"?"silver":"gold";
+   const payout=currency==="silver"?p.payout_silver:p.payout_gold;
+   const result=m.status==="waiting"?"รอเริ่มเกม":m.status==="completed"?(p.place_no?"อันดับ "+p.place_no+" • รับ "+formatStake(payout,currency):"ไม่ได้รับรางวัล"):(p.stood?"พอแล้ว":"กำลังเล่น");
    const roles=[];const web=playerInsignias?.web?.get(p.user_id);if(web)roles.push(web);roles.push(...(playerInsignias?.trophies?.get(p.user_id)||[]));
    const displayName=String(p.display_name||"สมาชิก");
    const avatarText=esc(displayName.trim().slice(0,1)||"👤");
