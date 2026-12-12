@@ -411,7 +411,7 @@ function renderWaitingRooms(rows) {
     info.append(name, sub);
     const button = document.createElement("button"); button.className = "primary"; button.textContent = "เข้าร่วม";
     button.disabled = actionBusy || (currency==="gold"?currentGold<stake:currentSilver<stake) || !!(currentMatch && ["waiting","active"].includes(currentMatch.status));
-    button.addEventListener("click", () => joinMatch(room.id));
+    button.addEventListener("click", () => joinMatch(room));
     item.append(info, button); root.append(item);
   }
 }
@@ -492,14 +492,17 @@ async function createMatch() {
   } catch (error) { setStatus("lobbyStatus", error.message, "bad"); }
   finally { actionBusy = false; await refreshLobby(true); }
 }
-async function joinMatch(matchId) {
+async function joinMatch(roomOrId) {
   if (actionBusy) return;
-  const type=currentMatch?.currency_type||"silver",stake=Number(currentMatch?.stake_amount??currencyStake(type));
+  const room=roomOrId&&typeof roomOrId==="object"?roomOrId:null;
+  const matchId=room?.id||roomOrId;
+  const type=room?.currency_type==="gold"?"gold":"silver";
+  const stake=Number(room?.stake_amount??currencyStake(type));
   if (!window.confirm("เข้าร่วมแมตช์นี้หรือไม่? ระบบจะกัน "+currencyLabel(type,stake)+" จากกระเป๋า "+type.toUpperCase()+" ของคุณ หากชนะจะได้รับเงินประกันคืนและรับรางวัลหลังหักค่าระบบ")) return;
   actionBusy = true;
   try {
     await api("join_match", { match_id: matchId });
-    setStatus("lobbyStatus", "เข้าร่วมสำเร็จ! คุณเล่นฝั่งขาว", "good");
+    setStatus("lobbyStatus", "เข้าร่วมสำเร็จ! คุณเล่นฝั่งขาว • "+currencyLabel(type,stake), "good");
     await loadMatch(matchId);
     await refreshLobby(true);
   } catch (error) { setStatus("lobbyStatus", error.message, "bad"); }
@@ -699,7 +702,6 @@ $("soundButton").addEventListener("click", () => {
 });
 $("createButton").addEventListener("click", createMatch);
 $("randomButton").addEventListener("click", randomMatchmaking);
-$("currencyType").addEventListener("change", () => { updateCurrencyCopy(); refreshLobby(true); });
 $("currencyType").addEventListener("change", () => { updateCurrencyCopy(); refreshLobby(true); refreshOnlinePlayers(); });
 $("refreshButton").addEventListener("click", () => refreshLobby());
 $("stateButton").addEventListener("click", () => currentMatch?.id && loadMatch(currentMatch.id));
