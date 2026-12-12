@@ -563,8 +563,6 @@ Deno.serve(async (req: Request) => {
       if (!updated) return json({error:"match_state_conflict",message:"สถานะเกมเปลี่ยนไปแล้ว กรุณาโหลดกระดานอีกครั้ง"},409);
       let tournamentResult:any=null;
       if (nextStatus !== "active") {
-        const {error:lockError}=await admin.from("amath_online_player_locks").delete().eq("match_id",match.id);
-        if (lockError) throw lockError;
         if(updated.tournament_match_id){
           const {data:finishData,error:finishError}=await admin.rpc("amath_finish_tournament_match",{p_online_match_id:updated.id});
           if(finishError)throw finishError;
@@ -583,6 +581,9 @@ Deno.serve(async (req: Request) => {
           const {error:settleError}=await admin.rpc("amath_settle_online_duel",{p_online_match_id:updated.id});
           if(settleError)throw settleError;
         }
+        // Unlock only after the result is recorded and the applicable settlement succeeds.
+        const {error:lockError}=await admin.from("amath_online_player_locks").delete().eq("match_id",updated.id);
+        if(lockError)throw lockError;
       }
       const {data:latest,error:latestError}=await admin.from("amath_online_matches").select("*").eq("id",updated.id).single();
       if(latestError)throw latestError;
