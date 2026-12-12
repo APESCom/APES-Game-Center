@@ -1,0 +1,29 @@
+{
+  "id": "./",
+  "name": "APES — Social, Games & Community",
+  "short_name": "APES",
+  "description": "ชุมชน APES เชื่อมต่อ พูดคุย เล่นเกม และสร้างสรรค์ไปด้วยกัน",
+  "start_url": "./index.html?source=installed-app",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#092016",
+  "theme_color": "#092016",
+  "categories": [
+    "social",
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "./assets/apes-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
