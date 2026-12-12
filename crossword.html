@@ -577,6 +577,9 @@ function setOnlineMode(tournamentId=null,requestedMode="online"){
 function syncOnlineMatch(match){
   if(!match||!Array.isArray(match.board))return;
   onlineMode=true;onlineTournamentId=match.tournament_id||null;setModeButtons(onlineTournamentId?"tournament":"online");
+  if(!onlineTournamentId&&(match.currency_type==="gold"||match.currency_type==="silver"))$("onlineCurrencyType").value=match.currency_type;
+  $("onlineCurrencyType").disabled=Boolean(onlineTournamentId)||match.status==="active";
+  $("lobbyHint").textContent=onlineTournamentId?"แมตช์ทัวร์นาเมนต์ เล่นฟรี ไม่หักเหรียญ":"กำลังแข่งขันด้วย "+(match.currency_type==="gold"?"Gold 0.05":"Silver 5")+" ต่อคน";
   onlineMatchId=match.id;currentOnlineMatch=match;onlineQueueActive=false;
   state.board=match.board.map(row=>row.map(letter=>letter?{letter,points:TILE_POINTS[letter]||1}:null));
   state.bag=Array(Math.max(0,Number(match.bag_count||0))).fill(null);
