@@ -84,15 +84,15 @@ function installMessengerDock(){
   #apesMessengerDock{right:12px;bottom:12px;width:min(420px,calc(100vw - 24px));height:min(76dvh,680px);max-height:calc(100dvh - 24px);border-radius:14px}
   #apesMessengerDock .apes-dock-bar{height:40px;min-height:40px;padding:0 9px;font-size:11px}
   #apesMessengerDock iframe{height:calc(100% - 40px)}
-  #apesMessengerChatDock{inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;right:0;bottom:0;border:0;border-radius:0;z-index:10002}
-  #apesMessengerChatDock .apes-dock-bar{display:none}
-  #apesMessengerChatDock iframe{height:100%;max-height:100%;flex:1}
+  #apesMessengerChatDock{right:12px;bottom:12px;inset:auto;width:min(420px,calc(100vw - 24px));height:min(76dvh,680px);max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);border:1px solid #d8dadf;border-radius:14px;z-index:10002}
+  #apesMessengerChatDock .apes-dock-bar{display:flex;height:42px;min-height:42px}
+  #apesMessengerChatDock iframe{height:calc(100% - 42px);max-height:none;flex:1 1 auto;min-height:0}
   #apesMessengerRestore,#apesMessengerChatRestore{right:12px;bottom:14px;width:52px;height:52px}
  }
  @media(hover:none) and (pointer:coarse){
-  #apesMessengerChatDock{inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;right:0;bottom:0;border:0;border-radius:0;z-index:10002}
-  #apesMessengerChatDock .apes-dock-bar{display:none}
-  #apesMessengerChatDock iframe{height:100%;max-height:100%;flex:1}
+  #apesMessengerChatDock{right:12px;bottom:12px;inset:auto;width:min(420px,calc(100vw - 24px));height:min(76dvh,680px);max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);border:1px solid #d8dadf;border-radius:14px;z-index:10002}
+  #apesMessengerChatDock .apes-dock-bar{display:flex;height:42px;min-height:42px}
+  #apesMessengerChatDock iframe{height:calc(100% - 42px);max-height:none;flex:1 1 auto;min-height:0}
  }
  `;
  document.head.appendChild(style);
@@ -159,7 +159,6 @@ function installMessengerDock(){
   let drag=null;
   handle.addEventListener("pointerdown",event=>{
    if(event.button!==0||event.target.closest("button"))return;
-   if(window.matchMedia("(hover:none) and (pointer:coarse)").matches)return;
    const rect=element.getBoundingClientRect();
    drag={pointerId:event.pointerId,dx:event.clientX-rect.left,dy:event.clientY-rect.top};
    element.style.left=rect.left+"px";element.style.top=rect.top+"px";
