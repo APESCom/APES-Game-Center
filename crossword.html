@@ -538,9 +538,11 @@ function stopOnlinePolling(){
   onlinePollTimer=null;onlinePollBusy=false;
 }
 function updateOnlineButtons(){
-  $("matchmakeBtn").hidden=onlineQueueActive||Boolean(currentOnlineMatch&&currentOnlineMatch.status==="active");
+  const inMatch=Boolean(currentOnlineMatch&&currentOnlineMatch.status==="active");
+  $("matchmakeBtn").hidden=onlineQueueActive||inMatch;
   $("cancelQueueBtn").hidden=!onlineQueueActive;
-  $("resignMatchBtn").hidden=!(currentOnlineMatch&&currentOnlineMatch.status==="active");
+  $("resignMatchBtn").hidden=!inMatch;
+  $("onlineCurrencyType").disabled=onlineQueueActive||inMatch||Boolean(onlineTournamentId);
 }
 function setOnlineStatus(message){$("onlineStatus").textContent=message}
 function setModeButtons(mode){
