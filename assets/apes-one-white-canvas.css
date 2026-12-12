@@ -41,3 +41,57 @@ body.apes-one-home .creator-recruit-art b{align-self:flex-start;color:#c18a17;fo
  body.apes-one-home .creator-recruit-banner p{font-size:13px}
  body.apes-one-home .creator-recruit-button{font-size:12px;padding:10px 12px}
 }
+
+/* APES ONE feed stack: unify the three adjacent surfaces in one deep APES green. */
+body.apes-one-home .main-column > .section-tabs{
+  background:#174c31!important;
+  border:1px solid #246342!important;
+}
+body.apes-one-home .main-column > .section-tabs .section-tab{
+  color:#e1f3e7!important;
+}
+body.apes-one-home .main-column > .section-tabs .section-tab:hover{
+  background:#205c3b!important;color:#fff!important;
+}
+body.apes-one-home .main-column > .section-tabs .section-tab.active{
+  background:linear-gradient(135deg,#8bffb5,#35d77c)!important;
+  color:#07331c!important;
+}
+body.apes-one-home .main-column > .creator-recruit-banner{
+  background:#174c31!important;
+  border-color:#246342!important;
+  box-shadow:0 8px 24px rgba(9,45,25,.18)!important;
+}
+body.apes-one-home #view-feed > .apes-feed-composer{
+  padding:16px!important;
+  background:#174c31!important;
+  border:1px solid #246342!important;
+  color:#f4fff7!important;
+}
+body.apes-one-home #view-feed > .apes-feed-composer .composer-top textarea{
+  min-height:88px;
+  padding:12px 14px!important;
+  border:1px solid #d7e7dc!important;
+  border-radius:12px!important;
+  background:#fff!important;
+  color:#183326!important;
+}
+body.apes-one-home #view-feed > .apes-feed-composer .composer-top textarea::placeholder{
+  color:#718477!important;
+}
+body.apes-one-home #view-feed > .apes-feed-composer .composer-bottom{
+  border-top-color:rgba(235,255,241,.24)!important;
+}
+body.apes-one-home #view-feed > .apes-feed-composer .composer-hint{
+  color:#d5eadc!important;
+}
+body.apes-one-home #view-feed > .apes-feed-composer .soft-button{
+  background:rgba(255,255,255,.10)!important;
+  border-color:rgba(226,255,236,.42)!important;
+  color:#f0fff4!important;
+}
+body.apes-one-home #view-feed > .apes-feed-composer .primary-button{
+  background:linear-gradient(135deg,#8bffb5,#35d77c)!important;
+  color:#07331c!important;
+}
+
