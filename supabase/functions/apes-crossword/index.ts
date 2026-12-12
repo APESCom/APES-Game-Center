@@ -354,14 +354,15 @@ Deno.serve(async (req:Request)=>{
       if(status==="completed"){
         const {error:statsError}=await admin.rpc("crossword_record_match_result",{p_match_id:match.id});
         if(statsError)console.error("crossword stats recording failed",statsError.message);
-        const {error:lockError}=await admin.from("crossword_player_locks").delete().eq("match_id",match.id);
-        if(lockError)console.error("crossword lock cleanup failed",lockError.message);
-        const {error:queueError}=await admin.from("crossword_queue").update({status:"cancelled",match_id:null,updated_at:now}).eq("match_id",match.id);
-        if(queueError)console.error("crossword queue cleanup failed",queueError.message);
         if(!updated.tournament_id){
           const {error:settleError}=await admin.rpc("crossword_settle_online_duel",{p_match_id:updated.id});
           if(settleError)throw settleError;
         }
+        const {error:queueError}=await admin.from("crossword_queue").update({status:"cancelled",match_id:null,updated_at:now}).eq("match_id",match.id);
+        if(queueError)console.error("crossword queue cleanup failed",queueError.message);
+        // Release the room lock last: settlement/result recording must succeed first.
+        const {error:lockError}=await admin.from("crossword_player_locks").delete().eq("match_id",updated.id);
+        if(lockError)throw lockError;
       }
       return json({ok:true,match:await matchPayload(admin,updated,user.id)});
     }
