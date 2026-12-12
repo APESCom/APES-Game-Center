@@ -119,9 +119,14 @@ select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radi
   </section>
   <section class="panel online-lobby hidden" id="onlineLobby">
     <div><div class="kicker">ONLINE ARENA • PLAYER VS PLAYER</div><h2>จับคู่ผู้เล่น A-Math</h2></div>
-    <p>ดวลทั่วไปใช้เงินประกัน 5 เหรียญเงินต่อคน หักเมื่อจับคู่สำเร็จเท่านั้น ผู้ชนะได้ 9 เหรียญ ผู้เสมอได้รับคืนคนละ 5 เหรียญ ส่วน A-Math Cup เล่นฟรีและแจก Gold เฉพาะ 3 อันดับแรก</p>
+    <p>ดวลทั่วไปเลือกใช้ Silver หรือ Gold ได้ ระบบแยกคิวและกระเป๋าตามสกุลเงินที่เลือก ผู้ชนะได้รับรางวัลหลังหักค่าระบบ ส่วน A-Math Cup เล่นฟรีและแจก Gold เฉพาะ 3 อันดับแรก</p>
+    <label for="duelCurrencyType" style="display:block;margin:10px 0 5px;font-size:12px;color:var(--muted);font-weight:800">สกุลเงินสำหรับดวลทั่วไป</label>
+    <select id="duelCurrencyType" style="padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-weight:800">
+      <option value="silver">Silver • 5 ต่อคน</option>
+      <option value="gold">Gold • 0.05 ต่อคน</option>
+    </select>
     <div class="online-actions">
-      <button id="matchmakeBtn" type="button">🎲 จับคู่สุ่ม • 5 Silver</button>
+      <button id="matchmakeBtn" type="button">🎲 จับคู่สุ่ม</button>
       <button id="cancelQueueBtn" type="button" class="secondary" hidden>ยกเลิกการค้นหา</button>
       <button id="resignMatchBtn" type="button" class="danger" hidden>ยอมแพ้ / จบแมตช์</button>
     </div>
@@ -142,7 +147,7 @@ select{background:#0c192a;color:var(--text);border:1px solid #40556d;border-radi
     </div>
     <div id="onlineStatus" class="online-status" role="status" aria-live="polite">เข้าสู่ระบบสมาชิกก่อน แล้วเลือกจับคู่สุ่มหรือท้าดวลเพื่อน</div>
     <div class="online-playerbar"><span class="pill" id="onlineYou">คุณ: —</span><span class="pill" id="onlineOpponent">คู่แข่ง: —</span></div>
-    <div class="online-note">ดวลทั่วไปคิด Silver 5 เหรียญต่อคน: ผู้ชนะรับ 9 เหรียญ (หักค่าระบบ 1 เหรียญ) และกรณีเสมอคืนเต็มจำนวน • A-Math Cup ไม่เก็บค่าเข้าสนามและไม่มีการหัก Silver</div>
+    <div class="online-note">ดวลทั่วไปคิดค่าระบบ 10% ของเงินประกันรวม ผู้ชนะได้รับยอดเดิมพันทั้งสองฝั่งหลังหักค่าระบบ กรณีเสมอคืนเต็มจำนวน • A-Math Cup ฟรีและไม่หัก Silver/Gold</div>
   </section>
   <div class="layout">
     <section class="panel">
@@ -829,7 +834,8 @@ async function startQuickMatch() {
   updateOnlineButtons();
   setOnlineStatus("กำลังค้นหาผู้เล่นที่พร้อมแข่งขัน...");
   try {
-    const result = await onlineInvoke("online_join_queue");
+    const currencyType = $("duelCurrencyType")?.value === "gold" ? "gold" : "silver";
+    const result = await onlineInvoke("online_join_queue",{currency_type:currencyType});
     if (result.queue?.status === "matched" && result.match) {
       await activateOnlineMatch(result.match);
       return;
@@ -932,7 +938,8 @@ async function sendDuelInvite() {
   const button=$("challengeOpponentBtn");button.disabled=true;
   $("duelInviteStatus").textContent="กำลังส่งคำท้า...";
   try{
-    await onlineInvoke("send_duel_invite",{opponent_username:username});
+    const currencyType = $("duelCurrencyType")?.value === "gold" ? "gold" : "silver";
+    await onlineInvoke("send_duel_invite",{opponent_username:username,currency_type:currencyType});
     $("duelInviteStatus").textContent="ส่งคำท้าไปยัง @"+username+" แล้ว • รอเพื่อนตอบรับภายใน 2 นาที";
     await refreshDuelInvites(true);
   }catch(error){
