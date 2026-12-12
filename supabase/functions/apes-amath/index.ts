@@ -291,7 +291,9 @@ async function onlineMatchPayload(admin:any, match:any, userId:string) {
     finished_at:match.finished_at,
     last_move_at:match.last_move_at,
     tournament_id:match.tournament_id || null,
-    tournament_match_id:match.tournament_match_id || null
+    tournament_match_id:match.tournament_match_id || null,
+    currency_type:match.currency_type || "silver",
+    stake_amount:Number(match.stake_amount ?? (match.currency_type==="gold"?0.05:5))
   };
 }
 
@@ -343,7 +345,8 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "online_join_queue") {
       if (!AMATH_ONLINE_RELEASE_ENABLED) return json({error:"online_match_not_released"},423);
-      const {data,error} = await admin.rpc("amath_join_online_queue",{p_user_id:user.id});
+      const currencyType=body.currency_type==="gold"?"gold":"silver";
+      const {data,error} = await admin.rpc("amath_join_online_queue",{p_user_id:user.id,p_currency_type:currencyType});
       if (error) {
         const message=String(error.message || "");
         if (message.includes("invalid_player")) return json({error:"player_profile_not_ready"},409);
@@ -362,7 +365,7 @@ Deno.serve(async (req: Request) => {
     if (body.action === "online_queue_status") {
       if (!AMATH_ONLINE_RELEASE_ENABLED) return json({error:"online_match_not_released"},423);
       const {data:queue,error}=await admin.from("amath_online_queue")
-        .select("status,match_id,queued_at").eq("user_id",user.id).maybeSingle();
+        .select("status,match_id,queued_at,currency_type").eq("user_id",user.id).maybeSingle();
       if (error) throw error;
       if (queue?.status === "matched" && queue.match_id) {
         const {data:match,error:matchError}=await admin.from("amath_online_matches")
@@ -370,7 +373,7 @@ Deno.serve(async (req: Request) => {
         if (matchError) throw matchError;
         if (match) return json({ok:true,queue:{status:"matched"},match:await onlineMatchPayload(admin,match,user.id)});
       }
-      return json({ok:true,queue:{status:queue?.status || "idle",queued_at:queue?.queued_at || null}});
+      return json({ok:true,queue:{status:queue?.status || "idle",queued_at:queue?.queued_at || null,currency_type:queue?.currency_type || null}});
     }
 
     if (body.action === "online_leave_queue") {
@@ -508,6 +511,9 @@ Deno.serve(async (req: Request) => {
               tournamentResult={...tournamentResult,payout:paid};
             }
           }
+        } else {
+          const {error:settleError}=await admin.rpc("amath_settle_online_duel",{p_online_match_id:updated.id});
+          if(settleError)throw settleError;
         }
       }
       const {data:latest,error:latestError}=await admin.from("amath_online_matches").select("*").eq("id",updated.id).single();
