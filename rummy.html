@@ -17,6 +17,7 @@ main{max-width:1100px;margin:auto;padding:22px 14px 50px}.hero{text-align:center
 .playing-card.red{color:#c32935}.playing-card .rank{font-size:17px}.playing-card .suit{align-self:flex-end;font-size:18px}.playing-card.selected{transform:translateY(-12px);border-color:#ffca50;box-shadow:0 0 0 2px #ffca5080,0 8px 15px #0007}
 .discard-pile{display:flex;align-items:center;justify-content:center;gap:0;overflow-x:auto;min-height:82px;padding:8px 12px;max-width:100%;scrollbar-width:thin}.discard-pile .playing-card{flex:0 0 37px;width:37px;height:57px;margin-left:-12px;cursor:pointer;position:relative}.discard-pile .playing-card:first-child{margin-left:0}.discard-pile .playing-card.discard-pick{outline:3px solid #ffd45f;transform:translateY(-9px);z-index:4}.playing-card.dragging{opacity:.35}.playing-card.drag-over{outline:3px dashed #ffd45f}.playing-card.back{background:repeating-linear-gradient(45deg,#15513d 0 5px,#0d382b 5px 8px);border:2px solid #e7c875;color:#ffe6a5;justify-content:center;align-items:center;font-size:20px}
 .center-info{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;padding:9px;border-block:1px solid #ffffff35;color:#f8e4b3;font-weight:800;font-size:12px}
+.pile-center{display:flex;align-items:center;justify-content:center;gap:clamp(22px,7vw,70px);min-height:130px;padding:12px 4px;flex-wrap:wrap}.stock-pile{position:relative;width:62px;height:88px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;color:#ffe5a0;overflow:visible}.stock-pile:disabled{opacity:.35}.stock-card{position:absolute;width:48px;height:68px;border-radius:7px;border:2px solid #e7c875;background:repeating-linear-gradient(45deg,#15513d 0 5px,#0d382b 5px 8px);box-shadow:3px 3px 0 #8d692f,6px 6px 0 #4f391d,0 5px 12px #0008;display:grid;place-items:center;color:#ffe5a0;font-size:22px}.stock-label{position:absolute;top:76px;white-space:nowrap;font-size:11px;font-weight:900}.stock-pile:active:not(:disabled) .stock-card{transform:translateY(3px)}
 .actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:14px 0}
 button{border:1px solid #e8c66f;border-radius:10px;padding:11px 15px;background:linear-gradient(135deg,#ffe8a1,#c58a2b);color:#281a05;font-weight:1000;cursor:pointer}
 button.secondary{background:#211707;color:#f8e5b3;border-color:#80602b}button:disabled{opacity:.4;cursor:not-allowed}
@@ -38,7 +39,7 @@ button.secondary{background:#211707;color:#f8e5b3;border-color:#80602b}button:di
 <div class="table">
 <div class="seat"><b>🤖 NEO AI</b><div id="aiMelds" class="melds"></div><div id="aiCards" class="back-row"></div><div id="aiCount" class="small">ไพ่ 13 ใบ</div></div>
 <div class="center-info"><span id="turnInfo">เริ่มเกมใหม่เพื่อแจกไพ่</span><span>กองจั่ว: <b id="deckCount">—</b></span><span>กองทิ้ง: <b id="discardTop">—</b></span></div>
-<div class="actions"><button id="drawDeck">จั่วจากกองจั่ว</button><button id="drawDiscard" class="secondary">เก็บไพ่ที่เลือกในกองทิ้ง</button></div><div id="discardPile" class="discard-pile" aria-label="กองไพ่ทิ้ง"></div><div class="small" style="text-align:center">คลิกไพ่ในกองทิ้งเพื่อเลือกใบที่จะเก็บ • ไพ่ใบนั้นและไพ่ที่ทิ้งใหม่กว่าทั้งหมดจะเข้ามือ</div>
+<div class="pile-center"><button id="stockPile" class="stock-pile" type="button" aria-label="จั่วไพ่จากกองจั่ว"><span class="stock-card">✦</span><span class="stock-label">กองจั่ว • <b id="stockCount">—</b></span></button><div style="display:flex;flex-direction:column;align-items:center;gap:7px"><div class="small">กองทิ้ง • เลือกไพ่ที่จะเก็บ</div><div id="discardPile" class="discard-pile" aria-label="กองไพ่ทิ้ง"></div><button id="drawDiscard" class="secondary">เก็บไพ่ที่เลือก</button></div></div><div class="small" style="text-align:center">แตะกองไพ่คว่ำเพื่อจั่ว หรือแตะไพ่ในกองทิ้งเพื่อเลือกเก็บใบนั้นและไพ่ที่ทับอยู่</div>
 <div class="seat"><b>👤 คุณ</b><div id="playerMelds" class="melds"></div><div id="playerHand" class="hand"></div><div id="playerCount" class="small">ไพ่ 13 ใบ</div></div>
 <div class="actions"><button id="layMeld" class="secondary">เกิด / ลงชุดที่เลือก</button><button id="discardCard">ทิ้งไพ่ที่เลือก</button><button id="newGame" class="secondary">เริ่มเกมใหม่</button></div>
 <div id="status" class="status" role="status" aria-live="polite">กดเริ่มเกมใหม่เพื่อเริ่มเล่น</div>
@@ -66,13 +67,13 @@ function render(){
  $("aiCards").innerHTML=Array.from({length:ai.length},()=>card(null,true)).join("");
  $("playerCount").textContent="ไพ่ในมือ "+hand.length+" ใบ"+(born?" • เกิดแล้ว":" • ยังไม่เกิด");
  $("aiCount").textContent="ไพ่ในมือ "+ai.length+" ใบ"+(aiMelds.length?" • AI เกิดแล้ว":"");
- $("deckCount").textContent=deck.length;
+ $("deckCount").textContent=deck.length;$("stockCount").textContent=deck.length;
  $("discardTop").textContent=discard.length?label(discard[discard.length-1]):"—";
  $("discardPile").innerHTML=discard.map((c,i)=>'<div class="playing-card '+(red(suits[c.s])?"red ":"")+(i===discardPick?"discard-pick":"")+'" data-discard-index="'+i+'" title="เลือกเก็บตั้งแต่ '+label(c)+' เป็นต้นไป"><span class="rank">'+c.r+'</span><span class="suit">'+suits[c.s]+'</span></div>').join("");
  $("playerMelds").innerHTML=playerMelds.map(g=>'<div class="meld-group">'+g.map(c=>card(c)).join("")+'</div>').join("");
  $("aiMelds").innerHTML=aiMelds.map(g=>'<div class="small">ชุดที่ AI วางแล้ว • '+g.map(label).join(" ")+'</div>').join("");
  $("turnInfo").textContent=ended?"จบเกมแล้ว":turn==="player"?(drawn?"ถึงตาคุณ • ลงชุด/ฝาก หรือทิ้งไพ่":"ถึงตาคุณ • จั่วหรือเก็บไพ่"): "NEO AI กำลังเล่น";
- $("drawDeck").disabled=ended||turn!=="player"||drawn||!deck.length;
+ $("stockPile").disabled=ended||turn!=="player"||drawn||!deck.length;
  $("drawDiscard").disabled=ended||turn!=="player"||drawn||discardPick<0;
  $("discardCard").disabled=ended||turn!=="player"||!drawn||selected.size!==1;
  $("layMeld").disabled=ended||turn!=="player"||!drawn||selected.size<3;
@@ -110,7 +111,7 @@ function aiTurn(){
 }
 function finish(playerWin,message){ended=true;turn="none";status(message||(playerWin?"🏆 คุณชนะ!":"NEO AI ชนะ"));render();}
 function start(){deck=makeDeck();hand=deck.splice(0,11);ai=deck.splice(0,11);discard=[deck.pop()];playerMelds=[];aiMelds=[];selected.clear();turn="player";drawn=false;ended=false;born=false;pickupCardId=null;discardPick=-1;status("แจกไพ่คนละ 11 ใบ • เริ่มจากคุณ เลือกจั่วหรือเก็บจากกองทิ้ง");render();}
-$("newGame").addEventListener("click",start);$("drawDeck").addEventListener("click",drawStock);$("drawDiscard").addEventListener("click",takeDiscard);$("layMeld").addEventListener("click",lay);$("discardCard").addEventListener("click",discardOne);
+$("newGame").addEventListener("click",start);$("stockPile").addEventListener("click",drawStock);$("drawDiscard").addEventListener("click",takeDiscard);$("layMeld").addEventListener("click",lay);$("discardCard").addEventListener("click",discardOne);
 $("playerHand").addEventListener("click",e=>{const el=e.target.closest("[data-card]");if(!el||ended||turn!=="player")return;if(suppressCardClick){suppressCardClick=false;e.preventDefault();return;}const id=el.dataset.card;if(id===pickupCardId&&drawn){status("ไพ่ที่เก็บจากกองทิ้งถูกเลือกไว้สำหรับเกิดแล้ว เลือกไพ่ในมือเพิ่มอีกอย่างน้อย 2 ใบให้เข้าชุด");return;}if(selected.has(id))selected.delete(id);else selected.add(id);render();});
 // Pointer-based reordering supports touch screens as well as mouse.
 $("playerHand").addEventListener("pointerdown",e=>{
