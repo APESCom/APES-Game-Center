@@ -76,7 +76,8 @@ async function boot(){
  $("friendDirectorySearch").addEventListener("input",renderFriendDirectory);
  $("createGroupButton").addEventListener("click",createGroup);
  $("messageForm").addEventListener("submit",sendMessage);
- $("mobileBack").addEventListener("click",()=>{$("messengerLayout")?.classList.remove("chat-open");document.querySelector(".messenger-layout").classList.remove("chat-open")});
+ $("mobileBack").addEventListener("click",()=>{$("messengerChat").classList.remove("mobile-open")});
+  $("closeChatWindow").addEventListener("click",closeChatWindow);
  $("cancelReply").addEventListener("click",clearReply);
 }
 async function loadFriends(){
@@ -216,7 +217,7 @@ async function openConversation(id){
    c=state.conversations.find(x=>x.id===id)||c;
   }
  }
- state.selected=c;state.requesterHasSent=false;document.querySelector(".messenger-layout").classList.add("chat-open");
+ state.selected=c;state.requesterHasSent=false;$("messengerChat").classList.add("open");if(window.matchMedia("(max-width:800px)").matches)$("messengerChat").classList.add("mobile-open");else $("messengerChat").classList.remove("mobile-open");
  $("chatEmpty").hidden=true;$("chatActive").hidden=false;
  $("chatTitle").innerHTML=esc(conversationName(c))+(c.conversation_type==="direct"?insigniaHtml((c.members.find(m=>m.user_id!==state.user.id)||{}).user_id):"");
  const other=c.members.filter(m=>m.user_id!==state.user.id);
