@@ -108,7 +108,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <section id="gameContent" class="grid hidden">
     <aside class="panel">
       <h2>⚔️ ห้องแข่งขัน</h2>
-      <div class="wallet"><div><small>เหรียญเงินที่ใช้แข่งขันได้</small><span class="note">ต้องมีอย่างน้อย 5 Silver</span></div><strong id="silverBalance">—</strong></div>
+      <label for="currencyType" class="note" style="display:block;margin:8px 0 5px;font-weight:800">สกุลเงินสำหรับสร้างห้องและจับคู่</label>
+      <select id="currencyType" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--white);font:inherit;font-weight:800">
+        <option value="silver">Silver • 5 ต่อคน</option>
+        <option value="gold">Gold • 0.05 ต่อคน</option>
+      </select>
+      <div class="wallet"><div><small>Silver ที่ใช้แข่งขันได้</small><span class="note">เงินประกัน 5 Silver ต่อคน</span></div><strong id="silverBalance">—</strong></div>
+      <div class="wallet"><div><small>Gold ที่ใช้แข่งขันได้</small><span class="note">เงินประกัน 0.05 Gold ต่อคน</span></div><strong id="goldBalance">—</strong></div>
       <div class="actions">
         <button class="primary" id="randomButton">🎲 สุ่มคู่แข่ง / เข้าคิวอัตโนมัติ</button>
         <button class="secondary" id="createButton">＋ สร้างห้องแข่งขันเอง</button>
@@ -177,6 +183,11 @@ let pollBusy = false;
 let actionBusy = false;
 let pollTimer = null;
 let currentSilver = 0;
+let currentGold = 0;
+const selectedCurrency = () => $("currencyType")?.value === "gold" ? "gold" : "silver";
+const currencyStake = type => type === "gold" ? 0.05 : 5;
+const currencyLabel = (type, amount=currencyStake(type)) => Number(amount).toLocaleString("th-TH",{maximumFractionDigits:2})+" "+(type==="gold"?"Gold":"Silver");
+const selectedBalance = () => selectedCurrency()==="gold" ? currentGold : currentSilver;
 let presenceRefreshTimer = null;
 let onlineRefreshBusy = false;
 
@@ -227,6 +238,13 @@ function showMessage(message, kind = "") {
 function formatCoins(value) {
   return Number(value || 0).toLocaleString("th-TH");
 }
+function updateCurrencyCopy(){
+  const type=selectedCurrency(),stake=currencyStake(type);
+  $("randomButton").textContent="🎲 สุ่มคู่แข่ง / เข้าคิว • "+currencyLabel(type,stake);
+  $("createButton").textContent="＋ สร้างห้อง • "+currencyLabel(type,stake);
+  $("createButton").disabled=Boolean(currentMatch&&["waiting","active"].includes(currentMatch.status))||selectedBalance()<stake;
+  $("randomButton").disabled=Boolean(currentMatch&&["waiting","active"].includes(currentMatch.status))||selectedBalance()<stake;
+}
 async function api(action, data = {}) {
   const { data: result, error } = await client.functions.invoke("apes-othello", {
     body: { action, ...data }
@@ -240,7 +258,9 @@ async function api(action, data = {}) {
       }
     } catch (_) {}
     const errors = {
-      insufficient_silver: "เหรียญเงินไม่พอ ต้องมีอย่างน้อย 5 เหรียญ",
+      insufficient_silver: "Silver ไม่พอ ต้องมีอย่างน้อย 5 เหรียญ",
+      insufficient_currency: "ยอด "+(selectedCurrency()==="gold"?"Gold":"Silver")+" ไม่เพียงพอสำหรับห้องนี้",
+      room_currency_mismatch: "สกุลเงินที่เลือกไม่ตรงกับห้องนี้",
       invite_player_not_eligible: "สมาชิกเป้าหมายไม่มี Silver ครบ 5 เหรียญ หรือไม่พบสมาชิก",
       invite_player_busy: "คุณหรือสมาชิกเป้าหมายกำลังอยู่ในห้องแข่งขันแล้ว",
       invite_expired_or_unavailable: "คำท้านี้หมดอายุหรือถูกใช้ไปแล้ว",
@@ -383,10 +403,12 @@ function renderWaitingRooms(rows) {
     const item = document.createElement("div"); item.className = "room";
     const info = document.createElement("div");
     const name = document.createElement("strong"); name.textContent = room.player1_name + " • ฝั่งดำ";
-    const sub = document.createElement("small"); sub.textContent = "วางเงินประกัน 5 Silver • รอคู่แข่ง";
+    const currency=room.currency_type==="gold"?"gold":"silver";
+    const stake=Number(room.stake_amount??currencyStake(currency));
+    const sub = document.createElement("small"); sub.textContent = "วางเงินประกัน "+currencyLabel(currency,stake)+" • รอคู่แข่ง";
     info.append(name, sub);
     const button = document.createElement("button"); button.className = "primary"; button.textContent = "เข้าร่วม";
-    button.disabled = actionBusy || currentSilver < 5 || !!(currentMatch && ["waiting","active"].includes(currentMatch.status));
+    button.disabled = actionBusy || (currency==="gold"?currentGold<stake:currentSilver<stake) || !!(currentMatch && ["waiting","active"].includes(currentMatch.status));
     button.addEventListener("click", () => joinMatch(room.id));
     item.append(info, button); root.append(item);
   }
@@ -397,7 +419,9 @@ async function refreshLobby(quiet = false) {
   try {
     const result = await api("lobby");
     currentSilver = Number(result.silver_balance || 0);
+    currentGold = Number(result.gold_balance || 0);
     $("silverBalance").textContent = formatCoins(currentSilver);
+    $("goldBalance").textContent = formatCoins(currentGold);
     renderWaitingRooms(result.waiting_matches || []);
     const mine = result.my_match;
     if (mine) {
@@ -418,8 +442,8 @@ async function refreshLobby(quiet = false) {
       if (currentMatch && ["waiting","active"].includes(currentMatch.status)) currentMatch = null;
       if (!currentMatch || ["cancelled","expired"].includes(currentMatch.status)) currentMatch = null;
       if (!currentMatch) renderMatch();
-      $("createButton").disabled = currentSilver < 5;
-      $("randomButton").disabled = currentSilver < 5;
+      $("createButton").disabled = selectedBalance() < currencyStake(selectedCurrency());
+      $("randomButton").disabled = selectedBalance() < currencyStake(selectedCurrency());
     }
     if (!quiet) setStatus("lobbyStatus", "อัปเดตสนามแข่งขันแล้ว", "good");
   } catch (error) {
@@ -430,13 +454,13 @@ async function refreshLobby(quiet = false) {
 }
 async function randomMatchmaking() {
   if (actionBusy) return;
-  if (currentSilver < 5) { setStatus("lobbyStatus", "คุณต้องมีอย่างน้อย 5 Silver เพื่อเข้าคิว", "bad"); return; }
+  if (selectedBalance() < currencyStake(selectedCurrency())) { setStatus("lobbyStatus", "ยอด "+selectedCurrency().toUpperCase()+" ไม่พอสำหรับเดิมพัน "+currencyLabel(selectedCurrency()), "bad"); return; }
   if (currentMatch && ["waiting","active"].includes(currentMatch.status)) {
     setStatus("lobbyStatus", "คุณมีห้องหรือแมตช์ที่กำลังดำเนินอยู่แล้ว", "bad"); return;
   }
   actionBusy = true; $("randomButton").disabled = true;
   try {
-    const result = await api("quick_match");
+    const result = await api("quick_match",{currency_type:selectedCurrency()});
     const matchId = result.result.match_id;
     if (result.result.queue_action === "joined") {
       await loadMatch(matchId, true);
@@ -450,14 +474,15 @@ async function randomMatchmaking() {
   finally {
     actionBusy = false;
     await refreshLobby(true);
-    $("randomButton").disabled = currentSilver < 5 || !!(currentMatch && ["waiting","active"].includes(currentMatch.status));
+    $("randomButton").disabled = selectedBalance() < currencyStake(selectedCurrency()) || !!(currentMatch && ["waiting","active"].includes(currentMatch.status));
   }
 }
 async function createMatch() {
   if (actionBusy) return;
   actionBusy = true; $("createButton").disabled = true;
   try {
-    const result = await api("create_match");
+    if(selectedBalance()<currencyStake(selectedCurrency())){setStatus("lobbyStatus","ยอด "+selectedCurrency().toUpperCase()+" ไม่พอสำหรับเดิมพัน "+currencyLabel(selectedCurrency()),"bad");return;}
+    const result = await api("create_match",{currency_type:selectedCurrency()});
     currentMatch = { id: result.result.match_id, status: "waiting" };
     setStatus("lobbyStatus", "เปิดห้องแล้ว รอผู้เล่นอีก 1 คน", "good");
     await refreshLobby(true);
@@ -466,7 +491,8 @@ async function createMatch() {
 }
 async function joinMatch(matchId) {
   if (actionBusy) return;
-  if (!window.confirm("เข้าร่วมแมตช์นี้หรือไม่? ระบบจะกัน 5 Silver ไว้ก่อนเริ่ม ผู้แพ้เสีย 5 Silver ผู้ชนะได้คืนเงินประกัน 5 และรับ 4 จากผู้แพ้")) return;
+  const type=currentMatch?.currency_type||"silver",stake=Number(currentMatch?.stake_amount??currencyStake(type));
+  if (!window.confirm("เข้าร่วมแมตช์นี้หรือไม่? ระบบจะกัน "+currencyLabel(type,stake)+" จากกระเป๋า "+type.toUpperCase()+" ของคุณ หากชนะจะได้รับเงินประกันคืนและรับรางวัลหลังหักค่าระบบ")) return;
   actionBusy = true;
   try {
     await api("join_match", { match_id: matchId });
@@ -478,7 +504,8 @@ async function joinMatch(matchId) {
 }
 async function cancelMatch() {
   if (!currentMatch?.id || actionBusy) return;
-  if (!window.confirm("ยกเลิกห้องและรับ 5 Silver ที่กันไว้คืนหรือไม่?")) return;
+  const type=currentMatch?.currency_type||"silver",stake=Number(currentMatch?.stake_amount??currencyStake(type));
+  if (!window.confirm("ยกเลิกห้องและรับ "+currencyLabel(type,stake)+" ที่กันไว้คืนหรือไม่?")) return;
   actionBusy = true;
   try {
     await api("cancel_match", { match_id: currentMatch.id });
@@ -501,7 +528,8 @@ async function makeMove(cell) {
 }
 async function resign() {
   if (!currentMatch || actionBusy) return;
-  if (!window.confirm("ยืนยันยอมแพ้? คุณจะเสีย 5 Silver ตามกติกา")) return;
+  const type=currentMatch?.currency_type||"silver",stake=Number(currentMatch?.stake_amount??currencyStake(type));
+  if (!window.confirm("ยืนยันยอมแพ้? คุณจะเสีย "+currencyLabel(type,stake)+" ตามกติกา")) return;
   actionBusy = true;
   try {
     await api("resign", { match_id: currentMatch.id });
@@ -663,6 +691,7 @@ $("soundButton").addEventListener("click", () => {
 });
 $("createButton").addEventListener("click", createMatch);
 $("randomButton").addEventListener("click", randomMatchmaking);
+$("currencyType").addEventListener("change", () => { updateCurrencyCopy(); refreshLobby(true); });
 $("refreshButton").addEventListener("click", () => refreshLobby());
 $("stateButton").addEventListener("click", () => currentMatch?.id && loadMatch(currentMatch.id));
 $("cancelButton").addEventListener("click", cancelMatch);
