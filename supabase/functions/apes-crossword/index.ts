@@ -151,7 +151,9 @@ async function matchPayload(admin:any,match:any,userId:string){
     history:(state.history||[]).slice(-30),
     your_score:first?match.player1_score:match.player2_score,
     opponent_score:first?match.player2_score:match.player1_score,
-    winner_user_id:match.winner_user_id,finished_at:match.finished_at,last_move_at:match.last_move_at
+    winner_user_id:match.winner_user_id,finished_at:match.finished_at,last_move_at:match.last_move_at,
+    currency_type:match.currency_type || "silver",
+    stake_amount:Number(match.stake_amount ?? (match.currency_type==="gold"?0.05:5))
   };
 }
 async function getMatch(admin:any,matchId:string,userId:string){
@@ -250,7 +252,8 @@ Deno.serve(async (req:Request)=>{
     if(body.action==="quick_match"||body.action==="tournament_join_queue"){
       const tournamentId=body.action==="quick_match"?null:body.tournament_id;
       if(tournamentId!==null&&!isUuid(tournamentId))return json({error:"invalid_tournament_id"},400);
-      const {data,error}=await admin.rpc("crossword_join_queue",{p_user_id:user.id,p_tournament_id:tournamentId});
+      const currencyType=tournamentId===null?(body.currency_type==="gold"?"gold":"silver"):"silver";
+      const {data,error}=await admin.rpc("crossword_join_queue",{p_user_id:user.id,p_tournament_id:tournamentId,p_currency_type:currencyType});
       if(error){
         const m=String(error.message||"");
         const known=["invalid_player","invalid_player_profile","already_in_match","tournament_not_running","tournament_registration_required","already_waiting_in_other_queue"];
@@ -267,14 +270,14 @@ Deno.serve(async (req:Request)=>{
     }
 
     if(body.action==="queue_status"){
-      const {data:queue,error}=await admin.from("crossword_queue").select("status,match_id,tournament_id,queued_at").eq("user_id",user.id).maybeSingle();
+      const {data:queue,error}=await admin.from("crossword_queue").select("status,match_id,tournament_id,queued_at,currency_type").eq("user_id",user.id).maybeSingle();
       if(error)throw error;
       if(queue?.status==="matched"&&queue.match_id){
         const {data:match,error:matchError}=await admin.from("crossword_matches").select("*").eq("id",queue.match_id).maybeSingle();
         if(matchError)throw matchError;
         if(match)return json({ok:true,queue:{status:"matched",tournament_id:queue.tournament_id},match:await matchPayload(admin,match,user.id)});
       }
-      return json({ok:true,queue:{status:queue?.status||"idle",tournament_id:queue?.tournament_id||null,queued_at:queue?.queued_at||null}});
+      return json({ok:true,queue:{status:queue?.status||"idle",tournament_id:queue?.tournament_id||null,queued_at:queue?.queued_at||null,currency_type:queue?.currency_type||null}});
     }
 
     if(body.action==="leave_queue"){
@@ -355,6 +358,10 @@ Deno.serve(async (req:Request)=>{
         if(lockError)console.error("crossword lock cleanup failed",lockError.message);
         const {error:queueError}=await admin.from("crossword_queue").update({status:"cancelled",match_id:null,updated_at:now}).eq("match_id",match.id);
         if(queueError)console.error("crossword queue cleanup failed",queueError.message);
+        if(!updated.tournament_id){
+          const {error:settleError}=await admin.rpc("crossword_settle_online_duel",{p_match_id:updated.id});
+          if(settleError)throw settleError;
+        }
       }
       return json({ok:true,match:await matchPayload(admin,updated,user.id)});
     }
