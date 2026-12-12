@@ -79,15 +79,18 @@
   function setAvatar(url, name) {
     const isOwner = currentWebRole === "web_owner" || Boolean(currentUser?.id && APES_OWNER_USER_IDS.has(currentUser.id));
     const isExecutive = !isOwner && currentWebRole === "executive";
+    const isAuditor = !isOwner && currentWebRole === "web_auditor";
     const targets = [$("topAvatar"), $("profileAvatar"), $("composerAvatar")];
     targets.forEach(node => {
       const isOwnerTarget = isOwner && (node.id === "topAvatar" || node.id === "profileAvatar");
       const isExecutiveTarget = isExecutive && (node.id === "topAvatar" || node.id === "profileAvatar");
+      const isAuditorTarget = isAuditor && (node.id === "topAvatar" || node.id === "profileAvatar");
       node.classList.toggle("apes-owner-frame", isOwnerTarget);
       node.classList.toggle("apes-executive-frame", isExecutiveTarget);
+      node.classList.toggle("apes-auditor-frame", isAuditorTarget);
       node.classList.toggle("apes-owner-profile", isOwner && node.id === "profileAvatar");
       node.classList.toggle("apes-owner-top", isOwner && node.id === "topAvatar");
-      node.title = isOwnerTarget ? "APES OWNER" : isExecutiveTarget ? "APES EXECUTIVE" : "";
+      node.title = isOwnerTarget ? "APES OWNER" : isExecutiveTarget ? "APES EXECUTIVE" : isAuditorTarget ? "ผู้ควบคุม / ตรวจสอบ APES" : "";
       node.replaceChildren();
 
       if (url) {
@@ -104,6 +107,9 @@
 
       if (isExecutiveTarget && window.apesInsignia) {
         window.apesInsignia.decorateAvatar(node, "web_executive", { vip: currentWebRoleVip });
+      }
+      if (isAuditorTarget && window.apesInsignia) {
+        window.apesInsignia.decorateAvatar(node, "web_auditor");
       }
 
       if (node.id !== "composerAvatar" && currentUser?.id) {
@@ -162,8 +168,12 @@
     try {
       const roleResponse = await client.from("apes_web_insignias").select("role_key,assigned_by").eq("user_id", user.id);
       if (!roleResponse.error) {
-        currentWebRole = (roleResponse.data || []).some(row => row.role_key === "web_owner")
-          ? "web_owner" : (roleResponse.data || []).some(row => row.role_key === "executive") ? "executive" : null;
+        const roleRows = roleResponse.data || [];
+        currentWebRole = roleRows.some(row => row.role_key === "web_owner")
+          ? "web_owner"
+          : roleRows.some(row => row.role_key === "executive" || row.role_key === "web_executive")
+            ? "executive"
+            : roleRows.some(row => row.role_key === "web_auditor") ? "web_auditor" : null;
         currentWebRoleVip = currentWebRole === "executive" &&
           (roleResponse.data || []).some(row => row.role_key === "executive" && row.assigned_by);
       }
