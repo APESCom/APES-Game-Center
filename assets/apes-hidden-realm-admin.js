@@ -24,10 +24,10 @@
     invalid_hidden_realm_applicant_info:"กรุณากรอกชื่อ อายุอย่างน้อย 35 ปี และจุดประสงค์ให้ครบ",
     hidden_realm_applicant_info_incomplete:"ข้อมูลผู้ขอยังไม่ครบ กรุณาบันทึกชื่อ อายุ และจุดประสงค์ก่อนส่งกติกา",
     terms_acknowledgement_required:"ก่อนออกบัตร ต้องยืนยันว่าผู้ขออ่านและเข้าใจกติกาแล้ว",
-    insufficient_gold:"Gold ในกระเป๋าผู้ขอไม่เพียงพอ (ต้องมี 20 Gold)",
+    insufficient_gold:"Gold ไม่ถึงเกณฑ์ ต้องมีอย่างน้อย 100 Gold",
+    insufficient_silver:"Silver ไม่ถึงเกณฑ์ ต้องมีอย่างน้อย 1,000 Silver",
     minimum_age_35_required:"บัญชีนี้ไม่ผ่านเกณฑ์อายุ 35 ปี",
-    wallet_not_found:"ไม่พบกระเป๋า Gold ของผู้ขอ",
-    treasury_not_initialized:"ไม่พบคลังกลาง Gold"
+    wallet_not_found:"ไม่พบกระเป๋าเหรียญของผู้ขอ"
   })[message] || message || "เกิดข้อผิดพลาด";
   function button(label,cls,handler,disabled=false){
     const b=document.createElement("button");b.type="button";b.textContent=label;
@@ -52,6 +52,13 @@
       meta.textContent=(item.username?"@"+item.username+" • ":"")+"ส่งคำขอ "+new Date(item.created_at).toLocaleString("th-TH");
       badge.className="badge";badge.textContent=({requested:"รอสอบถามข้อมูล",info_collected:"ข้อมูลครบแล้ว",terms_sent:"ส่งกติกาแล้ว รอผู้ขอตอบกลับ"})[item.status]||item.status;
       title.append(name,meta);head.append(title,badge);card.append(head);
+
+      const assets=document.createElement("div");
+      assets.className="request-assets "+(item.asset_eligible?"eligible":"ineligible");
+      const goldAmount=Number(item.gold_balance||0).toLocaleString("th-TH");
+      const silverAmount=Number(item.silver_balance||0).toLocaleString("th-TH");
+      assets.textContent="ตรวจทรัพย์สินครั้งแรก • Gold "+goldAmount+" / 100 ขั้นต่ำ • Silver "+silverAmount+" / 1,000 ขั้นต่ำ • "+(item.asset_eligible?"ผ่านเกณฑ์ทั้งสองสกุล":"ยังไม่ผ่านเกณฑ์");
+      card.append(assets);
 
       const fields=document.createElement("div");fields.className="fields";
       const applicantName=field("ชื่อผู้ขอ",item.applicant_name||item.display_name||"");
@@ -83,13 +90,13 @@
         const confirmRead=document.createElement("input");confirmRead.type="checkbox";
         const confirmText=document.createElement("span");confirmText.textContent="ยืนยันว่าผู้ขออ่านและตอบรับว่าเข้าใจวัตถุประสงค์และกติกาแดนลับแลแล้ว";
         confirmWrap.append(confirmRead,confirmText);card.append(confirmWrap);
-        actions.append(button("ออกบัตรผ่าน • หัก 20 Gold","",async()=>{
-          if(!confirmRead.checked){status("กรุณายืนยันว่าผู้ขออ่านและเข้าใจแล้วก่อนออกบัตร","bad");return;}
-          if(!confirm("ยืนยันออกบัตรผ่านตลอดชีพและหัก 20 Gold จากกระเป๋าผู้ขอเข้าคลังกลางหรือไม่?"))return;
+        actions.append(button("ออกบัตรผ่าน • ตรวจทรัพย์สิน","",async()=>{
+          if(!confirmRead.checked){status("กรุณายืนยันว่าผู้ขออ่านและเข้าใจกติกาแล้วก่อนออกบัตร","bad");return;}
+          if(!confirm("ยืนยันตรวจทรัพย์สินครั้งแรกใช่หรือไม่? ต้องมี Gold อย่างน้อย 100 และ Silver อย่างน้อย 1,000 เหรียญ โดยระบบจะไม่หักเหรียญใด ๆ และบัตรที่ออกจะติดบัญชีตลอดชีพ"))return;
           try{
             const result=await call("issue_hidden_realm_pass",{p_request_id:item.id,p_confirmed_read:true});
-            status(result.already_issued?"บัญชีนี้มีบัตรผ่านอยู่แล้ว ระบบไม่ได้หัก Gold ซ้ำ":
-              "ออกบัตรผ่านสำเร็จ หัก 20 Gold และนำเข้าคลังกลางหมวดแดนลับแลแล้ว","good");
+            status(result.already_issued?"บัญชีนี้มีบัตรผ่านตลอดชีพอยู่แล้ว ไม่ตรวจซ้ำและไม่หักเหรียญ":
+              "ออกบัตรผ่านตลอดชีพสำเร็จ • Gold "+Number(result.gold_balance||0).toLocaleString("th-TH")+" • Silver "+Number(result.silver_balance||0).toLocaleString("th-TH")+" • ไม่มีการหักเหรียญ","good");
             await load();
           }catch(e){status(friendly(e.message),"bad");}
         }));
