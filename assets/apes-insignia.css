@@ -88,3 +88,9 @@
 .apes-insignia-avatar-group-finance{color:#ffe08a!important}
 .apes-insignia-avatar-group-kitchen{color:#e8edf2!important}
 .apes-insignia-avatar-group-store{color:#ffdf78!important}
+
+
+/* Pin the color on the crown element itself as well as its avatar wrapper. */
+.apes-insignia-avatar-group-owner>.apes-insignia-avatar-badge{color:#e9c45b!important}
+.apes-insignia-avatar-group-silver>.apes-insignia-avatar-badge{color:#e5ebf0!important}
+.apes-insignia-avatar-group-red>.apes-insignia-avatar-badge{color:#ff7777!important}
