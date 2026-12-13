@@ -7,7 +7,7 @@
 <meta name="description" content="APES MESSENGER — พูดคุยกับเพื่อนในชุมชน APES">
 <title>APES MESSENGER</title>
 <link rel="icon" href="assets/apes-favicon.svg?v=1" type="image/svg+xml">
-<link rel="stylesheet" href="assets/apes-messenger.css?v=29">
+<link rel="stylesheet" href="assets/apes-messenger.css?v=30">
 <script>
 const messengerParams=new URLSearchParams(location.search);
 if(messengerParams.get("realm")==="hidden")document.documentElement.classList.add("realm-messenger");
@@ -100,7 +100,7 @@ html.realm-messenger .messenger-back{display:inline-flex;background:#241a0b;bord
       <div class="reply-preview" id="replyPreview" hidden><span id="replyPreviewText"></span><button type="button" id="cancelReply" aria-label="ยกเลิกการตอบกลับ">×</button></div>
       <form class="message-composer" id="messageForm">
         <textarea id="messageInput" rows="1" maxlength="4000" placeholder="พิมพ์ข้อความ..." aria-label="พิมพ์ข้อความ"></textarea>
-        <div class="composer-bottom"><span>กด Enter เพื่อขึ้นบรรทัดใหม่</span><button type="submit" id="sendMessageButton">ส่ง <b>➤</b></button></div>
+        <div class="composer-bottom"><span>กด Enter เพื่อขึ้นบรรทัดใหม่</span><div class="composer-tool-actions"><button type="button" id="composerEmojiButton" class="composer-tool-button" aria-label="เลือกอีโมจิ" aria-expanded="false" title="อีโมจิ">😊</button><button type="button" id="composerStickerButton" class="composer-tool-button" aria-label="เลือกสติกเกอร์" aria-expanded="false" title="สติกเกอร์">▧</button><button type="submit" id="sendMessageButton">ส่ง <b>➤</b></button></div></div><section id="emojiPickerPanel" class="composer-picker" hidden aria-label="เลือกอีโมจิ"><div class="composer-picker-heading">เลือกอีโมจิ</div><div id="composerEmojiGrid" class="composer-emoji-grid"></div></section><section id="stickerPickerPanel" class="composer-picker" hidden aria-label="เลือกสติกเกอร์"><div class="composer-picker-heading">สติกเกอร์ของฉัน</div><div id="composerStickerGrid" class="composer-sticker-grid"></div></section>
       </form>
     </div>
 </section>
@@ -108,7 +108,7 @@ html.realm-messenger .messenger-back{display:inline-flex;background:#241a0b;bord
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/apes-insignia.js?v=7"></script>
 <script src="assets/apes-youtube-preview.js?v=1"></script>
-<script src="assets/apes-messenger.js?v=27"></script>
+<script src="assets/apes-messenger.js?v=28"></script>
 <script src="assets/apes-notifications.js?v=1"></script>
 <script src="assets/apes-seasonal-theme.js?v=2"></script>
 </body>
