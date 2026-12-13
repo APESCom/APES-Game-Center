@@ -7,6 +7,8 @@
     web_auditor: { label: "ผู้ควบคุม / ตรวจสอบ APES", short: "AUDIT", cls: "auditor", art: "crown" },
     group_owner: { label: "เจ้าของกลุ่ม", short: "GROUP OWNER", cls: "group-owner", art: "crown" },
     group_admin: { label: "แอดมินกลุ่ม", short: "GROUP ADMIN", cls: "group-admin", art: "shield" },
+    group_silver: { label: "ผู้บริหารกลุ่ม", short: "GROUP EXEC", cls: "group-silver", art: "crown" },
+    group_red: { label: "ผู้ดำรงตำแหน่งในกลุ่ม", short: "GROUP ROLE", cls: "group-red", art: "crown" },
     trophy_1: { label: "ถ้วยรางวัลอันดับ 1", short: "1ST", cls: "trophy-1", art: "trophy" },
     trophy_2: { label: "ถ้วยรางวัลอันดับ 2", short: "2ND", cls: "trophy-2", art: "trophy" },
     trophy_3: { label: "ถ้วยรางวัลอันดับ 3", short: "3RD", cls: "trophy-3", art: "trophy" }
@@ -33,6 +35,12 @@
       add("path", { d: "M7 23h18v3H7z", fill: "currentColor" });
       if (kind === "web_owner" || kind === "group_owner") {
         add("path", { d: "m16 12 3 3-3 4-3-4 3-3Z", fill: "#087b49", stroke: "#06492e", "stroke-width": ".8" });
+      } else if (kind === "group_silver") {
+        add("path", { d: "m16 11 4 4-4 5-4-5 4-4Z", fill: "#e7edf2", stroke: "#8795a1", "stroke-width": ".8" });
+        add("path", { d: "m16 12 2 3-2 3v-6Z", fill: "#ffffff" });
+      } else if (kind === "group_red") {
+        add("path", { d: "m16 11 4 4-4 5-4-5 4-4Z", fill: "#f04444", stroke: "#9d2020", "stroke-width": ".8" });
+        add("path", { d: "m16 12 2 3-2 3v-6Z", fill: "#ffd8d8" });
       } else {
         add("path", { d: "m16 11 4 4-4 5-4-5 4-4Z", fill: "#39a9e8", stroke: "#15547d", "stroke-width": ".8" });
         add("path", { d: "m16 12 2 3-2 3v-6Z", fill: "#d9f3ff" });
