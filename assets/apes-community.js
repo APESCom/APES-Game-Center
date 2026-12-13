@@ -973,6 +973,101 @@
     return box;
   }
 
+  function renderSpecialGroupRoles(group, members, profiles, roles, isOwner) {
+    const box = el("section", "community-management-panel apes-special-role-manager");
+    const heading = el("div", "community-management-heading");
+    heading.append(el("h3", "", "👑 จัดการตำแหน่งผู้นำ"));
+    box.append(heading);
+    box.append(el("p", "community-note",
+      isOwner
+        ? "มงกุฏทองแต่งตั้งและปลดมงกุฏเงินหรือแดงได้"
+        : "มงกุฏเงินแต่งตั้งและปลดมงกุฏเงินระดับเดียวกันหรือมงกุฏแดงได้"));
+    const form = el("form", "apes-special-role-form");
+    const memberSelect = el("select", "community-setting-select");
+    memberSelect.required = true;
+    memberSelect.append(el("option", "", "เลือกสมาชิก"));
+    memberSelect.options[0].value = "";
+    members.filter(row => row.user_id !== user?.id && row.user_id !== group.created_by)
+      .forEach(row => {
+        const option = el("option", "", profileLabel(row.user_id, profiles));
+        option.value = row.user_id;
+        const existing = roles.find(role => role.user_id === row.user_id);
+        if (existing) option.textContent += " · " + existing.position_title;
+        memberSelect.append(option);
+      });
+    const tierSelect = el("select", "community-setting-select");
+    [["red","มงกุฏแดง — ผู้ดำรงตำแหน่ง"],["silver","มงกุฏเงิน — ผู้บริหาร / แอดมิน"]]
+      .forEach(([value,label]) => {
+        const option = el("option", "", label); option.value = value; tierSelect.append(option);
+      });
+    if (isOwner) tierSelect.value = "red";
+    const titleInput = el("input", "apes-special-role-title");
+    titleInput.type = "text";
+    titleInput.maxLength = 80;
+    titleInput.required = true;
+    titleInput.placeholder = "ชื่อตำแหน่ง เช่น ผู้ใหญ่บ้าน / อสม. / ฝ่ายการเงิน";
+    const save = el("button", "community-primary-button", "แต่งตั้งตำแหน่ง");
+    save.type = "submit";
+    form.append(memberSelect, tierSelect, titleInput, save);
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const targetId = memberSelect.value;
+      const positionTitle = titleInput.value.trim();
+      if (!targetId || positionTitle.length < 2) {
+        notify("เลือกสมาชิกและกรอกชื่อตำแหน่งอย่างน้อย 2 ตัวอักษร");
+        return;
+      }
+      save.disabled = true;
+      save.textContent = "กำลังบันทึก...";
+      const current = roles.find(row => row.user_id === targetId);
+      if (current) {
+        const removed = await client.from("apes_special_group_roles").delete()
+          .eq("group_id", group.id).eq("user_id", targetId);
+        if (removed.error) {
+          notify("เปลี่ยนตำแหน่งไม่สำเร็จ: " + removed.error.message);
+          save.disabled = false; save.textContent = "แต่งตั้งตำแหน่ง";
+          return;
+        }
+      }
+      const { error } = await client.from("apes_special_group_roles").insert({
+        group_id: group.id, user_id: targetId, crown_tier: tierSelect.value,
+        position_title: positionTitle, appointed_by: user.id
+      });
+      if (error) notify("แต่งตั้งไม่สำเร็จ: " + error.message);
+      else notify("แต่งตั้ง " + positionTitle + " เรียบร้อยแล้ว");
+      await loadGroup(group.id);
+    });
+    box.append(form);
+    const list = el("div", "apes-special-role-list");
+    if (!roles.length) list.append(el("p", "community-empty", "ยังไม่มีการแต่งตั้งตำแหน่งในกลุ่ม"));
+    roles.forEach(role => {
+      const row = el("div", "apes-special-role-row");
+      const crown = role.crown_tier === "silver" ? "👑" : "👑";
+      const tierName = role.crown_tier === "silver" ? "มงกุฏเงิน" : "มงกุฏแดง";
+      row.append(el("span", "apes-special-role-crown " + role.crown_tier, crown));
+      const copy = el("div", "community-person-copy");
+      copy.append(el("strong", "", role.position_title),
+        el("small", "", profileLabel(role.user_id, profiles) + " · " + tierName));
+      row.append(copy);
+      if (role.user_id !== user?.id) {
+        const remove = actionButton("ปลดตำแหน่ง", "remove-special-role", "community-danger-button");
+        remove.addEventListener("click", async () => {
+          if (!window.confirm("ต้องการปลด " + role.position_title + " หรือไม่?")) return;
+          remove.disabled = true;
+          const { error } = await client.from("apes_special_group_roles").delete()
+            .eq("group_id", group.id).eq("user_id", role.user_id);
+          if (error) notify("ปลดตำแหน่งไม่สำเร็จ: " + error.message);
+          else notify("ปลดตำแหน่งแล้ว");
+          await loadGroup(group.id);
+        });
+        row.append(remove);
+      }
+      list.append(row);
+    });
+    box.append(list);
+    return box;
+  }
+
   function renderMembers(group, members, profiles, ownMembership, isOwner, specialGroup = false, specialRoles = []) {
     const box = el("section", "community-management-panel");
     const head = el("div", "community-management-heading");
