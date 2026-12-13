@@ -1834,3 +1834,21 @@ body.apes-special-group-standalone .apes-announcement-readonly{
   .apes-group-registry-row{grid-template-columns:43px minmax(0,1fr);gap:7px}
   .apes-group-registry-status{grid-column:2;justify-self:start}
 }
+
+/* Village resident roster */
+.apes-village-residents-wrap{margin-top:14px}
+.apes-village-residents-panel{gap:12px}
+.apes-village-resident-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;border:1px solid #e3ebe5;border-radius:12px;background:#f8fbf8}
+.apes-village-resident-form>strong{grid-column:1/-1;color:#26372b;font-size:14px}
+.apes-village-resident-field{display:grid;gap:5px;color:#3e5044;font-size:12px;font-weight:800}
+.apes-village-resident-field input{width:100%;min-width:0;min-height:40px;padding:9px 10px;border:1px solid #d4ddd7;border-radius:9px;background:#fff;color:#202820;font:inherit;font-size:13px}
+.apes-village-resident-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.apes-village-resident-row{grid-template-columns:minmax(70px,auto) minmax(0,1fr) auto}
+.apes-village-resident-row-actions{display:flex;gap:6px;align-items:center}
+.apes-village-resident-row-actions button{min-height:32px;padding:5px 10px;font-size:11px}
+@media(max-width:650px){
+  .apes-village-resident-form{grid-template-columns:1fr}
+  .apes-village-resident-form>strong,.apes-village-resident-actions{grid-column:1}
+  .apes-village-resident-row{grid-template-columns:minmax(60px,auto) minmax(0,1fr)}
+  .apes-village-resident-row-actions{grid-column:2}
+}
