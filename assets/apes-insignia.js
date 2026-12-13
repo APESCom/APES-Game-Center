@@ -140,7 +140,14 @@
     }
     bindTooltip(badge, tooltipMessage);
     const icon = svgFor(normalizedRoleKey);
-    if (iconColor) icon.style.setProperty("color", iconColor, "important");
+    if (iconColor) {
+      icon.style.setProperty("color", iconColor, "important");
+      // Freeze currentColor into literal SVG paint values. Global text-color
+      // rules must never be able to turn a role crown black.
+      icon.querySelectorAll('[fill="currentColor"]').forEach(shape => shape.setAttribute("fill", iconColor));
+      icon.querySelectorAll('[stroke="currentColor"]').forEach(shape => shape.setAttribute("stroke", iconColor));
+      icon.dataset.apesIconColor = iconColor;
+    }
     badge.append(icon, document.createElement("span"));
     badge.lastChild.className = "apes-insignia-label";
     badge.lastChild.textContent = def.short;
