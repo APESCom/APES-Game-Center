@@ -1532,7 +1532,8 @@
         return;
       }
       const saved = response.data;
-      if (editingId) {
+      const wasEditing = Boolean(editingId);
+      if (wasEditing) {
         const index = residentRows.findIndex(row => row.id === editingId);
         if (index >= 0) residentRows[index] = saved;
       } else {
@@ -1544,7 +1545,7 @@
       resetEditor();
       updateCount();
       drawRows();
-      notify(editingId ? "แก้ไขข้อมูลเรียบร้อยแล้ว" : "เพิ่มรายชื่อเรียบร้อยแล้ว");
+      notify(wasEditing ? "แก้ไขข้อมูลเรียบร้อยแล้ว" : "เพิ่มรายชื่อเรียบร้อยแล้ว");
       save.disabled = false;
       save.textContent = "บันทึกรายชื่อ";
     });
