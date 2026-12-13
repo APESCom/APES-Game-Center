@@ -90,6 +90,7 @@ function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=
 function injectStyles(){if(document.getElementById("apesCrownWardrobeStyles"))return;const s=el("style");s.id="apesCrownWardrobeStyles";s.textContent=[
 ".apes-crown-switcher{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:6px 10px;border:1px solid rgba(224,190,111,.65);border-radius:10px;background:linear-gradient(145deg,#332711,#171108);color:#f8e8b8;font:800 12px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap}",
 ".apes-crown-switcher svg{width:25px;height:18px;display:block;overflow:visible;filter:drop-shadow(0 1px 2px #0009)}.apes-crown-switcher:hover{filter:brightness(1.12)}",
+".apes-crown-switcher-host{display:flex;justify-content:center;align-items:center;min-height:36px;margin:0 auto 8px;padding:0 6px}.apes-crown-switcher-host .apes-crown-switcher{max-width:100%}",
 ".apes-crown-dialog{width:min(460px,calc(100vw - 28px));max-width:460px;padding:0;border:1px solid #8b713e;border-radius:20px;background:linear-gradient(150deg,#1b2119,#0c100d);color:#f7f2e5;box-shadow:0 22px 70px #000c}",
 ".apes-crown-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}.apes-crown-dialog-inner{padding:20px}",
 ".apes-crown-dialog h2{margin:0;color:#f3d58e;font:900 22px/1.3 system-ui,sans-serif}.apes-crown-dialog p{margin:8px 0 16px;color:#c9d1c8;font:13px/1.7 system-ui,sans-serif}",
@@ -162,8 +163,17 @@ function ensureSwitcher(){
   switcher=el("button","apes-crown-switcher");
   switcher.type="button";
   switcher.addEventListener("click",openWardrobe);
-  const area=ZONE==="sticker-shop"?document.querySelector(".market-links"):document.querySelector(".profile-image-actions");
-  if(area)area.append(switcher);
+  if(ZONE==="sticker-shop"){
+    const area=document.querySelector(".market-links");
+    if(area)area.append(switcher);
+  }else{
+    const area=document.querySelector(".profile-image-actions");
+    if(area){
+      const host=el("div","apes-crown-switcher-host");
+      area.insertAdjacentElement("afterend",host);
+      host.append(switcher);
+    }
+  }
   updateSwitcher();
 }
 function activate(userId){
