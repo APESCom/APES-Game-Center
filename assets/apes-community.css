@@ -1852,3 +1852,6 @@ body.apes-special-group-standalone .apes-announcement-readonly{
   .apes-village-resident-row{grid-template-columns:minmax(60px,auto) minmax(0,1fr)}
   .apes-village-resident-row-actions{grid-column:2}
 }
+
+.apes-village-resident-load-error{padding:10px 12px;border:1px solid #eccb8b;border-radius:9px;background:#fff8e9;color:#805500;font-size:12px;line-height:1.6}
+.apes-village-resident-field input:disabled{background:#f3f5f3;color:#7b847e;cursor:not-allowed}
