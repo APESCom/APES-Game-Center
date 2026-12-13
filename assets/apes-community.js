@@ -247,50 +247,52 @@
     }
     const group = groupResponse.data;
     let membership = null, joinRequest = null;
-    if (user?.id) {
-      const [memberResponse, requestResponse] = await Promise.all([
-        client.from("community_group_members").select("group_id,user_id,role,joined_at")
-          .eq("group_id", groupId).eq("user_id", user.id).maybeSingle(),
-        client.from("community_group_join_requests").select("status,created_at")
-          .eq("group_id", groupId).eq("user_id", user.id).maybeSingle()
-      ]);
-      membership = memberResponse.data || null;
-      joinRequest = requestResponse.data || null;
-    }
+    const [memberResponse, requestResponse, specialTemplateResponse] = await Promise.all([
+      user?.id
+        ? client.from("community_group_members").select("group_id,user_id,role,joined_at")
+            .eq("group_id", groupId).eq("user_id", user.id).maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
+      user?.id
+        ? client.from("community_group_join_requests").select("status,created_at")
+            .eq("group_id", groupId).eq("user_id", user.id).maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
+      client.from("apes_special_group_templates").select("group_id,template_key")
+        .eq("group_id", groupId).maybeSingle()
+    ]);
+    membership = memberResponse.data || null;
+    joinRequest = requestResponse.data || null;
     if (requestId !== loadSequence) return;
+    const manager = isManager(group, membership);
+    const isMember = Boolean(membership);
+    const specialGroup = !specialTemplateResponse.error && specialTemplateResponse.data?.template_key === "village_leadership";
     const canViewGroupAssets = group.privacy === "public" && group.visibility === "visible" ||
       Boolean(membership) || group.created_by === user?.id;
     const groupAssetPaths = canViewGroupAssets
       ? [group.cover_image_path, group.avatar_image_path].filter(Boolean)
       : [];
-    if (groupAssetPaths.length) {
-      const assetResponse = await client.storage.from("apes-group-assets").createSignedUrls(groupAssetPaths, 3600);
-      if (assetResponse.error) {
-        console.warn("Could not sign APES group images:", assetResponse.error);
-      } else {
-        const urls = new Map((assetResponse.data || []).map(item => [item.path, item.signedUrl]));
-        group.cover_image_url = urls.get(group.cover_image_path) || "";
-        group.avatar_image_url = urls.get(group.avatar_image_path) || "";
-      }
+    const [assetResponse, specialRoleResponse] = await Promise.all([
+      groupAssetPaths.length
+        ? client.storage.from("apes-group-assets").createSignedUrls(groupAssetPaths, 3600)
+        : Promise.resolve({ data: [], error: null }),
+      specialGroup
+        ? client.from("apes_special_group_roles").select("user_id,crown_tier,position_title,appointed_by,created_at").eq("group_id", groupId)
+        : Promise.resolve({ data: [], error: null })
+    ]);
+    if (assetResponse.error) console.warn("Could not sign APES group images:", assetResponse.error);
+    else {
+      const urls = new Map((assetResponse.data || []).map(item => [item.path, item.signedUrl]));
+      group.cover_image_url = urls.get(group.cover_image_path) || "";
+      group.avatar_image_url = urls.get(group.avatar_image_path) || "";
     }
     if (requestId !== loadSequence) return;
-    const manager = isManager(group, membership);
-    const isMember = Boolean(membership);
-    const specialTemplateResponse = await client.from("apes_special_group_templates")
-      .select("group_id,template_key").eq("group_id", groupId).maybeSingle();
-    const specialGroup = !specialTemplateResponse.error && specialTemplateResponse.data?.template_key === "village_leadership";
-    const specialRoleResponse = specialGroup
-      ? await client.from("apes_special_group_roles").select("user_id,crown_tier,position_title,appointed_by,created_at").eq("group_id", groupId)
-      : { data: [], error: null };
     const specialRoles = specialRoleResponse.data || [];
     const mySpecialRole = specialRoles.find(row => row.user_id === user?.id) || null;
     const specialManager = Boolean(user && (group.created_by === user.id || mySpecialRole?.crown_tier === "silver"));
-    const roleAuditResponse = specialGroup && specialManager
-      ? await client.from("apes_special_group_role_audit")
+    const roleAuditPromise = specialGroup && specialManager
+      ? client.from("apes_special_group_role_audit")
           .select("target_user_id,action,crown_tier,position_title,actor_id,occurred_at")
           .eq("group_id", groupId).order("occurred_at", { ascending: false }).limit(30)
-      : { data: [], error: null };
-    const roleAudit = roleAuditResponse.data || [];
+      : Promise.resolve({ data: [], error: null });
     const canPublishSpecialAnnouncement = Boolean(specialGroup && user &&
       (group.created_by === user.id || ["silver","red"].includes(mySpecialRole?.crown_tier)) &&
       (!group.require_post_approval || manager));
@@ -299,17 +301,18 @@
       .select("id,group_id,author_id,body,status,scheduled_at,is_pinned,created_at,updated_at")
       .eq("group_id", groupId);
     if (groupId !== TAKA_KLA_GROUP_ID) postQuery = postQuery.order("is_pinned", { ascending: false });
-    const postResponse = await postQuery.order("created_at", { ascending: false }).limit(60);
-    if (postResponse.error) {
-      console.warn("APES group posts:", postResponse.error);
-    } else {
-      posts = postResponse.data || [];
-    }
+    const [postResponse, announcementResponse, roleAuditResponse] = await Promise.all([
+      postQuery.order("created_at", { ascending: false }).limit(60),
+      specialGroup
+        ? client.from("apes_special_group_announcements").select("post_id,position_title,announced_by,created_at")
+            .eq("group_id", groupId).order("created_at", { ascending: false })
+        : Promise.resolve({ data: [], error: null }),
+      roleAuditPromise
+    ]);
+    if (postResponse.error) console.warn("APES group posts:", postResponse.error);
+    else posts = postResponse.data || [];
     if (requestId !== loadSequence) return;
     if (specialGroup) {
-      const announcementResponse = await client.from("apes_special_group_announcements")
-        .select("post_id,position_title,announced_by,created_at")
-        .eq("group_id", groupId).order("created_at", { ascending: false });
       if (announcementResponse.error) console.warn("APES special group announcements:", announcementResponse.error);
       else {
         announcements = announcementResponse.data || [];
@@ -323,6 +326,7 @@
         }
       }
     }
+    const roleAudit = roleAuditResponse.data || [];
     const publishedIds = posts.filter(post => post.status === "published").map(post => post.id);
     const tasks = [];
     if (isMember || group.created_by === user?.id) {
@@ -938,9 +942,24 @@
       announcementWindow.setAttribute("aria-label", "ประกาศ");
       const announcementHeader = el("header", "apes-announcement-window-header");
       const announcementTitle = el("strong", "", "📢 ประกาศ");
-      announcementHeader.append(announcementTitle,
-        el("small", "", announcements.length + " รายการ"));
+      const announcementHeaderMeta = el("small", "", announcements.length + " รายการ");
+      const announcementMinimize = actionButton("ย่อ", "minimize-announcements", "apes-announcement-minimize");
+      announcementMinimize.type = "button";
       const announcementList = el("div", "apes-announcement-window-list");
+      const announcementStateKey = "apes-announcement-minimized:" + group.id;
+      const applyAnnouncementMinimized = minimized => {
+        announcementWindow.classList.toggle("is-minimized", minimized);
+        announcementMinimize.textContent = minimized ? "ขยาย" : "ย่อ";
+        announcementMinimize.setAttribute("aria-expanded", minimized ? "false" : "true");
+        try { localStorage.setItem(announcementStateKey, minimized ? "1" : "0"); } catch (_) {}
+      };
+      let announcementMinimized = false;
+      try { announcementMinimized = localStorage.getItem(announcementStateKey) === "1"; } catch (_) {}
+      announcementMinimize.addEventListener("click", () => {
+        applyAnnouncementMinimized(!announcementWindow.classList.contains("is-minimized"));
+      });
+      announcementHeader.append(announcementTitle, announcementHeaderMeta, announcementMinimize);
+      applyAnnouncementMinimized(announcementMinimized);
       announcements.forEach(row => {
         const post = posts.find(item => item.id === row.post_id && item.status === "published");
         if (!post) return;
@@ -1531,7 +1550,10 @@
       } else {
         contentPanel.append(actions);
       }
-      if (manager) {
+      const canManagePin = profiles.isSpecialGroup
+        ? Boolean(user && (group.created_by === user.id || profiles.groupRoles?.get(user.id) === "group_silver"))
+        : manager;
+      if (canManagePin) {
         const pin = actionButton(post.is_pinned ? "📌 เลิกปักหมุด" : "📌 ปักหมุด",
           "pin", "community-pin-button");
         pin.addEventListener("click", () => togglePin(post.id, !post.is_pinned, pin));
