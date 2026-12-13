@@ -9,6 +9,11 @@
     group_admin: { label: "แอดมินกลุ่ม", short: "GROUP ADMIN", cls: "group-admin", art: "shield" },
     group_silver: { label: "ผู้บริหารกลุ่ม", short: "GROUP EXEC", cls: "group-silver", art: "crown" },
     group_red: { label: "ผู้ได้รับแต่งตั้ง", short: "GROUP ROLE", cls: "group-red", art: "crown" },
+    group_aso: { label: "อสม.", short: "อสม.", cls: "group-aso", art: "cap" },
+    group_chorb: { label: "ชรบ.", short: "ชรบ.", cls: "group-chorb", art: "cap" },
+    group_finance: { label: "การเงิน", short: "การเงิน", cls: "group-finance", art: "coin" },
+    group_kitchen: { label: "โรงครัว", short: "โรงครัว", cls: "group-kitchen", art: "key" },
+    group_store: { label: "คลังพัสดุ", short: "คลังพัสดุ", cls: "group-store", art: "key" },
     trophy_1: { label: "ถ้วยรางวัลอันดับ 1", short: "1ST", cls: "trophy-1", art: "trophy" },
     trophy_2: { label: "ถ้วยรางวัลอันดับ 2", short: "2ND", cls: "trophy-2", art: "trophy" },
     trophy_3: { label: "ถ้วยรางวัลอันดับ 3", short: "3RD", cls: "trophy-3", art: "trophy" }
@@ -41,6 +46,23 @@
       } else if (kind === "group_red") {
         add("path", { d: "m16 11 4 4-4 5-4-5 4-4Z", fill: "#f04444", stroke: "#9d2020", "stroke-width": ".8" });
         add("path", { d: "m16 12 2 3-2 3v-6Z", fill: "#ffd8d8" });
+      } else if (kind === "group_aso") {
+        add("path", { d: "M5 15h22l-2 7H7l-2-7Z", fill: "#d93636", stroke: "#8e2020", "stroke-width": "1" });
+        add("path", { d: "M7 17h18l-.8 2H7.8L7 17Z", fill: "#fff" });
+        add("path", { d: "M12 5h8v9h-8z", fill: "#fff", stroke: "#b8b8b8", "stroke-width": ".8" });
+        add("path", { d: "M16 7v5M13.5 9.5h5", stroke: "#d93636", "stroke-width": "1.8", "stroke-linecap": "round" });
+      } else if (kind === "group_chorb") {
+        add("path", { d: "M5 15 8 7h16l3 8-3 7H8l-3-7Z", fill: "#2469c8", stroke: "#16447f", "stroke-width": "1" });
+        add("path", { d: "M14 8h4v3h-4z", fill: "#ffd84d", stroke: "#b38a14", "stroke-width": ".6" });
+      } else if (kind === "group_finance") {
+        add("circle", { cx: "16", cy: "15", r: "7", fill: "#e8bd3d", stroke: "#9a7415", "stroke-width": "1" });
+        add("path", { d: "M9 14 3 10l2 7 4 1M23 14l6-4-2 7-4 1M16 10v10M13 13h6M13 17h6", fill: "none", stroke: "#fff1b0", "stroke-width": "1.2", "stroke-linecap": "round" });
+      } else if (kind === "group_kitchen" || kind === "group_store") {
+        const goldKey = kind === "group_store";
+        const keyColor = goldKey ? "#e9bd3b" : "#d7e0e8";
+        const keyStroke = goldKey ? "#8e6913" : "#667582";
+        add("circle", { cx: "10", cy: "10", r: "5", fill: "none", stroke: keyColor, "stroke-width": "3" });
+        add("path", { d: "M14 14 27 24h-5v-4h-4v-4l-4-2Z", fill: keyColor, stroke: keyStroke, "stroke-width": "1", "stroke-linejoin": "round" });
       } else {
         add("path", { d: "m16 11 4 4-4 5-4-5 4-4Z", fill: "#39a9e8", stroke: "#15547d", "stroke-width": ".8" });
         add("path", { d: "m16 12 2 3-2 3v-6Z", fill: "#d9f3ff" });
@@ -90,8 +112,9 @@
         String(profile?.groupPositionTitle || "").trim();
       let groupRoleText = customGroupTitle || roleText;
       if (suffixParts.includes("VIP") && !groupRoleText.includes("VIP")) groupRoleText += " · VIP";
-      tooltipMessage = (occupation ? "อาชีพ: " + occupation + "\n" : "") +
-        "ผู้นำกลุ่ม: " + groupRoleText;
+      const defaultGroupTitles = { group_owner: "ผู้นำกลุ่ม", group_silver: "ผู้ช่วย", group_red: "แอดมิน" };
+      const directTitle = customGroupTitle || defaultGroupTitles[normalizedRoleKey] || roleText;
+      tooltipMessage = (occupation ? "อาชีพ: " + occupation + "\n" : "") + directTitle;
     } else {
       tooltipMessage = (occupation ? "อาชีพ: " + occupation + "\n" : "") + roleText;
     }
