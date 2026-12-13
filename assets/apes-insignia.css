@@ -65,3 +65,9 @@
 .apes-feed-avatar.apes-owner-avatar-inline>img,
 .community-person-avatar.apes-owner-avatar-inline>img,
 .community-comment-avatar.apes-owner-avatar-inline>img{border-radius:50%!important}
+
+.apes-insignia-group-aso{color:#fff;background:rgba(112,22,28,.94)}
+.apes-insignia-group-chorb{color:#ffe16a;background:rgba(24,65,125,.94)}
+.apes-insignia-group-finance{color:#ffe08a;background:rgba(94,68,13,.94)}
+.apes-insignia-group-kitchen{color:#e8edf2;background:rgba(48,60,72,.94)}
+.apes-insignia-group-store{color:#ffdf78;background:rgba(90,65,12,.94)}
