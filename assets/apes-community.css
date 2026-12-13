@@ -1006,3 +1006,15 @@ body.apes-one-home .social-count-chip:hover{
   color:#eafff1!important;box-shadow:0 3px 12px rgba(35,115,70,.10)!important;
 }
 body.apes-one-home .messenger-top-link span{border-color:#102b1d!important}
+
+
+/* TAKA KLA GROUP — persistent pinned announcements */
+.community-pinned-announcement-dock{position:sticky;top:10px;z-index:30;display:grid;gap:8px;padding:12px;border:1px solid #e5c66c;border-radius:14px;background:rgba(255,250,231,.97);box-shadow:0 8px 24px rgba(54,39,8,.16);backdrop-filter:blur(10px)}
+.community-pinned-announcement-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#74520a;font-size:13px;font-weight:900}
+.community-pinned-announcement-heading small{color:#8a7445;font-size:10px;font-weight:700}
+.community-pinned-announcement-items{display:grid;gap:6px;max-height:30vh;overflow:auto}
+.community-pinned-announcement-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-width:0;padding:8px 10px;border:1px solid #eadba9;border-radius:9px;background:#fff!important;color:#30270f!important;text-align:left;cursor:pointer}
+.community-pinned-announcement-text{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;color:#30270f!important;font-size:12px;font-weight:800}
+.community-pinned-announcement-item small{flex:0 0 auto;color:#8a7445!important;font-size:10px}
+.community-pinned-announcement-item:hover{background:#fff8df!important;border-color:#d5b34c}
+@media(max-width:600px){.community-pinned-announcement-dock{top:6px;padding:9px;border-radius:11px}.community-pinned-announcement-heading{font-size:12px}.community-pinned-announcement-items{max-height:24vh}.community-pinned-announcement-item{padding:8px}}
