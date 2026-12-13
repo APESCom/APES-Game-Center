@@ -13,6 +13,7 @@
   let loadSequence = 0;
   let profileName = "สมาชิก APES";
   const GROUP_IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
+  const TAKA_KLA_GROUP_ID = "7e3a9065-123d-446f-a35d-df27d6c7e237";
 
   function bangkokNowValue() {
     const parts = new Intl.DateTimeFormat("en-CA", {
@@ -792,7 +793,7 @@
       composer.append(textarea, composerTools, imageInput, videoInput, previewGrid, scheduleLabel, footer);
       composer.addEventListener("submit", event => {
         event.preventDefault();
-        createGroupPost(group.id, textarea.value, selectedMedia, submit, scheduleInput);
+        createGroupPost(group.id, textarea.value, selectedMedia, submit, scheduleInput, manager);
       });
       feed.append(composer);
     } else if (member && !group.allow_member_posts && !manager) {
@@ -801,6 +802,29 @@
       feed.append(el("p", "community-note", "เข้าร่วมกลุ่มก่อน เพื่อโพสต์ แสดงความคิดเห็น และกดถูกใจ"));
     }
     const postList = el("div", "community-post-list");
+    const pinnedPosts = group.id === TAKA_KLA_GROUP_ID
+      ? posts.filter(post => post.status === "published" && post.is_pinned)
+      : [];
+    if (pinnedPosts.length) {
+      const announcementDock = el("section", "community-pinned-announcement-dock");
+      announcementDock.setAttribute("aria-label", "ประกาศสำคัญที่ปักหมุด");
+      const dockHeading = el("div", "community-pinned-announcement-heading");
+      dockHeading.append(el("span", "", "📌 ประกาศสำคัญ"), el("small", "", "จากผู้สร้างและแอดมินกลุ่ม"));
+      const dockItems = el("div", "community-pinned-announcement-items");
+      pinnedPosts.forEach(post => {
+        const item = actionButton("", "open-pinned-announcement", "community-pinned-announcement-item");
+        const title = String(post.body || "ประกาศจากผู้ดูแลกลุ่ม").replace(/\s+/g, " ").trim();
+        item.append(el("span", "community-pinned-announcement-text", title || "ประกาศจากผู้ดูแลกลุ่ม"));
+        item.append(el("small", "", shortDate(post.created_at)));
+        item.addEventListener("click", () => {
+          const target = postList.querySelector('[data-post-id="' + post.id + '"]');
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+        dockItems.append(item);
+      });
+      announcementDock.append(dockHeading, dockItems);
+      feed.append(announcementDock);
+    }
     if (postError) {
       postList.append(el("p", "community-empty", "โหลดโพสต์ไม่สำเร็จ: " + postError.message));
     } else if (!posts.length) {
@@ -1620,7 +1644,7 @@
     }
   }
 
-  async function createGroupPost(groupId, body, mediaItems, button, scheduleInput) {
+  async function createGroupPost(groupId, body, mediaItems, button, scheduleInput, autoPinForManager = false) {
     const content = String(body || "").trim();
     const attachments = Array.isArray(mediaItems) ? mediaItems : [];
     if (!user || (!content && !attachments.length)) {
@@ -1689,6 +1713,15 @@
         }
       }
       const hasVideo = attachments.some(item => item.kind === "video");
+      if (groupId === TAKA_KLA_GROUP_ID && autoPinForManager && !scheduledAt && post.status === "published") {
+        const { error: pinError } = await client.rpc("set_community_group_post_pinned", {
+          p_post_id: postId, p_pinned: true
+        });
+        if (pinError) {
+          console.warn("Could not automatically pin Taka Kla group manager post:", pinError);
+          notify("เผยแพร่โพสต์แล้ว แต่ปักหมุดอัตโนมัติไม่สำเร็จ: " + pinError.message);
+        }
+      }
       notify(scheduledAt
         ? "บันทึกโพสต์แล้ว จะเผยแพร่ตามเวลาที่ตั้งไว้" + (post.status === "pending" ? " หลังผู้ดูแลอนุมัติ" : "")
         : post.status === "pending" ? "ส่งโพสต์เข้าคิวรอผู้ดูแลอนุมัติแล้ว"
