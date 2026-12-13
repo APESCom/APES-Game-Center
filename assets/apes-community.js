@@ -735,24 +735,26 @@
       videoInput.multiple = true;
       videoInput.hidden = true;
       const composerTools = el("div", "community-composer-tools");
+      const attachmentActions = el("div", "community-composer-attachment-actions");
       const attachButton = actionButton("📷 แนบรูปภาพ", "attach-image", "community-soft-button");
       const attachVideoButton = actionButton("🎬 แนบวิดีโอ", "attach-video", "community-soft-button");
       attachButton.addEventListener("click", () => imageInput.click());
       attachVideoButton.addEventListener("click", () => videoInput.click());
-      composerTools.append(
-        attachButton,
-        attachVideoButton,
-        el("small", "", "รวมสูงสุด 5 ไฟล์ · ภาพไม่เกิน 5 MB · วิดีโอ 1 คลิป ไม่เกิน 50 MB / 60 วินาที · MP4 / WebM")
-      );
+      attachmentActions.append(attachButton, attachVideoButton);
+      const attachmentHint = el("small", "community-composer-hint",
+        "แนบได้สูงสุด 5 ไฟล์ · รูปไม่เกิน 5 MB · วิดีโอ 1 คลิป ไม่เกิน 50 MB / 60 วินาที (MP4 / WebM)");
+      composerTools.append(attachmentActions, attachmentHint);
       let announcementToggle = null;
       if (canPublishSpecialAnnouncement) {
+        const announcementRow = el("div", "community-composer-announcement-row");
         const announcementLabel = el("label", "apes-special-announcement-toggle", "📢 เผยแพร่เป็นประกาศจากเหล่าผู้นำ");
         announcementToggle = el("input");
         announcementToggle.type = "checkbox";
         announcementToggle.dataset.positionTitle = owner ? "เจ้าของกลุ่ม" :
           (specialRoles.find(row => row.user_id === user?.id)?.position_title || "ผู้บริหารกลุ่ม");
         announcementLabel.prepend(announcementToggle);
-        composerTools.append(announcementLabel);
+        announcementRow.append(announcementLabel);
+        composerTools.append(announcementRow);
       }
       const previewGrid = el("div", "community-image-preview-grid");
       const refreshMediaPreviews = () => {
