@@ -3,6 +3,8 @@
 const SUPABASE_URL="https://kjnhcsyknsmaxvhylzup.supabase.co";
 const SUPABASE_KEY="sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+window.apesSupabaseClient=db;
+const APES_OWNER_USER_ID="619d5c69-c170-485b-917e-3fbdab96db39";
 const $=id=>document.getElementById(id);
 const state={user:null,friends:[],conversations:[],selected:null,messages:[],reactions:new Map(),profiles:new Map(),members:new Map(),insignias:{web:new Map(),trophies:new Map()},channel:null,replyTo:null,contextMessageId:null,toastTimer:null,messagePressTimer:null,messagePressPoint:null,longPressOpened:false,composerPopup:null,stickerItems:[]};
 const toast=message=>{const n=$("messengerToast");n.textContent=message;n.classList.add("show");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>n.classList.remove("show"),2600)};
@@ -13,7 +15,7 @@ const shortTime=value=>{const d=new Date(value),now=new Date();if(d.toDateString
 const profile=id=>state.profiles.get(id)||{id,display_name:"สมาชิก APES",avatar_url:null};
 function insigniaHtml(userId){
   const roles=[];
-  const isOwner=Boolean(window.apesIsOwnerIdentity?.(userId));
+  const isOwner=String(userId||"")===APES_OWNER_USER_ID;
   const web=isOwner?null:state.insignias.web.get(userId);
   if(web)roles.push(web);
   roles.push(...(state.insignias.trophies.get(userId)||[]));
@@ -37,6 +39,7 @@ async function boot(){
  const {data,error}=await db.auth.getUser();
  if(error||!data.user){location.href="login.html?next=messenger.html";return}
  state.user=data.user;
+ try{await window.apesCrownWardrobe?.ready;}catch(error){console.warn("Crown status settings unavailable:",error)}
  const {error:syncError}=await db.rpc("apes_sync_friend_message_requests");
  if(syncError)console.warn("Friend message request sync:",syncError);
  await loadFriends();
