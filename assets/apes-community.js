@@ -262,7 +262,7 @@
     membership = memberResponse.data || null;
     joinRequest = requestResponse.data || null;
     if (requestId !== loadSequence) return;
-    let manager = isManager(group, membership);
+    const manager = isManager(group, membership);
     const isMember = Boolean(membership);
     const specialGroup = !specialTemplateResponse.error && specialTemplateResponse.data?.template_key === "village_leadership";
     const canViewGroupAssets = group.privacy === "public" && group.visibility === "visible" ||
@@ -287,7 +287,6 @@
     const mySpecialRole = specialRoles.find(row => row.user_id === user?.id) || null;
     const specialManager = Boolean(user && (group.created_by === user.id ||
       mySpecialRole?.crown_tier === "silver" || membership?.role === "moderator"));
-    manager = manager || specialManager;
     const roleAuditPromise = specialManager
       ? client.from("apes_special_group_role_audit")
           .select("target_user_id,action,crown_tier,position_title,actor_id,occurred_at")
@@ -459,7 +458,7 @@
   function renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postError, specialGroup = false, specialRoles = [], specialManager = false, canPublishSpecialAnnouncement = false, announcements = [], roleAudit = []) {
     detail.replaceChildren();
     detail.classList.toggle("community-special-group-active", Boolean(specialGroup));
-    const manager = isManager(group, membership) || specialManager;
+    const manager = isManager(group, membership);
     const owner = Boolean(user && group.created_by === user.id);
     const member = Boolean(membership);
     const canPost = (member || owner) && (group.allow_member_posts || manager);
@@ -1550,7 +1549,7 @@
       } else {
         contentPanel.append(actions);
       }
-      const canManagePin = manager;
+      const canManagePin = Boolean(manager || profiles.groupRoles?.get(user?.id) === "group_silver");
       if (canManagePin) {
         const pin = actionButton(post.is_pinned ? "📌 เลิกปักหมุด" : "📌 ปักหมุด",
           "pin", "community-pin-button");
