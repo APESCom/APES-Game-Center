@@ -116,10 +116,10 @@ function decorateAvatar(node,userId,profile,zoneOverride){
   node.append(crown);
   if(node.id==="profileAvatar"||node.classList.contains("apes-view-avatar")){
     const label=el("span","apes-owner-title",status);
-    label.style.color=p.highlight;
-    label.style.letterSpacing="0.35px";
-    label.style.fontSize=status.length>15?"8px":"9px";
-    label.style.textShadow="0 1px 3px rgba(0,0,0,.9)";
+    label.style.setProperty("color",p.highlight,"important");
+    label.style.setProperty("letter-spacing","0.35px","important");
+    label.style.setProperty("font-size",status.length>15?"8px":"9px","important");
+    label.style.setProperty("text-shadow","0 1px 3px rgba(0,0,0,.9)","important");
     node.append(label);
   }
 }
