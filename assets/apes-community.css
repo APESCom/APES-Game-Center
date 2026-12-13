@@ -1679,9 +1679,9 @@ body.apes-special-group-standalone .apes-announcement-readonly{
 
 /* Special-group announcement panel anchored to the APES center column. */
 .community-special-group-active .apes-announcement-window{
-  position:fixed!important;right:auto;bottom:18px!important;z-index:950!important;
-  display:flex;flex-direction:column;width:min(410px,calc(100vw - 36px));
-  height:min(470px,58vh);min-height:270px;overflow:hidden;
+  position:fixed!important;right:auto;bottom:auto!important;z-index:950!important;
+  display:flex;flex-direction:column;width:min(620px,calc(100vw - 36px));
+  height:min(310px,38vh);min-height:240px;overflow:hidden;
   border:1px solid rgba(222,177,58,.7);border-radius:18px;background:#fffdf4;color:#263126;
   box-shadow:0 16px 48px rgba(0,0,0,.26)
 }
@@ -1730,4 +1730,70 @@ body.apes-special-group-standalone .apes-announcement-readonly{
   .community-special-group-active .apes-announcement-compose{padding:8px;gap:6px}
   .community-special-group-active .apes-announcement-compose textarea{min-height:46px}
   .community-special-group-active .apes-announcement-send{min-height:35px;padding:7px 10px}
+}
+
+
+/* Improve contrast, compact top panel, image uploads and emoji tools. */
+.community-special-group-active .apes-announcement-window-header{
+  background:#f3cf67!important;color:#201600!important;
+  border-bottom:1px solid #b68b26!important
+}
+.community-special-group-active .apes-announcement-window-header strong,
+.community-special-group-active .apes-announcement-window-header small{color:#201600!important}
+.community-special-group-active .apes-announcement-window-list{background:#fffdf6}
+.community-special-group-active .apes-announcement-message-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:8px
+}
+.community-special-group-active .apes-announcement-delete{
+  border:1px solid #e4b7b7;border-radius:7px;padding:4px 8px;
+  background:#fff;color:#9a2525;font-size:10px;font-weight:800;cursor:pointer
+}
+.community-special-group-active .apes-announcement-media{
+  display:flex;flex-wrap:wrap;gap:7px;margin-top:8px
+}
+.community-special-group-active .apes-announcement-image{
+  display:block;width:min(180px,45%);max-height:130px;object-fit:cover;
+  border-radius:9px;border:1px solid #e5d8b2
+}
+.community-special-group-active .apes-announcement-compose{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto;
+  align-items:end;gap:7px;padding:8px!important
+}
+.community-special-group-active .apes-announcement-compose textarea{
+  grid-column:1/-1;min-height:48px!important;max-height:78px!important;
+  color:#171717!important;background:#fff!important;font-size:12px
+}
+.community-special-group-active .apes-announcement-compose-tools{
+  display:flex;align-items:center;gap:6px
+}
+.community-special-group-active .apes-announcement-image-button,
+.community-special-group-active .apes-announcement-emoji-toggle{
+  min-height:30px;padding:5px 9px;border:1px solid #d8c68f;border-radius:8px;
+  background:#fff;color:#28200b;font-size:11px;font-weight:800;cursor:pointer
+}
+.community-special-group-active .apes-announcement-send{
+  grid-column:2;grid-row:2;min-height:32px;padding:6px 12px
+}
+.community-special-group-active .apes-announcement-emoji-area{grid-column:1/-1;position:relative}
+.community-special-group-active .apes-announcement-emoji-picker{
+  display:flex;flex-wrap:wrap;gap:4px;padding:7px;background:#fff;
+  border:1px solid #e1d4ac;border-radius:9px
+}
+.community-special-group-active .apes-announcement-emoji-picker[hidden]{display:none!important}
+.community-special-group-active .apes-announcement-emoji{
+  min-width:30px;min-height:30px;border:0;border-radius:6px;background:#fff8e5;
+  font-size:18px;cursor:pointer
+}
+.community-special-group-active .apes-announcement-image-preview{
+  grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap
+}
+.community-special-group-active .apes-announcement-image-thumb img{
+  width:42px;height:42px;object-fit:cover;border-radius:6px
+}
+.community-special-group-active .apes-announcement-readonly{color:#28200b!important}
+@media(max-width:760px){
+  .community-special-group-active .apes-announcement-window{
+    height:min(280px,34vh);min-height:220px
+  }
+  .community-special-group-active .apes-announcement-compose{grid-template-columns:minmax(0,1fr) auto}
 }
