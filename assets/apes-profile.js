@@ -535,8 +535,10 @@
       } else cover.append(el("span", "", "APES COMMUNITY"));
       const info = el("div", "apes-view-profile-info");
       const avatarNode = avatar(profile.avatar_url, name, "apes-view-avatar");
+      const isCrownWardrobeOwner = Boolean(window.apesIsOwnerIdentity?.(userId) || window.apesCrownWardrobe?.isOwner?.(userId));
       window.apesDecorateGraduationAvatar?.(avatarNode, userId);
       window.apesDecorateCareerAvatar?.(avatarNode, profile);
+      if (isCrownWardrobeOwner) window.apesDecorateOwnerAvatar?.(avatarNode, userId, profile);
       if (profile.avatar_url) {
         const img = avatarNode.querySelector("img");
         img.dataset.apesPhoto = "1"; img.dataset.src = profile.avatar_url; img.dataset.alt = "รูปโปรไฟล์ " + name;
@@ -549,10 +551,10 @@
         : { web: new Map(), trophies: new Map() };
       const profileBadges = [];
       const profileWebRole = insignias.web.get(userId);
-      if (profileWebRole) profileBadges.push({ role_key: profileWebRole, vip: insignias.vip?.has(userId) });
+      if (profileWebRole && !isCrownWardrobeOwner) profileBadges.push({ role_key: profileWebRole, vip: insignias.vip?.has(userId) });
       profileBadges.push(...(insignias.trophies.get(userId) || []));
       window.apesInsignia?.appendBadges(profileHeading, profileBadges);
-      if (profileWebRole) window.apesInsignia?.decorateAvatar(avatarNode, profileWebRole, { ...profile, vip: insignias.vip?.has(userId) });
+      if (profileWebRole && !isCrownWardrobeOwner) window.apesInsignia?.decorateAvatar(avatarNode, profileWebRole, { ...profile, vip: insignias.vip?.has(userId) });
       title.append(profileHeading, el("small", "", profile.username ? "@" + profile.username : "สมาชิก APES"));
       info.append(avatarNode, title);
       const stats = el("div", "apes-view-stats");
