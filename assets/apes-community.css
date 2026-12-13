@@ -1410,3 +1410,148 @@ body.apes-special-group-standalone .community-composer-footer .community-primary
   body.apes-special-group-standalone .apes-schedule-field{width:100%;justify-content:space-between}
   body.apes-special-group-standalone .apes-schedule-input{width:auto!important;flex:1 1 130px}
 }
+
+
+/* Recovery: standalone special groups use normal document scrolling.
+   The previous fixed-height nested grid clipped the group panels because tabs
+   are nested inside .community-group-tab-content, not direct children of detail. */
+html:has(body.apes-special-group-standalone){
+  height:auto!important;
+  min-height:100%!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+body.apes-special-group-standalone{
+  height:auto!important;
+  min-height:100vh!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+body.apes-special-group-standalone .creator-recruit-banner{display:none!important}
+body.apes-special-group-standalone .page-grid{
+  display:block!important;
+  width:min(1180px,calc(100% - 32px))!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  margin:0 auto 32px!important;
+  padding:0!important;
+}
+body.apes-special-group-standalone .page-grid>.main-column,
+body.apes-special-group-standalone #view-groups{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+body.apes-special-group-standalone #communityGroupDetail{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  padding:0!important;
+  margin:0!important;
+}
+body.apes-special-group-standalone .community-standalone-toolbar{
+  position:sticky!important;
+  top:0!important;
+  z-index:80!important;
+  margin:0 0 12px!important;
+}
+body.apes-special-group-standalone .community-group-bookmark-bar{
+  position:static!important;
+  top:auto!important;
+  z-index:1!important;
+  margin:10px 0!important;
+}
+body.apes-special-group-standalone .community-group-tab-content{
+  display:block!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+body.apes-special-group-standalone .community-group-tab-panel:not([hidden]){
+  display:block!important;
+  grid-row:auto!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  padding:0 0 22px!important;
+}
+body.apes-special-group-standalone .community-post-composer{
+  gap:7px;
+  padding:10px;
+}
+body.apes-special-group-standalone .community-post-composer textarea{
+  min-height:58px;
+  max-height:110px;
+  padding:8px 10px;
+}
+body.apes-special-group-standalone .community-composer-tools{
+  display:flex!important;
+  align-items:center!important;
+  flex-wrap:wrap!important;
+  gap:6px 8px!important;
+}
+body.apes-special-group-standalone .community-composer-attachment-actions{
+  display:flex!important;
+  flex:0 0 auto;
+  gap:6px;
+}
+body.apes-special-group-standalone .community-composer-attachment-actions .community-soft-button{
+  min-width:0;
+  min-height:31px;
+  padding:6px 10px;
+  font-size:10px;
+}
+body.apes-special-group-standalone .community-composer-hint{font-size:9px}
+body.apes-special-group-standalone .community-composer-announcement-row .apes-special-announcement-toggle{
+  padding:6px 9px;
+  font-size:10px;
+}
+body.apes-special-group-standalone .apes-schedule-field{
+  display:inline-flex!important;
+  width:max-content;
+  max-width:100%;
+  align-items:center!important;
+  flex-direction:row!important;
+  gap:8px;
+  margin:0!important;
+  padding:6px 9px;
+}
+body.apes-special-group-standalone .apes-schedule-input{
+  width:190px!important;
+  max-width:100%;
+  min-height:31px;
+  flex:0 1 190px;
+  padding:5px 7px;
+  font-size:11px;
+}
+body.apes-special-group-standalone .community-composer-footer{
+  display:flex!important;
+  align-items:center!important;
+  flex-direction:row!important;
+  justify-content:space-between;
+}
+body.apes-special-group-standalone .community-composer-footer .community-primary-button{
+  width:auto!important;
+  min-width:90px;
+  min-height:32px;
+}
+@media(max-width:600px){
+  body.apes-special-group-standalone .page-grid{width:100%!important;margin:0 auto 24px!important}
+  body.apes-special-group-standalone #communityGroupDetail{padding:0 9px!important}
+  body.apes-special-group-standalone .community-group-cover{height:125px}
+  body.apes-special-group-standalone .community-group-identity{padding:9px 12px 11px}
+  body.apes-special-group-standalone .community-group-bookmark-tab{min-height:35px;padding:6px 8px}
+  body.apes-special-group-standalone .apes-schedule-field{width:100%;justify-content:space-between}
+  body.apes-special-group-standalone .apes-schedule-input{width:auto!important;flex:1 1 130px}
+}
