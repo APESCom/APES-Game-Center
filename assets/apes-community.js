@@ -959,11 +959,19 @@
           const mediaGrid = el("div", "apes-announcement-media");
           mediaItems.forEach(media => {
             if (String(media.mime_type || "").startsWith("image/")) {
+              const imageButton = el("button", "apes-announcement-image-open");
+              imageButton.type = "button";
+              imageButton.setAttribute("aria-label", "คลิกเพื่อดูรูปภาพประกาศขนาดใหญ่");
               const image = el("img", "apes-announcement-image");
               image.src = media.signedUrl;
               image.alt = "รูปภาพประกาศ";
               image.loading = "lazy";
-              mediaGrid.append(image);
+              imageButton.append(image);
+              imageButton.addEventListener("click", () => {
+                if (window.apesShowFeedImage) window.apesShowFeedImage(media.signedUrl, image.alt);
+                else window.open(media.signedUrl, "_blank", "noopener");
+              });
+              mediaGrid.append(imageButton);
             }
           });
           if (mediaGrid.childNodes.length) item.append(mediaGrid);
