@@ -1512,14 +1512,20 @@
     window.apesDecorateOwnerAvatar?.(commentAvatar, comment.author_id, profiles.careers?.get(comment.author_id));
     window.apesDecorateCareerAvatar?.(commentAvatar, profiles.careers?.get(comment.author_id));
     const commentWebRole = profiles.webRoles?.get(comment.author_id);
-    if (commentWebRole) window.apesInsignia?.decorateAvatar(commentAvatar, commentWebRole, { ...(profiles.careers?.get(comment.author_id) || {}), vip: profiles.webVip?.has(comment.author_id) });
+    if (profiles.isSpecialGroup && profiles.groupRoles?.has(comment.author_id)) window.apesInsignia?.decorateAvatar(commentAvatar, profiles.groupRoles.get(comment.author_id), profiles.careers?.get(comment.author_id));
+    else if (commentWebRole) window.apesInsignia?.decorateAvatar(commentAvatar, commentWebRole, { ...(profiles.careers?.get(comment.author_id) || {}), vip: profiles.webVip?.has(comment.author_id) });
     row.append(commentAvatar);
     const body = el("div", "community-comment-body");
     const commentAuthor = el("b", "", profileLabel(comment.author_id, profiles));
     commentAuthor.dataset.apesProfileId = comment.author_id; commentAuthor.classList.add("apes-profile-clickable");
     const commentBadges = [];
     if (!commentWebRole && (comment.author_id === group.created_by || profiles.groupRoles?.get(comment.author_id) === "group_owner")) commentBadges.push("group_owner");
-    else if (profiles.groupRoles?.get(comment.author_id) === "group_admin") commentBadges.push("group_admin");
+    else if (profiles.groupRoles?.has(comment.author_id)) {
+      const roleKey = profiles.groupRoles.get(comment.author_id);
+      commentBadges.push(profiles.groupPositionTitles?.has(comment.author_id)
+        ? { role_key: roleKey, competition_key: profiles.groupPositionTitles.get(comment.author_id) }
+        : roleKey);
+    }
     commentBadges.push(...(profiles.trophies?.get(comment.author_id) || []));
     const commentCareer = profiles.careers?.get(comment.author_id);
     window.apesInsignia?.appendBadges(commentAuthor, commentBadges, commentCareer);
