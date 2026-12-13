@@ -11,7 +11,15 @@ const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;
 const timeLabel=value=>{const d=new Date(value);if(!Number.isFinite(d.getTime()))return"";return d.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"})};
 const shortTime=value=>{const d=new Date(value),now=new Date();if(d.toDateString()===now.toDateString())return timeLabel(value);return d.toLocaleDateString("th-TH",{day:"numeric",month:"short"})};
 const profile=id=>state.profiles.get(id)||{id,display_name:"สมาชิก APES",avatar_url:null};
-function insigniaHtml(userId){const roles=[];const web=state.insignias.web.get(userId);if(web)roles.push(web);roles.push(...(state.insignias.trophies.get(userId)||[]));return window.apesInsignia?.htmlBadges(roles)||"";}
+function insigniaHtml(userId){
+  const roles=[];
+  const isOwner=Boolean(window.apesIsOwnerIdentity?.(userId));
+  const web=isOwner?null:state.insignias.web.get(userId);
+  if(web)roles.push(web);
+  roles.push(...(state.insignias.trophies.get(userId)||[]));
+  const selectedOwnerStatus=window.apesCrownWardrobe?.htmlStatusBadgeForUser?.(userId,"apes-one")||"";
+  return selectedOwnerStatus+(window.apesInsignia?.htmlBadges(roles)||"");
+}
 async function refreshInsignias(){if(!window.apesInsignia)return;state.insignias=await window.apesInsignia.loadForUsers(db,[...state.profiles.keys()]);}
 function syncVisibleViewport(){
  const height=window.visualViewport?.height||window.innerHeight;
