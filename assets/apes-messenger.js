@@ -354,7 +354,7 @@ function initMessageInteractions(){
   if(!bubble||event.pointerType!=="touch"||event.target.closest("[data-reaction-trigger]"))return;
   state.messagePressPoint={x:event.clientX,y:event.clientY};
   clearTimeout(state.messagePressTimer);
-  state.messagePressTimer=setTimeout(()=>{state.longPressOpened=true;openMessageContextMenu(bubble.dataset.messageBubble,bubble)},520);
+  state.messagePressTimer=setTimeout(()=>{state.longPressOpened=true;openMessageContextMenu(bubble.dataset.messageBubble,bubble);setTimeout(()=>{state.longPressOpened=false},900)},520);
  });
  list.addEventListener("pointermove",event=>{
   if(!state.messagePressPoint)return;
