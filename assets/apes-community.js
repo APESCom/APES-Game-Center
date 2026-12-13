@@ -738,7 +738,7 @@
     membersTab.setAttribute("aria-selected", "false");
     bookmarkBar.append(postsTab, membersTab);
     let adminTab = null;
-    if (owner || specialManager) {
+    if (owner || specialManager || canManageVillageRegistry) {
       adminTab = actionButton("⚙ จัดการกลุ่ม", "tab-admin", "community-group-bookmark-tab community-admin-tab");
       adminTab.dataset.groupTab = "admin";
       adminTab.setAttribute("role", "tab");
