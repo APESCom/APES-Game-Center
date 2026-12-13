@@ -114,7 +114,14 @@ function decorateAvatar(node,userId,profile,zoneOverride){
   if(window.apesInsignia?.bindTooltip)window.apesInsignia.bindTooltip(crown,status);
   else{crown.title=status;crown.setAttribute("aria-label",status);crown.dataset.apesTooltip=status;}
   node.append(crown);
-  if(node.id==="profileAvatar"||node.classList.contains("apes-view-avatar"))node.append(el("span","apes-owner-title",status));
+  if(node.id==="profileAvatar"||node.classList.contains("apes-view-avatar")){
+    const label=el("span","apes-owner-title",status);
+    label.style.color=p.highlight;
+    label.style.letterSpacing="0.35px";
+    label.style.fontSize=status.length>15?"8px":"9px";
+    label.style.textShadow="0 1px 3px rgba(0,0,0,.9)";
+    node.append(label);
+  }
 }
 function updateSwitcher(){if(!switcher)return;const p=selectedPreset(ZONE);switcher.innerHTML=svgMarkup(p,"apes-crown-switcher-art")+'<span>'+displayLabel(p)+'</span>';switcher.title="มงกุฎปัจจุบัน: "+displayLabel(p)+" · คลิกเพื่อเปลี่ยน";switcher.setAttribute("aria-label",switcher.title);}
 function refresh(){document.querySelectorAll(".apes-owner-frame").forEach(n=>decorateAvatar(n,OWNER_ID,undefined,n.dataset.apesCrownZone||ZONE));updateSwitcher();}
