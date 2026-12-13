@@ -263,6 +263,12 @@
     const specialRoles = specialRoleResponse.data || [];
     const mySpecialRole = specialRoles.find(row => row.user_id === user?.id) || null;
     const specialManager = Boolean(user && (group.created_by === user.id || mySpecialRole?.crown_tier === "silver"));
+    const roleAuditResponse = specialGroup && specialManager
+      ? await client.from("apes_special_group_role_audit")
+          .select("target_user_id,action,crown_tier,position_title,actor_id,occurred_at")
+          .eq("group_id", groupId).order("occurred_at", { ascending: false }).limit(30)
+      : { data: [], error: null };
+    const roleAudit = roleAuditResponse.data || [];
     const canPublishSpecialAnnouncement = Boolean(specialGroup && user &&
       (group.created_by === user.id || ["silver","red"].includes(mySpecialRole?.crown_tier)) &&
       (!group.require_post_approval || manager));
@@ -352,6 +358,7 @@
     comments.forEach(row => userIds.add(row.author_id));
     pendingRequests.forEach(row => userIds.add(row.user_id));
     specialRoles.forEach(row => userIds.add(row.user_id));
+    roleAudit.forEach(row => { userIds.add(row.target_user_id); if (row.actor_id) userIds.add(row.actor_id); });
     announcements.forEach(row => userIds.add(row.announced_by));
     if (user?.id) userIds.add(user.id);
     if (userIds.size) {
@@ -378,7 +385,9 @@
       });
     }
     profiles.groupPositionTitles = new Map();
+    profiles.isSpecialGroup = specialGroup;
     if (specialGroup) {
+      profiles.groupRoles.set(group.created_by, "group_owner");
       specialRoles.forEach(row => {
         profiles.groupRoles.set(row.user_id, row.crown_tier === "silver" ? "group_silver" : "group_red");
         profiles.groupPositionTitles.set(row.user_id, row.position_title);
@@ -391,7 +400,7 @@
     profiles.webVip = insignias.vip;
     profiles.trophies = insignias.trophies;
     if (requestId !== loadSequence) return;
-    renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postResponse.error, specialGroup, specialRoles, specialManager, canPublishSpecialAnnouncement, announcements);
+    renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postResponse.error, specialGroup, specialRoles, specialManager, canPublishSpecialAnnouncement, announcements, roleAudit);
     const sharedPostId = new URLSearchParams(location.hash.replace(/^#/, "")).get("post");
     if (sharedPostId) {
       const target = Array.from(detail.querySelectorAll("[data-post-id]"))
@@ -406,7 +415,7 @@
     detail.append(back, el("p", "community-empty", message));
   }
 
-  function renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postError, specialGroup = false, specialRoles = [], specialManager = false, canPublishSpecialAnnouncement = false, announcements = []) {
+  function renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postError, specialGroup = false, specialRoles = [], specialManager = false, canPublishSpecialAnnouncement = false, announcements = [], roleAudit = []) {
     detail.replaceChildren();
     const manager = isManager(group, membership);
     const owner = Boolean(user && group.created_by === user.id);
@@ -903,7 +912,7 @@
       adminPanel.hidden = true;
       if (owner) adminPanel.append(renderSettings(group));
       if (specialGroup && specialManager) {
-        adminPanel.append(renderSpecialGroupRoles(group, members, profiles, specialRoles, owner));
+        adminPanel.append(renderSpecialGroupRoles(group, members, profiles, specialRoles, owner, roleAudit));
       }
       if (manager && pendingRequests.length) {
         adminPanel.append(renderJoinRequests(group, pendingRequests, profiles));
@@ -973,7 +982,7 @@
     return box;
   }
 
-  function renderSpecialGroupRoles(group, members, profiles, roles, isOwner) {
+  function renderSpecialGroupRoles(group, members, profiles, roles, isOwner, roleAudit = []) {
     const box = el("section", "community-management-panel apes-special-role-manager");
     const heading = el("div", "community-management-heading");
     heading.append(el("h3", "", "👑 จัดการตำแหน่งผู้นำ"));
@@ -1065,6 +1074,20 @@
       list.append(row);
     });
     box.append(list);
+    if (roleAudit.length) {
+      const auditHeading = el("h4", "apes-special-role-audit-heading", "ประวัติการแต่งตั้งและปลดตำแหน่ง");
+      const auditList = el("div", "apes-special-role-audit-list");
+      roleAudit.forEach(entry => {
+        const row = el("div", "apes-special-role-audit-row");
+        const actionText = entry.action === "appointed" ? "แต่งตั้ง" : "ปลดตำแหน่ง";
+        const tierText = entry.crown_tier === "silver" ? "มงกุฏเงิน" : "มงกุฏแดง";
+        row.append(el("span", "", actionText + " " + entry.position_title + " (" + tierText + ")"));
+        row.append(el("small", "", profileLabel(entry.target_user_id, profiles) + " · โดย " +
+          profileLabel(entry.actor_id, profiles) + " · " + shortDate(entry.occurred_at)));
+        auditList.append(row);
+      });
+      box.append(auditHeading, auditList);
+    }
     return box;
   }
 
@@ -1080,14 +1103,14 @@
       window.apesDecorateCareerAvatar?.(memberAvatar, profiles.careers?.get(member.user_id));
       const memberWebRole = profiles.webRoles?.get(member.user_id);
       const memberGroupRole = specialGroup ? profiles.groupRoles?.get(member.user_id) : null;
-      if (memberWebRole) window.apesInsignia?.decorateAvatar(memberAvatar, memberWebRole, { ...(profiles.careers?.get(member.user_id) || {}), vip: profiles.webVip?.has(member.user_id) });
-      else if (memberGroupRole) window.apesInsignia?.decorateAvatar(memberAvatar, memberGroupRole, profiles.careers?.get(member.user_id));
+      if (specialGroup && memberGroupRole) window.apesInsignia?.decorateAvatar(memberAvatar, memberGroupRole, profiles.careers?.get(member.user_id));
+      else if (memberWebRole) window.apesInsignia?.decorateAvatar(memberAvatar, memberWebRole, { ...(profiles.careers?.get(member.user_id) || {}), vip: profiles.webVip?.has(member.user_id) });
       row.append(memberAvatar);
       const copy = el("div", "community-person-copy");
       copy.dataset.apesProfileId = member.user_id; copy.classList.add("apes-profile-clickable");
       const memberName = el("b", "", profileLabel(member.user_id, profiles));
       const memberBadges = [];
-      if (!memberWebRole && profiles.groupRoles?.has(member.user_id)) {
+      if ((specialGroup || !memberWebRole) && profiles.groupRoles?.has(member.user_id)) {
         const groupRoleKey = profiles.groupRoles.get(member.user_id);
         memberBadges.push(specialGroup && profiles.groupPositionTitles?.has(member.user_id)
           ? { role_key: groupRoleKey, competition_key: profiles.groupPositionTitles.get(member.user_id) }
@@ -1131,7 +1154,8 @@
     window.apesDecorateOwnerAvatar?.(avatar, post.author_id, careerProfile);
     window.apesDecorateCareerAvatar?.(avatar, careerProfile);
     const authorWebRole = profiles.webRoles?.get(post.author_id);
-    if (authorWebRole) window.apesInsignia?.decorateAvatar(avatar, authorWebRole, { ...(careerProfile || {}), vip: profiles.webVip?.has(post.author_id) });
+    if (profiles.isSpecialGroup && profiles.groupRoles?.has(post.author_id)) window.apesInsignia?.decorateAvatar(avatar, profiles.groupRoles.get(post.author_id), careerProfile);
+    else if (authorWebRole) window.apesInsignia?.decorateAvatar(avatar, authorWebRole, { ...(careerProfile || {}), vip: profiles.webVip?.has(post.author_id) });
     else if (profiles.groupRoles?.has(post.author_id)) window.apesInsignia?.decorateAvatar(avatar, profiles.groupRoles.get(post.author_id), careerProfile);
     const author = el("div", "community-person-copy");
     author.dataset.apesProfileId = post.author_id; author.classList.add("apes-profile-clickable");
