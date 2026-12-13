@@ -2016,19 +2016,21 @@
     if (!window.confirm("ต้องการลบประกาศนี้ใช่หรือไม่?")) return;
     button.disabled = true;
     try {
+      const { data: mediaRows, error: mediaReadError } = await client.from("community_group_post_media")
+        .select("id,object_path").eq("post_id", post.id).eq("group_id", groupId);
+      if (mediaReadError) throw mediaReadError;
       const { error: announcementError } = await client.from("apes_special_group_announcements")
         .delete().eq("group_id", groupId).eq("post_id", announcement.post_id);
       if (announcementError) throw announcementError;
-      const { error: postError } = await client.from("community_group_posts").delete().eq("id", post.id).eq("group_id", groupId);
-      if (postError) throw postError;
-      const { data: mediaRows, error: mediaReadError } = await client.from("community_group_post_media")
-        .select("id,object_path").eq("post_id", post.id).eq("group_id", groupId);
-      if (mediaReadError) console.warn("Could not list deleted announcement media:", mediaReadError);
       if (mediaRows?.length) {
-        await client.from("community_group_post_media").delete().eq("post_id", post.id).eq("group_id", groupId);
+        const { error: mediaDeleteError } = await client.from("community_group_post_media").delete()
+          .eq("post_id", post.id).eq("group_id", groupId);
+        if (mediaDeleteError) throw mediaDeleteError;
         const { error: storageError } = await client.storage.from("apes-group-media").remove(mediaRows.map(row => row.object_path));
         if (storageError) console.warn("Could not remove announcement image files:", storageError);
       }
+      const { error: postError } = await client.from("community_group_posts").delete().eq("id", post.id).eq("group_id", groupId);
+      if (postError) throw postError;
       notify("ลบประกาศแล้ว");
       await loadGroup(groupId);
     } catch (error) {
