@@ -1271,3 +1271,142 @@ body.apes-special-group-standalone .community-group-detail{width:100%;max-width:
   .community-standalone-brand{font-size:12px}
   .community-standalone-home{font-size:11px;padding:8px 10px}
 }
+
+
+/* Special-group standalone: keep the group identity fixed and scroll only its active content panel. */
+html:has(body.apes-special-group-standalone),
+body.apes-special-group-standalone{
+  height:100%;
+  min-height:0;
+  overflow:hidden!important;
+}
+body.apes-special-group-standalone .page-grid{
+  height:100dvh!important;
+  min-height:0!important;
+  max-height:100dvh!important;
+  overflow:hidden!important;
+  margin:0 auto!important;
+}
+body.apes-special-group-standalone .page-grid>.main-column,
+body.apes-special-group-standalone #view-groups{
+  height:100%!important;
+  min-height:0!important;
+  max-height:100%!important;
+  overflow:hidden!important;
+}
+body.apes-special-group-standalone #communityGroupDetail{
+  display:grid!important;
+  grid-template-rows:auto auto auto minmax(0,1fr);
+  align-content:stretch;
+  gap:9px;
+  height:100%!important;
+  min-height:0!important;
+  max-height:100%!important;
+  overflow:hidden!important;
+}
+body.apes-special-group-standalone .community-standalone-toolbar{
+  position:relative!important;
+  top:auto!important;
+  flex:0 0 auto;
+  margin:0!important;
+}
+body.apes-special-group-standalone .community-group-hero{
+  min-height:0;
+  flex:0 0 auto;
+}
+body.apes-special-group-standalone .community-group-bookmark-bar{
+  position:relative!important;
+  top:auto!important;
+  z-index:1!important;
+  margin:0!important;
+  flex:0 0 auto;
+}
+body.apes-special-group-standalone .community-group-tab-panel:not([hidden]){
+  grid-row:4;
+  min-height:0!important;
+  height:100%;
+  max-height:100%;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+  padding:0 3px 18px 0;
+}
+body.apes-special-group-standalone .community-post-composer{
+  gap:7px;
+  padding:10px;
+}
+body.apes-special-group-standalone .community-post-composer textarea{
+  min-height:58px;
+  max-height:110px;
+  padding:8px 10px;
+}
+body.apes-special-group-standalone .community-composer-tools{
+  display:flex!important;
+  align-items:center!important;
+  flex-wrap:wrap!important;
+  gap:6px 8px!important;
+}
+body.apes-special-group-standalone .community-composer-attachment-actions{
+  display:flex!important;
+  flex:0 0 auto;
+  gap:6px;
+}
+body.apes-special-group-standalone .community-composer-attachment-actions .community-soft-button{
+  min-width:0;
+  min-height:31px;
+  padding:6px 10px;
+  font-size:10px;
+}
+body.apes-special-group-standalone .community-composer-hint{
+  display:inline-block;
+  font-size:9px;
+}
+body.apes-special-group-standalone .community-composer-announcement-row{
+  flex:0 0 auto;
+}
+body.apes-special-group-standalone .community-composer-announcement-row .apes-special-announcement-toggle{
+  padding:6px 9px;
+  font-size:10px;
+}
+body.apes-special-group-standalone .apes-schedule-field{
+  display:inline-flex!important;
+  width:max-content;
+  max-width:100%;
+  align-items:center!important;
+  flex-direction:row!important;
+  gap:8px;
+  margin:0!important;
+  padding:6px 9px;
+}
+body.apes-special-group-standalone .apes-schedule-input{
+  width:190px!important;
+  max-width:100%;
+  min-height:31px;
+  flex:0 1 190px;
+  padding:5px 7px;
+  font-size:11px;
+}
+body.apes-special-group-standalone .community-composer-footer{
+  display:flex!important;
+  align-items:center!important;
+  flex-direction:row!important;
+  justify-content:space-between;
+}
+body.apes-special-group-standalone .community-composer-footer .community-primary-button{
+  width:auto!important;
+  min-width:90px;
+  min-height:32px;
+}
+@media(max-width:600px){
+  body.apes-special-group-standalone .page-grid{width:100%!important}
+  body.apes-special-group-standalone #communityGroupDetail{
+    gap:7px;
+    padding:0 9px;
+    grid-template-rows:auto auto auto minmax(0,1fr);
+  }
+  body.apes-special-group-standalone .community-group-cover{height:125px}
+  body.apes-special-group-standalone .community-group-identity{padding:9px 12px 11px}
+  body.apes-special-group-standalone .community-group-bookmark-tab{min-height:35px;padding:6px 8px}
+  body.apes-special-group-standalone .apes-schedule-field{width:100%;justify-content:space-between}
+  body.apes-special-group-standalone .apes-schedule-input{width:auto!important;flex:1 1 130px}
+}
