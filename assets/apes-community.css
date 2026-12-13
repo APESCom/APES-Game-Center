@@ -575,8 +575,7 @@
   color:#000!important;
   box-shadow:none!important;
 }
-.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread,
-.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread *{
+.apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread{
   color:#000!important;
 }
 .apes-feed-post-card .apes-feed-comment-thread.apes-shared-comment-thread .community-comment-body b,
