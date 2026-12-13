@@ -8,7 +8,7 @@
     group_owner: { label: "เจ้าของกลุ่ม", short: "GROUP OWNER", cls: "group-owner", art: "crown" },
     group_admin: { label: "แอดมินกลุ่ม", short: "GROUP ADMIN", cls: "group-admin", art: "shield" },
     group_silver: { label: "ผู้บริหารกลุ่ม", short: "GROUP EXEC", cls: "group-silver", art: "crown" },
-    group_red: { label: "ผู้ดำรงตำแหน่งในกลุ่ม", short: "GROUP ROLE", cls: "group-red", art: "crown" },
+    group_red: { label: "ผู้ได้รับแต่งตั้ง", short: "GROUP ROLE", cls: "group-red", art: "crown" },
     trophy_1: { label: "ถ้วยรางวัลอันดับ 1", short: "1ST", cls: "trophy-1", art: "trophy" },
     trophy_2: { label: "ถ้วยรางวัลอันดับ 2", short: "2ND", cls: "trophy-2", art: "trophy" },
     trophy_3: { label: "ถ้วยรางวัลอันดับ 3", short: "3RD", cls: "trophy-3", art: "trophy" }
@@ -83,7 +83,19 @@
     badge.className = "apes-insignia apes-insignia-" + def.cls;
     const roleText = def.label + (titleSuffix ? " · " + titleSuffix : "");
     const occupation = String(profile?.occupation_label || "").trim();
-    bindTooltip(badge, occupation ? "อาชีพ: " + occupation + "\nตำแหน่ง: " + roleText : "ตำแหน่ง: " + roleText);
+    let tooltipMessage;
+    if (normalizedRoleKey.startsWith("group_")) {
+      const suffixParts = String(titleSuffix || "").split(" · ").map(part => part.trim()).filter(Boolean);
+      const customGroupTitle = suffixParts.filter(part => part !== "VIP").join(" · ") ||
+        String(profile?.groupPositionTitle || "").trim();
+      let groupRoleText = customGroupTitle || roleText;
+      if (suffixParts.includes("VIP") && !groupRoleText.includes("VIP")) groupRoleText += " · VIP";
+      tooltipMessage = (occupation ? "อาชีพ: " + occupation + "\n" : "") +
+        "ผู้นำกลุ่ม: " + groupRoleText;
+    } else {
+      tooltipMessage = (occupation ? "อาชีพ: " + occupation + "\n" : "") + roleText;
+    }
+    bindTooltip(badge, tooltipMessage);
     badge.append(svgFor(roleKey), document.createElement("span"));
     badge.lastChild.className = "apes-insignia-label";
     badge.lastChild.textContent = def.short;
