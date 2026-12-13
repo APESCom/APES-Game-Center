@@ -39,7 +39,7 @@ async function boot(){
  const {data,error}=await db.auth.getUser();
  if(error||!data.user){location.href="login.html?next=messenger.html";return}
  state.user=data.user;
- try{await window.apesCrownWardrobe?.ready;}catch(error){console.warn("Crown status settings unavailable:",error)}
+ try{await window.apesCrownWardrobe?.loadPreferences?.()}catch(error){console.warn("Crown status settings unavailable:",error)}
  const {error:syncError}=await db.rpc("apes_sync_friend_message_requests");
  if(syncError)console.warn("Friend message request sync:",syncError);
  await loadFriends();
