@@ -340,7 +340,7 @@
         .eq("group_id", groupId).eq("status", "pending").order("created_at", { ascending: true })
         .then(r => { pendingRequests = r.data || []; }));
     }
-    if (specialManager) {
+    if (specialManager && groupId !== TAKA_KLA_GROUP_ID) {
       tasks.push(client.from("apes_group_member_registry")
         .select("id,group_id,user_id,member_no,status,first_joined_at,last_joined_at,left_at")
         .eq("group_id", groupId).order("member_no", { ascending: true })
@@ -968,8 +968,10 @@
       if (owner) adminPanel.append(renderSettings(group));
       if (specialGroup && specialManager) adminPanel.append(renderSpecialGroupRename(group));
       if (specialManager) {
-        const registryWidget = renderMemberRegistry(group, profiles.memberRegistry || [], profiles, members, specialRoles);
-        adminPanel.append(registryWidget);
+        if (group.id !== TAKA_KLA_GROUP_ID) {
+          const registryWidget = renderMemberRegistry(group, profiles.memberRegistry || [], profiles, members, specialRoles);
+          adminPanel.append(registryWidget);
+        }
         adminPanel.append(renderSpecialGroupRoles(group, members, profiles, specialRoles, owner, roleAudit));
       }
       if (canManageVillageRegistry) {
