@@ -1055,3 +1055,29 @@ body.apes-one-home .messenger-top-link span{border-color:#102b1d!important}
 .apes-special-role-audit-list{display:grid;gap:6px}
 .apes-special-role-audit-row{display:grid;gap:3px;padding:8px 10px;border-left:3px solid #c5a24b;border-radius:7px;background:#f7f8fa;color:#39424b;font-size:12px}
 .apes-special-role-audit-row small{color:#74808b;font-size:10px}
+
+/* Group post composer: keep attachment actions, guidance and announcement on distinct rows */
+.community-post-composer{min-width:0}
+.community-post-composer textarea{display:block;box-sizing:border-box;min-height:88px}
+.community-composer-tools{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:9px;min-width:0}
+.community-composer-attachment-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.community-composer-attachment-actions .community-soft-button{flex:0 0 auto;min-width:132px;white-space:nowrap}
+.community-composer-hint{display:block;min-width:0;color:#8da997;font-size:10px;line-height:1.55;overflow-wrap:anywhere}
+.community-composer-announcement-row{display:flex;align-items:center;min-width:0}
+.community-composer-announcement-row .apes-special-announcement-toggle{display:inline-flex;align-items:center;justify-content:flex-start;flex:0 1 auto;max-width:100%;min-width:0;white-space:normal;line-height:1.45}
+.community-composer-announcement-row .apes-special-announcement-toggle input{flex:0 0 17px;margin:0}
+.community-composer-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;min-width:0}
+.community-composer-footer small{flex:1 1 180px;min-width:0}
+.community-composer-footer .community-primary-button{flex:0 0 auto;min-width:116px}
+@media(max-width:520px){
+ .community-post-composer{padding:11px}
+ .community-composer-attachment-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .community-composer-attachment-actions .community-soft-button{width:100%;min-width:0;padding:8px 6px;font-size:10px}
+ .community-composer-hint{font-size:9px}
+ .community-composer-announcement-row .apes-special-announcement-toggle{width:100%;padding:9px 10px}
+ .community-composer-footer{display:grid;grid-template-columns:minmax(0,1fr)}
+ .community-composer-footer .community-primary-button{width:100%}
+}
+@media(max-width:340px){
+ .community-composer-attachment-actions{grid-template-columns:minmax(0,1fr)}
+}
