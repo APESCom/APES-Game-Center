@@ -1320,7 +1320,8 @@
     if (!roles.length) list.append(el("p", "community-empty", "ยังไม่มีการแต่งตั้งตำแหน่งในกลุ่ม"));
     roles.forEach(role => {
       const row = el("div", "apes-special-role-row");
-      const symbol = el("span", "apes-special-role-crown " + (role.badge_key || role.crown_tier), "◆");
+      const symbol = window.apesInsignia?.createBadge(role.badge_key || (role.crown_tier === "silver" ? "group_silver" : "group_red"), role.position_title) ||
+        el("span", "apes-special-role-crown " + (role.badge_key || role.crown_tier), "◆");
       const copy = el("div", "community-person-copy");
       const tierName = role.crown_tier === "silver" ? "ผู้ช่วย" : "ตำแหน่งที่ได้รับแต่งตั้ง";
       copy.append(el("strong", "", role.position_title), el("small", "", profileLabel(role.user_id, profiles) + " · " + tierName));
