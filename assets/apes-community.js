@@ -274,7 +274,7 @@
       groupAssetPaths.length
         ? client.storage.from("apes-group-assets").createSignedUrls(groupAssetPaths, 3600)
         : Promise.resolve({ data: [], error: null }),
-      client.from("apes_special_group_roles").select("user_id,crown_tier,position_title,appointed_by,created_at").eq("group_id", groupId)
+      client.from("apes_special_group_roles").select("user_id,crown_tier,position_title,badge_key,appointed_by,created_at").eq("group_id", groupId)
     ]);
     if (assetResponse.error) console.warn("Could not sign APES group images:", assetResponse.error);
     else {
@@ -420,6 +420,7 @@
       });
     }
     profiles.groupPositionTitles = new Map();
+    profiles.groupBadgeKeys = new Map();
     profiles.isSpecialGroup = specialGroup;
     profiles.isGroupContext = true;
     members.forEach(row => {
@@ -432,6 +433,7 @@
       if (row.user_id === group.created_by) return;
       profiles.groupRoles.set(row.user_id, row.crown_tier === "silver" ? "group_silver" : "group_red");
       profiles.groupPositionTitles.set(row.user_id, row.position_title);
+      profiles.groupBadgeKeys.set(row.user_id, row.badge_key || (row.crown_tier === "silver" ? "group_silver" : "group_red"));
     });
     const insignias = window.apesInsignia
       ? await window.apesInsignia.loadForUsers(client, Array.from(userIds))
@@ -1202,53 +1204,103 @@
   function renderSpecialGroupRoles(group, members, profiles, roles, isOwner, roleAudit = []) {
     const box = el("section", "community-management-panel apes-special-role-manager");
     const heading = el("div", "community-management-heading");
-    heading.append(el("h3", "", "👑 จัดการมงกุฎกลุ่ม"));
+    heading.append(el("h3", "", "👑 จัดการตำแหน่งกลุ่ม"));
     box.append(heading);
-    box.append(el("p", "community-note",
-      isOwner
-        ? "มงกุฏทองแต่งตั้งและปลดมงกุฏเงินหรือแดงได้"
-        : "มงกุฏเงินแต่งตั้งและปลดมงกุฏเงินระดับเดียวกันหรือมงกุฏแดงได้"));
+    box.append(el("p", "community-note", isOwner
+      ? "ผู้นำกลุ่มแต่งตั้งผู้ช่วยและตำแหน่งอื่นได้ แต่ไม่สามารถสร้างผู้นำกลุ่มคนที่สอง ต้องใช้การถ่ายโอนอำนาจเท่านั้น"
+      : "ผู้ช่วยแต่งตั้งผู้ช่วยระดับเดียวกันหรือแอดมินและตำแหน่งที่ได้รับมอบหมายได้"));
+    if (isOwner) {
+      const transfer = el("form", "apes-special-transfer-form");
+      transfer.append(el("h4", "", "ถ่ายโอนอำนาจผู้นำกลุ่ม"));
+      const successor = el("select", "community-setting-select");
+      successor.required = true;
+      const empty = el("option", "", "เลือกสมาชิกที่จะรับช่วงต่อ");
+      empty.value = "";
+      successor.append(empty);
+      members.filter(row => row.user_id !== user?.id).forEach(row => {
+        const option = el("option", "", profileLabel(row.user_id, profiles));
+        option.value = row.user_id;
+        successor.append(option);
+      });
+      const transferButton = el("button", "community-danger-button", "ถ่ายโอนอำนาจ");
+      transferButton.type = "submit";
+      transfer.append(successor, transferButton);
+      transfer.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (!successor.value) { notify("กรุณาเลือกสมาชิกที่จะรับช่วงต่อ"); return; }
+        const nextName = profileLabel(successor.value, profiles);
+        if (!window.confirm("ยืนยันถ่ายโอนอำนาจผู้นำกลุ่มให้ " + nextName + " ? เมื่อสำเร็จคุณจะกลับเป็นสมาชิกธรรมดาทันที")) return;
+        transferButton.disabled = true;
+        transferButton.textContent = "กำลังถ่ายโอน...";
+        const { data, error } = await client.rpc("transfer_community_group_ownership", {
+          p_group_id: group.id, p_successor_user_id: successor.value
+        });
+        if (error) {
+          notify("ถ่ายโอนอำนาจไม่สำเร็จ: " + error.message);
+          transferButton.disabled = false;
+          transferButton.textContent = "ถ่ายโอนอำนาจ";
+          return;
+        }
+        notify(data?.message || "ถ่ายโอนอำนาจเรียบร้อยแล้ว");
+        await loadGroup(group.id);
+      });
+      box.append(transfer);
+    }
     const form = el("form", "apes-special-role-form");
     const memberSelect = el("select", "community-setting-select");
     memberSelect.required = true;
-    memberSelect.append(el("option", "", "เลือกสมาชิก"));
-    memberSelect.options[0].value = "";
-    members.filter(row => row.user_id !== user?.id && row.user_id !== group.created_by)
-      .forEach(row => {
-        const option = el("option", "", profileLabel(row.user_id, profiles));
-        option.value = row.user_id;
-        const existing = roles.find(role => role.user_id === row.user_id);
-        if (existing) option.textContent += " · " + existing.position_title;
-        memberSelect.append(option);
-      });
-    const tierSelect = el("select", "community-setting-select");
-    [["red","มงกุฏแดง — ผู้ดำรงตำแหน่ง"],["silver","มงกุฏเงิน — ผู้บริหาร / แอดมิน"]]
-      .forEach(([value,label]) => {
-        const option = el("option", "", label); option.value = value; tierSelect.append(option);
-      });
-    if (isOwner) tierSelect.value = "red";
+    const placeholder = el("option", "", "เลือกสมาชิก");
+    placeholder.value = "";
+    memberSelect.append(placeholder);
+    members.filter(row => row.user_id !== user?.id && row.user_id !== group.created_by).forEach(row => {
+      const option = el("option", "", profileLabel(row.user_id, profiles));
+      option.value = row.user_id;
+      const existing = roles.find(role => role.user_id === row.user_id);
+      if (existing) option.textContent += " · " + existing.position_title;
+      memberSelect.append(option);
+    });
+    const badgeOptions = [
+      ["group_silver","silver","👑 มงกุฎเงิน — ผู้ช่วย","ผู้ช่วย"],
+      ["group_red","red","👑 มงกุฎแดง — แอดมิน","แอดมิน"],
+      ["group_aso","red","หมวกพยาบาลแดงแถบขาว — อสม.","อสม."],
+      ["group_chorb","red","หมวก Cap น้ำเงินจุดเหลือง — ชรบ.","ชรบ."],
+      ["group_finance","red","เหรียญทองมีปีก — การเงิน","การเงิน"],
+      ["group_kitchen","red","กุญแจเงิน — โรงครัว","โรงครัว"],
+      ["group_store","red","กุญแจทอง — คลังพัสดุ","คลังพัสดุ"]
+    ];
+    const badgeSelect = el("select", "community-setting-select");
+    badgeOptions.forEach(([key,tier,label,title]) => {
+      const option = el("option", "", label);
+      option.value = key;
+      option.dataset.tier = tier;
+      option.dataset.title = title;
+      badgeSelect.append(option);
+    });
     const titleInput = el("input", "apes-special-role-title");
     titleInput.type = "text";
     titleInput.maxLength = 80;
     titleInput.required = true;
-    titleInput.placeholder = "ชื่อตำแหน่ง เช่น ผู้ใหญ่บ้าน / อสม. / ฝ่ายการเงิน";
+    titleInput.value = "ผู้ช่วย";
+    titleInput.placeholder = "ชื่อหน้าที่";
+    badgeSelect.addEventListener("change", () => {
+      titleInput.value = badgeSelect.selectedOptions[0]?.dataset.title || "";
+    });
     const save = el("button", "community-primary-button", "แต่งตั้งตำแหน่ง");
     save.type = "submit";
-    form.append(memberSelect, tierSelect, titleInput, save);
+    form.append(memberSelect, badgeSelect, titleInput, save);
     form.addEventListener("submit", async event => {
       event.preventDefault();
       const targetId = memberSelect.value;
-      const positionTitle = titleInput.value.trim();
-      if (!targetId || positionTitle.length < 2) {
-        notify("เลือกสมาชิกและกรอกชื่อตำแหน่งอย่างน้อย 2 ตัวอักษร");
-        return;
-      }
+      const title = titleInput.value.trim();
+      const selected = badgeSelect.selectedOptions[0];
+      const badgeKey = badgeSelect.value;
+      const tier = selected?.dataset.tier || "red";
+      if (!targetId || title.length < 2) { notify("เลือกสมาชิกและกรอกชื่อหน้าที่อย่างน้อย 2 ตัวอักษร"); return; }
       save.disabled = true;
       save.textContent = "กำลังบันทึก...";
       const current = roles.find(row => row.user_id === targetId);
       if (current) {
-        const removed = await client.from("apes_special_group_roles").delete()
-          .eq("group_id", group.id).eq("user_id", targetId);
+        const removed = await client.from("apes_special_group_roles").delete().eq("group_id", group.id).eq("user_id", targetId);
         if (removed.error) {
           notify("เปลี่ยนตำแหน่งไม่สำเร็จ: " + removed.error.message);
           save.disabled = false; save.textContent = "แต่งตั้งตำแหน่ง";
@@ -1256,11 +1308,11 @@
         }
       }
       const { error } = await client.from("apes_special_group_roles").insert({
-        group_id: group.id, user_id: targetId, crown_tier: tierSelect.value,
-        position_title: positionTitle, appointed_by: user.id
+        group_id: group.id, user_id: targetId, crown_tier: tier,
+        position_title: title, badge_key: badgeKey, appointed_by: user.id
       });
       if (error) notify("แต่งตั้งไม่สำเร็จ: " + error.message);
-      else notify("แต่งตั้ง " + positionTitle + " เรียบร้อยแล้ว");
+      else notify("แต่งตั้ง " + title + " เรียบร้อยแล้ว");
       await loadGroup(group.id);
     });
     box.append(form);
@@ -1268,20 +1320,17 @@
     if (!roles.length) list.append(el("p", "community-empty", "ยังไม่มีการแต่งตั้งตำแหน่งในกลุ่ม"));
     roles.forEach(role => {
       const row = el("div", "apes-special-role-row");
-      const crown = role.crown_tier === "silver" ? "👑" : "👑";
-      const tierName = role.crown_tier === "silver" ? "มงกุฏเงิน" : "มงกุฏแดง";
-      row.append(el("span", "apes-special-role-crown " + role.crown_tier, crown));
+      const symbol = el("span", "apes-special-role-crown " + (role.badge_key || role.crown_tier), "◆");
       const copy = el("div", "community-person-copy");
-      copy.append(el("strong", "", role.position_title),
-        el("small", "", profileLabel(role.user_id, profiles) + " · " + tierName));
-      row.append(copy);
+      const tierName = role.crown_tier === "silver" ? "ผู้ช่วย" : "ตำแหน่งที่ได้รับแต่งตั้ง";
+      copy.append(el("strong", "", role.position_title), el("small", "", profileLabel(role.user_id, profiles) + " · " + tierName));
+      row.append(symbol, copy);
       if (role.user_id !== user?.id) {
         const remove = actionButton("ปลดตำแหน่ง", "remove-special-role", "community-danger-button");
         remove.addEventListener("click", async () => {
           if (!window.confirm("ต้องการปลด " + role.position_title + " หรือไม่?")) return;
           remove.disabled = true;
-          const { error } = await client.from("apes_special_group_roles").delete()
-            .eq("group_id", group.id).eq("user_id", role.user_id);
+          const { error } = await client.from("apes_special_group_roles").delete().eq("group_id", group.id).eq("user_id", role.user_id);
           if (error) notify("ปลดตำแหน่งไม่สำเร็จ: " + error.message);
           else notify("ปลดตำแหน่งแล้ว");
           await loadGroup(group.id);
@@ -1292,18 +1341,19 @@
     });
     box.append(list);
     if (roleAudit.length) {
-      const auditHeading = el("h4", "apes-special-role-audit-heading", "ประวัติการแต่งตั้งและปลดตำแหน่ง");
+      box.append(el("h4", "apes-special-role-audit-heading", "ประวัติการแต่งตั้งและถ่ายโอนอำนาจ"));
       const auditList = el("div", "apes-special-role-audit-list");
       roleAudit.forEach(entry => {
         const row = el("div", "apes-special-role-audit-row");
-        const actionText = entry.action === "appointed" ? "แต่งตั้ง" : "ปลดตำแหน่ง";
-        const tierText = entry.crown_tier === "silver" ? "มงกุฏเงิน" : "มงกุฏแดง";
-        row.append(el("span", "", actionText + " " + entry.position_title + " (" + tierText + ")"));
-        row.append(el("small", "", profileLabel(entry.target_user_id, profiles) + " · โดย " +
-          profileLabel(entry.actor_id, profiles) + " · " + shortDate(entry.occurred_at)));
+        const action = entry.action === "appointed" ? "แต่งตั้ง" :
+          entry.action === "transferred_out" ? "ถ่ายโอนอำนาจออก" :
+          entry.action === "transferred_in" ? "รับโอนอำนาจ" : "ปลดตำแหน่ง";
+        const tier = entry.crown_tier === "gold" ? "มงกุฎทอง" : entry.crown_tier === "silver" ? "มงกุฎเงิน" : "มงกุฎแดง";
+        row.append(el("span", "", action + " " + entry.position_title + " (" + tier + ")"));
+        row.append(el("small", "", profileLabel(entry.target_user_id, profiles) + " · โดย " + profileLabel(entry.actor_id, profiles) + " · " + shortDate(entry.occurred_at)));
         auditList.append(row);
       });
-      box.append(auditHeading, auditList);
+      box.append(auditList);
     }
     return box;
   }
@@ -1320,8 +1370,7 @@
       window.apesDecorateCareerAvatar?.(memberAvatar, profiles.careers?.get(member.user_id));
       const memberWebRole = profiles.webRoles?.get(member.user_id);
       const memberGroupRole = profiles.groupRoles?.get(member.user_id);
-      if (memberGroupRole) window.apesInsignia?.decorateAvatar(memberAvatar, memberGroupRole, { ...(profiles.careers?.get(member.user_id) || {}), groupPositionTitle: profiles.groupPositionTitles?.get(member.user_id) });
-      else if (memberWebRole) window.apesInsignia?.decorateAvatar(memberAvatar, memberWebRole, { ...(profiles.careers?.get(member.user_id) || {}), vip: profiles.webVip?.has(member.user_id) });
+      if (memberGroupRole) window.apesInsignia?.decorateAvatar(memberAvatar, profiles.groupBadgeKeys?.get(member.user_id) || memberGroupRole, { ...(profiles.careers?.get(member.user_id) || {}), groupPositionTitle: profiles.groupPositionTitles?.get(member.user_id) });
       row.append(memberAvatar);
       const copy = el("div", "community-person-copy");
       copy.dataset.apesProfileId = member.user_id; copy.classList.add("apes-profile-clickable");
@@ -1363,12 +1412,10 @@
     const careerProfile = profiles.careers?.get(post.author_id);
     const hasGroupCrown = Boolean(profiles.groupRoles?.has(post.author_id));
     // Within any group, show that group's crown without stacking it over the APES-wide crown.
-    if (!hasGroupCrown) window.apesDecorateOwnerAvatar?.(avatar, post.author_id, careerProfile);
+    // APES-wide crowns are intentionally suppressed inside group context.
     window.apesDecorateCareerAvatar?.(avatar, careerProfile);
     const authorWebRole = profiles.webRoles?.get(post.author_id);
-    if (hasGroupCrown) window.apesInsignia?.decorateAvatar(avatar, profiles.groupRoles.get(post.author_id), { ...(careerProfile || {}), groupPositionTitle: profiles.groupPositionTitles?.get(post.author_id) });
-    else if (authorWebRole) window.apesInsignia?.decorateAvatar(avatar, authorWebRole, { ...(careerProfile || {}), vip: profiles.webVip?.has(post.author_id) });
-    else if (profiles.groupRoles?.has(post.author_id)) window.apesInsignia?.decorateAvatar(avatar, profiles.groupRoles.get(post.author_id), { ...(careerProfile || {}), groupPositionTitle: profiles.groupPositionTitles?.get(post.author_id) });
+    if (hasGroupCrown) window.apesInsignia?.decorateAvatar(avatar, profiles.groupBadgeKeys?.get(post.author_id) || profiles.groupRoles.get(post.author_id), { ...(careerProfile || {}), groupPositionTitle: profiles.groupPositionTitles?.get(post.author_id) });
     const author = el("div", "community-person-copy");
     author.dataset.apesProfileId = post.author_id; author.classList.add("apes-profile-clickable");
     const authorName = el("b", "", profileLabel(post.author_id, profiles));
@@ -1724,11 +1771,10 @@
     commentAvatar.dataset.apesProfileId = comment.author_id; commentAvatar.classList.add("apes-profile-clickable");
     const hasGroupCommentCrown = Boolean(profiles.groupRoles?.has(comment.author_id));
     // Within any group, show that group's crown without stacking it over the APES-wide crown.
-    if (!hasGroupCommentCrown) window.apesDecorateOwnerAvatar?.(commentAvatar, comment.author_id, profiles.careers?.get(comment.author_id));
+    // APES-wide crowns are intentionally suppressed inside group context.
     window.apesDecorateCareerAvatar?.(commentAvatar, profiles.careers?.get(comment.author_id));
     const commentWebRole = profiles.webRoles?.get(comment.author_id);
-    if (hasGroupCommentCrown) window.apesInsignia?.decorateAvatar(commentAvatar, profiles.groupRoles.get(comment.author_id), { ...(profiles.careers?.get(comment.author_id) || {}), groupPositionTitle: profiles.groupPositionTitles?.get(comment.author_id) });
-    else if (commentWebRole) window.apesInsignia?.decorateAvatar(commentAvatar, commentWebRole, { ...(profiles.careers?.get(comment.author_id) || {}), vip: profiles.webVip?.has(comment.author_id) });
+    if (hasGroupCommentCrown) window.apesInsignia?.decorateAvatar(commentAvatar, profiles.groupBadgeKeys?.get(comment.author_id) || profiles.groupRoles.get(comment.author_id), { ...(profiles.careers?.get(comment.author_id) || {}), groupPositionTitle: profiles.groupPositionTitles?.get(comment.author_id) });
     row.append(commentAvatar);
     const body = el("div", "community-comment-body");
     const commentAuthor = el("b", "", profileLabel(comment.author_id, profiles));
