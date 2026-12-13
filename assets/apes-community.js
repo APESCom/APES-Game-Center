@@ -720,7 +720,7 @@
       composer.id = "communityPostComposer";
       const textarea = el("textarea", "", "");
       textarea.maxLength = 3000;
-      textarea.rows = 3;
+      textarea.rows = 2;
       textarea.required = false;
       textarea.placeholder = "แบ่งปันเรื่องราวหรือเริ่มบทสนทนาในกลุ่มนี้...";
       const selectedMedia = [];
@@ -736,18 +736,19 @@
       videoInput.hidden = true;
       const composerTools = el("div", "community-composer-tools");
       const attachmentActions = el("div", "community-composer-attachment-actions");
-      const attachButton = actionButton("📷 แนบรูปภาพ", "attach-image", "community-soft-button");
-      const attachVideoButton = actionButton("🎬 แนบวิดีโอ", "attach-video", "community-soft-button");
+      const attachButton = actionButton("📷 รูปภาพ", "attach-image", "community-soft-button");
+      const attachVideoButton = actionButton("🎬 วิดีโอ", "attach-video", "community-soft-button");
       attachButton.addEventListener("click", () => imageInput.click());
       attachVideoButton.addEventListener("click", () => videoInput.click());
       attachmentActions.append(attachButton, attachVideoButton);
-      const attachmentHint = el("small", "community-composer-hint",
-        "แนบได้สูงสุด 5 ไฟล์ · รูปไม่เกิน 5 MB · วิดีโอ 1 คลิป ไม่เกิน 50 MB / 60 วินาที (MP4 / WebM)");
+      const attachmentHint = el("small", "community-composer-hint", "แนบได้สูงสุด 5 ไฟล์");
+      attachButton.title = "JPG, PNG หรือ WebP ไม่เกิน 5 MB ต่อรูป";
+      attachVideoButton.title = "MP4 / WebM ไม่เกิน 50 MB และ 60 วินาที";
       composerTools.append(attachmentActions, attachmentHint);
       let announcementToggle = null;
       if (canPublishSpecialAnnouncement) {
         const announcementRow = el("div", "community-composer-announcement-row");
-        const announcementLabel = el("label", "apes-special-announcement-toggle", "📢 เผยแพร่เป็นประกาศจากเหล่าผู้นำ");
+        const announcementLabel = el("label", "apes-special-announcement-toggle", "📢 โพสต์ประกาศ");
         announcementToggle = el("input");
         announcementToggle.type = "checkbox";
         announcementToggle.dataset.positionTitle = owner ? "เจ้าของกลุ่ม" :
@@ -836,16 +837,16 @@
         videoInput.value = "";
         await addMediaFiles(chosen, "video");
       });
-      const scheduleLabel = el("label", "apes-schedule-field", "🕒 ตั้งเวลาโพสต์ (เวลาไทย)");
+      const scheduleLabel = el("label", "apes-schedule-field", "🕒 ตั้งเวลา (ไทย)");
       const scheduleInput = el("input", "apes-schedule-input");
       scheduleInput.type = "datetime-local";
       setupScheduleInput(scheduleInput);
       scheduleLabel.append(scheduleInput);
       const footer = el("div", "community-composer-footer");
       footer.append(el("small", "", group.require_post_approval && !manager
-        ? "โพสต์ รูปภาพและวิดีโอจะปรากฏหลังผู้ดูแลอนุมัติ"
-        : "ข้อความได้สูงสุด 3,000 ตัวอักษร · แนบรูปหรือวิดีโอได้"));
-      const submit = el("button", "community-primary-button", "เผยแพร่โพสต์");
+        ? "โพสต์จะแสดงหลังผู้ดูแลอนุมัติ"
+        : "ข้อความไม่เกิน 3,000 ตัวอักษร"));
+      const submit = el("button", "community-primary-button", "โพสต์");
       submit.type = "submit";
       footer.append(submit);
       composer.append(textarea, composerTools, imageInput, videoInput, previewGrid, scheduleLabel, footer);
@@ -925,6 +926,7 @@
       adminPanel.hidden = true;
       if (owner) adminPanel.append(renderSettings(group));
       if (specialGroup && specialManager) {
+        adminPanel.append(renderSpecialGroupRename(group));
         adminPanel.append(renderSpecialGroupRoles(group, members, profiles, specialRoles, owner, roleAudit));
       }
       if (manager && pendingRequests.length) {
@@ -972,6 +974,58 @@
       save.disabled = false; save.textContent = "บันทึกการตั้งค่า";
     });
     box.append(summary, form);
+    return box;
+  }
+
+  function renderSpecialGroupRename(group) {
+    const box = el("section", "community-management-panel apes-special-group-rename");
+    const heading = el("div", "community-management-heading");
+    heading.append(el("h3", "", "✏️ เปลี่ยนชื่อกลุ่ม"));
+    box.append(heading, el("p", "community-note", "สิทธิ์สำหรับมงกุฎทองและมงกุฎเงินเท่านั้น"));
+
+    const form = el("form", "apes-special-group-rename-form");
+    const label = el("label", "apes-special-group-rename-field", "ชื่อกลุ่ม");
+    const input = el("input", "community-setting-select");
+    input.type = "text";
+    input.name = "group_name";
+    input.minLength = 2;
+    input.maxLength = 60;
+    input.required = true;
+    input.value = group.name || "";
+    input.autocomplete = "off";
+    label.append(input);
+
+    const save = el("button", "community-primary-button", "บันทึกชื่อกลุ่ม");
+    save.type = "submit";
+    form.append(label, save);
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const nextName = input.value.trim();
+      if (nextName.length < 2 || nextName.length > 60) {
+        notify("ชื่อกลุ่มต้องมี 2–60 ตัวอักษร");
+        input.focus();
+        return;
+      }
+      if (nextName === group.name) {
+        notify("ชื่อกลุ่มยังไม่มีการเปลี่ยนแปลง");
+        return;
+      }
+      save.disabled = true;
+      save.textContent = "กำลังบันทึก...";
+      const { error } = await client.rpc("rename_special_community_group", {
+        p_group_id: group.id,
+        p_name: nextName
+      });
+      if (error) {
+        notify("เปลี่ยนชื่อกลุ่มไม่สำเร็จ: " + error.message);
+        save.disabled = false;
+        save.textContent = "บันทึกชื่อกลุ่ม";
+        return;
+      }
+      notify("เปลี่ยนชื่อกลุ่มเรียบร้อยแล้ว");
+      await loadGroup(group.id);
+    });
+    box.append(form);
     return box;
   }
 
