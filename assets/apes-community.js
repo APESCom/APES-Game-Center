@@ -1320,7 +1320,7 @@
       window.apesDecorateCareerAvatar?.(memberAvatar, profiles.careers?.get(member.user_id));
       const memberWebRole = profiles.webRoles?.get(member.user_id);
       const memberGroupRole = profiles.groupRoles?.get(member.user_id);
-      if (memberGroupRole) window.apesInsignia?.decorateAvatar(memberAvatar, memberGroupRole, profiles.careers?.get(member.user_id));
+      if (memberGroupRole) window.apesInsignia?.decorateAvatar(memberAvatar, memberGroupRole, { ...(profiles.careers?.get(member.user_id) || {}), groupPositionTitle: profiles.groupPositionTitles?.get(member.user_id) });
       else if (memberWebRole) window.apesInsignia?.decorateAvatar(memberAvatar, memberWebRole, { ...(profiles.careers?.get(member.user_id) || {}), vip: profiles.webVip?.has(member.user_id) });
       row.append(memberAvatar);
       const copy = el("div", "community-person-copy");
@@ -1366,9 +1366,9 @@
     if (!hasGroupCrown) window.apesDecorateOwnerAvatar?.(avatar, post.author_id, careerProfile);
     window.apesDecorateCareerAvatar?.(avatar, careerProfile);
     const authorWebRole = profiles.webRoles?.get(post.author_id);
-    if (hasGroupCrown) window.apesInsignia?.decorateAvatar(avatar, profiles.groupRoles.get(post.author_id), careerProfile);
+    if (hasGroupCrown) window.apesInsignia?.decorateAvatar(avatar, profiles.groupRoles.get(post.author_id), { ...(careerProfile || {}), groupPositionTitle: profiles.groupPositionTitles?.get(post.author_id) });
     else if (authorWebRole) window.apesInsignia?.decorateAvatar(avatar, authorWebRole, { ...(careerProfile || {}), vip: profiles.webVip?.has(post.author_id) });
-    else if (profiles.groupRoles?.has(post.author_id)) window.apesInsignia?.decorateAvatar(avatar, profiles.groupRoles.get(post.author_id), careerProfile);
+    else if (profiles.groupRoles?.has(post.author_id)) window.apesInsignia?.decorateAvatar(avatar, profiles.groupRoles.get(post.author_id), { ...(careerProfile || {}), groupPositionTitle: profiles.groupPositionTitles?.get(post.author_id) });
     const author = el("div", "community-person-copy");
     author.dataset.apesProfileId = post.author_id; author.classList.add("apes-profile-clickable");
     const authorName = el("b", "", profileLabel(post.author_id, profiles));
@@ -1727,7 +1727,7 @@
     if (!hasGroupCommentCrown) window.apesDecorateOwnerAvatar?.(commentAvatar, comment.author_id, profiles.careers?.get(comment.author_id));
     window.apesDecorateCareerAvatar?.(commentAvatar, profiles.careers?.get(comment.author_id));
     const commentWebRole = profiles.webRoles?.get(comment.author_id);
-    if (hasGroupCommentCrown) window.apesInsignia?.decorateAvatar(commentAvatar, profiles.groupRoles.get(comment.author_id), profiles.careers?.get(comment.author_id));
+    if (hasGroupCommentCrown) window.apesInsignia?.decorateAvatar(commentAvatar, profiles.groupRoles.get(comment.author_id), { ...(profiles.careers?.get(comment.author_id) || {}), groupPositionTitle: profiles.groupPositionTitles?.get(comment.author_id) });
     else if (commentWebRole) window.apesInsignia?.decorateAvatar(commentAvatar, commentWebRole, { ...(profiles.careers?.get(comment.author_id) || {}), vip: profiles.webVip?.has(comment.author_id) });
     row.append(commentAvatar);
     const body = el("div", "community-comment-body");
