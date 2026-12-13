@@ -1,6 +1,23 @@
 (() => {
   "use strict";
   const SVG_NS = "http://www.w3.org/2000/svg";
+  const ROLE_ALIASES = {
+    gold: "group_owner", group_gold: "group_owner", gold_crown: "group_owner",
+    group_gold_crown: "group_owner", special_gold: "group_owner", owner_gold: "group_owner",
+    silver: "group_silver", silver_crown: "group_silver", group_silver_crown: "group_silver",
+    special_silver: "group_silver", red: "group_red", red_crown: "group_red",
+    group_red_crown: "group_red", special_red: "group_red"
+  };
+  const ROLE_COLORS = {
+    web_owner: "#f5ce5c", web_executive: "#c9e3f4", web_auditor: "#e5ebf1",
+    group_owner: "#e9c45b", group_admin: "#8fc7ed", group_silver: "#e5ebf0",
+    group_red: "#ff7777", group_aso: "#ffffff", group_chorb: "#ffe16a",
+    group_finance: "#ffe08a", group_kitchen: "#e8edf2", group_store: "#ffdf78"
+  };
+  const normalizeRoleKey = roleKey => {
+    const key = String(roleKey || "").trim().toLowerCase();
+    return ROLE_ALIASES[key] || key;
+  };
   const DEFINITIONS = {
     web_owner: { label: "เจ้าของเว็บ APES", short: "OWNER", cls: "owner", art: "crown" },
     web_executive: { label: "ผู้บริหารเว็บ APES", short: "EXECUTIVE", cls: "executive", art: "crown" },
@@ -98,11 +115,14 @@
     }
   });
   function createBadge(roleKey, titleSuffix, profile) {
-    const normalizedRoleKey = roleKey === "executive" ? "web_executive" : roleKey;
+    const requestedRoleKey = normalizeRoleKey(roleKey);
+    const normalizedRoleKey = requestedRoleKey === "executive" ? "web_executive" : requestedRoleKey;
     const def = DEFINITIONS[normalizedRoleKey];
     if (!def) return null;
     const badge = document.createElement("span");
     badge.className = "apes-insignia apes-insignia-" + def.cls;
+    const iconColor = ROLE_COLORS[normalizedRoleKey];
+    if (iconColor) badge.style.setProperty("color", iconColor, "important");
     const roleText = def.label + (titleSuffix ? " · " + titleSuffix : "");
     const occupation = String(profile?.occupation_label || "").trim();
     let tooltipMessage;
@@ -119,7 +139,9 @@
       tooltipMessage = (occupation ? "อาชีพ: " + occupation + "\n" : "") + roleText;
     }
     bindTooltip(badge, tooltipMessage);
-    badge.append(svgFor(roleKey), document.createElement("span"));
+    const icon = svgFor(normalizedRoleKey);
+    if (iconColor) icon.style.setProperty("color", iconColor, "important");
+    badge.append(icon, document.createElement("span"));
     badge.lastChild.className = "apes-insignia-label";
     badge.lastChild.textContent = def.short;
     return badge;
@@ -143,7 +165,8 @@
     });
   }
   function decorateAvatar(target, roleKey, profile) {
-    const normalizedRoleKey = roleKey === "executive" ? "web_executive" : roleKey;
+    const requestedRoleKey = normalizeRoleKey(roleKey);
+    const normalizedRoleKey = requestedRoleKey === "executive" ? "web_executive" : requestedRoleKey;
     if (!target || !DEFINITIONS[normalizedRoleKey]) return;
     // The immutable APES owner already has a dedicated owner crown. Never draw a second web_owner crown.
     if (normalizedRoleKey === "web_owner" && target.classList.contains("apes-owner-frame")) {
