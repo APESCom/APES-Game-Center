@@ -917,7 +917,7 @@
     membersPanel.dataset.groupPanel = "members";
     membersPanel.hidden = true;
     if (member) {
-      membersPanel.append(renderMembers(group, members, profiles, membership, owner, true, specialRoles, specialManager));
+      membersPanel.append(renderMembers(group, members, profiles, membership, owner, specialRoles));
     } else {
       membersPanel.append(el("div", "community-private-lock",
         "เข้าร่วมกลุ่มก่อนเพื่อดูรายชื่อสมาชิก"));
@@ -1309,7 +1309,7 @@
     return box;
   }
 
-  function renderMembers(group, members, profiles, ownMembership, isOwner, groupRoleContext = true, specialRoles = [], groupRoleManager = false) {
+  function renderMembers(group, members, profiles, ownMembership, isOwner, specialRoles = []) {
     const box = el("section", "community-management-panel");
     const head = el("div", "community-management-heading");
     head.append(el("h3", "", "สมาชิกในกลุ่ม"), el("span", "community-count-chip", members.length + " คน"));
@@ -1341,9 +1341,8 @@
       row.append(copy);
       const actions = el("div", "community-inline-actions");
       const canRemoveMember = member.user_id !== user?.id && member.role === "member" &&
-        (isOwner || groupRoleManager || ownMembership?.role === "moderator");
-      const canRemoveModerator = member.user_id !== user?.id && member.role === "moderator" &&
-        (isOwner || groupRoleManager);
+        (isOwner || ownMembership?.role === "moderator");
+      const canRemoveModerator = isOwner && member.user_id !== user?.id && member.role === "moderator";
       if (canRemoveMember || canRemoveModerator) {
         const remove = actionButton("นำออก", "remove", "community-danger-button");
         remove.addEventListener("click", () => removeMember(group.id, member.user_id, remove));
