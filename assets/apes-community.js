@@ -14,6 +14,8 @@
   let profileName = "สมาชิก APES";
   const GROUP_IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
   const TAKA_KLA_GROUP_ID = "7e3a9065-123d-446f-a35d-df27d6c7e237";
+  const standaloneSpecialGroup = new URLSearchParams(window.location.search).get("apesSpecialGroup") === "1";
+  if (standaloneSpecialGroup) document.body.classList.add("apes-special-group-standalone");
 
   function bangkokNowValue() {
     const parts = new Intl.DateTimeFormat("en-CA", {
@@ -202,6 +204,31 @@
   }
 
   window.apesOpenCommunityGroup = groupId => openGroup(groupId, true);
+
+  async function openGroupFromDirectory(groupId) {
+    const popup = window.open("about:blank", "_blank");
+    if (!popup) {
+      notify("เบราว์เซอร์ปิดกั้นหน้าต่างใหม่ กรุณาอนุญาตป๊อปอัปสำหรับ APES ONE");
+      return;
+    }
+    try {
+      const response = await client.from("apes_special_group_templates")
+        .select("template_key").eq("group_id", groupId).maybeSingle();
+      if (!response.error && response.data?.template_key === "village_leadership") {
+        const target = new URL(window.location.href);
+        target.searchParams.set("apesSpecialGroup", "1");
+        target.hash = "group=" + encodeURIComponent(groupId);
+        popup.location.replace(target.toString());
+      } else {
+        popup.close();
+        openGroup(groupId, true);
+      }
+    } catch (error) {
+      popup.close();
+      console.warn("Could not determine APES special group template:", error);
+      openGroup(groupId, true);
+    }
+  }
 
   function closeGroup() {
     activeGroupId = null;
@@ -427,6 +454,14 @@
 
   function renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postError, specialGroup = false, specialRoles = [], specialManager = false, canPublishSpecialAnnouncement = false, announcements = [], roleAudit = []) {
     detail.replaceChildren();
+    if (standaloneSpecialGroup && specialGroup) {
+      const standaloneBar = el("div", "community-standalone-toolbar");
+      const brand = el("strong", "community-standalone-brand", "APES ONE · กลุ่มพิเศษ");
+      const backHome = actionButton("← กลับหน้า APES ONE", "back-apes-home", "community-standalone-home");
+      backHome.addEventListener("click", () => { window.location.href = window.location.pathname; });
+      standaloneBar.append(brand, backHome);
+      detail.append(standaloneBar);
+    }
     const manager = isManager(group, membership);
     const owner = Boolean(user && group.created_by === user.id);
     const member = Boolean(membership);
@@ -2268,7 +2303,7 @@
     decorateGroupCards();
     list.addEventListener("click", event => {
       const button = event.target.closest("[data-action='open'][data-group-id]");
-      if (button) openGroup(button.dataset.groupId);
+      if (button) openGroupFromDirectory(button.dataset.groupId);
     });
     detail.addEventListener("click", event => {
       const button = event.target.closest("[data-action='back']");
