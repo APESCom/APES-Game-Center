@@ -289,7 +289,17 @@
         .select("post_id,position_title,announced_by,created_at")
         .eq("group_id", groupId).order("created_at", { ascending: false });
       if (announcementResponse.error) console.warn("APES special group announcements:", announcementResponse.error);
-      else announcements = announcementResponse.data || [];
+      else {
+        announcements = announcementResponse.data || [];
+        const missingAnnouncementIds = announcements.map(row => row.post_id).filter(id => !posts.some(post => post.id === id));
+        if (missingAnnouncementIds.length) {
+          const olderPostsResponse = await client.from("community_group_posts")
+            .select("id,group_id,author_id,body,status,scheduled_at,is_pinned,created_at,updated_at")
+            .in("id", missingAnnouncementIds);
+          if (!olderPostsResponse.error) posts = posts.concat(olderPostsResponse.data || []);
+          else console.warn("APES older announcement posts:", olderPostsResponse.error);
+        }
+      }
     }
     const publishedIds = posts.filter(post => post.status === "published").map(post => post.id);
     const tasks = [];
@@ -848,7 +858,7 @@
       feed.append(el("p", "community-note", "เข้าร่วมกลุ่มก่อน เพื่อโพสต์ แสดงความคิดเห็น และกดถูกใจ"));
     }
     const postList = el("div", "community-post-list");
-    if (specialGroup && announcements.length) {
+    if (specialGroup) {
       const announcementBox = el("section", "apes-special-announcements");
       const announcementHeading = el("div", "apes-special-announcements-heading");
       announcementHeading.append(el("span", "", "📢 ประกาศจากเหล่าผู้นำ"),
@@ -868,10 +878,11 @@
         });
         announcementItems.append(item);
       });
-      if (announcementItems.childNodes.length) {
-        announcementBox.append(announcementHeading, announcementItems);
-        feed.append(announcementBox);
+      if (!announcementItems.childNodes.length) {
+        announcementItems.append(el("p", "community-empty", "ยังไม่มีประกาศจากเหล่าผู้นำ"));
       }
+      announcementBox.append(announcementHeading, announcementItems);
+      feed.append(announcementBox);
     }
     if (postError) {
       postList.append(el("p", "community-empty", "โหลดโพสต์ไม่สำเร็จ: " + postError.message));
