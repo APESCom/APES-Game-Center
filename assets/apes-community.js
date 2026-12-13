@@ -476,7 +476,7 @@
     profiles.webVip = insignias.vip;
     profiles.trophies = insignias.trophies;
     if (requestId !== loadSequence) return;
-    renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postResponse.error, specialGroup, specialRoles, specialManager, canPublishSpecialAnnouncement, announcements, roleAudit);
+    renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postResponse.error, specialGroup, specialRoles, specialManager, canManageVillageRegistry, canPublishSpecialAnnouncement, announcements, roleAudit);
     const sharedPostId = new URLSearchParams(location.hash.replace(/^#/, "")).get("post");
     if (sharedPostId) {
       const target = Array.from(detail.querySelectorAll("[data-post-id]"))
@@ -491,7 +491,7 @@
     detail.append(back, el("p", "community-empty", message));
   }
 
-  function renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postError, specialGroup = false, specialRoles = [], specialManager = false, canPublishSpecialAnnouncement = false, announcements = [], roleAudit = []) {
+  function renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postError, specialGroup = false, specialRoles = [], specialManager = false, canManageVillageRegistry = false, canPublishSpecialAnnouncement = false, announcements = [], roleAudit = []) {
     detail.replaceChildren();
     detail.classList.toggle("community-special-group-active", Boolean(specialGroup));
     const manager = isManager(group, membership);
