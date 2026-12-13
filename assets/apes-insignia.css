@@ -6,6 +6,8 @@
 .apes-insignia-auditor{color:#e5ebf1;background:rgba(47,57,68,.9)}
 .apes-insignia-group-owner{color:#e9c45b;background:rgba(55,43,14,.72)}
 .apes-insignia-group-admin{color:#8fc7ed;background:rgba(22,46,64,.78)}
+.apes-insignia-group-silver{color:#e5ebf0;background:rgba(47,57,68,.9)}
+.apes-insignia-group-red{color:#ff7777;background:rgba(75,19,23,.88)}
 .apes-insignia-trophy-1{color:#f4cb54;background:rgba(68,49,10,.82)}
 .apes-insignia-trophy-2{color:#d6e1e8;background:rgba(36,49,58,.82)}
 .apes-insignia-trophy-3{color:#d99b72;background:rgba(65,36,24,.82)}
@@ -27,6 +29,8 @@
 .apes-insignia-avatar-auditor{outline:2px solid rgba(219,227,235,.82);outline-offset:2px}
 .apes-auditor-frame{outline:2px solid rgba(219,227,235,.72);outline-offset:2px}
 .apes-insignia-avatar-group-owner,.apes-insignia-avatar-group-admin{outline:2px solid rgba(220,210,170,.5);outline-offset:2px}
+.apes-insignia-avatar-group-silver{outline:2px solid rgba(210,220,230,.78);outline-offset:2px}
+.apes-insignia-avatar-group-red{outline:2px solid rgba(240,68,68,.72);outline-offset:2px}
 
 /* Role crowns and insignias stay icon-only; details appear on hover or tap. */
 .apes-insignia-label{display:none!important}
