@@ -1232,3 +1232,42 @@ body.apes-one-home .messenger-top-link span{border-color:#102b1d!important}
   .community-composer-hint{white-space:normal}
   .community-composer-footer small{flex-basis:100%}
 }
+
+
+/* Standalone workspace for special community groups opened in a new browser tab. */
+body.apes-special-group-standalone .topbar,
+body.apes-special-group-standalone .left-rail,
+body.apes-special-group-standalone .right-rail,
+body.apes-special-group-standalone .welcome-strip,
+body.apes-special-group-standalone .section-tabs{display:none!important}
+body.apes-special-group-standalone .page-grid{
+  display:block!important;width:min(1180px,calc(100% - 32px))!important;
+  max-width:1180px!important;margin:0 auto 40px!important;padding:0!important;
+}
+body.apes-special-group-standalone .page-grid>.main-column{display:block!important;width:100%!important;min-width:0!important}
+body.apes-special-group-standalone #view-groups{display:block!important;min-height:100vh}
+body.apes-special-group-standalone #view-groups>.view-heading,
+body.apes-special-group-standalone #view-groups>.community-action-bar,
+body.apes-special-group-standalone #view-groups>#createGroupForm,
+body.apes-special-group-standalone #view-groups>#communityGroupList{display:none!important}
+body.apes-special-group-standalone #communityGroupDetail{display:block!important;width:100%;margin:0}
+.community-standalone-toolbar{
+  position:sticky;top:0;z-index:80;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:12px 16px;margin:0 0 14px;border:1px solid rgba(244,202,88,.3);
+  border-radius:0 0 14px 14px;background:rgba(8,25,16,.96);backdrop-filter:blur(14px);
+  box-shadow:0 8px 24px rgba(0,0,0,.18)
+}
+.community-standalone-brand{color:#f4ca58;font-size:14px;letter-spacing:.3px}
+.community-standalone-home{
+  display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 13px;
+  border:1px solid rgba(244,202,88,.45);border-radius:10px;background:linear-gradient(135deg,#ffe18b,#d69d1c);
+  color:#2c2108;font-size:12px;font-weight:900;white-space:nowrap
+}
+body.apes-special-group-standalone .community-group-detail{width:100%;max-width:none}
+@media(max-width:600px){
+  body.apes-special-group-standalone .page-grid{width:100%!important;margin:0!important}
+  body.apes-special-group-standalone #communityGroupDetail{padding:0 10px}
+  .community-standalone-toolbar{padding:10px 12px;margin-bottom:10px}
+  .community-standalone-brand{font-size:12px}
+  .community-standalone-home{font-size:11px;padding:8px 10px}
+}
