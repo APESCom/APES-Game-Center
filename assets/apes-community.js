@@ -1379,8 +1379,8 @@
       if (profiles.groupRoles?.has(member.user_id)) {
         const groupRoleKey = profiles.groupRoles.get(member.user_id);
         memberBadges.push(profiles.groupPositionTitles?.has(member.user_id)
-          ? { role_key: groupRoleKey, competition_key: profiles.groupPositionTitles.get(member.user_id) }
-          : groupRoleKey);
+          ? { role_key: profiles.groupBadgeKeys?.get(member.user_id) || groupRoleKey, competition_key: profiles.groupPositionTitles.get(member.user_id) }
+          : (profiles.groupBadgeKeys?.get(member.user_id) || groupRoleKey));
       }
       memberBadges.push(...(profiles.trophies?.get(member.user_id) || []));
       window.apesInsignia?.appendBadges(memberName, memberBadges);
@@ -1424,8 +1424,8 @@
     else if (profiles.groupRoles?.has(post.author_id)) {
       const roleKey = profiles.groupRoles.get(post.author_id);
       authorBadges.push(profiles.groupPositionTitles?.has(post.author_id)
-        ? { role_key: roleKey, competition_key: profiles.groupPositionTitles.get(post.author_id) }
-        : roleKey);
+        ? { role_key: profiles.groupBadgeKeys?.get(post.author_id) || roleKey, competition_key: profiles.groupPositionTitles.get(post.author_id) }
+        : (profiles.groupBadgeKeys?.get(post.author_id) || roleKey));
     }
     authorBadges.push(...(profiles.trophies?.get(post.author_id) || []));
     window.apesInsignia?.appendBadges(authorName, authorBadges, careerProfile);
@@ -1784,8 +1784,8 @@
     else if (profiles.groupRoles?.has(comment.author_id)) {
       const roleKey = profiles.groupRoles.get(comment.author_id);
       commentBadges.push(profiles.groupPositionTitles?.has(comment.author_id)
-        ? { role_key: roleKey, competition_key: profiles.groupPositionTitles.get(comment.author_id) }
-        : roleKey);
+        ? { role_key: profiles.groupBadgeKeys?.get(comment.author_id) || roleKey, competition_key: profiles.groupPositionTitles.get(comment.author_id) }
+        : (profiles.groupBadgeKeys?.get(comment.author_id) || roleKey));
     }
     commentBadges.push(...(profiles.trophies?.get(comment.author_id) || []));
     const commentCareer = profiles.careers?.get(comment.author_id);
