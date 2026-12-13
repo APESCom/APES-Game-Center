@@ -198,7 +198,7 @@ function activate(userId){
 }
 const ready=loadPreferences();
 window.apesCrownWardrobe={
-  activate,decorateAvatar,refresh,ready,isOwner:userId=>String(userId||"")===OWNER_ID,
+  activate,decorateAvatar,refresh,ready,loadPreferences,isOwner:userId=>String(userId||"")===OWNER_ID,
   current:()=>selectedPreset(ZONE),currentForZone:zone=>selectedPreset(zone),
   currentLabel:()=>displayLabel(selectedPreset(ZONE)),
   statusForZone:zone=>displayLabel(selectedPreset(zone)),
