@@ -1050,3 +1050,8 @@ body.apes-one-home .messenger-top-link span{border-color:#102b1d!important}
  .apes-special-role-row{align-items:flex-start;flex-wrap:wrap}
  .apes-special-role-row .community-danger-button{margin-left:auto}
 }
+
+.apes-special-role-audit-heading{margin:18px 0 8px;color:#3d4852;font-size:13px;font-weight:900}
+.apes-special-role-audit-list{display:grid;gap:6px}
+.apes-special-role-audit-row{display:grid;gap:3px;padding:8px 10px;border-left:3px solid #c5a24b;border-radius:7px;background:#f7f8fa;color:#39424b;font-size:12px}
+.apes-special-role-audit-row small{color:#74808b;font-size:10px}
