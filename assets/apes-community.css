@@ -1751,6 +1751,10 @@ body.apes-special-group-standalone .apes-announcement-readonly{
 .community-special-group-active .apes-announcement-media{
   display:flex;flex-wrap:wrap;gap:7px;margin-top:8px
 }
+.community-special-group-active .apes-announcement-image-open{
+  display:block;padding:0;border:0;background:transparent;line-height:0;
+  cursor:zoom-in;border-radius:9px;overflow:hidden
+}
 .community-special-group-active .apes-announcement-image{
   display:block;width:min(180px,45%);max-height:130px;object-fit:cover;
   border-radius:9px;border:1px solid #e5d8b2
