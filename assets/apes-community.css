@@ -1801,3 +1801,12 @@ body.apes-special-group-standalone .apes-announcement-readonly{
   }
   .community-special-group-active .apes-announcement-compose{grid-template-columns:minmax(0,1fr) auto}
 }
+
+/* APES village group announcement panel: compact per-device minimized state. */
+.community-special-group-active .apes-announcement-window.is-minimized{height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important}
+.community-special-group-active .apes-announcement-window.is-minimized .apes-announcement-window-list,
+.community-special-group-active .apes-announcement-window.is-minimized .apes-announcement-compose,
+.community-special-group-active .apes-announcement-window.is-minimized .apes-announcement-readonly{display:none!important}
+.community-special-group-active .apes-announcement-window-header{min-height:44px}
+.community-special-group-active .apes-announcement-minimize{flex:0 0 auto;min-height:28px;padding:4px 10px;border:1px solid rgba(112,79,12,.35);border-radius:8px;background:rgba(255,255,255,.62);color:#49370d;font-size:11px;font-weight:850}
+.community-special-group-active .apes-announcement-minimize:hover{background:#fff}
