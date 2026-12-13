@@ -43,56 +43,39 @@
     </div>
     <p class="dialog-note">กรอกข้อมูลเพื่อสร้างบัญชี APES ข้อมูลส่วนตัวจะไม่แสดงต่อสมาชิกคนอื่นโดยอัตโนมัติ</p>
     <form id="registerForm" class="register-form">
-      <div class="field full">
-        <label for="fullName">ชื่อ–นามสกุล</label>
-        <input id="fullName" name="fullName" type="text" maxlength="100" autocomplete="name" required placeholder="ชื่อและนามสกุล">
+      <div class="field">
+        <label for="firstName">ชื่อ</label>
+        <input id="firstName" name="first_name" type="text" maxlength="60" autocomplete="given-name" required placeholder="ชื่อ">
+      </div>
+      <div class="field">
+        <label for="lastName">นามสกุล</label>
+        <input id="lastName" name="last_name" type="text" maxlength="80" autocomplete="family-name" required placeholder="นามสกุล">
+      </div>
+      <div class="field">
+        <label for="birthDate">วัน/เดือน/ปีเกิด</label>
+        <input id="birthDate" name="birth_date" type="date" autocomplete="bday" required>
       </div>
       <div class="field">
         <label for="registerEmail">อีเมล</label>
         <input id="registerEmail" name="email" type="email" maxlength="254" autocomplete="email" required placeholder="name@example.com">
       </div>
       <div class="field">
-        <label for="phone">เบอร์โทรศัพท์</label>
-        <input id="phone" name="phone" type="tel" maxlength="16" autocomplete="tel" required placeholder="08xxxxxxxx">
+        <label for="phone">หมายเลขโทรศัพท์มือถือ</label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" required placeholder="08xxxxxxxx">
       </div>
       <div class="field">
-        <label for="birthDate">วันเกิด</label>
-        <input id="birthDate" name="birthDate" type="date" autocomplete="bday" required>
+        <label for="gender">เพศ</label>
+        <select id="gender" name="gender" autocomplete="sex" required>
+          <option value="" selected disabled>เลือกเพศ</option>
+          <option value="male">ชาย</option>
+          <option value="female">หญิง</option>
+          <option value="other">อื่น ๆ</option>
+          <option value="prefer_not_to_say">ไม่ประสงค์ระบุ</option>
+        </select>
       </div>
       <div class="field full">
-        <label for="address">ที่อยู่</label>
-        <textarea id="address" name="address" maxlength="500" autocomplete="street-address" required placeholder="บ้านเลขที่ หมู่บ้าน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
-      </div>
-      <div class="field full career-field">
-        <label for="occupationKey">อาชีพ <span>ไม่บังคับ</span></label>
-        <select id="occupationKey" name="occupation_key">
-          <option value="">ยังไม่ระบุอาชีพ / ข้ามไปก่อน</option>
-          <option value="doctor">แพทย์</option>
-          <option value="nurse">พยาบาล</option>
-          <option value="village_health_volunteer">อาสาสมัครสาธารณสุขประจำหมู่บ้าน (อสม.)</option>
-          <option value="teacher">ครู / อาจารย์</option>
-          <option value="farmer">เกษตรกร</option>
-          <option value="computer_technician">ช่างคอมพิวเตอร์</option>
-          <option value="electrician">ช่างไฟฟ้า</option>
-          <option value="mechanic">ช่างยนต์ / ช่างเครื่อง</option>
-          <option value="programmer">โปรแกรมเมอร์ / นักพัฒนาซอฟต์แวร์</option>
-          <option value="designer">นักออกแบบ / กราฟิก</option>
-          <option value="merchant">ค้าขาย / ธุรกิจส่วนตัว</option>
-          <option value="other">อาชีพอื่น ๆ</option>
-        </select>
-        <small>ผู้ที่ระบุอาชีพจะได้รับหมวกประจำอาชีพฟรี สามารถเปลี่ยนข้อมูลภายหลังได้ หมวกนี้แสดงข้อมูลที่สมาชิกระบุเอง ไม่ใช่การรับรองใบประกอบวิชาชีพ</small>
-      </div>
-      <div class="field full" id="otherOccupationField" hidden>
-        <label for="occupationOther">ระบุอาชีพของคุณ</label>
-        <input id="occupationOther" name="occupation_other" type="text" maxlength="60" placeholder="กรอกอาชีพของคุณ">
-      </div>
-      <div class="field">
-        <label for="registerPassword">ตั้งรหัสผ่าน</label>
-        <input id="registerPassword" name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="8 ตัวขึ้นไป: ตัวเล็ก ตัวใหญ่ และตัวเลข">
-      </div>
-      <div class="field">
-        <label for="confirmPassword">ยืนยันรหัสผ่าน</label>
-        <input id="confirmPassword" name="confirmPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="กรอกรหัสผ่านอีกครั้ง">
+        <label for="registerPassword">รหัสผ่าน</label>
+        <input id="registerPassword" name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="อย่างน้อย 8 ตัว มีตัวเล็ก ตัวใหญ่ และตัวเลข">
       </div>
       <p id="registerMessage" class="message full" role="status" aria-live="polite"></p>
       <button id="createAccountButton" class="btn btn-register" type="submit">สร้างบัญชี APES</button>
@@ -104,7 +87,7 @@
 <script>
 (() => {
   "use strict";
-  document.querySelectorAll('#loginPassword, #registerPassword, #confirmPassword').forEach((input) => {
+  document.querySelectorAll('#loginPassword, #registerPassword').forEach((input) => {
     if (!input || input.dataset.visibilityToggle === "ready") return;
     input.dataset.visibilityToggle = "ready";
     const wrap = document.createElement("div");
