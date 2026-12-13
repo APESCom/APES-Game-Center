@@ -473,31 +473,30 @@ body[data-apes-theme="realm-gold"] .apes-feed-post-card.community-post-card,
 body[data-apes-theme="realm-gold"] .community-post-card,
 body[data-apes-theme="realm-gold"] .post-card{
   background:#fff!important;background-color:#fff!important;background-image:none!important;
-  border:1px solid #fff!important;color:#111!important;
-  box-shadow:0 7px 24px rgba(0,0,0,.2)!important;
-}
-body[data-apes-theme="realm-gold"] .apes-feed-post-card *,
-body[data-apes-theme="realm-gold"] .community-post-card *,
-body[data-apes-theme="realm-gold"] .post-card *{
-  color:#171717!important;
+  border:1px solid #e5e5e5!important;color:#171717!important;box-shadow:0 7px 24px rgba(0,0,0,.2)!important;
 }
 body[data-apes-theme="realm-gold"] .apes-feed-post-card .apes-feed-post-body,
 body[data-apes-theme="realm-gold"] .apes-feed-post-card .community-post-body,
 body[data-apes-theme="realm-gold"] .community-post-card .community-post-body,
-body[data-apes-theme="realm-gold"] .post-card .post-body p{
-  color:#222!important;
-}
+body[data-apes-theme="realm-gold"] .community-post-card .community-person-copy,
+body[data-apes-theme="realm-gold"] .community-post-card .community-person-copy b,
+body[data-apes-theme="realm-gold"] .community-post-card .community-person-copy small,
+body[data-apes-theme="realm-gold"] .post-card .post-body p{color:#222!important}
 body[data-apes-theme="realm-gold"] .apes-feed-post-card .apes-feed-post-actions,
 body[data-apes-theme="realm-gold"] .community-post-card .community-post-actions,
-body[data-apes-theme="realm-gold"] .post-card .post-actions{
-  border-color:#e5e5e5!important;
-}
+body[data-apes-theme="realm-gold"] .post-card .post-actions{border-color:#e5e5e5!important}
 body[data-apes-theme="realm-gold"] .apes-feed-post-card .community-comment-list,
 body[data-apes-theme="realm-gold"] .community-post-card .community-comment-list,
-body[data-apes-theme="realm-gold"] .apes-feed-post-card .community-comment-list *,
-body[data-apes-theme="realm-gold"] .community-post-card .community-comment-list *{
-  background-color:#fff!important;background-image:none!important;
-  color:#171717!important;border-color:#e5e5e5!important;box-shadow:none!important;
+body[data-apes-theme="realm-gold"] .apes-feed-post-card .community-comment-list .community-comment-item,
+body[data-apes-theme="realm-gold"] .community-post-card .community-comment-list .community-comment-item,
+body[data-apes-theme="realm-gold"] .apes-feed-post-card .community-comment-list .community-comment-reply,
+body[data-apes-theme="realm-gold"] .community-post-card .community-comment-list .community-comment-reply,
+body[data-apes-theme="realm-gold"] .apes-feed-post-card .community-comment-list .community-comment-body,
+body[data-apes-theme="realm-gold"] .community-post-card .community-comment-list .community-comment-body,
+body[data-apes-theme="realm-gold"] .apes-feed-post-card .community-comment-list .community-comment-replies,
+body[data-apes-theme="realm-gold"] .community-post-card .community-comment-list .community-comment-replies{
+  background:#fff!important;background-color:#fff!important;background-image:none!important;
+  border-color:#e5e5e5!important;color:#171717!important;box-shadow:none!important;
 }
 body[data-apes-theme="realm-gold"] .apes-feed-post-card .community-comment-list input,
 body[data-apes-theme="realm-gold"] .apes-feed-post-card .community-comment-list textarea,
@@ -505,6 +504,23 @@ body[data-apes-theme="realm-gold"] .community-post-card .community-comment-list 
 body[data-apes-theme="realm-gold"] .community-post-card .community-comment-list textarea{
   background:#fff!important;color:#171717!important;border:1px solid #dcdcdc!important;
 }
+body[data-apes-theme="realm-gold"] .community-post-card .community-comment-body b,
+body[data-apes-theme="realm-gold"] .community-post-card .community-comment-body p,
+body[data-apes-theme="realm-gold"] .community-post-card .community-comment-tools,
+body[data-apes-theme="realm-gold"] .community-post-card .community-comment-reply-count,
+body[data-apes-theme="realm-gold"] .community-post-card .community-comment-like-count,
+body[data-apes-theme="realm-gold"] .community-post-card .community-comment-reaction-count{color:#171717!important}
+
+/* Group post cards stay white in Hidden Realm too, independent of the realm theme. */
+body[data-apes-theme="realm-gold"] #communityGroupDetail .community-post-card,
+body[data-apes-theme="realm-gold"] #communityGroupDetail .community-post-card .community-post-head,
+body[data-apes-theme="realm-gold"] #communityGroupDetail .community-post-card .community-post-content-panel,
+body[data-apes-theme="realm-gold"] #communityGroupDetail .community-post-card .community-post-actions,
+body[data-apes-theme="realm-gold"] #communityGroupDetail .community-post-card .community-post-body{
+  background:#fff!important;background-color:#fff!important;background-image:none!important;
+  border-color:#e5e7eb!important;color:#171717!important;box-shadow:none!important;
+}
+
 @media(max-width:760px){
   body[data-apes-theme="realm-gold"] .brand{flex-basis:auto;gap:7px}
   body[data-apes-theme="realm-gold"] .brand-word{font-size:13px!important;letter-spacing:1px}
