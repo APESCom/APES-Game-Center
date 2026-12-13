@@ -240,61 +240,76 @@
   registerButton.addEventListener("click",()=>{showMessage("");dialog.showModal();});
   $("closeRegister").addEventListener("click",()=>dialog.close());
   dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
-  const occupationSelect=$("occupationKey");
-  const otherOccupationField=$("otherOccupationField");
-  const otherOccupationInput=$("occupationOther");
-  const syncOtherOccupationField=()=>{
-    const show=occupationSelect?.value==="other";
-    if(otherOccupationField) otherOccupationField.hidden=!show;
-    if(otherOccupationInput) otherOccupationInput.required=show;
-    if(!show && otherOccupationInput) otherOccupationInput.value="";
-  };
-  occupationSelect?.addEventListener("change",syncOtherOccupationField);
-  syncOtherOccupationField();
-
   const birth=$("birthDate");
   const today=new Date();
-  birth.max=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+  const todayIso=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+  birth.min="1900-01-01";
+  birth.max=todayIso;
+
   registerForm.addEventListener("submit",async event=>{
     event.preventDefault();
-    const fullName=$("fullName").value.trim().replace(/\s+/g," ");
+    const firstName=$("firstName").value.trim().replace(/\\s+/g," ");
+    const lastName=$("lastName").value.trim().replace(/\\s+/g," ");
+    const fullName=[firstName,lastName].filter(Boolean).join(" ");
     const email=$("registerEmail").value.trim();
-    const phone=$("phone").value.trim().replace(/[\s()-]/g,"");
+    const phone=$("phone").value.trim().replace(/[\\s()-]/g,"");
     const birthDate=birth.value;
-    const address=$("address").value.trim();
-    const occupationKey=occupationSelect?.value||"";
-    const occupationOther=otherOccupationInput?.value.trim().replace(/\s+/g," ")||"";
+    const gender=$("gender").value;
     const password=$("registerPassword").value;
-    const confirmation=$("confirmPassword").value;
     const formMessage=$("registerMessage");
-    if(!fullName||!email||!phone||!birthDate||!address){formMessage.textContent="กรุณากรอกข้อมูลให้ครบทุกช่อง";return;}
-    if(occupationKey==="other"&&!occupationOther){formMessage.textContent="กรุณาระบุอาชีพของคุณ หรือเลือกข้ามไปก่อน";return;}
-    if(!/^\+?\d{8,15}$/.test(phone)){formMessage.textContent="กรุณาตรวจสอบรูปแบบเบอร์โทรศัพท์";return;}
-    if(new Date(birthDate+"T00:00:00")>new Date()){formMessage.textContent="วันเกิดต้องไม่เป็นวันที่ในอนาคต";return;}
-    if(password.length<8){formMessage.textContent="รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร";return;}
-    if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)){
-      formMessage.textContent="รหัสผ่านต้องมีตัวพิมพ์เล็ก ตัวพิมพ์ใหญ่ และตัวเลข (อักขระพิเศษมีหรือไม่มีก็ได้)";return;
+
+    if(!firstName||!lastName||!email||!phone||!birthDate||!gender||!password){
+      formMessage.textContent="กรุณากรอกข้อมูลให้ครบทั้ง 7 ช่อง";
+      return;
     }
-    if(password!==confirmation){formMessage.textContent="รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน";return;}
+    if(!/^\\+?\\d{8,15}$/.test(phone)){
+      formMessage.textContent="กรุณาตรวจสอบรูปแบบหมายเลขโทรศัพท์มือถือ";
+      return;
+    }
+    if(birthDate<birth.min||birthDate>birth.max){
+      formMessage.textContent="กรุณาระบุวันเกิดที่ถูกต้อง โดยวันเกิดต้องไม่อยู่ในอนาคต";
+      return;
+    }
+    if(password.length<8){
+      formMessage.textContent="รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร";
+      return;
+    }
+    if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)){
+      formMessage.textContent="รหัสผ่านต้องมีตัวพิมพ์เล็ก ตัวพิมพ์ใหญ่ และตัวเลข (อักขระพิเศษมีหรือไม่มีก็ได้)";
+      return;
+    }
+
     const submit=$("createAccountButton");
-    submit.disabled=true; submit.textContent="กำลังสมัครสมาชิก…"; formMessage.textContent="";
-    try {
+    submit.disabled=true;
+    submit.textContent="กำลังสมัครสมาชิก…";
+    formMessage.textContent="";
+    try{
       const {data,error}=await supabase.auth.signUp({
-        email,password,
+        email,
+        password,
         options:{
           data:{
-            display_name:fullName,full_name:fullName,phone,birth_date:birthDate,address,
-            occupation_key:occupationKey||null,
-            occupation_label:occupationKey==="other"?occupationOther:null
+            display_name:fullName,
+            full_name:fullName,
+            first_name:firstName,
+            last_name:lastName,
+            phone,
+            birth_date:birthDate,
+            gender
           },
           emailRedirectTo:new URL("index.html",location.href).href
         }
       });
       if(error) throw error;
-      registerForm.reset(); syncOtherOccupationField(); dialog.close();
+      registerForm.reset();
+      dialog.close();
       if(data.session) enterApp();
       else showMessage("สมัครสมาชิกเรียบร้อยแล้ว กรุณาเปิดอีเมลเพื่อยืนยันบัญชีก่อนเข้าสู่ระบบ","success");
-    } catch(error) {formMessage.textContent=errorText(error);}
-    finally {submit.disabled=false;submit.textContent="สร้างบัญชี APES";}
+    }catch(error){
+      formMessage.textContent=errorText(error);
+    }finally{
+      submit.disabled=false;
+      submit.textContent="สร้างบัญชี APES";
+    }
   });
 })();
