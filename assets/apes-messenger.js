@@ -4,7 +4,7 @@ const SUPABASE_URL="https://kjnhcsyknsmaxvhylzup.supabase.co";
 const SUPABASE_KEY="sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
-const state={user:null,friends:[],conversations:[],selected:null,messages:[],profiles:new Map(),members:new Map(),insignias:{web:new Map(),trophies:new Map()},channel:null,replyTo:null,toastTimer:null};
+const state={user:null,friends:[],conversations:[],selected:null,messages:[],reactions:new Map(),profiles:new Map(),members:new Map(),insignias:{web:new Map(),trophies:new Map()},channel:null,replyTo:null,contextMessageId:null,toastTimer:null,messagePressTimer:null,messagePressPoint:null};
 const toast=message=>{const n=$("messengerToast");n.textContent=message;n.classList.add("show");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>n.classList.remove("show"),2600)};
 const initials=name=>(String(name||"A").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("")||"A").toUpperCase();
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -74,6 +74,7 @@ async function boot(){
  $("mobileBack").addEventListener("click",closeChatWindow);
   $("closeChatWindow").addEventListener("click",closeChatWindow);
  $("cancelReply").addEventListener("click",clearReply);
+ initMessageInteractions();
 }
 async function loadFriends(){
  const {data:rows,error}=await db.from("profile_friendships").select("user_low,user_high").eq("status","accepted").or("user_low.eq."+state.user.id+",user_high.eq."+state.user.id);
@@ -260,7 +261,29 @@ async function loadMessages(id){
  state.messages=data||[];
  const ids=[...new Set(state.messages.map(m=>m.sender_id).filter(id=>!state.profiles.has(id)))];
  if(ids.length){const {data:people}=await db.from("profiles").select("id,display_name,avatar_url").in("id",ids);(people||[]).forEach(p=>state.profiles.set(p.id,p))}
+ await loadMessageReactions();
  renderMessages();
+}
+async function loadMessageReactions(){
+ state.reactions.clear();
+ const ids=state.messages.map(m=>m.id);
+ if(!ids.length)return;
+ const {data,error}=await db.from("apes_message_reactions").select("message_id,user_id,reaction").in("message_id",ids);
+ if(error){console.warn("Could not load message reactions:",error);return}
+ (data||[]).forEach(row=>{
+  if(!state.reactions.has(row.message_id))state.reactions.set(row.message_id,[]);
+  state.reactions.get(row.message_id).push(row);
+ });
+}
+function reactionMarkup(messageId){
+ const rows=state.reactions.get(messageId)||[];
+ const counts=new Map();
+ rows.forEach(row=>counts.set(row.reaction,(counts.get(row.reaction)||0)+1));
+ const chips=[...counts].map(([emoji,count])=>{
+  const mine=rows.some(row=>row.user_id===state.user.id&&row.reaction===emoji);
+  return '<button type="button" class="message-reaction-chip'+(mine?' mine':'')+'" data-reaction="'+emoji+'" data-message-id="'+messageId+'" aria-label="ความรู้สึก '+emoji+' '+count+' คน">'+emoji+'<span>'+count+'</span></button>';
+ }).join("");
+ return '<div class="message-reaction-line">'+chips+'<button type="button" class="message-reaction-trigger" data-reaction-trigger="'+messageId+'" aria-label="เพิ่มความรู้สึก">☺</button></div>';
 }
 function renderMessages(){
  if(!state.messages.length){$("messageList").innerHTML='<div class="messenger-loading">ส่งข้อความแรกเพื่อเริ่มต้นบทสนทนา ✨</div>';return}
@@ -268,18 +291,112 @@ function renderMessages(){
  const otherMembers=(state.selected?.members||[]).filter(m=>m.user_id!==state.user.id);
  const readByOthers=lastMine&&otherMembers.length&&otherMembers.every(m=>new Date(m.last_read_at)>=new Date(lastMine.created_at));
  $("messageList").innerHTML=state.messages.map(m=>{
-  const mine=m.sender_id===state.user.id,p=profile(m.sender_id),reply=state.messages.find(x=>x.id===m.reply_to_id);
-  return '<article class="message-row '+(mine?"mine":"")+'">'+(mine?"":avatarMarkup(p,"message-avatar"))+'<div class="message-content">'+(mine?"":'<div class="message-sender">'+esc(p.display_name)+'</div>')+'<div class="message-bubble">'+(reply?'<div class="message-reply">↳ '+esc(reply.body.slice(0,110))+'</div>':"")+esc(m.body)+'</div><div class="message-meta"><time>'+timeLabel(m.created_at)+'</time>'+(mine&&m.id===lastMine?.id&&readByOthers?" · อ่านแล้ว":"")+' <button type="button" class="reply-action" data-reply="'+m.id+'">ตอบกลับ</button></div></div></article>'
+  const mine=m.sender_id===state.user.id,p=profile(m.sender_id),reply=state.messages.find(x=>x.id===m.reply_to_id),deleted=!!m.deleted_at;
+  const body=deleted?'<span class="message-deleted">ข้อความนี้ถูกลบแล้ว</span>':esc(m.body);
+  return '<article class="message-row '+(mine?"mine":"")+'" data-message-row="'+m.id+'">'+(mine?"":avatarMarkup(p,"message-avatar"))+'<div class="message-content">'+(mine?"":'<div class="message-sender">'+esc(p.display_name)+'</div>')+'<div class="message-bubble" data-message-bubble="'+m.id+'">'+(!deleted&&reply?'<div class="message-reply">↳ '+esc(reply.body.slice(0,110))+'</div>':"")+body+'</div>'+reactionMarkup(m.id)+'<div class="message-meta"><time>'+timeLabel(m.created_at)+'</time>'+(mine&&m.id===lastMine?.id&&readByOthers?" · อ่านแล้ว":"")+'</div></div></article>';
  }).join("");
  const messageBubbles=$("messageList").querySelectorAll(".message-bubble");
  state.messages.forEach((message,index)=>{
-  const bubble=messageBubbles[index];if(!bubble)return;
+  const bubble=messageBubbles[index];if(!bubble||message.deleted_at)return;
   const replyNode=bubble.querySelector(".message-reply");
   const richText=window.apesCreateRichText?.(message.body,"apes-messenger-rich-text");
   if(richText)bubble.replaceChildren(...(replyNode?[replyNode]:[]),richText);
  });
- $("messageList").querySelectorAll("[data-reply]").forEach(btn=>btn.addEventListener("click",()=>setReply(btn.dataset.reply)));
  const area=document.querySelector(".chat-message-area");area.scrollTop=area.scrollHeight;
+}
+function ensureMessagePopups(){
+ if(!$("messageContextMenu")){
+  document.body.insertAdjacentHTML("beforeend",'<div id="messageContextMenu" class="message-context-menu" role="menu" hidden><button type="button" data-message-action="reply">↩ ตอบกลับ</button><button type="button" data-message-action="copy">▢ คัดลอก</button><button type="button" data-message-action="delete" class="danger" hidden>⌫ ลบ</button></div><div id="messageReactionPicker" class="message-reaction-picker" role="group" aria-label="เลือกความรู้สึก" hidden>'+["❤️","😂","😮","😢","😡","👍","🎉"].map(emoji=>'<button type="button" data-picker-reaction="'+emoji+'" aria-label="'+emoji+'">'+emoji+'</button>').join("")+'</div>');
+ }
+}
+function placeMessagePopup(popup,anchor){
+ popup.hidden=false;
+ const a=anchor.getBoundingClientRect(),r=popup.getBoundingClientRect(),gap=8;
+ let left=Math.min(Math.max(8,a.left),window.innerWidth-r.width-8);
+ let top=a.top-r.height-gap;
+ if(top<8)top=Math.min(window.innerHeight-r.height-8,a.bottom+gap);
+ popup.style.left=Math.max(8,left)+"px";popup.style.top=Math.max(8,top)+"px";
+}
+function closeMessagePopups(){
+ $("messageContextMenu").hidden=true;$("messageReactionPicker").hidden=true;state.contextMessageId=null;
+}
+function openMessageContextMenu(messageId,anchor){
+ const message=state.messages.find(item=>item.id===messageId);if(!message||message.deleted_at)return;
+ ensureMessagePopups();closeMessagePopups();state.contextMessageId=messageId;
+ $("messageContextMenu").querySelector('[data-message-action="delete"]').hidden=message.sender_id!==state.user.id;
+ placeMessagePopup($("messageContextMenu"),anchor);
+}
+function openMessageReactionPicker(messageId,anchor){
+ if(!state.messages.some(item=>item.id===messageId&&!item.deleted_at))return;
+ ensureMessagePopups();closeMessagePopups();state.contextMessageId=messageId;
+ placeMessagePopup($("messageReactionPicker"),anchor);
+}
+async function toggleMessageReaction(messageId,emoji){
+ const existing=(state.reactions.get(messageId)||[]).find(row=>row.user_id===state.user.id);
+ let result;
+ if(existing?.reaction===emoji){
+  result=await db.from("apes_message_reactions").delete().eq("message_id",messageId).eq("user_id",state.user.id);
+ }else{
+  result=await db.from("apes_message_reactions").upsert({message_id:messageId,user_id:state.user.id,reaction:emoji},{onConflict:"message_id,user_id"});
+ }
+ if(result.error){showError(result.error,"บันทึกความรู้สึกไม่สำเร็จ");return}
+ await loadMessageReactions();renderMessages();
+}
+function initMessageInteractions(){
+ ensureMessagePopups();
+ const list=$("messageList"),menu=$("messageContextMenu"),picker=$("messageReactionPicker");
+ list.addEventListener("contextmenu",event=>{
+  const bubble=event.target.closest("[data-message-bubble]");if(!bubble)return;
+  event.preventDefault();openMessageContextMenu(bubble.dataset.messageBubble,bubble);
+ });
+ list.addEventListener("pointerdown",event=>{
+  const bubble=event.target.closest("[data-message-bubble]");
+  if(!bubble||event.pointerType!=="touch"||event.target.closest("[data-reaction-trigger]"))return;
+  state.messagePressPoint={x:event.clientX,y:event.clientY};
+  clearTimeout(state.messagePressTimer);
+  state.messagePressTimer=setTimeout(()=>openMessageContextMenu(bubble.dataset.messageBubble,bubble),520);
+ });
+ list.addEventListener("pointermove",event=>{
+  if(!state.messagePressPoint)return;
+  if(Math.hypot(event.clientX-state.messagePressPoint.x,event.clientY-state.messagePressPoint.y)>10){
+   clearTimeout(state.messagePressTimer);state.messagePressPoint=null;
+  }
+ },{passive:true});
+ ["pointerup","pointercancel","pointerleave"].forEach(type=>list.addEventListener(type,()=>{
+  clearTimeout(state.messagePressTimer);state.messagePressPoint=null;
+ }));
+ list.addEventListener("click",event=>{
+  const trigger=event.target.closest("[data-reaction-trigger]");
+  if(trigger){event.preventDefault();event.stopPropagation();openMessageReactionPicker(trigger.dataset.reactionTrigger,trigger);return}
+  const chip=event.target.closest(".message-reaction-chip");
+  if(chip){event.preventDefault();event.stopPropagation();toggleMessageReaction(chip.dataset.messageId,chip.dataset.reaction);return}
+ });
+ menu.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-message-action]");if(!button||!state.contextMessageId)return;
+  const id=state.contextMessageId,action=button.dataset.messageAction,message=state.messages.find(item=>item.id===id);
+  closeMessagePopups();if(!message)return;
+  if(action==="reply"){setReply(id);return}
+  if(action==="copy"){
+   try{await navigator.clipboard.writeText(message.body);toast("คัดลอกข้อความแล้ว")}
+   catch(error){toast("คัดลอกไม่ได้ กรุณาอนุญาตการเข้าถึงคลิปบอร์ด")}
+   return;
+  }
+  if(action==="delete"&&message.sender_id===state.user.id&&confirm("ต้องการลบข้อความนี้หรือไม่?")){
+   const {data,error}=await db.from("apes_messages").update({deleted_at:new Date().toISOString()}).eq("id",id).eq("sender_id",state.user.id).select("id").maybeSingle();
+   if(error){showError(error,"ลบข้อความไม่สำเร็จ");return}
+   if(!data){toast("ไม่สามารถลบข้อความนี้ได้");return}
+   await loadMessages(state.selected.id);toast("ลบข้อความแล้ว");
+  }
+ });
+ picker.addEventListener("click",event=>{
+  const button=event.target.closest("[data-picker-reaction]");if(!button||!state.contextMessageId)return;
+  const id=state.contextMessageId,emoji=button.dataset.pickerReaction;closeMessagePopups();toggleMessageReaction(id,emoji);
+ });
+ document.addEventListener("click",event=>{
+  if(event.target.closest("#messageContextMenu,#messageReactionPicker,[data-reaction-trigger]"))return;
+  closeMessagePopups();
+ });
+ window.addEventListener("resize",closeMessagePopups,{passive:true});
 }
 function setReply(id){const m=state.messages.find(x=>x.id===id);if(!m)return;state.replyTo=m;$("replyPreview").hidden=false;$("replyPreviewText").textContent="ตอบกลับ: "+m.body.slice(0,140);$("messageInput").focus()}
 function clearReply(){state.replyTo=null;$("replyPreview").hidden=true;$("replyPreviewText").textContent=""}
@@ -302,10 +419,15 @@ async function sendMessage(event){
 }
 function subscribeMessages(id){
  if(state.channel){db.removeChannel(state.channel);state.channel=null}
- state.channel=db.channel("apes-messenger-"+id).on("postgres_changes",{event:"*",schema:"public",table:"apes_messages",filter:"conversation_id=eq."+id},async payload=>{
-  if(payload.eventType==="INSERT"&&!state.messages.some(m=>m.id===payload.new.id)){state.messages.push(payload.new);await loadMessages(id);if(payload.new.sender_id!==state.user.id)await markRead(id)}
-  await loadConversations();
- }).subscribe();
+ state.channel=db.channel("apes-messenger-"+id)
+  .on("postgres_changes",{event:"*",schema:"public",table:"apes_messages",filter:"conversation_id=eq."+id},async payload=>{
+   if(["INSERT","UPDATE","DELETE"].includes(payload.eventType)){await loadMessages(id);if(payload.new?.sender_id!==state.user.id)await markRead(id)}
+   await loadConversations();
+  })
+  .on("postgres_changes",{event:"*",schema:"public",table:"apes_message_reactions"},async payload=>{
+   const messageId=payload.new?.message_id||payload.old?.message_id;
+   if(messageId&&state.messages.some(message=>message.id===messageId)){await loadMessageReactions();renderMessages()}
+  }).subscribe();
 }
 function subscribeMemberships(){
  db.channel("apes-messenger-members-"+state.user.id).on("postgres_changes",{event:"*",schema:"public",table:"apes_conversation_members",filter:"user_id=eq."+state.user.id},()=>loadConversations()).subscribe();
