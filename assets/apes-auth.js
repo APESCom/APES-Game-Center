@@ -248,11 +248,11 @@
 
   registerForm.addEventListener("submit",async event=>{
     event.preventDefault();
-    const firstName=$("firstName").value.trim().replace(/\\s+/g," ");
-    const lastName=$("lastName").value.trim().replace(/\\s+/g," ");
+    const firstName=$("firstName").value.trim().replace(/\s+/g," ");
+    const lastName=$("lastName").value.trim().replace(/\s+/g," ");
     const fullName=[firstName,lastName].filter(Boolean).join(" ");
     const email=$("registerEmail").value.trim();
-    const phone=$("phone").value.trim().replace(/[\\s()-]/g,"");
+    const phone=$("phone").value.trim().replace(/[\s()-]/g,"");
     const birthDate=birth.value;
     const gender=$("gender").value;
     const password=$("registerPassword").value;
@@ -262,7 +262,7 @@
       formMessage.textContent="กรุณากรอกข้อมูลให้ครบทั้ง 7 ช่อง";
       return;
     }
-    if(!/^\\+?\\d{8,15}$/.test(phone)){
+    if(!/^\+?\d{8,15}$/.test(phone)){
       formMessage.textContent="กรุณาตรวจสอบรูปแบบหมายเลขโทรศัพท์มือถือ";
       return;
     }
