@@ -298,7 +298,7 @@
     const canPublishSpecialAnnouncement = Boolean(specialGroup && user &&
       (group.created_by === user.id || ["silver","red"].includes(mySpecialRole?.crown_tier)) &&
       (!group.require_post_approval || manager));
-    let posts = [], comments = [], reactions = [], commentReactions = [], members = [], pendingRequests = [], registryRows = [], villageResidents = [], profiles = new Map(), postMedia = new Map(), announcements = [];
+    let posts = [], comments = [], reactions = [], commentReactions = [], members = [], pendingRequests = [], registryRows = [], villageResidents = [], villageResidentsLoadError = false, profiles = new Map(), postMedia = new Map(), announcements = [];
     let postQuery = client.from("community_group_posts")
       .select("id,group_id,author_id,body,status,scheduled_at,is_pinned,created_at,updated_at")
       .eq("group_id", groupId);
@@ -355,8 +355,16 @@
         .eq("group_id", groupId).order("house_number", { ascending: true })
         .order("full_name", { ascending: true })
         .then(r => {
-          if (r.error) console.warn("APES village resident registry:", r.error);
-          else villageResidents = r.data || [];
+          if (r.error) {
+            console.warn("APES village resident registry:", r.error);
+            villageResidentsLoadError = true;
+          } else {
+            villageResidents = r.data || [];
+          }
+        })
+        .catch(error => {
+          console.warn("APES village resident registry request failed:", error);
+          villageResidentsLoadError = true;
         }));
     }
     if (publishedIds.length) {
@@ -429,6 +437,7 @@
     if (requestId !== loadSequence) return;
     profiles.memberRegistry = registryRows;
     profiles.villageResidents = villageResidents;
+    profiles.villageResidentsLoadError = villageResidentsLoadError;
     profiles.groupRoles = new Map();
     profiles.groupRoles.set(group.created_by, "group_owner");
     const groupRoleResponse = await client.from("apes_group_role_badges")
@@ -964,7 +973,9 @@
         adminPanel.append(renderSpecialGroupRoles(group, members, profiles, specialRoles, owner, roleAudit));
       }
       if (canManageVillageRegistry) {
-        adminPanel.append(renderVillageResidentRegistry(group, profiles.villageResidents || []));
+        adminPanel.append(renderVillageResidentRegistry(
+          group, profiles.villageResidents || [], Boolean(profiles.villageResidentsLoadError)
+        ));
       }
       if (manager && pendingRequests.length) {
         adminPanel.append(renderJoinRequests(group, pendingRequests, profiles));
@@ -1389,7 +1400,7 @@
     return box;
   }
 
-  function renderVillageResidentRegistry(group, residentRows = []) {
+  function renderVillageResidentRegistry(group, residentRows = [], loadError = false) {
     const wrap = el("section", "apes-group-registry-wrap apes-village-residents-wrap");
     const toggle = actionButton(
       "🏡 ทะเบียนคนในหมู่บ้าน (" + residentRows.length.toLocaleString("th-TH") + ")",
@@ -1439,6 +1450,13 @@
     cancel.type = "reset";
     formActions.append(save, cancel);
     form.append(formTitle, fullNameLabel, phoneLabel, houseLabel, formActions);
+    if (loadError) {
+      form.querySelectorAll("input, button").forEach(control => { control.disabled = true; });
+    }
+    const loadWarning = loadError
+      ? el("p", "community-note apes-village-resident-load-error",
+          "โหลดทะเบียนไม่สำเร็จ จึงซ่อนรายการไว้ก่อนเพื่อป้องกันการเข้าใจว่าฐานข้อมูลว่าง กรุณารีเฟรชหน้าเว็บหรือตรวจสอบการเชื่อมต่อ")
+      : null;
 
     const search = el("input", "apes-group-registry-search");
     search.type = "search";
@@ -1451,7 +1469,9 @@
     const updateCount = () => {
       const label = "ทั้งหมด " + residentRows.length.toLocaleString("th-TH") + " ราย";
       count.textContent = label;
-      toggle.textContent = "🏡 ทะเบียนคนในหมู่บ้าน (" + residentRows.length.toLocaleString("th-TH") + ")";
+      toggle.textContent = panel.hidden
+        ? "🏡 ทะเบียนคนในหมู่บ้าน (" + residentRows.length.toLocaleString("th-TH") + ")"
+        : "ซ่อนทะเบียนคนในหมู่บ้าน";
     };
     const resetEditor = () => {
       editingId = null;
@@ -1467,6 +1487,10 @@
         return !query || haystack.includes(query);
       });
       list.replaceChildren();
+      if (loadError) {
+        list.append(el("p", "community-empty", "ไม่สามารถยืนยันรายการทะเบียนได้ในขณะนี้"));
+        return;
+      }
       if (!filtered.length) {
         list.append(el("p", "community-empty", residentRows.length
           ? "ไม่พบรายชื่อที่ตรงกับคำค้นหา"
@@ -1516,14 +1540,22 @@
       save.disabled = true;
       save.textContent = editingId ? "กำลังบันทึก..." : "กำลังเพิ่มรายชื่อ...";
       let response;
-      if (editingId) {
-        response = await client.from("apes_village_residents").update(payload)
-          .eq("id", editingId).eq("group_id", group.id)
-          .select("id,group_id,full_name,phone_number,house_number,created_at,updated_at").single();
-      } else {
-        response = await client.from("apes_village_residents").insert({
-          ...payload, group_id: group.id, created_by: user.id
-        }).select("id,group_id,full_name,phone_number,house_number,created_at,updated_at").single();
+      try {
+        if (editingId) {
+          response = await client.from("apes_village_residents").update(payload)
+            .eq("id", editingId).eq("group_id", group.id)
+            .select("id,group_id,full_name,phone_number,house_number,created_at,updated_at").single();
+        } else {
+          response = await client.from("apes_village_residents").insert({
+            ...payload, group_id: group.id, created_by: user.id
+          }).select("id,group_id,full_name,phone_number,house_number,created_at,updated_at").single();
+        }
+      } catch (error) {
+        console.warn("APES village resident save request failed:", error);
+        notify("บันทึกไม่สำเร็จ เนื่องจากการเชื่อมต่อขัดข้อง กรุณาลองอีกครั้ง");
+        save.disabled = false;
+        save.textContent = editingId ? "บันทึกการแก้ไข" : "บันทึกรายชื่อ";
+        return;
       }
       if (response.error) {
         notify((editingId ? "แก้ไข" : "เพิ่ม") + "ข้อมูลไม่สำเร็จ: " + response.error.message);
@@ -1550,7 +1582,9 @@
       save.textContent = "บันทึกรายชื่อ";
     });
     drawRows();
-    panel.append(heading, note, form, search, list);
+    panel.append(heading, note);
+    if (loadWarning) panel.append(loadWarning);
+    panel.append(form, search, list);
     toggle.addEventListener("click", () => {
       panel.hidden = !panel.hidden;
       toggle.textContent = panel.hidden
