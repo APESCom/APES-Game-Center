@@ -431,7 +431,7 @@
 .apes-feed-comment-form{display:flex;gap:7px}
 .apes-feed-comment-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;background:#06180e;color:#fff;padding:8px 10px;font-size:11px}
 .apes-feed-comment-form button{border:0;border-radius:8px;padding:0 14px;background:#22b96e;color:#052315;font-size:10px;font-weight:900}
-.apes-feed-lightbox{position:fixed;inset:0;z-index:260;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.92)}
+.apes-feed-lightbox{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.92)}
 .apes-feed-lightbox[hidden]{display:none}
 .apes-feed-lightbox img{max-width:95vw;max-height:90vh;object-fit:contain;border-radius:12px}
 .apes-feed-lightbox button{position:absolute;right:18px;top:18px;width:40px;height:40px;border:1px solid #ffffff55;border-radius:50%;background:#0c2417;color:white;font-size:24px}
