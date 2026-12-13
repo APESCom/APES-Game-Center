@@ -254,22 +254,40 @@
     if (requestId !== loadSequence) return;
     const manager = isManager(group, membership);
     const isMember = Boolean(membership);
-    let posts = [], comments = [], reactions = [], commentReactions = [], members = [], pendingRequests = [], profiles = new Map(), postMedia = new Map();
-    const postResponse = await client.from("community_group_posts")
+    const specialTemplateResponse = await client.from("apes_special_group_templates")
+      .select("group_id,template_key").eq("group_id", groupId).maybeSingle();
+    const specialGroup = !specialTemplateResponse.error && specialTemplateResponse.data?.template_key === "village_leadership";
+    const specialRoleResponse = specialGroup
+      ? await client.from("apes_special_group_roles").select("user_id,crown_tier,position_title,appointed_by,created_at").eq("group_id", groupId)
+      : { data: [], error: null };
+    const specialRoles = specialRoleResponse.data || [];
+    const mySpecialRole = specialRoles.find(row => row.user_id === user?.id) || null;
+    const specialManager = Boolean(user && (group.created_by === user.id || mySpecialRole?.crown_tier === "silver"));
+    const canPublishSpecialAnnouncement = Boolean(specialGroup && user &&
+      (group.created_by === user.id || ["silver","red"].includes(mySpecialRole?.crown_tier)) &&
+      (!group.require_post_approval || manager));
+    let posts = [], comments = [], reactions = [], commentReactions = [], members = [], pendingRequests = [], profiles = new Map(), postMedia = new Map(), announcements = [];
+    let postQuery = client.from("community_group_posts")
       .select("id,group_id,author_id,body,status,scheduled_at,is_pinned,created_at,updated_at")
-      .eq("group_id", groupId)
-      .order("is_pinned", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(60);
+      .eq("group_id", groupId);
+    if (groupId !== TAKA_KLA_GROUP_ID) postQuery = postQuery.order("is_pinned", { ascending: false });
+    const postResponse = await postQuery.order("created_at", { ascending: false }).limit(60);
     if (postResponse.error) {
       console.warn("APES group posts:", postResponse.error);
     } else {
       posts = postResponse.data || [];
     }
     if (requestId !== loadSequence) return;
+    if (specialGroup) {
+      const announcementResponse = await client.from("apes_special_group_announcements")
+        .select("post_id,position_title,announced_by,created_at")
+        .eq("group_id", groupId).order("created_at", { ascending: false });
+      if (announcementResponse.error) console.warn("APES special group announcements:", announcementResponse.error);
+      else announcements = announcementResponse.data || [];
+    }
     const publishedIds = posts.filter(post => post.status === "published").map(post => post.id);
     const tasks = [];
-    if (isMember) {
+    if (isMember || group.created_by === user?.id) {
       tasks.push(client.from("community_group_members").select("group_id,user_id,role,joined_at")
         .eq("group_id", groupId).order("joined_at", { ascending: true }).then(r => { members = r.data || []; }));
     }
@@ -333,6 +351,8 @@
     posts.forEach(row => userIds.add(row.author_id));
     comments.forEach(row => userIds.add(row.author_id));
     pendingRequests.forEach(row => userIds.add(row.user_id));
+    specialRoles.forEach(row => userIds.add(row.user_id));
+    announcements.forEach(row => userIds.add(row.announced_by));
     if (user?.id) userIds.add(user.id);
     if (userIds.size) {
       const profileResponse = await client.from("profiles").select("id,display_name,occupation_key,occupation_label").in("id", Array.from(userIds));
@@ -357,6 +377,13 @@
         if (row.role_key) profiles.groupRoles.set(row.user_id, row.role_key);
       });
     }
+    profiles.groupPositionTitles = new Map();
+    if (specialGroup) {
+      specialRoles.forEach(row => {
+        profiles.groupRoles.set(row.user_id, row.crown_tier === "silver" ? "group_silver" : "group_red");
+        profiles.groupPositionTitles.set(row.user_id, row.position_title);
+      });
+    }
     const insignias = window.apesInsignia
       ? await window.apesInsignia.loadForUsers(client, Array.from(userIds))
       : { web: new Map(), trophies: new Map() };
@@ -364,7 +391,7 @@
     profiles.webVip = insignias.vip;
     profiles.trophies = insignias.trophies;
     if (requestId !== loadSequence) return;
-    renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postResponse.error);
+    renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postResponse.error, specialGroup, specialRoles, specialManager, canPublishSpecialAnnouncement, announcements);
     const sharedPostId = new URLSearchParams(location.hash.replace(/^#/, "")).get("post");
     if (sharedPostId) {
       const target = Array.from(detail.querySelectorAll("[data-post-id]"))
@@ -379,7 +406,7 @@
     detail.append(back, el("p", "community-empty", message));
   }
 
-  function renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postError) {
+  function renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postError, specialGroup = false, specialRoles = [], specialManager = false, canPublishSpecialAnnouncement = false, announcements = []) {
     detail.replaceChildren();
     const manager = isManager(group, membership);
     const owner = Boolean(user && group.created_by === user.id);
@@ -625,8 +652,8 @@
     membersTab.setAttribute("aria-selected", "false");
     bookmarkBar.append(postsTab, membersTab);
     let adminTab = null;
-    if (owner) {
-      adminTab = actionButton("⚙ ตั้งค่ากลุ่ม", "tab-admin", "community-group-bookmark-tab community-admin-tab");
+    if (owner || (specialGroup && specialManager)) {
+      adminTab = actionButton("⚙ จัดการกลุ่ม", "tab-admin", "community-group-bookmark-tab community-admin-tab");
       adminTab.dataset.groupTab = "admin";
       adminTab.setAttribute("role", "tab");
       adminTab.setAttribute("aria-selected", "false");
@@ -698,6 +725,16 @@
         attachVideoButton,
         el("small", "", "รวมสูงสุด 5 ไฟล์ · ภาพไม่เกิน 5 MB · วิดีโอ 1 คลิป ไม่เกิน 50 MB / 60 วินาที · MP4 / WebM")
       );
+      let announcementToggle = null;
+      if (canPublishSpecialAnnouncement) {
+        const announcementLabel = el("label", "apes-special-announcement-toggle", "📢 เผยแพร่เป็นประกาศจากเหล่าผู้นำ");
+        announcementToggle = el("input");
+        announcementToggle.type = "checkbox";
+        announcementToggle.dataset.positionTitle = owner ? "เจ้าของกลุ่ม" :
+          (specialRoles.find(row => row.user_id === user?.id)?.position_title || "ผู้บริหารกลุ่ม");
+        announcementLabel.prepend(announcementToggle);
+        composerTools.append(announcementLabel);
+      }
       const previewGrid = el("div", "community-image-preview-grid");
       const refreshMediaPreviews = () => {
         previewGrid.replaceChildren();
@@ -793,7 +830,7 @@
       composer.append(textarea, composerTools, imageInput, videoInput, previewGrid, scheduleLabel, footer);
       composer.addEventListener("submit", event => {
         event.preventDefault();
-        createGroupPost(group.id, textarea.value, selectedMedia, submit, scheduleInput, manager);
+        createGroupPost(group.id, textarea.value, selectedMedia, submit, announcementToggle);
       });
       feed.append(composer);
     } else if (member && !group.allow_member_posts && !manager) {
@@ -802,28 +839,30 @@
       feed.append(el("p", "community-note", "เข้าร่วมกลุ่มก่อน เพื่อโพสต์ แสดงความคิดเห็น และกดถูกใจ"));
     }
     const postList = el("div", "community-post-list");
-    const pinnedPosts = group.id === TAKA_KLA_GROUP_ID
-      ? posts.filter(post => post.status === "published" && post.is_pinned)
-      : [];
-    if (pinnedPosts.length) {
-      const announcementDock = el("section", "community-pinned-announcement-dock");
-      announcementDock.setAttribute("aria-label", "ประกาศสำคัญที่ปักหมุด");
-      const dockHeading = el("div", "community-pinned-announcement-heading");
-      dockHeading.append(el("span", "", "📌 ประกาศสำคัญ"), el("small", "", "จากผู้สร้างและแอดมินกลุ่ม"));
-      const dockItems = el("div", "community-pinned-announcement-items");
-      pinnedPosts.forEach(post => {
-        const item = actionButton("", "open-pinned-announcement", "community-pinned-announcement-item");
-        const title = String(post.body || "ประกาศจากผู้ดูแลกลุ่ม").replace(/\s+/g, " ").trim();
-        item.append(el("span", "community-pinned-announcement-text", title || "ประกาศจากผู้ดูแลกลุ่ม"));
-        item.append(el("small", "", shortDate(post.created_at)));
+    if (specialGroup && announcements.length) {
+      const announcementBox = el("section", "apes-special-announcements");
+      const announcementHeading = el("div", "apes-special-announcements-heading");
+      announcementHeading.append(el("span", "", "📢 ประกาศจากเหล่าผู้นำ"),
+        el("small", "", announcements.length + " รายการ"));
+      const announcementItems = el("div", "apes-special-announcements-list");
+      announcements.forEach(row => {
+        const post = posts.find(item => item.id === row.post_id && item.status === "published");
+        if (!post) return;
+        const item = actionButton("", "open-special-announcement", "apes-special-announcement-item");
+        item.append(el("strong", "", row.position_title || "ประกาศจากผู้นำ"));
+        const body = String(post.body || "ประกาศจากกลุ่ม").replace(/\\s+/g, " ").trim();
+        item.append(el("span", "", body || "ประกาศจากกลุ่ม"));
+        item.append(el("small", "", shortDate(row.created_at)));
         item.addEventListener("click", () => {
           const target = postList.querySelector('[data-post-id="' + post.id + '"]');
           if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
         });
-        dockItems.append(item);
+        announcementItems.append(item);
       });
-      announcementDock.append(dockHeading, dockItems);
-      feed.append(announcementDock);
+      if (announcementItems.childNodes.length) {
+        announcementBox.append(announcementHeading, announcementItems);
+        feed.append(announcementBox);
+      }
     }
     if (postError) {
       postList.append(el("p", "community-empty", "โหลดโพสต์ไม่สำเร็จ: " + postError.message));
@@ -849,7 +888,7 @@
     membersPanel.dataset.groupPanel = "members";
     membersPanel.hidden = true;
     if (member) {
-      membersPanel.append(renderMembers(group, members, profiles, membership, owner));
+      membersPanel.append(renderMembers(group, members, profiles, membership, owner, specialGroup, specialRoles));
     } else {
       membersPanel.append(el("div", "community-private-lock",
         "เข้าร่วมกลุ่มก่อนเพื่อดูรายชื่อสมาชิก"));
@@ -858,11 +897,14 @@
     const tabContent = el("div", "community-group-tab-content");
     tabContent.append(feed, membersPanel);
 
-    if (owner) {
+    if (owner || (specialGroup && specialManager)) {
       const adminPanel = el("section", "community-group-tab-panel");
       adminPanel.dataset.groupPanel = "admin";
       adminPanel.hidden = true;
-      adminPanel.append(renderSettings(group));
+      if (owner) adminPanel.append(renderSettings(group));
+      if (specialGroup && specialManager) {
+        adminPanel.append(renderSpecialGroupRoles(group, members, profiles, specialRoles, owner));
+      }
       if (manager && pendingRequests.length) {
         adminPanel.append(renderJoinRequests(group, pendingRequests, profiles));
       }
@@ -931,7 +973,7 @@
     return box;
   }
 
-  function renderMembers(group, members, profiles, ownMembership, isOwner) {
+  function renderMembers(group, members, profiles, ownMembership, isOwner, specialGroup = false, specialRoles = []) {
     const box = el("section", "community-management-panel");
     const head = el("div", "community-management-heading");
     head.append(el("h3", "", "สมาชิกในกลุ่ม"), el("span", "community-count-chip", members.length + " คน"));
@@ -942,19 +984,27 @@
       memberAvatar.dataset.apesProfileId = member.user_id; memberAvatar.classList.add("apes-profile-clickable");
       window.apesDecorateCareerAvatar?.(memberAvatar, profiles.careers?.get(member.user_id));
       const memberWebRole = profiles.webRoles?.get(member.user_id);
+      const memberGroupRole = specialGroup ? profiles.groupRoles?.get(member.user_id) : null;
       if (memberWebRole) window.apesInsignia?.decorateAvatar(memberAvatar, memberWebRole, { ...(profiles.careers?.get(member.user_id) || {}), vip: profiles.webVip?.has(member.user_id) });
+      else if (memberGroupRole) window.apesInsignia?.decorateAvatar(memberAvatar, memberGroupRole, profiles.careers?.get(member.user_id));
       row.append(memberAvatar);
       const copy = el("div", "community-person-copy");
       copy.dataset.apesProfileId = member.user_id; copy.classList.add("apes-profile-clickable");
       const memberName = el("b", "", profileLabel(member.user_id, profiles));
       const memberBadges = [];
-      if (!memberWebRole && profiles.groupRoles?.has(member.user_id)) memberBadges.push(profiles.groupRoles.get(member.user_id));
+      if (!memberWebRole && profiles.groupRoles?.has(member.user_id)) {
+        const groupRoleKey = profiles.groupRoles.get(member.user_id);
+        memberBadges.push(specialGroup && profiles.groupPositionTitles?.has(member.user_id)
+          ? { role_key: groupRoleKey, competition_key: profiles.groupPositionTitles.get(member.user_id) }
+          : groupRoleKey);
+      }
       memberBadges.push(...(profiles.trophies?.get(member.user_id) || []));
       window.apesInsignia?.appendBadges(memberName, memberBadges);
-      copy.append(memberName, el("small", "", roleLabel(member.role)));
+      const specialRole = specialRoles.find(row => row.user_id === member.user_id);
+      copy.append(memberName, el("small", "", specialRole?.position_title || roleLabel(member.role)));
       row.append(copy);
       const actions = el("div", "community-inline-actions");
-      if (isOwner && member.user_id !== user?.id && member.role !== "owner") {
+      if (!specialGroup && isOwner && member.user_id !== user?.id && member.role !== "owner") {
         const roleButton = actionButton(member.role === "moderator" ? "ลดเป็นสมาชิก" : "แต่งตั้งผู้ดูแล",
           "role", "community-soft-button");
         roleButton.addEventListener("click", () => changeMemberRole(group.id, member.user_id,
@@ -987,12 +1037,18 @@
     window.apesDecorateCareerAvatar?.(avatar, careerProfile);
     const authorWebRole = profiles.webRoles?.get(post.author_id);
     if (authorWebRole) window.apesInsignia?.decorateAvatar(avatar, authorWebRole, { ...(careerProfile || {}), vip: profiles.webVip?.has(post.author_id) });
+    else if (profiles.groupRoles?.has(post.author_id)) window.apesInsignia?.decorateAvatar(avatar, profiles.groupRoles.get(post.author_id), careerProfile);
     const author = el("div", "community-person-copy");
     author.dataset.apesProfileId = post.author_id; author.classList.add("apes-profile-clickable");
     const authorName = el("b", "", profileLabel(post.author_id, profiles));
     const authorBadges = [];
     if (!authorWebRole && (post.author_id === group.created_by || profiles.groupRoles?.get(post.author_id) === "group_owner")) authorBadges.push("group_owner");
-    else if (profiles.groupRoles?.get(post.author_id) === "group_admin") authorBadges.push("group_admin");
+    else if (profiles.groupRoles?.has(post.author_id)) {
+      const roleKey = profiles.groupRoles.get(post.author_id);
+      authorBadges.push(profiles.groupPositionTitles?.has(post.author_id)
+        ? { role_key: roleKey, competition_key: profiles.groupPositionTitles.get(post.author_id) }
+        : roleKey);
+    }
     authorBadges.push(...(profiles.trophies?.get(post.author_id) || []));
     window.apesInsignia?.appendBadges(authorName, authorBadges, careerProfile);
     author.append(authorName);
@@ -1644,7 +1700,7 @@
     }
   }
 
-  async function createGroupPost(groupId, body, mediaItems, button, scheduleInput, autoPinForManager = false) {
+  async function createGroupPost(groupId, body, mediaItems, button, announcementInput = null) {
     const content = String(body || "").trim();
     const attachments = Array.isArray(mediaItems) ? mediaItems : [];
     if (!user || (!content && !attachments.length)) {
@@ -1660,8 +1716,12 @@
       return;
     }
     let scheduledAt;
-    try { scheduledAt = scheduledAtFromInput(scheduleInput); }
+    try { scheduledAt = scheduledAtFromInput(detail.querySelector(".apes-schedule-input")); }
     catch (error) { notify(error.message); return; }
+    if (announcementInput?.checked && scheduledAt) {
+      notify("ประกาศจากเหล่าผู้นำต้องเผยแพร่ทันที ไม่สามารถตั้งเวลาได้ในรุ่นนี้");
+      return;
+    }
     button.disabled = true;
     button.textContent = scheduledAt ? "กำลังตั้งเวลา..." : "กำลังเผยแพร่...";
     let postId = null;
@@ -1713,14 +1773,14 @@
         }
       }
       const hasVideo = attachments.some(item => item.kind === "video");
-      if (groupId === TAKA_KLA_GROUP_ID && autoPinForManager && !scheduledAt && post.status === "published") {
-        const { error: pinError } = await client.rpc("set_community_group_post_pinned", {
-          p_post_id: postId, p_pinned: true
+      if (announcementInput?.checked) {
+        if (post.status !== "published") throw new Error("โพสต์นี้ยังไม่เผยแพร่ จึงยังเพิ่มในกล่องประกาศไม่ได้");
+        const { error: announcementError } = await client.from("apes_special_group_announcements").insert({
+          post_id: postId, group_id: groupId,
+          position_title: announcementInput.dataset.positionTitle || "ประกาศจากผู้นำ",
+          announced_by: user.id
         });
-        if (pinError) {
-          console.warn("Could not automatically pin Taka Kla group manager post:", pinError);
-          notify("เผยแพร่โพสต์แล้ว แต่ปักหมุดอัตโนมัติไม่สำเร็จ: " + pinError.message);
-        }
+        if (announcementError) throw announcementError;
       }
       notify(scheduledAt
         ? "บันทึกโพสต์แล้ว จะเผยแพร่ตามเวลาที่ตั้งไว้" + (post.status === "pending" ? " หลังผู้ดูแลอนุมัติ" : "")
@@ -1728,7 +1788,9 @@
         : hasVideo ? "เผยแพร่โพสต์พร้อมวิดีโอแล้ว"
         : attachments.length ? "เผยแพร่โพสต์พร้อมรูปภาพแล้ว" : "ส่งโพสต์เข้ากลุ่มแล้ว");
       attachments.forEach(item => { if (item.previewUrl) URL.revokeObjectURL(item.previewUrl); });
+      const scheduleInput = detail.querySelector(".apes-schedule-input");
       if (scheduleInput) { scheduleInput.value = ""; setupScheduleInput(scheduleInput); }
+      if (announcementInput) announcementInput.checked = false;
       await loadGroup(groupId);
     } catch (error) {
       console.error("Create APES group post failed:", error);
