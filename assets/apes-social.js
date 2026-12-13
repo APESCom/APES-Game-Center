@@ -22,6 +22,7 @@
   const initials = value => (String(value || "A").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("") || "A").toUpperCase();
   // Owner identity is shown only for the trusted immutable auth UUID.
   const APES_OWNER_USER_IDS = new Set(["619d5c69-c170-485b-917e-3fbdab96db39"]);
+  window.apesIsOwnerIdentity = userId => APES_OWNER_USER_IDS.has(String(userId || ""));
   const APES_CAREER_DEFINITIONS = {"doctor":{"icon":"⚕","label":"แพทย์"},"nurse":{"icon":"🩺","label":"พยาบาล"},"village_health_volunteer":{"icon":"♥","label":"อาสาสมัครสาธารณสุขประจำหมู่บ้าน (อสม.)"},"teacher":{"icon":"📚","label":"ครู / อาจารย์"},"farmer":{"icon":"🌾","label":"เกษตรกร"},"computer_technician":{"icon":"🖥","label":"ช่างคอมพิวเตอร์"},"electrician":{"icon":"⚡","label":"ช่างไฟฟ้า"},"mechanic":{"icon":"🔧","label":"ช่างยนต์ / ช่างเครื่อง"},"programmer":{"icon":"⌨","label":"โปรแกรมเมอร์ / นักพัฒนาซอฟต์แวร์"},"designer":{"icon":"🎨","label":"นักออกแบบ / กราฟิก"},"merchant":{"icon":"🪙","label":"ค้าขาย"},"other":{"icon":"💼","label":"อาชีพอื่น ๆ"}};
   window.apesDecorateCareerAvatar = (node, profile) => {
     if (!node || !profile?.occupation_key || node.querySelector(".apes-career-badge")) return;
@@ -93,7 +94,7 @@
       node.classList.toggle("apes-auditor-frame", isAuditorTarget);
       node.classList.toggle("apes-owner-profile", isOwner && node.id === "profileAvatar");
       node.classList.toggle("apes-owner-top", isOwner && node.id === "topAvatar");
-      node.title = isOwnerTarget ? "APES OWNER" : isExecutiveTarget ? "APES EXECUTIVE" : isAuditorTarget ? "ผู้ควบคุม / ตรวจสอบ APES" : "";
+      node.title = isOwnerTarget ? (window.apesCrownWardrobe?.currentLabel?.() || "เจ้าของ APES") : isExecutiveTarget ? "APES EXECUTIVE" : isAuditorTarget ? "ผู้ควบคุม / ตรวจสอบ APES" : "";
       node.replaceChildren();
 
       if (url) {
