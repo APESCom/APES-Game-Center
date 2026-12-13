@@ -77,3 +77,14 @@
 .apes-insignia-avatar-group-finance{outline:2px solid rgba(232,189,61,.82);outline-offset:2px}
 .apes-insignia-avatar-group-kitchen{outline:2px solid rgba(190,205,218,.78);outline-offset:2px}
 .apes-insignia-avatar-group-store{outline:2px solid rgba(232,189,61,.82);outline-offset:2px}
+
+/* Explicit crown/icon colors for group badges; avatar SVGs use currentColor. */
+.apes-insignia-avatar-group-owner{color:#e9c45b!important}
+.apes-insignia-avatar-group-admin{color:#8fc7ed!important}
+.apes-insignia-avatar-group-silver{color:#e5ebf0!important}
+.apes-insignia-avatar-group-red{color:#ff7777!important}
+.apes-insignia-avatar-group-aso{color:#ff7777!important}
+.apes-insignia-avatar-group-chorb{color:#75aaff!important}
+.apes-insignia-avatar-group-finance{color:#ffe08a!important}
+.apes-insignia-avatar-group-kitchen{color:#e8edf2!important}
+.apes-insignia-avatar-group-store{color:#ffdf78!important}
