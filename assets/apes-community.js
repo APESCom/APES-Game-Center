@@ -287,6 +287,9 @@
     const mySpecialRole = specialRoles.find(row => row.user_id === user?.id) || null;
     const specialManager = Boolean(user && (group.created_by === user.id ||
       mySpecialRole?.crown_tier === "silver" || membership?.role === "moderator"));
+    const canManageVillageRegistry = Boolean(group.id === TAKA_KLA_GROUP_ID && user &&
+      (group.created_by === user.id || ["gold","silver","red"].includes(mySpecialRole?.crown_tier) ||
+        membership?.role === "moderator"));
     const roleAuditPromise = specialManager
       ? client.from("apes_special_group_role_audit")
           .select("target_user_id,action,crown_tier,position_title,actor_id,occurred_at")
@@ -295,7 +298,7 @@
     const canPublishSpecialAnnouncement = Boolean(specialGroup && user &&
       (group.created_by === user.id || ["silver","red"].includes(mySpecialRole?.crown_tier)) &&
       (!group.require_post_approval || manager));
-    let posts = [], comments = [], reactions = [], commentReactions = [], members = [], pendingRequests = [], registryRows = [], profiles = new Map(), postMedia = new Map(), announcements = [];
+    let posts = [], comments = [], reactions = [], commentReactions = [], members = [], pendingRequests = [], registryRows = [], villageResidents = [], profiles = new Map(), postMedia = new Map(), announcements = [];
     let postQuery = client.from("community_group_posts")
       .select("id,group_id,author_id,body,status,scheduled_at,is_pinned,created_at,updated_at")
       .eq("group_id", groupId);
@@ -344,6 +347,16 @@
         .then(r => {
           if (r.error) console.warn("APES group member registry:", r.error);
           else registryRows = r.data || [];
+        }));
+    }
+    if (canManageVillageRegistry) {
+      tasks.push(client.from("apes_village_residents")
+        .select("id,group_id,full_name,phone_number,house_number,created_at,updated_at")
+        .eq("group_id", groupId).order("house_number", { ascending: true })
+        .order("full_name", { ascending: true })
+        .then(r => {
+          if (r.error) console.warn("APES village resident registry:", r.error);
+          else villageResidents = r.data || [];
         }));
     }
     if (publishedIds.length) {
@@ -415,6 +428,7 @@
     }
     if (requestId !== loadSequence) return;
     profiles.memberRegistry = registryRows;
+    profiles.villageResidents = villageResidents;
     profiles.groupRoles = new Map();
     profiles.groupRoles.set(group.created_by, "group_owner");
     const groupRoleResponse = await client.from("apes_group_role_badges")
@@ -938,7 +952,7 @@
     const tabContent = el("div", "community-group-tab-content");
     tabContent.append(feed, membersPanel);
 
-    if (owner || specialManager) {
+    if (owner || specialManager || canManageVillageRegistry) {
       const adminPanel = el("section", "community-group-tab-panel");
       adminPanel.dataset.groupPanel = "admin";
       adminPanel.hidden = true;
@@ -948,6 +962,9 @@
         const registryWidget = renderMemberRegistry(group, profiles.memberRegistry || [], profiles, members, specialRoles);
         adminPanel.append(registryWidget);
         adminPanel.append(renderSpecialGroupRoles(group, members, profiles, specialRoles, owner, roleAudit));
+      }
+      if (canManageVillageRegistry) {
+        adminPanel.append(renderVillageResidentRegistry(group, profiles.villageResidents || []));
       }
       if (manager && pendingRequests.length) {
         adminPanel.append(renderJoinRequests(group, pendingRequests, profiles));
@@ -1370,6 +1387,178 @@
       box.append(auditList);
     }
     return box;
+  }
+
+  function renderVillageResidentRegistry(group, residentRows = []) {
+    const wrap = el("section", "apes-group-registry-wrap apes-village-residents-wrap");
+    const toggle = actionButton(
+      "🏡 ทะเบียนคนในหมู่บ้าน (" + residentRows.length.toLocaleString("th-TH") + ")",
+      "toggle-village-residents",
+      "community-soft-button apes-group-registry-toggle"
+    );
+    const panel = el("section", "apes-group-registry-panel apes-village-residents-panel");
+    panel.hidden = true;
+    const heading = el("div", "community-management-heading");
+    const count = el("span", "community-count-chip", "ทั้งหมด " + residentRows.length.toLocaleString("th-TH") + " ราย");
+    heading.append(el("h3", "", "🏡 ทะเบียนคนในหมู่บ้าน"), count);
+    const note = el("p", "community-note",
+      "ฐานข้อมูลนี้แยกจากบัญชีสมาชิก APES ใช้เก็บข้อมูลผู้อยู่อาศัย และต่อยอดงานส่วนกลางของหมู่บ้านในภายหลัง");
+    const form = el("form", "apes-village-resident-form");
+    const formTitle = el("strong", "", "เพิ่มรายชื่อคนในหมู่บ้าน");
+    const fullNameLabel = el("label", "apes-village-resident-field", "ชื่อ–นามสกุล");
+    const fullName = el("input", "community-setting-select");
+    fullName.type = "text";
+    fullName.name = "full_name";
+    fullName.required = true;
+    fullName.minLength = 2;
+    fullName.maxLength = 160;
+    fullName.autocomplete = "name";
+    fullName.placeholder = "กรอกชื่อและนามสกุล";
+    fullNameLabel.append(fullName);
+    const phoneLabel = el("label", "apes-village-resident-field", "เบอร์โทรศัพท์");
+    const phone = el("input", "community-setting-select");
+    phone.type = "tel";
+    phone.name = "phone_number";
+    phone.maxLength = 32;
+    phone.autocomplete = "tel";
+    phone.placeholder = "กรอกเบอร์โทรศัพท์ (ถ้ามี)";
+    phoneLabel.append(phone);
+    const houseLabel = el("label", "apes-village-resident-field", "บ้านเลขที่");
+    const house = el("input", "community-setting-select");
+    house.type = "text";
+    house.name = "house_number";
+    house.required = true;
+    house.maxLength = 40;
+    house.autocomplete = "off";
+    house.placeholder = "เช่น 12 หรือ 12/4";
+    houseLabel.append(house);
+    const formActions = el("div", "apes-village-resident-actions");
+    const save = el("button", "community-primary-button", "บันทึกรายชื่อ");
+    save.type = "submit";
+    const cancel = el("button", "community-soft-button", "ล้างช่องกรอก");
+    cancel.type = "reset";
+    formActions.append(save, cancel);
+    form.append(formTitle, fullNameLabel, phoneLabel, houseLabel, formActions);
+
+    const search = el("input", "apes-group-registry-search");
+    search.type = "search";
+    search.maxLength = 120;
+    search.placeholder = "ค้นหาชื่อ นามสกุล เบอร์โทร หรือบ้านเลขที่...";
+    search.setAttribute("aria-label", "ค้นหาทะเบียนคนในหมู่บ้าน");
+    const list = el("div", "apes-group-registry-list apes-village-resident-list");
+    let editingId = null;
+
+    const updateCount = () => {
+      const label = "ทั้งหมด " + residentRows.length.toLocaleString("th-TH") + " ราย";
+      count.textContent = label;
+      toggle.textContent = "🏡 ทะเบียนคนในหมู่บ้าน (" + residentRows.length.toLocaleString("th-TH") + ")";
+    };
+    const resetEditor = () => {
+      editingId = null;
+      form.reset();
+      formTitle.textContent = "เพิ่มรายชื่อคนในหมู่บ้าน";
+      save.textContent = "บันทึกรายชื่อ";
+    };
+    const drawRows = () => {
+      const query = search.value.trim().toLocaleLowerCase("th-TH");
+      const filtered = residentRows.filter(record => {
+        const haystack = [record.full_name, record.phone_number, record.house_number]
+          .filter(Boolean).join(" ").toLocaleLowerCase("th-TH");
+        return !query || haystack.includes(query);
+      });
+      list.replaceChildren();
+      if (!filtered.length) {
+        list.append(el("p", "community-empty", residentRows.length
+          ? "ไม่พบรายชื่อที่ตรงกับคำค้นหา"
+          : "ยังไม่มีรายชื่อในทะเบียน เริ่มเพิ่มข้อมูลคนในหมู่บ้านได้จากแบบฟอร์มด้านบน"));
+        return;
+      }
+      filtered.forEach(record => {
+        const row = el("article", "apes-group-registry-row apes-village-resident-row");
+        const houseNo = el("span", "apes-group-registry-number", "บ้าน " + record.house_number);
+        const copy = el("div", "apes-group-registry-copy");
+        copy.append(el("strong", "", record.full_name));
+        copy.append(el("small", "", record.phone_number || "ยังไม่ระบุเบอร์โทรศัพท์"));
+        const actions = el("div", "apes-village-resident-row-actions");
+        const edit = actionButton("แก้ไข", "edit-village-resident", "community-soft-button");
+        edit.addEventListener("click", () => {
+          editingId = record.id;
+          fullName.value = record.full_name || "";
+          phone.value = record.phone_number || "";
+          house.value = record.house_number || "";
+          formTitle.textContent = "แก้ไขข้อมูล: " + record.full_name;
+          save.textContent = "บันทึกการแก้ไข";
+          fullName.focus();
+          form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+        actions.append(edit);
+        row.append(houseNo, copy, actions);
+        list.append(row);
+      });
+    };
+    search.addEventListener("input", drawRows);
+    form.addEventListener("reset", () => {
+      editingId = null;
+      formTitle.textContent = "เพิ่มรายชื่อคนในหมู่บ้าน";
+      save.textContent = "บันทึกรายชื่อ";
+    });
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const payload = {
+        full_name: fullName.value.trim().replace(/\s+/g, " "),
+        phone_number: phone.value.trim() || null,
+        house_number: house.value.trim()
+      };
+      if (payload.full_name.length < 2 || !payload.house_number) {
+        notify("กรุณากรอกชื่อ–นามสกุลและบ้านเลขที่ให้ครบ");
+        return;
+      }
+      save.disabled = true;
+      save.textContent = editingId ? "กำลังบันทึก..." : "กำลังเพิ่มรายชื่อ...";
+      let response;
+      if (editingId) {
+        response = await client.from("apes_village_residents").update(payload)
+          .eq("id", editingId).eq("group_id", group.id)
+          .select("id,group_id,full_name,phone_number,house_number,created_at,updated_at").single();
+      } else {
+        response = await client.from("apes_village_residents").insert({
+          ...payload, group_id: group.id, created_by: user.id
+        }).select("id,group_id,full_name,phone_number,house_number,created_at,updated_at").single();
+      }
+      if (response.error) {
+        notify((editingId ? "แก้ไข" : "เพิ่ม") + "ข้อมูลไม่สำเร็จ: " + response.error.message);
+        save.disabled = false;
+        save.textContent = editingId ? "บันทึกการแก้ไข" : "บันทึกรายชื่อ";
+        return;
+      }
+      const saved = response.data;
+      if (editingId) {
+        const index = residentRows.findIndex(row => row.id === editingId);
+        if (index >= 0) residentRows[index] = saved;
+      } else {
+        residentRows.push(saved);
+      }
+      residentRows.sort((a, b) =>
+        String(a.house_number).localeCompare(String(b.house_number), "th") ||
+        String(a.full_name).localeCompare(String(b.full_name), "th"));
+      resetEditor();
+      updateCount();
+      drawRows();
+      notify(editingId ? "แก้ไขข้อมูลเรียบร้อยแล้ว" : "เพิ่มรายชื่อเรียบร้อยแล้ว");
+      save.disabled = false;
+      save.textContent = "บันทึกรายชื่อ";
+    });
+    drawRows();
+    panel.append(heading, note, form, search, list);
+    toggle.addEventListener("click", () => {
+      panel.hidden = !panel.hidden;
+      toggle.textContent = panel.hidden
+        ? "🏡 ทะเบียนคนในหมู่บ้าน (" + residentRows.length.toLocaleString("th-TH") + ")"
+        : "ซ่อนทะเบียนคนในหมู่บ้าน";
+      if (!panel.hidden) fullName.focus();
+    });
+    wrap.append(toggle, panel);
+    return wrap;
   }
 
   function renderMemberRegistry(group, registryRows, profiles, members = [], specialRoles = []) {
