@@ -262,7 +262,7 @@
     membership = memberResponse.data || null;
     joinRequest = requestResponse.data || null;
     if (requestId !== loadSequence) return;
-    const manager = isManager(group, membership);
+    let manager = isManager(group, membership);
     const isMember = Boolean(membership);
     const specialGroup = !specialTemplateResponse.error && specialTemplateResponse.data?.template_key === "village_leadership";
     const canViewGroupAssets = group.privacy === "public" && group.visibility === "visible" ||
@@ -274,9 +274,7 @@
       groupAssetPaths.length
         ? client.storage.from("apes-group-assets").createSignedUrls(groupAssetPaths, 3600)
         : Promise.resolve({ data: [], error: null }),
-      specialGroup
-        ? client.from("apes_special_group_roles").select("user_id,crown_tier,position_title,appointed_by,created_at").eq("group_id", groupId)
-        : Promise.resolve({ data: [], error: null })
+      client.from("apes_special_group_roles").select("user_id,crown_tier,position_title,appointed_by,created_at").eq("group_id", groupId)
     ]);
     if (assetResponse.error) console.warn("Could not sign APES group images:", assetResponse.error);
     else {
@@ -287,8 +285,10 @@
     if (requestId !== loadSequence) return;
     const specialRoles = specialRoleResponse.data || [];
     const mySpecialRole = specialRoles.find(row => row.user_id === user?.id) || null;
-    const specialManager = Boolean(user && (group.created_by === user.id || mySpecialRole?.crown_tier === "silver"));
-    const roleAuditPromise = specialGroup && specialManager
+    const specialManager = Boolean(user && (group.created_by === user.id ||
+      mySpecialRole?.crown_tier === "silver" || membership?.role === "moderator"));
+    manager = manager || specialManager;
+    const roleAuditPromise = specialManager
       ? client.from("apes_special_group_role_audit")
           .select("target_user_id,action,crown_tier,position_title,actor_id,occurred_at")
           .eq("group_id", groupId).order("occurred_at", { ascending: false }).limit(30)
@@ -422,13 +422,18 @@
     }
     profiles.groupPositionTitles = new Map();
     profiles.isSpecialGroup = specialGroup;
-    if (specialGroup) {
-      profiles.groupRoles.set(group.created_by, "group_owner");
-      specialRoles.forEach(row => {
-        profiles.groupRoles.set(row.user_id, row.crown_tier === "silver" ? "group_silver" : "group_red");
-        profiles.groupPositionTitles.set(row.user_id, row.position_title);
-      });
-    }
+    profiles.isGroupContext = true;
+    members.forEach(row => {
+      if (row.role === "moderator" && !specialRoles.some(role => role.user_id === row.user_id)) {
+        profiles.groupRoles.set(row.user_id, "group_silver");
+      }
+    });
+    profiles.groupRoles.set(group.created_by, "group_owner");
+    specialRoles.forEach(row => {
+      if (row.user_id === group.created_by) return;
+      profiles.groupRoles.set(row.user_id, row.crown_tier === "silver" ? "group_silver" : "group_red");
+      profiles.groupPositionTitles.set(row.user_id, row.position_title);
+    });
     const insignias = window.apesInsignia
       ? await window.apesInsignia.loadForUsers(client, Array.from(userIds))
       : { web: new Map(), trophies: new Map() };
@@ -454,7 +459,7 @@
   function renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postError, specialGroup = false, specialRoles = [], specialManager = false, canPublishSpecialAnnouncement = false, announcements = [], roleAudit = []) {
     detail.replaceChildren();
     detail.classList.toggle("community-special-group-active", Boolean(specialGroup));
-    const manager = isManager(group, membership);
+    const manager = isManager(group, membership) || specialManager;
     const owner = Boolean(user && group.created_by === user.id);
     const member = Boolean(membership);
     const canPost = (member || owner) && (group.allow_member_posts || manager);
@@ -912,7 +917,7 @@
     membersPanel.dataset.groupPanel = "members";
     membersPanel.hidden = true;
     if (member) {
-      membersPanel.append(renderMembers(group, members, profiles, membership, owner, specialGroup, specialRoles));
+      membersPanel.append(renderMembers(group, members, profiles, membership, owner, true, specialRoles, specialManager));
     } else {
       membersPanel.append(el("div", "community-private-lock",
         "เข้าร่วมกลุ่มก่อนเพื่อดูรายชื่อสมาชิก"));
@@ -921,13 +926,13 @@
     const tabContent = el("div", "community-group-tab-content");
     tabContent.append(feed, membersPanel);
 
-    if (owner || (specialGroup && specialManager)) {
+    if (owner || specialManager) {
       const adminPanel = el("section", "community-group-tab-panel");
       adminPanel.dataset.groupPanel = "admin";
       adminPanel.hidden = true;
       if (owner) adminPanel.append(renderSettings(group));
-      if (specialGroup && specialManager) {
-        adminPanel.append(renderSpecialGroupRename(group));
+      if (specialGroup && specialManager) adminPanel.append(renderSpecialGroupRename(group));
+      if (specialManager) {
         adminPanel.append(renderSpecialGroupRoles(group, members, profiles, specialRoles, owner, roleAudit));
       }
       if (manager && pendingRequests.length) {
@@ -1198,7 +1203,7 @@
   function renderSpecialGroupRoles(group, members, profiles, roles, isOwner, roleAudit = []) {
     const box = el("section", "community-management-panel apes-special-role-manager");
     const heading = el("div", "community-management-heading");
-    heading.append(el("h3", "", "👑 จัดการตำแหน่งผู้นำ"));
+    heading.append(el("h3", "", "👑 จัดการมงกุฎกลุ่ม"));
     box.append(heading);
     box.append(el("p", "community-note",
       isOwner
@@ -1304,7 +1309,7 @@
     return box;
   }
 
-  function renderMembers(group, members, profiles, ownMembership, isOwner, specialGroup = false, specialRoles = []) {
+  function renderMembers(group, members, profiles, ownMembership, isOwner, groupRoleContext = true, specialRoles = [], groupRoleManager = false) {
     const box = el("section", "community-management-panel");
     const head = el("div", "community-management-heading");
     head.append(el("h3", "", "สมาชิกในกลุ่ม"), el("span", "community-count-chip", members.length + " คน"));
@@ -1315,17 +1320,17 @@
       memberAvatar.dataset.apesProfileId = member.user_id; memberAvatar.classList.add("apes-profile-clickable");
       window.apesDecorateCareerAvatar?.(memberAvatar, profiles.careers?.get(member.user_id));
       const memberWebRole = profiles.webRoles?.get(member.user_id);
-      const memberGroupRole = specialGroup ? profiles.groupRoles?.get(member.user_id) : null;
-      if (specialGroup && memberGroupRole) window.apesInsignia?.decorateAvatar(memberAvatar, memberGroupRole, profiles.careers?.get(member.user_id));
+      const memberGroupRole = profiles.groupRoles?.get(member.user_id);
+      if (memberGroupRole) window.apesInsignia?.decorateAvatar(memberAvatar, memberGroupRole, profiles.careers?.get(member.user_id));
       else if (memberWebRole) window.apesInsignia?.decorateAvatar(memberAvatar, memberWebRole, { ...(profiles.careers?.get(member.user_id) || {}), vip: profiles.webVip?.has(member.user_id) });
       row.append(memberAvatar);
       const copy = el("div", "community-person-copy");
       copy.dataset.apesProfileId = member.user_id; copy.classList.add("apes-profile-clickable");
       const memberName = el("b", "", profileLabel(member.user_id, profiles));
       const memberBadges = [];
-      if ((specialGroup || !memberWebRole) && profiles.groupRoles?.has(member.user_id)) {
+      if (profiles.groupRoles?.has(member.user_id)) {
         const groupRoleKey = profiles.groupRoles.get(member.user_id);
-        memberBadges.push(specialGroup && profiles.groupPositionTitles?.has(member.user_id)
+        memberBadges.push(profiles.groupPositionTitles?.has(member.user_id)
           ? { role_key: groupRoleKey, competition_key: profiles.groupPositionTitles.get(member.user_id) }
           : groupRoleKey);
       }
@@ -1335,17 +1340,11 @@
       copy.append(memberName, el("small", "", specialRole?.position_title || roleLabel(member.role)));
       row.append(copy);
       const actions = el("div", "community-inline-actions");
-      if (!specialGroup && isOwner && member.user_id !== user?.id && member.role !== "owner") {
-        const roleButton = actionButton(member.role === "moderator" ? "ลดเป็นสมาชิก" : "แต่งตั้งผู้ดูแล",
-          "role", "community-soft-button");
-        roleButton.addEventListener("click", () => changeMemberRole(group.id, member.user_id,
-          member.role === "moderator" ? "member" : "moderator", roleButton));
-        actions.append(roleButton);
-      }
-      const canRemove = member.user_id !== user?.id && member.role === "member" &&
-        (isOwner || ownMembership?.role === "moderator");
-      const canOwnerRemoveModerator = isOwner && member.user_id !== user?.id && member.role === "moderator";
-      if (canRemove || canOwnerRemoveModerator) {
+      const canRemoveMember = member.user_id !== user?.id && member.role === "member" &&
+        (isOwner || groupRoleManager || ownMembership?.role === "moderator");
+      const canRemoveModerator = member.user_id !== user?.id && member.role === "moderator" &&
+        (isOwner || groupRoleManager);
+      if (canRemoveMember || canRemoveModerator) {
         const remove = actionButton("นำออก", "remove", "community-danger-button");
         remove.addEventListener("click", () => removeMember(group.id, member.user_id, remove));
         actions.append(remove);
@@ -1364,12 +1363,12 @@
     const avatar = el("span", "community-person-avatar", initials(profileLabel(post.author_id, profiles)));
     avatar.dataset.apesProfileId = post.author_id; avatar.classList.add("apes-profile-clickable");
     const careerProfile = profiles.careers?.get(post.author_id);
-    const hasSpecialGroupCrown = Boolean(profiles.isSpecialGroup && profiles.groupRoles?.has(post.author_id));
-    // In a leadership group, show that group's crown only; do not stack the global APES owner crown over it.
-    if (!hasSpecialGroupCrown) window.apesDecorateOwnerAvatar?.(avatar, post.author_id, careerProfile);
+    const hasGroupCrown = Boolean(profiles.groupRoles?.has(post.author_id));
+    // Within any group, show that group's crown without stacking it over the APES-wide crown.
+    if (!hasGroupCrown) window.apesDecorateOwnerAvatar?.(avatar, post.author_id, careerProfile);
     window.apesDecorateCareerAvatar?.(avatar, careerProfile);
     const authorWebRole = profiles.webRoles?.get(post.author_id);
-    if (hasSpecialGroupCrown) window.apesInsignia?.decorateAvatar(avatar, profiles.groupRoles.get(post.author_id), careerProfile);
+    if (hasGroupCrown) window.apesInsignia?.decorateAvatar(avatar, profiles.groupRoles.get(post.author_id), careerProfile);
     else if (authorWebRole) window.apesInsignia?.decorateAvatar(avatar, authorWebRole, { ...(careerProfile || {}), vip: profiles.webVip?.has(post.author_id) });
     else if (profiles.groupRoles?.has(post.author_id)) window.apesInsignia?.decorateAvatar(avatar, profiles.groupRoles.get(post.author_id), careerProfile);
     const author = el("div", "community-person-copy");
@@ -1552,9 +1551,7 @@
       } else {
         contentPanel.append(actions);
       }
-      const canManagePin = profiles.isSpecialGroup
-        ? Boolean(user && (group.created_by === user.id || profiles.groupRoles?.get(user.id) === "group_silver"))
-        : manager;
+      const canManagePin = manager;
       if (canManagePin) {
         const pin = actionButton(post.is_pinned ? "📌 เลิกปักหมุด" : "📌 ปักหมุด",
           "pin", "community-pin-button");
@@ -1727,12 +1724,12 @@
     const isPendingComment = String(comment.id).startsWith("pending-");
     const commentAvatar = el("span", "community-comment-avatar", initials(profileLabel(comment.author_id, profiles)));
     commentAvatar.dataset.apesProfileId = comment.author_id; commentAvatar.classList.add("apes-profile-clickable");
-    const hasSpecialGroupCommentCrown = Boolean(profiles.isSpecialGroup && profiles.groupRoles?.has(comment.author_id));
-    // Keep the group-specific crown as the single crown inside this group.
-    if (!hasSpecialGroupCommentCrown) window.apesDecorateOwnerAvatar?.(commentAvatar, comment.author_id, profiles.careers?.get(comment.author_id));
+    const hasGroupCommentCrown = Boolean(profiles.groupRoles?.has(comment.author_id));
+    // Within any group, show that group's crown without stacking it over the APES-wide crown.
+    if (!hasGroupCommentCrown) window.apesDecorateOwnerAvatar?.(commentAvatar, comment.author_id, profiles.careers?.get(comment.author_id));
     window.apesDecorateCareerAvatar?.(commentAvatar, profiles.careers?.get(comment.author_id));
     const commentWebRole = profiles.webRoles?.get(comment.author_id);
-    if (hasSpecialGroupCommentCrown) window.apesInsignia?.decorateAvatar(commentAvatar, profiles.groupRoles.get(comment.author_id), profiles.careers?.get(comment.author_id));
+    if (hasGroupCommentCrown) window.apesInsignia?.decorateAvatar(commentAvatar, profiles.groupRoles.get(comment.author_id), profiles.careers?.get(comment.author_id));
     else if (commentWebRole) window.apesInsignia?.decorateAvatar(commentAvatar, commentWebRole, { ...(profiles.careers?.get(comment.author_id) || {}), vip: profiles.webVip?.has(comment.author_id) });
     row.append(commentAvatar);
     const body = el("div", "community-comment-body");
