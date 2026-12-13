@@ -4,7 +4,7 @@ const SUPABASE_URL="https://kjnhcsyknsmaxvhylzup.supabase.co";
 const SUPABASE_KEY="sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
-const state={user:null,friends:[],conversations:[],selected:null,messages:[],reactions:new Map(),profiles:new Map(),members:new Map(),insignias:{web:new Map(),trophies:new Map()},channel:null,replyTo:null,contextMessageId:null,toastTimer:null,messagePressTimer:null,messagePressPoint:null};
+const state={user:null,friends:[],conversations:[],selected:null,messages:[],reactions:new Map(),profiles:new Map(),members:new Map(),insignias:{web:new Map(),trophies:new Map()},channel:null,replyTo:null,contextMessageId:null,toastTimer:null,messagePressTimer:null,messagePressPoint:null,longPressOpened:false};
 const toast=message=>{const n=$("messengerToast");n.textContent=message;n.classList.add("show");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>n.classList.remove("show"),2600)};
 const initials=name=>(String(name||"A").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("")||"A").toUpperCase();
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -354,7 +354,7 @@ function initMessageInteractions(){
   if(!bubble||event.pointerType!=="touch"||event.target.closest("[data-reaction-trigger]"))return;
   state.messagePressPoint={x:event.clientX,y:event.clientY};
   clearTimeout(state.messagePressTimer);
-  state.messagePressTimer=setTimeout(()=>openMessageContextMenu(bubble.dataset.messageBubble,bubble),520);
+  state.messagePressTimer=setTimeout(()=>{state.longPressOpened=true;openMessageContextMenu(bubble.dataset.messageBubble,bubble)},520);
  });
  list.addEventListener("pointermove",event=>{
   if(!state.messagePressPoint)return;
@@ -393,6 +393,7 @@ function initMessageInteractions(){
   const id=state.contextMessageId,emoji=button.dataset.pickerReaction;closeMessagePopups();toggleMessageReaction(id,emoji);
  });
  document.addEventListener("click",event=>{
+  if(state.longPressOpened){state.longPressOpened=false;return}
   if(event.target.closest("#messageContextMenu,#messageReactionPicker,[data-reaction-trigger]"))return;
   closeMessagePopups();
  });
