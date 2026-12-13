@@ -212,10 +212,13 @@
     const mainColumn = document.querySelector(".main-column");
     if (!announcement || !mainColumn || !detail.classList.contains("community-special-group-active")) return;
     const bounds = mainColumn.getBoundingClientRect();
-    const width = announcement.getBoundingClientRect().width || Math.min(410, window.innerWidth - 36);
-    const left = Math.max(10, Math.min(bounds.right - width - 14, window.innerWidth - width - 10));
+    const panelWidth = Math.min(620, Math.max(280, bounds.width - 28));
+    const left = Math.max(8, Math.min(bounds.left + (bounds.width - panelWidth) / 2, window.innerWidth - panelWidth - 8));
     announcement.style.left = left + "px";
+    announcement.style.top = Math.max(78, bounds.top + 10) + "px";
+    announcement.style.width = panelWidth + "px";
     announcement.style.right = "auto";
+    announcement.style.bottom = "auto";
   }
 
   window.addEventListener("scroll", positionSpecialAnnouncementWindow, true);
@@ -942,8 +945,29 @@
         const post = posts.find(item => item.id === row.post_id && item.status === "published");
         if (!post) return;
         const item = el("article", "apes-announcement-message");
-        item.append(el("strong", "", row.position_title || "ประกาศจากผู้นำ"));
+        const itemHeading = el("div", "apes-announcement-message-heading");
+        itemHeading.append(el("strong", "", row.position_title || "ประกาศจากผู้นำ"));
+        if (user && (row.announced_by === user.id || owner || specialRoles.some(role => role.user_id === user.id && role.crown_tier === "silver"))) {
+          const remove = actionButton("ลบ", "delete-special-announcement", "apes-announcement-delete");
+          remove.addEventListener("click", () => deleteSpecialAnnouncement(group.id, row, post, remove));
+          itemHeading.append(remove);
+        }
+        item.append(itemHeading);
         item.append(el("p", "", String(post.body || "ประกาศจากกลุ่ม").trim() || "ประกาศจากกลุ่ม"));
+        const mediaItems = postMedia.get(post.id) || [];
+        if (mediaItems.length) {
+          const mediaGrid = el("div", "apes-announcement-media");
+          mediaItems.forEach(media => {
+            if (String(media.mime_type || "").startsWith("image/")) {
+              const image = el("img", "apes-announcement-image");
+              image.src = media.signedUrl;
+              image.alt = "รูปภาพประกาศ";
+              image.loading = "lazy";
+              mediaGrid.append(image);
+            }
+          });
+          if (mediaGrid.childNodes.length) item.append(mediaGrid);
+        }
         item.append(el("small", "", shortDate(row.created_at)));
         announcementList.append(item);
       });
@@ -957,25 +981,75 @@
         const announcementTextarea = el("textarea", "");
         announcementTextarea.maxLength = 3000;
         announcementTextarea.rows = 2;
-        announcementTextarea.required = true;
+        announcementTextarea.required = false;
         announcementTextarea.placeholder = "เขียนประกาศถึงสมาชิกในกลุ่ม...";
+        const tools = el("div", "apes-announcement-compose-tools");
+        const emojiToggle = actionButton("😊 อีโมจิ", "toggle-announcement-emoji", "apes-announcement-emoji-toggle");
+        const emojiPicker = el("div", "apes-announcement-emoji-picker");
+        emojiPicker.hidden = true;
+        ["😀","😃","😂","🥰","😍","😊","😉","😭","😎","😮","🙏","👍","👏","❤️","💖","🎉","🎂","🔥","🌟","🏆","📢","📌","✅","⚠️","💡","🌈","🐵"].forEach(emoji => {
+          const pick = actionButton(emoji, "insert-announcement-emoji", "apes-announcement-emoji");
+          pick.addEventListener("click", () => {
+            const start = announcementTextarea.selectionStart ?? announcementTextarea.value.length;
+            const end = announcementTextarea.selectionEnd ?? start;
+            announcementTextarea.setRangeText(emoji, start, end, "end");
+            announcementTextarea.focus();
+            emojiPicker.hidden = true;
+          });
+          emojiPicker.append(pick);
+        });
+        emojiToggle.addEventListener("click", () => { emojiPicker.hidden = !emojiPicker.hidden; });
+        const imageInput = el("input", "apes-announcement-image-input");
+        imageInput.type = "file";
+        imageInput.accept = "image/jpeg,image/png,image/webp";
+        imageInput.multiple = true;
+        imageInput.hidden = true;
+        const imageButton = actionButton("🖼️ เพิ่มรูป", "pick-announcement-images", "apes-announcement-image-button");
+        const imagePreview = el("div", "apes-announcement-image-preview");
+        imageButton.addEventListener("click", () => imageInput.click());
+        imageInput.addEventListener("change", () => {
+          imagePreview.replaceChildren();
+          Array.from(imageInput.files || []).slice(0, 5).forEach(file => {
+            if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+              notify("รองรับ JPG, PNG, WEBP ขนาดไม่เกิน 5 MB ต่อรูป");
+              imageInput.value = "";
+              imagePreview.replaceChildren();
+              return;
+            }
+            const thumb = el("span", "apes-announcement-image-thumb");
+            const image = el("img");
+            image.src = URL.createObjectURL(file);
+            image.alt = file.name;
+            thumb.append(image);
+            imagePreview.append(thumb);
+          });
+          if ((imageInput.files || []).length > 5) notify("แนบได้สูงสุด 5 รูปต่อประกาศ");
+        });
+        tools.append(imageButton, emojiToggle);
+        announcementTextarea.addEventListener("input", () => { announcementSubmit.disabled = !announcementTextarea.value.trim() && !imageInput.files?.length; });
+        const emojiBar = el("div", "apes-announcement-emoji-area");
+        emojiBar.append(emojiPicker);
         const announcementSubmit = el("button", "apes-announcement-send", "ส่งประกาศ");
         announcementSubmit.type = "submit";
+        announcementSubmit.disabled = true;
         const announcementPermission = el("input");
         announcementPermission.type = "checkbox";
         announcementPermission.checked = true;
         announcementPermission.hidden = true;
         announcementPermission.dataset.positionTitle = owner ? "เจ้าของกลุ่ม" :
           (specialRoles.find(row => row.user_id === user?.id)?.position_title || "ผู้บริหารกลุ่ม");
-        announcementForm.append(announcementTextarea, announcementPermission, announcementSubmit);
+        announcementForm.append(announcementTextarea, tools, emojiBar, imageInput, imagePreview, announcementPermission, announcementSubmit);
+        imageInput.addEventListener("change", () => { announcementSubmit.disabled = !announcementTextarea.value.trim() && !imageInput.files?.length; });
         announcementForm.addEventListener("submit", event => {
           event.preventDefault();
-          createGroupPost(group.id, announcementTextarea.value, [], announcementSubmit, announcementPermission);
+          const files = Array.from(imageInput.files || []).slice(0, 5);
+          const attachments = files.map(file => ({file,kind:"image",previewUrl:null}));
+          createGroupPost(group.id, announcementTextarea.value, attachments, announcementSubmit, announcementPermission);
         });
         announcementWindow.append(announcementForm);
       } else {
         announcementWindow.append(el("p", "apes-announcement-readonly",
-          "สมาชิกสามารถอ่านประกาศได้ การเผยแพร่ประกาศสงวนสิทธิ์ให้ผู้ถือมงกุฏประจำกลุ่มเท่านั้น"));
+          "สมาชิกอ่านประกาศได้ ส่วนการส่งประกาศสงวนสิทธิ์ให้ผู้ถือมงกุฏประจำกลุ่ม"));
       }
       detail.append(announcementWindow);
       requestAnimationFrame(positionSpecialAnnouncementWindow);
@@ -1934,6 +2008,33 @@
     } finally {
       button.disabled = false;
       button.textContent = originalLabel;
+    }
+  }
+
+  async function deleteSpecialAnnouncement(groupId, announcement, post, button) {
+    if (!user || !button || button.disabled) return;
+    if (!window.confirm("ต้องการลบประกาศนี้ใช่หรือไม่?")) return;
+    button.disabled = true;
+    try {
+      const { error: announcementError } = await client.from("apes_special_group_announcements")
+        .delete().eq("group_id", groupId).eq("post_id", announcement.post_id);
+      if (announcementError) throw announcementError;
+      const { error: postError } = await client.from("community_group_posts").delete().eq("id", post.id).eq("group_id", groupId);
+      if (postError) throw postError;
+      const { data: mediaRows, error: mediaReadError } = await client.from("community_group_post_media")
+        .select("id,object_path").eq("post_id", post.id).eq("group_id", groupId);
+      if (mediaReadError) console.warn("Could not list deleted announcement media:", mediaReadError);
+      if (mediaRows?.length) {
+        await client.from("community_group_post_media").delete().eq("post_id", post.id).eq("group_id", groupId);
+        const { error: storageError } = await client.storage.from("apes-group-media").remove(mediaRows.map(row => row.object_path));
+        if (storageError) console.warn("Could not remove announcement image files:", storageError);
+      }
+      notify("ลบประกาศแล้ว");
+      await loadGroup(groupId);
+    } catch (error) {
+      console.error("Delete APES special announcement failed:", error);
+      notify(error?.message || "ลบประกาศไม่สำเร็จ");
+      button.disabled = false;
     }
   }
 
