@@ -1018,3 +1018,35 @@ body.apes-one-home .messenger-top-link span{border-color:#102b1d!important}
 .community-pinned-announcement-item small{flex:0 0 auto;color:#8a7445!important;font-size:10px}
 .community-pinned-announcement-item:hover{background:#fff8df!important;border-color:#d5b34c}
 @media(max-width:600px){.community-pinned-announcement-dock{top:6px;padding:9px;border-radius:11px}.community-pinned-announcement-heading{font-size:12px}.community-pinned-announcement-items{max-height:24vh}.community-pinned-announcement-item{padding:8px}}
+
+/* Village leadership template: independent announcement board and role controls */
+.apes-special-announcements{display:grid;gap:9px;margin:14px 0 16px;padding:13px;border:1px solid #e4c66f;border-radius:14px;background:linear-gradient(145deg,#fffdf5,#fff7dc);box-shadow:0 5px 18px rgba(70,52,12,.08)}
+.apes-special-announcements-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#76550b;font-size:14px;font-weight:900}
+.apes-special-announcements-heading small{color:#907b4d;font-size:11px;font-weight:700}
+.apes-special-announcements-list{display:grid;gap:7px}
+.apes-special-announcement-item{display:grid;gap:4px;width:100%;min-width:0;padding:10px 12px;border:1px solid #eee0b7;border-radius:10px;background:#fff!important;color:#2e2a20!important;text-align:left;cursor:pointer}
+.apes-special-announcement-item strong{color:#8a6208;font-size:12px}
+.apes-special-announcement-item span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-size:13px;font-weight:700}
+.apes-special-announcement-item small{color:#887d65!important;font-size:10px}
+.apes-special-announcement-item:hover{background:#fffaf0!important;border-color:#d9bd69}
+.apes-special-announcement-toggle{display:flex;align-items:center;gap:8px;flex:1 1 100%;padding:8px 10px;border:1px solid #e4c66f;border-radius:9px;background:#fffaf0;color:#75530b;font-size:12px;font-weight:800}
+.apes-special-announcement-toggle input{width:17px;height:17px;accent-color:#bd8b18}
+.apes-special-role-manager{margin-top:12px}
+.apes-special-role-form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.apes-special-role-form select,.apes-special-role-form input{width:100%;min-width:0;min-height:40px;padding:9px 10px;border:1px solid #d8dce0;border-radius:9px;background:#fff;color:#252a2e}
+.apes-special-role-form input{grid-column:1/-1}
+.apes-special-role-form button{grid-column:1/-1}
+.apes-special-role-list{display:grid;gap:8px;margin-top:12px}
+.apes-special-role-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #e4e7eb;border-radius:10px;background:#fff}
+.apes-special-role-crown{font-size:20px;line-height:1}
+.apes-special-role-crown.silver{filter:grayscale(1)}
+.apes-special-role-crown.red{filter:hue-rotate(315deg) saturate(1.5)}
+.apes-special-role-row .community-person-copy{flex:1;min-width:0}
+@media(max-width:600px){
+ .apes-special-announcements{padding:10px;margin:10px 0 13px}
+ .apes-special-announcement-item{padding:9px}
+ .apes-special-role-form{grid-template-columns:1fr}
+ .apes-special-role-form input,.apes-special-role-form button{grid-column:auto}
+ .apes-special-role-row{align-items:flex-start;flex-wrap:wrap}
+ .apes-special-role-row .community-danger-button{margin-left:auto}
+}
