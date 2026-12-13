@@ -1364,10 +1364,12 @@
     const avatar = el("span", "community-person-avatar", initials(profileLabel(post.author_id, profiles)));
     avatar.dataset.apesProfileId = post.author_id; avatar.classList.add("apes-profile-clickable");
     const careerProfile = profiles.careers?.get(post.author_id);
-    window.apesDecorateOwnerAvatar?.(avatar, post.author_id, careerProfile);
+    const hasSpecialGroupCrown = Boolean(profiles.isSpecialGroup && profiles.groupRoles?.has(post.author_id));
+    // In a leadership group, show that group's crown only; do not stack the global APES owner crown over it.
+    if (!hasSpecialGroupCrown) window.apesDecorateOwnerAvatar?.(avatar, post.author_id, careerProfile);
     window.apesDecorateCareerAvatar?.(avatar, careerProfile);
     const authorWebRole = profiles.webRoles?.get(post.author_id);
-    if (profiles.isSpecialGroup && profiles.groupRoles?.has(post.author_id)) window.apesInsignia?.decorateAvatar(avatar, profiles.groupRoles.get(post.author_id), careerProfile);
+    if (hasSpecialGroupCrown) window.apesInsignia?.decorateAvatar(avatar, profiles.groupRoles.get(post.author_id), careerProfile);
     else if (authorWebRole) window.apesInsignia?.decorateAvatar(avatar, authorWebRole, { ...(careerProfile || {}), vip: profiles.webVip?.has(post.author_id) });
     else if (profiles.groupRoles?.has(post.author_id)) window.apesInsignia?.decorateAvatar(avatar, profiles.groupRoles.get(post.author_id), careerProfile);
     const author = el("div", "community-person-copy");
@@ -1725,10 +1727,12 @@
     const isPendingComment = String(comment.id).startsWith("pending-");
     const commentAvatar = el("span", "community-comment-avatar", initials(profileLabel(comment.author_id, profiles)));
     commentAvatar.dataset.apesProfileId = comment.author_id; commentAvatar.classList.add("apes-profile-clickable");
-    window.apesDecorateOwnerAvatar?.(commentAvatar, comment.author_id, profiles.careers?.get(comment.author_id));
+    const hasSpecialGroupCommentCrown = Boolean(profiles.isSpecialGroup && profiles.groupRoles?.has(comment.author_id));
+    // Keep the group-specific crown as the single crown inside this group.
+    if (!hasSpecialGroupCommentCrown) window.apesDecorateOwnerAvatar?.(commentAvatar, comment.author_id, profiles.careers?.get(comment.author_id));
     window.apesDecorateCareerAvatar?.(commentAvatar, profiles.careers?.get(comment.author_id));
     const commentWebRole = profiles.webRoles?.get(comment.author_id);
-    if (profiles.isSpecialGroup && profiles.groupRoles?.has(comment.author_id)) window.apesInsignia?.decorateAvatar(commentAvatar, profiles.groupRoles.get(comment.author_id), profiles.careers?.get(comment.author_id));
+    if (hasSpecialGroupCommentCrown) window.apesInsignia?.decorateAvatar(commentAvatar, profiles.groupRoles.get(comment.author_id), profiles.careers?.get(comment.author_id));
     else if (commentWebRole) window.apesInsignia?.decorateAvatar(commentAvatar, commentWebRole, { ...(profiles.careers?.get(comment.author_id) || {}), vip: profiles.webVip?.has(comment.author_id) });
     row.append(commentAvatar);
     const body = el("div", "community-comment-body");
