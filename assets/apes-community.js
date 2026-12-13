@@ -896,32 +896,6 @@
       feed.append(el("p", "community-note", "เข้าร่วมกลุ่มก่อน เพื่อโพสต์ แสดงความคิดเห็น และกดถูกใจ"));
     }
     const postList = el("div", "community-post-list");
-    if (specialGroup) {
-      const announcementBox = el("section", "apes-special-announcements");
-      const announcementHeading = el("div", "apes-special-announcements-heading");
-      announcementHeading.append(el("span", "", "📢 ประกาศจากเหล่าผู้นำ"),
-        el("small", "", announcements.length + " รายการ"));
-      const announcementItems = el("div", "apes-special-announcements-list");
-      announcements.forEach(row => {
-        const post = posts.find(item => item.id === row.post_id && item.status === "published");
-        if (!post) return;
-        const item = actionButton("", "open-special-announcement", "apes-special-announcement-item");
-        item.append(el("strong", "", row.position_title || "ประกาศจากผู้นำ"));
-        const body = String(post.body || "ประกาศจากกลุ่ม").replace(/\\s+/g, " ").trim();
-        item.append(el("span", "", body || "ประกาศจากกลุ่ม"));
-        item.append(el("small", "", shortDate(row.created_at)));
-        item.addEventListener("click", () => {
-          const target = postList.querySelector('[data-post-id="' + post.id + '"]');
-          if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
-        });
-        announcementItems.append(item);
-      });
-      if (!announcementItems.childNodes.length) {
-        announcementItems.append(el("p", "community-empty", "ยังไม่มีประกาศจากเหล่าผู้นำ"));
-      }
-      announcementBox.append(announcementHeading, announcementItems);
-      feed.append(announcementBox);
-    }
     if (postError) {
       postList.append(el("p", "community-empty", "โหลดโพสต์ไม่สำเร็จ: " + postError.message));
     } else if (!posts.length) {
@@ -970,6 +944,56 @@
       tabContent.append(adminPanel);
     }
     detail.append(tabContent);
+
+    if (specialGroup) {
+      const announcementWindow = el("section", "apes-announcement-window");
+      announcementWindow.setAttribute("aria-label", "ประกาศ");
+      const announcementHeader = el("header", "apes-announcement-window-header");
+      const announcementTitle = el("strong", "", "📢 ประกาศ");
+      announcementHeader.append(announcementTitle,
+        el("small", "", announcements.length + " รายการ"));
+      const announcementList = el("div", "apes-announcement-window-list");
+      announcements.forEach(row => {
+        const post = posts.find(item => item.id === row.post_id && item.status === "published");
+        if (!post) return;
+        const item = el("article", "apes-announcement-message");
+        item.append(el("strong", "", row.position_title || "ประกาศจากผู้นำ"));
+        item.append(el("p", "", String(post.body || "ประกาศจากกลุ่ม").trim() || "ประกาศจากกลุ่ม"));
+        item.append(el("small", "", shortDate(row.created_at)));
+        announcementList.append(item);
+      });
+      if (!announcementList.childNodes.length) {
+        announcementList.append(el("p", "apes-announcement-empty", "ยังไม่มีประกาศจากเหล่าผู้นำ"));
+      }
+      announcementWindow.append(announcementHeader, announcementList);
+
+      if (canPublishSpecialAnnouncement) {
+        const announcementForm = el("form", "apes-announcement-compose");
+        const announcementTextarea = el("textarea", "");
+        announcementTextarea.maxLength = 3000;
+        announcementTextarea.rows = 2;
+        announcementTextarea.required = true;
+        announcementTextarea.placeholder = "เขียนประกาศถึงสมาชิกในกลุ่ม...";
+        const announcementSubmit = el("button", "apes-announcement-send", "ส่งประกาศ");
+        announcementSubmit.type = "submit";
+        const announcementPermission = el("input");
+        announcementPermission.type = "checkbox";
+        announcementPermission.checked = true;
+        announcementPermission.hidden = true;
+        announcementPermission.dataset.positionTitle = owner ? "เจ้าของกลุ่ม" :
+          (specialRoles.find(row => row.user_id === user?.id)?.position_title || "ผู้บริหารกลุ่ม");
+        announcementForm.append(announcementTextarea, announcementPermission, announcementSubmit);
+        announcementForm.addEventListener("submit", event => {
+          event.preventDefault();
+          createGroupPost(group.id, announcementTextarea.value, [], announcementSubmit, announcementPermission);
+        });
+        announcementWindow.append(announcementForm);
+      } else {
+        announcementWindow.append(el("p", "apes-announcement-readonly",
+          "สมาชิกสามารถอ่านประกาศได้ การเผยแพร่ประกาศสงวนสิทธิ์ให้ผู้ถือมงกุฏประจำกลุ่มเท่านั้น"));
+      }
+      detail.append(announcementWindow);
+    }
   }
 
   function renderSettings(group) {
