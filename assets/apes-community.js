@@ -378,70 +378,53 @@
     }
     await Promise.all(tasks);
     if (requestId !== loadSequence) return;
-    if (comments.length) {
-      const commentReactionResponse = await client.from("community_group_post_comment_reactions")
-        .select("comment_id,user_id,reaction").in("comment_id", comments.map(comment => comment.id));
-      if (commentReactionResponse.error) {
-        console.warn("APES comment reactions:", commentReactionResponse.error);
-      } else {
-        commentReactions = commentReactionResponse.data || [];
-      }
-    }
     if (requestId !== loadSequence) return;
-    const postIds = posts.map(post => post.id);
-    let mediaRows = [];
-    if (postIds.length) {
-      const mediaResponse = await client.from("community_group_post_media")
-        .select("id,post_id,object_path,mime_type,byte_size,created_at")
-        .in("post_id", postIds).order("created_at", { ascending: true });
-      if (mediaResponse.error) {
-        console.warn("APES group post images:", mediaResponse.error);
-      } else {
-        mediaRows = mediaResponse.data || [];
-      }
-    }
-    if (requestId !== loadSequence) return;
-    if (mediaRows.length) {
-      const paths = mediaRows.map(row => row.object_path);
-      const signedResponse = await client.storage.from("apes-group-media").createSignedUrls(paths, 3600);
-      if (signedResponse.error) {
-        console.warn("Could not create APES group image links:", signedResponse.error);
-      } else {
-        const signedUrls = new Map((signedResponse.data || []).map(item => [item.path, item.signedUrl]));
-        mediaRows.forEach(row => {
-          const signedUrl = signedUrls.get(row.object_path);
-          if (!signedUrl) return;
-          if (!postMedia.has(row.post_id)) postMedia.set(row.post_id, []);
-          postMedia.get(row.post_id).push({ ...row, signedUrl });
-        });
-      }
-    }
-    if (requestId !== loadSequence) return;
+
+    // Resolve the visible people, reactions, post media, and insignias together.
+    // Registry and audit names are kept in the profile lookup, but do not inflate
+    // the insignia queries with people who have no badge displayed in this view.
     const userIds = new Set([group.created_by]);
-    members.forEach(row => userIds.add(row.user_id));
-    posts.forEach(row => userIds.add(row.author_id));
-    comments.forEach(row => userIds.add(row.author_id));
-    pendingRequests.forEach(row => userIds.add(row.user_id));
-    specialRoles.forEach(row => userIds.add(row.user_id));
+    const badgeUserIds = new Set([group.created_by]);
+    members.forEach(row => { userIds.add(row.user_id); badgeUserIds.add(row.user_id); });
+    posts.forEach(row => { userIds.add(row.author_id); badgeUserIds.add(row.author_id); });
+    comments.forEach(row => { userIds.add(row.author_id); badgeUserIds.add(row.author_id); });
+    pendingRequests.forEach(row => { userIds.add(row.user_id); badgeUserIds.add(row.user_id); });
+    specialRoles.forEach(row => { userIds.add(row.user_id); badgeUserIds.add(row.user_id); });
     registryRows.forEach(row => userIds.add(row.user_id));
     roleAudit.forEach(row => { userIds.add(row.target_user_id); if (row.actor_id) userIds.add(row.actor_id); });
     announcements.forEach(row => userIds.add(row.announced_by));
-    if (user?.id) userIds.add(user.id);
-    if (userIds.size) {
-      const profileResponse = await client.from("profiles").select("id,display_name,occupation_key,occupation_label").in("id", Array.from(userIds));
-      if (!profileResponse.error) {
-        profiles = new Map((profileResponse.data || []).map(profile => [profile.id, profile.display_name || "สมาชิก APES"]));
-        profiles.careers = new Map((profileResponse.data || []).map(profile => [profile.id, profile]));
-      }
-    }
+    if (user?.id) { userIds.add(user.id); badgeUserIds.add(user.id); }
+
+    const postIds = posts.map(post => post.id);
+    const [profileResponse, groupRoleResponse, commentReactionResponse, mediaResponse, insignias] = await Promise.all([
+      userIds.size
+        ? client.from("profiles").select("id,display_name,occupation_key,occupation_label").in("id", Array.from(userIds))
+        : Promise.resolve({ data: [], error: null }),
+      client.from("apes_group_role_badges").select("user_id,role_key").eq("group_id", groupId),
+      comments.length
+        ? client.from("community_group_post_comment_reactions").select("comment_id,user_id,reaction").in("comment_id", comments.map(comment => comment.id))
+        : Promise.resolve({ data: [], error: null }),
+      postIds.length
+        ? client.from("community_group_post_media").select("id,post_id,object_path,mime_type,byte_size,created_at")
+            .in("post_id", postIds).order("created_at", { ascending: true })
+        : Promise.resolve({ data: [], error: null }),
+      window.apesInsignia
+        ? window.apesInsignia.loadForUsers(client, Array.from(badgeUserIds))
+        : Promise.resolve({ web: new Map(), trophies: new Map(), vip: new Set() })
+    ]);
     if (requestId !== loadSequence) return;
+
+    if (profileResponse.error) console.warn("APES group profiles:", profileResponse.error);
+    else {
+      profiles = new Map((profileResponse.data || []).map(profile => [profile.id, profile.display_name || "สมาชิก APES"]));
+      profiles.careers = new Map((profileResponse.data || []).map(profile => [profile.id, profile]));
+    }
     profiles.memberRegistry = registryRows;
     profiles.villageResidents = villageResidents;
     profiles.villageResidentsLoadError = villageResidentsLoadError;
+
     profiles.groupRoles = new Map();
     profiles.groupRoles.set(group.created_by, "group_owner");
-    const groupRoleResponse = await client.from("apes_group_role_badges")
-      .select("user_id,role_key").eq("group_id", groupId);
     if (groupRoleResponse.error) {
       console.warn("APES group role badges:", groupRoleResponse.error);
       members.forEach(row => {
@@ -465,17 +448,38 @@
     profiles.groupRoles.set(group.created_by, "group_owner");
     specialRoles.forEach(row => {
       if (row.user_id === group.created_by) return;
-      profiles.groupRoles.set(row.user_id, row.crown_tier === "silver" ? "group_silver" : "group_red");
+      const tierRole = row.crown_tier === "gold" ? "group_owner"
+        : row.crown_tier === "silver" ? "group_silver" : "group_red";
+      profiles.groupRoles.set(row.user_id, tierRole);
       profiles.groupPositionTitles.set(row.user_id, row.position_title);
-      profiles.groupBadgeKeys.set(row.user_id, row.badge_key || (row.crown_tier === "silver" ? "group_silver" : "group_red"));
+      profiles.groupBadgeKeys.set(row.user_id, row.badge_key || tierRole);
     });
-    const insignias = window.apesInsignia
-      ? await window.apesInsignia.loadForUsers(client, Array.from(userIds))
-      : { web: new Map(), trophies: new Map() };
+
+    if (commentReactionResponse.error) console.warn("APES comment reactions:", commentReactionResponse.error);
+    else commentReactions = commentReactionResponse.data || [];
+
+    const mediaRows = mediaResponse.error ? [] : (mediaResponse.data || []);
+    if (mediaResponse.error) console.warn("APES group post images:", mediaResponse.error);
+    if (mediaRows.length) {
+      const paths = mediaRows.map(row => row.object_path);
+      const signedResponse = await client.storage.from("apes-group-media").createSignedUrls(paths, 3600);
+      if (signedResponse.error) {
+        console.warn("Could not create APES group image links:", signedResponse.error);
+      } else {
+        const signedUrls = new Map((signedResponse.data || []).map(item => [item.path, item.signedUrl]));
+        mediaRows.forEach(row => {
+          const signedUrl = signedUrls.get(row.object_path);
+          if (!signedUrl) return;
+          if (!postMedia.has(row.post_id)) postMedia.set(row.post_id, []);
+          postMedia.get(row.post_id).push({ ...row, signedUrl });
+        });
+      }
+    }
+    if (requestId !== loadSequence) return;
+
     profiles.webRoles = insignias.web;
     profiles.webVip = insignias.vip;
     profiles.trophies = insignias.trophies;
-    if (requestId !== loadSequence) return;
     renderGroup(group, membership, joinRequest, posts, comments, reactions, commentReactions, members, pendingRequests, profiles, postMedia, postResponse.error, specialGroup, specialRoles, specialManager, canManageVillageRegistry, canPublishSpecialAnnouncement, announcements, roleAudit);
     const sharedPostId = new URLSearchParams(location.hash.replace(/^#/, "")).get("post");
     if (sharedPostId) {
