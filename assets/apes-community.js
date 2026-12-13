@@ -295,7 +295,7 @@
     const canPublishSpecialAnnouncement = Boolean(specialGroup && user &&
       (group.created_by === user.id || ["silver","red"].includes(mySpecialRole?.crown_tier)) &&
       (!group.require_post_approval || manager));
-    let posts = [], comments = [], reactions = [], commentReactions = [], members = [], pendingRequests = [], profiles = new Map(), postMedia = new Map(), announcements = [];
+    let posts = [], comments = [], reactions = [], commentReactions = [], members = [], pendingRequests = [], registryRows = [], profiles = new Map(), postMedia = new Map(), announcements = [];
     let postQuery = client.from("community_group_posts")
       .select("id,group_id,author_id,body,status,scheduled_at,is_pinned,created_at,updated_at")
       .eq("group_id", groupId);
@@ -336,6 +336,15 @@
       tasks.push(client.from("community_group_join_requests").select("group_id,user_id,status,created_at")
         .eq("group_id", groupId).eq("status", "pending").order("created_at", { ascending: true })
         .then(r => { pendingRequests = r.data || []; }));
+    }
+    if (specialManager) {
+      tasks.push(client.from("apes_group_member_registry")
+        .select("id,group_id,user_id,member_no,status,first_joined_at,last_joined_at,left_at")
+        .eq("group_id", groupId).order("member_no", { ascending: true })
+        .then(r => {
+          if (r.error) console.warn("APES group member registry:", r.error);
+          else registryRows = r.data || [];
+        }));
     }
     if (publishedIds.length) {
       tasks.push(client.from("community_group_post_comments")
@@ -393,6 +402,7 @@
     comments.forEach(row => userIds.add(row.author_id));
     pendingRequests.forEach(row => userIds.add(row.user_id));
     specialRoles.forEach(row => userIds.add(row.user_id));
+    registryRows.forEach(row => userIds.add(row.user_id));
     roleAudit.forEach(row => { userIds.add(row.target_user_id); if (row.actor_id) userIds.add(row.actor_id); });
     announcements.forEach(row => userIds.add(row.announced_by));
     if (user?.id) userIds.add(user.id);
@@ -404,6 +414,7 @@
       }
     }
     if (requestId !== loadSequence) return;
+    profiles.memberRegistry = registryRows;
     profiles.groupRoles = new Map();
     profiles.groupRoles.set(group.created_by, "group_owner");
     const groupRoleResponse = await client.from("apes_group_role_badges")
@@ -934,6 +945,8 @@
       if (owner) adminPanel.append(renderSettings(group));
       if (specialGroup && specialManager) adminPanel.append(renderSpecialGroupRename(group));
       if (specialManager) {
+        const registryWidget = renderMemberRegistry(group, profiles.memberRegistry || [], profiles, members, specialRoles);
+        adminPanel.append(registryWidget);
         adminPanel.append(renderSpecialGroupRoles(group, members, profiles, specialRoles, owner, roleAudit));
       }
       if (manager && pendingRequests.length) {
@@ -1357,6 +1370,84 @@
       box.append(auditList);
     }
     return box;
+  }
+
+  function renderMemberRegistry(group, registryRows, profiles, members = [], specialRoles = []) {
+    const wrap = el("section", "apes-group-registry-wrap");
+    const activeRows = registryRows.filter(row => row.status === "active");
+    const formerRows = registryRows.filter(row => row.status === "left");
+    const toggle = actionButton(
+      "📋 บัญชีรายชื่อสมาชิก (" + registryRows.length.toLocaleString("th-TH") + ")",
+      "toggle-member-registry",
+      "community-soft-button apes-group-registry-toggle"
+    );
+    const panel = el("section", "apes-group-registry-panel");
+    panel.hidden = true;
+    const heading = el("div", "community-management-heading");
+    heading.append(
+      el("h3", "", "บัญชีรายชื่อสมาชิก"),
+      el("span", "community-count-chip", "ทั้งหมด " + registryRows.length.toLocaleString("th-TH") + " คน")
+    );
+    const stats = el("div", "apes-group-registry-stats");
+    stats.append(
+      el("span", "", "สมาชิกปัจจุบัน " + activeRows.length.toLocaleString("th-TH")),
+      el("span", "", "อดีตสมาชิก " + formerRows.length.toLocaleString("th-TH"))
+    );
+    const search = el("input", "apes-group-registry-search");
+    search.type = "search";
+    search.maxLength = 100;
+    search.placeholder = "ค้นหาชื่อหรือเลขทะเบียนสมาชิก...";
+    search.setAttribute("aria-label", "ค้นหาบัญชีรายชื่อสมาชิก");
+    const list = el("div", "apes-group-registry-list");
+    const memberById = new Map(members.map(row => [row.user_id, row]));
+    const specialRoleById = new Map(specialRoles.map(row => [row.user_id, row]));
+    const drawRows = () => {
+      const query = search.value.trim().toLocaleLowerCase("th-TH");
+      const filtered = registryRows.filter(row => {
+        const name = profileLabel(row.user_id, profiles);
+        const number = String(row.member_no).padStart(4, "0");
+        return !query || name.toLocaleLowerCase("th-TH").includes(query) ||
+          number.includes(query) || ("สมาชิก " + number).includes(query);
+      });
+      list.replaceChildren();
+      if (!filtered.length) {
+        list.append(el("p", "community-empty", registryRows.length
+          ? "ไม่พบสมาชิกที่ตรงกับคำค้นหา"
+          : "ยังไม่มีข้อมูลทะเบียนสมาชิก"));
+        return;
+      }
+      filtered.forEach(record => {
+        const row = el("article", "apes-group-registry-row");
+        const number = el("span", "apes-group-registry-number", "#" + String(record.member_no).padStart(4, "0"));
+        const copy = el("div", "apes-group-registry-copy");
+        const name = profileLabel(record.user_id, profiles);
+        const member = memberById.get(record.user_id);
+        const specialRole = specialRoleById.get(record.user_id);
+        const roleText = specialRole?.position_title ||
+          (member ? roleLabel(member.role) : "สิ้นสุดสมาชิกภาพ");
+        copy.append(el("strong", "", name), el("small", "", roleText));
+        const dates = el("small", "apes-group-registry-dates",
+          "เข้ากลุ่ม " + shortDate(record.first_joined_at) +
+          (record.status === "left" && record.left_at ? " · ออกจากกลุ่ม " + shortDate(record.left_at) : ""));
+        copy.append(dates);
+        const status = el("span", "apes-group-registry-status " + record.status,
+          record.status === "active" ? "สมาชิกปัจจุบัน" : "อดีตสมาชิก");
+        row.append(number, copy, status);
+        list.append(row);
+      });
+    };
+    search.addEventListener("input", drawRows);
+    drawRows();
+    panel.append(heading, stats, search, list);
+    toggle.addEventListener("click", () => {
+      panel.hidden = !panel.hidden;
+      toggle.textContent = panel.hidden
+        ? "📋 บัญชีรายชื่อสมาชิก (" + registryRows.length.toLocaleString("th-TH") + ")"
+        : "ซ่อนบัญชีรายชื่อสมาชิก";
+      if (!panel.hidden) search.focus();
+    });
+    wrap.append(toggle, panel);
+    return wrap;
   }
 
   function renderMembers(group, members, profiles, ownMembership, isOwner, specialRoles = []) {
