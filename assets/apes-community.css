@@ -1810,3 +1810,27 @@ body.apes-special-group-standalone .apes-announcement-readonly{
 .community-special-group-active .apes-announcement-window-header{min-height:44px}
 .community-special-group-active .apes-announcement-minimize{flex:0 0 auto;min-height:28px;padding:4px 10px;border:1px solid rgba(112,79,12,.35);border-radius:8px;background:rgba(255,255,255,.62);color:#49370d;font-size:11px;font-weight:850}
 .community-special-group-active .apes-announcement-minimize:hover{background:#fff}
+
+/* Group member registry: searchable, reusable register for future community services. */
+.apes-group-registry-wrap{display:grid;gap:10px;margin:12px 0}
+.apes-group-registry-toggle{width:100%;min-height:42px;text-align:left;justify-content:flex-start}
+.apes-group-registry-panel{display:grid;gap:11px;padding:14px;border:1px solid #dce5df;border-radius:14px;background:#fff;color:#202820}
+.apes-group-registry-panel[hidden]{display:none!important}
+.apes-group-registry-stats{display:flex;gap:8px;flex-wrap:wrap}
+.apes-group-registry-stats span{padding:5px 9px;border-radius:999px;background:#f0f5f1;color:#43554a;font-size:11px;font-weight:800}
+.apes-group-registry-search{width:100%;min-height:40px;padding:9px 11px;border:1px solid #d4ddd7;border-radius:9px;background:#fff;color:#202820;font:inherit;font-size:13px}
+.apes-group-registry-list{display:grid;gap:7px;max-height:520px;overflow:auto}
+.apes-group-registry-row{display:grid;grid-template-columns:55px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px;border:1px solid #e8eee9;border-radius:10px;background:#fbfdfb}
+.apes-group-registry-number{color:#63746a;font-size:12px;font-weight:950;font-variant-numeric:tabular-nums}
+.apes-group-registry-copy{display:grid;min-width:0;gap:3px}
+.apes-group-registry-copy strong{overflow:hidden;color:#19231c;font-size:13px;text-overflow:ellipsis}
+.apes-group-registry-copy small{color:#68766d;font-size:10px}
+.apes-group-registry-dates{line-height:1.45}
+.apes-group-registry-status{padding:5px 7px;border-radius:999px;font-size:10px;font-weight:850;white-space:nowrap}
+.apes-group-registry-status.active{background:#e8f5eb;color:#21643b}
+.apes-group-registry-status.left{background:#f1f2f2;color:#68716c}
+@media(max-width:520px){
+  .apes-group-registry-panel{padding:10px}
+  .apes-group-registry-row{grid-template-columns:43px minmax(0,1fr);gap:7px}
+  .apes-group-registry-status{grid-column:2;justify-self:start}
+}
