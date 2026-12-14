@@ -12,7 +12,9 @@
     promo_blue: "#45b8ff", web_owner: "#f5ce5c", web_executive: "#c9e3f4", web_auditor: "#e5ebf1",
     group_owner: "#e9c45b", group_admin: "#8fc7ed", group_silver: "#e5ebf0", group_silver_manager: "#8fc7ed",
     group_red: "#ff7777", group_aso: "#ffffff", group_chorb: "#ffe16a",
-    group_finance: "#ffe08a", group_kitchen: "#e8edf2", group_store: "#ffdf78"
+    group_finance: "#ffe08a", group_kitchen: "#e8edf2", group_store: "#ffdf78",
+    group_secretary: "#8cc9ff", group_public_relations: "#ff8b53",
+    group_welfare: "#a4f18b", group_activity: "#e7edf5"
   };
   const normalizeRoleKey = roleKey => {
     const key = String(roleKey || "").trim().toLowerCase();
@@ -41,18 +43,18 @@
     trophy_2: { label: "ถ้วยรางวัลอันดับ 2", short: "2ND", cls: "trophy-2", art: "trophy" },
     trophy_3: { label: "ถ้วยรางวัลอันดับ 3", short: "3RD", cls: "trophy-3", art: "trophy" }
   };
-  const IMAGE_BADGES = Object.freeze({
-    group_owner: "assets/special-group-badges/group-gold-leader.webp",
-    group_silver: "assets/special-group-badges/group-silver-assistant.webp",
-    group_silver_manager: "assets/special-group-badges/group-silver-manager.webp",
-    group_red: "assets/special-group-badges/group-red-chair.webp",
-    group_finance: "assets/special-group-badges/group-finance.webp",
-    group_secretary: "assets/special-group-badges/group-secretary.webp",
-    group_public_relations: "assets/special-group-badges/group-public-relations.webp",
-    group_welfare: "assets/special-group-badges/group-welfare.webp",
-    group_activity: "assets/special-group-badges/group-activity.webp",
-    group_aso: "assets/special-group-badges/group-aso.webp",
-    group_chorb: "assets/special-group-badges/group-chorb.webp"
+  const SPRITE_BADGES = Object.freeze({
+    group_owner: "0% 0%",
+    group_silver: "33.3333% 0%",
+    group_silver_manager: "66.6667% 0%",
+    group_red: "100% 0%",
+    group_finance: "0% 50%",
+    group_secretary: "33.3333% 50%",
+    group_public_relations: "66.6667% 50%",
+    group_welfare: "100% 50%",
+    group_activity: "0% 100%",
+    group_aso: "33.3333% 100%",
+    group_chorb: "66.6667% 100%"
   });
   function svgFor(kind) {
     const svg = document.createElementNS(SVG_NS, "svg");
@@ -159,22 +161,14 @@
     }
     bindTooltip(badge, tooltipMessage);
     let icon;
-    const imagePath = IMAGE_BADGES[normalizedRoleKey];
-    if (imagePath) {
-      icon = document.createElement("img");
-      icon.className = "apes-insignia-art";
-      icon.alt = "";
+    const spritePosition = SPRITE_BADGES[normalizedRoleKey];
+    if (spritePosition) {
+      icon = document.createElement("span");
+      icon.className = "apes-insignia-art apes-insignia-art-" + normalizedRoleKey.replaceAll("_", "-");
       icon.setAttribute("aria-hidden", "true");
-      icon.loading = "lazy";
-      icon.decoding = "async";
-      icon.draggable = false;
-      icon.src = imagePath + "?v=1";
-      icon.addEventListener("error", () => {
-        if (!icon.isConnected) return;
-        const fallback = svgFor(normalizedRoleKey);
-        fallback.classList.add("apes-insignia-art");
-        icon.replaceWith(fallback);
-      }, { once: true });
+      icon.setAttribute("role", "img");
+      icon.setAttribute("aria-label", def.label);
+      icon.title = def.label;
     } else {
       icon = svgFor(normalizedRoleKey);
     }
