@@ -260,8 +260,9 @@ function fire(f){
 }
 function burst(x,y,color){for(let i=0;i<18;i++){const a=Math.random()*TAU,v=1+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:2+Math.random()*3,life:18+Math.random()*16,max:34,color})}}
 function movement(f,dx,up,down,step){
- const speed=2.8;f.x=Math.max(35,Math.min(W-35,f.x+dx*speed*step));
- if(up&&f.onGround){f.vy=-10.5;f.onGround=false}
+ const speed=2.8,wasGrounded=f.onGround;f.x=Math.max(35,Math.min(W-35,f.x+dx*speed*step));
+ if(up&&wasGrounded){f.vy=-10.5;f.onGround=false}
+ else if(wasGrounded){f.y=groundAt(f.x);f.vy=0}
  if(down&&!f.onGround)f.vy+=.22*step;
  f.crouch=down&&f.onGround;
  f.y+=f.vy*step;f.vy+=.45*step;
@@ -269,14 +270,14 @@ function movement(f,dx,up,down,step){
  if(f.y>=floor){f.y=floor;f.vy=0;f.onGround=true}else f.onGround=false;
 }
 function aiUpdate(f,step){
- const target=opponents(f)[0];if(!target)return;
+ const target=targetFor(f);if(!target)return;
  const dx=target.x-f.x,dist=Math.abs(dx),dir=dx>0?1:-1;
  // Move a little to improve position, jump occasionally to avoid incoming fire
  let mx=0;if(dist<210)mx=-dir;else if(dist>470)mx=dir;
  movement(f,mx,Math.random()<.004,false,step);
  const dy=(f.y-60)-(target.y-60);
- const angle=Math.max(18,Math.min(78,Math.atan2(Math.max(35,Math.abs(dy)+dist*.3),Math.max(90,dist))*180/Math.PI));
- f.angle=angle;f.power=Math.max(38,Math.min(100,dist/6.7+25));
+ const angle=Math.max(30,Math.min(48,31+dist/100+Math.max(-3,Math.min(3,dy/80))));
+ f.angle=angle;f.power=Math.max(42,Math.min(100,35+dist/16));
  f.cooldown=Math.max(0,f.cooldown-step);
  if(f.cooldown<=0&&dist<760)fire(f);
 }
