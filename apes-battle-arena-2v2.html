@@ -4,17 +4,56 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101b22"><title>APES BATTLE ARENA — SIMULTANEOUS 2v2</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1419;--panel:#14232a;--line:#31464d;--mint:#65e0ad;--red:#ff806d;--gold:#f4ca75;--muted:#a9bbc0}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#31505a,#0b1419 65%);color:#f4f8f7;font:15px system-ui,Tahoma,sans-serif}
-.wrap{max-width:1250px;margin:auto;padding:16px}.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:900;letter-spacing:2px;color:var(--mint)}a{color:inherit;text-decoration:none}.back{border:1px solid var(--line);padding:9px 13px;border-radius:10px}
-.hero{padding:20px 0}.eyebrow{font-size:11px;letter-spacing:3px;color:var(--mint);font-weight:900}.hero h1{font-size:clamp(30px,5vw,50px);margin:6px 0}.hero p{color:var(--muted);margin:0;line-height:1.6}
-.hud{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:12px 0}.team{border:1px solid var(--line);border-radius:13px;padding:12px;background:#14232ad9}.team.red{text-align:right;border-color:#a7524b}.team b{display:block;font-size:14px}.hpbar{height:8px;background:#34454a;border-radius:9px;margin-top:8px;overflow:hidden}.hpbar i{display:block;height:100%;background:var(--mint);width:100%;transition:width .2s}.red .hpbar i{background:var(--red)}.versus{font-weight:1000;color:var(--gold);letter-spacing:2px}
-.screen{border:1px solid #526b6e;border-radius:16px;overflow:hidden;background:#111d20;box-shadow:0 20px 55px #0008}.arena{width:100%;height:auto;display:block;touch-action:pan-y}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:13px}.fighter{background:linear-gradient(145deg,#1a2c32,#101c21);border:1px solid var(--line);border-radius:14px;padding:14px}.fighter.red{border-color:#834b45}.fighter h3{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between}.fighter h3 span{color:var(--muted);font-size:11px}.sliders{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:7px}.field b{color:#fff}input[type=range]{width:100%;accent-color:var(--mint)}.red input{accent-color:var(--red)}button{border:0;border-radius:10px;padding:11px 15px;font-weight:900;cursor:pointer}.fire{width:100%;margin-top:12px;background:linear-gradient(120deg,#75edbd,#32b987);color:#062219;font-size:16px}.red .fire{background:linear-gradient(120deg,#ffad8f,#ed6258);color:#2b0907}.fire:active{transform:translateY(1px);filter:brightness(.9)}.actions{display:flex;gap:8px;justify-content:center;margin:14px 0}.secondary{background:#24383e;color:#eaf4f2;border:1px solid #435c62}.status{padding:12px;border:1px solid var(--line);border-radius:11px;background:#101e23;color:#d3e2e2;text-align:center;line-height:1.5}.foot{color:var(--muted);font-size:12px;line-height:1.6;margin:18px 0}
-@media(max-width:650px){.wrap{padding:10px}.controls{grid-template-columns:1fr}.hud{gap:6px}.team{padding:9px}.team b{font-size:12px}.versus{font-size:12px}.hero{padding:15px 0}.fighter{padding:12px}}
+:root{color-scheme:dark;--bg:#101515;--panel:#171e1c;--line:#39413c;--mint:#a0ad91;--red:#bd7868;--gold:#c7a56d;--muted:#a8aaa0;--text:#e9e5d9}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,#303a34,#101515 68%);color:var(--text);font:15px Inter,system-ui,Tahoma,sans-serif}
+.wrap{max-width:1320px;margin:auto;padding:18px}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #46504a;padding:0 0 12px}
+.brand{font-weight:900;letter-spacing:2px;color:#bdc5b2;font-size:13px}
+a{color:inherit;text-decoration:none}
+.back{border:1px solid #566057;padding:9px 13px;border-radius:4px;background:#171e1c;color:#d6d6cb;font-size:12px;letter-spacing:.5px}
+.hero{padding:22px 0 16px}
+.eyebrow{font-size:10px;letter-spacing:3px;color:#c1a477;font-weight:900}
+.hero h1{font-size:clamp(30px,5vw,50px);margin:6px 0;color:#f0eee5;letter-spacing:1px;text-shadow:0 3px 16px #000}
+.hero h1 span{color:#c5b28d!important}
+.hero p{color:#b0b4aa;margin:0;line-height:1.6;font-size:13px;letter-spacing:.15px}
+.hud{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:12px 0}
+.team{border:1px solid #465148;border-radius:3px;padding:11px 14px;background:linear-gradient(105deg,#202923,#151c19);box-shadow:inset 0 1px #ffffff0a}
+.team.red{text-align:right;border-color:#65483f;background:linear-gradient(105deg,#201b19,#2b211e)}
+.team b{display:block;font-size:12px;letter-spacing:1.4px;color:#e3e2d7}
+.team b span{float:right;color:#bfc3b7;font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:.5px}
+.team.red b span{float:left}
+.hpbar{height:5px;background:#414841;border-radius:0;margin-top:9px;overflow:hidden}
+.hpbar i{display:block;height:100%;background:#99a78a;width:100%;transition:width .2s}
+.red .hpbar i{background:#ae7161}
+.versus{font-weight:900;color:#b8a17c;letter-spacing:3px;font-size:11px}
+.screen{border:1px solid #59645a;border-radius:3px;overflow:hidden;background:#111713;box-shadow:0 20px 55px #0009;position:relative}
+.screen:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px #070b08a6,inset 0 0 0 1px #ffffff0c}
+.arena{width:100%;height:auto;display:block;touch-action:pan-y;filter:contrast(1.08) saturate(.78)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.fighter{background:linear-gradient(145deg,#202822,#151c19);border:1px solid #465148;border-radius:3px;padding:14px;box-shadow:0 7px 20px #0003}
+.fighter.red{border-color:#65483f;background:linear-gradient(145deg,#2a211e,#1a1917)}
+.fighter h3{margin:0 0 12px;font-size:12px;display:flex;justify-content:space-between;letter-spacing:1px;color:#dfdfd4}
+.fighter h3 span{color:#b3b7ad;font-size:11px;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field label{display:flex;justify-content:space-between;font-size:11px;color:#b2b7ad;margin-bottom:7px;letter-spacing:.3px}
+.field b{color:#ece9dc;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#a9b394}
+.red input{accent-color:#bd806d}
+button{border:0;border-radius:2px;padding:11px 15px;font-weight:800;cursor:pointer;letter-spacing:.6px;font-size:12px}
+.fire{width:100%;margin-top:13px;background:linear-gradient(90deg,#aeb99a,#829073);color:#101710;font-size:13px;text-transform:uppercase}
+.red .fire{background:linear-gradient(90deg,#c18a76,#8f5c50);color:#21120e}
+.fire:active{transform:translateY(1px);filter:brightness(.9)}
+.fire:disabled{opacity:.35;cursor:not-allowed}
+.actions{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.secondary{background:#202823;color:#d9d9cc;border:1px solid #4b574c}
+.status{padding:12px;border:1px solid #465148;border-radius:2px;background:#141b17;color:#c7c9bc;text-align:center;line-height:1.5;font-size:12px;letter-spacing:.25px}
+.foot{color:#8f988e;font-size:11px;line-height:1.7;margin:18px 0;border-top:1px solid #364039;padding-top:12px}
+@media(max-width:650px){.wrap{padding:10px}.controls{grid-template-columns:1fr}.hud{gap:6px}.team{padding:9px}.team b{font-size:10px}.team b span{font-size:10px}.versus{font-size:10px}.hero{padding:15px 0}.fighter{padding:12px}.back{padding:8px;font-size:10px}}
 </style></head>
 <body><main class="wrap">
 <div class="top"><a class="brand" href="game-center.html">APES GAME CENTER</a><a class="back" href="games.html">← คลังเกม</a></div>
-<header class="hero"><div class="eyebrow">REAL-TIME FREE FIRE • TEAM BATTLE</div><h1>APES <span style="color:var(--mint)">BATTLE ARENA</span></h1><p>สนามยิงพร้อมกันแบบ 2 ต่อ 2 — ไม่มีเทิร์น ไม่มีรอ ใครเล็งและยิงได้เร็วกว่าก็ชิงความได้เปรียบ</p></header>
+<header class="hero"><div class="eyebrow">TACTICAL COMBAT • SIMULTANEOUS 2v2</div><h1>APES <span style="color:var(--mint)">BATTLE ARENA</span></h1><p>สนามรบจำลอง 2 ต่อ 2 — ทุกหน่วยปฏิบัติการยิงได้อิสระในเวลาเดียวกัน ไม่มีระบบสลับเทิร์น</p></header>
 <section class="hud">
 <div class="team"><b>🟢 TEAM APES <span id="greenHp">200 / 200 HP</span></b><div class="hpbar"><i id="greenBar"></i></div></div><div class="versus">VS</div>
 <div class="team red"><b>🔴 TEAM RIVALS <span id="redHp">200 / 200 HP</span></b><div class="hpbar"><i id="redBar"></i></div></div>
@@ -42,41 +81,127 @@ function yGround(x){return 438+Math.sin(x/120)*13+Math.sin(x/39)*4+Math.sin(x/26
 function makeTerrain(){terrain=[];for(let x=0;x<=W;x+=8)terrain.push({x,y:yGround(x)})}
 function pathHill(base,amp,freq,phase,color){ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W;x+=8)ctx.lineTo(x,base+Math.sin(x/freq+phase)*amp+Math.sin(x/53+phase)*amp*.12);ctx.lineTo(W,H);ctx.closePath();ctx.fillStyle=color;ctx.fill()}
 function background(){
- const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#456e7a');sky.addColorStop(.5,'#b2b8a7');sky.addColorStop(1,'#e5bd88');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- const sun=ctx.createRadialGradient(900,90,5,900,90,180);sun.addColorStop(0,'#fff7d8cc');sun.addColorStop(1,'#fff2ce00');ctx.fillStyle=sun;ctx.fillRect(700,0,400,280);
- ctx.fillStyle='#f6e8bd';ctx.beginPath();ctx.arc(900,90,39,0,Math.PI*2);ctx.fill();
- pathHill(250,75,155,.2,'#657c76');pathHill(300,58,112,2.4,'#536d62');pathHill(365,33,80,1.1,'#3f5d4c');
- // distant haze and ridgelines
- ctx.fillStyle='#e9e0c5';ctx.globalAlpha=.16;for(let i=0;i<7;i++){ctx.beginPath();ctx.ellipse(90+i*180,305+Math.sin(i)*18,110,22,0,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
- // ground
- ctx.beginPath();ctx.moveTo(0,H);terrain.forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(W,H);ctx.closePath();const dirt=ctx.createLinearGradient(0,groundY,0,H);dirt.addColorStop(0,'#80694c');dirt.addColorStop(.4,'#5e4a37');dirt.addColorStop(1,'#282c27');ctx.fillStyle=dirt;ctx.fill();
- for(let i=0;i<90;i++){const x=(i*137)%W,y=yGround(x)+8+(i*19)%100;ctx.fillStyle=i%2?'#c2a27a22':'#171f1c44';ctx.fillRect(x,y,2+(i%4),1+(i%3))}
- // rocks and scrub
- for(let i=0;i<22;i++){const x=35+i*53,y=yGround(x);ctx.fillStyle=i%2?'#384b40':'#58604d';ctx.beginPath();ctx.ellipse(x,y-4,rand(5,13),rand(3,7),-.2,0,Math.PI*2);ctx.fill()}
+ const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#202c2b');sky.addColorStop(.38,'#4b5550');sky.addColorStop(.72,'#7a7664');sky.addColorStop(1,'#9b8469');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ // Heavy overcast and distant atmospheric haze
+ for(let i=0;i<13;i++){
+  const x=((i*173)+40)%W,y=44+(i%4)*27,rx=105+(i%3)*36,ry=22+(i%4)*8;
+  const cloud=ctx.createRadialGradient(x,y,5,x,y,rx);cloud.addColorStop(0,'#17211fd9');cloud.addColorStop(1,'#17211f00');
+  ctx.fillStyle=cloud;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
+ }
+ const haze=ctx.createLinearGradient(0,170,0,410);haze.addColorStop(0,'#c4b99a00');haze.addColorStop(.65,'#c3b89a55');haze.addColorStop(1,'#b3a48600');ctx.fillStyle=haze;ctx.fillRect(0,150,W,270);
+ // Muted sun breaking through cloud
+ const sun=ctx.createRadialGradient(880,112,8,880,112,210);sun.addColorStop(0,'#e8d3a15a');sun.addColorStop(.35,'#d3c39a20');sun.addColorStop(1,'#d3c39a00');ctx.fillStyle=sun;ctx.fillRect(650,0,460,320);
+ // Layered ridges, distant treeline, ruined structures
+ pathHill(255,71,149,.2,'#56625b');pathHill(300,58,111,2.4,'#3d4a42');pathHill(358,35,82,1.1,'#303a33');
+ ctx.fillStyle='#202a25';for(let i=0;i<46;i++){const x=i*29,y=356+Math.sin(i*2.1)*8,h=18+(i%5)*7;ctx.beginPath();ctx.moveTo(x-11,y);ctx.lineTo(x,y-h);ctx.lineTo(x+11,y);ctx.closePath();ctx.fill()}
+ // Ruined low industrial skyline
+ ctx.fillStyle='#303a34';ctx.fillRect(365,288,92,73);ctx.fillRect(391,266,31,22);ctx.fillRect(755,300,104,66);ctx.fillRect(788,276,40,24);
+ ctx.fillStyle='#202a27';ctx.fillRect(377,302,12,19);ctx.fillRect(414,300,17,12);ctx.fillRect(778,314,18,27);ctx.fillRect(824,312,16,21);
+ // Smoke columns with soft layered edges
+ for(let s=0;s<5;s++){
+  const bx=[315,475,690,824,1015][s],by=[300,283,323,288,311][s];
+  for(let k=0;k<7;k++){
+   const x=bx+Math.sin(k*1.7+s)*18,y=by-k*18,r=20+k*4;
+   const puff=ctx.createRadialGradient(x,y,2,x,y,r);puff.addColorStop(0,'#252d2aa0');puff.addColorStop(.62,'#454b4380');puff.addColorStop(1,'#4b504800');
+   ctx.fillStyle=puff;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  }
+ }
+ // Uneven terrain profile and layered earth
+ ctx.beginPath();ctx.moveTo(0,H);terrain.forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(W,H);ctx.closePath();
+ const dirt=ctx.createLinearGradient(0,groundY,0,H);dirt.addColorStop(0,'#6e6651');dirt.addColorStop(.12,'#5b5140');dirt.addColorStop(.46,'#393a30');dirt.addColorStop(1,'#202722');ctx.fillStyle=dirt;ctx.fill();
+ // Exposed strata and vehicle tracks
+ ctx.save();ctx.globalAlpha=.22;for(let r=0;r<8;r++){ctx.strokeStyle=r%2?'#b6a080':'#151c18';ctx.lineWidth=1+r%3;ctx.beginPath();for(let x=0;x<=W;x+=18){const y=yGround(x)+25+r*17+Math.sin(x/64+r)*4;if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke()}ctx.restore();
+ ctx.save();ctx.globalAlpha=.20;ctx.strokeStyle='#b4a17e';ctx.lineWidth=10;for(const x of [150,500,900]){ctx.beginPath();ctx.moveTo(x-75,500);ctx.quadraticCurveTo(x,470,x+95,535);ctx.stroke()}ctx.restore();
+ // Craters, rocks, broken concrete, shell debris
+ for(let i=0;i<8;i++){const x=72+i*151,y=yGround(x)+8,rx=24+(i%3)*9;const g=ctx.createRadialGradient(x,y,3,x,y,rx);g.addColorStop(0,'#1b211c');g.addColorStop(.55,'#38372d');g.addColorStop(1,'#8a775a');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,rx,8+(i%3)*2,0,0,Math.PI*2);ctx.fill()}
+ for(let i=0;i<80;i++){const x=(i*137)%W,y=yGround(x)+9+(i*19)%116;ctx.fillStyle=i%2?'#b09a7655':'#131a1666';ctx.save();ctx.translate(x,y);ctx.rotate((i%7)*.31);ctx.fillRect(-2,-1,3+(i%5),1+(i%3));ctx.restore()}
+ // Sandbag emplacements
+ for(const side of [0,1]){
+  const x=side?870:330,y=yGround(x);
+  for(let row=0;row<3;row++)for(let n=0;n<5;n++){
+   const sx=x+(side?-1:1)*(n*13-row*5),sy=y-7-row*9;
+   const bag=ctx.createLinearGradient(sx,sy-7,sx,sy+7);bag.addColorStop(0,'#9a8c6b');bag.addColorStop(.48,'#736b52');bag.addColorStop(1,'#47483a');
+   ctx.fillStyle=bag;ctx.beginPath();ctx.roundRect(sx-12,sy-6,24,12,4);ctx.fill();ctx.strokeStyle='#2f352c';ctx.lineWidth=1;ctx.stroke();
+   ctx.beginPath();ctx.moveTo(sx-6,sy-3);ctx.lineTo(sx+5,sy+2);ctx.strokeStyle='#c0ad8255';ctx.stroke();
+  }
+ }
+ // Sparse scorched brush and splintered posts
+ for(let i=0;i<42;i++){const x=(i*83+17)%W,y=yGround(x);ctx.strokeStyle=i%2?'#252f26':'#3d4635';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4+(i%8),y-5-(i%13));ctx.moveTo(x,y-2);ctx.lineTo(x+7,y-9-(i%7));ctx.stroke()}
+ // Cinematic dark edge, subtle grain-like horizontal pass
+ const vignette=ctx.createRadialGradient(W/2,H/2,170,W/2,H/2,710);vignette.addColorStop(0,'#070b0800');vignette.addColorStop(1,'#070b087e');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#e7d6ad08';for(let y=0;y<H;y+=5)ctx.fillRect(0,y,W,1);
 }
 function drawFighter(i){
- const x=xs[i],y=yGround(x),team=teams[i];ctx.save();ctx.translate(x,y);
- // shadow
- ctx.fillStyle='#101a17aa';ctx.beginPath();ctx.ellipse(0,0,30,7,0,0,Math.PI*2);ctx.fill();
- // boots and legs
- ctx.fillStyle='#25342f';ctx.fillRect(-15,-24,10,23);ctx.fillRect(5,-24,10,23);
- ctx.fillStyle='#151e1b';ctx.fillRect(-19,-5,17,6);ctx.fillRect(3,-5,18,6);
- // armored torso
- const g=ctx.createLinearGradient(-18,-57,18,-20);g.addColorStop(0,team?'#a55b4e':'#4c9679');g.addColorStop(1,team?'#4b3030':'#263f36');ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-18,-59,36,39,7);ctx.fill();
- ctx.strokeStyle='#d9d4b9aa';ctx.lineWidth=2;ctx.strokeRect(-11,-52,22,18);
- // arms
- ctx.fillStyle='#b38d6d';ctx.fillRect(-24,-54,8,25);ctx.fillRect(16,-54,8,25);
- // helmet/head
- ctx.fillStyle='#c49d7d';ctx.beginPath();ctx.arc(0,-70,14,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=team?'#633b34':'#263c36';ctx.beginPath();ctx.arc(0,-76,16,Math.PI,Math.PI*2);ctx.lineTo(15,-67);ctx.lineTo(-15,-67);ctx.closePath();ctx.fill();
- ctx.fillStyle=colors[i];ctx.fillRect(-10,-43,20,5);
- // small pack
- ctx.fillStyle=team?'#65443e':'#315a4a';ctx.fillRect(-23,-54,7,22);
+ const x=xs[i],y=yGround(x),team=teams[i],facing=team===0?1:-1;
+ ctx.save();ctx.translate(x,y);ctx.scale(facing,1);
+ // Ground shadow and gear silhouette
+ ctx.fillStyle='#0a100ddd';ctx.beginPath();ctx.ellipse(1,0,33,7,0,0,Math.PI*2);ctx.fill();
+ // Combat boots and articulated legs
+ const pants=ctx.createLinearGradient(-15,-42,17,-3);pants.addColorStop(0,team?'#4d4036':'#424b3c');pants.addColorStop(1,'#1e2822');
+ ctx.fillStyle=pants;ctx.beginPath();ctx.moveTo(-16,-43);ctx.lineTo(-2,-40);ctx.lineTo(-4,-10);ctx.lineTo(-13,-4);ctx.lineTo(-22,-8);ctx.lineTo(-18,-27);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.moveTo(3,-42);ctx.lineTo(17,-42);ctx.lineTo(19,-12);ctx.lineTo(11,-4);ctx.lineTo(2,-9);ctx.lineTo(1,-27);ctx.closePath();ctx.fill();
+ // Knee pads, straps and boots
+ ctx.fillStyle='#17211c';ctx.beginPath();ctx.roundRect(-20,-23,15,10,3);ctx.fill();ctx.beginPath();ctx.roundRect(3,-23,15,10,3);ctx.fill();
+ ctx.fillStyle='#151b18';ctx.beginPath();ctx.moveTo(-16,-10);ctx.lineTo(-4,-10);ctx.lineTo(-1,-2);ctx.lineTo(-23,-1);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(7,-10);ctx.lineTo(18,-10);ctx.lineTo(25,-2);ctx.lineTo(4,-1);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#857a60';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-18,-15);ctx.lineTo(-5,-15);ctx.moveTo(4,-15);ctx.lineTo(17,-15);ctx.stroke();
+ // Backpack and shoulder straps
+ const pack=ctx.createLinearGradient(-29,-66,-17,-29);pack.addColorStop(0,team?'#5c493e':'#515b45');pack.addColorStop(1,'#202a22');ctx.fillStyle=pack;ctx.beginPath();ctx.roundRect(-29,-65,13,38,4);ctx.fill();
+ ctx.fillStyle='#8e8361';ctx.fillRect(-27,-57,9,2);ctx.fillRect(-27,-43,9,2);
+ // Torso and tactical plate carrier
+ const vest=ctx.createLinearGradient(-20,-64,20,-21);vest.addColorStop(0,team?'#75604b':'#697455');vest.addColorStop(.45,team?'#514a3d':'#485341');vest.addColorStop(1,'#202a23');
+ ctx.fillStyle=vest;ctx.beginPath();ctx.moveTo(-15,-69);ctx.lineTo(13,-69);ctx.lineTo(21,-58);ctx.lineTo(18,-27);ctx.lineTo(11,-22);ctx.lineTo(-15,-24);ctx.lineTo(-21,-35);ctx.lineTo(-20,-58);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#a79a7560';ctx.lineWidth=1.2;ctx.stroke();
+ // Shoulder armour and upper arms
+ ctx.fillStyle='#323b31';ctx.beginPath();ctx.ellipse(-18,-59,9,10,-.3,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(17,-59,9,10,.3,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#a08061';ctx.beginPath();ctx.roundRect(-24,-57,8,24,4);ctx.fill();ctx.beginPath();ctx.roundRect(16,-57,8,23,4);ctx.fill();
+ ctx.fillStyle='#343c31';ctx.beginPath();ctx.roundRect(-25,-40,10,9,2);ctx.fill();ctx.beginPath();ctx.roundRect(15,-41,10,9,2);ctx.fill();
+ // Armour plate with layered edges and four magazine pouches
+ ctx.fillStyle='#222d25';ctx.beginPath();ctx.roundRect(-10,-63,21,28,4);ctx.fill();ctx.strokeStyle='#a99b7666';ctx.stroke();
+ ctx.fillStyle='#596147';for(let n=0;n<3;n++){ctx.beginPath();ctx.roundRect(-9+n*7,-48,6,10,1);ctx.fill();ctx.strokeStyle='#b7a77a55';ctx.stroke()}
+ ctx.fillStyle='#b4a47c';ctx.fillRect(-4,-58,10,2);ctx.fillStyle='#30382d';ctx.fillRect(-3,-56,8,3);
+ // Shoulder patch, radio, straps and belt kit
+ ctx.fillStyle=team?'#a7a17e':'#9b8d74';ctx.beginPath();ctx.roundRect(-22,-61,7,7,1);ctx.fill();ctx.strokeStyle='#313a30';ctx.stroke();
+ ctx.fillStyle='#202922';ctx.fillRect(12,-65,5,15);ctx.fillStyle='#9b967b';ctx.fillRect(13,-63,3,4);
+ ctx.strokeStyle='#b5a77e';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-11,-68);ctx.lineTo(7,-25);ctx.stroke();
+ ctx.fillStyle='#2b342c';ctx.fillRect(-18,-29,36,7);ctx.fillStyle='#b5a77e';ctx.fillRect(-3,-29,7,6);
+ // Neck, covered face and helmet
+ ctx.fillStyle='#8c735b';ctx.fillRect(-6,-79,12,11);
+ ctx.fillStyle='#9b8064';ctx.beginPath();ctx.ellipse(0,-83,12,14,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#242a25';ctx.beginPath();ctx.roundRect(-12,-85,24,13,4);ctx.fill();
+ ctx.fillStyle='#817e68';ctx.beginPath();ctx.roundRect(-10,-91,20,5,2);ctx.fill();
+ ctx.fillStyle='#1b2420';ctx.beginPath();ctx.ellipse(0,-96,17,9,0,Math.PI,Math.PI*2);ctx.lineTo(17,-91);ctx.lineTo(-17,-91);ctx.closePath();ctx.fill();
+ const helmet=ctx.createLinearGradient(0,-108,0,-91);helmet.addColorStop(0,team?'#9a8063':'#899174');helmet.addColorStop(.55,team?'#655844':'#59644c');helmet.addColorStop(1,'#252d25');ctx.fillStyle=helmet;ctx.beginPath();ctx.ellipse(0,-99,18,10,0,Math.PI,Math.PI*2);ctx.lineTo(18,-94);ctx.quadraticCurveTo(0,-89,-18,-94);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#c1b18a88';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(0,-99,17,8,0,Math.PI,Math.PI*2);ctx.stroke();
+ ctx.fillStyle='#b4a783';ctx.fillRect(-12,-94,24,2);
+ // Hands on weapon
+ ctx.fillStyle='#9a795e';ctx.beginPath();ctx.ellipse(16,-52,6,5,-.3,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(35,-49,5,4,0,0,Math.PI*2);ctx.fill();
+ // Tactical rifle silhouette with stock, receiver, rail, barrel and optic
+ ctx.fillStyle='#171e1b';ctx.beginPath();ctx.moveTo(5,-55);ctx.lineTo(17,-57);ctx.lineTo(25,-54);ctx.lineTo(51,-53);ctx.lineTo(53,-50);ctx.lineTo(24,-48);ctx.lineTo(15,-46);ctx.lineTo(7,-48);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#475044';ctx.fillRect(22,-56,24,2);ctx.fillStyle='#131917';ctx.fillRect(43,-54,18,2);ctx.fillRect(59,-55,6,4);
+ ctx.fillStyle='#76664c';ctx.fillRect(16,-54,7,7);ctx.fillRect(29,-49,4,8);
+ ctx.fillStyle='#1a211d';ctx.fillRect(30,-59,8,3);ctx.fillRect(33,-61,2,2);
+ ctx.strokeStyle='#c6b68b66';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(23,-57);ctx.lineTo(60,-57);ctx.stroke();
+ // Small team marker, subdued fabric tag
+ ctx.fillStyle=colors[i];ctx.fillRect(-5,-38,10,2);
  ctx.restore();
- ctx.fillStyle='#f7f7eb';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText(names[i],x,y-99);
- ctx.fillStyle=colors[i];ctx.fillRect(x-22,y-91,44,4);
+ // Compact tactical nameplate rather than floating arcade text
+ const labelY=y-119;
+ ctx.fillStyle='#0b110ed9';ctx.fillRect(x-38,labelY-13,76,17);
+ ctx.strokeStyle=team?'#8b6659':'#839078';ctx.lineWidth=1;ctx.strokeRect(x-38,labelY-13,76,17);
+ ctx.fillStyle='#e0dfd2';ctx.font='700 10px system-ui';ctx.textAlign='center';ctx.fillText(names[i],x,labelY-1);
+ ctx.fillStyle=team?'#a66d5e':'#96a487';ctx.fillRect(x-28,labelY+6,56,2);
 }
-function drawProjectile(s){ctx.save();ctx.shadowColor=s.team?'#ff765c':'#71ffc1';ctx.shadowBlur=16;ctx.fillStyle=s.team?'#ff9b69':'#b5ffdd';ctx.beginPath();ctx.arc(s.x,s.y,6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s.x-s.vx*2,s.y-s.vy*2);ctx.lineTo(s.x,s.y);ctx.stroke();ctx.restore()}
+function drawProjectile(s){
+ const angle=Math.atan2(s.vy,s.vx),teamColor=s.team?'#c77c60':'#b4bc8d';
+ ctx.save();ctx.translate(s.x,s.y);ctx.rotate(angle);
+ // Smoke/heat trail and a dense metallic projectile instead of a glowing cartoon orb
+ ctx.globalAlpha=.42;ctx.strokeStyle=teamColor;ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-28,0);ctx.lineTo(-7,0);ctx.stroke();
+ ctx.globalAlpha=.85;ctx.strokeStyle='#e2d5b1';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-16,-3);ctx.lineTo(-5,-3);ctx.stroke();
+ ctx.shadowColor=teamColor;ctx.shadowBlur=7;ctx.fillStyle='#252a24';ctx.beginPath();ctx.ellipse(0,0,8,3,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#d8d0b5';ctx.beginPath();ctx.moveTo(4,-2);ctx.lineTo(10,0);ctx.lineTo(4,2);ctx.closePath();ctx.fill();
+ ctx.shadowBlur=0;ctx.fillStyle='#f0d5a2';ctx.fillRect(-2,-1,5,1);
+ ctx.restore();
+}
 function draw(){
  background();
  // wind indicator
@@ -126,4 +251,4 @@ $('wind').addEventListener('click',()=>{wind=rand(-2.2,2.2);$('status').textCont
 $('reset').addEventListener('click',reset);
 makeTerrain();hud();draw();requestAnimationFrame(loop);
 })();
-</script></body></html>
+>
