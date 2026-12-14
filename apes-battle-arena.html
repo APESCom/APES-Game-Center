@@ -45,6 +45,7 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 .aim-hint{margin:9px 0 4px;color:#cce9ff;font-size:12px;line-height:1.55}
 .aim-hint strong{color:#8fe4bd}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.move-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.move-controls .move-count{font-size:12px;color:#cce9ff;margin-right:auto}.move-controls button{min-width:112px}
 .controls .field{margin:0}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .notice{margin-top:12px;padding:11px;border-radius:10px;background:#0d1b2b;color:var(--muted);font-size:12px;line-height:1.6}
@@ -85,6 +86,7 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 <div class="field"><label for="angle">ปรับมุมละเอียด: <b id="angleValue">45°</b></label><input id="angle" type="range" min="5" max="85" value="45"></div>
 <div class="field"><label for="power">ปรับแรงยิง: <b id="powerValue">65%</b></label><input id="power" type="range" min="20" max="100" value="65"></div>
 </div>
+<div class="move-controls"><span class="move-count" id="moveCount">ก้าวที่เหลือ: 5/5</span><button class="secondary" id="moveForward" type="button">เดินหน้า 1 ก้าว</button><button class="secondary" id="moveBackward" type="button">ถอยหลัง 1 ก้าว</button></div>
 <div class="actions"><button class="primary" id="fire">ยิง!</button><button class="secondary" id="reset">เริ่มเกมใหม่</button><button class="secondary" id="wind">สุ่มลม</button></div>
 <div class="notice" id="status" aria-live="polite">ผู้เล่น 1 ลองลากลูกศรจากหน้าแท่นยิงเพื่อกำหนดมุมและแรงยิง แล้วกด “ยิง!” เมื่อพร้อม</div>
 <div class="notice">กติกาต้นแบบ: ผู้เล่น 2 คนผลัดกันเล่นบนอุปกรณ์เดียว กระสุนมีวิถีโค้งตามแรงยิงและลม ระบบออนไลน์ ห้องเชิญเพื่อน ตารางคะแนน และระบบเหรียญยังไม่เชื่อมต่อ</div>
@@ -96,11 +98,12 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('arena'),ctx=canvas.getContext('2d');
 let hp=[100,100],turn=0,wind=0,ended=false,shot=null,shotTimer=null,blast=null,blastTimer=null,dragging=false,activePointer=null,faceUrl=null,terrain=[];
+const fighterX=[105,795],MAX_MOVE_STEPS=5,STEP_PIXELS=12;let moveUsed=0;
 let aim={angle:45,power:65};
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 function ground(x){return 328+Math.sin(x/95)*17+Math.sin(x/43)*6+Math.sin(x/180)*5}
 function buildTerrain(){terrain=[];for(let x=0;x<=900;x+=5)terrain.push({x,y:ground(x)})}
-function launchOrigin(){const x=turn===0?130:770;return{x,y:ground(x)-49}}
+function launchOrigin(){const x=fighterX[turn]+(turn===0?25:-25);return{x,y:ground(x)-49}}
 function drawCloud(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#fff9';ctx.beginPath();ctx.arc(0,0,17,0,Math.PI*2);ctx.arc(20,-8,23,0,Math.PI*2);ctx.arc(43,1,16,0,Math.PI*2);ctx.rect(-2,0,48,15);ctx.fill();ctx.restore()}
 function drawHill(base,amp,period,phase,color){ctx.beginPath();ctx.moveTo(0,440);for(let x=0;x<=900;x+=12){const y=base+Math.sin((x+phase)/period)*amp+Math.sin((x+phase)/47)*amp*.12;ctx.lineTo(x,y)}ctx.lineTo(900,440);ctx.closePath();ctx.fillStyle=color;ctx.fill()}
 function drawTree(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#74533d';ctx.fillRect(-4,-36,8,39);ctx.fillStyle='#315d4a';ctx.beginPath();ctx.arc(0,-47,20,0,Math.PI*2);ctx.arc(-13,-37,14,0,Math.PI*2);ctx.arc(14,-36,15,0,Math.PI*2);ctx.fill();ctx.fillStyle='#4f8054';ctx.beginPath();ctx.arc(-5,-54,8,0,Math.PI*2);ctx.fill();ctx.restore()}
@@ -172,7 +175,7 @@ function drawExplosion(){
 }
 function draw(){
  ctx.clearRect(0,0,900,440);drawBackground();
- drawFighter(105,ground(105)-18,0);drawFighter(795,ground(795)-18,1);drawLauncher();
+ drawFighter(fighterX[0],ground(fighterX[0])-18,0);drawFighter(fighterX[1],ground(fighterX[1])-18,1);drawLauncher();
  if(!shot&&!ended)drawAim();
  if(shot){ctx.save();ctx.fillStyle='#ff6b35';ctx.shadowColor='#ff9d49';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(shot.x,shot.y,7,0,Math.PI*2);ctx.fill();ctx.restore();ctx.strokeStyle='#fff9';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(shot.x-shot.vx*1.6,shot.y-shot.vy*1.6);ctx.lineTo(shot.x,shot.y);ctx.stroke()}
  drawWind();drawExplosion();
@@ -181,7 +184,7 @@ function syncAimInputs(){
  $('angle').value=Math.round(aim.angle);$('power').value=Math.round(aim.power);
  $('angleValue').textContent=Math.round(aim.angle)+'°';$('powerValue').textContent=Math.round(aim.power)+'%';
 }
-function updateHud(){$('hpLabel').textContent='P1 '+hp[0]+' HP · P2 '+hp[1]+' HP';$('turnLabel').textContent='เทิร์น: ผู้เล่น '+(turn+1);$('fire').disabled=ended||!!shot}
+function updateHud(){$('hpLabel').textContent='P1 '+hp[0]+' HP · P2 '+hp[1]+' HP';$('turnLabel').textContent='เทิร์น: ผู้เล่น '+(turn+1);$('fire').disabled=ended||!!shot;$('moveCount').textContent='ก้าวที่เหลือ: '+(MAX_MOVE_STEPS-moveUsed)+'/'+MAX_MOVE_STEPS;$('moveForward').disabled=ended||!!shot||moveUsed>=MAX_MOVE_STEPS;$('moveBackward').disabled=ended||!!shot||moveUsed>=MAX_MOVE_STEPS}
 function canvasPoint(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
 function setAimFromPoint(p){
  const o=launchOrigin(),dir=turn===0?1:-1,dx=Math.max(2,(p.x-o.x)*dir),dy=o.y-p.y;
@@ -200,6 +203,14 @@ function pointerUp(e){
  if(!dragging||e.pointerId!==activePointer)return;dragging=false;activePointer=null;
  $('status').textContent='ล็อกเป้าแล้ว: มุม '+Math.round(aim.angle)+'° · แรงยิง '+Math.round(aim.power)+'% กด “ยิง!” เพื่อโจมตี';
  draw();
+}
+function moveFighter(direction){
+ if(ended||shot||moveUsed>=MAX_MOVE_STEPS)return;
+ const forward=turn===0?1:-1,delta=direction==='forward'?forward:-forward;
+ const next=clamp(fighterX[turn]+delta*STEP_PIXELS,70,830);
+ const other=fighterX[1-turn],minGap=150;
+ if(Math.abs(next-other)<minGap){$('status').textContent='เดินต่อไม่ได้: ถึงระยะปลอดภัยของฝ่ายตรงข้ามแล้ว';return}
+ fighterX[turn]=next;moveUsed++;$('status').textContent='ผู้เล่น '+(turn+1)+' เคลื่อนที่แล้ว '+moveUsed+'/'+MAX_MOVE_STEPS+' ก้าว — ยังเดินได้อีก '+(MAX_MOVE_STEPS-moveUsed)+' ก้าว หรือปรับมุมแล้วยิง';updateHud();draw();
 }
 function fire(){
  if(ended||shot||dragging)return;
@@ -224,11 +235,12 @@ function finishShot(hit){
  if(damage>0)hp[target]=Math.max(0,hp[target]-damage);
  blast={x,y,time:Date.now()};
  if(hp[target]<=0){ended=true;$('status').textContent='ผู้เล่น '+(turn+1)+' ชนะ! กดเริ่มเกมใหม่เพื่อเล่นอีกครั้ง'}
- else{$('status').textContent=(hit?'ยิงโดนเป้าหมาย! ':'กระสุนตก! ')+(damage?'สร้างความเสียหาย '+damage+' HP · ':'')+'ผู้เล่น '+(turn+1)+' จบเทิร์น — ถึงตาผู้เล่น '+(target+1);turn=target}
+ else{$('status').textContent=(hit?'ยิงโดนเป้าหมาย! ':'กระสุนตก! ')+(damage?'สร้างความเสียหาย '+damage+' HP · ':'')+'ผู้เล่น '+(turn+1)+' จบเทิร์น — ถึงตาผู้เล่น '+(target+1);turn=target;moveUsed=0}
  updateHud();draw();if(blastTimer)clearTimeout(blastTimer);blastTimer=setTimeout(()=>{blast=null;blastTimer=null;draw()},540);
 }
-function reset(){if(shotTimer){clearInterval(shotTimer);shotTimer=null}if(blastTimer){clearTimeout(blastTimer);blastTimer=null}hp=[100,100];turn=0;wind=0;shot=null;blast=null;dragging=false;ended=false;aim={angle:45,power:65};syncAimInputs();$('status').textContent='เริ่มเกมใหม่แล้ว ผู้เล่น 1 เริ่มก่อน ลากลูกศรเพื่อเล็ง';updateHud();draw()}
+function reset(){if(shotTimer){clearInterval(shotTimer);shotTimer=null}if(blastTimer){clearTimeout(blastTimer);blastTimer=null}hp=[100,100];turn=0;wind=0;shot=null;blast=null;dragging=false;ended=false;fighterX[0]=105;fighterX[1]=795;moveUsed=0;aim={angle:45,power:65};syncAimInputs();$('status').textContent='เริ่มเกมใหม่แล้ว ผู้เล่น 1 เริ่มก่อน ลากลูกศรเพื่อเล็ง';updateHud();draw()}
 $('fire').addEventListener('click',fire);$('reset').addEventListener('click',reset);
+$('moveForward').addEventListener('click',()=>moveFighter('forward'));$('moveBackward').addEventListener('click',()=>moveFighter('backward'));
 $('wind').addEventListener('click',()=>{wind=(Math.random()-.5)*5;$('status').textContent='เปลี่ยนทิศทางลมแล้ว คาดคะเนทิศทางและระยะด้วยตัวเองก่อนยิง';draw()});
 $('angle').addEventListener('input',e=>{aim.angle=Number(e.target.value);syncAimInputs();draw()});
 $('power').addEventListener('input',e=>{aim.power=Number(e.target.value);syncAimInputs();draw()});
