@@ -98,7 +98,7 @@ const keyMap=[
 let fighters=[],shots=[],particles=[],keys=new Set(),touchMove=[{},{},{},{}],touchFire=new Set(),humans=[0],active=[0,1,2,3],mode='solo',wind=.25,ended=false,last=performance.now(),aiClock=0;
 function groundAt(x){return groundBase+Math.sin(x/122)*27+Math.sin(x/49)*12+Math.sin(x/270+1)*17+Math.sin(x/24)*3}
 function makeFighters(){
- fighters=spawns.map((p,i)=>({id:i,name:names[i],team:team[i],x:p.x,y:groundAt(p.x),vy:0,hp:100,maxHp:100,angle:i%2?42:35,power:i%2?70:65,cooldown:0,flash:0,crouch:false,phase:i*1.9}));
+ fighters=spawns.map((p,i)=>({id:i,name:names[i],team:team[i],x:p.x,y:groundAt(p.x),vy:0,hp:100,maxHp:100,angle:i%2?42:35,power:i%2?70:65,cooldown:0,flash:0,crouch:false,onGround:true,phase:i*1.9}));
 }
 function live(){return active.map(i=>fighters[i]).filter(f=>f&&f.hp>0)}
 function opponents(f){return live().filter(o=>o.team!==f.team)}
@@ -182,7 +182,7 @@ function rocksAndDecor(){
 function drawBackground(){sky();terrain();rocksAndDecor();const vignette=ctx.createRadialGradient(W/2,H/2,210,W/2,H/2,790);vignette.addColorStop(0,'#24152b00');vignette.addColorStop(1,'#24152b55');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H)}
 function drawCharacter(f){
  const footY=f.y,teamColor=f.team? '#df8ca3':'#6bd0b4',body=f.team?'#b36d77':'#4e9d87',hair=f.team?'#623e6c':'#3a5674';
- ctx.save();ctx.translate(f.x,footY);ctx.scale(f.team?-1:1,1);
+ ctx.save();ctx.translate(f.x,footY);ctx.scale(f.team?-1:1,f.crouch?.76:1);
  // shadow and shoes
  ctx.fillStyle='#34233f80';ctx.beginPath();ctx.ellipse(0,0,27,6,0,0,TAU);ctx.fill();
  ctx.fillStyle='#493c52';ctx.beginPath();ctx.roundRect(-14,-18,12,16,4);ctx.fill();ctx.beginPath();ctx.roundRect(3,-18,12,16,4);ctx.fill();
@@ -254,7 +254,7 @@ function hud(){
 function fire(f){
  if(ended||f.hp<=0||f.cooldown>0)return;
  const dir=f.team?-1:1,a=f.angle*Math.PI/180,speed=5+f.power*.11;
- shots.push({x:f.x+dir*Math.cos(a)*30,y:f.y-59,vx:dir*Math.cos(a)*speed,vy:-Math.sin(a)*speed,team:f.team,owner:f.id,life:0});
+ const muzzleY=f.y-(f.crouch?47:59);shots.push({x:f.x+dir*Math.cos(a)*30,y:muzzleY,vx:dir*Math.cos(a)*speed,vy:-Math.sin(a)*speed,team:f.team,owner:f.id,life:0});
  f.cooldown=17;f.flash=5;
  if(humans.includes(f.id))$('status').textContent=f.name+' ยิงแล้ว! ทุกคนยังเคลื่อนที่และยิงต่อได้';
 }
@@ -292,7 +292,7 @@ function update(dt){
  }
  for(let i=shots.length-1;i>=0;i--){
   const s=shots[i];s.x+=s.vx*step;s.y+=s.vy*step;s.vy+=.24*step;s.vx+=wind*.002*step;s.life+=step;
-  const hit=fighters.find(f=>active.includes(f.id)&&f.hp>0&&f.team!==s.team&&f.id!==s.owner&&Math.hypot(f.x-s.x,(f.y-59)-s.y)<23);
+  const hit=fighters.find(f=>active.includes(f.id)&&f.hp>0&&f.team!==s.team&&f.id!==s.owner&&Math.hypot(f.x-s.x,(f.y-(f.crouch?47:59))-s.y)<23);
   if(hit){const damage=18+Math.floor(Math.random()*17);hit.hp=Math.max(0,hit.hp-damage);burst(s.x,s.y,s.team?'#ff9db8':'#a1f5d9');shots.splice(i,1);hud();$('status').textContent=names[s.owner]+' โจมตี '+hit.name+' -'+damage+' HP';continue}
   if(s.x<0||s.x>W||s.y>=groundAt(Math.max(0,Math.min(W,s.x)))||s.y<0||s.life>190){burst(s.x,s.y,'#ffcf8b');shots.splice(i,1)}
  }
