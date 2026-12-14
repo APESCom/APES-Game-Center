@@ -1308,13 +1308,16 @@
       memberSelect.append(option);
     });
     const badgeOptions = [
-      ["group_silver","silver","👑 มงกุฎเงิน — ผู้ช่วย","ผู้ช่วย"],
-      ["group_red","red","👑 มงกุฎแดง — แอดมิน","แอดมิน"],
-      ["group_aso","red","หมวกพยาบาลแดงแถบขาว — อสม.","อสม."],
-      ["group_chorb","red","หมวก Cap น้ำเงินจุดเหลือง — ชรบ.","ชรบ."],
-      ["group_finance","red","เหรียญทองมีปีก — การเงิน","การเงิน"],
-      ["group_kitchen","red","กุญแจเงิน — โรงครัว","โรงครัว"],
-      ["group_store","red","กุญแจทอง — คลังพัสดุ","คลังพัสดุ"]
+      ["group_silver","silver","มงกุฎเงิน — ผู้ช่วยผู้นำกลุ่ม","ผู้ช่วยผู้นำกลุ่ม"],
+      ["group_silver_manager","silver","มงกุฎเงินฟ้า — ผู้ดูแลกลุ่ม","ผู้ดูแลกลุ่ม"],
+      ["group_red","red","มงกุฎแดง — ประธานชมรม","ประธานชมรม"],
+      ["group_finance","red","เหรียญทองติดปีก — การเงิน","การเงิน"],
+      ["group_secretary","red","สมุดที่เปิดไว้ — เลขานุการ","เลขานุการ"],
+      ["group_public_relations","red","โทรโข่ง — ประชาสัมพันธ์","ประชาสัมพันธ์"],
+      ["group_welfare","red","ธนบัตรติดปีก — สวัสดิการ","สวัสดิการ"],
+      ["group_activity","red","ลูกฟุตบอล — กิจกรรม","กิจกรรม"],
+      ["group_aso","red","หมวกพยาบาลสีแดง เครื่องหมายบวกสีขาว — อสม.","อสม."],
+      ["group_chorb","red","หมวกแก๊ปสีน้ำเงิน จุดเหลืองกลางหน้าผาก — ชรบ.","ชรบ."]
     ];
     const badgeSelect = el("select", "community-setting-select");
     badgeOptions.forEach(([key,tier,label,title]) => {
@@ -1328,14 +1331,23 @@
     titleInput.type = "text";
     titleInput.maxLength = 80;
     titleInput.required = true;
-    titleInput.value = "ผู้ช่วย";
+    titleInput.value = badgeSelect.selectedOptions[0]?.dataset.title || "ผู้ช่วยผู้นำกลุ่ม";
     titleInput.placeholder = "ชื่อหน้าที่";
+    const badgePreview = el("div", "apes-special-role-preview");
+    const updateBadgePreview = () => {
+      const preview = window.apesInsignia?.createBadge(badgeSelect.value, titleInput.value);
+      badgePreview.replaceChildren();
+      if (preview) badgePreview.append(preview);
+    };
     badgeSelect.addEventListener("change", () => {
       titleInput.value = badgeSelect.selectedOptions[0]?.dataset.title || "";
+      updateBadgePreview();
     });
+    titleInput.addEventListener("input", updateBadgePreview);
     const save = el("button", "community-primary-button", "แต่งตั้งตำแหน่ง");
     save.type = "submit";
-    form.append(memberSelect, badgeSelect, titleInput, save);
+    updateBadgePreview();
+    form.append(memberSelect, badgeSelect, badgePreview, titleInput, save);
     form.addEventListener("submit", async event => {
       event.preventDefault();
       const targetId = memberSelect.value;
@@ -1371,7 +1383,9 @@
       const symbol = window.apesInsignia?.createBadge(role.badge_key || (role.crown_tier === "silver" ? "group_silver" : "group_red"), role.position_title) ||
         el("span", "apes-special-role-crown " + (role.badge_key || role.crown_tier), "◆");
       const copy = el("div", "community-person-copy");
-      const tierName = role.crown_tier === "silver" ? "ผู้ช่วย" : "ตำแหน่งที่ได้รับแต่งตั้ง";
+      const tierName = role.crown_tier === "silver"
+        ? (role.badge_key === "group_silver_manager" ? "ผู้ดูแลกลุ่ม" : "ผู้ช่วยผู้นำกลุ่ม")
+        : "ตำแหน่งที่ได้รับแต่งตั้ง";
       copy.append(el("strong", "", role.position_title), el("small", "", profileLabel(role.user_id, profiles) + " · " + tierName));
       row.append(symbol, copy);
       if (role.user_id !== user?.id) {

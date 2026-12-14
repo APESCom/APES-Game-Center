@@ -10,9 +10,11 @@
   };
   const ROLE_COLORS = {
     promo_blue: "#45b8ff", web_owner: "#f5ce5c", web_executive: "#c9e3f4", web_auditor: "#e5ebf1",
-    group_owner: "#e9c45b", group_admin: "#8fc7ed", group_silver: "#e5ebf0",
+    group_owner: "#e9c45b", group_admin: "#8fc7ed", group_silver: "#e5ebf0", group_silver_manager: "#8fc7ed",
     group_red: "#ff7777", group_aso: "#ffffff", group_chorb: "#ffe16a",
-    group_finance: "#ffe08a", group_kitchen: "#e8edf2", group_store: "#ffdf78"
+    group_finance: "#ffe08a", group_kitchen: "#e8edf2", group_store: "#ffdf78",
+    group_secretary: "#8cc9ff", group_public_relations: "#ff8b53",
+    group_welfare: "#a4f18b", group_activity: "#e7edf5"
   };
   const normalizeRoleKey = roleKey => {
     const key = String(roleKey || "").trim().toLowerCase();
@@ -23,19 +25,37 @@
     web_owner: { label: "เจ้าของเว็บ APES", short: "OWNER", cls: "owner", art: "crown" },
     web_executive: { label: "ผู้บริหารเว็บ APES", short: "EXECUTIVE", cls: "executive", art: "crown" },
     web_auditor: { label: "ผู้ควบคุม / ตรวจสอบ APES", short: "AUDIT", cls: "auditor", art: "crown" },
-    group_owner: { label: "เจ้าของกลุ่ม", short: "GROUP OWNER", cls: "group-owner", art: "crown" },
+    group_owner: { label: "ผู้สร้างกลุ่ม / ผู้ใหญ่บ้าน", short: "GROUP OWNER", cls: "group-owner", art: "crown" },
     group_admin: { label: "แอดมินกลุ่ม", short: "GROUP ADMIN", cls: "group-admin", art: "shield" },
-    group_silver: { label: "ผู้บริหารกลุ่ม", short: "GROUP EXEC", cls: "group-silver", art: "crown" },
-    group_red: { label: "ผู้ได้รับแต่งตั้ง", short: "GROUP ROLE", cls: "group-red", art: "crown" },
+    group_silver: { label: "ผู้ช่วยผู้นำกลุ่ม", short: "ผู้ช่วย", cls: "group-silver", art: "crown" },
+    group_silver_manager: { label: "ผู้ดูแลกลุ่ม", short: "ผู้ดูแล", cls: "group-silver-manager", art: "crown" },
+    group_red: { label: "ประธานชมรม", short: "ประธานชมรม", cls: "group-red", art: "crown" },
     group_aso: { label: "อสม.", short: "อสม.", cls: "group-aso", art: "cap" },
     group_chorb: { label: "ชรบ.", short: "ชรบ.", cls: "group-chorb", art: "cap" },
     group_finance: { label: "การเงิน", short: "การเงิน", cls: "group-finance", art: "coin" },
     group_kitchen: { label: "โรงครัว", short: "โรงครัว", cls: "group-kitchen", art: "key" },
     group_store: { label: "คลังพัสดุ", short: "คลังพัสดุ", cls: "group-store", art: "key" },
+    group_secretary: { label: "เลขานุการ", short: "เลขานุการ", cls: "group-secretary", art: "book" },
+    group_public_relations: { label: "ประชาสัมพันธ์", short: "ประชาสัมพันธ์", cls: "group-public-relations", art: "megaphone" },
+    group_welfare: { label: "สวัสดิการ", short: "สวัสดิการ", cls: "group-welfare", art: "banknote" },
+    group_activity: { label: "กิจกรรม", short: "กิจกรรม", cls: "group-activity", art: "football" },
     trophy_1: { label: "ถ้วยรางวัลอันดับ 1", short: "1ST", cls: "trophy-1", art: "trophy" },
     trophy_2: { label: "ถ้วยรางวัลอันดับ 2", short: "2ND", cls: "trophy-2", art: "trophy" },
     trophy_3: { label: "ถ้วยรางวัลอันดับ 3", short: "3RD", cls: "trophy-3", art: "trophy" }
   };
+  const SPRITE_BADGES = Object.freeze({
+    group_owner: "0% 0%",
+    group_silver: "33.3333% 0%",
+    group_silver_manager: "66.6667% 0%",
+    group_red: "100% 0%",
+    group_finance: "0% 50%",
+    group_secretary: "33.3333% 50%",
+    group_public_relations: "66.6667% 50%",
+    group_welfare: "100% 50%",
+    group_activity: "0% 100%",
+    group_aso: "33.3333% 100%",
+    group_chorb: "66.6667% 100%"
+  });
   function svgFor(kind) {
     const svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttribute("viewBox", "0 0 32 28");
@@ -133,14 +153,23 @@
         String(profile?.groupPositionTitle || "").trim();
       let groupRoleText = customGroupTitle || roleText;
       if (suffixParts.includes("VIP") && !groupRoleText.includes("VIP")) groupRoleText += " · VIP";
-      const defaultGroupTitles = { group_owner: "ผู้นำกลุ่ม", group_silver: "ผู้ช่วย", group_red: "แอดมิน" };
+      const defaultGroupTitles = { group_owner: "ผู้สร้างกลุ่ม / ผู้ใหญ่บ้าน", group_silver: "ผู้ช่วยผู้นำกลุ่ม", group_silver_manager: "ผู้ดูแลกลุ่ม", group_red: "ประธานชมรม" };
       const directTitle = customGroupTitle || defaultGroupTitles[normalizedRoleKey] || roleText;
       tooltipMessage = (occupation ? "อาชีพ: " + occupation + "\n" : "") + directTitle;
     } else {
       tooltipMessage = (occupation ? "อาชีพ: " + occupation + "\n" : "") + roleText;
     }
     bindTooltip(badge, tooltipMessage);
-    const icon = svgFor(normalizedRoleKey);
+    let icon;
+    const spritePosition = SPRITE_BADGES[normalizedRoleKey];
+    if (spritePosition) {
+      icon = document.createElement("span");
+      icon.className = "apes-insignia-art apes-insignia-art-" + normalizedRoleKey.replaceAll("_", "-");
+      icon.setAttribute("aria-hidden", "true");
+      icon.style.backgroundPosition = spritePosition;
+    } else {
+      icon = svgFor(normalizedRoleKey);
+    }
     if (iconColor) {
       icon.style.setProperty("color", iconColor, "important");
       // Freeze currentColor into literal SVG paint values. Global text-color
