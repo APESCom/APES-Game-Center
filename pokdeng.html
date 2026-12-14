@@ -1318,7 +1318,7 @@ html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-room-choice-action
   <div class="real-room"><h3>ห้อง 100 Gold</h3><p>เดิมพัน 100 Gold หรือ 10,000 Silver ต่อคน</p><button disabled>รอเข้าสู่ระบบ</button></div>
  </div>
  <div id="realFriendInvites" class="real-friend-invites" hidden></div>
- <div id="realGameMessage" class="real-message">ห้องเงินจริงแยกบัญชีจากห้องทดลอง Gold Test อย่างเด็ดขาด</div>
+ <div id="realGameMessage" class="real-message">ห้องเงินจริงแยกบัญชีจากโหมดฝึกเล่นฟรีอย่างเด็ดขาด</div>
  <div id="realCurrentMatch"></div>
  <div id="realFriendInviteModal" class="real-friend-modal" hidden role="dialog" aria-modal="true" aria-label="เชิญเพื่อนเข้าห้องป๊อกเด้ง">
   <div class="real-friend-modal-card" id="realFriendInviteModalCard"></div>
@@ -1340,15 +1340,13 @@ html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-room-choice-action
   </div>
  </div>
 </section>
-<section class="panel practice-entry" id="practiceEntryPanel" style="margin-top:16px;text-align:center"><div class="real-kicker">APES LAB • PRACTICE MODE</div><h2 style="margin:6px 0;color:#ffe0a0">🧪 ห้องทดลองป๊อกเด้ง</h2><p class="note">ทดลองเล่นกับ NEO AI ด้วย Gold Test จำลอง ไม่ใช้เงินจริง และไม่เชื่อมกระเป๋าสมาชิก</p><button type="button" class="real-action" id="enterPracticeRoomBtn">เข้าห้องทดลอง</button></section>
+<section class="panel practice-entry" id="practiceEntryPanel" style="margin-top:16px;text-align:center"><div class="real-kicker">APES LAB • FREE PRACTICE</div><h2 style="margin:6px 0;color:#ffe0a0">🧪 ห้องฝึกป๊อกเด้ง เล่นฟรี</h2><p class="note">ฝึกเล่นกับ NEO AI ได้ไม่จำกัด ไม่มีเดิมพัน ไม่มีค่าธรรมเนียม และไม่ใช้เหรียญทุกชนิด</p><button type="button" class="real-action" id="enterPracticeRoomBtn">เข้าห้องฝึกฟรี</button></section>
 <div id="practiceRoomPanel" hidden>
 <section class="panel practice-wallet">
  <div class="practice-wallet-copy">
-  <div class="note">APES LAB • GOLD TEST • ห้องทดลองไม่ใช้ Gold จริง</div>
-  <div class="practice-starting">ยอดเริ่มต้น <strong>1,000</strong> 🟡 <span>ต่อผู้เล่น</span></div>
-  <p class="note">โต๊ะทดลอง 6 ที่นั่ง • NEO AI 1 คน • ไม่หักกระเป๋าสมาชิก</p>
+  <div class="note">APES LAB • FREE PRACTICE • เล่นฟรีไม่มีเดิมพัน</div>
+  <p class="note">โต๊ะฝึก 6 ที่นั่ง • NEO AI 1 คน • เล่นได้ไม่จำกัด โดยไม่ใช้เหรียญหรือกระเป๋าสมาชิก</p>
  </div>
-
 </section>
 <section class="panel casino-game-panel">
  <div class="casino-table-heading"><h2>APES POK DENG <span>• โต๊ะทดลอง</span></h2><span id="roundNo" class="casino-round-pill">พร้อมเริ่มเกม</span></div>
@@ -1363,8 +1361,7 @@ html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-room-choice-action
     <div class="casino-player-profile"><div class="casino-avatar neo-avatar"><img src="assets/neo-mascot.webp?v=1" alt="NEO AI" loading="lazy"></div><div class="casino-player-copy"><b>NEO AI</b><small>หุ่นยนต์คู่แข่ง</small></div></div>
     <div id="ai1Cards" class="cards"><div class="card back"></div><div class="card back"></div></div>
     <div class="score" id="ai1Score">แต้ม: —</div>
-    <div class="casino-seat-footer"><span>เดิมพัน</span><b data-practice-bet>10 Gold</b></div>
-    <div class="seat-bankroll">ยอดคงเหลือ <strong id="ai1Balance">1,000</strong> 🟡</div>
+    <div class="casino-seat-footer"><span>รูปแบบ</span><b data-practice-bet>ฟรี</b></div>
    </div>
    <div class="seat casino-seat empty-seat seat-pos-3">
     <div class="casino-player-profile"><div class="casino-avatar empty-avatar">＋</div><div class="casino-player-copy"><b>ที่นั่งว่าง 3</b><small>รอผู้เล่นเข้าร่วม</small></div></div>
@@ -1379,7 +1376,6 @@ html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-room-choice-action
     <div id="playerCards" class="cards"></div>
     <div class="score" id="playerScore">แต้ม: —</div>
     <div class="casino-seat-footer"><span>เดิมพัน</span><b data-practice-bet>10 Gold</b></div>
-    <div class="seat-bankroll">ยอดคงเหลือ <strong id="playerBalance">1,000</strong> 🟡</div>
    </div>
    <div class="seat casino-seat empty-seat seat-pos-6">
     <div class="casino-player-profile"><div class="casino-avatar empty-avatar">＋</div><div class="casino-player-copy"><b>ที่นั่งว่าง 6</b><small>รอผู้เล่นเข้าร่วม</small></div></div>
@@ -1388,9 +1384,8 @@ html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-room-choice-action
   </div>
   <div class="casino-center-hud">
    <div class="casino-pot">
-    <span>กองกลางจำลอง</span><strong id="practicePotPreview">20 Gold Test</strong>
-    <small>🪙 เดิมพันรอบนี้</small>
-    <div class="casino-revenue-inline"><span>🏛️ รายได้ระบบสะสม</span><b id="systemRevenue">0.0</b><small>Gold Test</small></div>
+    <span>โหมดการเล่น</span><strong id="practicePotPreview">เล่นฟรี</strong>
+    <small>ไม่มีเดิมพัน • ไม่มีค่าธรรมเนียม</small>
    </div>
    <div class="casino-deck-launch"><div class="deck-launch" aria-hidden="true"></div></div>
    <div class="casino-dealer-caption"><span class="dealer-mini-avatar">👩🏻‍💼</span><span><b>APES SYSTEM DEALER</b><small id="dealerStatus">พร้อมให้บริการ • รอเริ่มเกม</small></span></div>
@@ -1398,7 +1393,7 @@ html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-room-choice-action
   </div>
   <div class="casino-bottom-dock">
  <div class="casino-control-bar">
-  <div class="bet-control casino-bet-control"><label for="betAmount">เดิมพันต่อคน</label><select id="betAmount"><option value="10">10 Gold</option><option value="25">25 Gold</option><option value="50">50 Gold</option><option value="100">100 Gold</option></select></div>
+  <div class="bet-control casino-bet-control"><label>ค่าใช้จ่าย</label><strong>ฟรี 100%</strong></div>
   <div id="roundCountdown" class="countdown-chip casino-countdown" role="status" aria-live="polite">รอเริ่มรอบแรก</div>
   <button id="practiceStartBtn" class="btn practice-start-btn">เริ่มแจกไพ่รอบแรก</button>
   <button id="drawBtn" class="btn casino-draw-btn" disabled>จั่วใบที่ 3</button>
@@ -1412,12 +1407,12 @@ html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-room-choice-action
 </section>
 <section class="panel"><h2>กติกาห้องฝึก</h2><div class="rules">
 <div class="rule"><b>โต๊ะ 6 ที่นั่ง</b>มี NEO AI 1 คน อีก 5 ที่นั่งเว้นไว้สำหรับผู้เล่น</div>
-<div class="rule"><b>Gold Test จำลอง</b>ผู้เล่นและ NEO AI ใช้ยอดจำลอง ไม่เชื่อมกระเป๋า Gold จริง</div>
-<div class="rule"><b>การคิดผลเดิมพัน</b>เริ่มรอบหักเงินเดิมพัน 5 คู่ • ชนะคู่ใดรับคืน 2 เท่าของเดิมพันคู่นั้น • เสมอคืนเดิมพัน • แพ้เสียเดิมพัน</div>
-<div class="rule"><b>เริ่มใหม่เมื่อหมด</b>เมื่อเหรียญหมดให้ออกจากหน้าเกมแล้วเข้าใหม่ ยอดจะเริ่ม 1,000 เหรียญอีกครั้ง</div>
+<div class="rule"><b>เล่นฟรีตลอด</b>ไม่ต้องเติมเหรียญ ไม่มีเดิมพัน และไม่มีค่าธรรมเนียม</div>
+<div class="rule"><b>ผลการแข่งขัน</b>ระบบแสดงผลชนะ เสมอ หรือแพ้เพื่อการฝึกเท่านั้น ไม่มีการจ่ายหรือหักเหรียญ</div>
+<div class="rule"><b>เล่นได้ไม่จำกัด</b>เริ่มรอบใหม่ได้ต่อเนื่อง ไม่มียอดเหรียญหมด</div>
 <div class="rule"><b>การนับแต้ม</b>ไพ่ A นับ 1, ไพ่ 2–9 นับตามหน้า, 10/J/Q/K นับ 0 แล้วใช้เลขหลักหน่วย</div>
 <div class="rule"><b>ลำดับไพ่พิเศษ</b>ป๊อก 9/8 &gt; ตอง &gt; เรียงสี &gt; สองเด้ง &gt; สามเด้ง &gt; เรียง &gt; เซียน &gt; แต้มธรรมดา</div>
-</div><p class="note">เครดิตนี้อยู่ในหน่วยความจำของหน้าเกมเท่านั้น ไม่สร้างกระเป๋า ไม่บันทึกธุรกรรม ไม่ใช้บัญชีสมาชิก และไม่เกี่ยวข้องกับเหรียญทอง เหรียญเงิน หรือรางวัลใด ๆ</p></section>
+</div><p class="note">โหมดฝึกนี้ไม่สร้างยอดเหรียญ ไม่บันทึกธุรกรรม และไม่เชื่อมต่อกระเป๋า Gold หรือ Silver</p></section>
 </div>
 </main>
 <script id="apesPokdengAppSource" type="text/plain">
@@ -1442,13 +1437,11 @@ function result(type,won){if(!ctx)return;if(type==="pok"&&won){[659,831,988,1318
 return{init,deal,draw,stand,reveal,result,toggleMusic,toggleSfx};})();
 const suits=[{s:"♠",red:false},{s:"♥",red:true},{s:"♦",red:true},{s:"♣",red:false}];
 const ranks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
-const SYSTEM_FEE_PER_WIN=0.5;
 const PRACTICE_AI_COUNT=1;
 const AI_CARD_IDS=["ai1Cards"];
 const AI_SCORE_IDS=["ai1Score"];
-const AI_BALANCE_IDS=["ai1Balance"];
 const AI_NAMES=["NEO AI"];
-let deck=[],player=[],aiHands=Array.from({length:PRACTICE_AI_COUNT},()=>[]),betShares=Array(PRACTICE_AI_COUNT).fill(0),aiBalances=Array(PRACTICE_AI_COUNT).fill(1000),round=0,finished=true,playerDone=false,playerBalance=1000,currentBet=10,lastDealOrder=[],systemRevenue=0,lastFirstSeat=0,nextFirstSeat=null,roundCountdownTimer=null;
+let deck=[],player=[],aiHands=Array.from({length:PRACTICE_AI_COUNT},()=>[]),round=0,finished=true,playerDone=false,lastDealOrder=[],lastFirstSeat=0,nextFirstSeat=null,roundCountdownTimer=null;
 const $=id=>document.getElementById(id);
 function secureIndex(max){
   if(!Number.isInteger(max)||max<1||max>0x100000000)throw new Error("invalid_random_range");
@@ -1618,17 +1611,11 @@ function animateDealerToss(mode=true){
 }
 function updateDeckCounter(){const el=$("deckRemaining");if(el)el.textContent=deck.length+" ใบ";}
 function updatePracticeBetPreview(){
- const bet=Number($("betAmount")?.value)||10;
- document.querySelectorAll("[data-practice-bet]").forEach(el=>el.textContent=bet+" Gold");
  const pot=$("practicePotPreview");
- if(pot)pot.textContent=((PRACTICE_AI_COUNT+1)*bet).toLocaleString("en-US")+" Gold Test";
+ if(pot)pot.textContent="เล่นฟรี • ไม่มีเดิมพัน";
+ document.querySelectorAll("[data-practice-bet]").forEach(el=>el.textContent="ฟรี");
 }
-function renderBalances(){
- $("systemRevenue").textContent=systemRevenue.toFixed(1);
- $("playerBalance").textContent=playerBalance.toLocaleString("en-US");
- aiBalances.forEach((balance,i)=>$(AI_BALANCE_IDS[i]).textContent=balance.toLocaleString("en-US"));
- updatePracticeBetPreview();
-}
+function renderBalances(){updatePracticeBetPreview();}
 function render(showAll=false,dealAnimation=false){
  updateDeckCounter();
  renderCards("playerCards",player,false);
@@ -1696,61 +1683,32 @@ function finish(){
  const winnerNames=["คุณ",...AI_NAMES];
  $("dealerStatus").textContent="ผู้ชนะรอบนี้: "+winnerNames[roundWinnerSeat]+" • รอบถัดไปจะเริ่มแจกจากที่นั่งนี้";
  const ph=handInfo(player),results=aiHands.map(hand=>({hand,info:handInfo(hand),cmp:compareHands(player,hand)}));
- let wins=0,losses=0,ties=0,payout=0,playerFees=0,totalFees=0;
- results.forEach((r,i)=>{
-  const stake=betShares[i]||0;
-  if(r.cmp>0){
-   wins++;
-   const fee=SYSTEM_FEE_PER_WIN;
-   payout+=stake*2-fee;
-   playerFees+=fee;
-   totalFees+=fee;
-  }else if(r.cmp<0){
-   losses++;
-   const fee=SYSTEM_FEE_PER_WIN;
-   aiBalances[i]+=stake*2-fee;
-   totalFees+=fee;
-  }else{
-   ties++;
-   payout+=stake;
-   aiBalances[i]+=stake;
-  }
- });
- const totalStake=currentBet*PRACTICE_AI_COUNT;
- const net=payout-totalStake;
- playerBalance+=payout;
- systemRevenue=Number((systemRevenue+totalFees).toFixed(1));
+ let wins=0,losses=0,ties=0;
+ results.forEach(r=>{if(r.cmp>0)wins++;else if(r.cmp<0)losses++;else ties++;});
  renderBalances();
- $("dealerStatus").textContent="ผู้ชนะรอบนี้: "+winnerNames[roundWinnerSeat]+" • "+(totalFees>0?"ค่าระบบรวม "+totalFees.toFixed(1)+" Gold Test":"ไม่มีค่าธรรมเนียม");
- $("gameStatus").textContent="ผลรอบนี้: ชนะ "+wins+" • เสมอ "+ties+" • แพ้ "+losses+" | "+(net>0?"กำไรสุทธิ +":net<0?"ขาดทุนสุทธิ ":"เสมอตัว ")+Math.abs(net).toFixed(1)+" Gold Test"+(totalFees>0?" • ค่าระบบทั้งโต๊ะ "+totalFees.toFixed(1):"")+(playerFees>0?" • คุณจ่าย "+playerFees.toFixed(1):"");
- $("gameStatus").className="status "+(net>0?"good":net<0?"bad":"");
+ $("gameStatus").textContent="ผลรอบนี้: ชนะ "+wins+" • เสมอ "+ties+" • แพ้ "+losses+" | เล่นฟรี ไม่มีการเดิมพันหรือค่าธรรมเนียม";
+ $("gameStatus").className="status "+(wins>losses?"good":losses>wins?"bad":"");
  const best=results.reduce((a,b)=>b.cmp>a.cmp?b:a,results[0]);
  showResultFx(ph,best.info,best.cmp);
- $("resultSub").textContent+=" • เดิมพัน "+currentBet+" Gold Test • รับคืน "+payout.toFixed(1)+" • ค่าระบบ "+totalFees.toFixed(1)+" • กำไรสุทธิ "+net.toFixed(1);
+ $("resultSub").textContent+=" • เล่นฟรี • ไม่มีการหักหรือจ่ายเหรียญ";
  AudioFX.reveal();AudioFX.result(effectSoundType(ph,best.info,best.cmp),best.cmp===0?null:best.cmp>0);
  $("drawBtn").disabled=true;$("standBtn").disabled=true;
  scheduleNextRoundCountdown();
 }
 function start(){
  try{
-  currentBet=Number($("betAmount").value)||10;
-  updatePracticeBetPreview();
-  const totalStake=currentBet*PRACTICE_AI_COUNT;
-  if(playerBalance<=0){$("gameStatus").textContent="Gold Test หมดแล้ว ออกจากหน้าเกมแล้วเข้าใหม่เพื่อเริ่มต้น 1,000 Gold";$("gameStatus").className="status bad";$("roundCountdown").classList.remove("counting");$("roundCountdown").textContent="หยุดเล่น • Gold Test หมดแล้ว";return;}
-  if(playerBalance<totalStake){$("gameStatus").textContent="Gold Test ไม่พอสำหรับเดิมพันรอบนี้ ต้องมีอย่างน้อย "+totalStake+" เหรียญ";$("gameStatus").className="status bad";$("roundCountdown").classList.remove("counting");$("roundCountdown").textContent="หยุดเล่น • เหรียญไม่พอ";return;}
   if(roundCountdownTimer){clearInterval(roundCountdownTimer);roundCountdownTimer=null;}
   $("roundCountdown").classList.remove("counting");
   AudioFX.init();clearResultFx();$("resultBanner").className="result-banner";$("dealerStatus").textContent="กำลังสับไพ่และแจกวนรอบโต๊ะ...";
-  betShares=Array(PRACTICE_AI_COUNT).fill(currentBet);
-  const unable=aiBalances.findIndex(balance=>balance<currentBet);
-  if(unable!==-1){$("gameStatus").textContent="NEO AI มีเหรียญไม่พอเดิมพัน "+currentBet+" เหรียญ กรุณาออกจากห้องแล้วเข้าใหม่เพื่อเริ่มยอดใหม่";$("gameStatus").className="status bad";$("roundCountdown").classList.remove("counting");$("roundCountdown").textContent="หยุดเล่น • AI มีเหรียญไม่พอ";return;}
-  playerBalance-=totalStake;aiBalances=aiBalances.map(balance=>balance-currentBet);deck=newDeck();player=[];aiHands=Array.from({length:PRACTICE_AI_COUNT},()=>[]);dealOpeningHands();
+  deck=newDeck();player=[];aiHands=Array.from({length:PRACTICE_AI_COUNT},()=>[]);
+  dealOpeningHands();
   round++;finished=false;playerDone=false;
   aiHands.forEach(hand=>{if(handInfo(hand).type!=="pok"&&points(hand)<=5)hand.push(deck.pop());});
   AudioFX.deal();render(false,true);
   if(handInfo(player).type==="pok"){finish();return;}
   $("drawBtn").disabled=false;$("standBtn").disabled=false;
-  $("gameStatus").textContent="เริ่มแจกจาก "+(["คุณ",...AI_NAMES][lastFirstSeat])+" • เดิมพัน "+currentBet+" Gold Test • เลือกจั่วหรือพอ";
+  $("gameStatus").textContent="เริ่มแจกไพ่รอบที่ "+round+" • เล่นฟรี ไม่มีเดิมพัน";
+  $("gameStatus").className="status";
  }catch(e){$("gameStatus").textContent="เกิดข้อผิดพลาดในการแจกไพ่ กรุณาลองเริ่มรอบใหม่";$("gameStatus").className="status bad";}
 }
 function scheduleNextRoundCountdown(){
@@ -1772,7 +1730,6 @@ $("soundBtn").addEventListener("click",()=>{const on=AudioFX.toggleSfx();$("soun
 $("drawBtn").addEventListener("click",()=>{if(finished||player.length>=3)return;player.push(deck.pop());AudioFX.draw();render(false,"draw");$("drawBtn").disabled=true;finish();});
 $("standBtn").addEventListener("click",()=>{if(!finished){AudioFX.stand();finish();}});
 updateDeckCounter();
-$("betAmount").addEventListener("change",updatePracticeBetPreview);
 updatePracticeBetPreview();
 const PRACTICE_ROOM_STORAGE_KEY="apesPokdengPracticeRoomActive";
 let practiceRoomActive=false;
@@ -1797,11 +1754,11 @@ function enterPracticeRoom(restored=false){
  $("practiceStartBtn").disabled=false;
  $("roundCountdown").classList.remove("counting");
  $("roundCountdown").textContent=restored
-  ?"กลับเข้าห้องทดลองแล้ว • พร้อมเริ่มรอบใหม่"
+  ?"กลับเข้าห้องฝึกฟรีแล้ว • พร้อมเริ่มรอบใหม่"
   :"มีผู้เล่น 1 คน + NEO AI 1 คน • พร้อมเริ่มรอบแรก";
  $("gameStatus").textContent=restored
-  ?"กลับเข้าห้องแล้ว • เริ่มยอด Gold Test ใหม่ 1,000 เหรียญตามกติกาห้องฝึก"
-  :"เข้าห้องทดลองแล้ว • กดเริ่มแจกไพ่เมื่อพร้อม";
+  ?"กลับเข้าห้องฝึกแล้ว • เล่นฟรี ไม่มีเดิมพัน"
+  :"เข้าห้องฝึกฟรีแล้ว • กดเริ่มแจกไพ่เมื่อพร้อม";
 }
 function restorePracticeRoomIfNeeded(){
  if(!practiceRoomActive&&hasSavedPracticeRoom())enterPracticeRoom(true);
@@ -1824,7 +1781,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
  $("roundCountdown").classList.remove("counting");
  $("roundCountdown").textContent="กดเข้าห้องทดลองเพื่อเริ่มเกม";$("practiceStartBtn").hidden=false;$("practiceStartBtn").disabled=false;
 });
-/* APES POK DENG REAL GOLD ROOMS — isolated from the Gold Test practice game. */
+/* APES POK DENG REAL GOLD ROOMS — isolated from the free practice game. */
 (()=>{
  const $=id=>document.getElementById(id);
  const SUPABASE_URL="https://kjnhcsyknsmaxvhylzup.supabase.co";
