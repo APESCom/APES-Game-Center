@@ -898,9 +898,9 @@ body.apes-one-home .apes-notifications-button{
 body.apes-one-home .coin-chip small,
 body.apes-one-home .social-count-chip small{color:var(--muted,#9ab5a4)!important}
 body.apes-one-home .coin-chip b{color:var(--text,#f2fff7)!important}
-body.apes-one-home .coin-chip.gold b{color:var(--green,#63ff91)!important}
+body.apes-one-home .coin-chip.gold b{color:var(--gold,#f4ca58)!important}
 body.apes-one-home .coin-chip.silver>span{color:#c8d9df!important}
-body.apes-one-home .coin-chip.gold>span{color:var(--green,#63ff91)!important}
+body.apes-one-home .coin-chip.gold>span{color:var(--gold,#f4ca58)!important}
 body.apes-one-home .social-count-chip b{color:var(--green,#63ff91)!important}
 body.apes-one-home .profile-pill .profile-name{color:var(--text,#f2fff7)!important}
 body.apes-one-home .profile-pill .chevron{color:var(--muted,#9ab5a4)!important}
