@@ -53,7 +53,7 @@ Deno.serve(async(req:Request)=>{
   if(req.method==="OPTIONS") return new Response("ok",{headers:corsHeaders});
   if(req.method!=="POST") return json({error:"method_not_allowed"},405);
   const origin=req.headers.get("origin");
-  if(origin && origin!=="https://apescom.github.io") return json({error:"origin_not_allowed"},403);
+  if(origin && !["https://apesone.com","https://www.apesone.com","https://apescom.github.io"].includes(origin)) return json({error:"origin_not_allowed"},403);
   try {
     const url=Deno.env.get("SUPABASE_URL");
     const auth=req.headers.get("Authorization");
