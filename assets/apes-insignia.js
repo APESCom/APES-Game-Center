@@ -43,22 +43,34 @@
     trophy_2: { label: "ถ้วยรางวัลอันดับ 2", short: "2ND", cls: "trophy-2", art: "trophy" },
     trophy_3: { label: "ถ้วยรางวัลอันดับ 3", short: "3RD", cls: "trophy-3", art: "trophy" }
   };
-  const SPRITE_BADGES = Object.freeze({
-    group_owner: "0% 0%",
-    group_silver: "33.3333% 0%",
-    group_silver_manager: "66.6667% 0%",
-    group_red: "100% 0%",
-    group_finance: "0% 50%",
-    group_secretary: "33.3333% 50%",
-    group_public_relations: "66.6667% 50%",
-    group_welfare: "100% 50%",
-    group_activity: "0% 100%",
-    group_aso: "33.3333% 100%",
-    group_chorb: "66.6667% 100%"
+  const VECTOR_SYMBOLS = Object.freeze({
+    group_owner: "group-gold-leader",
+    group_silver: "group-silver-assistant",
+    group_silver_manager: "group-silver-manager",
+    group_red: "group-red-chair",
+    group_finance: "group-finance",
+    group_secretary: "group-secretary",
+    group_public_relations: "group-public-relations",
+    group_welfare: "group-welfare",
+    group_activity: "group-activity",
+    group_aso: "group-aso",
+    group_chorb: "group-chorb"
   });
   function svgFor(kind) {
+    const symbolId = VECTOR_SYMBOLS[kind];
     const svg = document.createElementNS(SVG_NS, "svg");
-    svg.setAttribute("viewBox", "0 0 32 28");
+    svg.setAttribute("viewBox", symbolId ? "0 0 128 96" : "0 0 32 28");
+    if (symbolId) {
+      const use = document.createElementNS(SVG_NS, "use");
+      const href = "assets/special-group-insignia.svg?v=1#" + symbolId;
+      use.setAttribute("href", href);
+      use.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", href);
+      svg.append(use);
+      svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+      return svg;
+    }
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("focusable", "false");
     const add = (tag, attrs) => {
@@ -160,16 +172,7 @@
       tooltipMessage = (occupation ? "อาชีพ: " + occupation + "\n" : "") + roleText;
     }
     bindTooltip(badge, tooltipMessage);
-    let icon;
-    const spritePosition = SPRITE_BADGES[normalizedRoleKey];
-    if (spritePosition) {
-      icon = document.createElement("span");
-      icon.className = "apes-insignia-art apes-insignia-art-" + normalizedRoleKey.replaceAll("_", "-");
-      icon.setAttribute("aria-hidden", "true");
-      icon.style.backgroundPosition = spritePosition;
-    } else {
-      icon = svgFor(normalizedRoleKey);
-    }
+    const icon = svgFor(normalizedRoleKey);
     if (iconColor) {
       icon.style.setProperty("color", iconColor, "important");
       // Freeze currentColor into literal SVG paint values. Global text-color
