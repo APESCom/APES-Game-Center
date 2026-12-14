@@ -10,7 +10,7 @@ const PRESETS=[
 {id:"marketplace-green",name:"มงกุฎเขียว",description:"แอดมิน Marketplace",base:"#239B58",shadow:"#07542D",edge:"#064B29",highlight:"#BDF5D1",band:"#117541",gem:"#F1D36B",gemEdge:"#8C6814",sparkle:"#D9FFE7"},
 {id:"realm-green",name:"มงกุฎเขียว",description:"แอดมินแดนลับแล",base:"#239B58",shadow:"#07542D",edge:"#064B29",highlight:"#BDF5D1",band:"#117541",gem:"#F1D36B",gemEdge:"#8C6814",sparkle:"#D9FFE7"},
 {id:"white",name:"มงกุฎขาว",description:"แอดมินเกมทั่วไป",base:"#F0F0F0",shadow:"#858B91",edge:"#AEB4BA",highlight:"#FFFFFF",band:"#C8CDD2",gem:"#4A79A5",gemEdge:"#294B6B",sparkle:"#FFFFFF"},
-{id:"black",name:"มงกุฎดำ",description:"ผู้พัฒนาเว็บ",base:"#202126",shadow:"#030407",edge:"#05070B",highlight:"#D7DEE8",band:"#080A10",gem:"#E7E9EF",gemEdge:"#7D8796",sparkle:"#E9EDF4"},
+{id:"black",name:"มงกุฎดำ",description:"ผู้พัฒนา APES",base:"#202126",shadow:"#030407",edge:"#05070B",highlight:"#D7DEE8",band:"#080A10",gem:"#E7E9EF",gemEdge:"#7D8796",sparkle:"#E9EDF4"},
 {id:"red",name:"มงกุฎแดง",description:"ฝ่ายขายและการตลาด",base:"#D62839",shadow:"#570B18",edge:"#780E1D",highlight:"#FFD0D6",band:"#9E1425",gem:"#FFE7EA",gemEdge:"#8E1020",sparkle:"#FFC4CC"}
 ];
 let dialog=null,switcher=null,dialogStatus=null;
