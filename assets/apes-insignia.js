@@ -166,9 +166,7 @@
       icon = document.createElement("span");
       icon.className = "apes-insignia-art apes-insignia-art-" + normalizedRoleKey.replaceAll("_", "-");
       icon.setAttribute("aria-hidden", "true");
-      icon.setAttribute("role", "img");
-      icon.setAttribute("aria-label", def.label);
-      icon.title = def.label;
+      icon.style.backgroundPosition = spritePosition;
     } else {
       icon = svgFor(normalizedRoleKey);
     }
