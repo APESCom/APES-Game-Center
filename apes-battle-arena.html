@@ -236,6 +236,8 @@ function finishShot(hit){
  blast={x,y,time:Date.now()};
  if(hp[target]<=0){ended=true;$('status').textContent='ผู้เล่น '+(turn+1)+' ชนะ! กดเริ่มเกมใหม่เพื่อเล่นอีกครั้ง'}
  else{$('status').textContent=(hit?'ยิงโดนเป้าหมาย! ':'กระสุนตก! ')+(damage?'สร้างความเสียหาย '+damage+' HP · ':'')+'ผู้เล่น '+(turn+1)+' จบเทิร์น — ถึงตาผู้เล่น '+(target+1);turn=target;moveUsed=0}
+ // Reset aiming controls after every resolved shot; preserve fighter positions and HP.
+ aim={angle:45,power:65};syncAimInputs();
  updateHud();draw();if(blastTimer)clearTimeout(blastTimer);blastTimer=setTimeout(()=>{blast=null;blastTimer=null;draw()},540);
 }
 function reset(){if(shotTimer){clearInterval(shotTimer);shotTimer=null}if(blastTimer){clearTimeout(blastTimer);blastTimer=null}hp=[100,100];turn=0;wind=0;shot=null;blast=null;dragging=false;ended=false;fighterX[0]=105;fighterX[1]=795;moveUsed=0;aim={angle:45,power:65};syncAimInputs();$('status').textContent='เริ่มเกมใหม่แล้ว ผู้เล่น 1 เริ่มก่อน ลากลูกศรเพื่อเล็ง';updateHud();draw()}
