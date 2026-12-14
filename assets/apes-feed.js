@@ -326,6 +326,7 @@
     window.apesDecorateCareerAvatar?.(avatar, p);
     const authorWebRole = insigniaMap.web.get(post.author_id);
     if (authorWebRole && !isWardrobeOwner) window.apesInsignia?.decorateAvatar(avatar, authorWebRole, { ...(p || {}), vip: insigniaMap.vip?.has(post.author_id) });
+    else if (insigniaMap.promo?.has(post.author_id) && !isWardrobeOwner) window.apesInsignia?.decoratePromoAvatar(avatar, p);
     const copy=node("div","apes-feed-author");
     const authorName=node("b","apes-profile-clickable",profileName(post.author_id));
     authorName.dataset.apesProfileId=post.author_id;
@@ -429,7 +430,7 @@
     profileMap=new Map((profilesResult.data||[]).map(p=>[p.id,p]));
     insigniaMap = window.apesInsignia
       ? await window.apesInsignia.loadForUsers(client, authorIds)
-      : { web: new Map(), trophies: new Map() };
+      : { web: new Map(), trophies: new Map(), promo: new Set() };
     if(commentReactionsResult.error)console.warn("APES feed comment reactions:",commentReactionsResult.error);
     if(commentsResult.error)console.warn("APES feed comments:",commentsResult.error);
 
