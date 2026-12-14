@@ -13,8 +13,8 @@
 <linearGradient id="visor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8dfff"/><stop offset=".18" stop-color="#1d4d88"/><stop offset=".52" stop-color="#091b39"/><stop offset="1" stop-color="#010812"/></linearGradient>
 <radialGradient id="coinGold" cx=".32" cy=".22" r=".78"><stop offset="0" stop-color="#fffbc5"/><stop offset=".28" stop-color="#ffe34e"/><stop offset=".64" stop-color="#ffb900"/><stop offset=".88" stop-color="#e77b00"/><stop offset="1" stop-color="#8a4200"/></radialGradient>
 <radialGradient id="ballWhite" cx=".3" cy=".2" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".72" stop-color="#e8f2f8"/><stop offset="1" stop-color="#8293a3"/></radialGradient>
-<filter id="softShadow" x="-25%" y="-30%" width="150%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="blur"/><feOffset dy="2.4" result="offset"/><feComponentTransfer><feFuncA type="linear" slope=".42"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<filter id="smallShadow" x="-20%" y="-25%" width="140%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="blur"/><feOffset dy="1.2" result="offset"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="softShadow" x="-25%" y="-30%" width="150%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="blur"/><feOffset dy="2.4" result="offset"/><feComponentTransfer in="offset"><feFuncA type="linear" slope=".42"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="smallShadow" x="-20%" y="-25%" width="140%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="blur"/><feOffset dy="1.2" result="offset"/><feComponentTransfer in="offset"><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <clipPath id="ballClip"><circle cx="64" cy="48" r="34"/></clipPath>
 </defs>
 <symbol id="group-gold-leader" viewBox="0 0 128 96"><g filter="url(#softShadow)">
@@ -67,14 +67,16 @@
 <symbol id="group-activity" viewBox="0 0 128 96"><g filter="url(#softShadow)">
 <circle cx="64" cy="47" r="35" fill="url(#ballWhite)" stroke="#263442" stroke-width="3"/>
 <g clip-path="url(#ballClip)">
-<path d="M64 29 77 38 72 54 56 54 51 38Z" fill="#1d2833" stroke="#0a1520" stroke-width="2"/>
-<path d="M64 29 59 10 78 7 88 22 77 38Z" fill="#1d2833" stroke="#0a1520" stroke-width="2"/>
-<path d="M51 38 32 31 22 48 35 65 56 54Z" fill="#1d2833" stroke="#0a1520" stroke-width="2"/>
-<path d="M72 54 89 60 93 80 72 88 64 69Z" fill="#1d2833" stroke="#0a1520" stroke-width="2"/>
-<path d="M56 54 64 69 48 84 31 72 35 65Z" fill="#1d2833" stroke="#0a1520" stroke-width="2"/>
-<path d="M77 38 96 33 108 49 89 60 72 54Z" fill="#1d2833" stroke="#0a1520" stroke-width="2"/>
-<path d="M45 23Q57 12 71 14" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/></g>
-<path d="M36 26Q47 14 58 14" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".8"/></g></symbol>
+<path d="M64 33 76 42 72 56 56 56 52 42Z" fill="#17212b" stroke="#07111b" stroke-width="2"/>
+<path d="M64 33 60 14 78 10 89 25 76 42Z" fill="#17212b" stroke="#07111b" stroke-width="2"/>
+<path d="M52 42 33 34 22 49 36 65 56 56Z" fill="#17212b" stroke="#07111b" stroke-width="2"/>
+<path d="M72 56 89 62 94 80 75 86 64 70Z" fill="#17212b" stroke="#07111b" stroke-width="2"/>
+<path d="M56 56 64 70 48 84 31 72 36 65Z" fill="#17212b" stroke="#07111b" stroke-width="2"/>
+<path d="M76 42 94 34 108 49 89 62 72 56Z" fill="#17212b" stroke="#07111b" stroke-width="2"/>
+<path d="M39 24Q48 15 58 15M27 49Q30 41 36 39M89 22Q98 28 101 38M79 77Q72 82 64 82" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".88"/>
+</g>
+<path d="M36 26Q47 14 58 14" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".82"/>
+</g></symbol>
 <symbol id="group-aso" viewBox="0 0 128 96"><g filter="url(#softShadow)">
 <path d="M18 53Q20 27 64 19Q108 27 110 53L101 70Q64 82 27 70Z" fill="url(#redMetal)" stroke="#890016" stroke-width="3" stroke-linejoin="round"/>
 <path d="M22 52Q64 66 106 52L113 62Q64 83 15 62Z" fill="#d70e2a" stroke="#850016" stroke-width="2.5"/><path d="M24 52Q64 65 104 52" fill="none" stroke="#ffd4ce" stroke-width="3" stroke-linecap="round"/>
