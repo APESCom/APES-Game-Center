@@ -339,7 +339,8 @@
 
       // Supabase returns an obfuscated user with no identities for an existing email.
       // Keep the form open and avoid falsely telling the person that signup succeeded.
-      if(!data.session && Array.isArray(data.user.identities) && data.user.identities.length===0){
+      if(Array.isArray(data.user.identities) && data.user.identities.length===0){
+        if(data.session) await supabase.auth.signOut({scope:"local"});
         formMessage.textContent="ไม่สามารถยืนยันการสมัครด้วยอีเมลนี้ได้ หากเคยสมัครแล้ว กรุณาเข้าสู่ระบบหรือใช้เมนูลืมรหัสผ่าน";
         return;
       }
