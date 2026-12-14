@@ -11,10 +11,15 @@
   const dialog = $("registerDialog");
   const registerForm = $("registerForm");
   const params = new URLSearchParams(location.search);
-  let redirecting = false;
+  let redirecting = false;\n  let registrationInFlight = false;
   let recoveryMode = params.get("flow") === "recovery";
   let challengeFactorId = null;
   let authCheck = null;
+  if (!window.supabase?.createClient) {
+    if (status) { status.textContent = "โหลดระบบยืนยันตัวตนไม่สำเร็จ กรุณารีเฟรชหน้าเว็บหรือลองใหม่ภายหลัง"; status.dataset.kind = "error"; }
+    [loginButton, registerButton].filter(Boolean).forEach(button => { button.disabled = true; });
+    return;
+  }
   const supabase = window.supabase.createClient(URL_BASE, PUBLIC_KEY, {
     auth: {
       autoRefreshToken:true,
@@ -39,7 +44,7 @@
   const forgotPanel=makePanel("forgotPasswordPanel","auth-extra-panel","กู้คืนรหัสผ่าน");
   forgotPanel.innerHTML += '<p class="auth-extra-note">เราจะส่งลิงก์กู้คืนไปยังอีเมลที่ผูกกับบัญชี APES</p><form id="forgotPasswordForm" class="auth-extra-form"><label>อีเมล<input name="email" type="email" autocomplete="email" required placeholder="อีเมลที่สมัครสมาชิก"></label><button class="btn btn-login" type="submit">ส่งลิงก์กู้คืน</button></form><button id="forgotBackButton" class="auth-text-button" type="button">กลับหน้าเข้าสู่ระบบ</button>';
   const resetPanel=makePanel("passwordRecoveryPanel","auth-extra-panel","ตั้งรหัสผ่านใหม่");
-  resetPanel.innerHTML += '<p class="auth-extra-note">ตั้งรหัสผ่านใหม่หลังยืนยันลิงก์ในอีเมลและผ่าน MFA (ถ้าเปิดใช้งาน)</p><form id="passwordRecoveryForm" class="auth-extra-form"><label>รหัสผ่านใหม่<input name="password" type="password" minlength="8" autocomplete="new-password" required></label><label>ยืนยันรหัสผ่าน<input name="confirm" type="password" minlength="12" autocomplete="new-password" required></label><button class="btn btn-login" type="submit">บันทึกรหัสผ่านใหม่</button></form>';
+  resetPanel.innerHTML += '<p class="auth-extra-note">ตั้งรหัสผ่านใหม่หลังยืนยันลิงก์ในอีเมลและผ่าน MFA (ถ้าเปิดใช้งาน)</p><form id="passwordRecoveryForm" class="auth-extra-form"><label>รหัสผ่านใหม่<input name="password" type="password" minlength="8" autocomplete="new-password" required></label><label>ยืนยันรหัสผ่าน<input name="confirm" type="password" minlength="8" autocomplete="new-password" required></label><button class="btn btn-login" type="submit">บันทึกรหัสผ่านใหม่</button></form>';
   loginForm.insertAdjacentElement("afterend",mfaPanel);
   mfaPanel.insertAdjacentElement("afterend",forgotPanel);
   forgotPanel.insertAdjacentElement("afterend",resetPanel);
@@ -184,7 +189,7 @@
     loginButton.disabled=true; loginButton.textContent="กำลังเข้าสู่ระบบ…"; showMessage("");
     try {
       const {error}=await supabase.auth.signInWithPassword({
-        email:$("loginEmail").value.trim(),
+        email:$("loginEmail").value.trim().toLowerCase(),
         password:$("loginPassword").value
       });
       if(error) throw error;
@@ -267,10 +272,10 @@
     const password=$("registerPassword").value;
     const confirmation=$("confirmPassword").value;
     const formMessage=$("registerMessage");
-    if(!fullName||!email||!phone||!birthDate||!address){formMessage.textContent="กรุณากรอกข้อมูลให้ครบทุกช่อง";return;}
+    if(!fullName||fullName.length>100||!email||email.length>254||!phone||!birthDate||!address){formMessage.textContent="กรุณากรอกข้อมูลให้ครบ และตรวจสอบความยาวชื่อ อีเมล และที่อยู่";return;}\n    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){formMessage.textContent="กรุณาตรวจสอบรูปแบบอีเมล";return;}\n    if(address.length>500){formMessage.textContent="ที่อยู่ต้องมีความยาวไม่เกิน 500 ตัวอักษร";return;}
     if(occupationKey==="other"&&!occupationOther){formMessage.textContent="กรุณาระบุอาชีพของคุณ หรือเลือกข้ามไปก่อน";return;}
     if(!/^\+?\d{8,15}$/.test(phone)){formMessage.textContent="กรุณาตรวจสอบรูปแบบเบอร์โทรศัพท์";return;}
-    if(new Date(birthDate+"T00:00:00")>new Date()){formMessage.textContent="วันเกิดต้องไม่เป็นวันที่ในอนาคต";return;}
+    const birthParts=birthDate.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);\n    const birthValue=birthParts ? new Date(Date.UTC(Number(birthParts[1]),Number(birthParts[2])-1,Number(birthParts[3]))) : null;\n    const todayValue=new Date();\n    const todayUtc=Date.UTC(todayValue.getFullYear(),todayValue.getMonth(),todayValue.getDate());\n    if(!birthValue || birthValue.getUTCFullYear()!==Number(birthParts[1]) || birthValue.getUTCMonth()!==Number(birthParts[2])-1 || birthValue.getUTCDate()!==Number(birthParts[3]) || birthValue.getTime()<Date.UTC(1900,0,1) || birthValue.getTime()>todayUtc){formMessage.textContent="กรุณาระบุวันเกิดที่ถูกต้อง ตั้งแต่ปี 1900 และต้องไม่เป็นวันที่ในอนาคต";return;}
     if(password.length<8){formMessage.textContent="รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร";return;}
     if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)){
       formMessage.textContent="รหัสผ่านต้องมีตัวพิมพ์เล็ก ตัวพิมพ์ใหญ่ และตัวเลข (อักขระพิเศษมีหรือไม่มีก็ได้)";return;
