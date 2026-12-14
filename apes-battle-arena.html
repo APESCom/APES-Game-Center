@@ -131,7 +131,7 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 <div class="status-line" id="status" aria-live="polite">ผู้เล่น 1 ลองลากลูกศรจากหน้าแท่นยิงเพื่อกำหนดมุมและแรงยิง แล้วกด “ยิง!” เมื่อพร้อม</div>
 </div>
 </div>
-<div class="notice">กติกาต้นแบบ: ผู้เล่น 2 คนผลัดกันเล่นบนอุปกรณ์เดียว กระสุนมีวิถีโค้งตามแรงยิงและลม ระบบออนไลน์ ห้องเชิญเพื่อน ตารางคะแนน และระบบเหรียญยังไม่เชื่อมต่อ</div>
+<div class="notice">กติกาต้นแบบ: ผู้เล่น 2 คนผลัดกันเล่นบนอุปกรณ์เดียว ส่วนโหมดออนไลน์เมื่อเปิดจะต่อสู้พร้อมกันแบบเรียลไทม์ ไม่มีเทิร์น ใครเล็งไวและแม่นกว่าก็ได้เปรียบ กระสุนมีวิถีโค้งตามแรงยิงและลม ระบบออนไลน์ ห้องเชิญเพื่อน ตารางคะแนน และระบบเหรียญยังไม่เชื่อมต่อ</div>
 </section>
 </div>
 <div class="foot">APES BATTLE ARENA • Prototype v0.2 — ปรับฉากสนามและระบบเล็งด้วยการลากแล้ว ยังไม่ใช่ระบบแข่งขันออนไลน์จริง และไม่มีการเรียกเก็บหรือจ่ายเหรียญ</div>
@@ -365,16 +365,32 @@ function setAimFromPoint(p){
  const distance=Math.hypot(dx,dy);aim.power=clamp(Math.max(0,distance-22)*.52,0,100);
  syncAimInputs();draw();
 }
+let pointerDragged=false;
 function pointerDown(e){
  if(ended||shot||isReactionActive())return;const p=canvasPoint(e),o=launchOrigin();
  if(Math.hypot(p.x-o.x,p.y-o.y)>58)return;
- dragging=true;activePointer=e.pointerId;try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+ dragging=true;pointerDragged=false;activePointer=e.pointerId;try{canvas.setPointerCapture(e.pointerId)}catch(_){}
  $('status').textContent='กำลังเล็ง... ลากลูกศรเพื่อปรับมุมและแรงยิง';
 }
-function pointerMove(e){if(!dragging||e.pointerId!==activePointer)return;e.preventDefault();setAimFromPoint(canvasPoint(e))}
+function pointerMove(e){
+ if(!dragging||e.pointerId!==activePointer)return;
+ e.preventDefault();pointerDragged=true;setAimFromPoint(canvasPoint(e));
+}
 function pointerUp(e){
- if(!dragging||e.pointerId!==activePointer)return;dragging=false;activePointer=null;
- $('status').textContent='ล็อกเป้าแล้ว: มุม '+Math.round(aim.angle)+'° · แรงยิง '+Math.round(aim.power)+'% กด “ยิง!” เพื่อโจมตี';
+ if(!dragging||e.pointerId!==activePointer)return;
+ const shouldFire=pointerDragged;dragging=false;pointerDragged=false;activePointer=null;
+ if(shouldFire){
+  $('status').textContent='ปล่อยมือแล้ว! ยิงอัตโนมัติ — มุม '+Math.round(aim.angle)+'° · แรงยิง '+Math.round(aim.power)+'%';
+  fire();
+ }else{
+  $('status').textContent='ลากลูกศรเพื่อเล็ง แล้วยกนิ้ว/ปล่อยเมาส์เพื่อยิงอัตโนมัติ';
+ }
+ draw();
+}
+function pointerCancel(e){
+ if(!dragging||e.pointerId!==activePointer)return;
+ dragging=false;pointerDragged=false;activePointer=null;
+ $('status').textContent='ยกเลิกการเล็ง ยังไม่ได้ยิง — ลากลูกศรใหม่เพื่อยิง';
  draw();
 }
 function moveFighter(direction){
@@ -428,7 +444,7 @@ $('moveForward').addEventListener('click',()=>moveFighter('forward'));$('moveBac
 $('wind').addEventListener('click',()=>{wind=(Math.random()-.5)*5;$('status').textContent='เปลี่ยนทิศทางลมแล้ว คาดคะเนทิศทางและระยะด้วยตัวเองก่อนยิง';draw()});
 $('angle').addEventListener('input',e=>{aim.angle=Number(e.target.value);syncAimInputs();draw()});
 $('power').addEventListener('input',e=>{aim.power=Number(e.target.value);syncAimInputs();draw()});
-canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',pointerUp);
+canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',pointerCancel);
 $('fighterName').addEventListener('input',e=>$('fighterNamePreview').textContent=e.target.value||'นักสู้ APES');
 $('color').addEventListener('change',draw);
 $('avatarFile').addEventListener('change',e=>{
