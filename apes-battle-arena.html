@@ -98,7 +98,7 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 <div class="layout">
 <section class="panel game">
 <div class="game-screen">
-<div class="hud"><span class="pill" id="turnLabel">เทิร์น: ผู้เล่น 1</span><span class="pill" id="hpLabel">P1 100 HP · P2 100 HP</span><span class="pill">โหมดทดลองในเครื่อง</span></div>
+<div class="hud"><span class="pill" id="turnLabel">เทิร์น: ผู้เล่น 1</span><span class="pill" id="hpLabel">P1 100 HP · P2 100 HP</span><span class="pill" id="modeLabel">เล่นกับ NEO AI</span></div>
 <canvas id="arena" class="arena" width="900" height="440" aria-label="สนามต่อสู้จำลอง ลากจากวงกลมหน้าแท่นยิงเพื่อเล็ง"></canvas>
 <details class="settings-drawer">
 <summary>ตั้งค่าเกมและนักสู้ <span class="muted" style="font-size:11px;font-weight:400">ห้อง · ตัวละคร · รูปโปรไฟล์</span></summary>
@@ -363,7 +363,7 @@ function syncAimInputs(){
  $('angle').value=Math.round(aim.angle);$('power').value=Math.round(aim.power);
  $('angleValue').textContent=Math.round(aim.angle)+'°';$('powerValue').textContent=Math.round(aim.power)+'%';
 }
-function updateHud(){const aiTurn=isAiTurn(),locked=ended||!!shot||isReactionActive()||aiTurn;$('hpLabel').textContent='P1 '+hp[0]+' HP · '+(opponentMode==='ai'?'AI':'P2')+' '+hp[1]+' HP';$('turnLabel').textContent='เทิร์น: '+(aiTurn?'NEO AI':(opponentMode==='local'&&turn===1?'ผู้เล่น 2':'ผู้เล่น 1'));$('fire').disabled=locked;$('angle').disabled=locked;$('power').disabled=locked;$('moveCount').textContent='ก้าวที่เหลือ: '+(MAX_MOVE_STEPS-moveUsed)+'/'+MAX_MOVE_STEPS;$('moveForward').disabled=locked||moveUsed>=MAX_MOVE_STEPS;$('moveBackward').disabled=locked||moveUsed>=MAX_MOVE_STEPS;$('wind').disabled=locked}
+function updateHud(){const aiTurn=isAiTurn(),locked=ended||!!shot||isReactionActive()||aiTurn;$('hpLabel').textContent='P1 '+hp[0]+' HP · '+(opponentMode==='ai'?'AI':'P2')+' '+hp[1]+' HP';$('turnLabel').textContent='เทิร์น: '+(aiTurn?'NEO AI':(opponentMode==='local'&&turn===1?'ผู้เล่น 2':'ผู้เล่น 1'));$('modeLabel').textContent=opponentMode==='ai'?'เล่นกับ NEO AI':'เล่น 2 คนในเครื่อง';$('fire').disabled=locked;$('angle').disabled=locked;$('power').disabled=locked;$('moveCount').textContent='ก้าวที่เหลือ: '+(MAX_MOVE_STEPS-moveUsed)+'/'+MAX_MOVE_STEPS;$('moveForward').disabled=locked||moveUsed>=MAX_MOVE_STEPS;$('moveBackward').disabled=locked||moveUsed>=MAX_MOVE_STEPS;$('wind').disabled=locked}
 function canvasPoint(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
 function setAimFromPoint(p){
  const o=launchOrigin(),dir=turn===0?1:-1,dx=Math.max(2,(p.x-o.x)*dir),dy=o.y-p.y;
