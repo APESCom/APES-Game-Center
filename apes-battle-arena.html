@@ -94,7 +94,7 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 <body>
 <main class="wrap">
 <div class="top"><a class="brand" href="game-center.html">APES GAME CENTER</a><a class="back" href="games.html">← คลังเกม</a></div>
-<section class="hero"><div class="eyebrow">TURN-BASED ARTILLERY • APES ONE</div><h1>APES <span style="color:var(--green)">BATTLE ARENA</span></h1><p>สร้างนักสู้ เลือกชุด แล้วประลองการกะมุมและแรงยิงในสนามธรรมชาติแบบ 2 มิติ</p></section>
+<section class="hero"><div class="eyebrow">TURN-BASED ARTILLERY • APES ONE</div><h1>APES <span style="color:var(--green)">BATTLE ARENA</span></h1><p>สร้างนักสู้ เลือกชุด แล้วประลองการกะมุมและแรงยิงในสนาม 2 มิติ เล่นคนเดียวกับ NEO AI หรือผลัดกันเล่น 2 คนบนเครื่องเดียว</p></section>
 <div class="layout">
 <section class="panel game">
 <div class="game-screen">
@@ -110,6 +110,23 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 <button class="mode" data-mode="gold" aria-pressed="false" disabled><b>✦ ห้องแข่งขัน Gold</b><small>ยังไม่เปิดใช้งาน เพื่อป้องกันการหักเหรียญก่อนระบบแข่งขันออนไลน์พร้อม</small></button>
 </div>
 <div class="notice" id="roomNote">คุณเลือกห้องเล่นฟรี: ไม่มีการเดิมพัน ไม่มีค่าธรรมเนียม และไม่มีการเปลี่ยนแปลงยอดเหรียญ</div>
+<h2 style="margin-top:20px">รูปแบบการแข่งขัน</h2>
+<div class="field">
+ <label for="opponentMode">คู่แข่ง</label>
+ <select id="opponentMode">
+  <option value="ai" selected>เล่นคนเดียวกับ NEO AI</option>
+  <option value="local">ผู้เล่น 2 คนบนเครื่องเดียว</option>
+ </select>
+</div>
+<div class="field" id="aiDifficultyField">
+ <label for="aiDifficulty">ระดับความสามารถของ NEO AI</label>
+ <select id="aiDifficulty">
+  <option value="easy">ง่าย — ให้โอกาสฝึก</option>
+  <option value="normal" selected>ปกติ — ท้าทายพอดี</option>
+  <option value="hard">ยาก — เล็งแม่นขึ้น</option>
+ </select>
+</div>
+<div class="notice">NEO AI คำนวณแนววิถีกระสุนโดยพิจารณาลม พื้นสนาม และสิ่งกีดขวาง ทุกอย่างประมวลผลในหน้าเกม</div>
 <h2 style="margin-top:20px">สร้างนักสู้</h2>
 <div class="profile"><div class="avatar" id="avatarPreview">A</div><div><b id="fighterNamePreview">นักสู้ APES</b><div class="muted" style="font-size:12px">ตัวละครตัวอย่างสำหรับต้นแบบ</div></div></div>
 <div class="field"><label for="avatarFile">ใช้รูปโปรไฟล์เป็นใบหน้า (เลือกไฟล์จากเครื่อง)</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
@@ -131,18 +148,21 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 <div class="status-line" id="status" aria-live="polite">ผู้เล่น 1 ลากลูกศรจากหน้าแท่นยิงเพื่อกำหนดมุมและแรงยิง แล้วยกนิ้ว/ปล่อยเมาส์เพื่อยิงอัตโนมัติ</div>
 </div>
 </div>
-<div class="notice">กติกาต้นแบบ: ผู้เล่น 2 คนผลัดกันเล่นบนอุปกรณ์เดียว ส่วนโหมดออนไลน์เมื่อเปิดจะต่อสู้พร้อมกันแบบเรียลไทม์ ไม่มีเทิร์น ใครเล็งไวและแม่นกว่าก็ได้เปรียบ กระสุนมีวิถีโค้งตามแรงยิงและลม ระบบออนไลน์ ห้องเชิญเพื่อน ตารางคะแนน และระบบเหรียญยังไม่เชื่อมต่อ</div>
+<div class="notice">กติกาต้นแบบ: โหมดทดลองนี้เล่นคนเดียวกับ NEO AI หรือ 2 คนผลัดกันเล่นบนอุปกรณ์เดียว กระสุนมีวิถีโค้งตามแรงยิงและลม ระบบออนไลน์หลายอุปกรณ์ ห้องเชิญเพื่อน ตารางคะแนน และระบบเหรียญยังไม่เปิดใช้งาน</div>
 </section>
 </div>
-<div class="foot">APES BATTLE ARENA • Prototype v0.3 — ปรับระบบนักสู้และภาพโปรไฟล์ในสนามแล้ว ยังไม่ใช่ระบบแข่งขันออนไลน์จริง และไม่มีการเรียกเก็บหรือจ่ายเหรียญ</div>
+<div class="foot">APES BATTLE ARENA • Playtest v0.4 — Free local play + NEO AI. ระบบออนไลน์หลายอุปกรณ์และระบบเหรียญยังไม่เปิดใช้งาน</div>
 </main>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('arena'),ctx=canvas.getContext('2d');
 let hp=[100,100],turn=0,wind=0,ended=false,shot=null,shotTimer=null,blast=null,blastTimer=null,dragging=false,activePointer=null,faceUrl=null,faceImage=null,faceSelection=0,terrain=[],stakes=[],reaction=null,reactionFrame=null;
+let opponentMode="ai",aiDifficulty="normal",aiTimer=null;
 const fighterX=[105,795],MAX_MOVE_STEPS=5,STEP_PIXELS=12;let moveUsed=0;
 let aim={angle:0,power:0};
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+function fighterLabel(n){return n===0?($("fighterName").value.trim()||"นักสู้ APES"):(opponentMode==="ai"?"NEO AI":"ผู้เล่น 2")}
+function isAiTurn(){return opponentMode==="ai"&&turn===1}
 function ground(x){return 328+Math.sin(x/95)*17+Math.sin(x/43)*6+Math.sin(x/180)*5}
 function buildTerrain(){terrain=[];for(let x=0;x<=900;x+=5)terrain.push({x,y:ground(x)})}
 function resetStakes(){
@@ -202,7 +222,7 @@ function drawFighter(x,y,n){
  const isCustom=n===0;
  const color=isCustom?$('color').value:'#df806b';
  const outfit=isCustom?$('outfit').value:'armor';
- const label=isCustom?($('fighterName').value.trim()||'นักสู้ APES'):'ผู้เล่น 2';
+ const label=fighterLabel(n);
  const pose=getReactionPose(n,performance.now());
  ctx.save();ctx.translate(x,y);
 
@@ -343,7 +363,7 @@ function syncAimInputs(){
  $('angle').value=Math.round(aim.angle);$('power').value=Math.round(aim.power);
  $('angleValue').textContent=Math.round(aim.angle)+'°';$('powerValue').textContent=Math.round(aim.power)+'%';
 }
-function updateHud(){const locked=ended||!!shot||isReactionActive();$('hpLabel').textContent='P1 '+hp[0]+' HP · P2 '+hp[1]+' HP';$('turnLabel').textContent='เทิร์น: ผู้เล่น '+(turn+1);$('fire').disabled=locked;$('moveCount').textContent='ก้าวที่เหลือ: '+(MAX_MOVE_STEPS-moveUsed)+'/'+MAX_MOVE_STEPS;$('moveForward').disabled=locked||moveUsed>=MAX_MOVE_STEPS;$('moveBackward').disabled=locked||moveUsed>=MAX_MOVE_STEPS}
+function updateHud(){const aiTurn=isAiTurn(),locked=ended||!!shot||isReactionActive()||aiTurn;$('hpLabel').textContent='P1 '+hp[0]+' HP · '+(opponentMode==='ai'?'AI':'P2')+' '+hp[1]+' HP';$('turnLabel').textContent='เทิร์น: '+(aiTurn?'NEO AI':'ผู้เล่น 1');$('fire').disabled=locked;$('angle').disabled=locked;$('power').disabled=locked;$('moveCount').textContent='ก้าวที่เหลือ: '+(MAX_MOVE_STEPS-moveUsed)+'/'+MAX_MOVE_STEPS;$('moveForward').disabled=locked||moveUsed>=MAX_MOVE_STEPS;$('moveBackward').disabled=locked||moveUsed>=MAX_MOVE_STEPS;$('wind').disabled=locked}
 function canvasPoint(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
 function setAimFromPoint(p){
  const o=launchOrigin(),dir=turn===0?1:-1,dx=Math.max(2,(p.x-o.x)*dir),dy=o.y-p.y;
@@ -353,7 +373,7 @@ function setAimFromPoint(p){
 }
 let pointerDragged=false;
 function pointerDown(e){
- if(ended||shot||isReactionActive())return;const p=canvasPoint(e),o=launchOrigin();
+ if(ended||shot||isReactionActive()||isAiTurn())return;const p=canvasPoint(e),o=launchOrigin();
  if(Math.hypot(p.x-o.x,p.y-o.y)>58)return;
  dragging=true;pointerDragged=false;activePointer=e.pointerId;try{canvas.setPointerCapture(e.pointerId)}catch(_){}
  $('status').textContent='กำลังเล็ง... ลากลูกศรเพื่อปรับมุมและแรงยิง';
@@ -380,15 +400,15 @@ function pointerCancel(e){
  draw();
 }
 function moveFighter(direction){
- if(ended||shot||isReactionActive()||moveUsed>=MAX_MOVE_STEPS)return;
+ if(ended||shot||isReactionActive()||isAiTurn()||moveUsed>=MAX_MOVE_STEPS)return;
  const forward=turn===0?1:-1,delta=direction==='forward'?forward:-forward;
  const next=clamp(fighterX[turn]+delta*STEP_PIXELS,70,830);
  const other=fighterX[1-turn],minGap=150;
  if(Math.abs(next-other)<minGap){$('status').textContent='เดินต่อไม่ได้: ถึงระยะปลอดภัยของฝ่ายตรงข้ามแล้ว';return}
  fighterX[turn]=next;moveUsed++;$('status').textContent='ผู้เล่น '+(turn+1)+' เคลื่อนที่แล้ว '+moveUsed+'/'+MAX_MOVE_STEPS+' ก้าว — ยังเดินได้อีก '+(MAX_MOVE_STEPS-moveUsed)+' ก้าว หรือปรับมุมแล้วยิง';updateHud();draw();
 }
-function fire(){
- if(ended||shot||dragging||isReactionActive())return;
+function fire(fromAi=false){
+ if(ended||shot||dragging||isReactionActive()||(isAiTurn()&&!fromAi))return;
  const o=launchOrigin(),rad=aim.angle*Math.PI/180,dir=turn===0?1:-1,speed=aim.power/100*13;
  shot={x:o.x,y:o.y,vx:Math.cos(rad)*speed*dir,vy:-Math.sin(rad)*speed};
  updateHud();$('status').textContent='กระสุนกำลังเดินทาง...';let frames=0;
@@ -409,28 +429,104 @@ function fire(){
   else if(shot&&(shot.y>=ground(clamp(shot.x,0,900))||shot.x<0||shot.x>900||frames>170)){finishShot(false)}
  },16);
 }
+function simulateAiShot(angle,power){
+ const origin={x:fighterX[1]-25,y:ground(fighterX[1]-25)-49};
+ const targetX=fighterX[0],targetY=ground(targetX)-38;
+ const rad=angle*Math.PI/180,dir=-1,speed=power/100*13;
+ let x=origin.x,y=origin.y,vx=Math.cos(rad)*speed*dir,vy=-Math.sin(rad)*speed;
+ let closest=Infinity,closestX=x,blocked=false;
+ for(let frame=0;frame<170;frame++){
+  vy+=.19;vx+=wind*.008;x+=vx;y+=vy;
+  if(stakeAt(x,y)>=0){blocked=true;break}
+  const distance=Math.hypot(x-targetX,y-targetY);
+  if(distance<closest){closest=distance;closestX=x}
+  if(distance<36)return{hit:true,blocked:false,error:distance,x,y};
+  if(y>=ground(clamp(x,0,900))||x<0||x>900)break;
+ }
+ return{hit:false,blocked,error:closest,x:closestX,y};
+}
+function findAiAim(){
+ let best=null;
+ for(let angle=0;angle<=85;angle+=1){
+  for(let power=10;power<=100;power+=2){
+   const result=simulateAiShot(angle,power);
+   const score=(result.hit?-1000:0)+(Number.isFinite(result.error)?result.error:1000)+(result.blocked?85:0)+(result.hit?0:18);
+   if(!best||score<best.score)best={angle,power,score,hit:result.hit};
+  }
+ }
+ if(!best)return{angle:35,power:60,hit:false};
+ const spread=aiDifficulty==="easy"?{angle:10,power:14}:aiDifficulty==="normal"?{angle:3.5,power:5}:{angle:.6,power:1};
+ return{
+  angle:clamp(best.angle+(Math.random()*2-1)*spread.angle,0,85),
+  power:clamp(best.power+(Math.random()*2-1)*spread.power,5,100),
+  hit:best.hit
+ };
+}
+function scheduleAiTurn(){
+ if(aiTimer){clearTimeout(aiTimer);aiTimer=null}
+ if(!isAiTurn()||ended)return;
+ aiTimer=setTimeout(runAiTurn,900);
+}
+function runAiTurn(){
+ aiTimer=null;
+ if(!isAiTurn()||ended||shot)return;
+ if(dragging||isReactionActive()){scheduleAiTurn();return}
+ $('status').textContent='NEO AI กำลังคำนวณวิถีกระสุนจากลม พื้นสนาม และสิ่งกีดขวาง...';
+ const choice=findAiAim();
+ aim={angle:choice.angle,power:choice.power};
+ syncAimInputs();draw();updateHud();
+ $('status').textContent='NEO AI เล็งเป้าแล้ว — กำลังยิง';
+ aiTimer=setTimeout(()=>{
+  aiTimer=null;
+  if(isAiTurn()&&!ended&&!shot&&!isReactionActive())fire(true);
+ },650);
+}
 function finishShot(hit){
- if(!shot)return;if(shotTimer){clearInterval(shotTimer);shotTimer=null}const x=shot.x,y=shot.y;shot=null;
- const target=turn===0?1:0,targetX=fighterX[target];
+ if(!shot)return;
+ if(shotTimer){clearInterval(shotTimer);shotTimer=null}
+ const x=shot.x,y=shot.y;shot=null;
+ const shooter=turn,target=turn===0?1:0,targetX=fighterX[target];
  const distance=Math.abs(x-targetX);
  const damage=hit?Math.max(18,Math.round(38-distance*.04)):(distance<105?Math.round((105-distance)/4):0);
  if(damage>0)hp[target]=Math.max(0,hp[target]-damage);
  blast={x,y,time:Date.now()};
  const knockout=hp[target]<=0;
- if(knockout){ended=true;$('status').textContent='ผู้เล่น '+(turn+1)+' ชนะ! ผู้เล่น '+(target+1)+' ล้มหมดสภาพ! กดเริ่มเกมใหม่เพื่อเล่นอีกครั้ง'}
- else{$('status').textContent=(hit?'ยิงโดนเป้าหมาย! ':'กระสุนตก! ')+(damage?'สร้างความเสียหาย '+damage+' HP · ':'')+'ผู้เล่น '+(turn+1)+' จบเทิร์น — ถึงตาผู้เล่น '+(target+1);turn=target;moveUsed=0}
- // Reset angle and power after every resolved shot; keep HP and fighter positions.
+ if(knockout){
+  ended=true;
+  $('status').textContent=fighterLabel(shooter)+' ชนะ! '+fighterLabel(target)+' หมดพลังชีวิต กดเริ่มเกมใหม่เพื่อเล่นอีกครั้ง';
+ }else{
+  $('status').textContent=(hit?'ยิงโดนเป้าหมาย! ':'กระสุนตก! ')+(damage?'สร้างความเสียหาย '+damage+' HP · ':'')+fighterLabel(shooter)+' จบเทิร์น — ถึงตา '+fighterLabel(target);
+  turn=target;moveUsed=0;
+ }
  aim={angle:0,power:0};syncAimInputs();
  if(damage>0)startHitReaction(target,knockout);
- updateHud();draw();if(blastTimer)clearTimeout(blastTimer);blastTimer=setTimeout(()=>{blast=null;blastTimer=null;draw()},540);
+ updateHud();draw();
+ if(blastTimer)clearTimeout(blastTimer);
+ blastTimer=setTimeout(()=>{blast=null;blastTimer=null;draw()},540);
+ if(!knockout)scheduleAiTurn();
 }
-function reset(){if(shotTimer){clearInterval(shotTimer);shotTimer=null}if(blastTimer){clearTimeout(blastTimer);blastTimer=null}if(reactionFrame){cancelAnimationFrame(reactionFrame);reactionFrame=null}reaction=null;hp=[100,100];turn=0;wind=0;shot=null;blast=null;dragging=false;pointerDragged=false;ended=false;fighterX[0]=105;fighterX[1]=795;moveUsed=0;resetStakes();aim={angle:0,power:0};syncAimInputs();$('status').textContent='เริ่มเกมใหม่แล้ว ผู้เล่น 1 เริ่มก่อน ลากลูกศรเพื่อเล็ง';updateHud();draw()}
+function reset(){
+ if(aiTimer){clearTimeout(aiTimer);aiTimer=null}
+ if(shotTimer){clearInterval(shotTimer);shotTimer=null}
+ if(blastTimer){clearTimeout(blastTimer);blastTimer=null}
+ if(reactionFrame){cancelAnimationFrame(reactionFrame);reactionFrame=null}
+ reaction=null;hp=[100,100];turn=0;wind=0;shot=null;blast=null;dragging=false;pointerDragged=false;ended=false;
+ fighterX[0]=105;fighterX[1]=795;moveUsed=0;resetStakes();aim={angle:0,power:0};syncAimInputs();
+ $('status').textContent=opponentMode==='ai'?'เริ่มเกมแล้ว! คุณเริ่มก่อน จากนั้น NEO AI จะเล่นอัตโนมัติ':'เริ่มเกมใหม่แล้ว ผู้เล่น 1 เริ่มก่อน ลากลูกศรเพื่อเล็ง';
+ updateHud();draw();
+}
 $('fire').addEventListener('click',fire);$('reset').addEventListener('click',reset);
 $('moveForward').addEventListener('click',()=>moveFighter('forward'));$('moveBackward').addEventListener('click',()=>moveFighter('backward'));
 $('wind').addEventListener('click',()=>{wind=(Math.random()-.5)*5;$('status').textContent='เปลี่ยนทิศทางลมแล้ว คาดคะเนทิศทางและระยะด้วยตัวเองก่อนยิง';draw()});
 $('angle').addEventListener('input',e=>{aim.angle=Number(e.target.value);syncAimInputs();draw()});
 $('power').addEventListener('input',e=>{aim.power=Number(e.target.value);syncAimInputs();draw()});
 canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',pointerCancel);canvas.addEventListener('lostpointercapture',pointerCancel);
+$('opponentMode').addEventListener('change',e=>{
+ opponentMode=e.target.value;
+ $('aiDifficultyField').classList.toggle('hidden',opponentMode!=='ai');
+ reset();
+});
+$('aiDifficulty').addEventListener('change',e=>{aiDifficulty=e.target.value});
 $('fighterName').addEventListener('input',e=>{$('fighterNamePreview').textContent=e.target.value||'นักสู้ APES';draw()});
 $('color').addEventListener('change',draw);$('outfit').addEventListener('change',draw);
 $('avatarFile').addEventListener('change',e=>{
@@ -456,7 +552,7 @@ document.querySelectorAll('.mode').forEach(btn=>btn.addEventListener('click',()=
  if(btn.disabled)return;document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
  $('roomNote').textContent='คุณเลือกห้องเล่นฟรี: ไม่มีการเดิมพัน ไม่มีค่าธรรมเนียม และไม่มีการเปลี่ยนแปลงยอดเหรียญ';
 }));
-buildTerrain();resetStakes();syncAimInputs();updateHud();draw();
+buildTerrain();resetStakes();syncAimInputs();$('aiDifficultyField').classList.toggle('hidden',opponentMode!=='ai');updateHud();draw();
 })();
 </script>
 </body>
