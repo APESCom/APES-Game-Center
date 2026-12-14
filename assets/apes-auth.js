@@ -11,7 +11,8 @@
   const dialog = $("registerDialog");
   const registerForm = $("registerForm");
   const params = new URLSearchParams(location.search);
-  let redirecting = false;\n  let registrationInFlight = false;
+  let redirecting = false;
+  let registrationInFlight = false;
   let recoveryMode = params.get("flow") === "recovery";
   let challengeFactorId = null;
   let authCheck = null;
@@ -279,7 +280,7 @@
     if(!fullName||fullName.length>100||!email||email.length>254||!phone||!birthDate||!address){
       formMessage.textContent="กรุณากรอกข้อมูลให้ครบ และตรวจสอบความยาวชื่อ อีเมล และที่อยู่";return;
     }
-    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
       formMessage.textContent="กรุณาตรวจสอบรูปแบบอีเมล";return;
     }
     if(address.length>500){
@@ -288,11 +289,11 @@
     if(occupationKey==="other"&&(!occupationOther||occupationOther.length>60)){
       formMessage.textContent="กรุณาระบุอาชีพไม่เกิน 60 ตัวอักษร หรือเลือกข้ามไปก่อน";return;
     }
-    if(!/^\\+?\\d{8,15}$/.test(phone)){
+    if(!/^\+?\d{8,15}$/.test(phone)){
       formMessage.textContent="กรุณาตรวจสอบรูปแบบเบอร์โทรศัพท์";return;
     }
 
-    const birthParts=birthDate.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+    const birthParts=birthDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     const birthValue=birthParts ? new Date(Date.UTC(Number(birthParts[1]),Number(birthParts[2])-1,Number(birthParts[3]))) : null;
     const todayValue=new Date();
     const todayUtc=Date.UTC(todayValue.getFullYear(),todayValue.getMonth(),todayValue.getDate());
