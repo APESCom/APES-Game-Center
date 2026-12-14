@@ -1,35 +1,16 @@
 .apes-insignia{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;margin-left:5px;padding:2px 5px 2px 3px;border:1px solid currentColor;border-radius:999px;background:rgba(5,17,11,.78);font-size:8px;font-weight:950;letter-spacing:.35px;line-height:1;white-space:nowrap;box-shadow:0 2px 8px #0005}
 .apes-insignia svg{width:15px;height:14px;display:block;flex:0 0 auto}
-.apes-insignia-art{
-  display:block;flex:0 0 auto;width:16px;height:12px;
-  background-image:url("special-group-badges-sprite.webp?v=1");
-  background-repeat:no-repeat;background-size:400% 300%;
-}
-.apes-insignia-avatar-badge .apes-insignia-art{
-  width:40px;height:30px;max-width:none;
-  filter:drop-shadow(0 2px 2px rgba(0,0,0,.65));
-}
 .apes-special-role-preview{
-  display:flex;align-items:center;justify-content:flex-start;min-height:62px;
+  display:flex;align-items:center;justify-content:flex-start;min-height:70px;
   padding:6px 10px;border:1px solid rgba(99,255,145,.18);border-radius:10px;
   background:rgba(6,24,14,.62)
 }
 .apes-special-role-preview .apes-insignia{margin:0;padding:0;border:0;background:transparent;box-shadow:none}
-.apes-special-role-preview .apes-insignia-art{
-  width:64px;height:48px;max-width:64px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.48))
+.apes-special-role-preview .apes-insignia svg{
+  width:76px;height:57px;max-width:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.48))
 }
 .apes-special-role-preview .apes-insignia-label{display:none!important}
-.apes-insignia-art-group-owner{background-position:0% 0%}
-.apes-insignia-art-group-silver{background-position:33.3333% 0%}
-.apes-insignia-art-group-silver-manager{background-position:66.6667% 0%}
-.apes-insignia-art-group-red{background-position:100% 0%}
-.apes-insignia-art-group-finance{background-position:0% 50%}
-.apes-insignia-art-group-secretary{background-position:33.3333% 50%}
-.apes-insignia-art-group-public-relations{background-position:66.6667% 50%}
-.apes-insignia-art-group-welfare{background-position:100% 50%}
-.apes-insignia-art-group-activity{background-position:0% 100%}
-.apes-insignia-art-group-aso{background-position:33.3333% 100%}
-.apes-insignia-art-group-chorb{background-position:66.6667% 100%}
+.apes-special-role-list .apes-insignia svg{width:44px;height:33px;max-width:none}
 .apes-insignia-label{display:inline-block}
 .apes-insignia-owner{color:#f5ce5c;background:rgba(72,48,9,.78)}
 .apes-insignia-executive{color:#c9e3f4;background:rgba(31,48,62,.86)}
@@ -47,12 +28,12 @@
 .apes-insignia-avatar-badge{
   position:absolute!important;left:50%!important;right:auto!important;top:-23px!important;
   transform:translateX(-50%);display:flex;align-items:center;justify-content:center;
-  width:32px;height:25px;margin:0;padding:0;border:0;border-radius:0;
+  width:36px;height:27px;margin:0;padding:0;border:0;border-radius:0;
   background:transparent;box-shadow:none;z-index:12;overflow:visible;
 }
 .apes-insignia-avatar-badge .apes-insignia-label{display:none}
 .apes-insignia-avatar-badge svg{
-  width:30px;height:26px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.65));
+  width:36px;height:27px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.65));
 }
 .apes-insignia-avatar-owner{outline:2px solid rgba(245,206,92,.65);outline-offset:2px}
 .apes-insignia-avatar-executive{outline:2px solid rgba(201,227,244,.65);outline-offset:2px}
