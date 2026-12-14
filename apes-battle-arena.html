@@ -57,7 +57,7 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 <body>
 <main class="wrap">
 <div class="top"><a class="brand" href="game-center.html">APES GAME CENTER</a><a class="back" href="games.html">← คลังเกม</a></div>
-<section class="hero"><div class="eyebrow">TURN-BASED ARTILLERY • APES ONE</div><h1>APES <span style="color:var(--green)">BATTLE ARENA</span></h1><p>สร้างนักสู้ เลือกชุด แล้วประลองการเล็งและคำนวณวิถีกระสุนในสนามธรรมชาติแบบ 2 มิติ</p></section>
+<section class="hero"><div class="eyebrow">TURN-BASED ARTILLERY • APES ONE</div><h1>APES <span style="color:var(--green)">BATTLE ARENA</span></h1><p>สร้างนักสู้ เลือกชุด แล้วประลองการกะมุมและแรงยิงในสนามธรรมชาติแบบ 2 มิติ</p></section>
 <div class="layout">
 <section class="panel">
 <h2>เลือกประเภทห้อง</h2>
@@ -80,13 +80,13 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 <section class="panel game">
 <div class="hud"><span class="pill" id="turnLabel">เทิร์น: ผู้เล่น 1</span><span class="pill" id="hpLabel">P1 100 HP · P2 100 HP</span><span class="pill">โหมดทดลองในเครื่อง</span></div>
 <canvas id="arena" class="arena" width="900" height="440" aria-label="สนามต่อสู้จำลอง ลากจากวงกลมหน้าแท่นยิงเพื่อเล็ง"></canvas>
-<div class="aim-hint"><strong>วิธีเล็ง:</strong> แตะหรือคลิกที่วงกลมหน้าแท่นยิง แล้วลากลูกศรไปยังทิศทางเป้าหมาย ระยะลากกำหนดแรงยิง ปล่อยนิ้วเพื่อล็อกเป้า จากนั้นกด “ยิง!”</div>
+<div class="aim-hint"><strong>วิธีเล็ง:</strong> แตะหรือคลิกที่วงกลมหน้าแท่นยิง แล้วลากลูกศรไปยังทิศทางเป้าหมาย ระยะลากกำหนดแรงยิง ปล่อยนิ้วเพื่อล็อกทิศทาง จากนั้นกด “ยิง!”</div>
 <div class="controls">
 <div class="field"><label for="angle">ปรับมุมละเอียด: <b id="angleValue">45°</b></label><input id="angle" type="range" min="5" max="85" value="45"></div>
 <div class="field"><label for="power">ปรับแรงยิง: <b id="powerValue">65%</b></label><input id="power" type="range" min="20" max="100" value="65"></div>
 </div>
 <div class="actions"><button class="primary" id="fire">ยิง!</button><button class="secondary" id="reset">เริ่มเกมใหม่</button><button class="secondary" id="wind">สุ่มลม</button></div>
-<div class="notice" id="status" aria-live="polite">ผู้เล่น 1 ลองลากลูกศรจากหน้าแท่นยิงเพื่อกำหนดวิถี แล้วกด “ยิง!” เมื่อพร้อม</div>
+<div class="notice" id="status" aria-live="polite">ผู้เล่น 1 ลองลากลูกศรจากหน้าแท่นยิงเพื่อกำหนดมุมและแรงยิง แล้วกด “ยิง!” เมื่อพร้อม</div>
 <div class="notice">กติกาต้นแบบ: ผู้เล่น 2 คนผลัดกันเล่นบนอุปกรณ์เดียว กระสุนมีวิถีโค้งตามแรงยิงและลม ระบบออนไลน์ ห้องเชิญเพื่อน ตารางคะแนน และระบบเหรียญยังไม่เชื่อมต่อ</div>
 </section>
 </div>
@@ -151,17 +151,9 @@ function drawLauncher(){
  ctx.strokeStyle='#c8995e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-13,20);ctx.lineTo(13,20);ctx.stroke();
  ctx.fillStyle='#d9b77b';ctx.beginPath();ctx.arc(0,3,5,0,Math.PI*2);ctx.fill();ctx.restore();
 }
-function trajectoryPoints(){
- const o=launchOrigin(),dir=turn===0?1:-1,rad=aim.angle*Math.PI/180,speed=aim.power/100*13;
- let x=o.x,y=o.y,vx=Math.cos(rad)*speed*dir,vy=-Math.sin(rad)*speed,pts=[];
- for(let i=0;i<150;i++){vy+=.19;vx+=wind*.008;x+=vx;y+=vy;pts.push({x,y});if(x<0||x>900||y>=ground(clamp(x,0,900)))break}
- return pts;
-}
 function drawAim(){
  const o=launchOrigin(),dir=turn===0?1:-1,rad=aim.angle*Math.PI/180;
- const points=trajectoryPoints();
- ctx.save();ctx.setLineDash([3,8]);ctx.lineWidth=2;ctx.strokeStyle='#f9fff2cc';ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(o.x,o.y));ctx.stroke();ctx.setLineDash([]);
- points.forEach((p,i)=>{if(i%7===0){ctx.fillStyle='#fff8';ctx.beginPath();ctx.arc(p.x,p.y,2.1,0,Math.PI*2);ctx.fill()}});
+ ctx.save();
  const len=43+aim.power*.65,tip={x:o.x+Math.cos(rad)*len*dir,y:o.y-Math.sin(rad)*len};
  ctx.shadowColor='#183f53';ctx.shadowBlur=10;ctx.strokeStyle=dragging?'#fff6a8':'#f7fff1';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.lineTo(tip.x,tip.y);ctx.stroke();
  const a=Math.atan2(tip.y-o.y,tip.x-o.x),head=13;
@@ -237,7 +229,7 @@ function finishShot(hit){
 }
 function reset(){if(shotTimer){clearInterval(shotTimer);shotTimer=null}if(blastTimer){clearTimeout(blastTimer);blastTimer=null}hp=[100,100];turn=0;wind=0;shot=null;blast=null;dragging=false;ended=false;aim={angle:45,power:65};syncAimInputs();$('status').textContent='เริ่มเกมใหม่แล้ว ผู้เล่น 1 เริ่มก่อน ลากลูกศรเพื่อเล็ง';updateHud();draw()}
 $('fire').addEventListener('click',fire);$('reset').addEventListener('click',reset);
-$('wind').addEventListener('click',()=>{wind=(Math.random()-.5)*5;$('status').textContent='เปลี่ยนทิศทางลมแล้ว ดูเส้นวิถีเพื่อคำนวณก่อนยิง';draw()});
+$('wind').addEventListener('click',()=>{wind=(Math.random()-.5)*5;$('status').textContent='เปลี่ยนทิศทางลมแล้ว คาดคะเนทิศทางและระยะด้วยตัวเองก่อนยิง';draw()});
 $('angle').addEventListener('input',e=>{aim.angle=Number(e.target.value);syncAimInputs();draw()});
 $('power').addEventListener('input',e=>{aim.power=Number(e.target.value);syncAimInputs();draw()});
 canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',pointerUp);
