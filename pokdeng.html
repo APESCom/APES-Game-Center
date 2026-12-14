@@ -1136,6 +1136,14 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
   .real-friend-modal-footer{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
   .real-friend-pending{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid #ffffff1c;padding:8px 0;font-size:13px}
   @media(max-width:420px){.real-friend-modal-card{padding:14px}.real-invite-card{align-items:flex-start}}
+
+/* Unified room tabs: real-currency arena and isolated free test room. */
+.pokdeng-room-tabs{display:flex;gap:8px;margin:0 0 14px;padding:6px;border:1px solid #80643a;border-radius:14px;background:linear-gradient(120deg,#111b29,#211b14);box-shadow:0 8px 22px #0004}
+.pokdeng-room-tab{flex:1;min-height:46px;padding:10px 14px;border:1px solid #52677e;border-radius:10px;background:#18283b;color:#dbe6ef;font-weight:900;cursor:pointer}
+.pokdeng-room-tab[aria-selected="true"]{background:linear-gradient(135deg,#ffe9a6,#c58a22);border-color:#f4d27e;color:#261805;box-shadow:0 4px 14px #0005}
+.pokdeng-room-tab[data-tab="practice"][aria-selected="true"]{background:linear-gradient(135deg,#c9e9ff,#4385b6);border-color:#b9e2ff;color:#09243a}
+.pokdeng-tab-panel[hidden]{display:none!important}
+@media(max-width:480px){.pokdeng-room-tabs{gap:6px}.pokdeng-room-tab{min-height:42px;padding:8px 6px;font-size:12px}}
 </style>
 
 <style id="apes-pokdeng-hidden-realm-theme">
@@ -1289,6 +1297,11 @@ html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-room-choice-action
 <main>
 <section class="hero"><div class="kicker">APES CARD GAME • LIVE ARENA</div><h1>🃏 POK <span>DENG</span> BATTLE</h1><p>เลือกห้องแข่งขัน Silver หรือ Gold • ห้องทดลองกับ NEO AI แยกจากกระเป๋าจริง</p>
 </section>
+<nav class="pokdeng-room-tabs" role="tablist" aria-label="ประเภทห้องป๊อกเด้ง">
+ <button type="button" class="pokdeng-room-tab" id="pokdengRealTab" data-tab="real" role="tab" aria-selected="true" aria-controls="realRoomsTabPanel">💰 ห้องใช้เหรียญ</button>
+ <button type="button" class="pokdeng-room-tab" id="pokdengPracticeTab" data-tab="practice" role="tab" aria-selected="false" aria-controls="practiceRoomsTabPanel">🧪 ห้องทดสอบ</button>
+</nav>
+<div class="pokdeng-tab-panel" id="realRoomsTabPanel" role="tabpanel" aria-labelledby="pokdengRealTab">
 <section class="panel real-rooms" id="realRoomsPanel">
  <div class="real-kicker">APES SILVER / GOLD ARENA • LIVE MULTIPLAYER</div>
  <h2 style="margin:6px 0;color:#ffe0a0">🏆 ห้องแข่งขันเงินจริง</h2>
@@ -1340,6 +1353,8 @@ html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-room-choice-action
   </div>
  </div>
 </section>
+</div>
+<div class="pokdeng-tab-panel" id="practiceRoomsTabPanel" role="tabpanel" aria-labelledby="pokdengPracticeTab" hidden>
 <section class="panel practice-entry" id="practiceEntryPanel" style="margin-top:16px;text-align:center"><div class="real-kicker">APES LAB • FREE PRACTICE</div><h2 style="margin:6px 0;color:#ffe0a0">🧪 ห้องฝึกป๊อกเด้ง เล่นฟรี</h2><p class="note">ฝึกเล่นกับ NEO AI ได้ไม่จำกัด ไม่มีเดิมพัน ไม่มีค่าธรรมเนียม และไม่ใช้เหรียญทุกชนิด</p><button type="button" class="real-action" id="enterPracticeRoomBtn">เข้าห้องฝึกฟรี</button></section>
 <div id="practiceRoomPanel" hidden>
 <section class="panel practice-wallet">
@@ -1414,7 +1429,26 @@ html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-room-choice-action
 <div class="rule"><b>ลำดับไพ่พิเศษ</b>ป๊อก 9/8 &gt; ตอง &gt; เรียงสี &gt; สองเด้ง &gt; สามเด้ง &gt; เรียง &gt; เซียน &gt; แต้มธรรมดา</div>
 </div><p class="note">โหมดฝึกนี้ไม่สร้างยอดเหรียญ ไม่บันทึกธุรกรรม และไม่เชื่อมต่อกระเป๋า Gold หรือ Silver</p></section>
 </div>
+</div>
 </main>
+<script>
+(()=>{"use strict";
+ const realTab=document.getElementById("pokdengRealTab");
+ const practiceTab=document.getElementById("pokdengPracticeTab");
+ const realPanel=document.getElementById("realRoomsTabPanel");
+ const practicePanel=document.getElementById("practiceRoomsTabPanel");
+ function setPokdengTab(tab){
+  const practice=tab==="practice";
+  realPanel.hidden=practice;
+  practicePanel.hidden=!practice;
+  realTab.setAttribute("aria-selected",String(!practice));
+  practiceTab.setAttribute("aria-selected",String(practice));
+ }
+ realTab.addEventListener("click",()=>setPokdengTab("real"));
+ practiceTab.addEventListener("click",()=>setPokdengTab("practice"));
+ window.setPokdengTab=setPokdengTab;
+})();
+</script>
 <script id="apesPokdengAppSource" type="text/plain">
 "use strict";
 const AudioFX=(()=>{let ctx=null,master=null,musicGain=null,sfxGain=null,timer=null,musicOn=true,sfxOn=true,step=0;const chords=[[0,3,7,10],[0,4,7,11],[-2,2,5,9],[-5,-1,2,7]],hz=n=>440*Math.pow(2,(n-69)/12);
@@ -1747,6 +1781,7 @@ function hasSavedPracticeRoom(){
 function enterPracticeRoom(restored=false){
  if(practiceRoomActive)return;
  practiceRoomActive=true;
+ window.setPokdengTab?.("practice");
  savePracticeRoomState(true);
  $("practiceEntryPanel").hidden=true;
  $("practiceRoomPanel").hidden=false;
