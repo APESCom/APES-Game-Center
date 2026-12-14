@@ -39,7 +39,22 @@ button:disabled{opacity:.45;cursor:not-allowed}
 input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:white;padding:10px;border-radius:9px}
 .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .game{margin-top:0}
-.hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.game-screen{position:relative;border:1px solid #49637c;border-radius:14px;overflow:visible;background:#0b1725;box-shadow:0 12px 30px #0004}
+.hud{position:absolute;z-index:3;top:10px;left:10px;right:290px;display:flex;gap:7px;flex-wrap:wrap;margin:0;pointer-events:none}
+.hud .pill{background:#102338eF;border-color:#b8d4e255;backdrop-filter:blur(7px)}
+.arena{border:0;border-radius:13px 13px 0 0;box-shadow:none}
+.in-game-dock{display:grid;grid-template-columns:minmax(160px,.9fr) minmax(240px,1.3fr) minmax(180px,.8fr);align-items:center;gap:12px;padding:12px;background:linear-gradient(180deg,#15283b,#0e1b2b);border-top:1px solid #49637c;border-radius:0 0 13px 13px}
+.in-game-dock .controls{margin:0;padding:0;background:transparent;border:0;gap:12px}
+.in-game-dock .field{min-width:0}
+.in-game-dock .field input{margin-top:7px}
+.in-game-dock .move-controls{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.in-game-dock .move-count{grid-column:1/-1;text-align:center;margin:0}
+.in-game-dock .move-controls button{min-width:0;width:100%;padding:10px 7px;font-size:12px}
+.in-game-dock .game-actions{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.in-game-dock .game-actions #fire{grid-column:1/-1;min-height:44px;font-size:17px}
+.in-game-dock .game-actions button{padding:9px 8px;font-size:12px}
+.in-game-dock .status-line{grid-column:1/-1;margin:0;padding:8px 10px;font-size:12px}
+
 .pill{border:1px solid var(--line);background:#0e1a2a;border-radius:999px;padding:7px 11px;font-size:12px}
 .arena{width:100%;display:block;background:#b7d5e6;border:1px solid #49637c;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;box-shadow:inset 0 0 0 1px #ffffff25}
 .aim-hint{margin:9px 0 4px;color:#cce9ff;font-size:12px;line-height:1.55}
@@ -50,13 +65,13 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .notice{margin-top:12px;padding:11px;border-radius:10px;background:#0d1b2b;color:var(--muted);font-size:12px;line-height:1.6}
 .hidden{display:none!important}
-.settings-drawer{margin:10px 0;border:1px solid var(--line);border-radius:12px;background:#101d2e;overflow:hidden}
-.settings-drawer summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.settings-drawer{position:absolute;z-index:5;top:9px;right:10px;width:270px;margin:0;border:1px solid #9bb6ca88;border-radius:11px;background:#0d1b2bed;overflow:hidden;box-shadow:0 8px 24px #0005;backdrop-filter:blur(10px)}
+.settings-drawer summary{cursor:pointer;list-style:none;padding:9px 11px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .settings-drawer summary::-webkit-details-marker{display:none}
 .settings-drawer summary:after{content:"＋";color:var(--green);font-size:18px}
 .settings-drawer[open] summary:after{content:"−"}
-.settings-content{padding:0 14px 14px;border-top:1px solid var(--line)}
-.settings-content .modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.settings-content{padding:10px 11px 12px;border-top:1px solid var(--line);max-height:min(65vh,430px);overflow:auto}
+.settings-content .modes{grid-template-columns:1fr}
 .settings-content .mode{padding:10px}
 .settings-content .mode small{font-size:11px}
 .settings-content .profile{margin:8px 0}
@@ -68,7 +83,9 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 .game-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
 .game-actions #fire{flex:1;min-width:120px;font-size:16px}
 .status-line{margin-top:10px;padding:10px 12px;border:1px solid #30445c;border-radius:10px;background:#0d1b2b;color:#d7e6f3;font-size:13px;line-height:1.5}
-@media(max-width:620px){.settings-content .modes{grid-template-columns:1fr}.settings-grid{grid-template-columns:1fr}.hud{display:grid;grid-template-columns:1fr 1fr}.hud .pill:last-child{grid-column:1/-1}.move-controls{display:grid;grid-template-columns:1fr 1fr}.move-controls .move-count{grid-column:1/-1}.move-controls button{min-width:0;width:100%}.game-actions button{padding:11px 10px}.aim-hint{font-size:11px}}
+@media(max-width:760px){.in-game-dock{grid-template-columns:1fr 1fr;gap:10px}.in-game-dock .controls{grid-column:1/-1;grid-row:1}.in-game-dock .move-controls{grid-column:1}.in-game-dock .game-actions{grid-column:2}.in-game-dock .status-line{grid-column:1/-1}.hud{right:292px;display:flex;flex-direction:column;align-items:flex-start}.hud .pill{font-size:10px;padding:5px 8px}.settings-drawer{width:260px}.settings-content .modes{grid-template-columns:1fr}}
+@media(max-width:520px){.in-game-dock{grid-template-columns:1fr;padding:10px;gap:9px}.in-game-dock .controls{grid-column:1;grid-row:auto}.in-game-dock .move-controls,.in-game-dock .game-actions{grid-column:1}.in-game-dock .game-actions{grid-template-columns:1.3fr 1fr 1fr}.in-game-dock .game-actions #fire{grid-column:auto}.hud{right:auto;max-width:calc(100% - 170px)}.hud .pill:last-child{display:none}.settings-drawer{width:min(250px,calc(100% - 20px));right:8px;top:8px}.settings-drawer summary{font-size:11px;padding:8px}.settings-content{max-height:55vh}.arena{min-height:230px}.in-game-dock .move-controls{grid-template-columns:1fr 1fr}.in-game-dock .move-controls button{font-size:11px;padding:9px 5px}.in-game-dock .game-actions button{font-size:11px;padding:10px 6px}}
+
 .foot{margin-top:22px;color:var(--muted);font-size:12px;line-height:1.6}
 @media(max-width:780px){.panel{padding:12px}.wrap{padding:12px 8px 32px}.hero{padding:14px 0 10px}}
 @media(max-width:420px){.controls{grid-template-columns:1fr 1fr}.hud{gap:6px}.pill{font-size:11px;padding:6px 8px}}
@@ -80,6 +97,7 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 <section class="hero"><div class="eyebrow">TURN-BASED ARTILLERY • APES ONE</div><h1>APES <span style="color:var(--green)">BATTLE ARENA</span></h1><p>สร้างนักสู้ เลือกชุด แล้วประลองการกะมุมและแรงยิงในสนามธรรมชาติแบบ 2 มิติ</p></section>
 <div class="layout">
 <section class="panel game">
+<div class="game-screen">
 <div class="hud"><span class="pill" id="turnLabel">เทิร์น: ผู้เล่น 1</span><span class="pill" id="hpLabel">P1 100 HP · P2 100 HP</span><span class="pill">โหมดทดลองในเครื่อง</span></div>
 <canvas id="arena" class="arena" width="900" height="440" aria-label="สนามต่อสู้จำลอง ลากจากวงกลมหน้าแท่นยิงเพื่อเล็ง"></canvas>
 <details class="settings-drawer">
@@ -103,7 +121,8 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 <div class="notice">รูปที่เลือกจะแสดงเฉพาะในต้นแบบบนอุปกรณ์นี้ ยังไม่อัปโหลดหรือบันทึกลงบัญชี APES</div>
 </div>
 </details>
-<div class="aim-hint"><strong>วิธีเล็ง:</strong> ลากจากวงกลมหน้าแท่นยิงเพื่อกำหนดทิศทางและแรง หรือปรับแถบด้านล่าง จากนั้นกด “ยิง!”</div>
+</div>
+<div class="in-game-dock">
 <div class="controls">
 <div class="field"><label class="control-label" for="angle"><span>มุมยิง</span><b id="angleValue">0°</b></label><input id="angle" type="range" min="0" max="85" value="0"></div>
 <div class="field"><label class="control-label" for="power"><span>แรงยิง</span><b id="powerValue">0%</b></label><input id="power" type="range" min="0" max="100" value="0"></div>
@@ -111,6 +130,7 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 <div class="move-controls"><span class="move-count" id="moveCount">ก้าวที่เหลือ: 5/5</span><button class="secondary" id="moveForward" type="button">เดินหน้า 1 ก้าว</button><button class="secondary" id="moveBackward" type="button">ถอยหลัง 1 ก้าว</button></div>
 <div class="game-actions"><button class="primary" id="fire">ยิง!</button><button class="secondary" id="wind">สุ่มลม</button><button class="secondary" id="reset">เริ่มเกมใหม่</button></div>
 <div class="status-line" id="status" aria-live="polite">ผู้เล่น 1 ลองลากลูกศรจากหน้าแท่นยิงเพื่อกำหนดมุมและแรงยิง แล้วกด “ยิง!” เมื่อพร้อม</div>
+</div>
 <div class="notice">กติกาต้นแบบ: ผู้เล่น 2 คนผลัดกันเล่นบนอุปกรณ์เดียว กระสุนมีวิถีโค้งตามแรงยิงและลม ระบบออนไลน์ ห้องเชิญเพื่อน ตารางคะแนน และระบบเหรียญยังไม่เชื่อมต่อ</div>
 </section>
 </div>
