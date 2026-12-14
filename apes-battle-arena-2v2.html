@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b22"><title>APES BATTLE ARENA — SIMULTANEOUS 2v2</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1419;--panel:#14232a;--line:#31464d;--mint:#65e0ad;--red:#ff806d;--gold:#f4ca75;--muted:#a9bbc0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#31505a,#0b1419 65%);color:#f4f8f7;font:15px system-ui,Tahoma,sans-serif}
+.wrap{max-width:1250px;margin:auto;padding:16px}.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:900;letter-spacing:2px;color:var(--mint)}a{color:inherit;text-decoration:none}.back{border:1px solid var(--line);padding:9px 13px;border-radius:10px}
+.hero{padding:20px 0}.eyebrow{font-size:11px;letter-spacing:3px;color:var(--mint);font-weight:900}.hero h1{font-size:clamp(30px,5vw,50px);margin:6px 0}.hero p{color:var(--muted);margin:0;line-height:1.6}
+.hud{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:12px 0}.team{border:1px solid var(--line);border-radius:13px;padding:12px;background:#14232ad9}.team.red{text-align:right;border-color:#a7524b}.team b{display:block;font-size:14px}.hpbar{height:8px;background:#34454a;border-radius:9px;margin-top:8px;overflow:hidden}.hpbar i{display:block;height:100%;background:var(--mint);width:100%;transition:width .2s}.red .hpbar i{background:var(--red)}.versus{font-weight:1000;color:var(--gold);letter-spacing:2px}
+.screen{border:1px solid #526b6e;border-radius:16px;overflow:hidden;background:#111d20;box-shadow:0 20px 55px #0008}.arena{width:100%;height:auto;display:block;touch-action:pan-y}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:13px}.fighter{background:linear-gradient(145deg,#1a2c32,#101c21);border:1px solid var(--line);border-radius:14px;padding:14px}.fighter.red{border-color:#834b45}.fighter h3{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between}.fighter h3 span{color:var(--muted);font-size:11px}.sliders{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:7px}.field b{color:#fff}input[type=range]{width:100%;accent-color:var(--mint)}.red input{accent-color:var(--red)}button{border:0;border-radius:10px;padding:11px 15px;font-weight:900;cursor:pointer}.fire{width:100%;margin-top:12px;background:linear-gradient(120deg,#75edbd,#32b987);color:#062219;font-size:16px}.red .fire{background:linear-gradient(120deg,#ffad8f,#ed6258);color:#2b0907}.fire:active{transform:translateY(1px);filter:brightness(.9)}.actions{display:flex;gap:8px;justify-content:center;margin:14px 0}.secondary{background:#24383e;color:#eaf4f2;border:1px solid #435c62}.status{padding:12px;border:1px solid var(--line);border-radius:11px;background:#101e23;color:#d3e2e2;text-align:center;line-height:1.5}.foot{color:var(--muted);font-size:12px;line-height:1.6;margin:18px 0}
+@media(max-width:650px){.wrap{padding:10px}.controls{grid-template-columns:1fr}.hud{gap:6px}.team{padding:9px}.team b{font-size:12px}.versus{font-size:12px}.hero{padding:15px 0}.fighter{padding:12px}}
+</style></head>
+<body><main class="wrap">
+<div class="top"><a class="brand" href="game-center.html">APES GAME CENTER</a><a class="back" href="games.html">← คลังเกม</a></div>
+<header class="hero"><div class="eyebrow">REAL-TIME FREE FIRE • TEAM BATTLE</div><h1>APES <span style="color:var(--mint)">BATTLE ARENA</span></h1><p>สนามยิงพร้อมกันแบบ 2 ต่อ 2 — ไม่มีเทิร์น ไม่มีรอ ใครเล็งและยิงได้เร็วกว่าก็ชิงความได้เปรียบ</p></header>
+<section class="hud">
+<div class="team"><b>🟢 TEAM APES <span id="greenHp">200 / 200 HP</span></b><div class="hpbar"><i id="greenBar"></i></div></div><div class="versus">VS</div>
+<div class="team red"><b>🔴 TEAM RIVALS <span id="redHp">200 / 200 HP</span></b><div class="hpbar"><i id="redBar"></i></div></div>
+</section>
+<section class="screen"><canvas id="arena" class="arena" width="1200" height="570" aria-label="สนามรบ 2 ต่อ 2 แบบยิงพร้อมกัน"></canvas></section>
+<section class="controls">
+<article class="fighter"><h3>🟢 APES 1 <span id="p1hp">100 HP</span></h3><div class="sliders"><div class="field"><label>มุมยิง <b id="a1v">35°</b></label><input id="a1" type="range" min="5" max="85" value="35"></div><div class="field"><label>แรงยิง <b id="p1v">65%</b></label><input id="p1" type="range" min="15" max="100" value="65"></div></div><button class="fire" id="f1">ยิงทันที · APES 1</button></article>
+<article class="fighter"><h3>🟢 APES 2 <span id="p2hp">100 HP</span></h3><div class="sliders"><div class="field"><label>มุมยิง <b id="a2v">42°</b></label><input id="a2" type="range" min="5" max="85" value="42"></div><div class="field"><label>แรงยิง <b id="p2v">70%</b></label><input id="p2" type="range" min="15" max="100" value="70"></div></div><button class="fire" id="f2">ยิงทันที · APES 2</button></article>
+<article class="fighter red"><h3>🔴 RIVAL 1 <span id="p3hp">100 HP</span></h3><div class="sliders"><div class="field"><label>มุมยิง <b id="a3v">35°</b></label><input id="a3" type="range" min="5" max="85" value="35"></div><div class="field"><label>แรงยิง <b id="p3v">65%</b></label><input id="p3" type="range" min="15" max="100" value="65"></div></div><button class="fire" id="f3">ยิงทันที · RIVAL 1</button></article>
+<article class="fighter red"><h3>🔴 RIVAL 2 <span id="p4hp">100 HP</span></h3><div class="sliders"><div class="field"><label>มุมยิง <b id="a4v">42°</b></label><input id="a4" type="range" min="5" max="85" value="42"></div><div class="field"><label>แรงยิง <b id="p4v">70%</b></label><input id="p4" type="range" min="15" max="100" value="70"></div></div><button class="fire" id="f4">ยิงทันที · RIVAL 2</button></article>
+</section>
+<div class="actions"><button class="secondary" id="wind">เปลี่ยนทิศทางลม</button><button class="secondary" id="reset">เริ่มแมตช์ใหม่</button></div>
+<div class="status" id="status" aria-live="polite">ทุกคนพร้อมยิงได้ตลอดเวลา! กระสุนทุกลูกเคลื่อนที่พร้อมกันโดยไม่ล็อกผู้เล่นคนอื่น</div>
+<p class="foot">Playtest: local same-device 2v2 simultaneous fire. เวอร์ชันนี้เป็นสนามทดลองบนอุปกรณ์เดียว ยังไม่ใช่ระบบออนไลน์ข้ามเครื่องหรือห้องจับคู่จริง และไม่มีการใช้ Silver / Gold</p>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),c=$('arena'),ctx=c.getContext('2d');
+const W=1200,H=570,groundY=440,teams=[0,0,1,1],names=['APES 1','APES 2','RIVAL 1','RIVAL 2'];
+const xs=[120,260,940,1080],colors=['#68e0ae','#a2efc8','#ff826e','#ffc0a7'];
+let hp=[100,100,100,100],shots=[],particles=[],wind=.35,ended=false,last=performance.now(),terrain=[];
+const cfg=names.map((_,i)=>({angle:i%2?42:35,power:i%2?70:65}));
+function rand(a,b){return a+Math.random()*(b-a)}
+function yGround(x){return 438+Math.sin(x/120)*13+Math.sin(x/39)*4+Math.sin(x/260)*7}
+function makeTerrain(){terrain=[];for(let x=0;x<=W;x+=8)terrain.push({x,y:yGround(x)})}
+function pathHill(base,amp,freq,phase,color){ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W;x+=8)ctx.lineTo(x,base+Math.sin(x/freq+phase)*amp+Math.sin(x/53+phase)*amp*.12);ctx.lineTo(W,H);ctx.closePath();ctx.fillStyle=color;ctx.fill()}
+function background(){
+ const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#456e7a');sky.addColorStop(.5,'#b2b8a7');sky.addColorStop(1,'#e5bd88');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ const sun=ctx.createRadialGradient(900,90,5,900,90,180);sun.addColorStop(0,'#fff7d8cc');sun.addColorStop(1,'#fff2ce00');ctx.fillStyle=sun;ctx.fillRect(700,0,400,280);
+ ctx.fillStyle='#f6e8bd';ctx.beginPath();ctx.arc(900,90,39,0,Math.PI*2);ctx.fill();
+ pathHill(250,75,155,.2,'#657c76');pathHill(300,58,112,2.4,'#536d62');pathHill(365,33,80,1.1,'#3f5d4c');
+ // distant haze and ridgelines
+ ctx.fillStyle='#e9e0c5';ctx.globalAlpha=.16;for(let i=0;i<7;i++){ctx.beginPath();ctx.ellipse(90+i*180,305+Math.sin(i)*18,110,22,0,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+ // ground
+ ctx.beginPath();ctx.moveTo(0,H);terrain.forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(W,H);ctx.closePath();const dirt=ctx.createLinearGradient(0,groundY,0,H);dirt.addColorStop(0,'#80694c');dirt.addColorStop(.4,'#5e4a37');dirt.addColorStop(1,'#282c27');ctx.fillStyle=dirt;ctx.fill();
+ for(let i=0;i<90;i++){const x=(i*137)%W,y=yGround(x)+8+(i*19)%100;ctx.fillStyle=i%2?'#c2a27a22':'#171f1c44';ctx.fillRect(x,y,2+(i%4),1+(i%3))}
+ // rocks and scrub
+ for(let i=0;i<22;i++){const x=35+i*53,y=yGround(x);ctx.fillStyle=i%2?'#384b40':'#58604d';ctx.beginPath();ctx.ellipse(x,y-4,rand(5,13),rand(3,7),-.2,0,Math.PI*2);ctx.fill()}
+}
+function drawFighter(i){
+ const x=xs[i],y=yGround(x),team=teams[i];ctx.save();ctx.translate(x,y);
+ // shadow
+ ctx.fillStyle='#101a17aa';ctx.beginPath();ctx.ellipse(0,0,30,7,0,0,Math.PI*2);ctx.fill();
+ // boots and legs
+ ctx.fillStyle='#25342f';ctx.fillRect(-15,-24,10,23);ctx.fillRect(5,-24,10,23);
+ ctx.fillStyle='#151e1b';ctx.fillRect(-19,-5,17,6);ctx.fillRect(3,-5,18,6);
+ // armored torso
+ const g=ctx.createLinearGradient(-18,-57,18,-20);g.addColorStop(0,team?'#a55b4e':'#4c9679');g.addColorStop(1,team?'#4b3030':'#263f36');ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-18,-59,36,39,7);ctx.fill();
+ ctx.strokeStyle='#d9d4b9aa';ctx.lineWidth=2;ctx.strokeRect(-11,-52,22,18);
+ // arms
+ ctx.fillStyle='#b38d6d';ctx.fillRect(-24,-54,8,25);ctx.fillRect(16,-54,8,25);
+ // helmet/head
+ ctx.fillStyle='#c49d7d';ctx.beginPath();ctx.arc(0,-70,14,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=team?'#633b34':'#263c36';ctx.beginPath();ctx.arc(0,-76,16,Math.PI,Math.PI*2);ctx.lineTo(15,-67);ctx.lineTo(-15,-67);ctx.closePath();ctx.fill();
+ ctx.fillStyle=colors[i];ctx.fillRect(-10,-43,20,5);
+ // small pack
+ ctx.fillStyle=team?'#65443e':'#315a4a';ctx.fillRect(-23,-54,7,22);
+ ctx.restore();
+ ctx.fillStyle='#f7f7eb';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText(names[i],x,y-99);
+ ctx.fillStyle=colors[i];ctx.fillRect(x-22,y-91,44,4);
+}
+function drawProjectile(s){ctx.save();ctx.shadowColor=s.team?'#ff765c':'#71ffc1';ctx.shadowBlur=16;ctx.fillStyle=s.team?'#ff9b69':'#b5ffdd';ctx.beginPath();ctx.arc(s.x,s.y,6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s.x-s.vx*2,s.y-s.vy*2);ctx.lineTo(s.x,s.y);ctx.stroke();ctx.restore()}
+function draw(){
+ background();
+ // wind indicator
+ ctx.fillStyle='#13282dcc';ctx.beginPath();ctx.roundRect(18,16,175,38,12);ctx.fill();ctx.fillStyle='#e7f4eb';ctx.font='bold 15px system-ui';ctx.textAlign='left';ctx.fillText('WIND '+(wind>0?'→':'←')+' '+Math.abs(wind).toFixed(1),32,41);
+ // sun shafts
+ ctx.globalAlpha=.07;ctx.fillStyle='#fff3cf';ctx.beginPath();ctx.moveTo(900,90);ctx.lineTo(650,440);ctx.lineTo(850,440);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+ [0,1,2,3].forEach(drawFighter);shots.forEach(drawProjectile);
+ particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
+}
+function hud(){
+ const g=hp[0]+hp[1],r=hp[2]+hp[3];$('greenHp').textContent=g+' / 200 HP';$('redHp').textContent=r+' / 200 HP';$('greenBar').style.width=(g/2)+'%';$('redBar').style.width=(r/2)+'%';
+ hp.forEach((v,i)=>$('p'+(i+1)+'hp').textContent=v+' HP');
+}
+function fire(i){
+ if(ended||hp[i]<=0)return;
+ const a=cfg[i].angle*Math.PI/180,dir=teams[i]===0?1:-1,speed=cfg[i].power/100*12.2;
+ const x=xs[i]+dir*24,y=yGround(xs[i])-52;
+ shots.push({owner:i,team:teams[i],x,y,vx:Math.cos(a)*speed*dir,vy:-Math.sin(a)*speed,life:0});
+ $('status').textContent=names[i]+' ยิงแล้ว! ผู้เล่นคนอื่นยังเล็งและยิงต่อได้ทันที';
+}
+function burst(x,y,color){for(let n=0;n<18;n++){const a=rand(0,Math.PI*2),v=rand(1,5);particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:rand(2,5),life:rand(18,36),max:36,color})}}
+function update(dt){
+ const step=Math.min(dt/16.67,2);
+ for(let i=shots.length-1;i>=0;i--){
+  const s=shots[i];s.life+=step;s.vy+=.17*step;s.vx+=wind*.006*step;s.x+=s.vx*step;s.y+=s.vy*step;
+  const targets=hp.map((v,n)=>({v,n})).filter(o=>o.v>0&&teams[o.n]!==s.team);
+  const hit=targets.find(o=>Math.hypot(s.x-xs[o.n],s.y-(yGround(xs[o.n])-47))<27);
+  if(hit){
+   const damage=Math.round(rand(19,34));hp[hit.n]=Math.max(0,hp[hit.n]-damage);burst(s.x,s.y,s.team?'#ff936c':'#8dffbd');shots.splice(i,1);hud();
+   $('status').textContent=names[s.owner]+' โจมตี '+names[hit.n]+' สร้างความเสียหาย '+damage+' HP';continue;
+  }
+  if(s.y>=yGround(Math.max(0,Math.min(W,s.x)))||s.x<0||s.x>W||s.life>220){burst(s.x,Math.min(H-15,s.y),'#e9b36d');shots.splice(i,1)}
+ }
+ for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*step;p.y+=p.vy*step;p.vy+=.07*step;p.life-=step;if(p.life<=0)particles.splice(i,1)}
+ const green=hp[0]+hp[1],red=hp[2]+hp[3];
+ if(!ended&&(green<=0||red<=0)){ended=true;$('status').textContent=green>0?'🏆 TEAM APES ชนะ!':'🏆 TEAM RIVALS ชนะ!';document.querySelectorAll('.fire').forEach(b=>b.disabled=true)}
+}
+function loop(now){const dt=now-last;last=now;update(dt);draw();requestAnimationFrame(loop)}
+function reset(){hp=[100,100,100,100];shots=[];particles=[];ended=false;wind=rand(-1.5,1.5);document.querySelectorAll('.fire').forEach(b=>b.disabled=false);hud();$('status').textContent='เริ่มแมตช์ใหม่แล้ว! ทุกคนยิงได้พร้อมกัน ไม่มีการสลับเทิร์น';}
+for(let i=0;i<4;i++){
+ const a=$('a'+(i+1)),p=$('p'+(i+1));
+ a.addEventListener('input',()=>{cfg[i].angle=+a.value;$('a'+(i+1)+'v').textContent=a.value+'°'});
+ p.addEventListener('input',()=>{cfg[i].power=+p.value;$('p'+(i+1)+'v').textContent=p.value+'%'});
+ $('f'+(i+1)).addEventListener('click',()=>fire(i));
+}
+$('wind').addEventListener('click',()=>{wind=rand(-2.2,2.2);$('status').textContent='เปลี่ยนทิศทางลมแล้ว ทุกทีมต้องคำนวณวิถีกระสุนใหม่'});
+$('reset').addEventListener('click',reset);
+makeTerrain();hud();draw();requestAnimationFrame(loop);
+})();
+</script></body></html>
