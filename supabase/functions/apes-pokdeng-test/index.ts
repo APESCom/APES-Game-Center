@@ -40,7 +40,6 @@ async function ensureDealt(admin:any,userId:string,match:any) {
   if(result.error && !String(result.error.message).includes("already_dealt")) throw result.error;
 }
 function errorStatus(message:string) {
-  if(message.includes("insufficient_green_test_coins")) return [422,"เหรียญทดลองสีเขียวไม่พอ"];
   if(message.includes("player_already_in_test_match")) return [409,"คุณอยู่ในห้องแข่งขันอื่นแล้ว"];
   if(message.includes("not_your_test_turn")) return [409,"ยังไม่ใช่ตาของคุณ"];
   if(message.includes("test_match_not_active")) return [409,"ห้องนี้ไม่ได้อยู่ระหว่างแข่งขัน"];
@@ -88,14 +87,13 @@ Deno.serve(async(req:Request)=>{
         .eq("status","waiting").lt("created_at",cutoff).select("id");
       if(expiredError) throw expiredError;
       if(expired?.length) await admin.from("pokdeng_test_player_locks").delete().in("match_id",expired.map((m:any)=>m.id));
-      const [wallet,own,waiting]=await Promise.all([
-        admin.from("green_test_wallets").select("balance").eq("user_id",user.id).maybeSingle(),
+      const [own,waiting]=await Promise.all([
         admin.from("pokdeng_test_matches").select("*").in("status",["waiting","active","completed"])
           .or("player1_id.eq."+user.id+",player2_id.eq."+user.id).order("created_at",{ascending:false}).limit(1),
         admin.from("pokdeng_test_matches").select("id,room_tier,entry_fee,player1_id,created_at")
           .eq("status","waiting").neq("player1_id",user.id).order("created_at",{ascending:true}).limit(25)
       ]);
-      if(wallet.error||own.error||waiting.error) throw wallet.error||own.error||waiting.error;
+      if(own.error||waiting.error) throw own.error||waiting.error;
       const my=own.data?.[0]||null;
       if(my?.status==="active") await ensureDealt(admin,user.id,my);
       const ids=[...new Set([...(waiting.data||[]).map((m:any)=>m.player1_id),...(my?[my.player1_id,my.player2_id].filter(Boolean):[])])];
@@ -106,8 +104,8 @@ Deno.serve(async(req:Request)=>{
         player1_id:my.player1_id,player2_id:my.player2_id,
         player1_name:pm.get(my.player1_id)||"ผู้เล่น 1",
         player2_name:my.player2_id?(pm.get(my.player2_id)||"ผู้เล่น 2"):null}:null;
-      return json({ok:true,green_balance:wallet.data?.balance??0,my_match:ownMatch,
-        waiting_rooms:(waiting.data||[]).map((m:any)=>({...m,player1_name:pm.get(m.player1_id)||"สมาชิก"}))});
+      return json({ok:true,currency:"free",my_match:ownMatch,
+        waiting_rooms:(waiting.data||[]).map((m:any)=>({...m,entry_fee:0,player1_name:pm.get(m.player1_id)||"สมาชิก"}))});
     }
 
     if(body.action==="join_room") {
