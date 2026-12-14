@@ -259,8 +259,9 @@
   syncOtherOccupationField();
 
   const birth=$("birthDate");
-  const today=new Date();
-  birth.max=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+  // Match the UTC calendar date used by the database trigger's current_date.
+  const databaseTodayUtc=new Date().toISOString().slice(0,10);
+  birth.max=databaseTodayUtc;
   registerForm.addEventListener("submit",async event=>{
     event.preventDefault();
     if (registrationInFlight) return;
@@ -295,8 +296,7 @@
 
     const birthParts=birthDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     const birthValue=birthParts ? new Date(Date.UTC(Number(birthParts[1]),Number(birthParts[2])-1,Number(birthParts[3]))) : null;
-    const todayValue=new Date();
-    const todayUtc=Date.UTC(todayValue.getFullYear(),todayValue.getMonth(),todayValue.getDate());
+    const todayUtc=Date.parse(databaseTodayUtc+"T00:00:00Z");
     if(!birthValue ||
        birthValue.getUTCFullYear()!==Number(birthParts[1]) ||
        birthValue.getUTCMonth()!==Number(birthParts[2])-1 ||
