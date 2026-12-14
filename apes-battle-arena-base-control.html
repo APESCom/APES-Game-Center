@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#103c29"><title>APES BATTLE ARENA — BASE CONTROL</title>
+<style>
+:root{color-scheme:dark;--green:#70f0a0;--mint:#b7ffd0;--red:#ff9b9b;--panel:#09291fdc;--line:#8ce8ae66}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#071d16;color:#edfff2;font:14px Inter,system-ui,Tahoma,sans-serif}body{padding:10px}.wrap{max-width:1320px;margin:auto}.screen{position:relative;border:2px solid #8fe9ae;border-radius:15px;overflow:hidden;background:#183f2d;box-shadow:0 18px 60px #0009;isolation:isolate}.game{display:block;width:100%;height:auto;aspect-ratio:16/10;touch-action:none}.topbar{position:absolute;z-index:3;top:10px;left:12px;right:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none}.brand,.mode,.teams,.hint{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px);border-radius:9px;padding:7px 10px;pointer-events:auto}.brand{font-weight:1000;letter-spacing:1px;color:var(--green);margin-right:auto}.mode{color:#effff3;font:inherit;max-width:190px}.teams{display:flex;gap:12px;font-size:11px;font-weight:900}.team{min-width:115px}.team b{display:flex;justify-content:space-between;gap:10px}.bar{height:6px;background:#071a13;border-radius:8px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3edb83,#c5ffb5)}.team.red .bar i{background:linear-gradient(90deg,#ff7a77,#ffc0a4)}.hint{font-size:10px;color:#d7f7e1}.status{position:absolute;z-index:3;left:50%;top:62px;transform:translateX(-50%);max-width:75%;text-align:center;background:#08281edb;border:1px solid #a4efbd66;padding:6px 12px;border-radius:9px;font-size:11px;pointer-events:none}.joystick{position:absolute;z-index:4;width:126px;height:126px;border-radius:50%;border:2px solid #d6ffe0a8;background:#071c1580;box-shadow:inset 0 0 24px #b5ffd322;bottom:18px;touch-action:none;display:none}.joystick.left{left:18px}.joystick.right{right:18px}.stick{position:absolute;width:48px;height:48px;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#eaffef,#61e995 50%,#178b51);border:2px solid #dffff0;box-shadow:0 5px 14px #0008}.joylabel{position:absolute;left:50%;top:-20px;transform:translateX(-50%);font-size:9px;white-space:nowrap;color:#e7ffed;text-shadow:0 1px 4px #000}.fireTouch{position:absolute;z-index:4;right:155px;bottom:30px;width:64px;height:64px;border-radius:50%;border:2px solid #fff3c2;background:radial-gradient(circle at 35% 30%,#fff4ae,#e99b38 60%,#8d4b1d);color:#39210d;font-weight:1000;display:none;touch-action:none;box-shadow:0 4px 12px #0008}.foot{font-size:11px;color:#a9cbb5;padding:9px 3px;line-height:1.7}@media(pointer:coarse),(max-width:800px){body{padding:4px}.screen{border-radius:9px}.topbar{top:5px;left:5px;right:5px;gap:4px}.brand,.mode,.teams{padding:5px 7px;font-size:9px}.teams{gap:5px}.team{min-width:72px}.team b{font-size:8px}.hint{display:none}.status{top:52px;font-size:9px;max-width:85%;padding:4px 7px}.joystick,.fireTouch{display:block}.joystick{width:112px;height:112px;bottom:12px}.joystick.left{left:10px}.joystick.right{right:10px}.stick{width:43px;height:43px}.fireTouch{right:132px;bottom:24px;width:56px;height:56px}.foot{font-size:10px}}
+</style>
+</head>
+<body><main class="wrap">
+<section class="screen" id="screen">
+<canvas id="game" class="game" width="1200" height="750" aria-label="APES Battle Arena top-down tactical battlefield"></canvas>
+<div class="topbar">
+ <div class="brand">🟢 APES BATTLE ARENA</div>
+ <select id="mode" class="mode" aria-label="โหมดเกม"><option value="solo">1 คน + AI vs AI</option><option value="duo">2 vs 2</option><option value="trio">3 vs 3</option></select>
+ <div class="teams">
+  <div class="team"><b><span>🟢 APES</span><span id="greenScore">0</span></b><div class="bar"><i id="greenBar"></i></div></div>
+  <div class="team red"><b><span>🔴 RIVALS</span><span id="redScore">0</span></b><div class="bar"><i id="redBar"></i></div></div>
+ </div>
+ <div class="hint">WASD เดิน · เมาส์เล็ง · คลิก/Space ยิง · E ยึดฐาน</div>
+</div>
+<div class="status" id="status" aria-live="polite">ยึดฐานกลางสนามเพื่อสะสมคะแนน • ยิงโดนคู่แข่งได้คะแนนส่วนตัว</div>
+<div class="joystick left" id="moveJoy"><span class="joylabel">MOVE</span><div class="stick"></div></div>
+<div class="joystick right" id="aimJoy"><span class="joylabel">AIM</span><div class="stick"></div></div>
+<button class="fireTouch" id="touchFire">FIRE</button>
+</section>
+<p class="foot">คอมพิวเตอร์: WASD เดิน · เมาส์เล็ง · คลิกซ้ายหรือ Space ยิง · E เร่งยึดฐาน | มือถือ: จอยซ้ายเดิน · จอยขวากำหนดทิศยิง · ปุ่ม FIRE ยิง | รองรับทีมละไม่เกิน 3 คน · เล่นฟรี ไม่มี Silver / Gold</p>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d'),W=1200,H=750;
+const TEAM=['#55e4a0','#ff8b83'],NAMES=['APES 1','APES 2','APES 3','RIVAL 1','RIVAL 2','RIVAL 3'];
+const keys=new Set();let mode='solo',players=[],bullets=[],particles=[],last=performance.now(),mouse={x:850,y:375,down:false},moveVec={x:0,y:0},aimVec={x:1,y:0},touchFire=false,base={x:600,y:375,r:83,owner:-1,progress:0},elapsed=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),len=(x,y)=>Math.hypot(x,y);
+function makePlayers(){const count=mode==='solo'?3:mode==='duo'?2:3;players=[];for(let t=0;t<2;t++)for(let n=0;n<count;n++){const i=t*3+n;players.push({id:i,name:NAMES[i],team:t,x:t?830+n*35:370-n*35,y:300+n*75,hp:100,score:0,kills:0,shots:0,hit:0,angle:t?Math.PI:0,cool:0,ai:!(t===0&&n===0),speed:0,flash:0,respawn:0,seed:i*17+3})}}
+function reset(){mode=$('mode').value;makePlayers();bullets=[];particles=[];base.owner=-1;base.progress=0;elapsed=0;$('status').textContent='ยึดฐานกลางสนามเพื่อสะสมคะแนน • ยิงโดนคู่แข่งได้คะแนนส่วนตัว';updateHud()}
+function activeTeam(t){return players.filter(p=>p.team===t&&p.hp>0).length}
+function nearestEnemy(p){let best=null,d=1e9;for(const e of players)if(e.team!==p.team&&e.hp>0){const dd=(e.x-p.x)**2+(e.y-p.y)**2;if(dd<d){d=dd;best=e}}return best}
+function addBurst(x,y,color,n=12){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=1+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:2+Math.random()*3,life:18+Math.random()*20,color})}}
+function fire(p,dx,dy){if(p.hp<=0||p.cool>0)return;let l=len(dx,dy);if(l<.05){dx=Math.cos(p.angle);dy=Math.sin(p.angle);l=1}dx/=l;dy/=l;p.angle=Math.atan2(dy,dx);p.cool=13;p.shots++;bullets.push({x:p.x+dx*23,y:p.y+dy*23,vx:dx*10.5,vy:dy*10.5,team:p.team,owner:p.id,life:0});addBurst(p.x+dx*25,p.y+dy*25,'#fff4b0',4)}
+function draw(){ctx.clearRect(0,0,W,H);drawMap();drawBase();for(const b of bullets)drawBullet(b);for(const p of players)if(p.hp>0)drawPlayer(p);for(const q of particles){ctx.globalAlpha=clamp(q.life/28,0,1);ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1}
+function drawMap(){
+ const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#718b55');g.addColorStop(.48,'#466f4b');g.addColorStop(1,'#244f3c');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // soft terrain mottling
+ for(let i=0;i<250;i++){let x=(i*173+41)%W,y=(i*97+19)%H,r=4+(i%8)*3;ctx.fillStyle=i%3?'#d8e5a014':'#142f2922';ctx.beginPath();ctx.ellipse(x,y,r*1.5,r,((i%7)-3)*.2,0,Math.PI*2);ctx.fill()}
+ // curved pale road like the supplied reference
+ ctx.save();ctx.lineCap='round';ctx.strokeStyle='#c9c79a66';ctx.lineWidth=112;ctx.beginPath();ctx.moveTo(-40,610);ctx.bezierCurveTo(220,580,290,300,520,360);ctx.bezierCurveTo(770,425,850,180,1240,95);ctx.stroke();ctx.strokeStyle='#e5e1bb77';ctx.lineWidth=2;ctx.setLineDash([22,25]);ctx.beginPath();ctx.moveTo(-40,610);ctx.bezierCurveTo(220,580,290,300,520,360);ctx.bezierCurveTo(770,425,850,180,1240,95);ctx.stroke();ctx.restore();
+ // crates, containers and sandbag cover
+ const cover=[[190,220,115,58],[900,525,120,62],[560,140,86,28],[320,490,75,25],[790,585,95,28],[770,275,70,70]];
+ for(const [x,y,w,h] of cover){ctx.fillStyle='#162d2b';ctx.beginPath();ctx.roundRect(x+5,y+8,w,h,8);ctx.fill();const cg=ctx.createLinearGradient(x,y,x+w,y+h);cg.addColorStop(0,'#788c77');cg.addColorStop(.45,'#344e49');cg.addColorStop(1,'#172f2d');ctx.fillStyle=cg;ctx.beginPath();ctx.roundRect(x,y,w,h,7);ctx.fill();ctx.strokeStyle='#b7d3a377';ctx.lineWidth=2;ctx.stroke();ctx.strokeStyle='#c4d4b333';for(let k=1;k<5;k++){ctx.beginPath();ctx.moveTo(x+k*w/5,y+5);ctx.lineTo(x+k*w/5,y+h-5);ctx.stroke()}}
+ // small rocks / scrub
+ for(let i=0;i<55;i++){const x=(i*211+70)%W,y=(i*137+45)%H;ctx.fillStyle=i%2?'#c4c59a':'#263f34';ctx.beginPath();ctx.ellipse(x,y,7+i%5,4+i%4,.3,0,Math.PI*2);ctx.fill()}
+ // vignette
+ const v=ctx.createRadialGradient(600,375,170,600,375,770);v.addColorStop(0,'#06170c00');v.addColorStop(1,'#06170c70');ctx.fillStyle=v;ctx.fillRect(0,0,W,H)
+}
+function drawBase(){const pulse=1+Math.sin(elapsed*.004)*.045;ctx.save();ctx.translate(base.x,base.y);ctx.scale(pulse,pulse);ctx.fillStyle='#081b18a0';ctx.beginPath();ctx.arc(0,0,base.r+16,0,Math.PI*2);ctx.fill();ctx.strokeStyle=base.owner<0?'#fff1a8':TEAM[base.owner];ctx.lineWidth=7;ctx.setLineDash([12,8]);ctx.beginPath();ctx.arc(0,0,base.r,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#0c281edc';ctx.beginPath();ctx.arc(0,0,base.r-8,0,Math.PI*2);ctx.fill();ctx.fillStyle=base.owner<0?'#fff0b7':TEAM[base.owner];ctx.font='1000 18px system-ui';ctx.textAlign='center';ctx.fillText(base.owner<0?'BASE NEUTRAL':base.owner===0?'APES BASE':'RIVAL BASE',0,-7);ctx.font='bold 13px system-ui';ctx.fillText('CAPTURE ZONE',0,17);ctx.restore();if(base.progress>0){ctx.fillStyle='#071c16cc';ctx.fillRect(465,475,270,9);ctx.fillStyle=TEAM[base.owner===-1?0:base.owner];ctx.fillRect(465,475,270*base.progress,9)}}
+function drawPlayer(p){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.fillStyle='#08170f66';ctx.beginPath();ctx.ellipse(0,15,23,12,0,0,Math.PI*2);ctx.fill();const body=ctx.createRadialGradient(-5,-7,3,0,0,27);body.addColorStop(0,p.team?'#ffd4b8':'#d4ffe0');body.addColorStop(.45,TEAM[p.team]);body.addColorStop(1,p.team?'#7a373c':'#176b49');ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(0,0,19,23,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#eaffdf';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=p.team?'#653f38':'#254b3b';ctx.beginPath();ctx.arc(0,-5,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e5cba0';ctx.beginPath();ctx.arc(0,-7,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#172c26';ctx.fillRect(5,-5,22,8);ctx.fillStyle='#d9f9dc';ctx.fillRect(23,-4,7,6);ctx.fillStyle='#e8d6a3';ctx.beginPath();ctx.arc(-5,-16,4,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.textAlign='center';ctx.font='bold 12px system-ui';ctx.fillStyle='#061b12dd';ctx.fillText(p.name,p.x+1,p.y-36+1);ctx.fillStyle='#f1fff3';ctx.fillText(p.name,p.x,p.y-36);ctx.font='1000 13px system-ui';ctx.fillStyle=p.team?'#ffd1c8':'#baffd0';ctx.fillText('★ '+p.score,p.x,p.y-51);ctx.fillStyle='#10251c';ctx.fillRect(p.x-19,p.y-29,38,5);ctx.fillStyle=TEAM[p.team];ctx.fillRect(p.x-19,p.y-29,38*p.hp/100,5);if(p.flash>0){ctx.fillStyle='#fff8b9aa';ctx.beginPath();ctx.arc(p.x,p.y,29,0,Math.PI*2);ctx.fill()}}
+function drawBullet(b){ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.vy,b.vx));ctx.strokeStyle=b.team?'#ff9b92':'#9bffd0';ctx.lineWidth=7;ctx.globalAlpha=.22;ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(0,0);ctx.stroke();ctx.globalAlpha=1;const g=ctx.createLinearGradient(-7,-4,9,4);g.addColorStop(0,'#fff8d2');g.addColorStop(.35,b.team?'#ff9d79':'#adffcf');g.addColorStop(1,'#4c6b55');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,10,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(3,-2,3,4);ctx.restore()}
+function update(dt){const s=Math.min(dt/16.67,2),speed=3.4;elapsed+=dt;
+ for(const p of players){p.cool=Math.max(0,p.cool-s);p.flash=Math.max(0,p.flash-s);if(p.hp<=0)continue;let dx=0,dy=0,aimX=Math.cos(p.angle),aimY=Math.sin(p.angle);
+ if(!p.ai){if(p.id===0){dx=(keys.has('d')?1:0)-(keys.has('a')?1:0)+moveVec.x;dy=(keys.has('s')?1:0)-(keys.has('w')?1:0)+moveVec.y;if(mouse.down||keys.has(' '))fire(p,mouse.x-p.x,mouse.y-p.y);if(Math.abs(aimVec.x)+Math.abs(aimVec.y)>.1){aimX=aimVec.x;aimY=aimVec.y}else{aimX=mouse.x-p.x;aimY=mouse.y-p.y}}}
+ else{const e=nearestEnemy(p);if(e){const ex=e.x-p.x,ey=e.y-p.y,d=len(ex,ey)||1;aimX=ex/d;aimY=ey/d;if(d>220){dx=ex/d;dy=ey/d}else if(d<135){dx=-ex/d;dy=-ey/d}if(p.cool<=0&&d<690&&Math.random()<.10*s)fire(p,aimX,aimY)}}
+ const l=len(dx,dy);if(l>1){dx/=l;dy/=l}p.x=clamp(p.x+dx*speed*s,35,W-35);p.y=clamp(p.y+dy*speed*s,80,H-35);p.angle=Math.atan2(aimY,aimX);
+ }
+ // Capture requires presence and uncontested control. A single active member can start progress; more members speed it up.
+ const inside=players.filter(p=>p.hp>0&&len(p.x-base.x,p.y-base.y)<base.r-8),a=inside.filter(p=>p.team===0),b=inside.filter(p=>p.team===1);
+ if(a.length&&b.length){$('status').textContent='ฐานกำลังถูกแย่งชิง! กำจัดฝ่ายตรงข้ามเพื่อยึดพื้นที่';}
+ else if(a.length||b.length){const t=a.length?0:1; if(base.owner!==t){base.progress+=dt*(a.length||b.length)*.00018;if(base.progress>=1){base.owner=t;base.progress=0;$('status').textContent=(t?'RIVALS':'APES')+' ยึดฐานได้แล้ว!'}}else base.progress=0;}
+ if(base.owner>=0&&inside.some(p=>p.team===base.owner)){$('score'+(base.owner===0?'A':'B'));if(Math.floor(elapsed/1000)%1===0&&Math.floor(elapsed/1000)!==Math.floor((elapsed-dt)/1000)){players.filter(p=>p.team===base.owner&&p.hp>0&&len(p.x-base.x,p.y-base.y)<base.r).forEach(p=>p.score+=1)}}
+ for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.x+=b.vx*s;b.y+=b.vy*s;b.life+=s;const hit=players.find(p=>p.hp>0&&p.team!==b.team&&p.id!==b.owner&&len(p.x-b.x,p.y-b.y)<19);if(hit){hit.hp=Math.max(0,hit.hp-18);hit.flash=5;const owner=players[b.owner];owner.score+=10;owner.hit++;addBurst(b.x,b.y,b.team?'#ffad9e':'#baffd4',16);$('status').textContent=owner.name+' ยิงโดน '+hit.name+' • +10 คะแนน';bullets.splice(i,1);continue}if(b.x<0||b.x>W||b.y<0||b.y>H||b.life>100){bullets.splice(i,1)}}
+ for(let i=particles.length-1;i>=0;i--){const q=particles[i];q.x+=q.vx*s;q.y+=q.vy*s;q.life-=s;if(q.life<=0)particles.splice(i,1)}
+ updateHud();
+}
+function updateHud(){const a=players.filter(p=>p.team===0),b=players.filter(p=>p.team===1);$('greenScore').textContent=a.reduce((v,p)=>v+p.score,0);$('redScore').textContent=b.reduce((v,p)=>v+p.score,0);$('greenBar').style.width=(a.reduce((v,p)=>v+p.hp,0)/(a.length*100)*100)+'%';$('redBar').style.width=(b.reduce((v,p)=>v+p.hp,0)/(b.length*100)*100)+'%'}
+function loop(now){const dt=Math.min(40,now-last);last=now;update(dt);draw();requestAnimationFrame(loop)}
+function setupJoy(id,onMove){const el=$(id),knob=el.querySelector('.stick');let pointer=null;function move(e){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=r.width*.34,l=len(dx,dy),k=l>max?max/l:1,x=dx*k,y=dy*k;knob.style.left='calc(50% + '+x+'px)';knob.style.top='calc(50% + '+y+'px)';onMove(x/max,y/max)}function end(){pointer=null;knob.style.left='50%';knob.style.top='50%';onMove(0,0)}el.addEventListener('pointerdown',e=>{e.preventDefault();pointer=e.pointerId;el.setPointerCapture(pointer);move(e)});el.addEventListener('pointermove',e=>{if(e.pointerId===pointer)move(e)});el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
+setupJoy('moveJoy',(x,y)=>{moveVec={x,y}});setupJoy('aimJoy',(x,y)=>{aimVec={x,y}});
+$('touchFire').addEventListener('pointerdown',e=>{e.preventDefault();touchFire=true;const p=players[0];if(p)fire(p,aimVec.x,aimVec.y)});$('touchFire').addEventListener('pointerup',()=>touchFire=false);$('touchFire').addEventListener('pointercancel',()=>touchFire=false);
+canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*W;mouse.y=(e.clientY-r.top)/r.height*H});canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){mouse.down=true;canvas.setPointerCapture(e.pointerId)}});canvas.addEventListener('pointerup',()=>mouse.down=false);canvas.addEventListener('pointercancel',()=>mouse.down=false);
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['w','a','s','d',' ','e'].includes(k))e.preventDefault();keys.add(k);if(k==='e'){const p=players[0];if(p&&len(p.x-base.x,p.y-base.y)<base.r+25)base.progress=Math.min(1,base.progress+.08)}});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{keys.clear();mouse.down=false;moveVec={x:0,y:0};aimVec={x:0,y:0}});
+$('mode').addEventListener('change',reset);reset();requestAnimationFrame(loop);
+})();
+</script></body></html>
