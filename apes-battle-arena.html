@@ -83,8 +83,8 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 <canvas id="arena" class="arena" width="900" height="440" aria-label="สนามต่อสู้จำลอง ลากจากวงกลมหน้าแท่นยิงเพื่อเล็ง"></canvas>
 <div class="aim-hint"><strong>วิธีเล็ง:</strong> แตะหรือคลิกที่วงกลมหน้าแท่นยิง แล้วลากลูกศรไปยังทิศทางเป้าหมาย ระยะลากกำหนดแรงยิง ปล่อยนิ้วเพื่อล็อกทิศทาง จากนั้นกด “ยิง!”</div>
 <div class="controls">
-<div class="field"><label for="angle">ปรับมุมละเอียด: <b id="angleValue">45°</b></label><input id="angle" type="range" min="5" max="85" value="45"></div>
-<div class="field"><label for="power">ปรับแรงยิง: <b id="powerValue">65%</b></label><input id="power" type="range" min="20" max="100" value="65"></div>
+<div class="field"><label for="angle">ปรับมุมละเอียด: <b id="angleValue">45°</b></label><input id="angle" type="range" min="0" max="85" value="0"></div>
+<div class="field"><label for="power">ปรับแรงยิง: <b id="powerValue">65%</b></label><input id="power" type="range" min="0" max="100" value="0"></div>
 </div>
 <div class="move-controls"><span class="move-count" id="moveCount">ก้าวที่เหลือ: 5/5</span><button class="secondary" id="moveForward" type="button">เดินหน้า 1 ก้าว</button><button class="secondary" id="moveBackward" type="button">ถอยหลัง 1 ก้าว</button></div>
 <div class="actions"><button class="primary" id="fire">ยิง!</button><button class="secondary" id="reset">เริ่มเกมใหม่</button><button class="secondary" id="wind">สุ่มลม</button></div>
@@ -99,12 +99,12 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 const $=id=>document.getElementById(id),canvas=$('arena'),ctx=canvas.getContext('2d');
 let hp=[100,100],turn=0,wind=0,ended=false,shot=null,shotTimer=null,blast=null,blastTimer=null,dragging=false,activePointer=null,faceUrl=null,terrain=[],stakes=[],reaction=null,reactionFrame=null;
 const fighterX=[105,795],MAX_MOVE_STEPS=5,STEP_PIXELS=12;let moveUsed=0;
-let aim={angle:45,power:65};
+let aim={angle:0,power:0};
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 function ground(x){return 328+Math.sin(x/95)*17+Math.sin(x/43)*6+Math.sin(x/180)*5}
 function buildTerrain(){terrain=[];for(let x=0;x<=900;x+=5)terrain.push({x,y:ground(x)})}
 function resetStakes(){
- const centers=[285,405,525,645].sort(()=>Math.random()-.5).slice(0,3).sort((a,b)=>a-b);
+ const centers=[245,325,405,485,565,645,725].sort(()=>Math.random()-.5).slice(0,5).sort((a,b)=>a-b);
  stakes=centers.map(x=>({x:x+Math.round((Math.random()-.5)*34),height:72+Math.round(Math.random()*30),hits:0,maxHits:2}));
 }
 function drawStakes(){
@@ -319,8 +319,8 @@ function updateHud(){const locked=ended||!!shot||isReactionActive();$('hpLabel')
 function canvasPoint(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
 function setAimFromPoint(p){
  const o=launchOrigin(),dir=turn===0?1:-1,dx=Math.max(2,(p.x-o.x)*dir),dy=o.y-p.y;
- aim.angle=clamp(Math.atan2(Math.max(0,dy),dx)*180/Math.PI,5,85);
- const distance=Math.hypot(dx,dy);aim.power=clamp(20+Math.max(0,distance-22)*.52,20,100);
+ aim.angle=clamp(Math.atan2(Math.max(0,dy),dx)*180/Math.PI,0,85);
+ const distance=Math.hypot(dx,dy);aim.power=clamp(Math.max(0,distance-22)*.52,0,100);
  syncAimInputs();draw();
 }
 function pointerDown(e){
@@ -376,11 +376,11 @@ function finishShot(hit){
  if(knockout){ended=true;$('status').textContent='ผู้เล่น '+(turn+1)+' ชนะ! ผู้เล่น '+(target+1)+' ล้มหมดสภาพ! กดเริ่มเกมใหม่เพื่อเล่นอีกครั้ง'}
  else{$('status').textContent=(hit?'ยิงโดนเป้าหมาย! ':'กระสุนตก! ')+(damage?'สร้างความเสียหาย '+damage+' HP · ':'')+'ผู้เล่น '+(turn+1)+' จบเทิร์น — ถึงตาผู้เล่น '+(target+1);turn=target;moveUsed=0}
  // Reset angle and power after every resolved shot; keep HP and fighter positions.
- aim={angle:45,power:65};syncAimInputs();
+ aim={angle:0,power:0};syncAimInputs();
  if(damage>0)startHitReaction(target,knockout);
  updateHud();draw();if(blastTimer)clearTimeout(blastTimer);blastTimer=setTimeout(()=>{blast=null;blastTimer=null;draw()},540);
 }
-function reset(){if(shotTimer){clearInterval(shotTimer);shotTimer=null}if(blastTimer){clearTimeout(blastTimer);blastTimer=null}if(reactionFrame){cancelAnimationFrame(reactionFrame);reactionFrame=null}reaction=null;hp=[100,100];turn=0;wind=0;shot=null;blast=null;dragging=false;ended=false;fighterX[0]=105;fighterX[1]=795;moveUsed=0;resetStakes();aim={angle:45,power:65};syncAimInputs();$('status').textContent='เริ่มเกมใหม่แล้ว ผู้เล่น 1 เริ่มก่อน ลากลูกศรเพื่อเล็ง';updateHud();draw()}
+function reset(){if(shotTimer){clearInterval(shotTimer);shotTimer=null}if(blastTimer){clearTimeout(blastTimer);blastTimer=null}if(reactionFrame){cancelAnimationFrame(reactionFrame);reactionFrame=null}reaction=null;hp=[100,100];turn=0;wind=0;shot=null;blast=null;dragging=false;ended=false;fighterX[0]=105;fighterX[1]=795;moveUsed=0;resetStakes();aim={angle:0,power:0};syncAimInputs();$('status').textContent='เริ่มเกมใหม่แล้ว ผู้เล่น 1 เริ่มก่อน ลากลูกศรเพื่อเล็ง';updateHud();draw()}
 $('fire').addEventListener('click',fire);$('reset').addEventListener('click',reset);
 $('moveForward').addEventListener('click',()=>moveFighter('forward'));$('moveBackward').addEventListener('click',()=>moveFighter('backward'));
 $('wind').addEventListener('click',()=>{wind=(Math.random()-.5)*5;$('status').textContent='เปลี่ยนทิศทางลมแล้ว คาดคะเนทิศทางและระยะด้วยตัวเองก่อนยิง';draw()});
