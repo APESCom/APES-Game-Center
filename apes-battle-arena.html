@@ -142,7 +142,14 @@ function drawFighter(x,y,n){
  ctx.fillStyle='#f1c8a5';ctx.beginPath();ctx.arc(0,-39,13,0,Math.PI*2);ctx.fill();
  ctx.fillStyle=n===0?'#1f4b3b':'#35485f';ctx.beginPath();ctx.arc(0,-43,14,Math.PI,Math.PI*2);ctx.lineTo(13,-40);ctx.lineTo(-13,-40);ctx.closePath();ctx.fill();
  ctx.fillStyle='#26394c';ctx.beginPath();ctx.arc(5,-39,1.5,0,Math.PI*2);ctx.fill();
+ if(n===turn&&!ended){ctx.strokeStyle='#fff2ae';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-39,19,0,Math.PI*2);ctx.stroke()}
  ctx.restore();
+}
+function drawLauncher(){
+ const o=launchOrigin();ctx.save();ctx.translate(o.x,o.y);
+ ctx.strokeStyle='#68482f';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-10,20);ctx.lineTo(0,2);ctx.lineTo(10,20);ctx.stroke();
+ ctx.strokeStyle='#c8995e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-13,20);ctx.lineTo(13,20);ctx.stroke();
+ ctx.fillStyle='#d9b77b';ctx.beginPath();ctx.arc(0,3,5,0,Math.PI*2);ctx.fill();ctx.restore();
 }
 function trajectoryPoints(){
  const o=launchOrigin(),dir=turn===0?1:-1,rad=aim.angle*Math.PI/180,speed=aim.power/100*13;
@@ -173,7 +180,7 @@ function drawExplosion(){
 }
 function draw(){
  ctx.clearRect(0,0,900,440);drawBackground();
- drawFighter(105,ground(105)-18,0);drawFighter(795,ground(795)-18,1);
+ drawFighter(105,ground(105)-18,0);drawFighter(795,ground(795)-18,1);drawLauncher();
  if(!shot&&!ended)drawAim();
  if(shot){ctx.save();ctx.fillStyle='#ff6b35';ctx.shadowColor='#ff9d49';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(shot.x,shot.y,7,0,Math.PI*2);ctx.fill();ctx.restore();ctx.strokeStyle='#fff9';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(shot.x-shot.vx*1.6,shot.y-shot.vy*1.6);ctx.lineTo(shot.x,shot.y);ctx.stroke()}
  drawWind();drawExplosion();
