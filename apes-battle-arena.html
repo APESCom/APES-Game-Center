@@ -139,7 +139,7 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('arena'),ctx=canvas.getContext('2d');
-let hp=[100,100],turn=0,wind=0,ended=false,shot=null,shotTimer=null,blast=null,blastTimer=null,dragging=false,activePointer=null,faceUrl=null,faceImage=null,terrain=[],stakes=[],reaction=null,reactionFrame=null;
+let hp=[100,100],turn=0,wind=0,ended=false,shot=null,shotTimer=null,blast=null,blastTimer=null,dragging=false,activePointer=null,faceUrl=null,faceImage=null,faceSelection=0,terrain=[],stakes=[],reaction=null,reactionFrame=null;
 const fighterX=[105,795],MAX_MOVE_STEPS=5,STEP_PIXELS=12;let moveUsed=0;
 let aim={angle:0,power:0};
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -436,15 +436,17 @@ $('color').addEventListener('change',draw);$('outfit').addEventListener('change'
 $('avatarFile').addEventListener('change',e=>{
  const f=e.target.files&&e.target.files[0];if(!f)return;
  if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>2*1024*1024){$('status').textContent='กรุณาเลือกรูป PNG, JPG หรือ WebP ขนาดไม่เกิน 2 MB';e.target.value='';return}
- const nextUrl=URL.createObjectURL(f);
+ const selection=++faceSelection,nextUrl=URL.createObjectURL(f);
  const img=new Image();img.alt='รูปนักสู้';
  img.onload=()=>{
-  if(faceUrl&&faceUrl!==nextUrl)URL.revokeObjectURL(faceUrl);
+  if(selection!==faceSelection){URL.revokeObjectURL(nextUrl);return}
+  if(faceUrl)URL.revokeObjectURL(faceUrl);
   faceUrl=nextUrl;faceImage=img;$('avatarPreview').replaceChildren(img);
   $('status').textContent='อัปเดตรูปนักสู้แล้ว รูปจะแสดงเฉพาะบนอุปกรณ์นี้';draw();
  };
  img.onerror=()=>{
   URL.revokeObjectURL(nextUrl);
+  if(selection!==faceSelection)return;
   $('status').textContent='เปิดรูปนี้ไม่ได้ กรุณาเลือกไฟล์ภาพใหม่';
   e.target.value='';
  };
