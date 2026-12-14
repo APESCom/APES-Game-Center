@@ -10,12 +10,12 @@
   --apes-season-accent-2: #b83f4a;
   --apes-season-border: rgba(225,188,103,.27);
   --apes-season-glow: rgba(51,131,81,.2);
-  --apes-season-button: linear-gradient(135deg,#e6c474,#a96a28);
+  --apes-season-button: linear-gradient(135deg,#9cffba,#27dd75);
   --bg: var(--apes-season-bg);
   --panel: var(--apes-season-panel);
   --panel2: var(--apes-season-panel-raised);
-  --green: #79d69a;
-  --green2: #287b4c;
+  --green: #63ff91;
+  --green2: #20d86b;
   --gold: var(--apes-season-accent);
   --text: var(--apes-season-text);
   --muted: var(--apes-season-muted);
@@ -34,12 +34,12 @@
   --apes-season-accent-2: #7daed0;
   --apes-season-border: rgba(169,216,242,.27);
   --apes-season-glow: rgba(91,157,198,.2);
-  --apes-season-button: linear-gradient(135deg,#d9f2ff,#7eb8d9);
+  --apes-season-button: linear-gradient(135deg,#9cffba,#27dd75);
   --bg: var(--apes-season-bg);
   --panel: var(--apes-season-panel);
   --panel2: var(--apes-season-panel-raised);
-  --green: #9adcf5;
-  --green2: #477f9e;
+  --green: #63ff91;
+  --green2: #20d86b;
   --gold: #d6ecf8;
   --text: var(--apes-season-text);
   --muted: var(--apes-season-muted);
@@ -58,12 +58,12 @@
   --apes-season-accent-2: #c6d0df;
   --apes-season-border: rgba(214,190,135,.29);
   --apes-season-glow: rgba(185,157,93,.2);
-  --apes-season-button: linear-gradient(135deg,#f0cf82,#a9b6c9);
+  --apes-season-button: linear-gradient(135deg,#9cffba,#27dd75);
   --bg: var(--apes-season-bg);
   --panel: var(--apes-season-panel);
   --panel2: var(--apes-season-panel-raised);
-  --green: #e3c47e;
-  --green2: #9c8654;
+  --green: #63ff91;
+  --green2: #20d86b;
   --gold: #f0cf82;
   --text: var(--apes-season-text);
   --muted: var(--apes-season-muted);
@@ -137,11 +137,11 @@ body[data-apes-season] .ad-label,
 body[data-apes-season] .text-link,
 body[data-apes-season] .outline-link,
 body[data-apes-season] .market-brand {
-  color: var(--apes-season-accent) !important;
+  color: var(--green) !important;
 }
 
 body[data-apes-season] .brand-word span {
-  color: var(--apes-season-accent-2) !important;
+  color: var(--green2) !important;
 }
 
 body[data-apes-season] .welcome-strip {
@@ -166,14 +166,14 @@ body[data-apes-season] .btn:not(.secondary),
 body[data-apes-season] button.primary,
 body[data-apes-season] a.primary {
   background: var(--apes-season-button) !important;
-  border-color: var(--apes-season-accent) !important;
+  border-color: var(--green) !important;
   color: #172018 !important;
 }
 
 body[data-apes-season] .market-tabs .market-tab[aria-pressed="true"],
 body[data-apes-season] .section-tab.active {
   background: var(--apes-season-button) !important;
-  border-color: var(--apes-season-accent) !important;
+  border-color: var(--green) !important;
   color: #172018 !important;
 }
 

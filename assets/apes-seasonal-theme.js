@@ -5,11 +5,11 @@
 (function () {
   "use strict";
   const STYLE_ID = "apes-seasonal-theme-link";
-  const DEFAULT_THEME_COLOR = (document.querySelector('meta[name="theme-color"]') || {}).content || "#092016";
+  const DEFAULT_THEME_COLOR = (document.querySelector('meta[name="theme-color"]') || {}).content || "#064322";
   const SEASONS = {
-    christmas: { themeColor: "#0b1b12", realmThemeColor: "#171108" },
-    winter: { themeColor: "#0b1b2b", realmThemeColor: "#102337" },
-    newyear: { themeColor: "#11172a", realmThemeColor: "#151e31" }
+    christmas: { themeColor: "#064322", realmThemeColor: "#171108" },
+    winter: { themeColor: "#064322", realmThemeColor: "#102337" },
+    newyear: { themeColor: "#064322", realmThemeColor: "#151e31" }
   };
 
   function isHiddenRealm() {
@@ -42,7 +42,7 @@
     const link = document.createElement("link");
     link.id = STYLE_ID;
     link.rel = "stylesheet";
-    link.href = "assets/apes-seasonal-theme.css?v=4";
+    link.href = "assets/apes-seasonal-theme.css?v=5";
     document.head.appendChild(link);
   }
 

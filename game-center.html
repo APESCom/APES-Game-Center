@@ -4,21 +4,21 @@
 <meta charset="UTF-8">
 <link rel="icon" href="assets/apes-favicon.svg?v=1" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101827">
+<meta name="theme-color" content="#064322">
 <meta name="description" content="APES GAME CENTER — ศูนย์รวมเกมออนไลน์ และสินค้าไอทีจาก APES COMPUTER">
 <title>APES GAME CENTER</title>
 <link rel="stylesheet" href="assets/apes-insignia.css?v=12">
 
 <style>
 :root {
-  --bg: #101827;
-  --panel: #1b293b;
-  --panel-2: #142235;
-  --green: #35d07f;
-  --green-dark: #092015;
+  --bg: #0a1e13;
+  --panel: #153823;
+  --panel-2: #102b1b;
+  --green: #63ff91;
+  --green-dark: #052d17;
   --white: #f4f7fb;
   --muted: #a7b3c4;
-  --line: #2b3b50;
+  --line: #2a5d3d;
   --radius: 16px;
 }
 * { box-sizing: border-box; }
@@ -38,8 +38,8 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #0b1220;
-  border-bottom: 1px solid #29364a;
+  background: #081a10;
+  border-bottom: 1px solid #245039;
   flex-wrap: wrap;
   gap: 14px;
   position: sticky;
@@ -98,7 +98,7 @@ nav a:hover, nav a:focus-visible { color: var(--green); }
 
 .hero {
   padding: 65px 7%;
-  background: linear-gradient(120deg,#172a40,#101827 70%);
+  background: linear-gradient(120deg,#173b28,#0a1e13 70%);
   text-align: center;
 }
 .hero h1 { font-size: clamp(30px,5vw,55px); margin: 0 0 15px; }
@@ -162,7 +162,7 @@ nav a:hover, nav a:focus-visible { color: var(--green); }
 .shop-carousel {
   position: relative;
   overflow: hidden;
-  border: 1px solid #30425a;
+  border: 1px solid #2b573b;
   border-radius: 18px;
   background: #0c1524;
   box-shadow: 0 16px 40px rgba(0,0,0,.18);
@@ -189,22 +189,22 @@ nav a:hover, nav a:focus-visible { color: var(--green); }
   padding: clamp(22px,4vw,42px);
   background:
     radial-gradient(circle at 18% 25%, rgba(53,208,127,.12), transparent 34%),
-    linear-gradient(115deg,#172a40,#101827 72%);
+    linear-gradient(115deg,#173b28,#0a1e13 72%);
 }
 .shop-slide:nth-child(2) {
   background:
     radial-gradient(circle at 80% 20%, rgba(77,147,255,.15), transparent 34%),
-    linear-gradient(115deg,#1b2a43,#101827 72%);
+    linear-gradient(115deg,#1b2a43,#0a1e13 72%);
 }
 .shop-slide:nth-child(3) {
   background:
     radial-gradient(circle at 20% 80%, rgba(255,167,84,.12), transparent 35%),
-    linear-gradient(115deg,#29253a,#101827 72%);
+    linear-gradient(115deg,#29253a,#0a1e13 72%);
 }
 .ad-rental-slide {
   background:
     radial-gradient(circle at 82% 18%, rgba(53,208,127,.18), transparent 36%),
-    linear-gradient(115deg,#102b3b,#101827 72%);
+    linear-gradient(115deg,#102b3b,#0a1e13 72%);
 }
 .ad-rental-visual {
   width: 100%;
@@ -271,7 +271,7 @@ nav a:hover, nav a:focus-visible { color: var(--green); }
   width: 34px;
   height: 34px;
   border: 1px solid #3b4c61;
-  background: #18263a;
+  background: #173924;
   color: white;
   border-radius: 50%;
   cursor: pointer;
@@ -329,7 +329,7 @@ footer {
   text-align: center;
   padding: 25px;
   color: var(--muted);
-  background: #0b1220;
+  background: #081a10;
   font-size: 13px;
 }
 .footer-brand { color: var(--green); font-weight: 800; }
@@ -350,7 +350,7 @@ footer {
 }
 .game-controls {display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 .game-controls button {
-  padding:11px 20px;border:1px solid #40566e;border-radius:10px;background:#1b2b40;color:#f4f7fb;
+  padding:11px 20px;border:1px solid #40566e;border-radius:10px;background:#183b28;color:#f4f7fb;
   cursor:pointer;font-weight:bold;transition:transform .18s,border-color .18s,background .18s;
 }
 .game-controls button:first-child {background:linear-gradient(135deg,#4ae394,#24b96d);color:#082317;border-color:#55e9a0}
@@ -369,7 +369,7 @@ footer {
   display: grid;
   grid-template-columns: .82fr 1.18fr;
   overflow: hidden;
-  border: 1px solid #30425a;
+  border: 1px solid #2b573b;
   border-radius: 18px;
   background: var(--panel);
   box-shadow: 0 14px 34px rgba(0,0,0,.16);
@@ -378,7 +378,7 @@ footer {
   padding: clamp(22px,4vw,34px);
   background:
     radial-gradient(circle at 15% 20%,rgba(53,208,127,.16),transparent 38%),
-    linear-gradient(145deg,#172a40,#101827);
+    linear-gradient(145deg,#173b28,#0a1e13);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -394,7 +394,7 @@ footer {
 .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
 .auth-tab {
   border: 1px solid #3b4c61;
-  background: #142235;
+  background: #102b1b;
   color: var(--muted);
   padding: 9px 15px;
   border-radius: 9px;
@@ -453,7 +453,7 @@ footer {
   justify-content: space-between;
   gap: 12px;
   border: 1px solid #3b4c61;
-  background: #142235;
+  background: #102b1b;
   border-radius: 12px;
   padding: 15px;
 }
@@ -464,7 +464,7 @@ footer {
 .member-loading { color: var(--muted); font-size: 13px; }
 .ranking-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
 .ranking-head h3 { margin:0; }
-.ranking-refresh { border:1px solid #40536b; background:#142235; color:var(--white); border-radius:8px; padding:9px 13px; cursor:pointer; font-weight:700; }
+.ranking-refresh { border:1px solid #40536b; background:#102b1b; color:var(--white); border-radius:8px; padding:9px 13px; cursor:pointer; font-weight:700; }
 .ranking-refresh:hover { border-color:var(--green); color:var(--green); }
 .ranking-status { color:var(--muted); font-size:12px; line-height:1.6; min-height:18px; }
 .ranking-wrap { overflow-x:auto; }
@@ -479,13 +479,13 @@ footer {
 .coin-section-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .coin-section-head h4, .coin-subpanel h4 { margin:0 0 5px; color:#eaf5ff; }
 .coin-section-head p, .coin-subpanel p { margin:0; color:var(--muted); font-size:12px; line-height:1.6; }
-.coin-refresh { border:1px solid #40536b; background:#142235; color:var(--white); border-radius:8px; padding:8px 12px; cursor:pointer; font-weight:700; }
+.coin-refresh { border:1px solid #40536b; background:#102b1b; color:var(--white); border-radius:8px; padding:8px 12px; cursor:pointer; font-weight:700; }
 .coin-buckets { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
-.coin-bucket { min-width:0; padding:12px; border:1px solid #31465d; border-radius:11px; background:#142235; }
+.coin-bucket { min-width:0; padding:12px; border:1px solid #31465d; border-radius:11px; background:#102b1b; }
 .coin-bucket small { display:block; color:var(--muted); font-size:10px; line-height:1.4; }
 .coin-bucket strong { display:block; margin-top:7px; color:var(--green); font-size:19px; overflow-wrap:anywhere; }
 .coin-subpanels { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-.coin-subpanel { min-width:0; padding:14px; border:1px solid #31465d; border-radius:11px; background:#142235; }
+.coin-subpanel { min-width:0; padding:14px; border:1px solid #31465d; border-radius:11px; background:#102b1b; }
 .coin-status-note { margin-top:10px !important; color:#ffd27d !important; }
 .coin-empty { padding:12px; border:1px dashed #40536b; border-radius:9px; color:var(--muted); font-size:12px; line-height:1.6; margin-top:10px; }
 .coin-history-list { display:grid; gap:7px; margin-top:10px; }
@@ -658,14 +658,14 @@ footer {
 
 /* APES GAME LOBBY — game-launcher layout */
 :root{--lobby-top:68px;--lobby-left:150px;--lobby-right:220px}
-body{padding-top:var(--lobby-top);background:radial-gradient(ellipse at 50% -15%,#1b3a4a 0%,#101827 48%,#080e18 100%);min-height:100vh}
+body{padding-top:var(--lobby-top);background:radial-gradient(ellipse at 50% -15%,#1b3a4a 0%,#0a1e13 48%,#080e18 100%);min-height:100vh}
 body>header,body>.hero{display:none!important}
 #apesLobbyTop{position:fixed;z-index:100;inset:0 0 auto;height:var(--lobby-top);display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 20px;background:rgba(7,13,23,.96);border-bottom:1px solid #2b4054;box-shadow:0 8px 26px #0005;backdrop-filter:blur(14px)}
 .lobby-brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:1000;letter-spacing:1px;color:#53e69a;font-size:18px;white-space:nowrap}
 .lobby-brand img{display:block;width:42px;height:42px;object-fit:contain;flex:0 0 42px}
 .lobby-brand small{display:block;color:#8fa3b8;font-size:9px;letter-spacing:2px}
 .lobby-top-actions{display:flex;align-items:center;gap:9px;min-width:0}
-.lobby-chip{display:flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #31465d;border-radius:10px;background:#142235;color:#eaf2fa;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
+.lobby-chip{display:flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #31465d;border-radius:10px;background:#102b1b;color:#eaf2fa;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
 .lobby-chip.gold{color:#ffd56a;border-color:#755c28;background:#2a2415}
 .lobby-chip.silver{color:#c8d5e3}
 .lobby-chip.login{color:#8ff0b8;border-color:#2b7852}
@@ -736,14 +736,14 @@ footer{margin-left:var(--lobby-left);margin-right:var(--lobby-right);background:
 
 #goldPurchaseOverlay[hidden]{display:none!important}
 #goldPurchaseOverlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(2,8,16,.72);backdrop-filter:blur(5px)}
-#goldPurchaseDialog{position:relative;width:min(380px,calc(100vw - 24px));height:min(590px,84vh);min-height:420px;border:1px solid #8b7135;border-radius:16px;overflow:hidden;background:#0b1220;box-shadow:0 20px 65px #000b}
-#goldPurchaseFrame{display:block;width:100%;height:100%;border:0;background:#0b1220}
+#goldPurchaseDialog{position:relative;width:min(380px,calc(100vw - 24px));height:min(590px,84vh);min-height:420px;border:1px solid #8b7135;border-radius:16px;overflow:hidden;background:#081a10;box-shadow:0 20px 65px #000b}
+#goldPurchaseFrame{display:block;width:100%;height:100%;border:0;background:#081a10}
 #closeGoldPurchaseOverlay{position:absolute;right:7px;top:7px;z-index:2;width:30px;height:30px;border:1px solid #64748b;border-radius:50%;background:#18283b;color:white;font-size:21px;line-height:1;cursor:pointer;box-shadow:0 2px 8px #0008}
 @media(max-width:480px){#goldPurchaseOverlay{padding:8px}#goldPurchaseDialog{width:min(360px,calc(100vw - 20px));height:min(560px,82vh);min-height:400px;border-radius:13px}}
 
 /* APES shared button identity: green primary, deep-green secondary */
-:root{--apes-button-primary:linear-gradient(135deg,#69efa7,#24bc73);--apes-button-secondary:linear-gradient(145deg,#153b28,#0b2418);--apes-button-border:rgba(75,227,148,.38)}
-.hero button,.play-btn,.order-btn,.auth-submit,.coin-convert-form button,.world-chat-handle button,.world-chat-form button,.game-controls button:first-child{background:var(--apes-button-primary)!important;border:1px solid #69efa7!important;color:#062214!important;box-shadow:0 5px 16px rgba(36,188,115,.14)}
+:root{--apes-button-primary:linear-gradient(135deg,#9cffba,#27dd75);--apes-button-secondary:linear-gradient(145deg,#1c6039,#0e351f);--apes-button-border:rgba(99,255,145,.42)}
+.hero button,.play-btn,.order-btn,.auth-submit,.coin-convert-form button,.world-chat-handle button,.world-chat-form button,.game-controls button:first-child{background:var(--apes-button-primary)!important;border:1px solid #9cffba!important;color:#062214!important;box-shadow:0 5px 16px rgba(36,188,115,.14)}
 .auth-tab[aria-pressed="true"],.coin-refresh,.ranking-refresh,.hero-wallet-btn,.shop-arrow,.game-controls button:not(:first-child),.coin-redeem-btn,.auth-logout{background:var(--apes-button-secondary)!important;border:1px solid var(--apes-button-border)!important;color:#c2e8d0!important}
 .auth-tab[aria-pressed="false"]{background:#10291c!important;border-color:rgba(75,227,148,.2)!important;color:#9ab5a4!important}
 .world-chat-help-action button{background:var(--apes-button-secondary)!important;border:1px solid var(--apes-button-border)!important;color:#c2e8d0!important}
@@ -863,15 +863,15 @@ footer{margin-left:var(--lobby-left);margin-right:var(--lobby-right);background:
               <g transform="translate(74 26) rotate(-5 185 130)">
                 <rect x="91" y="18" width="286" height="194" rx="15" fill="#63758a" stroke="#d3dfeb" stroke-width="4"/>
                 <rect x="101" y="28" width="266" height="174" rx="8" fill="url(#laptopScreen)"/>
-                <path d="M119 181 L191 89 L231 130 L278 69 L349 181Z" fill="#35d07f" opacity=".78"/>
+                <path d="M119 181 L191 89 L231 130 L278 69 L349 181Z" fill="#63ff91" opacity=".78"/>
                 <path d="M120 181 L199 126 L238 160 L281 111 L350 181Z" fill="#78efae" opacity=".52"/>
                 <circle cx="234" cy="43" r="3" fill="#1a2636"/>
                 <path d="M55 217 L413 217 L446 247 Q449 254 435 257 L35 257 Q23 254 29 247Z" fill="url(#laptopBody)" stroke="#e2eaf2" stroke-width="2"/>
                 <path d="M171 222 H297 L309 239 H160Z" fill="#66768b" opacity=".9"/>
                 <path d="M50 249 H425" stroke="#f4f7fb" stroke-width="2" opacity=".55"/>
               </g>
-              <circle cx="415" cy="70" r="28" fill="#35d07f" opacity=".13"/>
-              <path d="M410 70h10M415 65v10" stroke="#35d07f" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="415" cy="70" r="28" fill="#63ff91" opacity=".13"/>
+              <path d="M410 70h10M415 65v10" stroke="#63ff91" stroke-width="3" stroke-linecap="round"/>
             </svg>
           </div>
         </article>
@@ -898,12 +898,12 @@ footer{margin-left:var(--lobby-left);margin-right:var(--lobby-right);background:
                 <path d="M52 12 H232 L252 32 V253 H32 V32Z" fill="#111d2c" stroke="#93a6ba" stroke-width="4"/>
                 <path d="M54 25 H216 V236 H54Z" fill="url(#caseGlass)" stroke="#4b627b" stroke-width="2"/>
                 <path d="M226 25 H240 V236 H226Z" fill="url(#caseFront)"/>
-                <circle cx="137" cy="126" r="69" fill="#101d2d" stroke="#35d07f" stroke-width="5"/>
+                <circle cx="137" cy="126" r="69" fill="#101d2d" stroke="#63ff91" stroke-width="5"/>
                 <circle cx="137" cy="126" r="53" fill="none" stroke="#72e6a8" stroke-width="3" opacity=".8"/>
-                <circle cx="137" cy="126" r="13" fill="#35d07f"/>
-                <path d="M137 74 V111 M137 141 V178 M85 126 H122 M152 126 H189" stroke="#35d07f" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="137" cy="126" r="13" fill="#63ff91"/>
+                <path d="M137 74 V111 M137 141 V178 M85 126 H122 M152 126 H189" stroke="#63ff91" stroke-width="5" stroke-linecap="round"/>
                 <circle cx="137" cy="126" r="32" fill="none" stroke="#4ca9ff" stroke-width="3" opacity=".8"/>
-                <rect x="232" y="56" width="8" height="8" rx="4" fill="#35d07f"/>
+                <rect x="232" y="56" width="8" height="8" rx="4" fill="#63ff91"/>
                 <rect x="232" y="72" width="8" height="8" rx="4" fill="#4ca9ff"/>
                 <path d="M17 253 H267 L250 270 H34Z" fill="#64768b"/>
               </g>
@@ -927,19 +927,19 @@ footer{margin-left:var(--lobby-left);margin-right:var(--lobby-right);background:
           <div class="shop-art" aria-hidden="true">
             <svg viewBox="0 0 520 330" role="img">
               <defs>
-                <linearGradient id="monitorScreen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#28465b"/><stop offset="1" stop-color="#101827"/></linearGradient>
+                <linearGradient id="monitorScreen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#28465b"/><stop offset="1" stop-color="#0a1e13"/></linearGradient>
               </defs>
               <ellipse cx="265" cy="286" rx="192" ry="17" fill="#02060d" opacity=".5"/>
               <g transform="translate(55 25)">
                 <rect x="54" y="17" width="286" height="184" rx="12" fill="#090f19" stroke="#93a6ba" stroke-width="4"/>
                 <rect x="65" y="28" width="264" height="162" rx="5" fill="url(#monitorScreen)"/>
-                <path d="M66 166 L149 91 L203 140 L249 70 L329 166Z" fill="#35d07f" opacity=".8"/>
+                <path d="M66 166 L149 91 L203 140 L249 70 L329 166Z" fill="#63ff91" opacity=".8"/>
                 <path d="M66 166 L166 122 L207 155 L263 113 L329 166Z" fill="#74e9aa" opacity=".48"/>
                 <path d="M198 201 V235 M146 244 H250 L230 235 H166Z" fill="#8294a8" stroke="#a9b9c9" stroke-width="2"/>
                 <rect x="104" y="257" width="220" height="18" rx="7" fill="#aab8c8"/>
                 <path d="M120 263 H308" stroke="#64768b" stroke-width="2" stroke-dasharray="4 5"/>
                 <path d="M375 213 C391 192 419 195 428 219 C437 242 421 259 401 257 C382 255 363 237 375 213Z" fill="#263c55" stroke="#9bacbf" stroke-width="3"/>
-                <path d="M401 211 V240" stroke="#35d07f" stroke-width="3" stroke-linecap="round"/>
+                <path d="M401 211 V240" stroke="#63ff91" stroke-width="3" stroke-linecap="round"/>
                 <rect x="357" y="265" width="92" height="8" rx="4" fill="#73849a"/>
               </g>
             </svg>
@@ -1246,7 +1246,7 @@ footer{margin-left:var(--lobby-left);margin-right:var(--lobby-right);background:
       </div>
     </div>
 
-    <div class="all-games-cta" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:20px;padding:20px 22px;background:linear-gradient(115deg,#172a40,#101827);border:1px solid #30425a;border-radius:14px">
+    <div class="all-games-cta" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:20px;padding:20px 22px;background:linear-gradient(115deg,#173b28,#0a1e13);border:1px solid #2b573b;border-radius:14px">
       <div><strong style="font-size:17px;color:#f4f7fb">กำลังมองหาเกมอื่นอยู่หรือเปล่า?</strong><p style="margin:5px 0 0;color:#a7b3c4;font-size:13px;line-height:1.6">ดูเกมทั้งหมด เกมที่กำลังพัฒนา และสนามแข่งขันใหม่ ๆ ได้ที่หน้ารวมเกม</p></div>
       <a class="play-btn" href="games.html" style="display:inline-block;text-decoration:none;margin:0">ดูเกมทั้งหมด →</a>
     </div>
@@ -2998,6 +2998,6 @@ document.getElementById("goldPurchaseOverlay").addEventListener("click",e=>{if(e
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeGoldPurchasePopup();});
 window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data?.type==="APES_CLOSE_GOLD_PURCHASE")closeGoldPurchasePopup();});
 </script>
-<script src="assets/apes-seasonal-theme.js?v=1"></script>
+<script src="assets/apes-seasonal-theme.js?v=2"></script>
 </body>
 </html>
