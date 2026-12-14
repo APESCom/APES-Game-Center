@@ -555,6 +555,7 @@
       profileBadges.push(...(insignias.trophies.get(userId) || []));
       window.apesInsignia?.appendBadges(profileHeading, profileBadges);
       if (profileWebRole && !isCrownWardrobeOwner) window.apesInsignia?.decorateAvatar(avatarNode, profileWebRole, { ...profile, vip: insignias.vip?.has(userId) });
+      else if (insignias.promo?.has(userId) && !isCrownWardrobeOwner) window.apesInsignia?.decoratePromoAvatar(avatarNode, profile);
       title.append(profileHeading, el("small", "", profile.username ? "@" + profile.username : "สมาชิก APES"));
       info.append(avatarNode, title);
       const stats = el("div", "apes-view-stats");

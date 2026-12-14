@@ -9,7 +9,7 @@
     group_red_crown: "group_red", special_red: "group_red"
   };
   const ROLE_COLORS = {
-    web_owner: "#f5ce5c", web_executive: "#c9e3f4", web_auditor: "#e5ebf1",
+    promo_blue: "#45b8ff", web_owner: "#f5ce5c", web_executive: "#c9e3f4", web_auditor: "#e5ebf1",
     group_owner: "#e9c45b", group_admin: "#8fc7ed", group_silver: "#e5ebf0",
     group_red: "#ff7777", group_aso: "#ffffff", group_chorb: "#ffe16a",
     group_finance: "#ffe08a", group_kitchen: "#e8edf2", group_store: "#ffdf78"
@@ -19,6 +19,7 @@
     return ROLE_ALIASES[key] || key;
   };
   const DEFINITIONS = {
+    promo_blue: { label: "สมาชิกใหม่ APES", short: "WELCOME", cls: "promo-blue", art: "crown" },
     web_owner: { label: "เจ้าของเว็บ APES", short: "OWNER", cls: "owner", art: "crown" },
     web_executive: { label: "ผู้บริหารเว็บ APES", short: "EXECUTIVE", cls: "executive", art: "crown" },
     web_auditor: { label: "ผู้ควบคุม / ตรวจสอบ APES", short: "AUDIT", cls: "auditor", art: "crown" },
@@ -199,11 +200,12 @@
   }
   async function loadForUsers(client, userIds) {
     const ids = [...new Set((userIds || []).filter(Boolean))];
-    const result = { web: new Map(), trophies: new Map(), vip: new Set() };
+    const result = { web: new Map(), trophies: new Map(), vip: new Set(), promo: new Set() };
     if (!client || !ids.length) return result;
-    const [web, trophies] = await Promise.all([
+    const [web, trophies, cosmetics] = await Promise.all([
       client.from("apes_web_insignias").select("user_id,role_key,assigned_by").in("user_id", ids),
-      client.from("apes_trophy_holders_public").select("user_id,placement,competition_key").in("user_id", ids)
+      client.from("apes_trophy_holders_public").select("user_id,placement,competition_key").in("user_id", ids),
+      client.from("apes_member_cosmetics").select("user_id,cosmetic_key").eq("cosmetic_key", "blue_member_promo").in("user_id", ids)
     ]);
     if (web.error) console.warn("APES web insignias:", web.error);
     else {
@@ -214,6 +216,8 @@
         if (row.role_key !== "web_owner" && row.assigned_by) result.vip.add(row.user_id);
       });
     }
+    if (cosmetics.error) console.warn("APES member cosmetics:", cosmetics.error);
+    else (cosmetics.data || []).forEach(row => result.promo.add(row.user_id));
     if (trophies.error) console.warn("APES trophy insignias:", trophies.error);
     else (trophies.data || []).forEach(row => {
       if (!result.trophies.has(row.user_id)) result.trophies.set(row.user_id, []);
@@ -221,5 +225,9 @@
     });
     return result;
   }
-  window.apesInsignia = { createBadge, appendBadges, decorateAvatar, bindTooltip, htmlBadges, loadForUsers, definitions: DEFINITIONS };
+  function decoratePromoAvatar(target, profile) {
+    if (!target) return;
+    decorateAvatar(target, "promo_blue", profile);
+  }
+  window.apesInsignia = { createBadge, appendBadges, decorateAvatar, decoratePromoAvatar, bindTooltip, htmlBadges, loadForUsers, definitions: DEFINITIONS };
 })();
