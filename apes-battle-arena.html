@@ -95,7 +95,7 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('arena'),ctx=canvas.getContext('2d');
-let hp=[100,100],turn=0,wind=0,ended=false,shot=null,blast=null,dragging=false,activePointer=null,faceUrl=null,terrain=[];
+let hp=[100,100],turn=0,wind=0,ended=false,shot=null,shotTimer=null,blast=null,blastTimer=null,dragging=false,activePointer=null,faceUrl=null,terrain=[];
 let aim={angle:45,power:65};
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 function ground(x){return 328+Math.sin(x/95)*17+Math.sin(x/43)*6+Math.sin(x/180)*5}
@@ -194,7 +194,7 @@ function pointerDown(e){
  if(ended||shot)return;const p=canvasPoint(e),o=launchOrigin();
  if(Math.hypot(p.x-o.x,p.y-o.y)>58)return;
  dragging=true;activePointer=e.pointerId;try{canvas.setPointerCapture(e.pointerId)}catch(_){}
- setAimFromPoint(p);$('status').textContent='กำลังเล็ง... ลากลูกศรเพื่อปรับมุมและแรงยิง';
+ $('status').textContent='กำลังเล็ง... ลากลูกศรเพื่อปรับมุมและแรงยิง';
 }
 function pointerMove(e){if(!dragging||e.pointerId!==activePointer)return;e.preventDefault();setAimFromPoint(canvasPoint(e))}
 function pointerUp(e){
@@ -207,17 +207,18 @@ function fire(){
  const o=launchOrigin(),rad=aim.angle*Math.PI/180,dir=turn===0?1:-1,speed=aim.power/100*13;
  shot={x:o.x,y:o.y,vx:Math.cos(rad)*speed*dir,vy:-Math.sin(rad)*speed};
  updateHud();$('status').textContent='กระสุนกำลังเดินทาง...';let frames=0;
- const timer=setInterval(()=>{
-  if(!shot){clearInterval(timer);return}
+ if(shotTimer)clearInterval(shotTimer);
+ shotTimer=setInterval(()=>{
+  if(!shot){clearInterval(shotTimer);shotTimer=null;return}
   shot.vy+=.19;shot.vx+=wind*.008;shot.x+=shot.vx;shot.y+=shot.vy;frames++;
   draw();
   const targetX=turn===0?795:105,targetY=ground(targetX)-38;
-  if(Math.hypot(shot.x-targetX,shot.y-targetY)<36){finishShot(true);clearInterval(timer)}
-  else if(shot.y>=ground(clamp(shot.x,0,900))||shot.x<0||shot.x>900||frames>170){finishShot(false);clearInterval(timer)}
+  if(Math.hypot(shot.x-targetX,shot.y-targetY)<36){finishShot(true)}
+  else if(shot.y>=ground(clamp(shot.x,0,900))||shot.x<0||shot.x>900||frames>170){finishShot(false)}
  },16);
 }
 function finishShot(hit){
- if(!shot)return;const x=shot.x,y=shot.y;shot=null;
+ if(!shot)return;if(shotTimer){clearInterval(shotTimer);shotTimer=null}const x=shot.x,y=shot.y;shot=null;
  const target=turn===0?1:0,targetX=target===1?795:105;
  const distance=Math.abs(x-targetX);
  const damage=hit?Math.max(18,Math.round(38-distance*.04)):(distance<105?Math.round((105-distance)/4):0);
@@ -225,9 +226,9 @@ function finishShot(hit){
  blast={x,y,time:Date.now()};
  if(hp[target]<=0){ended=true;$('status').textContent='ผู้เล่น '+(turn+1)+' ชนะ! กดเริ่มเกมใหม่เพื่อเล่นอีกครั้ง'}
  else{$('status').textContent=(hit?'ยิงโดนเป้าหมาย! ':'กระสุนตก! ')+(damage?'สร้างความเสียหาย '+damage+' HP · ':'')+'ผู้เล่น '+(turn+1)+' จบเทิร์น — ถึงตาผู้เล่น '+(target+1);turn=target}
- updateHud();draw();setTimeout(()=>{blast=null;draw()},540);
+ updateHud();draw();if(blastTimer)clearTimeout(blastTimer);blastTimer=setTimeout(()=>{blast=null;blastTimer=null;draw()},540);
 }
-function reset(){hp=[100,100];turn=0;wind=0;shot=null;blast=null;dragging=false;ended=false;aim={angle:45,power:65};syncAimInputs();$('status').textContent='เริ่มเกมใหม่แล้ว ผู้เล่น 1 เริ่มก่อน ลากลูกศรเพื่อเล็ง';updateHud();draw()}
+function reset(){if(shotTimer){clearInterval(shotTimer);shotTimer=null}if(blastTimer){clearTimeout(blastTimer);blastTimer=null}hp=[100,100];turn=0;wind=0;shot=null;blast=null;dragging=false;ended=false;aim={angle:45,power:65};syncAimInputs();$('status').textContent='เริ่มเกมใหม่แล้ว ผู้เล่น 1 เริ่มก่อน ลากลูกศรเพื่อเล็ง';updateHud();draw()}
 $('fire').addEventListener('click',fire);$('reset').addEventListener('click',reset);
 $('wind').addEventListener('click',()=>{wind=(Math.random()-.5)*5;$('status').textContent='เปลี่ยนทิศทางลมแล้ว ดูเส้นวิถีเพื่อคำนวณก่อนยิง';draw()});
 $('angle').addEventListener('input',e=>{aim.angle=Number(e.target.value);syncAimInputs();draw()});
