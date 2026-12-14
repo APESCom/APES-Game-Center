@@ -363,7 +363,7 @@ function syncAimInputs(){
  $('angle').value=Math.round(aim.angle);$('power').value=Math.round(aim.power);
  $('angleValue').textContent=Math.round(aim.angle)+'°';$('powerValue').textContent=Math.round(aim.power)+'%';
 }
-function updateHud(){const aiTurn=isAiTurn(),locked=ended||!!shot||isReactionActive()||aiTurn;$('hpLabel').textContent='P1 '+hp[0]+' HP · '+(opponentMode==='ai'?'AI':'P2')+' '+hp[1]+' HP';$('turnLabel').textContent='เทิร์น: '+(aiTurn?'NEO AI':'ผู้เล่น 1');$('fire').disabled=locked;$('angle').disabled=locked;$('power').disabled=locked;$('moveCount').textContent='ก้าวที่เหลือ: '+(MAX_MOVE_STEPS-moveUsed)+'/'+MAX_MOVE_STEPS;$('moveForward').disabled=locked||moveUsed>=MAX_MOVE_STEPS;$('moveBackward').disabled=locked||moveUsed>=MAX_MOVE_STEPS;$('wind').disabled=locked}
+function updateHud(){const aiTurn=isAiTurn(),locked=ended||!!shot||isReactionActive()||aiTurn;$('hpLabel').textContent='P1 '+hp[0]+' HP · '+(opponentMode==='ai'?'AI':'P2')+' '+hp[1]+' HP';$('turnLabel').textContent='เทิร์น: '+(aiTurn?'NEO AI':(opponentMode==='local'&&turn===1?'ผู้เล่น 2':'ผู้เล่น 1'));$('fire').disabled=locked;$('angle').disabled=locked;$('power').disabled=locked;$('moveCount').textContent='ก้าวที่เหลือ: '+(MAX_MOVE_STEPS-moveUsed)+'/'+MAX_MOVE_STEPS;$('moveForward').disabled=locked||moveUsed>=MAX_MOVE_STEPS;$('moveBackward').disabled=locked||moveUsed>=MAX_MOVE_STEPS;$('wind').disabled=locked}
 function canvasPoint(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
 function setAimFromPoint(p){
  const o=launchOrigin(),dir=turn===0?1:-1,dx=Math.max(2,(p.x-o.x)*dir),dy=o.y-p.y;
