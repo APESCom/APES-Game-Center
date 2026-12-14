@@ -222,14 +222,14 @@ function fire(){
   if(!shot){clearInterval(shotTimer);shotTimer=null;return}
   shot.vy+=.19;shot.vx+=wind*.008;shot.x+=shot.vx;shot.y+=shot.vy;frames++;
   draw();
-  const targetX=turn===0?795:105,targetY=ground(targetX)-38;
+  const targetX=fighterX[1-turn],targetY=ground(targetX)-38;
   if(Math.hypot(shot.x-targetX,shot.y-targetY)<36){finishShot(true)}
   else if(shot.y>=ground(clamp(shot.x,0,900))||shot.x<0||shot.x>900||frames>170){finishShot(false)}
  },16);
 }
 function finishShot(hit){
  if(!shot)return;if(shotTimer){clearInterval(shotTimer);shotTimer=null}const x=shot.x,y=shot.y;shot=null;
- const target=turn===0?1:0,targetX=target===1?795:105;
+ const target=turn===0?1:0,targetX=fighterX[target];
  const distance=Math.abs(x-targetX);
  const damage=hit?Math.max(18,Math.round(38-distance*.04)):(distance<105?Math.round((105-distance)/4):0);
  if(damage>0)hp[target]=Math.max(0,hp[target]-damage);
