@@ -7,56 +7,56 @@
 <meta name="description" content="APES Battle Arena — colorful fantasy side-view battle">
 <title>APES BATTLE ARENA — FANTASY BATTLE</title>
 <style>
-:root{color-scheme:dark;--bg:#211d31;--panel:#393044;--line:#65536c;--ink:#fff4de;--muted:#c9b9d0;--gold:#f7c84e;--pink:#ee8bc1;--blue:#76d8eb}
+:root{color-scheme:dark;--bg:#211d31;--panel:#393044;--line:#65536c;--ink:#fff4de;--muted:#c9b9d0;--gold:#f7c84e;--pink:#ee8bc1;--blue:#76d8eb;--apes:#63ff91;--apes-deep:#087a43;--apes-light:#c7ffd7}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 50% 0,#61456b,#211d31 70%);color:var(--ink);font:15px Inter,system-ui,Tahoma,sans-serif}
 .wrap{max-width:1320px;margin:auto;padding:14px}
 .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #796280;padding:0 0 10px}
-.brand{font-size:13px;font-weight:1000;letter-spacing:2px;color:#ffe2a0}
+.brand{font-size:13px;font-weight:1000;letter-spacing:2px;color:var(--apes);text-shadow:0 0 14px #37ff8a55}
 a{color:inherit;text-decoration:none}
 .back{border:1px solid #8a718e;padding:8px 13px;border-radius:9px;background:#352b41;color:#f7e8ef;font-size:12px}
 .hero{padding:15px 0 10px}
-.eyebrow{font-size:10px;letter-spacing:3px;color:#ffe08a;font-weight:1000}
+.eyebrow{font-size:10px;letter-spacing:3px;color:#8cffad;font-weight:1000;text-shadow:0 0 12px #35f47b55}
 .hero h1{font-size:clamp(28px,5vw,46px);margin:5px 0;color:#fff0d4;letter-spacing:1px;text-shadow:0 3px 12px #24132e}
-.hero h1 span{color:#ffb5db!important}
+.hero h1 span{color:var(--apes)!important;text-shadow:0 0 18px #40ff8855}
 .hero p{color:#e2cde1;margin:0;line-height:1.6;font-size:13px}
 .modebar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#30253d;border:1px solid #765d7e;padding:9px 12px;margin:4px 0 10px;border-radius:10px}
 .modebar label{font-size:11px;color:#ffe2a0;letter-spacing:1px;font-weight:900}
 select{background:#48364f;color:#fff1df;border:1px solid #98799b;padding:8px 11px;border-radius:7px;font:inherit;min-width:210px}
 .mode-note{font-size:11px;color:#d6c5dc;flex:1;line-height:1.5}
 .hud{display:grid;grid-template-columns:1fr auto 1fr;gap:9px;align-items:center;margin:9px 0}
-.team{border:1px solid #816486;padding:9px 12px;background:linear-gradient(105deg,#50375b,#352942);border-radius:10px;box-shadow:inset 0 1px #ffffff1a}
+.team{border:1px solid #4fd77b;padding:9px 12px;background:linear-gradient(105deg,#17673e,#10452e);border-radius:10px;box-shadow:inset 0 1px #ffffff1a,0 0 16px #20df6a1c}
 .team.red{text-align:right;border-color:#ae708c;background:linear-gradient(105deg,#613b5a,#422b44)}
 .team b{display:block;font-size:11px;letter-spacing:1px;color:#fff1df}
-.team b span{float:right;color:#ffe7ae;font-variant-numeric:tabular-nums;font-size:10px}
+.team b span{float:right;color:#d7ffdf;font-variant-numeric:tabular-nums;font-size:10px}
 .team.red b span{float:left}
 .hpbar{height:7px;background:#211b2b;margin-top:7px;overflow:hidden;border-radius:9px}
-.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#8ef0b5,#e6f58c);width:100%;transition:width .2s;border-radius:9px}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#35f27b,#c6ff55);width:100%;transition:width .2s;border-radius:9px;box-shadow:0 0 10px #5dff9570}
 .red .hpbar i{background:linear-gradient(90deg,#ffb07e,#ff6d9b)}
 .versus{font-weight:1000;color:#ffe49a;letter-spacing:2px;font-size:11px}
 .screen{border:2px solid #b58ab7;overflow:hidden;background:#8ed8e5;box-shadow:0 15px 40px #120a2480;position:relative;border-radius:12px}
 .arena{width:100%;height:auto;display:block;touch-action:none}
 .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-.fighter{background:linear-gradient(145deg,#493552,#30273d);border:1px solid #806789;padding:11px;border-radius:10px;box-shadow:0 5px 16px #160d253f;min-width:0}
+.fighter{background:linear-gradient(145deg,#205b3c,#173b2c);border:1px solid #49d878;padding:11px;border-radius:10px;box-shadow:0 5px 16px #087a363f;min-width:0}
 .fighter.red{border-color:#a86d83;background:linear-gradient(145deg,#55344c,#35273f)}
 .fighter[hidden]{display:none}
 .fighter h3{margin:0 0 8px;font-size:12px;display:flex;justify-content:space-between;letter-spacing:.7px;color:#fff0d8}
 .fighter h3 span{color:#ffe5a5;font-size:10px;font-variant-numeric:tabular-nums}
 .control-row{display:grid;grid-template-columns:auto minmax(100px,1fr) minmax(78px,auto);align-items:center;gap:10px}
 .pad{display:grid;grid-template-columns:30px 30px 30px;grid-template-rows:27px 27px 27px;gap:2px}
-.pad button{background:linear-gradient(#82678e,#594869);border:1px solid #ad90b6;color:#fff6e7;font-size:12px;padding:0;border-radius:6px;touch-action:none;user-select:none}
-.pad button:active,.pad button.active{background:#e8a4c5;color:#38233f}
+.pad button{background:linear-gradient(#48d977,#15974f);border:1px solid #8cffaa;color:#092c19;font-size:12px;padding:0;border-radius:6px;touch-action:none;user-select:none}
+.pad button:active,.pad button.active{background:#b7ff65;color:#14351d;box-shadow:0 0 12px #6dff9b88}
 .pad .up{grid-column:2;grid-row:1}.pad .left{grid-column:1;grid-row:2}.pad .right{grid-column:3;grid-row:2}.pad .down{grid-column:2;grid-row:3}
 .sliders{display:grid;gap:5px;min-width:0}
 .field label{display:flex;justify-content:space-between;gap:5px;font-size:9px;color:#e7d7e9;margin-bottom:3px}
-.field b{color:#ffe49a;font-variant-numeric:tabular-nums}
+.field b{color:#9affb5;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:#ffd36e;display:block}
-.fire{min-width:78px;min-height:57px;border:1px solid #ffe48b;background:linear-gradient(180deg,#ffe77d,#f4a92f);color:#572f28;font-weight:1000;font-size:13px;padding:7px;border-radius:9px;box-shadow:0 3px 0 #a7632b;touch-action:none}
+.fire{min-width:78px;min-height:57px;border:1px solid #baffc7;background:linear-gradient(180deg,#a5ffb8,#25d66b);color:#07351d;font-weight:1000;font-size:13px;padding:7px;border-radius:9px;box-shadow:0 3px 0 #087a43,0 0 15px #45ff8650;touch-action:none}
 .red .fire{border-color:#ffc3cf;background:linear-gradient(180deg,#ffb5c9,#e85f9a);color:#51233e;box-shadow:0 3px 0 #953c6e}
 .fire:disabled{opacity:.4;cursor:not-allowed}
 .keyhint{font-size:9px;line-height:1.5;color:#cbb9d3;text-align:center;margin-top:4px}
 .actions{display:flex;gap:8px;justify-content:center;margin:11px 0}
-.secondary{background:#47364f;color:#fff0de;border:1px solid #a183a8;border-radius:7px;padding:9px 13px;font-size:11px}
+.secondary{background:#1f5336;color:#e8ffec;border:1px solid #5ee98c;border-radius:7px;padding:9px 13px;font-size:11px}
 .status{padding:10px;border:1px solid #806587;background:#30263d;color:#f5e3d0;text-align:center;line-height:1.5;font-size:11px;border-radius:8px}
 .foot{color:#c3b3cf;font-size:10px;line-height:1.7;margin:13px 0;border-top:1px solid #765d7e;padding-top:9px}
 @media(max-width:700px){.wrap{padding:8px}.hero{padding:12px 0 8px}.hud{gap:4px}.team{padding:7px}.team b{font-size:9px}.team b span{font-size:9px}.versus{font-size:9px}.controls{grid-template-columns:1fr}.fighter{padding:9px}.modebar{gap:6px}.modebar label{width:100%}select{width:100%;min-width:0}.mode-note{flex-basis:100%}.back{padding:7px;font-size:10px}.control-row{grid-template-columns:auto minmax(100px,1fr) 82px;gap:8px}.pad{grid-template-columns:34px 34px 34px;grid-template-rows:30px 30px 30px}}
@@ -87,7 +87,7 @@ input[type=range]{width:100%;accent-color:#ffd36e;display:block}
 const $=id=>document.getElementById(id),c=$('arena'),ctx=c.getContext('2d');
 const W=1200,H=660,TAU=Math.PI*2,groundBase=500;
 const names=['APES 1','APES 2','RIVAL 1','RIVAL 2'],team=[0,0,1,1];
-const colors=['#6acbb0','#9be4d2','#e987a9','#f2b5a0'];
+const colors=['#55ff91','#baffc8','#e987a9','#f2b5a0'];
 const spawns=[{x:125},{x:265},{x:935},{x:1075}];
 const keyMap=[
  {left:'a',right:'d',up:'w',down:'s',fire:' ',angleDown:'q',angleUp:'e'},
@@ -181,7 +181,7 @@ function rocksAndDecor(){
 }
 function drawBackground(){sky();terrain();rocksAndDecor();const vignette=ctx.createRadialGradient(W/2,H/2,210,W/2,H/2,790);vignette.addColorStop(0,'#24152b00');vignette.addColorStop(1,'#24152b55');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H)}
 function drawCharacter(f){
- const footY=f.y,teamColor=f.team? '#df8ca3':'#6bd0b4',body=f.team?'#b36d77':'#4e9d87',hair=f.team?'#623e6c':'#3a5674';
+ const footY=f.y,teamColor=f.team? '#df8ca3':'#70ff9d',body=f.team?'#b36d77':'#22c96d',hair=f.team?'#623e6c':'#175c43';
  ctx.save();ctx.translate(f.x,footY);ctx.scale(f.team?-1:1,f.crouch?.76:1);
  // shadow and shoes
  ctx.fillStyle='#34233f80';ctx.beginPath();ctx.ellipse(0,0,27,6,0,0,TAU);ctx.fill();
@@ -191,9 +191,9 @@ function drawCharacter(f){
  ctx.fillStyle=teamColor;ctx.beginPath();ctx.roundRect(-13,-37,12,23,5);ctx.fill();ctx.beginPath();ctx.roundRect(2,-37,12,23,5);ctx.fill();
  ctx.fillStyle='#f2d49b';ctx.fillRect(-13,-26,12,5);ctx.fillRect(2,-26,12,5);
  // cape flowing behind
- ctx.fillStyle=team? '#7d4c78':'#397b83';ctx.beginPath();ctx.moveTo(-12,-63);ctx.quadraticCurveTo(-30,-48,-28,-17);ctx.quadraticCurveTo(-13,-23,-8,-38);ctx.closePath();ctx.fill();
+ ctx.fillStyle=team? '#7d4c78':'#159454';ctx.beginPath();ctx.moveTo(-12,-63);ctx.quadraticCurveTo(-30,-48,-28,-17);ctx.quadraticCurveTo(-13,-23,-8,-38);ctx.closePath();ctx.fill();
  // torso armor
- const armor=ctx.createLinearGradient(-16,-66,17,-24);armor.addColorStop(0,team?'#f2b18b':'#c5e1a6');armor.addColorStop(.5,body);armor.addColorStop(1,team?'#653d6f':'#315d6f');
+ const armor=ctx.createLinearGradient(-16,-66,17,-24);armor.addColorStop(0,team?'#f2b18b':'#c7ffd4');armor.addColorStop(.5,body);armor.addColorStop(1,team?'#653d6f':'#075a35');
  ctx.fillStyle=armor;ctx.beginPath();ctx.roundRect(-16,-67,32,38,9);ctx.fill();ctx.strokeStyle='#ffe7b8';ctx.lineWidth=1.5;ctx.stroke();
  // belt and chest badge
  ctx.fillStyle='#573f5f';ctx.fillRect(-15,-39,30,7);ctx.fillStyle='#f9d978';ctx.beginPath();ctx.arc(0,-56,5,0,TAU);ctx.fill();
@@ -204,23 +204,23 @@ function drawCharacter(f){
  ctx.fillStyle='#f1c49e';ctx.beginPath();ctx.ellipse(0,-83,21,23,0,0,TAU);ctx.fill();ctx.strokeStyle='#80546d';ctx.lineWidth=1.4;ctx.stroke();
  // hair and head wrap/helmet details
  ctx.fillStyle=hair;ctx.beginPath();ctx.arc(0,-92,21,Math.PI,TAU);ctx.quadraticCurveTo(20,-89,19,-75);ctx.lineTo(11,-79);ctx.lineTo(0,-74);ctx.lineTo(-17,-78);ctx.closePath();ctx.fill();
- ctx.fillStyle=team?'#f0c7d7':'#d1e9d5';ctx.beginPath();ctx.roundRect(-20,-99,40,9,4);ctx.fill();
- ctx.fillStyle=team?'#c7659a':'#68b9ae';ctx.beginPath();ctx.roundRect(-16,-105,32,7,4);ctx.fill();
+ ctx.fillStyle=team?'#f0c7d7':'#d8ffe3';ctx.beginPath();ctx.roundRect(-20,-99,40,9,4);ctx.fill();
+ ctx.fillStyle=team?'#c7659a':'#37ed80';ctx.beginPath();ctx.roundRect(-16,-105,32,7,4);ctx.fill();
  // face, eyes, cheek marks
  ctx.fillStyle='#45304b';ctx.beginPath();ctx.ellipse(-7,-82,2.5,3.5,0,0,TAU);ctx.fill();ctx.beginPath();ctx.ellipse(7,-82,2.5,3.5,0,0,TAU);ctx.fill();
  ctx.strokeStyle='#9f5d75';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,-76,4,.2,Math.PI-.2);ctx.stroke();
  ctx.fillStyle='#ee8c9f';ctx.beginPath();ctx.arc(-13,-76,3,0,TAU);ctx.fill();ctx.beginPath();ctx.arc(13,-76,3,0,TAU);ctx.fill();
  // fantasy shoulder gem and weapon
- ctx.fillStyle='#f9d778';ctx.beginPath();ctx.moveTo(-17,-62);ctx.lineTo(-12,-68);ctx.lineTo(-7,-62);ctx.lineTo(-12,-56);ctx.closePath();ctx.fill();
+ ctx.fillStyle=team?'#f9d778':'#b8ff52';ctx.beginPath();ctx.moveTo(-17,-62);ctx.lineTo(-12,-68);ctx.lineTo(-7,-62);ctx.lineTo(-12,-56);ctx.closePath();ctx.fill();
  ctx.fillStyle='#4b3f5f';ctx.beginPath();ctx.roundRect(12,-54,34,9,3);ctx.fill();ctx.fillStyle='#d9c18c';ctx.fillRect(37,-57,15,3);ctx.fillRect(49,-55,7,5);
- ctx.fillStyle='#fff0b5';ctx.fillRect(53,-54,5,3);
+ ctx.fillStyle=team?'#fff0b5':'#b8ffb4';ctx.fillRect(53,-54,5,3);
  ctx.restore();
  // name label, tiny heart-like color mark
  ctx.fillStyle='#3c294bdc';ctx.beginPath();ctx.roundRect(f.x-33,footY-133,66,17,6);ctx.fill();
- ctx.strokeStyle=team? '#f1a9bc':'#a8e8d1';ctx.lineWidth=1;ctx.stroke();
+ ctx.strokeStyle=team? '#f1a9bc':'#73ff9e';ctx.lineWidth=1;ctx.stroke();
  ctx.fillStyle='#fff1dd';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText(f.name,f.x,footY-121);
  // fighter HP strip
- ctx.fillStyle='#34263e';ctx.fillRect(f.x-22,footY-112,44,5);ctx.fillStyle=team?'#f08ca8':'#8de3ba';ctx.fillRect(f.x-22,footY-112,44*(f.hp/100),5);
+ ctx.fillStyle='#34263e';ctx.fillRect(f.x-22,footY-112,44,5);ctx.fillStyle=team?'#f08ca8':'#5cff91';ctx.fillRect(f.x-22,footY-112,44*(f.hp/100),5);
  if(f.flash>0){ctx.globalAlpha=Math.min(1,f.flash/5);blob(f.x+ (f.team?-1:1)*31,footY-57,12,12,[[0,'#fff7ca'],[1,'#ffcb7400']]);ctx.globalAlpha=1}
 }
 function trajectory(f,alpha){
