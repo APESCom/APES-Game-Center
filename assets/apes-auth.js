@@ -325,6 +325,7 @@
         options:{
           data:{
             display_name:fullName,
+            full_name:fullName,
             phone,
             birth_date:birthDate,
             address,
