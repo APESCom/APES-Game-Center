@@ -1,51 +1,252 @@
 <!doctype html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><title>APES BATTLE ARENA</title>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>APES BATTLE ARENA</title>
 <style>
 :root{color-scheme:dark;--bg:#0d1726;--panel:#17263a;--line:#30445c;--green:#35d07f;--muted:#a9b8ca;--gold:#f4c85b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#203b50,#0d1726 65%);color:#f4f7fb;font:15px Arial,Tahoma,sans-serif}a{color:inherit;text-decoration:none}.wrap{max-width:1120px;margin:auto;padding:22px 16px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:900;letter-spacing:1px;color:var(--green)}.back{border:1px solid var(--line);padding:9px 13px;border-radius:10px}.hero{padding:25px 0 18px}.eyebrow{color:var(--green);font-size:11px;font-weight:900;letter-spacing:2px}.hero h1{font-size:clamp(30px,6vw,52px);margin:8px 0}.hero p,.muted{color:var(--muted);line-height:1.65}.layout{display:grid;grid-template-columns:1fr 1.35fr;gap:16px}.panel{background:linear-gradient(145deg,#1a2b40,#142235);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}.panel h2{margin:0 0 12px;font-size:19px}.modes{display:grid;gap:10px}.mode{display:block;text-align:left;width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:#101d2e;color:#fff;cursor:pointer}.mode[aria-pressed=true]{border:2px solid var(--green);background:#153426}.mode b{display:block;font-size:15px}.mode small{display:block;color:var(--muted);margin-top:5px;line-height:1.5}.mode:disabled{opacity:.55;cursor:not-allowed}.primary,.secondary{border:0;border-radius:10px;padding:11px 15px;font-weight:800;cursor:pointer}.primary{background:var(--green);color:#082317}.secondary{background:#26394f;color:#fff;border:1px solid #40566f}.profile{display:flex;align-items:center;gap:12px;margin:14px 0}.avatar{width:64px;height:64px;border-radius:50%;border:2px solid var(--green);background:#253b50;display:grid;place-items:center;overflow:hidden;font-size:28px;font-weight:900}.avatar img{width:100%;height:100%;object-fit:cover}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:12px;color:var(--muted)}input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:white;padding:10px;border-radius:9px}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.game{margin-top:16px}.hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.pill{border:1px solid var(--line);background:#0e1a2a;border-radius:999px;padding:7px 11px;font-size:12px}.arena{width:100%;display:block;background:#b7d5e6;border:1px solid #49637c;border-radius:12px;touch-action:pan-y}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.controls .field{margin:0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.notice{margin-top:12px;padding:11px;border-radius:10px;background:#0d1b2b;color:var(--muted);font-size:12px;line-height:1.6}.hidden{display:none!important}.foot{margin-top:22px;color:var(--muted);font-size:12px;line-height:1.6}
-@media(max-width:780px){.layout{grid-template-columns:1fr}.panel{padding:15px}.controls{grid-template-columns:1fr 1fr}}
-</style></head><body><main class="wrap">
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#203b50,#0d1726 65%);color:#f4f7fb;font:15px Arial,Tahoma,sans-serif}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:auto;padding:22px 16px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:1px;color:var(--green)}
+.back{border:1px solid var(--line);padding:9px 13px;border-radius:10px}
+.hero{padding:25px 0 18px}
+.eyebrow{color:var(--green);font-size:11px;font-weight:900;letter-spacing:2px}
+.hero h1{font-size:clamp(30px,6vw,52px);margin:8px 0}
+.hero p,.muted{color:var(--muted);line-height:1.65}
+.layout{display:grid;grid-template-columns:minmax(280px,.86fr) minmax(0,1.5fr);gap:16px}
+.panel{background:linear-gradient(145deg,#1a2b40,#142235);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0;box-shadow:0 18px 45px #0003}
+.panel h2{margin:0 0 12px;font-size:19px}
+.modes{display:grid;gap:10px}
+.mode{display:block;text-align:left;width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:#101d2e;color:#fff;cursor:pointer}
+.mode[aria-pressed=true]{border:2px solid var(--green);background:#153426}
+.mode b{display:block;font-size:15px}
+.mode small{display:block;color:var(--muted);margin-top:5px;line-height:1.5}
+.mode:disabled{opacity:.55;cursor:not-allowed}
+.primary,.secondary{border:0;border-radius:10px;padding:11px 15px;font-weight:800;cursor:pointer}
+.primary{background:var(--green);color:#082317}
+.secondary{background:#26394f;color:#fff;border:1px solid #40566f}
+button:disabled{opacity:.45;cursor:not-allowed}
+.profile{display:flex;align-items:center;gap:12px;margin:14px 0}
+.avatar{width:64px;height:64px;border-radius:50%;border:2px solid var(--green);background:#253b50;display:grid;place-items:center;overflow:hidden;font-size:28px;font-weight:900}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.field{display:grid;gap:6px;margin:10px 0}
+.field label{font-size:12px;color:var(--muted)}
+input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:white;padding:10px;border-radius:9px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.game{margin-top:0}
+.hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.pill{border:1px solid var(--line);background:#0e1a2a;border-radius:999px;padding:7px 11px;font-size:12px}
+.arena{width:100%;display:block;background:#b7d5e6;border:1px solid #49637c;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;box-shadow:inset 0 0 0 1px #ffffff25}
+.aim-hint{margin:9px 0 4px;color:#cce9ff;font-size:12px;line-height:1.55}
+.aim-hint strong{color:#8fe4bd}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.controls .field{margin:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.notice{margin-top:12px;padding:11px;border-radius:10px;background:#0d1b2b;color:var(--muted);font-size:12px;line-height:1.6}
+.hidden{display:none!important}
+.foot{margin-top:22px;color:var(--muted);font-size:12px;line-height:1.6}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.panel{padding:15px}.game{order:-1}.wrap{padding:14px 10px 40px}.hero{padding:18px 0 14px}}
+@media(max-width:420px){.controls{grid-template-columns:1fr 1fr}.hud{gap:6px}.pill{font-size:11px;padding:6px 8px}}
+</style>
+</head>
+<body>
+<main class="wrap">
 <div class="top"><a class="brand" href="game-center.html">APES GAME CENTER</a><a class="back" href="games.html">← คลังเกม</a></div>
-<section class="hero"><div class="eyebrow">TURN-BASED ARTILLERY • APES ONE</div><h1>APES <span style="color:var(--green)">BATTLE ARENA</span></h1><p>สร้างนักสู้จากโปรไฟล์ เลือกชุด แล้ววัดฝีมือด้วยการเล็งมุมและแรงยิง ผลัดกันโจมตีในสนาม 2 มิติ</p></section>
-<div class="layout"><section class="panel"><h2>เลือกประเภทห้อง</h2><div class="modes">
+<section class="hero"><div class="eyebrow">TURN-BASED ARTILLERY • APES ONE</div><h1>APES <span style="color:var(--green)">BATTLE ARENA</span></h1><p>สร้างนักสู้ เลือกชุด แล้วประลองการเล็งและคำนวณวิถีกระสุนในสนามธรรมชาติแบบ 2 มิติ</p></section>
+<div class="layout">
+<section class="panel">
+<h2>เลือกประเภทห้อง</h2>
+<div class="modes">
 <button class="mode" data-mode="free" aria-pressed="true"><b>🎮 ห้องเล่นฟรี</b><small>ไม่เสียเหรียญ ไม่มีเดิมพัน เล่นเพื่อความสนุกและฝึกฝีมือได้ตามต้องการ</small></button>
 <button class="mode" data-mode="silver" aria-pressed="false" disabled><b>◆ ห้องแข่งขัน Silver</b><small>ระบบห้องเดิมพันจะเปิดหลังเชื่อมต่อกระเป๋าเงินและตรวจสอบธุรกรรม</small></button>
 <button class="mode" data-mode="gold" aria-pressed="false" disabled><b>✦ ห้องแข่งขัน Gold</b><small>ยังไม่เปิดใช้งาน เพื่อป้องกันการหักเหรียญก่อนระบบแข่งขันออนไลน์พร้อม</small></button>
-</div><div class="notice" id="roomNote">คุณเลือกห้องเล่นฟรี: ไม่มีการเดิมพัน ไม่มีค่าธรรมเนียม และไม่มีการเปลี่ยนแปลงยอดเหรียญ</div>
-<h2 style="margin-top:20px">สร้างนักสู้</h2><div class="profile"><div class="avatar" id="avatarPreview">A</div><div><b id="fighterNamePreview">นักสู้ APES</b><div class="muted" style="font-size:12px">ตัวละครตัวอย่างสำหรับต้นแบบ</div></div></div>
+</div>
+<div class="notice" id="roomNote">คุณเลือกห้องเล่นฟรี: ไม่มีการเดิมพัน ไม่มีค่าธรรมเนียม และไม่มีการเปลี่ยนแปลงยอดเหรียญ</div>
+<h2 style="margin-top:20px">สร้างนักสู้</h2>
+<div class="profile"><div class="avatar" id="avatarPreview">A</div><div><b id="fighterNamePreview">นักสู้ APES</b><div class="muted" style="font-size:12px">ตัวละครตัวอย่างสำหรับต้นแบบ</div></div></div>
 <div class="field"><label for="avatarFile">ใช้รูปโปรไฟล์เป็นใบหน้า (เลือกไฟล์จากเครื่อง)</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
 <div class="field"><label for="fighterName">ชื่อนักสู้</label><input id="fighterName" maxlength="24" value="นักสู้ APES"></div>
-<div class="field-row"><div class="field"><label for="outfit">ชุด</label><select id="outfit"><option value="armor">เกราะนักรบ</option><option value="street">สตรีท</option><option value="pilot">นักบิน</option></select></div><div class="field"><label for="color">สีประจำตัว</label><select id="color"><option value="#35d07f">เขียว APES</option><option value="#f4c85b">ทอง</option><option value="#8ab4ff">ฟ้า</option><option value="#f18b8b">แดง</option></select></div></div>
+<div class="field-row">
+<div class="field"><label for="outfit">ชุด</label><select id="outfit"><option value="armor">เกราะนักรบ</option><option value="street">สตรีท</option><option value="pilot">นักบิน</option></select></div>
+<div class="field"><label for="color">สีประจำตัว</label><select id="color"><option value="#35d07f">เขียว APES</option><option value="#f4c85b">ทอง</option><option value="#8ab4ff">ฟ้า</option><option value="#f18b8b">แดง</option></select></div>
+</div>
 <div class="notice">รูปที่เลือกจะแสดงเฉพาะในต้นแบบบนอุปกรณ์นี้ ยังไม่อัปโหลดหรือบันทึกลงบัญชี APES</div>
 </section>
-<section class="panel game"><div class="hud"><span class="pill" id="turnLabel">เทิร์น: ผู้เล่น 1</span><span class="pill" id="hpLabel">P1 100 HP · P2 100 HP</span><span class="pill">โหมดทดลองในเครื่อง</span></div>
-<canvas id="arena" class="arena" width="900" height="440" aria-label="สนามต่อสู้จำลอง"></canvas>
-<div class="controls"><div class="field"><label for="angle">มุมยิง: <b id="angleValue">45°</b></label><input id="angle" type="range" min="5" max="85" value="45"></div><div class="field"><label for="power">แรงยิง: <b id="powerValue">65%</b></label><input id="power" type="range" min="20" max="100" value="65"></div></div>
+<section class="panel game">
+<div class="hud"><span class="pill" id="turnLabel">เทิร์น: ผู้เล่น 1</span><span class="pill" id="hpLabel">P1 100 HP · P2 100 HP</span><span class="pill">โหมดทดลองในเครื่อง</span></div>
+<canvas id="arena" class="arena" width="900" height="440" aria-label="สนามต่อสู้จำลอง ลากจากวงกลมหน้าแท่นยิงเพื่อเล็ง"></canvas>
+<div class="aim-hint"><strong>วิธีเล็ง:</strong> แตะหรือคลิกที่วงกลมหน้าแท่นยิง แล้วลากลูกศรไปยังทิศทางเป้าหมาย ระยะลากกำหนดแรงยิง ปล่อยนิ้วเพื่อล็อกเป้า จากนั้นกด “ยิง!”</div>
+<div class="controls">
+<div class="field"><label for="angle">ปรับมุมละเอียด: <b id="angleValue">45°</b></label><input id="angle" type="range" min="5" max="85" value="45"></div>
+<div class="field"><label for="power">ปรับแรงยิง: <b id="powerValue">65%</b></label><input id="power" type="range" min="20" max="100" value="65"></div>
+</div>
 <div class="actions"><button class="primary" id="fire">ยิง!</button><button class="secondary" id="reset">เริ่มเกมใหม่</button><button class="secondary" id="wind">สุ่มลม</button></div>
-<div class="notice" id="status" aria-live="polite">ผู้เล่น 1 เล็งมุมและแรงยิง แล้วกด “ยิง!” จากนั้นส่งเทิร์นให้ผู้เล่น 2</div>
-<div class="notice">กติกาต้นแบบ: ผู้เล่น 2 คนผลัดกันเล่นบนอุปกรณ์เดียว กระสุนจำลองวิถีโค้ง มีลมและแรงระเบิด ระบบออนไลน์ ห้องเชิญเพื่อน ตารางคะแนน และระบบเหรียญยังไม่เชื่อมต่อ</div>
-</section></div>
-<div class="foot">APES BATTLE ARENA • Prototype v0.1 — ยังไม่ใช่ระบบแข่งขันออนไลน์จริง และไม่มีการเรียกเก็บหรือจ่ายเหรียญ</div>
+<div class="notice" id="status" aria-live="polite">ผู้เล่น 1 ลองลากลูกศรจากหน้าแท่นยิงเพื่อกำหนดวิถี แล้วกด “ยิง!” เมื่อพร้อม</div>
+<div class="notice">กติกาต้นแบบ: ผู้เล่น 2 คนผลัดกันเล่นบนอุปกรณ์เดียว กระสุนมีวิถีโค้งตามแรงยิงและลม ระบบออนไลน์ ห้องเชิญเพื่อน ตารางคะแนน และระบบเหรียญยังไม่เชื่อมต่อ</div>
+</section>
+</div>
+<div class="foot">APES BATTLE ARENA • Prototype v0.2 — ปรับฉากสนามและระบบเล็งด้วยการลากแล้ว ยังไม่ใช่ระบบแข่งขันออนไลน์จริง และไม่มีการเรียกเก็บหรือจ่ายเหรียญ</div>
 </main>
 <script>
 (()=>{'use strict';
-const $=id=>document.getElementById(id),c=$('arena'),ctx=c.getContext('2d');let hp=[100,100],turn=0,wind=0,ended=false,face=null,shot=null,terrain=[];
-function ground(x){return 325+Math.sin(x/95)*18+Math.sin(x/43)*7}
-function buildTerrain(){terrain=[];for(let x=0;x<=900;x+=5)terrain.push({x,y:ground(x)});}
-function draw(){ctx.clearRect(0,0,900,440);let sky=ctx.createLinearGradient(0,0,0,440);sky.addColorStop(0,'#8ec5df');sky.addColorStop(1,'#e4e8d0');ctx.fillStyle=sky;ctx.fillRect(0,0,900,440);ctx.fillStyle='#fff9';for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(110+i*170,65+(i%2)*25,22,0,7);ctx.arc(135+i*170,60+(i%2)*25,28,0,7);ctx.arc(162+i*170,68+(i%2)*25,19,0,7);ctx.fill()}ctx.beginPath();ctx.moveTo(0,440);terrain.forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(900,440);ctx.closePath();ctx.fillStyle='#587c4b';ctx.fill();ctx.strokeStyle='#34563d';ctx.lineWidth=4;ctx.stroke();
-drawFighter(105,ground(105)-18,0);drawFighter(795,ground(795)-18,1);if(shot){ctx.beginPath();ctx.arc(shot.x,shot.y,7,0,Math.PI*2);ctx.fillStyle='#ff6b35';ctx.fill();ctx.beginPath();ctx.arc(shot.x,shot.y,13,0,Math.PI*2);ctx.strokeStyle='#fff7';ctx.stroke()}ctx.fillStyle='#193047';ctx.font='bold 15px Arial';ctx.fillText('ลม '+(wind>0?'→ ':'← ')+Math.abs(wind).toFixed(1),18,28)}
-function drawFighter(x,y,n){ctx.save();ctx.translate(x,y);ctx.fillStyle=n===0?$('color').value:'#df806b';ctx.beginPath();ctx.roundRect(-13,-27,26,29,8);ctx.fill();ctx.fillStyle='#25374a';ctx.fillRect(-11,-2,9,18);ctx.fillRect(2,-2,9,18);ctx.fillStyle='#f1c8a5';ctx.beginPath();ctx.arc(0,-36,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#24364a';ctx.fillRect(-14,-48,28,7);if(n===turn&&!ended){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-35,20,0,Math.PI*2);ctx.stroke()}ctx.restore()}
-function updateHud(){$('hpLabel').textContent='P1 '+hp[0]+' HP · P2 '+hp[1]+' HP';$('turnLabel').textContent='เทิร์น: ผู้เล่น '+(turn+1);$('fire').disabled=ended}
-function fire(){if(ended||shot)return;const angle=Number($('angle').value)*Math.PI/180,power=Number($('power').value)/100*13,dir=turn===0?1:-1;let x=turn===0?125:775,y=ground(x)-45,vx=Math.cos(angle)*power*dir,vy=-Math.sin(angle)*power;shot={x,y,vx,vy};$('fire').disabled=true;let frames=0;const timer=setInterval(()=>{if(!shot){clearInterval(timer);return}shot.vy+=.19;shot.vx+=wind*.008;shot.x+=shot.vx;shot.y+=shot.vy;frames++;draw();const targetX=turn===0?795:105;if(Math.hypot(shot.x-targetX,shot.y-(ground(targetX)-30))<34){finishShot(true);clearInterval(timer)}else if(shot.y>=ground(Math.max(0,Math.min(900,shot.x)))||shot.x<0||shot.x>900||frames>150){finishShot(false);clearInterval(timer)}},16)}
-function finishShot(hit){if(!shot)return;const x=shot.x,y=shot.y;shot=null;let target=turn===0?1:0;let damage=hit?Math.max(18,Math.round(38-Math.abs(x-(target===1?795:105))*.04)):Math.max(5,Math.round(20-Math.abs(x-(target===1?795:105))*.025));if(hit)hp[target]=Math.max(0,hp[target]-damage);else{const distance=Math.abs(x-(target===1?795:105));if(distance<105)hp[target]=Math.max(0,hp[target]-Math.round((105-distance)/4))}
-drawExplosion(x,y);if(hp[target]<=0){ended=true;$('status').textContent='ผู้เล่น '+(turn+1)+' ชนะ! กดเริ่มเกมใหม่เพื่อเล่นอีกครั้ง'}else{$('status').textContent=(hit?'ยิงโดน! ':'กระสุนตก! ')+'ผู้เล่น '+(turn+1)+' จบเทิร์น — ถึงตาผู้เล่น '+(target+1);turn=target}updateHud();draw()}
-function drawExplosion(x,y){ctx.beginPath();ctx.arc(x,y,30,0,Math.PI*2);ctx.fillStyle='#ff9b45aa';ctx.fill();ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);ctx.fillStyle='#ffe18a';ctx.fill()}
-function reset(){hp=[100,100];turn=0;wind=0;shot=null;ended=false;$('status').textContent='เริ่มเกมใหม่แล้ว ผู้เล่น 1 เริ่มก่อน';updateHud();draw()}
-$('fire').addEventListener('click',fire);$('reset').addEventListener('click',reset);$('wind').addEventListener('click',()=>{wind=(Math.random()-.5)*5;$('status').textContent='เปลี่ยนทิศทางลมแล้ว คำนึงถึงลมก่อนยิง';draw()});
-$('angle').addEventListener('input',e=>$('angleValue').textContent=e.target.value+'°');$('power').addEventListener('input',e=>$('powerValue').textContent=e.target.value+'%');
-$('fighterName').addEventListener('input',e=>$('fighterNamePreview').textContent=e.target.value||'นักสู้ APES');$('color').addEventListener('change',draw);
-$('avatarFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>2*1024*1024){$('status').textContent='กรุณาเลือกรูป PNG, JPG หรือ WebP ขนาดไม่เกิน 2 MB';return}const url=URL.createObjectURL(f);$('avatarPreview').innerHTML='<img alt="รูปนักสู้" src="'+url+'">';});
-document.querySelectorAll('.mode').forEach(btn=>btn.addEventListener('click',()=>{if(btn.disabled)return;document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));$('roomNote').textContent='คุณเลือกห้องเล่นฟรี: ไม่มีการเดิมพัน ไม่มีค่าธรรมเนียม และไม่มีการเปลี่ยนแปลงยอดเหรียญ'}));
-buildTerrain();updateHud();draw();
+const $=id=>document.getElementById(id),canvas=$('arena'),ctx=canvas.getContext('2d');
+let hp=[100,100],turn=0,wind=0,ended=false,shot=null,blast=null,dragging=false,activePointer=null,faceUrl=null,terrain=[];
+let aim={angle:45,power:65};
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+function ground(x){return 328+Math.sin(x/95)*17+Math.sin(x/43)*6+Math.sin(x/180)*5}
+function buildTerrain(){terrain=[];for(let x=0;x<=900;x+=5)terrain.push({x,y:ground(x)})}
+function launchOrigin(){const x=turn===0?130:770;return{x,y:ground(x)-49}}
+function drawCloud(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#fff9';ctx.beginPath();ctx.arc(0,0,17,0,Math.PI*2);ctx.arc(20,-8,23,0,Math.PI*2);ctx.arc(43,1,16,0,Math.PI*2);ctx.rect(-2,0,48,15);ctx.fill();ctx.restore()}
+function drawHill(base,amp,period,phase,color){ctx.beginPath();ctx.moveTo(0,440);for(let x=0;x<=900;x+=12){const y=base+Math.sin((x+phase)/period)*amp+Math.sin((x+phase)/47)*amp*.12;ctx.lineTo(x,y)}ctx.lineTo(900,440);ctx.closePath();ctx.fillStyle=color;ctx.fill()}
+function drawTree(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#74533d';ctx.fillRect(-4,-36,8,39);ctx.fillStyle='#315d4a';ctx.beginPath();ctx.arc(0,-47,20,0,Math.PI*2);ctx.arc(-13,-37,14,0,Math.PI*2);ctx.arc(14,-36,15,0,Math.PI*2);ctx.fill();ctx.fillStyle='#4f8054';ctx.beginPath();ctx.arc(-5,-54,8,0,Math.PI*2);ctx.fill();ctx.restore()}
+function drawBackground(){
+ const sky=ctx.createLinearGradient(0,0,0,440);sky.addColorStop(0,'#64b8df');sky.addColorStop(.52,'#b9dce0');sky.addColorStop(1,'#f5dfb1');ctx.fillStyle=sky;ctx.fillRect(0,0,900,440);
+ const glow=ctx.createRadialGradient(730,78,8,730,78,115);glow.addColorStop(0,'#fff9d8dd');glow.addColorStop(1,'#fff6c900');ctx.fillStyle=glow;ctx.fillRect(600,0,260,210);
+ ctx.fillStyle='#ffe7a1';ctx.beginPath();ctx.arc(730,78,34,0,Math.PI*2);ctx.fill();
+ drawCloud(100,82,.9);drawCloud(330,116,.65);drawCloud(570,52,.72);
+ // Distant mountain range
+ ctx.beginPath();ctx.moveTo(0,274);ctx.lineTo(105,156);ctx.lineTo(170,226);ctx.lineTo(275,132);ctx.lineTo(380,245);ctx.lineTo(493,168);ctx.lineTo(610,254);ctx.lineTo(710,148);ctx.lineTo(830,242);ctx.lineTo(900,185);ctx.lineTo(900,440);ctx.lineTo(0,440);ctx.closePath();ctx.fillStyle='#8bb5a8';ctx.fill();
+ ctx.beginPath();ctx.moveTo(240,170);ctx.lineTo(275,132);ctx.lineTo(318,178);ctx.lineTo(291,169);ctx.lineTo(278,182);ctx.closePath();ctx.fillStyle='#eaf0dd';ctx.fill();
+ ctx.beginPath();ctx.moveTo(680,185);ctx.lineTo(710,148);ctx.lineTo(753,197);ctx.lineTo(718,182);ctx.closePath();ctx.fillStyle='#eaf0dd';ctx.fill();
+ drawHill(278,25,105,0,'#779d77');drawHill(300,22,145,45,'#628c65');
+ // Small woodland silhouettes
+ [38,215,370,550,860].forEach((x,i)=>drawTree(x,ground(x)-12,.55+(i%2)*.12));
+ // Main grassy terrain
+ ctx.beginPath();ctx.moveTo(0,440);terrain.forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(900,440);ctx.closePath();
+ const soil=ctx.createLinearGradient(0,310,0,440);soil.addColorStop(0,'#78a95b');soil.addColorStop(.22,'#527f48');soil.addColorStop(1,'#314f3a');ctx.fillStyle=soil;ctx.fill();
+ ctx.beginPath();terrain.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#c2d889';ctx.lineWidth=5;ctx.stroke();
+ ctx.beginPath();terrain.forEach((p,i)=>{if(i%4===0)ctx.moveTo(p.x,p.y-2);else ctx.lineTo(p.x,p.y-2)});ctx.strokeStyle='#eff3b0aa';ctx.lineWidth=1.5;ctx.stroke();
+ // Rocks and flowers add depth to the playable field
+ [[44,0],[265,1],[510,2],[690,1],[875,0]].forEach(([x,k])=>{const y=ground(x);ctx.fillStyle=k===1?'#8b9b87':'#b6aa8e';ctx.beginPath();ctx.ellipse(x,y-5,8+k*2,4+k,0,0,Math.PI*2);ctx.fill()});
+ [55,290,470,620,840].forEach((x,i)=>{const y=ground(x)-5;ctx.strokeStyle='#d9e4ac';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-8);ctx.stroke();ctx.fillStyle=i%2?'#f4e6a0':'#f8d7c4';ctx.beginPath();ctx.arc(x,y-9,2.5,0,Math.PI*2);ctx.fill()});
+}
+function drawFighter(x,y,n){
+ const color=n===0?$('color').value:'#df806b';
+ ctx.save();ctx.translate(x,y);
+ // soft character shadow
+ ctx.fillStyle='#18332355';ctx.beginPath();ctx.ellipse(0,17,21,5,0,0,Math.PI*2);ctx.fill();
+ // legs and boots
+ ctx.fillStyle='#263b4b';ctx.fillRect(-11,-1,9,17);ctx.fillRect(3,-1,9,17);
+ ctx.fillStyle='#172b3a';ctx.fillRect(-14,12,13,5);ctx.fillRect(3,12,13,5);
+ // body armor
+ ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-14,-29,28,32,8);ctx.fill();
+ ctx.strokeStyle='#ffffff88';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-8,-23);ctx.lineTo(8,-23);ctx.stroke();
+ // arms
+ ctx.fillStyle='#e9bc97';ctx.beginPath();ctx.roundRect(-19,-27,7,22,4);ctx.roundRect(12,-27,7,22,4);ctx.fill();
+ // face and helmet
+ ctx.fillStyle='#f1c8a5';ctx.beginPath();ctx.arc(0,-39,13,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=n===0?'#1f4b3b':'#35485f';ctx.beginPath();ctx.arc(0,-43,14,Math.PI,Math.PI*2);ctx.lineTo(13,-40);ctx.lineTo(-13,-40);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#26394c';ctx.beginPath();ctx.arc(5,-39,1.5,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
+function trajectoryPoints(){
+ const o=launchOrigin(),dir=turn===0?1:-1,rad=aim.angle*Math.PI/180,speed=aim.power/100*13;
+ let x=o.x,y=o.y,vx=Math.cos(rad)*speed*dir,vy=-Math.sin(rad)*speed,pts=[];
+ for(let i=0;i<150;i++){vy+=.19;vx+=wind*.008;x+=vx;y+=vy;pts.push({x,y});if(x<0||x>900||y>=ground(clamp(x,0,900)))break}
+ return pts;
+}
+function drawAim(){
+ const o=launchOrigin(),dir=turn===0?1:-1,rad=aim.angle*Math.PI/180;
+ const points=trajectoryPoints();
+ ctx.save();ctx.setLineDash([3,8]);ctx.lineWidth=2;ctx.strokeStyle='#f9fff2cc';ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(o.x,o.y));ctx.stroke();ctx.setLineDash([]);
+ points.forEach((p,i)=>{if(i%7===0){ctx.fillStyle='#fff8';ctx.beginPath();ctx.arc(p.x,p.y,2.1,0,Math.PI*2);ctx.fill()}});
+ const len=43+aim.power*.65,tip={x:o.x+Math.cos(rad)*len*dir,y:o.y-Math.sin(rad)*len};
+ ctx.shadowColor='#183f53';ctx.shadowBlur=10;ctx.strokeStyle=dragging?'#fff6a8':'#f7fff1';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.lineTo(tip.x,tip.y);ctx.stroke();
+ const a=Math.atan2(tip.y-o.y,tip.x-o.x),head=13;
+ ctx.fillStyle='#fff6a8';ctx.beginPath();ctx.moveTo(tip.x,tip.y);ctx.lineTo(tip.x-head*Math.cos(a-.48),tip.y-head*Math.sin(a-.48));ctx.lineTo(tip.x-head*Math.cos(a+.48),tip.y-head*Math.sin(a+.48));ctx.closePath();ctx.fill();
+ ctx.shadowBlur=0;ctx.fillStyle='#153d4a';ctx.beginPath();ctx.arc(o.x,o.y,13,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d9f9e8';ctx.lineWidth=3;ctx.stroke();
+ ctx.fillStyle='#a9f4ca';ctx.beginPath();ctx.arc(o.x,o.y,4,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
+function drawWind(){
+ ctx.save();ctx.fillStyle='#173c50c9';ctx.beginPath();ctx.roundRect(15,15,115,31,15);ctx.fill();ctx.fillStyle='#f4fbff';ctx.font='bold 14px Arial';ctx.fillText('ลม '+(wind>=0?'→ ':'← ')+Math.abs(wind).toFixed(1),28,35);ctx.restore();
+}
+function drawExplosion(){
+ if(!blast)return;
+ const age=Date.now()-blast.time,fade=clamp(1-age/520,0,1),r=18+(1-fade)*34;
+ ctx.save();ctx.globalAlpha=fade;ctx.fillStyle='#ff6a32';ctx.beginPath();ctx.arc(blast.x,blast.y,r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffe69a';ctx.beginPath();ctx.arc(blast.x,blast.y,r*.55,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function draw(){
+ ctx.clearRect(0,0,900,440);drawBackground();
+ drawFighter(105,ground(105)-18,0);drawFighter(795,ground(795)-18,1);
+ if(!shot&&!ended)drawAim();
+ if(shot){ctx.save();ctx.fillStyle='#ff6b35';ctx.shadowColor='#ff9d49';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(shot.x,shot.y,7,0,Math.PI*2);ctx.fill();ctx.restore();ctx.strokeStyle='#fff9';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(shot.x-shot.vx*1.6,shot.y-shot.vy*1.6);ctx.lineTo(shot.x,shot.y);ctx.stroke()}
+ drawWind();drawExplosion();
+}
+function syncAimInputs(){
+ $('angle').value=Math.round(aim.angle);$('power').value=Math.round(aim.power);
+ $('angleValue').textContent=Math.round(aim.angle)+'°';$('powerValue').textContent=Math.round(aim.power)+'%';
+}
+function updateHud(){$('hpLabel').textContent='P1 '+hp[0]+' HP · P2 '+hp[1]+' HP';$('turnLabel').textContent='เทิร์น: ผู้เล่น '+(turn+1);$('fire').disabled=ended||!!shot}
+function canvasPoint(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+function setAimFromPoint(p){
+ const o=launchOrigin(),dir=turn===0?1:-1,dx=Math.max(2,(p.x-o.x)*dir),dy=o.y-p.y;
+ aim.angle=clamp(Math.atan2(Math.max(0,dy),dx)*180/Math.PI,5,85);
+ const distance=Math.hypot(dx,dy);aim.power=clamp(20+Math.max(0,distance-22)*.52,20,100);
+ syncAimInputs();draw();
+}
+function pointerDown(e){
+ if(ended||shot)return;const p=canvasPoint(e),o=launchOrigin();
+ if(Math.hypot(p.x-o.x,p.y-o.y)>58)return;
+ dragging=true;activePointer=e.pointerId;try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+ setAimFromPoint(p);$('status').textContent='กำลังเล็ง... ลากลูกศรเพื่อปรับมุมและแรงยิง';
+}
+function pointerMove(e){if(!dragging||e.pointerId!==activePointer)return;e.preventDefault();setAimFromPoint(canvasPoint(e))}
+function pointerUp(e){
+ if(!dragging||e.pointerId!==activePointer)return;dragging=false;activePointer=null;
+ $('status').textContent='ล็อกเป้าแล้ว: มุม '+Math.round(aim.angle)+'° · แรงยิง '+Math.round(aim.power)+'% กด “ยิง!” เพื่อโจมตี';
+ draw();
+}
+function fire(){
+ if(ended||shot||dragging)return;
+ const o=launchOrigin(),rad=aim.angle*Math.PI/180,dir=turn===0?1:-1,speed=aim.power/100*13;
+ shot={x:o.x,y:o.y,vx:Math.cos(rad)*speed*dir,vy:-Math.sin(rad)*speed};
+ updateHud();$('status').textContent='กระสุนกำลังเดินทาง...';let frames=0;
+ const timer=setInterval(()=>{
+  if(!shot){clearInterval(timer);return}
+  shot.vy+=.19;shot.vx+=wind*.008;shot.x+=shot.vx;shot.y+=shot.vy;frames++;
+  draw();
+  const targetX=turn===0?795:105,targetY=ground(targetX)-38;
+  if(Math.hypot(shot.x-targetX,shot.y-targetY)<36){finishShot(true);clearInterval(timer)}
+  else if(shot.y>=ground(clamp(shot.x,0,900))||shot.x<0||shot.x>900||frames>170){finishShot(false);clearInterval(timer)}
+ },16);
+}
+function finishShot(hit){
+ if(!shot)return;const x=shot.x,y=shot.y;shot=null;
+ const target=turn===0?1:0,targetX=target===1?795:105;
+ const distance=Math.abs(x-targetX);
+ const damage=hit?Math.max(18,Math.round(38-distance*.04)):(distance<105?Math.round((105-distance)/4):0);
+ if(damage>0)hp[target]=Math.max(0,hp[target]-damage);
+ blast={x,y,time:Date.now()};
+ if(hp[target]<=0){ended=true;$('status').textContent='ผู้เล่น '+(turn+1)+' ชนะ! กดเริ่มเกมใหม่เพื่อเล่นอีกครั้ง'}
+ else{$('status').textContent=(hit?'ยิงโดนเป้าหมาย! ':'กระสุนตก! ')+(damage?'สร้างความเสียหาย '+damage+' HP · ':'')+'ผู้เล่น '+(turn+1)+' จบเทิร์น — ถึงตาผู้เล่น '+(target+1);turn=target}
+ updateHud();draw();setTimeout(()=>{blast=null;draw()},540);
+}
+function reset(){hp=[100,100];turn=0;wind=0;shot=null;blast=null;dragging=false;ended=false;aim={angle:45,power:65};syncAimInputs();$('status').textContent='เริ่มเกมใหม่แล้ว ผู้เล่น 1 เริ่มก่อน ลากลูกศรเพื่อเล็ง';updateHud();draw()}
+$('fire').addEventListener('click',fire);$('reset').addEventListener('click',reset);
+$('wind').addEventListener('click',()=>{wind=(Math.random()-.5)*5;$('status').textContent='เปลี่ยนทิศทางลมแล้ว ดูเส้นวิถีเพื่อคำนวณก่อนยิง';draw()});
+$('angle').addEventListener('input',e=>{aim.angle=Number(e.target.value);syncAimInputs();draw()});
+$('power').addEventListener('input',e=>{aim.power=Number(e.target.value);syncAimInputs();draw()});
+canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',pointerUp);
+$('fighterName').addEventListener('input',e=>$('fighterNamePreview').textContent=e.target.value||'นักสู้ APES');
+$('color').addEventListener('change',draw);
+$('avatarFile').addEventListener('change',e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>2*1024*1024){$('status').textContent='กรุณาเลือกรูป PNG, JPG หรือ WebP ขนาดไม่เกิน 2 MB';e.target.value='';return}
+ if(faceUrl)URL.revokeObjectURL(faceUrl);faceUrl=URL.createObjectURL(f);$('avatarPreview').innerHTML='';
+ const img=document.createElement('img');img.alt='รูปนักสู้';img.src=faceUrl;$('avatarPreview').appendChild(img);
+});
+document.querySelectorAll('.mode').forEach(btn=>btn.addEventListener('click',()=>{
+ if(btn.disabled)return;document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+ $('roomNote').textContent='คุณเลือกห้องเล่นฟรี: ไม่มีการเดิมพัน ไม่มีค่าธรรมเนียม และไม่มีการเปลี่ยนแปลงยอดเหรียญ';
+}));
+buildTerrain();syncAimInputs();updateHud();draw();
 })();
-</script></body></html>
+</script>
+</body>
+</html>
