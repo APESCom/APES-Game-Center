@@ -853,7 +853,7 @@ body>.neo-chat-panel .neo-chat-move-handle svg{display:block;width:25px;height:2
 body>.neo-chat-panel .neo-chat-move-handle svg path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 body>.neo-chat-panel .neo-chat-move-handle:active{cursor:grabbing;background:#b98219;transform:scale(.96)}
 body>.neo-chat-panel[data-dragging="1"]{user-select:none}
-@media(max-width:760px){body>.neo-chat-panel .neo-chat-move-handle{width:42px;height:40px;min-width:42px;flex-basis:42px}body>.neo-chat-panel{left:auto!important;right:12px!important;top:auto!important;bottom:12px!important}body>.neo-chat-panel[style*="left:"]{right:auto!important;bottom:auto!important}}
+@media(max-width:760px){body>.neo-chat-panel .neo-chat-move-handle{width:42px;height:40px;min-width:42px;flex-basis:42px}body>.neo-chat-panel{left:auto!important;right:12px!important;top:auto!important;bottom:12px!important}body>.neo-chat-panel[style*="left:"]{right:auto!important;bottom:auto!important}
 body>.neo-chat-panel{left:auto!important;right:12px!important;top:auto!important;bottom:12px!important}body>.neo-chat-panel[style*="left:"]{right:auto!important;bottom:auto!important}}
 
 
