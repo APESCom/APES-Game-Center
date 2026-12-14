@@ -25,21 +25,21 @@
 <div class="joystick right" id="aimJoy"><span class="joylabel">AIM</span><div class="stick"></div></div>
 
 </section>
-<p class="foot">คอมพิวเตอร์: P1 WASD + เมาส์/Space · P2 ลูกศร + Shift · P3 IJKL + O · E เร่งยึดฐาน | มือถือ: จอยซ้ายเดิน · ลากจอยขวาเพื่อเล็งและยิงต่อเนื่อง | รองรับผู้เล่นมนุษย์ 1–3 คนในทีม APES และ AI ฝั่งตรงข้าม · เล่นฟรี ไม่มี Silver / Gold</p>
+<p class="foot">คอมพิวเตอร์: P1 WASD + เมาส์/Space · P2 ลูกศร + Shift · P3 IJKL + O | มือถือ: จอยซ้ายเดิน · ลากจอยขวาเพื่อเล็งและยิงต่อเนื่อง | รองรับผู้เล่นมนุษย์ 1–3 คนในทีม APES และ AI ฝั่งตรงข้าม · เล่นฟรี ไม่มี Silver / Gold</p>
 </main>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d'),W=1200,H=750;
 const TEAM=['#55e4a0','#ff8b83'],NAMES=['APES 1','APES 2','APES 3','RIVAL 1','RIVAL 2','RIVAL 3'];
-const keys=new Set();const MAX_BULLETS=72,MAX_PARTICLES=220;let mode='solo',players=[],bullets=[],particles=[],last=performance.now(),mouse={x:850,y:375,down:false},moveVec={x:0,y:0},aimVec={x:1,y:0},touchFire=false,bases=[{team:0,x:125,y:375,r:78,owner:0,progress:0},{team:1,x:1075,y:375,r:78,owner:1,progress:0}],elapsed=0;
+const keys=new Set();const MAX_BULLETS=72,MAX_PARTICLES=220,CANNON_RANGE=210,CANNON_HALF_ARC=Math.PI/5.5,RESPAWN_MS=5000;let mode='solo',players=[],bullets=[],particles=[],last=performance.now(),mouse={x:850,y:375,down:false},moveVec={x:0,y:0},aimVec={x:1,y:0},touchFire=false,bases=[{team:0,x:125,y:375,r:78,hp:900,maxHp:900,destroyed:false,cannonCooldown:700},{team:1,x:1075,y:375,r:78,hp:900,maxHp:900,destroyed:false,cannonCooldown:1300}],elapsed=0,gameOver=false,winner=-1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),len=(x,y)=>Math.hypot(x,y);
 function makePlayers(){const count=mode==='solo'?3:mode==='duo'?2:3;players=[];for(let t=0;t<2;t++)for(let n=0;n<count;n++){const i=t*3+n;const human=t===0&&n<(mode==='solo'?1:count);players.push({id:i,name:NAMES[i],team:t,x:t?1000-n*24:200+n*24,y:315+n*58,hp:100,score:0,kills:0,shots:0,hit:0,angle:t?Math.PI:0,cool:0,ai:!human,speed:0,flash:0,respawn:0,seed:i*17+3})}}
-function reset(){mode=$('mode').value;makePlayers();bullets=[];particles=[];for(const b of bases){b.owner=b.team;b.progress=0}elapsed=0;$('status').textContent='บุกยึดฐานฝ่ายตรงข้าม • ลากจอยขวาเพื่อเล็งและยิง';updateHud()}
+function reset(){mode=$('mode').value;makePlayers();bullets=[];particles=[];for(const b of bases){b.hp=b.maxHp;b.destroyed=false;b.cannonCooldown=700+b.team*500}elapsed=0;gameOver=false;winner=-1;$('status').textContent='กำจัดผู้ป้องกันให้หมดก่อนบุกเข้าโจมตีป้อม • ตายแล้วเกิดใหม่ใน 5 วินาที';updateHud()}
 function activeTeam(t){return players.filter(p=>p.team===t&&p.hp>0).length}
 function nearestEnemy(p){let best=null,d=1e9;for(const e of players)if(e.team!==p.team&&e.hp>0){const dd=(e.x-p.x)**2+(e.y-p.y)**2;if(dd<d){d=dd;best=e}}return best}
 function addBurst(x,y,color,n=12){for(let i=0;i<n&&particles.length<MAX_PARTICLES;i++){const a=Math.random()*Math.PI*2,s=1+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:2+Math.random()*3,life:18+Math.random()*20,color})}}
 function fire(p,dx,dy){if(p.hp<=0||p.cool>0)return;let l=len(dx,dy);if(l<.05){dx=Math.cos(p.angle);dy=Math.sin(p.angle);l=1}dx/=l;dy/=l;p.angle=Math.atan2(dy,dx);p.cool=15;p.shots++;if(bullets.length<MAX_BULLETS)bullets.push({x:p.x+dx*23,y:p.y+dy*23,vx:dx*10.5,vy:dy*10.5,team:p.team,owner:p.id,life:0});addBurst(p.x+dx*25,p.y+dy*25,'#fff4b0',4)}
-function draw(){ctx.clearRect(0,0,W,H);drawMap();for(const baseItem of bases)drawBase(baseItem);for(const b of bullets)drawBullet(b);for(const p of players)if(p.hp>0)drawPlayer(p);for(const q of particles){ctx.globalAlpha=clamp(q.life/28,0,1);ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1}
+function draw(){ctx.clearRect(0,0,W,H);drawMap();for(const baseItem of bases)drawBase(baseItem);for(const b of bullets)drawBullet(b);for(const p of players){if(p.hp>0)drawPlayer(p);else drawRespawn(p)}for(const q of particles){ctx.globalAlpha=clamp(q.life/28,0,1);ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;if(gameOver){ctx.fillStyle='#041710bb';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.font='1000 48px system-ui';ctx.fillStyle=TEAM[winner];ctx.fillText((winner===0?'APES':'RIVALS')+' VICTORY',W/2,H/2);ctx.font='bold 20px system-ui';ctx.fillStyle='#fff';ctx.fillText('ทำลายป้อมปราการสำเร็จ',W/2,H/2+38)}}
 function drawMap(){
  const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#718b55');g.addColorStop(.48,'#466f4b');g.addColorStop(1,'#244f3c');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  // soft terrain mottling
@@ -54,17 +54,64 @@ function drawMap(){
  // vignette
  const v=ctx.createRadialGradient(600,375,170,600,375,770);v.addColorStop(0,'#06170c00');v.addColorStop(1,'#06170c70');ctx.fillStyle=v;ctx.fillRect(0,0,W,H)
 }
-function drawBase(b){const pulse=1+Math.sin(elapsed*.004+b.team)*.035;ctx.save();ctx.translate(b.x,b.y);ctx.scale(pulse,pulse);ctx.fillStyle='#081b18b8';ctx.beginPath();ctx.arc(0,0,b.r+20,0,Math.PI*2);ctx.fill();ctx.strokeStyle=TEAM[b.owner];ctx.lineWidth=8;ctx.setLineDash([13,8]);ctx.beginPath();ctx.arc(0,0,b.r,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=b.team===0?'#0d3929e8':'#421e20e8';ctx.beginPath();ctx.arc(0,0,b.r-9,0,Math.PI*2);ctx.fill();ctx.fillStyle=TEAM[b.owner];ctx.font='1000 17px system-ui';ctx.textAlign='center';ctx.fillText(b.team===0?'APES HOME':'RIVALS HOME',0,-8);ctx.font='bold 12px system-ui';ctx.fillText(b.owner===b.team?'ฐานฝ่ายเรา':'ถูกยึดแล้ว',0,15);if(b.progress>0){ctx.fillStyle='#071c16';ctx.fillRect(-48,37,96,7);ctx.fillStyle=TEAM[1-b.team];ctx.fillRect(-48,37,96*b.progress,7)}ctx.restore()}
+function drawBase(b){
+ const face=b.team===0?0:Math.PI,exposed=activeTeam(b.team)===0;
+ ctx.save();
+ // วงยิงปืนใหญ่ด้านหน้า: ระยะและมุมจำกัด
+ ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.arc(b.x,b.y,CANNON_RANGE,face-CANNON_HALF_ARC,face+CANNON_HALF_ARC);ctx.closePath();ctx.fillStyle=TEAM[b.team]+'18';ctx.fill();
+ ctx.strokeStyle=TEAM[b.team]+'55';ctx.lineWidth=2;ctx.setLineDash([7,7]);ctx.beginPath();ctx.arc(b.x,b.y,CANNON_RANGE,face-CANNON_HALF_ARC,face+CANNON_HALF_ARC);ctx.stroke();ctx.setLineDash([]);
+ ctx.translate(b.x,b.y);
+ ctx.fillStyle='#061610bb';ctx.beginPath();ctx.ellipse(0,13,78,60,0,0,Math.PI*2);ctx.fill();
+ const wall=ctx.createLinearGradient(-62,-48,62,52);wall.addColorStop(0,'#9cae9b');wall.addColorStop(.35,'#526b61');wall.addColorStop(1,'#1a332d');
+ ctx.fillStyle=wall;ctx.beginPath();ctx.roundRect(-62,-48,124,96,15);ctx.fill();ctx.strokeStyle=TEAM[b.team];ctx.lineWidth=5;ctx.stroke();
+ for(const [x,y] of [[-52,-43],[-18,-43],[18,-43],[48,-43],[-52,22],[-18,22],[18,22],[48,22]]){ctx.fillStyle='#263d35';ctx.fillRect(x,y,16,22);ctx.strokeStyle='#b6cdb866';ctx.lineWidth=1;ctx.strokeRect(x,y,16,22)}
+ ctx.fillStyle='#263f36';ctx.beginPath();ctx.roundRect(-28,-28,56,58,8);ctx.fill();ctx.strokeStyle='#cfdfbd99';ctx.lineWidth=2;ctx.stroke();
+ const tower=ctx.createLinearGradient(-22,-26,22,28);tower.addColorStop(0,'#829b83');tower.addColorStop(1,'#263e37');ctx.fillStyle=tower;ctx.beginPath();ctx.roundRect(-22,-23,44,50,7);ctx.fill();
+ ctx.save();ctx.rotate(face);ctx.fillStyle='#111f1c';ctx.beginPath();ctx.roundRect(6,-9,55,18,5);ctx.fill();ctx.fillStyle='#84998d';ctx.fillRect(22,-6,38,12);ctx.fillStyle='#172923';ctx.beginPath();ctx.arc(61,0,10,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.fillStyle='#dcebd5';ctx.fillRect(-43,-82,3,39);ctx.fillStyle=TEAM[b.team];ctx.beginPath();ctx.moveTo(-40,-80);ctx.lineTo(-9,-72);ctx.lineTo(-40,-62);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();
+ ctx.textAlign='center';ctx.font='1000 13px system-ui';ctx.fillStyle='#f4fff2';ctx.fillText(b.team===0?'APES FORT':'RIVALS FORT',0,-91);
+ ctx.fillStyle='#071c16';ctx.fillRect(-49,55,98,8);ctx.fillStyle=b.team===0?'#65f0a7':'#ff8b83';ctx.fillRect(-49,55,98*(b.hp/b.maxHp),8);ctx.strokeStyle='#fff8';ctx.lineWidth=1;ctx.strokeRect(-49,55,98,8);
+ ctx.font='bold 10px system-ui';ctx.fillStyle='#f3fff4';ctx.fillText('ป้อม '+Math.ceil(b.hp)+' / '+b.maxHp,0,78);
+ ctx.font='bold 10px system-ui';ctx.fillStyle=exposed?'#ffe18d':'#e1f2e6';ctx.fillText(exposed?'เกราะเปิด • เข้าทำลายได้':'ป้องกันอยู่ • กำจัดศัตรูก่อน',0,93);
+ ctx.restore();
+}
+function drawRespawn(p){const b=bases[p.team],y=b.y+(p.id%3-1)*25;ctx.save();ctx.textAlign='center';ctx.font='bold 11px system-ui';ctx.fillStyle='#071b14dd';ctx.fillRect(b.x-41,y-13,82,21);ctx.fillStyle='#fff0b0';ctx.fillText('เกิดใหม่ '+Math.ceil(p.respawn/1000)+'s',b.x,y+2);ctx.restore()}
 function drawPlayer(p){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.fillStyle='#08170f66';ctx.beginPath();ctx.ellipse(0,15,23,12,0,0,Math.PI*2);ctx.fill();const body=ctx.createRadialGradient(-5,-7,3,0,0,27);body.addColorStop(0,p.team?'#ffd4b8':'#d4ffe0');body.addColorStop(.45,TEAM[p.team]);body.addColorStop(1,p.team?'#7a373c':'#176b49');ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(0,0,19,23,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#eaffdf';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=p.team?'#653f38':'#254b3b';ctx.beginPath();ctx.arc(0,-5,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e5cba0';ctx.beginPath();ctx.arc(0,-7,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#172c26';ctx.fillRect(5,-5,22,8);ctx.fillStyle='#d9f9dc';ctx.fillRect(23,-4,7,6);ctx.fillStyle='#e8d6a3';ctx.beginPath();ctx.arc(-5,-16,4,0,Math.PI*2);ctx.fill();ctx.restore();
  ctx.textAlign='center';ctx.font='bold 12px system-ui';ctx.fillStyle='#061b12dd';ctx.fillText(p.name,p.x+1,p.y-36+1);ctx.fillStyle='#f1fff3';ctx.fillText(p.name,p.x,p.y-36);ctx.font='1000 13px system-ui';ctx.fillStyle=p.team?'#ffd1c8':'#baffd0';ctx.fillText('★ '+p.score,p.x,p.y-51);ctx.fillStyle='#10251c';ctx.fillRect(p.x-19,p.y-29,38,5);ctx.fillStyle=TEAM[p.team];ctx.fillRect(p.x-19,p.y-29,38*p.hp/100,5);if(p.flash>0){ctx.fillStyle='#fff8b9aa';ctx.beginPath();ctx.arc(p.x,p.y,29,0,Math.PI*2);ctx.fill()}}
-function drawBullet(b){ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.vy,b.vx));ctx.strokeStyle=b.team?'#ff9b92':'#9bffd0';ctx.lineWidth=7;ctx.globalAlpha=.22;ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(0,0);ctx.stroke();ctx.globalAlpha=1;const g=ctx.createLinearGradient(-7,-4,9,4);g.addColorStop(0,'#fff8d2');g.addColorStop(.35,b.team?'#ff9d79':'#adffcf');g.addColorStop(1,'#4c6b55');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,10,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(3,-2,3,4);ctx.restore()}
-function update(dt){const s=Math.min(dt/16.67,2),speed=3.4;elapsed+=dt;
- for(const p of players){p.cool=Math.max(0,p.cool-s);p.flash=Math.max(0,p.flash-s);if(p.hp<=0)continue;let dx=0,dy=0,aimX=Math.cos(p.angle),aimY=Math.sin(p.angle);
- if(!p.ai){if(p.id===0){dx=(keys.has('d')?1:0)-(keys.has('a')?1:0)+moveVec.x;dy=(keys.has('s')?1:0)-(keys.has('w')?1:0)+moveVec.y;if(mouse.down||keys.has(' '))fire(p,mouse.x-p.x,mouse.y-p.y);if(Math.abs(aimVec.x)+Math.abs(aimVec.y)>.1){aimX=aimVec.x;aimY=aimVec.y}else{aimX=mouse.x-p.x;aimY=mouse.y-p.y}}else if(p.id===1){dx=(keys.has('arrowright')?1:0)-(keys.has('arrowleft')?1:0);dy=(keys.has('arrowdown')?1:0)-(keys.has('arrowup')?1:0);const e=nearestEnemy(p);if(e){aimX=e.x-p.x;aimY=e.y-p.y;if(keys.has('shift'))fire(p,aimX,aimY)}}else if(p.id===2){dx=(keys.has('l')?1:0)-(keys.has('j')?1:0);dy=(keys.has('k')?1:0)-(keys.has('i')?1:0);const e=nearestEnemy(p);if(e){aimX=e.x-p.x;aimY=e.y-p.y;if(keys.has('o'))fire(p,aimX,aimY)}}if(p.id===0&&touchFire&&len(aimVec.x,aimVec.y)>.16)fire(p,aimVec.x,aimVec.y)}
- else{const e=nearestEnemy(p);const target=bases[1-p.team],tx=target.x-p.x,ty=target.y-p.y,td=len(tx,ty)||1;if(e){const ex=e.x-p.x,ey=e.y-p.y,d=len(ex,ey)||1;aimX=ex/d;aimY=ey/d;if(d<300){if(d>170){dx=ex/d;dy=ey/d}else{dx=-ex/d;dy=-ey/d}}else{dx=tx/td;dy=ty/td}if(p.cool<=0&&d<560&&Math.random()<.055*s)fire(p,aimX,aimY)}else{dx=tx/td;dy=ty/td;aimX=dx;aimY=dy}}
- const l=len(dx,dy);if(l>1){dx/=l;dy/=l}p.x=clamp(p.x+dx*speed*s,35,W-35);p.y=clamp(p.y+dy*speed*s,80,H-35);p.angle=Math.atan2(aimY,aimX);
+function drawBullet(b){
+ ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.vy,b.vx));
+ if(b.kind==='cannon'){ctx.strokeStyle=b.team?'#ff9b68':'#d4ffad';ctx.lineWidth=11;ctx.globalAlpha=.28;ctx.beginPath();ctx.moveTo(-38,0);ctx.lineTo(0,0);ctx.stroke();ctx.globalAlpha=1;const g=ctx.createRadialGradient(-3,-3,1,0,0,12);g.addColorStop(0,'#fff8c8');g.addColorStop(.4,b.team?'#ff9a55':'#c5ff83');g.addColorStop(1,'#7c432b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,11,0,Math.PI*2);ctx.fill()}
+ else{ctx.strokeStyle=b.team?'#ff9b92':'#9bffd0';ctx.lineWidth=7;ctx.globalAlpha=.22;ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(0,0);ctx.stroke();ctx.globalAlpha=1;const g=ctx.createLinearGradient(-7,-4,9,4);g.addColorStop(0,'#fff8d2');g.addColorStop(.35,b.team?'#ff9d79':'#adffcf');g.addColorStop(1,'#4c6b55');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,10,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(3,-2,3,4)}
+ ctx.restore()
+}
+function spawnPlayer(p){const b=bases[p.team],slot=p.id%3;p.x=clamp(b.x+(p.team===0?91:-91),35,W-35);p.y=clamp(305+slot*58,90,H-40);p.hp=100;p.respawn=0;p.cool=0;p.flash=0;p.angle=p.team?Math.PI:0;addBurst(p.x,p.y,TEAM[p.team],12)}
+function updateCannons(dt){for(const b of bases){if(b.destroyed)continue;b.cannonCooldown=Math.max(0,b.cannonCooldown-dt);const face=b.team===0?0:Math.PI;let target=null,best=CANNON_RANGE;for(const p of players){if(p.hp<=0||p.team===b.team)continue;const dx=p.x-b.x,dy=p.y-b.y,d=len(dx,dy),angle=Math.atan2(dy,dx),delta=Math.atan2(Math.sin(angle-face),Math.cos(angle-face));if(d<=CANNON_RANGE&&Math.abs(delta)<=CANNON_HALF_ARC&&d<best){best=d;target=p}}if(target&&b.cannonCooldown<=0){const dx=target.x-b.x,dy=target.y-b.y,d=len(dx,dy)||1;if(bullets.length<MAX_BULLETS)bullets.push({x:b.x+Math.cos(face)*63,y:b.y+Math.sin(face)*63,vx:dx/d*8,vy:dy/d*8,team:b.team,owner:-1,kind:'cannon',damage:24,life:0});b.cannonCooldown=1450;addBurst(b.x+Math.cos(face)*61,b.y+Math.sin(face)*61,TEAM[b.team],5)}}}
+function update(dt){
+ if(gameOver)return;
+ const s=Math.min(dt/16.67,2),speed=3.4;elapsed+=dt;
+ for(const p of players){
+  if(p.hp<=0){p.respawn=Math.max(0,p.respawn-dt);if(p.respawn<=0){spawnPlayer(p);$('status').textContent=p.name+' กลับเข้าสนามแล้ว'}continue}
+  p.cool=Math.max(0,p.cool-s);p.flash=Math.max(0,p.flash-s);let dx=0,dy=0,aimX=Math.cos(p.angle),aimY=Math.sin(p.angle);
+  if(!p.ai){
+   if(p.id===0){dx=(keys.has('d')?1:0)-(keys.has('a')?1:0)+moveVec.x;dy=(keys.has('s')?1:0)-(keys.has('w')?1:0)+moveVec.y;if(mouse.down||keys.has(' '))fire(p,mouse.x-p.x,mouse.y-p.y);if(len(aimVec.x,aimVec.y)>.1){aimX=aimVec.x;aimY=aimVec.y}else{aimX=mouse.x-p.x;aimY=mouse.y-p.y}}
+   else if(p.id===1){dx=(keys.has('arrowright')?1:0)-(keys.has('arrowleft')?1:0);dy=(keys.has('arrowdown')?1:0)-(keys.has('arrowup')?1:0);const e=nearestEnemy(p);if(e){aimX=e.x-p.x;aimY=e.y-p.y;if(keys.has('shift'))fire(p,aimX,aimY)}else{const f=bases[1-p.team];aimX=f.x-p.x;aimY=f.y-p.y;if(keys.has('shift'))fire(p,aimX,aimY)}}
+   else if(p.id===2){dx=(keys.has('l')?1:0)-(keys.has('j')?1:0);dy=(keys.has('k')?1:0)-(keys.has('i')?1:0);const e=nearestEnemy(p);if(e){aimX=e.x-p.x;aimY=e.y-p.y;if(keys.has('o'))fire(p,aimX,aimY)}else{const f=bases[1-p.team];aimX=f.x-p.x;aimY=f.y-p.y;if(keys.has('o'))fire(p,aimX,aimY)}}
+   if(p.id===0&&touchFire&&len(aimVec.x,aimVec.y)>.16)fire(p,aimVec.x,aimVec.y);
+  }else{
+   const e=nearestEnemy(p),target=bases[1-p.team],tx=target.x-p.x,ty=target.y-p.y,td=len(tx,ty)||1;
+   if(e){const ex=e.x-p.x,ey=e.y-p.y,d=len(ex,ey)||1;aimX=ex/d;aimY=ey/d;if(d<300){if(d>170){dx=ex/d;dy=ey/d}else{dx=-ex/d;dy=-ey/d}}else{dx=tx/td;dy=ty/td}if(p.cool<=0&&d<560&&Math.random()<.055*s)fire(p,aimX,aimY)}
+   else{dx=tx/td;dy=ty/td;aimX=dx;aimY=dy;if(td<175&&p.cool<=0)fire(p,tx,ty)}
+  }
+  const l=len(dx,dy);if(l>1){dx/=l;dy/=l}p.x=clamp(p.x+dx*speed*s,35,W-35);p.y=clamp(p.y+dy*speed*s,85,H-35);if(len(aimX,aimY)>.01)p.angle=Math.atan2(aimY,aimX);
  }
- // แต่ละทีมเริ่มที่ฐานของตัวเอง และต้องบุกยึดฐานฝ่ายตรงข้าม\n for(const target of bases){const attackers=players.filter(p=>p.hp>0&&p.team!==target.team&&len(p.x-target.x,p.y-target.y)<target.r-7);const defenders=players.filter(p=>p.hp>0&&p.team===target.team&&len(p.x-target.x,p.y-target.y)<target.r-7);if(attackers.length&&defenders.length){$('status').textContent='กำลังแย่งชิงฐาน! ต้องเคลียร์ฝ่ายป้องกันก่อน';}else if(attackers.length&&target.owner!==1-target.team){target.progress=Math.min(1,target.progress+dt*attackers.length*.00016);if(target.progress>=1){target.owner=1-target.team;target.progress=0;$('status').textContent=(target.team===0?'RIVALS':'APES')+' ยึดฐาน '+(target.team===0?'APES':'RIVALS')+' ได้แล้ว!'}}else if(!attackers.length){target.progress=Math.max(0,target.progress-dt*.00008)}if(target.owner!==target.team&&players.some(p=>p.hp>0&&p.team===target.owner&&len(p.x-target.x,p.y-target.y)<target.r)&&Math.floor(elapsed/1000)!==Math.floor((elapsed-dt)/1000)){players.filter(p=>p.hp>0&&p.team===target.owner&&len(p.x-target.x,p.y-target.y)<target.r).forEach(p=>p.score++)}}\n for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.x+=b.vx*s;b.y+=b.vy*s;b.life+=s;const hit=players.find(p=>p.hp>0&&p.team!==b.team&&p.id!==b.owner&&len(p.x-b.x,p.y-b.y)<19);if(hit){hit.hp=Math.max(0,hit.hp-18);hit.flash=5;const owner=players[b.owner];owner.score+=10;owner.hit++;addBurst(b.x,b.y,b.team?'#ffad9e':'#baffd4',16);$('status').textContent=owner.name+' ยิงโดน '+hit.name+' • +10 คะแนน';bullets.splice(i,1);continue}if(b.x<0||b.x>W||b.y<0||b.y>H||b.life>72){bullets.splice(i,1)}}
+ updateCannons(dt);
+ for(let i=bullets.length-1;i>=0;i--){
+  const b=bullets[i];b.x+=b.vx*s;b.y+=b.vy*s;b.life+=s;
+  const hit=players.find(p=>p.hp>0&&p.team!==b.team&&p.id!==b.owner&&len(p.x-b.x,p.y-b.y)<(b.kind==='cannon'?23:19));
+  if(hit){hit.hp=Math.max(0,hit.hp-(b.damage||18));hit.flash=5;const owner=b.owner>=0?players[b.owner]:null;if(owner){owner.score+=10;owner.hit++}if(hit.hp<=0){hit.respawn=RESPAWN_MS;if(owner){owner.kills++;owner.score+=20}$('status').textContent=hit.name+' ถูกกำจัด • จะกลับมาใน 5 วินาที'}else if(owner){$('status').textContent=owner.name+' ยิงโดน '+hit.name+' • +10 คะแนน'}addBurst(b.x,b.y,b.team?'#ffad9e':'#baffd4',12);bullets.splice(i,1);continue}
+  if(b.kind!=='cannon'&&b.owner>=0){const shooter=players[b.owner];const fort=bases.find(f=>f.team!==b.team&&!f.destroyed&&activeTeam(f.team)===0&&shooter&&shooter.hp>0&&len(shooter.x-f.x,f.y-shooter.y)<f.r+105&&len(f.x-b.x,f.y-b.y)<f.r-12);if(fort){fort.hp=Math.max(0,fort.hp-(b.damage||38));if(shooter)shooter.score+=5;addBurst(b.x,b.y,TEAM[fort.team],9);$('status').textContent='ป้อม '+(fort.team===0?'APES':'RIVALS')+' ถูกโจมตี! '+Math.ceil(fort.hp)+' HP เหลือ';bullets.splice(i,1);if(fort.hp<=0){fort.destroyed=true;winner=1-fort.team;gameOver=true;bullets=[];$('status').textContent=(winner===0?'APES':'RIVALS')+' ชนะ! ทำลายป้อมปราการฝ่ายตรงข้ามสำเร็จ';addBurst(fort.x,fort.y,'#ffe6a1',60)}continue}}
+  if(b.x<0||b.x>W||b.y<0||b.y>H||b.life>90)bullets.splice(i,1);
+ }
  for(let i=particles.length-1;i>=0;i--){const q=particles[i];q.x+=q.vx*s;q.y+=q.vy*s;q.life-=s;if(q.life<=0)particles.splice(i,1)}
  updateHud();
 }
