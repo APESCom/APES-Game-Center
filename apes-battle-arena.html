@@ -39,7 +39,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:white;padding:10px;border-radius:9px}
 .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .game{margin-top:0}
-.game-screen{position:relative;border:1px solid #49637c;border-radius:14px;overflow:visible;background:#0b1725;box-shadow:0 12px 30px #0004}
+.game-screen{position:relative;border:1px solid #49637c;border-radius:14px;overflow:hidden;background:#0b1725;box-shadow:0 12px 30px #0004}
 .hud{position:absolute;z-index:3;top:10px;left:10px;right:290px;display:flex;gap:7px;flex-wrap:wrap;margin:0;pointer-events:none}
 .hud .pill{background:#102338eF;border-color:#b8d4e255;backdrop-filter:blur(7px)}
 .arena{border:0;border-radius:13px 13px 0 0;box-shadow:none}
@@ -121,7 +121,6 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 <div class="notice">รูปที่เลือกจะแสดงเฉพาะในต้นแบบบนอุปกรณ์นี้ ยังไม่อัปโหลดหรือบันทึกลงบัญชี APES</div>
 </div>
 </details>
-</div>
 <div class="in-game-dock">
 <div class="controls">
 <div class="field"><label class="control-label" for="angle"><span>มุมยิง</span><b id="angleValue">0°</b></label><input id="angle" type="range" min="0" max="85" value="0"></div>
@@ -130,6 +129,7 @@ input,select{width:100%;background:#0c1827;border:1px solid var(--line);color:wh
 <div class="move-controls"><span class="move-count" id="moveCount">ก้าวที่เหลือ: 5/5</span><button class="secondary" id="moveForward" type="button">เดินหน้า 1 ก้าว</button><button class="secondary" id="moveBackward" type="button">ถอยหลัง 1 ก้าว</button></div>
 <div class="game-actions"><button class="primary" id="fire">ยิง!</button><button class="secondary" id="wind">สุ่มลม</button><button class="secondary" id="reset">เริ่มเกมใหม่</button></div>
 <div class="status-line" id="status" aria-live="polite">ผู้เล่น 1 ลองลากลูกศรจากหน้าแท่นยิงเพื่อกำหนดมุมและแรงยิง แล้วกด “ยิง!” เมื่อพร้อม</div>
+</div>
 </div>
 <div class="notice">กติกาต้นแบบ: ผู้เล่น 2 คนผลัดกันเล่นบนอุปกรณ์เดียว กระสุนมีวิถีโค้งตามแรงยิงและลม ระบบออนไลน์ ห้องเชิญเพื่อน ตารางคะแนน และระบบเหรียญยังไม่เชื่อมต่อ</div>
 </section>
