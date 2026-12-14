@@ -1331,7 +1331,7 @@
     titleInput.type = "text";
     titleInput.maxLength = 80;
     titleInput.required = true;
-    titleInput.value = "ผู้ช่วย";
+    titleInput.value = badgeSelect.selectedOptions[0]?.dataset.title || "ผู้ช่วยผู้นำกลุ่ม";
     titleInput.placeholder = "ชื่อหน้าที่";
     const badgePreview = el("div", "apes-special-role-preview");
     const updateBadgePreview = () => {
