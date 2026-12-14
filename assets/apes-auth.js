@@ -262,33 +262,71 @@
   birth.max=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
   registerForm.addEventListener("submit",async event=>{
     event.preventDefault();
-    const fullName=$("fullName").value.trim().replace(/\s+/g," ");
-    const email=$("registerEmail").value.trim();
+    if (registrationInFlight) return;
+
+    const fullName=$("fullName").value.replace(/[\u0000-\u001f\u007f]/g,"").trim().replace(/\s+/g," ");
+    const email=$("registerEmail").value.trim().toLowerCase();
     const phone=$("phone").value.trim().replace(/[\s()-]/g,"");
     const birthDate=birth.value;
     const address=$("address").value.trim();
     const occupationKey=occupationSelect?.value||"";
-    const occupationOther=otherOccupationInput?.value.trim().replace(/\s+/g," ")||"";
+    const occupationOther=otherOccupationInput?.value.replace(/[\u0000-\u001f\u007f]/g,"").trim().replace(/\s+/g," ")||"";
     const password=$("registerPassword").value;
     const confirmation=$("confirmPassword").value;
     const formMessage=$("registerMessage");
-    if(!fullName||fullName.length>100||!email||email.length>254||!phone||!birthDate||!address){formMessage.textContent="กรุณากรอกข้อมูลให้ครบ และตรวจสอบความยาวชื่อ อีเมล และที่อยู่";return;}\n    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){formMessage.textContent="กรุณาตรวจสอบรูปแบบอีเมล";return;}\n    if(address.length>500){formMessage.textContent="ที่อยู่ต้องมีความยาวไม่เกิน 500 ตัวอักษร";return;}
-    if(occupationKey==="other"&&!occupationOther){formMessage.textContent="กรุณาระบุอาชีพของคุณ หรือเลือกข้ามไปก่อน";return;}
-    if(!/^\+?\d{8,15}$/.test(phone)){formMessage.textContent="กรุณาตรวจสอบรูปแบบเบอร์โทรศัพท์";return;}
-    const birthParts=birthDate.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);\n    const birthValue=birthParts ? new Date(Date.UTC(Number(birthParts[1]),Number(birthParts[2])-1,Number(birthParts[3]))) : null;\n    const todayValue=new Date();\n    const todayUtc=Date.UTC(todayValue.getFullYear(),todayValue.getMonth(),todayValue.getDate());\n    if(!birthValue || birthValue.getUTCFullYear()!==Number(birthParts[1]) || birthValue.getUTCMonth()!==Number(birthParts[2])-1 || birthValue.getUTCDate()!==Number(birthParts[3]) || birthValue.getTime()<Date.UTC(1900,0,1) || birthValue.getTime()>todayUtc){formMessage.textContent="กรุณาระบุวันเกิดที่ถูกต้อง ตั้งแต่ปี 1900 และต้องไม่เป็นวันที่ในอนาคต";return;}
-    if(password.length<8){formMessage.textContent="รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร";return;}
+    const submit=$("createAccountButton");
+
+    if(!fullName||fullName.length>100||!email||email.length>254||!phone||!birthDate||!address){
+      formMessage.textContent="กรุณากรอกข้อมูลให้ครบ และตรวจสอบความยาวชื่อ อีเมล และที่อยู่";return;
+    }
+    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
+      formMessage.textContent="กรุณาตรวจสอบรูปแบบอีเมล";return;
+    }
+    if(address.length>500){
+      formMessage.textContent="ที่อยู่ต้องมีความยาวไม่เกิน 500 ตัวอักษร";return;
+    }
+    if(occupationKey==="other"&&(!occupationOther||occupationOther.length>60)){
+      formMessage.textContent="กรุณาระบุอาชีพไม่เกิน 60 ตัวอักษร หรือเลือกข้ามไปก่อน";return;
+    }
+    if(!/^\\+?\\d{8,15}$/.test(phone)){
+      formMessage.textContent="กรุณาตรวจสอบรูปแบบเบอร์โทรศัพท์";return;
+    }
+
+    const birthParts=birthDate.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+    const birthValue=birthParts ? new Date(Date.UTC(Number(birthParts[1]),Number(birthParts[2])-1,Number(birthParts[3]))) : null;
+    const todayValue=new Date();
+    const todayUtc=Date.UTC(todayValue.getFullYear(),todayValue.getMonth(),todayValue.getDate());
+    if(!birthValue ||
+       birthValue.getUTCFullYear()!==Number(birthParts[1]) ||
+       birthValue.getUTCMonth()!==Number(birthParts[2])-1 ||
+       birthValue.getUTCDate()!==Number(birthParts[3]) ||
+       birthValue.getTime()<Date.UTC(1900,0,1) ||
+       birthValue.getTime()>todayUtc){
+      formMessage.textContent="กรุณาระบุวันเกิดที่ถูกต้อง ตั้งแต่ปี 1900 และต้องไม่เป็นวันที่ในอนาคต";return;
+    }
+    if(password.length<8){
+      formMessage.textContent="รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร";return;
+    }
     if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)){
       formMessage.textContent="รหัสผ่านต้องมีตัวพิมพ์เล็ก ตัวพิมพ์ใหญ่ และตัวเลข (อักขระพิเศษมีหรือไม่มีก็ได้)";return;
     }
-    if(password!==confirmation){formMessage.textContent="รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน";return;}
-    const submit=$("createAccountButton");
-    submit.disabled=true; submit.textContent="กำลังสมัครสมาชิก…"; formMessage.textContent="";
+    if(password!==confirmation){
+      formMessage.textContent="รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน";return;
+    }
+
+    registrationInFlight=true;
+    submit.disabled=true;
+    submit.textContent="กำลังสมัครสมาชิก…";
+    formMessage.textContent="";
     try {
       const {data,error}=await supabase.auth.signUp({
         email,password,
         options:{
           data:{
-            display_name:fullName,full_name:fullName,phone,birth_date:birthDate,address,
+            display_name:fullName,
+            phone,
+            birth_date:birthDate,
+            address,
             occupation_key:occupationKey||null,
             occupation_label:occupationKey==="other"?occupationOther:null
           },
@@ -296,10 +334,26 @@
         }
       });
       if(error) throw error;
-      registerForm.reset(); syncOtherOccupationField(); dialog.close();
+      if(!data?.user?.id) throw new Error("ระบบไม่ได้ยืนยันการสร้างบัญชี กรุณาลองใหม่");
+
+      // Supabase returns an obfuscated user with no identities for an existing email.
+      // Keep the form open and avoid falsely telling the person that signup succeeded.
+      if(!data.session && Array.isArray(data.user.identities) && data.user.identities.length===0){
+        formMessage.textContent="ไม่สามารถยืนยันการสมัครด้วยอีเมลนี้ได้ หากเคยสมัครแล้ว กรุณาเข้าสู่ระบบหรือใช้เมนูลืมรหัสผ่าน";
+        return;
+      }
+
+      registerForm.reset();
+      syncOtherOccupationField();
+      dialog.close();
       if(data.session) enterApp();
-      else showMessage("สมัครสมาชิกเรียบร้อยแล้ว กรุณาเปิดอีเมลเพื่อยืนยันบัญชีก่อนเข้าสู่ระบบ","success");
-    } catch(error) {formMessage.textContent=errorText(error);}
-    finally {submit.disabled=false;submit.textContent="สร้างบัญชี APES";}
+      else showMessage("ส่งคำขอสมัครสมาชิกแล้ว กรุณาเปิดอีเมลเพื่อยืนยันบัญชีก่อนเข้าสู่ระบบ","success");
+    } catch(error) {
+      formMessage.textContent=errorText(error);
+    } finally {
+      registrationInFlight=false;
+      submit.disabled=false;
+      submit.textContent="สร้างบัญชี APES";
+    }
   });
 })();
