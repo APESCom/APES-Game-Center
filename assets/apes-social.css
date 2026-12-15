@@ -265,7 +265,7 @@
 .profile-social-stats button:hover{background:#E7BD05;border-color:#B49300;border-radius:8px}
 .profile-social-stats b{font-size:19px;color:#2B2107;font-variant-numeric:tabular-nums}
 .profile-social-stats span{font-size:10px;color:#2B2107;letter-spacing:.3px}
-.profile-contact-panel{margin-top:12px;padding:11px 10px;border:1px solid rgba(43,33,7,.48);border-radius:12px;background:#fff8e8;text-align:left}
+.profile-contact-panel{margin-top:12px;padding:11px 10px;border:1px solid rgba(43,33,7,.48);border-radius:12px;background:#fff;text-align:left}
 .profile-contact-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .profile-contact-heading b{font-size:11px;color:#2B2107}
 .profile-contact-heading button{border:1px solid #D4AE00;background:#F7CC05;color:#2B2107;border-radius:7px;padding:5px 8px;font-size:9px;font-weight:800}
