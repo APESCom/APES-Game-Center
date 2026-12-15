@@ -530,3 +530,14 @@ body.apes-one-home .page-grid .right-rail #apesInstallDismiss:disabled{
   opacity:.6;
   cursor:wait;
 }
+
+
+/* Keep all APES ONE right-rail text dark brown in seasonal themes too. */
+body.apes-one-home[data-apes-season] .page-grid .right-rail,
+body.apes-one-home[data-apes-season] .page-grid .right-rail *{
+  color:#2B2107!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .right-rail #apesInstallButton,
+body.apes-one-home[data-apes-season] .page-grid .right-rail #apesInstallDismiss{
+  color:#2B2107!important;
+}
