@@ -541,3 +541,31 @@ body.apes-one-home[data-apes-season] .page-grid .right-rail #apesInstallButton,
 body.apes-one-home[data-apes-season] .page-grid .right-rail #apesInstallDismiss{
   color:#2B2107!important;
 }
+
+
+/* Keep all right-rail icon tile backgrounds yellow in seasonal themes. */
+body.apes-one-home[data-apes-season] .page-grid .right-rail .quick-icon,
+body.apes-one-home[data-apes-season] .page-grid .right-rail .right-title>span,
+body.apes-one-home[data-apes-season] .page-grid .right-rail .apes-install-icon{
+  display:inline-grid;
+  place-items:center;
+  background:#F7CC05!important;
+  background-image:none!important;
+  border:1px solid #D4AE00!important;
+  color:#2B2107!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .right-rail .right-title>span{
+  width:28px;
+  height:28px;
+  flex:0 0 28px;
+  border-radius:8px;
+}
+body.apes-one-home[data-apes-season] .page-grid .right-rail .quick-icon{
+  background:#F7CC05!important;
+  border-radius:9px;
+}
+body.apes-one-home[data-apes-season] .page-grid .right-rail .apes-install-icon{
+  border-radius:14px;
+  padding:0;
+  overflow:hidden;
+}
