@@ -202,7 +202,7 @@ function drawBase(b){
 }
 function drawRespawn(p){const b=bases[p.team],y=b.y+(p.id%3-1)*25;ctx.save();ctx.textAlign='center';ctx.font='bold 11px system-ui';ctx.fillStyle='#071b14dd';ctx.fillRect(b.x-41,y-13,82,21);ctx.fillStyle='#fff0b0';ctx.fillText('เกิดใหม่ '+Math.ceil(p.respawn/1000)+'s',b.x,y+2);ctx.restore()}
 function drawPlayer(p){
- const identityColor=PLAYER_COLORS[p.id]||TEAM[p.team];
+
  ctx.save();ctx.translate(p.x,p.y);ctx.scale(PLAYER_DRAW_SCALE,PLAYER_DRAW_SCALE);ctx.rotate(p.angle);
  // Unique identity ring for every fighter, separate from team armour colors.
  const teamMark=p.team===0?'#38c9ff':'#ff625f';
