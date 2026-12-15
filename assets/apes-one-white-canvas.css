@@ -1,5 +1,5 @@
 /* APES ONE HOME — white surfaces everywhere below the top navigation.
-   Keep the topbar unchanged; preserve APES green/gold accents on actions and badges. */
+   Match the home topbar to the special-group announcement board's ivory-and-gold palette while preserving APES accents. */
 html:has(body.apes-one-home){background:#fff!important;color-scheme:light}
 body.apes-one-home{
   background:#fff!important;
@@ -308,4 +308,91 @@ body.apes-one-home .page-grid .frame-reload-button{
   background:#f3f7f4!important;
   border:1px solid #dce8df!important;
   color:#28583c!important;
+}
+
+
+/* Home topbar — match the special-group announcement board (ivory + warm gold). */
+body.apes-one-home .topbar{
+  background:linear-gradient(145deg,#fffdf5 0%,#fff7dc 100%)!important;
+  border-bottom:1px solid #e4c66f!important;
+  box-shadow:0 4px 18px rgba(70,52,12,.08)!important;
+  color:#30270f!important;
+}
+body.apes-one-home .topbar .brand-word{color:#76550b!important}
+body.apes-one-home .topbar .brand-word span{color:#bd8b18!important}
+body.apes-one-home .topbar .global-search{
+  background:rgba(255,255,255,.78)!important;
+  border:1px solid #e5d39b!important;
+  color:#8a7445!important;
+}
+body.apes-one-home .topbar .global-search input{
+  color:#30270f!important;
+}
+body.apes-one-home .topbar .global-search input::placeholder{
+  color:#9a8558!important;
+}
+body.apes-one-home .topbar .coin-chip{
+  background:#fffaf0!important;
+  border:1px solid #e5c66c!important;
+  color:#5b4512!important;
+}
+body.apes-one-home .topbar .coin-chip small{color:#8a7445!important}
+body.apes-one-home .topbar .coin-chip b{color:#5b4512!important}
+body.apes-one-home .topbar .coin-chip.gold>span,
+body.apes-one-home .topbar .coin-chip.gold b{color:#9a6c0b!important}
+body.apes-one-home .topbar .coin-chip.silver>span{color:#71828b!important}
+body.apes-one-home .topbar .coin-chip.silver b{color:#52616a!important}
+body.apes-one-home .topbar .social-count-chip{
+  background:#fffaf0!important;
+  border:1px solid #e5c66c!important;
+  color:#5b4512!important;
+}
+body.apes-one-home .topbar .social-count-chip b{color:#76550b!important}
+body.apes-one-home .topbar .social-count-chip small{color:#8a7445!important}
+body.apes-one-home .topbar .social-count-chip:hover{
+  background:#fff2c5!important;
+  border-color:#d5b34c!important;
+}
+body.apes-one-home .topbar .profile-pill{
+  background:#fffaf0!important;
+  border:1px solid #e5c66c!important;
+  color:#5b4512!important;
+}
+body.apes-one-home .topbar .profile-name{color:#5b4512!important}
+body.apes-one-home .topbar .chevron{color:#8a7445!important}
+body.apes-one-home .topbar .icon-button{
+  background:#fffaf0!important;
+  border:1px solid #e5c66c!important;
+  color:#76550b!important;
+}
+body.apes-one-home .topbar .icon-button:hover{
+  background:#fff2c5!important;
+  border-color:#d5b34c!important;
+  color:#76550b!important;
+}
+body.apes-one-home .topbar .messenger-top-link{
+  background:#fffaf0!important;
+  border:1px solid #e5c66c!important;
+  color:#17613a!important;
+}
+body.apes-one-home .topbar .messenger-top-link:hover{
+  background:#fff2c5!important;
+  border-color:#d5b34c!important;
+}
+body.apes-one-home .topbar .messenger-top-link span{
+  border-color:#fff7dc!important;
+}
+body.apes-one-home .topbar .apes-notifications-button{
+  background:linear-gradient(145deg,#fffaf0,#f9edc6)!important;
+  border:1px solid #e5c66c!important;
+  color:#9a6c0b!important;
+}
+body.apes-one-home .topbar .apes-notifications-button:hover,
+body.apes-one-home .topbar .apes-notifications-button[aria-expanded="true"]{
+  background:#fff2c5!important;
+  border-color:#d5b34c!important;
+  box-shadow:0 0 12px rgba(154,108,11,.12)!important;
+}
+body.apes-one-home .topbar .apes-notification-count{
+  border-color:#fff7dc!important;
 }
