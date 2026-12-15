@@ -155,6 +155,13 @@ body.apes-one-home .page-grid .section-tab.active{
   color:#07331c!important;
   box-shadow:0 3px 10px rgba(32,189,115,.13)!important;
 }
+/* The active Feed tab matches the solid APES yellow topbar. */
+body.apes-one-home .page-grid .section-tab[data-view="feed"].active{
+  background:#F7CC05!important;
+  background-image:none!important;
+  color:#2B2107!important;
+  box-shadow:0 3px 10px rgba(180,147,0,.18)!important;
+}
 
 /* Feed composer, form fields and post cards use readable light surfaces. */
 body.apes-one-home .page-grid #view-feed>.apes-feed-composer{
