@@ -311,12 +311,13 @@ body.apes-one-home .page-grid .frame-reload-button{
 }
 
 
-/* Home topbar — match the special-group announcement board (ivory + warm gold). */
+/* APES ONE home topbar — solid deep yellow-gold, with no gradient. */
 body.apes-one-home .topbar{
-  background:linear-gradient(145deg,#fffdf5 0%,#fff7dc 100%)!important;
-  border-bottom:1px solid #e4c66f!important;
-  box-shadow:0 4px 18px rgba(70,52,12,.08)!important;
-  color:#30270f!important;
+  background:#C99A1A!important;
+  background-image:none!important;
+  border-bottom:1px solid #8F6B12!important;
+  box-shadow:0 4px 18px rgba(70,52,12,.12)!important;
+  color:#2B2107!important;
 }
 body.apes-one-home .topbar .brand-word{color:#76550b!important}
 body.apes-one-home .topbar .brand-word span{color:#bd8b18!important}
