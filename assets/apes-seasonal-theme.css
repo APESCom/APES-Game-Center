@@ -423,3 +423,31 @@ body.apes-one-home[data-apes-season] .page-grid .left-rail .ad-orbit{
   color:#fff8e8!important;
   border-color:rgba(255,248,232,.45)!important;
 }
+
+
+/* Contact panel: every label, value, and contact symbol uses dark brown. */
+body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-contact-panel{
+  background:#fff8e8!important;
+  border-color:#2B2107!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-contact-panel,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-contact-panel *{
+  color:#2B2107!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-contact-view-row,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-contact-editor{
+  border-color:rgba(43,33,7,.2)!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-contact-icon{
+  color:#2B2107!important;
+  background:rgba(43,33,7,.08)!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-contact-edit-row{
+  background:#fffdf7!important;
+  border-color:rgba(43,33,7,.22)!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-contact-panel svg{
+  color:#2B2107!important;
+  fill:currentColor!important;
+  stroke:currentColor!important;
+}
