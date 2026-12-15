@@ -48,6 +48,13 @@
 
   function applySeason() {
     if (!document.body) return;
+    // The login page owns a fixed cream-and-gold palette; seasonal site themes
+    // must not inject global dark surfaces or recolor its form controls.
+    if (document.querySelector(".auth-card")) {
+      delete document.documentElement.dataset.apesSeason;
+      delete document.body.dataset.apesSeason;
+      return;
+    }
     let season = "default";
     try {
       season = selectSeason(bangkokDate());

@@ -43,11 +43,22 @@ dialog{width:min(100% - 24px,500px);max-height:min(90vh,850px);padding:0;border:
 #otherOccupationField[hidden]{display:none}
 
 
-/* APES login page: cream canvas with the homepage's solid dark-green header tone. */
-:root{color-scheme:light;--auth-canvas:#f3efdf}
-html,body{background:var(--auth-canvas)!important;color:#f6fff9}
-body{background:var(--auth-canvas)!important}
+/* APES login visual system: cream page canvas + homepage gold header card. */
+:root{color-scheme:light;--auth-canvas:#F3EFDF}
+html,body{background:var(--auth-canvas);color:#172719}
+body{background:var(--auth-canvas);color:#172719}
 body:before,body:after{opacity:.12}
-.auth-card{background:#07170f!important;border:1px solid rgba(246,201,75,.55);box-shadow:0 22px 64px rgba(7,23,15,.18),inset 0 1px rgba(255,255,255,.06);backdrop-filter:none}
-.career-field label span{color:#f6d982}
-.career-field small{color:#c4d7ca}
+.auth-card{
+  color:#172719;
+  background:#F7CC05;
+  border:1px solid #B49300;
+  box-shadow:0 22px 64px rgba(43,33,7,.16),inset 0 1px rgba(255,255,255,.38);
+  backdrop-filter:none;
+}
+.auth-card .brand-name{color:#2B2107;text-shadow:none}
+.auth-card .brand-tag{color:#51400a}
+.auth-card .field label{color:#2B2107}
+.auth-card .message{color:#51400a}
+.auth-card .message[data-kind=success]{color:#145c32}
+.auth-card .message[data-kind=error]{color:#8b1e16}
+.auth-card .message[data-kind=warning]{color:#654400}
