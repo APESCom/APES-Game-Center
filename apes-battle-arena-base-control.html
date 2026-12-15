@@ -321,7 +321,7 @@ function spawnPlayer(p){const b=bases[p.team],slot=p.id%3;p.x=clamp(b.x+(p.team=
 function updateCannons(dt){for(const b of bases){if(b.destroyed)continue;b.cannonCooldown=Math.max(0,b.cannonCooldown-dt);let target=null,best=CANNON_RANGE;for(const p of players){if(p.hp<=0||p.team===b.team)continue;const dx=p.x-b.x,dy=p.y-b.y,d=len(dx,dy);if(d<=CANNON_RANGE&&d<best){best=d;target=p}}if(target&&b.cannonCooldown<=0){const dx=target.x-b.x,dy=target.y-b.y,d=len(dx,dy)||1;b.cannonAngle=Math.atan2(dy,dx);if(bullets.length<MAX_BULLETS)bullets.push({x:b.x+Math.cos(b.cannonAngle)*24,y:b.y+Math.sin(b.cannonAngle)*24,vx:dx/d*8,vy:dy/d*8,team:b.team,owner:-1,kind:'cannon',damage:24,life:0});b.cannonCooldown=CANNON_FIRE_INTERVAL;muzzleFlashes.push({x:b.x+Math.cos(b.cannonAngle)*27,y:b.y+Math.sin(b.cannonAngle)*27,angle:b.cannonAngle,life:7,maxLife:7,color:b.team?'#ff9b68':'#d4ffad'});playSfx('cannon',b.x,b.y);addBurst(b.x+Math.cos(b.cannonAngle)*24,b.y+Math.sin(b.cannonAngle)*24,TEAM[b.team],10,5)}}}
 function update(dt){
  if(gameOver)return;
- const s=Math.min(dt/16.67,2),speed=3.4;elapsed+=dt;
+ const s=Math.max(0,dt/16.67),speed=3.4;elapsed+=dt;
  for(const p of players){
   if(p.hp<=0){p.respawn=Math.max(0,p.respawn-dt);if(p.respawn<=0){spawnPlayer(p);$('status').textContent=p.name+' กลับเข้าสนามแล้ว'}continue}
   p.damageBoostMs=Math.max(0,p.damageBoostMs-dt);p.rocketMs=Math.max(0,p.rocketMs-dt);p.freezeMs=Math.max(0,p.freezeMs-dt);p.stunMs=Math.max(0,p.stunMs-dt);if(p.stunMs>0){p.kx=0;p.ky=0}else{p.kx*=Math.pow(.86,s);p.ky*=Math.pow(.86,s)}
@@ -380,7 +380,7 @@ function update(dt){
  updateHud();
 }
 let lastHudSignature='';function updateHud(){const a=players.filter(p=>p.team===0),b=players.filter(p=>p.team===1),gs=a.reduce((v,p)=>v+p.score,0),rs=b.reduce((v,p)=>v+p.score,0),gh=a.reduce((v,p)=>v+p.hp,0)/(a.length*100)*100,rh=b.reduce((v,p)=>v+p.hp,0)/(b.length*100)*100,signature=gs+'|'+rs+'|'+gh.toFixed(2)+'|'+rh.toFixed(2);if(signature===lastHudSignature)return;lastHudSignature=signature;$('greenScore').textContent=gs;$('redScore').textContent=rs;$('greenBar').style.width=gh+'%';$('redBar').style.width=rh+'%'}
-function loop(now){const dt=Math.min(40,now-last);last=now;update(dt);draw();requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(100,Math.max(0,now-last));last=now;if(dt>0){update(dt);draw()}requestAnimationFrame(loop)}
 function setupJoy(id,onMove){
  const el=$(id),knob=el.querySelector('.stick');let pointer=null;
  const DEAD_ZONE=id==='aimJoy'?.12:.08;
