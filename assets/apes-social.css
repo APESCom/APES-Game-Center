@@ -281,8 +281,9 @@
 .apes-contact-editor[hidden]{display:none}
 .apes-contact-edit-row{display:grid;gap:5px}
 .apes-contact-edit-row label{font-size:10px;font-weight:800;color:#2B2107}
-.apes-contact-edit-row input,.apes-privacy-select{width:100%;min-width:0;border:1px solid rgba(213,173,204,.22);border-radius:7px;background:#091a12;color:#2B2107;padding:7px 8px;font-size:10px;outline:none}
-.apes-contact-edit-row input:focus,.apes-privacy-select:focus{border-color:var(--green)}
+.apes-contact-edit-row input,.apes-contact-edit-row textarea,.apes-privacy-select{width:100%;min-width:0;border:1px solid rgba(213,173,204,.22);border-radius:7px;background:#091a12;color:#2B2107;padding:7px 8px;font-size:10px;outline:none}
+.apes-contact-edit-row input:focus,.apes-contact-edit-row textarea:focus,.apes-privacy-select:focus{border-color:var(--green)}
+.apes-contact-edit-row textarea{min-height:72px;resize:vertical;line-height:1.5}
 .apes-contact-save{justify-self:end;padding:6px 12px;border:1px solid #D4AE00;border-radius:7px;background:#F7CC05;color:#2B2107;font-weight:900;font-size:9px}
 .apes-contact-note{font-size:9px;line-height:1.6;color:#2B2107;margin:2px 0 0}
 .apes-contact-edit-row input::placeholder,.apes-profile-search input::placeholder{color:#2B2107;opacity:.65}
