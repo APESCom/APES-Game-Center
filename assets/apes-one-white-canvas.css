@@ -313,9 +313,9 @@ body.apes-one-home .page-grid .frame-reload-button{
 
 /* APES ONE home topbar — solid deep yellow-gold, with no gradient. */
 body.apes-one-home .topbar{
-  background:#D9B85F!important;
+  background:#F7CC05!important;
   background-image:none!important;
-  border-bottom:1px solid #A98732!important;
+  border-bottom:1px solid #B49300!important;
   box-shadow:0 4px 18px rgba(70,52,12,.12)!important;
   color:#2B2107!important;
 }
