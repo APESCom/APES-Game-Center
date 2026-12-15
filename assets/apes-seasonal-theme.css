@@ -77,8 +77,10 @@ body[data-apes-season] {
   color: var(--apes-season-text) !important;
 }
 
-body[data-apes-season] .topbar,
-body[data-apes-season] header,
+/* Seasonal surfaces must not override the APES ONE home topbar.
+   Its ivory-and-gold palette is owned by apes-one-white-canvas.css. */
+body[data-apes-season]:not(.apes-one-home) .topbar,
+body[data-apes-season] header:not(.topbar),
 body[data-apes-season] .market-nav,
 body[data-apes-season] .messenger-header {
   background: var(--apes-season-panel-soft) !important;
