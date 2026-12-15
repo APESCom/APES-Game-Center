@@ -1,64 +1,148 @@
-:root{color-scheme:dark;--green:#63ff91;--green2:#20d86b;--gold:#f6c94b;--gold2:#e7a91e;--ink:#092016;--panel:#102d20;--muted:#a9c5b4;--line:rgba(255,255,255,.13)}
-*{box-sizing:border-box}html,body{min-height:100%;margin:0}body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#f6fff9;background:radial-gradient(ellipse at 15% 10%,rgba(99,255,145,.24),transparent 34%),radial-gradient(ellipse at 90% 85%,rgba(246,201,75,.18),transparent 32%),linear-gradient(135deg,#071a11,#0c2c1c 54%,#10291a);display:grid;place-items:center;padding:24px;overflow-x:hidden}
-body:before,body:after{content:"";position:fixed;pointer-events:none;border-radius:50%;filter:blur(1px);opacity:.35}body:before{width:320px;height:320px;border:1px solid rgba(246,201,75,.24);top:-170px;right:-80px;box-shadow:0 0 0 24px rgba(246,201,75,.025),0 0 0 48px rgba(246,201,75,.02)}body:after{width:260px;height:260px;border:1px solid rgba(99,255,145,.22);bottom:-150px;left:-70px;box-shadow:0 0 0 22px rgba(99,255,145,.025),0 0 0 44px rgba(99,255,145,.02)}
-.auth-wrap{width:min(100%,440px);position:relative;z-index:1}.auth-card{padding:clamp(24px,6vw,38px);border:1px solid rgba(99,255,145,.32);border-radius:26px;background:linear-gradient(155deg,rgba(19,57,37,.96),rgba(7,30,19,.97));box-shadow:0 28px 80px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.07);backdrop-filter:blur(14px)}
-.brand{display:grid;justify-items:center;text-align:center;margin-bottom:28px}.brand-mark{width:88px;height:88px;display:grid;place-items:center;border-radius:25px;background:linear-gradient(145deg,#baffcd,#36df78);box-shadow:0 12px 30px rgba(54,223,120,.24);padding:9px}.brand-mark img{width:100%;height:100%;object-fit:contain;filter:brightness(0) saturate(100%) invert(12%) sepia(27%) saturate(1192%) hue-rotate(91deg) brightness(92%) contrast(94%)}
-.brand-name{font-size:42px;line-height:1;font-weight:1000;letter-spacing:4px;margin-top:16px;color:var(--green);text-shadow:0 3px 22px rgba(99,255,145,.22)}.brand-tag{margin-top:8px;color:#b8d4c2;font-size:10px;font-weight:800;letter-spacing:3px}
-.welcome{text-align:center;margin:0 0 22px}.welcome h1{font-size:22px;margin:0 0 7px;font-weight:850}.welcome p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
-.form{display:grid;gap:13px}.field{display:grid;gap:7px}.field label{font-size:12px;color:#d6eadc;font-weight:750}.field input,.field textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:rgba(3,19,11,.64);color:#fff;padding:12px 14px;font:inherit;outline:none;transition:border .18s,box-shadow .18s}.field textarea{min-height:82px;resize:vertical}.field input:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(99,255,145,.13)}.field input::placeholder,.field textarea::placeholder{color:#718b7b}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:5px}.btn{min-height:49px;border:0;border-radius:12px;font:inherit;font-weight:900;cursor:pointer;transition:transform .15s,filter .15s}.btn:hover{transform:translateY(-1px);filter:brightness(1.06)}.btn:disabled{opacity:.6;cursor:wait;transform:none}.btn-login{color:#052114;background:linear-gradient(135deg,#9cffba,#27dd75);box-shadow:0 8px 22px rgba(39,221,117,.24)}.btn-register{color:#07351c;background:linear-gradient(135deg,#c9ffd7,#63ed91);box-shadow:0 8px 22px rgba(99,255,145,.18)}
-.message{min-height:22px;margin:14px 0 0;text-align:center;color:#b8d4c2;font-size:12px;line-height:1.6}.message[data-kind=success]{color:#75f5ac}.message[data-kind=error]{color:#ff9e91}.message[data-kind=warning]{color:#ffdb79}
-.footer{text-align:center;color:#789784;font-size:10px;letter-spacing:1.2px;margin-top:19px}
-dialog{width:min(100% - 24px,500px);max-height:min(90vh,850px);padding:0;border:1px solid rgba(246,201,75,.4);border-radius:20px;background:#0c281a;color:#f6fff9;box-shadow:0 28px 90px #000b;overflow:auto}dialog::backdrop{background:rgba(0,8,4,.78);backdrop-filter:blur(5px)}.dialog-inner{padding:22px}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.dialog-head h2{font-size:20px;margin:0;color:var(--gold)}.close-btn{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:#173b28;color:#fff;font-size:23px;cursor:pointer}.register-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.register-form .full{grid-column:1/-1}.register-form .btn{grid-column:1/-1;margin-top:4px}.dialog-note{color:#9bb9a6;font-size:11px;line-height:1.6;margin:0 0 15px}.confirm-row{display:flex;align-items:center;gap:8px;color:#a9c5b4;font-size:11px}.confirm-row input{accent-color:var(--green)}
-@media(max-width:480px){body{padding:14px}.auth-card{padding:24px 19px;border-radius:21px}.brand-mark{width:76px;height:76px}.brand-name{font-size:37px}.register-form{grid-template-columns:1fr}.register-form .full{grid-column:auto}.actions{gap:8px}.btn{font-size:13px}}
-
-
-/* APES login MFA, forgot password and recovery steps */
-.auth-text-button{display:block;margin:10px auto 0;border:0;background:transparent;color:#95e9b9;font:inherit;font-size:11px;font-weight:800;text-decoration:underline;cursor:pointer}
-.auth-extra-panel{margin-top:16px;padding:16px;border:1px solid rgba(99,255,145,.22);border-radius:14px;background:rgba(4,20,12,.62)}
-.auth-extra-panel[hidden]{display:none}
-.auth-extra-panel h2{margin:0 0 9px;color:#f6d982;font-size:17px}
-.auth-extra-note{margin:4px 0 12px;color:#aac7b5;font-size:11px;line-height:1.6}
-.auth-extra-form{display:grid;gap:10px;margin-top:10px}
-.auth-extra-form label{display:grid;gap:6px;color:#d7eadf;font-size:11px;font-weight:800}
-.auth-extra-form input{width:100%;min-height:44px;border:1px solid rgba(255,255,255,.15);border-radius:10px;background:#06180e;color:#fff;padding:10px 12px;font:inherit;font-size:13px}
-.auth-extra-form input:focus{outline:2px solid rgba(99,255,145,.3);border-color:#63ff91}
-.auth-extra-form .btn{width:100%}
-.auth-extra-form button:disabled{opacity:.6;cursor:wait}
-
-
-/* Password visibility toggle */
-.password-input-wrap{position:relative;width:100%;display:block}
-.password-input-wrap>input{padding-right:52px!important}
-.password-visibility-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(246,201,75,.22);border-radius:9px;background:rgba(20,54,36,.88);color:#f6d982;cursor:pointer;touch-action:manipulation}
-.password-visibility-toggle:hover{background:rgba(39,100,65,.95);border-color:rgba(99,255,145,.55)}
-.password-visibility-toggle:focus-visible{outline:2px solid #63ff91;outline-offset:2px}
-.password-visibility-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-
-/* Optional career field in APES registration. */
-.career-field label span{margin-left:6px;color:#8fb69d;font-size:10px;font-weight:600}
-.career-field select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:rgba(3,19,11,.78);color:#fff;padding:12px 14px;font:inherit;outline:none}
-.career-field select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(99,255,145,.13)}
-.career-field small{color:#9bb9a6;font-size:10px;line-height:1.5}
-#otherOccupationField[hidden]{display:none}
-
-
-/* APES login visual system: cream page canvas + homepage gold header card. */
-:root{color-scheme:light;--auth-canvas:#F3EFDF}
-html,body{background:var(--auth-canvas);color:#172719}
-body{background:var(--auth-canvas);color:#172719}
-body:before,body:after{opacity:.12}
-.auth-card{
-  color:#172719;
-  background:#F7CC05;
-  border:1px solid #B49300;
+/* APES authentication pages — canonical light/gold theme.
+   One source of truth: cream page, APES gold login card, readable controls. */
+:root{
+  color-scheme:light;
+  --auth-canvas:#F3EFDF;
+  --auth-gold:#F7CC05;
+  --auth-gold-border:#B49300;
+  --auth-ink:#2B2107;
+  --auth-green:#145C32;
+  --auth-muted:#66551B;
+  --auth-line:rgba(43,33,7,.22);
+}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:24px;
+  overflow-x:hidden;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  color:var(--auth-ink);
+  background:var(--auth-canvas);
+}
+body:before,body:after{
+  content:"";
+  position:fixed;
+  z-index:0;
+  pointer-events:none;
+  border-radius:50%;
+  opacity:.14;
+}
+body:before{
+  width:320px;height:320px;top:-170px;right:-80px;
+  border:1px solid rgba(180,147,0,.45);
+  box-shadow:0 0 0 24px rgba(180,147,0,.035),0 0 0 48px rgba(180,147,0,.025);
+}
+body:after{
+  width:260px;height:260px;bottom:-150px;left:-70px;
+  border:1px solid rgba(20,92,50,.25);
+  box-shadow:0 0 0 22px rgba(20,92,50,.025),0 0 0 44px rgba(20,92,50,.02);
+}
+.auth-wrap{position:relative;z-index:1;width:min(100%,440px)}
+/* Explicit surface reset prevents inherited/legacy dark gradients from showing. */
+main.auth-wrap>.auth-card{
+  padding:clamp(24px,6vw,38px);
+  color:var(--auth-ink);
+  background-color:var(--auth-gold);
+  background-image:none;
+  border:1px solid var(--auth-gold-border);
+  border-radius:26px;
   box-shadow:0 22px 64px rgba(43,33,7,.16),inset 0 1px rgba(255,255,255,.38);
   backdrop-filter:none;
 }
-.auth-card .brand-name{color:#2B2107;text-shadow:none}
-.auth-card .brand-tag{color:#51400a}
-.auth-card .field label{color:#2B2107}
-.auth-card .message{color:#51400a}
-.auth-card .message[data-kind=success]{color:#145c32}
-.auth-card .message[data-kind=error]{color:#8b1e16}
+.auth-card :where(h1,h2,p,label,small,span){text-shadow:none}
+.brand{display:grid;justify-items:center;text-align:center;margin-bottom:28px}
+.brand-mark{
+  width:88px;height:88px;display:grid;place-items:center;
+  border-radius:25px;background:linear-gradient(145deg,#fff2a8,#e9b900);
+  box-shadow:0 10px 24px rgba(90,67,0,.16);padding:9px;
+}
+.brand-mark img{width:100%;height:100%;object-fit:contain;filter:brightness(0) saturate(100%) invert(12%) sepia(27%) saturate(1192%) hue-rotate(91deg) brightness(92%) contrast(94%)}
+.auth-card .brand-name{margin-top:16px;color:var(--auth-ink);font-size:42px;line-height:1;font-weight:1000;letter-spacing:4px}
+.auth-card .brand-tag{margin-top:8px;color:#51400A;font-size:10px;font-weight:800;letter-spacing:3px}
+.welcome{text-align:center;margin:0 0 22px}
+.auth-card .welcome h1{margin:0 0 7px;color:var(--auth-ink);font-size:22px;font-weight:850}
+.auth-card .welcome p{margin:0;color:var(--auth-muted);font-size:13px;line-height:1.6}
+.form{display:grid;gap:13px}
+.field{display:grid;gap:7px}
+.auth-card .field label{color:var(--auth-ink);font-size:12px;font-weight:800}
+.field input,.field textarea,.career-field select{
+  width:100%;min-height:48px;padding:12px 14px;
+  border:1px solid var(--auth-line);border-radius:12px;
+  background:#FFFDF4;color:#241D08;font:inherit;outline:none;
+  transition:border-color .18s,box-shadow .18s;
+}
+.field textarea{min-height:82px;resize:vertical}
+.field input:focus,.field textarea:focus,.career-field select:focus{
+  border-color:#7A6200;box-shadow:0 0 0 3px rgba(122,98,0,.15)
+}
+.field input::placeholder,.field textarea::placeholder{color:#8A805D}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:5px}
+.btn{
+  min-height:49px;border:0;border-radius:12px;
+  font:inherit;font-weight:900;cursor:pointer;
+  transition:transform .15s,filter .15s;
+}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.btn-login{color:#fff;background:linear-gradient(135deg,#176A3B,#0D4B2A);box-shadow:0 8px 20px rgba(13,75,42,.2)}
+.btn-register{color:#2B2107;background:linear-gradient(135deg,#FFF1A0,#E8B900);border:1px solid rgba(92,70,0,.24);box-shadow:0 8px 20px rgba(90,67,0,.14)}
+.auth-card .message{min-height:22px;margin:14px 0 0;text-align:center;color:#51400A;font-size:12px;line-height:1.6}
+.auth-card .message[data-kind=success]{color:#145C32}
+.auth-card .message[data-kind=error]{color:#8B1E16}
 .auth-card .message[data-kind=warning]{color:#654400}
+.footer{text-align:center;color:#66551B;font-size:10px;letter-spacing:1.2px;margin-top:19px}
+
+/* Registration dialog remains a distinct, high-contrast surface. */
+dialog{
+  width:min(100% - 24px,500px);max-height:min(90vh,850px);padding:0;
+  border:1px solid rgba(246,201,75,.4);border-radius:20px;
+  background:#0C281A;color:#F6FFF9;box-shadow:0 28px 90px #000B;overflow:auto
+}
+dialog::backdrop{background:rgba(0,8,4,.78);backdrop-filter:blur(5px)}
+.dialog-inner{padding:22px}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.dialog-head h2{font-size:20px;margin:0;color:#F6C94B}
+.close-btn{width:36px;height:36px;border:1px solid rgba(255,255,255,.13);border-radius:50%;background:#173B28;color:#fff;font-size:23px;cursor:pointer}
+.register-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.register-form .full{grid-column:1/-1}
+.register-form .btn{grid-column:1/-1;margin-top:4px}
+.dialog-note{color:#9BB9A6;font-size:11px;line-height:1.6;margin:0 0 15px}
+.confirm-row{display:flex;align-items:center;gap:8px;color:#A9C5B4;font-size:11px}
+.confirm-row input{accent-color:#63FF91}
+.auth-text-button{display:block;margin:10px auto 0;border:0;background:transparent;color:#95E9B9;font:inherit;font-size:11px;font-weight:800;text-decoration:underline;cursor:pointer}
+.auth-extra-panel{margin-top:16px;padding:16px;border:1px solid rgba(99,255,145,.22);border-radius:14px;background:rgba(4,20,12,.62)}
+.auth-extra-panel[hidden],#otherOccupationField[hidden]{display:none}
+.auth-extra-panel h2{margin:0 0 9px;color:#F6D982;font-size:17px}
+.auth-extra-note{margin:4px 0 12px;color:#AAC7B5;font-size:11px;line-height:1.6}
+.auth-extra-form{display:grid;gap:10px;margin-top:10px}
+.auth-extra-form label{display:grid;gap:6px;color:#D7EADF;font-size:11px;font-weight:800}
+.auth-extra-form input{width:100%;min-height:44px;border:1px solid rgba(255,255,255,.15);border-radius:10px;background:#06180E;color:#fff;padding:10px 12px;font:inherit;font-size:13px}
+.auth-extra-form input:focus{outline:2px solid rgba(99,255,145,.3);border-color:#63FF91}
+.auth-extra-form .btn{width:100%}
+.auth-extra-form button:disabled{opacity:.6;cursor:wait}
+.password-input-wrap{position:relative;width:100%;display:block}
+.password-input-wrap>input{padding-right:52px!important}
+.password-visibility-toggle{
+  position:absolute;right:7px;top:50%;transform:translateY(-50%);
+  width:38px;height:38px;display:grid;place-items:center;
+  border:1px solid rgba(246,201,75,.22);border-radius:9px;
+  background:rgba(20,54,36,.88);color:#F6D982;cursor:pointer;touch-action:manipulation
+}
+.password-visibility-toggle:hover{background:rgba(39,100,65,.95);border-color:rgba(99,255,145,.55)}
+.password-visibility-toggle:focus-visible{outline:2px solid #63FF91;outline-offset:2px}
+.password-visibility-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.career-field label span{margin-left:6px;color:#8FB69D;font-size:10px;font-weight:600}
+.career-field small{color:#9BB9A6;font-size:10px;line-height:1.5}
+@media(max-width:480px){
+  body{padding:14px}
+  main.auth-wrap>.auth-card{padding:24px 19px;border-radius:21px}
+  .brand-mark{width:76px;height:76px}
+  .auth-card .brand-name{font-size:37px}
+  .register-form{grid-template-columns:1fr}
+  .register-form .full{grid-column:auto}
+  .actions{gap:8px}
+  .btn{font-size:13px}
+}
