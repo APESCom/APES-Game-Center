@@ -31,6 +31,8 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('game'),IS_COARSE_POINTER=!!(window.matchMedia&&(window.matchMedia('(pointer: coarse)').matches||window.matchMedia('(max-width: 800px)').matches)),ctx=canvas.getContext('2d',{alpha:false,desynchronized:true}),W=1200,H=750;
+function resizeGameCanvas(){const rect=canvas.getBoundingClientRect();if(!rect.width)return;const ratio=IS_COARSE_POINTER?Math.min(window.devicePixelRatio||1,1.5):1,width=Math.max(1,Math.round(rect.width*ratio)),height=Math.max(1,Math.round(width*H/W));if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;ctx.setTransform(width/W,0,0,height/H,0,0)}}
+resizeGameCanvas();window.addEventListener('resize',resizeGameCanvas,{passive:true});if(typeof ResizeObserver!=='undefined'){new ResizeObserver(resizeGameCanvas).observe(canvas)}
 const TEAM=['#38d9ff','#ff647c'],NAMES=['APES 1','APES 2','APES 3','RIVAL 1','RIVAL 2','RIVAL 3'];
 const keys=new Set();const terrainCanvas=document.createElement('canvas');terrainCanvas.width=W;terrainCanvas.height=H;const terrainCtx=terrainCanvas.getContext('2d');let terrainReady=false;const MAX_BULLETS=72,MAX_PARTICLES=IS_COARSE_POINTER?90:180,CANNON_RANGE=389,CANNON_FIRE_INTERVAL=725,PLAYER_BULLET_LIFETIME=63,NORMAL_BULLET_RANGE_SCALE=.7,NORMAL_BULLET_MAX_RANGE=(PLAYER_BULLET_LIFETIME+1)*10.5*NORMAL_BULLET_RANGE_SCALE,CANNON_BULLET_LIFETIME=90,ROCKET_BULLET_LIFETIME=90,RESPAWN_MS=5000,PLAYER_DRAW_SCALE=.78,BASE_DRAW_SCALE=.41,MAX_PICKUPS=5,MAX_ACTIVE_EFFECTS=2,ITEM_SPAWN_INTERVAL_MS=18000,BUFF_DURATION_MS=30000,ROCKET_RADIUS=78;let mode='solo',players=[],bullets=[],particles=[],last=performance.now(),mouse={x:850,y:375,down:false,inside:false},moveVec={x:0,y:0},aimVec={x:0,y:0},touchFire=false,bases=[{team:0,x:125,y:375,r:39,hp:600,maxHp:600,destroyed:false,cannonCooldown:350,cannonAngle:0},{team:1,x:1075,y:375,r:39,hp:600,maxHp:600,destroyed:false,cannonCooldown:600,cannonAngle:Math.PI}],elapsed=0,gameOver=false,winner=-1,pickups=[],pickupTimer=0,explosions=[];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),len=(x,y)=>Math.hypot(x,y);
@@ -334,7 +336,7 @@ function update(dt){
    if(e){const ex=e.x-p.x,ey=e.y-p.y,d=len(ex,ey)||1;aimX=ex/d;aimY=ey/d;if(d<300){if(d>170){dx=ex/d;dy=ey/d}else{dx=-ex/d;dy=-ey/d}}else{dx=tx/td;dy=ty/td}const aiShotRange=p.rocketMs>0?(ROCKET_BULLET_LIFETIME+1)*7.6:p.freezeMs>0?(PLAYER_BULLET_LIFETIME+1)*9.4:NORMAL_BULLET_MAX_RANGE;if(p.cool<=0&&d<aiShotRange&&Math.random()<.055*s)fire(p,aimX,aimY)}
    else{dx=tx/td;dy=ty/td;aimX=dx;aimY=dy;if(td<175&&p.cool<=0)fire(p,tx,ty)}
   }
-  const l=len(dx,dy);if(l>1){dx/=l;dy/=l}if(p.stunMs>0){dx=0;dy=0;p.kx=0;p.ky=0}const steer=steerAroundCover(p,dx,dy),moved=moveCircleAgainstObstacles(p.x,p.y,steer.x*speed*s+p.kx*s,steer.y*speed*s+p.ky*s);p.x=moved.x;p.y=moved.y;if(len(aimX,aimY)>.01)p.angle=Math.atan2(aimY,aimX);
+  const l=len(dx,dy);if(l>1){dx/=l;dy/=l}if(p.stunMs>0){dx=0;dy=0;p.kx=0;p.ky=0}const steer=steerAroundCover(p,dx,dy),moved=moveCircleAgainstObstacles(p.x,p.y,steer.x*(p.ai?speed:3.9)*s+p.kx*s,steer.y*(p.ai?speed:3.9)*s+p.ky*s);p.x=moved.x;p.y=moved.y;if(len(aimX,aimY)>.01)p.angle=Math.atan2(aimY,aimX);
  }
  updateCannons(dt);pickupTimer-=dt;if(pickupTimer<=0){if(pickups.length<MAX_PICKUPS)spawnPickup();pickupTimer=ITEM_SPAWN_INTERVAL_MS}collectPickups();
  for(let i=bullets.length-1;i>=0;i--){
@@ -381,12 +383,12 @@ let lastHudSignature='';function updateHud(){const a=players.filter(p=>p.team===
 function loop(now){const dt=Math.min(40,now-last);last=now;update(dt);draw();requestAnimationFrame(loop)}
 function setupJoy(id,onMove){
  const el=$(id),knob=el.querySelector('.stick');let pointer=null;
- const DEAD_ZONE=id==='aimJoy'?.14:.12;
+ const DEAD_ZONE=id==='aimJoy'?.12:.08;
  function move(e){
   const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   const dx=e.clientX-cx,dy=e.clientY-cy,max=Math.max(1,r.width*.34),distance=len(dx,dy);
   const k=distance>max?max/distance:1,x=dx*k,y=dy*k,raw=clamp(distance/max,0,1);
-  const magnitude=raw<=DEAD_ZONE?0:Math.pow((raw-DEAD_ZONE)/(1-DEAD_ZONE),.9);
+  const magnitude=raw<=DEAD_ZONE?0:Math.pow((raw-DEAD_ZONE)/(1-DEAD_ZONE),.72);
   const nx=distance>.001?(dx/distance)*magnitude:0,ny=distance>.001?(dy/distance)*magnitude:0;
   knob.style.left='calc(50% + '+x+'px)';knob.style.top='calc(50% + '+y+'px)';
   onMove(nx,ny);
