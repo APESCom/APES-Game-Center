@@ -388,7 +388,9 @@ function setupJoy(id,onMove){
   const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   const dx=e.clientX-cx,dy=e.clientY-cy,max=Math.max(1,r.width*.34),distance=len(dx,dy);
   const k=distance>max?max/distance:1,x=dx*k,y=dy*k,raw=clamp(distance/max,0,1);
-  const magnitude=raw<=DEAD_ZONE?0:Math.pow((raw-DEAD_ZONE)/(1-DEAD_ZONE),.72);
+  const baseMagnitude=raw<=DEAD_ZONE?0:Math.pow((raw-DEAD_ZONE)/(1-DEAD_ZONE),.72);
+  // 2x input sensitivity: reach full response with roughly half the stick travel.
+  const magnitude=clamp(baseMagnitude*2,0,1);
   const nx=distance>.001?(dx/distance)*magnitude:0,ny=distance>.001?(dy/distance)*magnitude:0;
   knob.style.left='calc(50% + '+x+'px)';knob.style.top='calc(50% + '+y+'px)';
   onMove(nx,ny);
