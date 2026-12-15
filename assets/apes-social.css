@@ -1004,7 +1004,7 @@ body>.neo-chat-panel .neo-chat-header>#neoChatHide{width:29px;height:29px;min-wi
 @media(max-width:760px){body>.neo-chat-panel .neo-chat-move-handle{width:29px;height:29px;min-width:29px;min-height:29px;flex-basis:29px}body>.neo-chat-panel .neo-chat-header>#neoChatHide{width:29px;height:29px;min-width:29px;flex-basis:29px}}
 
 /* APES display-name editor */
-.profile-display-name-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:2px 0 4px}
+.profile-display-name-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:2px 0 8px;padding:9px 10px;border:1px solid #D4AE00;border-radius:10px;background:#F7CC05;color:#2B2107}
 .profile-display-name-row h2{margin:0}
 .profile-display-name-edit{border:1px solid #D4AE00;border-radius:8px;padding:5px 9px;background:#F7CC05;color:#2B2107;font-size:11px;font-weight:800;cursor:pointer}
 .profile-display-name-edit:hover{background:#E7BD05;border-color:#B49300}
