@@ -133,7 +133,7 @@ function fire(p,dx,dy){if(p.hp<=0||p.cool>0||p.stunMs>0)return;let l=len(dx,dy);
 function getTeamMatchSummary(team){
  const roster=players.filter(p=>p.team===team);
  const mvp=roster.slice().sort((a,b)=>b.score-a.score||b.kills-a.kills||b.hit-a.hit||a.id-b.id)[0]||null;
- return {score:roster.reduce((total,p)=>total+p.score,0),mvp};
+ return {score:roster.reduce((total,p)=>total+p.score,0),mvp,roster};
 }
 function drawMatchResults(){
  const apes=getTeamMatchSummary(0),rivals=getTeamMatchSummary(1),blue='#38d9ff',red='#ff647c';
@@ -146,24 +146,33 @@ function drawMatchResults(){
  ctx.font='900 16px system-ui';ctx.fillStyle='#b9f8d4';ctx.fillText('APES BATTLE ARENA  •  MATCH COMPLETE',W/2,112);
  ctx.font='1000 42px system-ui';ctx.fillStyle=TEAM[winner];ctx.shadowColor=TEAM[winner];ctx.shadowBlur=18;ctx.fillText((winner===0?'APES':'RIVALS')+' VICTORY',W/2,165);ctx.shadowBlur=0;
  ctx.font='800 17px system-ui';ctx.fillStyle='#f0fff4';ctx.fillText('สรุปผลการแข่งขัน  •  FINAL SCORE',W/2,211);
- const cards=[{x:172,team:0,name:'APES',color:blue,data:apes},{x:632,team:1,name:'RIVALS',color:red,data:rivals}];
+ const cards=[{x:172,name:'APES',color:blue,data:apes},{x:632,name:'RIVALS',color:red,data:rivals}];
  for(const card of cards){
-  const x=card.x,y=245,w=396,h=292;
+  const x=card.x,y=235,w=396,h=315;
   const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#ffffff13');g.addColorStop(1,'#020b09a8');
   ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y,w,h,18);ctx.fill();ctx.strokeStyle=card.color;ctx.lineWidth=2.5;ctx.stroke();
-  ctx.fillStyle=card.color;ctx.beginPath();ctx.roundRect(x+18,y+16,w-36,42,10);ctx.fill();
-  ctx.font='1000 23px system-ui';ctx.fillStyle='#06201b';ctx.fillText(card.name,x+w/2,y+37);
-  ctx.font='1000 48px system-ui';ctx.fillStyle='#fff';ctx.fillText(String(card.data.score),x+w/2,y+112);
-  ctx.font='800 12px system-ui';ctx.fillStyle='#c6e9d3';ctx.fillText('TEAM POINTS',x+w/2,y+145);
-  ctx.strokeStyle='#ffffff2b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+25,y+168);ctx.lineTo(x+w-25,y+168);ctx.stroke();
-  ctx.font='1000 14px system-ui';ctx.fillStyle='#ffe38a';ctx.fillText('★  TEAM MVP',x+w/2,y+193);
-  const m=card.data.mvp;
-  ctx.font='1000 24px system-ui';ctx.fillStyle='#fff';ctx.fillText(m?m.name:'ไม่มีผู้เล่น',x+w/2,y+226);
-  ctx.font='800 12px system-ui';ctx.fillStyle='#c6e9d3';
-  ctx.fillText(m?('PTS '+m.score+'   •   KILLS '+m.kills+'   •   HITS '+m.hit):'ไม่มีสถิติ',x+w/2,y+260);
+  ctx.fillStyle=card.color;ctx.beginPath();ctx.roundRect(x+18,y+14,w-36,40,10);ctx.fill();
+  ctx.font='1000 22px system-ui';ctx.fillStyle='#06201b';ctx.fillText(card.name,x+w/2,y+34);
+  ctx.font='1000 43px system-ui';ctx.fillStyle='#fff';ctx.fillText(String(card.data.score),x+w/2,y+96);
+  ctx.font='800 11px system-ui';ctx.fillStyle='#c6e9d3';ctx.fillText('TEAM POINTS',x+w/2,y+122);
+  ctx.strokeStyle='#ffffff2b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+20,y+143);ctx.lineTo(x+w-20,y+143);ctx.stroke();
+  ctx.textAlign='left';ctx.font='900 10px system-ui';ctx.fillStyle='#b8d9ca';ctx.fillText('PLAYER',x+22,y+164);
+  ctx.textAlign='center';ctx.fillText('PTS',x+218,y+164);ctx.fillText('KILLS',x+288,y+164);ctx.fillText('HITS',x+357,y+164);
+  const roster=card.data.roster;
+  for(let i=0;i<roster.length;i++){
+   const p=roster[i],isMvp=!!card.data.mvp&&p.id===card.data.mvp.id,rowY=y+178+i*35;
+   ctx.fillStyle=isMvp?'#ffe38a20':(i%2===0?'#ffffff0b':'#00000016');
+   ctx.beginPath();ctx.roundRect(x+14,rowY,w-28,30,7);ctx.fill();
+   if(isMvp){ctx.strokeStyle='#ffe38a99';ctx.lineWidth=1.2;ctx.stroke()}
+   ctx.textAlign='left';ctx.font=isMvp?'1000 12px system-ui':'700 12px system-ui';ctx.fillStyle=isMvp?'#ffe38a':'#f0fff4';
+   ctx.fillText(p.name+(isMvp?'  ★ MVP':''),x+22,rowY+15);
+   ctx.textAlign='center';ctx.font='800 12px system-ui';ctx.fillStyle='#e7f5ed';
+   ctx.fillText(String(p.score),x+218,rowY+15);ctx.fillText(String(p.kills),x+288,rowY+15);ctx.fillText(String(p.hit),x+357,rowY+15);
+  }
+  if(!roster.length){ctx.textAlign='center';ctx.font='700 12px system-ui';ctx.fillStyle='#d8e8df';ctx.fillText('ไม่มีข้อมูลผู้เล่น',x+w/2,y+215)}
  }
- ctx.font='700 13px system-ui';ctx.fillStyle='#d8f1df';ctx.fillText('MVP คัดจากคะแนนส่วนบุคคลสูงสุด  •  หากเท่ากันใช้ KILLS และ HITS ตัดสิน',W/2,574);
- ctx.font='900 16px system-ui';ctx.fillStyle='#fff3bd';ctx.fillText('กดปุ่ม  ↻ RESET  ด้านบน เพื่อเริ่มการแข่งขันใหม่',W/2,625);
+ ctx.textAlign='center';ctx.font='700 12px system-ui';ctx.fillStyle='#d8f1df';ctx.fillText('★ MVP = คะแนนส่วนบุคคลสูงสุดของทีม  •  หากเท่ากันใช้ KILLS และ HITS ตัดสิน',W/2,584);
+ ctx.font='900 16px system-ui';ctx.fillStyle='#fff3bd';ctx.fillText('กดปุ่ม  ↻ RESET  ด้านบน เพื่อเริ่มการแข่งขันใหม่',W/2,631);
  ctx.restore();
 }
 function draw(){ctx.clearRect(0,0,W,H);drawMap();drawObstacles();for(const baseItem of bases)drawBase(baseItem);for(const item of pickups)drawPickup(item);for(const b of bullets)drawBullet(b);for(const p of players){if(p.hp>0)drawPlayer(p);else drawRespawn(p)}drawMuzzleFlashes();for(const ex of explosions){const t=1-ex.life/ex.maxLife,e=1-Math.pow(1-t,3),r=ex.r*(.2+e*1.16),fade=Math.max(0,1-t);ctx.save();ctx.globalAlpha=fade;ctx.strokeStyle='#fff0c2';ctx.lineWidth=8*(1-t)+1;ctx.shadowColor='#ffb65e';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(ex.x,ex.y,r*(.72+t*.2),0,Math.PI*2);ctx.stroke();ctx.globalAlpha=fade*.58;ctx.strokeStyle='#ffcf86';ctx.lineWidth=3;ctx.beginPath();ctx.arc(ex.x,ex.y,r*(.38+t*.78),0,Math.PI*2);ctx.stroke();ctx.globalAlpha=fade;ctx.shadowBlur=0;const g=ctx.createRadialGradient(ex.x,ex.y,2,ex.x,ex.y,r);g.addColorStop(0,'#fffef0');g.addColorStop(.12,'#fff0b0');g.addColorStop(.32,'#ffb04fdd');g.addColorStop(.62,'#e85b2a88');g.addColorStop(1,'#493c3030');ctx.fillStyle=g;ctx.beginPath();ctx.arc(ex.x,ex.y,r,0,Math.PI*2);ctx.fill();for(let k=0;k<3;k++){ctx.globalAlpha=fade*(.8-k*.18);ctx.strokeStyle=k===0?'#fff0bd':k===1?'#ffb46d':'#9a5540';ctx.lineWidth=(4-k)*fade+1;ctx.beginPath();ctx.arc(ex.x,ex.y,r*(.22+k*.19+t*.28),k*.7+t*1.4,k*.7+t*1.4+Math.PI*(1.25+k*.2));ctx.stroke()}for(let k=0;k<8;k++){const a=k*Math.PI*2/8+t*(k%2?1.8:-1.25),d=r*(.48+.16*Math.sin(k*3+t*5));ctx.globalAlpha=fade*(.55+.35*Math.sin(k+t*7));ctx.strokeStyle=k%3?'#ffd18a':'#fff8d2';ctx.lineWidth=1.2+fade*1.5;ctx.beginPath();ctx.moveTo(ex.x+Math.cos(a)*d,ex.y+Math.sin(a)*d);ctx.lineTo(ex.x+Math.cos(a)*(d+8+12*fade),ex.y+Math.sin(a)*(d+8+12*fade));ctx.stroke()}if(ex.freezeEffect){ctx.globalAlpha=fade;ctx.strokeStyle='#9ff4ff';ctx.shadowColor='#67dfff';ctx.shadowBlur=20;ctx.lineWidth=4;ctx.beginPath();ctx.arc(ex.x,ex.y,r*(.88+t*.1),0,Math.PI*2);ctx.stroke()}ctx.restore()}ctx.globalAlpha=1;for(const q of particles){const a=clamp(q.life/(q.maxLife||28),0,1);ctx.globalAlpha=a;ctx.fillStyle=q.color;if(q.streak){ctx.strokeStyle=q.color;ctx.lineWidth=Math.max(.8,q.r*.7);ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(q.x-q.vx*2.8,q.y-q.vy*2.8);ctx.stroke()}else{ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.fill()}ctx.shadowBlur=0}ctx.globalAlpha=1;if(mouse.inside&&!gameOver){ctx.save();ctx.strokeStyle='#fff3b8';ctx.lineWidth=2;ctx.beginPath();ctx.arc(mouse.x,mouse.y,10,0,Math.PI*2);ctx.moveTo(mouse.x-16,mouse.y);ctx.lineTo(mouse.x-5,mouse.y);ctx.moveTo(mouse.x+5,mouse.y);ctx.lineTo(mouse.x+16,mouse.y);ctx.moveTo(mouse.x,mouse.y-16);ctx.lineTo(mouse.x,mouse.y-5);ctx.moveTo(mouse.x,mouse.y+5);ctx.lineTo(mouse.x,mouse.y+16);ctx.stroke();ctx.restore()}if(gameOver)drawMatchResults()}
