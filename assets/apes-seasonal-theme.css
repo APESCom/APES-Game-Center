@@ -384,3 +384,42 @@ body.apes-one-home[data-apes-season] .left-rail,
 body.apes-one-home[data-apes-season] .right-rail{
   background:transparent!important;
 }
+
+
+/* Seasonal themes must keep the APES ONE left rail on its dark-brown palette. */
+body.apes-one-home[data-apes-season] .page-grid .left-rail>.profile-card,
+body.apes-one-home[data-apes-season] .page-grid .left-rail>.rail-card,
+body.apes-one-home[data-apes-season] .page-grid .left-rail>.ad-card{
+  background-color:#2B2107!important;
+  background-image:none!important;
+  border-color:#4a3911!important;
+  color:#fff8e8!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-cover{
+  background:linear-gradient(115deg,#2B2107,#3a2b0a 65%,#5a4312)!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .ad-card{
+  background:linear-gradient(145deg,#3a2b0a,#2B2107)!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .ad-label,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .eyebrow,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .text-link{
+  color:#fff8e8!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .outline-link{
+  color:#2B2107!important;
+}
+
+body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor),
+body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-mini-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor){
+  border-color:#2B2107!important;
+  box-shadow:0 0 0 2px rgba(43,33,7,.7)!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .sticker-art{
+  background:#2B2107!important;
+  box-shadow:none!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .ad-orbit{
+  color:#fff8e8!important;
+  border-color:rgba(255,248,232,.45)!important;
+}
