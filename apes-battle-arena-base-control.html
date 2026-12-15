@@ -232,8 +232,6 @@ function getBaseSprite(team){
  const towerShadow=c.createRadialGradient(0,0,3,0,5,48);towerShadow.addColorStop(0,'#06130f99');towerShadow.addColorStop(1,'#06130f00');c.fillStyle=towerShadow;c.beginPath();c.ellipse(0,4,49,44,0,0,Math.PI*2);c.fill();
  const tower=c.createLinearGradient(-28,-31,28,35);tower.addColorStop(0,'#c9d6c1');tower.addColorStop(.26,'#71897a');tower.addColorStop(.7,'#405a4f');tower.addColorStop(1,'#1a3029');c.fillStyle=tower;c.beginPath();c.roundRect(-29,-31,58,65,10);c.fill();c.strokeStyle='#e4eddd99';c.lineWidth=2;c.stroke();
  c.fillStyle='#263e35';c.beginPath();c.roundRect(-19,-23,38,49,7);c.fill();c.strokeStyle='#91a997';c.lineWidth=1;c.stroke();
- c.fillStyle='#172d24';c.fillRect(-44,-86,5,47);c.fillStyle='#e3ead5';c.fillRect(-43,-85,2,43);c.fillStyle=TEAM[team];c.beginPath();c.moveTo(-40,-83);c.lineTo(-8,-75);c.lineTo(-18,-65);c.lineTo(-40,-69);c.closePath();c.fill();c.strokeStyle='#fff9';c.lineWidth=1;c.stroke();
- c.textAlign='center';c.font='1000 13px system-ui';c.fillStyle='#f4fff2';c.fillText(team===0?'APES FORT':'RIVALS FORT',0,-98);
  BASE_SPRITES[team]=sprite;return sprite;
 }
 function drawBase(b){
@@ -243,6 +241,8 @@ function drawBase(b){
  ctx.drawImage(sprite,b.x-100*scale,b.y-120*scale,200*scale,240*scale);
  ctx.save();ctx.translate(b.x,b.y);ctx.scale(scale,scale);
  ctx.save();ctx.rotate(b.cannonAngle||0);ctx.fillStyle='#13251f';ctx.beginPath();ctx.ellipse(5,0,20,16,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#71887b';ctx.beginPath();ctx.roundRect(-1,-10,54,20,5);ctx.fill();ctx.strokeStyle='#d7e6d6';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#263c34';ctx.fillRect(15,-7,34,14);ctx.fillStyle='#a8bba9';ctx.fillRect(22,-5,24,3);ctx.fillStyle='#17251f';ctx.beginPath();ctx.arc(54,0,10,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#a9c0b1';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+ ctx.fillStyle='#172d24';ctx.fillRect(-44,-86,5,47);ctx.fillStyle='#e3ead5';ctx.fillRect(-43,-85,2,43);ctx.fillStyle=TEAM[b.team];ctx.beginPath();ctx.moveTo(-40,-83);ctx.lineTo(-8,-75);ctx.lineTo(-18,-65);ctx.lineTo(-40,-69);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff9';ctx.lineWidth=1;ctx.stroke();
+ ctx.textAlign='center';ctx.font='1000 13px system-ui';ctx.fillStyle='#f4fff2';ctx.fillText(b.team===0?'APES FORT':'RIVALS FORT',0,-98);
  ctx.fillStyle='#071c16';ctx.fillRect(-49,59,98,9);ctx.fillStyle=b.team===0?'#65f0a7':'#ff8b83';ctx.fillRect(-48,60,96*(b.hp/b.maxHp),7);ctx.strokeStyle='#fff8';ctx.lineWidth=1;ctx.strokeRect(-49,59,98,9);
  ctx.textAlign='center';ctx.font='bold 10px system-ui';ctx.fillStyle='#f3fff4';ctx.fillText('ป้อม '+Math.ceil(b.hp)+' / '+b.maxHp,0,83);ctx.fillStyle=exposed?'#ffe18d':'#e1f2e6';ctx.fillText(exposed?'เกราะเปิด • เข้าทำลายได้':'ป้องกันอยู่ • กำจัดศัตรูก่อน',0,98);
  ctx.restore();ctx.restore();
