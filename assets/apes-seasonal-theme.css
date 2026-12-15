@@ -386,49 +386,52 @@ body.apes-one-home[data-apes-season] .right-rail{
 }
 
 
-/* Seasonal themes must keep the APES ONE left rail on its dark-brown palette. */
+/* Keep the APES ONE left rail cream-yellow in every seasonal theme. */
 body.apes-one-home[data-apes-season] .page-grid .left-rail>.profile-card,
 body.apes-one-home[data-apes-season] .page-grid .left-rail>.rail-card,
 body.apes-one-home[data-apes-season] .page-grid .left-rail>.ad-card{
-  background-color:#2B2107!important;
+  background:#FFF5D8!important;
   background-image:none!important;
-  border-color:#4a3911!important;
-  color:#fff8e8!important;
-}
-body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-cover{
-  background:linear-gradient(115deg,#2B2107,#3a2b0a 65%,#5a4312)!important;
-}
-body.apes-one-home[data-apes-season] .page-grid .left-rail .ad-card{
-  background:linear-gradient(145deg,#3a2b0a,#2B2107)!important;
-}
-body.apes-one-home[data-apes-season] .page-grid .left-rail .ad-label,
-body.apes-one-home[data-apes-season] .page-grid .left-rail .eyebrow,
-body.apes-one-home[data-apes-season] .page-grid .left-rail .text-link{
-  color:#fff8e8!important;
-}
-body.apes-one-home[data-apes-season] .page-grid .left-rail .outline-link{
+  border-color:#E2C56B!important;
   color:#2B2107!important;
 }
-
-body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor),
-body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-mini-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor){
-  border-color:#2B2107!important;
-  box-shadow:0 0 0 2px rgba(43,33,7,.7)!important;
+body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-card h2,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-card>p,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .avatar-upload-note,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-stats b,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-stats span,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-contact-heading b,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-contact-empty,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-contact-copy small,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-contact-copy b,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-contact-privacy,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-contact-edit-row label,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-contact-note,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-profile-search>label,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .rail-heading h3,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .sticker-card p,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .ad-card h3,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .ad-card p,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .ad-label,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .eyebrow,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .text-link,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .left-footer,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .left-footer span{
+  color:#2B2107!important;
 }
-body.apes-one-home[data-apes-season] .page-grid .left-rail .sticker-art{
-  background:#2B2107!important;
-  box-shadow:none!important;
+body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-stats{
+  border-top-color:rgba(107,82,20,.28)!important;
+  border-bottom-color:rgba(107,82,20,.28)!important;
 }
-body.apes-one-home[data-apes-season] .page-grid .left-rail .ad-orbit{
-  color:#fff8e8!important;
-  border-color:rgba(255,248,232,.45)!important;
+body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-stats button+button{
+  border-left-color:rgba(107,82,20,.28)!important;
 }
-
-
-/* Contact panel: every label, value, and contact symbol uses dark brown. */
+body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-profile-search{
+  border-top-color:rgba(107,82,20,.28)!important;
+}
 body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-contact-panel{
-  background:#fff!important;
-  border-color:#2B2107!important;
+  background:#FFF9E9!important;
+  border-color:#D9BC64!important;
 }
 body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-contact-panel,
 body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-contact-panel *{
@@ -436,18 +439,53 @@ body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-contact-pane
 }
 body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-contact-view-row,
 body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-contact-editor{
-  border-color:rgba(43,33,7,.2)!important;
+  border-color:rgba(107,82,20,.22)!important;
 }
 body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-contact-icon{
   color:#2B2107!important;
-  background:rgba(43,33,7,.08)!important;
+  background:#F5E5B8!important;
 }
 body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-contact-edit-row{
-  background:#fff!important;
-  border-color:rgba(43,33,7,.22)!important;
+  background:#FFF9E9!important;
+  border-color:rgba(107,82,20,.28)!important;
 }
 body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-contact-panel svg{
   color:#2B2107!important;
   fill:currentColor!important;
   stroke:currentColor!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-contact-panel input::placeholder,
+body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-contact-panel textarea::placeholder{
+  color:rgba(43,33,7,.62)!important;
+  opacity:1!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-cover{
+  background:linear-gradient(115deg,#FFF0B8,#F7DF91 65%,#EED078)!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .ad-card{
+  background:linear-gradient(145deg,#FFF4CE,#FFEDB4)!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .outline-link{
+  color:#2B2107!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-mini-avatar{
+  background:#2B2107!important;
+  border-color:#6b5523!important;
+  color:#fff8e8!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor),
+body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-mini-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor){
+  border-color:#2B2107!important;
+  box-shadow:0 0 0 2px rgba(43,33,7,.7)!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .sticker-art{
+  background:#FBE9B5!important;
+  border:1px solid rgba(107,82,20,.16)!important;
+  box-shadow:none!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .ad-orbit{
+  background:#FFF8E3!important;
+  color:#2B2107!important;
+  border-color:rgba(107,82,20,.35)!important;
+  box-shadow:0 0 20px rgba(107,82,20,.08)!important;
 }
