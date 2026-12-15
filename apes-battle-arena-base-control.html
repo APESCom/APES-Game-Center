@@ -145,7 +145,7 @@ function drawBullet(b){
  else{ctx.strokeStyle=b.team?'#ff9b92':'#9bffd0';ctx.lineWidth=7;ctx.globalAlpha=.22;ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(0,0);ctx.stroke();ctx.globalAlpha=1;const g=ctx.createLinearGradient(-7,-4,9,4);g.addColorStop(0,'#fff8d2');g.addColorStop(.35,b.team?'#ff9d79':'#adffcf');g.addColorStop(1,'#4c6b55');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,10,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(3,-2,3,4)}
  ctx.restore()
 }
-function spawnPlayer(p){const b=bases[p.team],slot=p.id%3;p.x=clamp(b.x+(p.team===0?91:-91),35,W-35);p.y=clamp(305+slot*58,90,H-40);p.hp=100;p.respawn=0;p.cool=0;p.flash=0;p.angle=p.team?Math.PI:0;addBurst(p.x,p.y,TEAM[p.team],12)}
+function spawnPlayer(p){const b=bases[p.team],slot=p.id%3;p.x=clamp(b.x+(p.team===0?91:-91),35,W-35);p.y=clamp(305+slot*58,90,H-40);p.hp=100;p.respawn=0;p.cool=0;p.flash=0;p.damageBoostMs=0;p.rocketMs=0;p.kx=0;p.ky=0;p.angle=p.team?Math.PI:0;addBurst(p.x,p.y,TEAM[p.team],12)}
 function updateCannons(dt){for(const b of bases){if(b.destroyed)continue;b.cannonCooldown=Math.max(0,b.cannonCooldown-dt);let target=null,best=CANNON_RANGE;for(const p of players){if(p.hp<=0||p.team===b.team)continue;const dx=p.x-b.x,dy=p.y-b.y,d=len(dx,dy);if(d<=CANNON_RANGE&&d<best){best=d;target=p}}if(target&&b.cannonCooldown<=0){const dx=target.x-b.x,dy=target.y-b.y,d=len(dx,dy)||1;b.cannonAngle=Math.atan2(dy,dx);if(bullets.length<MAX_BULLETS)bullets.push({x:b.x+Math.cos(b.cannonAngle)*48,y:b.y+Math.sin(b.cannonAngle)*48,vx:dx/d*8,vy:dy/d*8,team:b.team,owner:-1,kind:'cannon',damage:24,life:0});b.cannonCooldown=CANNON_FIRE_INTERVAL;addBurst(b.x+Math.cos(b.cannonAngle)*48,b.y+Math.sin(b.cannonAngle)*48,TEAM[b.team],5)}}}
 function update(dt){
  if(gameOver)return;
