@@ -173,7 +173,7 @@ body[data-apes-season] a.primary {
 }
 
 body[data-apes-season] .market-tabs .market-tab[aria-pressed="true"],
-body[data-apes-season] .section-tab.active {
+body[data-apes-season]:not(.apes-one-home) .section-tab.active {
   background: var(--apes-season-button) !important;
   border-color: var(--green) !important;
   color: #172018 !important;
