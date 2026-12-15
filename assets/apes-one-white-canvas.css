@@ -576,3 +576,14 @@ body.apes-one-home .page-grid .right-rail #apesInstallDismiss:disabled{
   opacity:.6;
   cursor:wait;
 }
+
+
+/* All visible text in the right rail uses the same dark-brown ink as the left rail. */
+body.apes-one-home .page-grid .right-rail,
+body.apes-one-home .page-grid .right-rail *{
+  color:#2B2107!important;
+}
+body.apes-one-home .page-grid .right-rail #apesInstallButton,
+body.apes-one-home .page-grid .right-rail #apesInstallDismiss{
+  color:#2B2107!important;
+}
