@@ -32,7 +32,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d'),W=1200,H=750;
 const TEAM=['#38d9ff','#ff647c'],NAMES=['APES 1','APES 2','APES 3','RIVAL 1','RIVAL 2','RIVAL 3'];
-const keys=new Set();const terrainCanvas=document.createElement('canvas');terrainCanvas.width=W;terrainCanvas.height=H;const terrainCtx=terrainCanvas.getContext('2d');let terrainReady=false;const MAX_BULLETS=72,MAX_PARTICLES=180,CANNON_RANGE=389,CANNON_FIRE_INTERVAL=725,PLAYER_BULLET_LIFETIME=63,CANNON_BULLET_LIFETIME=90,ROCKET_BULLET_LIFETIME=90,RESPAWN_MS=5000,PLAYER_DRAW_SCALE=.78,BASE_DRAW_SCALE=.41,MAX_PICKUPS=5,MAX_ACTIVE_EFFECTS=2,ITEM_SPAWN_INTERVAL_MS=18000,BUFF_DURATION_MS=30000,ROCKET_RADIUS=78;let mode='solo',players=[],bullets=[],particles=[],last=performance.now(),mouse={x:850,y:375,down:false,inside:false},moveVec={x:0,y:0},aimVec={x:0,y:0},touchFire=false,bases=[{team:0,x:125,y:375,r:39,hp:600,maxHp:600,destroyed:false,cannonCooldown:350,cannonAngle:0},{team:1,x:1075,y:375,r:39,hp:600,maxHp:600,destroyed:false,cannonCooldown:600,cannonAngle:Math.PI}],elapsed=0,gameOver=false,winner=-1,pickups=[],pickupTimer=0,explosions=[];
+const keys=new Set();const terrainCanvas=document.createElement('canvas');terrainCanvas.width=W;terrainCanvas.height=H;const terrainCtx=terrainCanvas.getContext('2d');let terrainReady=false;const MAX_BULLETS=72,MAX_PARTICLES=180,CANNON_RANGE=389,CANNON_FIRE_INTERVAL=725,PLAYER_BULLET_LIFETIME=63,NORMAL_BULLET_RANGE_SCALE=.7,CANNON_BULLET_LIFETIME=90,ROCKET_BULLET_LIFETIME=90,RESPAWN_MS=5000,PLAYER_DRAW_SCALE=.78,BASE_DRAW_SCALE=.41,MAX_PICKUPS=5,MAX_ACTIVE_EFFECTS=2,ITEM_SPAWN_INTERVAL_MS=18000,BUFF_DURATION_MS=30000,ROCKET_RADIUS=78;let mode='solo',players=[],bullets=[],particles=[],last=performance.now(),mouse={x:850,y:375,down:false,inside:false},moveVec={x:0,y:0},aimVec={x:0,y:0},touchFire=false,bases=[{team:0,x:125,y:375,r:39,hp:600,maxHp:600,destroyed:false,cannonCooldown:350,cannonAngle:0},{team:1,x:1075,y:375,r:39,hp:600,maxHp:600,destroyed:false,cannonCooldown:600,cannonAngle:Math.PI}],elapsed=0,gameOver=false,winner=-1,pickups=[],pickupTimer=0,explosions=[];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),len=(x,y)=>Math.hypot(x,y);
 const PLAYER_RADIUS=15,OBSTACLES=[
  {id:0,x:190,y:220,w:115,h:58},{id:1,x:900,y:525,w:120,h:62},{id:2,x:560,y:140,w:86,h:28},
@@ -260,7 +260,7 @@ function update(dt){
    if(p.id===0&&touchFire&&len(aimVec.x,aimVec.y)>.16)fire(p,aimVec.x,aimVec.y);
   }else{
    const e=nearestEnemy(p),target=bases[1-p.team],tx=target.x-p.x,ty=target.y-p.y,td=len(tx,ty)||1;
-   if(e){const ex=e.x-p.x,ey=e.y-p.y,d=len(ex,ey)||1;aimX=ex/d;aimY=ey/d;if(d<300){if(d>170){dx=ex/d;dy=ey/d}else{dx=-ex/d;dy=-ey/d}}else{dx=tx/td;dy=ty/td}if(p.cool<=0&&d<560&&Math.random()<.055*s)fire(p,aimX,aimY)}
+   if(e){const ex=e.x-p.x,ey=e.y-p.y,d=len(ex,ey)||1;aimX=ex/d;aimY=ey/d;if(d<300){if(d>170){dx=ex/d;dy=ey/d}else{dx=-ex/d;dy=-ey/d}}else{dx=tx/td;dy=ty/td}const aiShotRange=p.rocketMs>0?ROCKET_BULLET_LIFETIME*7.6:p.freezeMs>0?PLAYER_BULLET_LIFETIME*9.4:PLAYER_BULLET_LIFETIME*10.5*NORMAL_BULLET_RANGE_SCALE;if(p.cool<=0&&d<aiShotRange&&Math.random()<.055*s)fire(p,aimX,aimY)}
    else{dx=tx/td;dy=ty/td;aimX=dx;aimY=dy;if(td<175&&p.cool<=0)fire(p,tx,ty)}
   }
   const l=len(dx,dy);if(l>1){dx/=l;dy/=l}if(p.stunMs>0){dx=0;dy=0;p.kx=0;p.ky=0}const steer=steerAroundCover(p,dx,dy),moved=moveCircleAgainstObstacles(p.x,p.y,steer.x*speed*s+p.kx*s,steer.y*speed*s+p.ky*s);p.x=moved.x;p.y=moved.y;if(len(aimX,aimY)>.01)p.angle=Math.atan2(aimY,aimX);
@@ -298,7 +298,8 @@ function update(dt){
    bullets.splice(i,1);continue;
   }
   b.x=toX;b.y=toY;
-  if(b.x<0||b.x>W||b.y<0||b.y>H||b.life>(b.kind==='cannon'?CANNON_BULLET_LIFETIME:b.kind==='rocket'?ROCKET_BULLET_LIFETIME:PLAYER_BULLET_LIFETIME))bullets.splice(i,1);
+  const maxBulletLife=b.kind==='cannon'?CANNON_BULLET_LIFETIME:b.kind==='rocket'?ROCKET_BULLET_LIFETIME:b.kind==='player'?PLAYER_BULLET_LIFETIME*NORMAL_BULLET_RANGE_SCALE:PLAYER_BULLET_LIFETIME;
+  if(b.x<0||b.x>W||b.y<0||b.y>H||b.life>maxBulletLife)bullets.splice(i,1);
  }
  for(let i=particles.length-1;i>=0;i--){const q=particles[i];q.x+=q.vx*s;q.y+=q.vy*s;q.vx*=(q.drag??.985);q.vy=q.vy*(q.drag??.985)+(q.gravity??.025)*s;q.life-=s;if(q.life<=0)particles.splice(i,1)}for(let i=explosions.length-1;i>=0;i--){explosions[i].life-=s;if(explosions[i].life<=0)explosions.splice(i,1)}for(let i=muzzleFlashes.length-1;i>=0;i--){muzzleFlashes[i].life-=s;if(muzzleFlashes[i].life<=0)muzzleFlashes.splice(i,1)}
  updateHud();
