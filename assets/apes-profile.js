@@ -739,7 +739,12 @@
     if (!panel) return;
     panel.replaceChildren(el("p","apes-loading","กำลังโหลดข้อมูลติดต่อ..."));
     try {
-      const contacts = await getContacts(currentUser.id);
+      const [contacts, privateDetailsResult] = await Promise.all([
+        getContacts(currentUser.id),
+        client.from("member_private_details").select("address")
+          .eq("user_id", currentUser.id).maybeSingle()
+      ]);
+      if (privateDetailsResult.error) throw privateDetailsResult.error;
       const byType = new Map(contacts.map(row => [row.contact_type,row]));
       panel.replaceChildren();
       const form = el("div","apes-contact-bulk-form");
@@ -813,7 +818,44 @@
           save.textContent = "บันทึกข้อมูลติดต่อทั้งหมด";
         }
       });
-      panel.append(form,note,save);
+      const privateAddress = el("div","apes-private-address-editor");
+      const addressRow = el("div","apes-contact-edit-row");
+      const addressLabel = el("label","","ที่อยู่ (ข้อมูลส่วนตัว)");
+      const addressInput = el("textarea","");
+      addressInput.rows = 3;
+      addressInput.maxLength = 500;
+      addressInput.placeholder = "กรอกที่อยู่ของคุณ หรือเว้นว่างไว้";
+      addressInput.value = privateDetailsResult.data?.address || "";
+      addressRow.append(addressLabel,addressInput);
+      const addressNote = el("p","apes-contact-note",
+        "ที่อยู่นี้เก็บเป็นข้อมูลส่วนตัว เห็นได้เฉพาะเจ้าของบัญชี และไม่แสดงบนโปรไฟล์สาธารณะ");
+      const addressSave = el("button","apes-contact-save","บันทึกที่อยู่ส่วนตัว");
+      addressSave.type = "button";
+      addressSave.addEventListener("click",async()=>{
+        const address = addressInput.value
+          .replace(/[\u0000-\u001f\u007f]/g,"").trim();
+        if (address.length > 500) {
+          notify("ที่อยู่ต้องมีความยาวไม่เกิน 500 ตัวอักษร");
+          addressInput.focus();
+          return;
+        }
+        addressSave.disabled = true;
+        addressSave.textContent = "กำลังบันทึก...";
+        try {
+          const {error} = await client.from("member_private_details")
+            .update({address:address||null,updated_at:new Date().toISOString()})
+            .eq("user_id",currentUser.id);
+          if (error) throw error;
+          notify("บันทึกที่อยู่ส่วนตัวเรียบร้อยแล้ว");
+        } catch (saveError) {
+          notify("บันทึกที่อยู่ไม่สำเร็จ: " + (saveError.message || "กรุณาลองอีกครั้ง"));
+        } finally {
+          addressSave.disabled = false;
+          addressSave.textContent = "บันทึกที่อยู่ส่วนตัว";
+        }
+      });
+      privateAddress.append(addressRow,addressNote,addressSave);
+      panel.append(form,note,save,privateAddress);
     } catch (error) {
       panel.replaceChildren(el("p","apes-contact-empty","โหลดข้อมูลติดต่อไม่สำเร็จ: "+(error.message||"เกิดข้อผิดพลาด")));
     }

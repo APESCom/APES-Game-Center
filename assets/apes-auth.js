@@ -276,8 +276,8 @@
     const formMessage=$("registerMessage");
     const submit=$("createAccountButton");
 
-    if(!fullName||fullName.length>100||!email||email.length>254||!phone||!birthDate||!address){
-      formMessage.textContent="กรุณากรอกข้อมูลให้ครบ และตรวจสอบความยาวชื่อ อีเมล และที่อยู่";return;
+    if(!fullName||fullName.length>100||!email||email.length>254||!birthDate){
+      formMessage.textContent="กรุณากรอกชื่อ–นามสกุล อีเมล และวันเกิดให้ครบถ้วน";return;
     }
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
       formMessage.textContent="กรุณาตรวจสอบรูปแบบอีเมล";return;
@@ -288,8 +288,8 @@
     if(occupationKey==="other"&&(!occupationOther||occupationOther.length>60)){
       formMessage.textContent="กรุณาระบุอาชีพไม่เกิน 60 ตัวอักษร หรือเลือกข้ามไปก่อน";return;
     }
-    if(!/^\+?\d{8,15}$/.test(phone)){
-      formMessage.textContent="กรุณาตรวจสอบรูปแบบเบอร์โทรศัพท์";return;
+    if(phone && !/^\+?\d{8,15}$/.test(phone)){
+      formMessage.textContent="กรุณาตรวจสอบรูปแบบเบอร์โทรศัพท์ หรือเว้นว่างเพื่อเพิ่มภายหลัง";return;
     }
 
     const birthParts=birthDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -321,9 +321,9 @@
           data:{
             display_name:fullName,
             full_name:fullName,
-            phone,
+            phone:phone||null,
             birth_date:birthDate,
-            address,
+            address:address||null,
             occupation_key:occupationKey||null,
             occupation_label:occupationKey==="other"?occupationOther:null
           },

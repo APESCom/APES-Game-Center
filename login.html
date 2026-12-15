@@ -41,7 +41,7 @@
       <h2 id="registerTitle">สมัครสมาชิก APES</h2>
       <button id="closeRegister" class="close-btn" type="button" aria-label="ปิด">×</button>
     </div>
-    <p class="dialog-note">กรอกข้อมูลเพื่อสร้างบัญชี APES ข้อมูลส่วนตัวจะไม่แสดงต่อสมาชิกคนอื่นโดยอัตโนมัติ</p>
+    <p class="dialog-note">กรอกข้อมูลจำเป็นเพื่อสร้างบัญชี ส่วนเบอร์โทร ที่อยู่ และอาชีพสามารถเพิ่มภายหลังได้ ข้อมูลส่วนตัวจะไม่แสดงต่อสมาชิกคนอื่นโดยอัตโนมัติ</p>
     <form id="registerForm" class="register-form">
       <div class="field full">
         <label for="fullName">ชื่อ–นามสกุล</label>
@@ -52,16 +52,16 @@
         <input id="registerEmail" name="email" type="email" maxlength="254" autocomplete="email" required placeholder="name@example.com">
       </div>
       <div class="field">
-        <label for="phone">เบอร์โทรศัพท์</label>
-        <input id="phone" name="phone" type="tel" maxlength="16" autocomplete="tel" required placeholder="08xxxxxxxx">
+        <label for="phone">เบอร์โทรศัพท์ (ไม่บังคับ)</label>
+        <input id="phone" name="phone" type="tel" maxlength="16" autocomplete="tel" placeholder="เพิ่มภายหลังได้">
       </div>
       <div class="field">
         <label for="birthDate">วันเกิด</label>
         <input id="birthDate" name="birthDate" type="date" autocomplete="bday" required>
       </div>
       <div class="field full">
-        <label for="address">ที่อยู่</label>
-        <textarea id="address" name="address" maxlength="500" autocomplete="street-address" required placeholder="บ้านเลขที่ หมู่บ้าน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
+        <label for="address">ที่อยู่ (ไม่บังคับ)</label>
+        <textarea id="address" name="address" maxlength="500" autocomplete="street-address" placeholder="เพิ่มภายหลังได้"></textarea>
       </div>
       <div class="field full career-field">
         <label for="occupationKey">อาชีพ <span>ไม่บังคับ</span></label>
@@ -100,7 +100,7 @@
   </div>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/apes-auth.js?v=10"></script>
+<script src="assets/apes-auth.js?v=11"></script>
 <script>
 (() => {
   "use strict";
