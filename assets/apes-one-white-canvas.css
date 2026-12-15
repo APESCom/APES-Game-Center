@@ -457,20 +457,20 @@ body.apes-one-home .page-grid .left-rail .left-footer span{
   color:#fff8e8!important;
 }
 body.apes-one-home .page-grid .left-rail .profile-contact-panel{
-  background:rgba(255,248,232,.045)!important;
-  border-color:rgba(255,248,232,.2)!important;
+  background:#fff!important;
+  border-color:#2B2107!important;
 }
 body.apes-one-home .page-grid .left-rail .apes-contact-view-row,
 body.apes-one-home .page-grid .left-rail .apes-contact-editor{
   border-color:rgba(255,248,232,.18)!important;
 }
 body.apes-one-home .page-grid .left-rail .apes-contact-icon{
-  background:rgba(255,248,232,.1)!important;
-  color:#fff8e8!important;
+  background:rgba(43,33,7,.08)!important;
+  color:#2B2107!important;
 }
 body.apes-one-home .page-grid .left-rail .apes-contact-edit-row{
-  background:rgba(255,248,232,.04)!important;
-  border-color:rgba(255,248,232,.18)!important;
+  background:#fff!important;
+  border-color:rgba(43,33,7,.22)!important;
 }
 body.apes-one-home .page-grid .left-rail .apes-contact-edit-row input,
 body.apes-one-home .page-grid .left-rail .apes-contact-edit-row textarea,
@@ -507,4 +507,20 @@ body.apes-one-home .page-grid .left-rail .sticker-art{
 body.apes-one-home .page-grid .left-rail .ad-orbit{
   color:#fff8e8!important;
   border-color:rgba(255,248,232,.45)!important;
+}
+
+
+body.apes-one-home .page-grid .left-rail .profile-contact-panel,
+body.apes-one-home .page-grid .left-rail .profile-contact-panel *{
+  color:#2B2107!important;
+}
+body.apes-one-home .page-grid .left-rail .profile-contact-panel svg{
+  color:#2B2107!important;
+  fill:currentColor!important;
+  stroke:currentColor!important;
+}
+body.apes-one-home .page-grid .left-rail .profile-contact-panel input::placeholder,
+body.apes-one-home .page-grid .left-rail .profile-contact-panel textarea::placeholder{
+  color:rgba(43,33,7,.62)!important;
+  opacity:1!important;
 }
