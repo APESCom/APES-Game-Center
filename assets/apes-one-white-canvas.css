@@ -105,6 +105,14 @@ body.apes-one-home .page-grid .creator-recruit-banner{
   box-shadow:0 3px 14px rgba(20,55,32,.055)!important;
   color:#183326!important;
 }
+body.apes-one-home .page-grid .creator-recruit-open-label{
+  display:block;
+  margin:5px 0 3px;
+  color:#C62828!important;
+  font-size:11px;
+  line-height:1.35;
+  font-weight:800;
+}
 body.apes-one-home .page-grid .creator-recruit-banner .eyebrow,
 body.apes-one-home .page-grid .eyebrow,
 body.apes-one-home .page-grid .game-kicker{
