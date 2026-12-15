@@ -1,115 +1,311 @@
-/* APES ONE — clean white canvas trial; preserve APES green/gold identity. */
+/* APES ONE HOME — white surfaces everywhere below the top navigation.
+   Keep the topbar unchanged; preserve APES green/gold accents on actions and badges. */
 html:has(body.apes-one-home){background:#fff!important;color-scheme:light}
 body.apes-one-home{
-  --bg:#ffffff!important;
-  --text:#183326!important;
-  --muted:#62766a!important;
-  --line:rgba(24,112,61,.18)!important;
-  --green:#0e6536!important;
-  --green2:#159e52!important;
-  --apes-btn-primary:linear-gradient(135deg,#9cffba,#27dd75)!important;
   background:#fff!important;
   background-image:none!important;
   color:#183326!important;
+  color-scheme:light!important;
 }
 body.apes-one-home::before,
 body.apes-one-home::after{background-image:none!important}
-body.apes-one-home .main-layout,
-body.apes-one-home .content-layout,
-body.apes-one-home .feed-column,
-body.apes-one-home .left-rail,
-body.apes-one-home .right-rail{background:transparent!important}
 
-
-/* Public Sticker Creator recruitment banner on APES ONE home */
-body.apes-one-home .main-column > .creator-recruit-banner{
-  display:flex;align-items:center;justify-content:space-between;gap:20px;
-  min-height:190px;padding:24px 28px;margin:14px 0 20px;
-  border:1px solid #0e6536!important;border-radius:18px;
-  background:#169b50!important;
-  box-shadow:0 8px 26px rgba(24,92,51,.18)!important;color:#fff!important;
+/* The page grid is the scope boundary: the sticky topbar above it is intentionally untouched. */
+body.apes-one-home .page-grid{
+  --bg:#fff;
+  --panel:#fff;
+  --panel2:#fff;
+  --text:#183326;
+  --muted:#5b6e61;
+  --line:#e8eee9;
+  --shadow:0 3px 14px rgba(20,55,32,.055);
+  --apes-btn-secondary:#f3f7f4;
+  --apes-btn-border:#dce8df;
+  color:#183326!important;
+  color-scheme:light;
+  background:#fff!important;
 }
-body.apes-one-home .creator-recruit-copy{min-width:0;max-width:690px}
-body.apes-one-home .creator-recruit-banner .eyebrow{color:#ffe58a!important;font-weight:900;letter-spacing:.12em}
-body.apes-one-home .creator-recruit-banner h1{margin:8px 0;color:#fff!important;font-size:clamp(20px,3vw,29px);line-height:1.3}
-body.apes-one-home .creator-recruit-banner h1 em{color:#ffe58a!important;font-style:normal}
-body.apes-one-home .creator-recruit-banner p{margin:0 0 16px;color:#e8fff0!important;line-height:1.65}
-body.apes-one-home .creator-recruit-button{display:inline-flex;align-items:center;gap:10px;padding:11px 17px;border-radius:11px;background:#fff;color:#0e6536!important;text-decoration:none;font-weight:900;border:2px solid #fff;box-shadow:0 5px 14px rgba(0,0,0,.16)}
-body.apes-one-home .creator-recruit-button:hover{background:#ffe58a;border-color:#ffe58a;color:#174b2d!important}
+body.apes-one-home .page-grid,
+body.apes-one-home .page-grid .left-rail,
+body.apes-one-home .page-grid .main-column,
+body.apes-one-home .page-grid .right-rail,
+body.apes-one-home .page-grid .view-panel,
+body.apes-one-home .page-grid .view-panel.active{
+  background:#fff!important;
+}
+
+/* White surfaces and white frames for all home-page cards, panels, composers and section frames. */
+body.apes-one-home .page-grid .profile-card,
+body.apes-one-home .page-grid .rail-card,
+body.apes-one-home .page-grid .ad-card,
+body.apes-one-home .page-grid .right-card,
+body.apes-one-home .page-grid .neo-card,
+body.apes-one-home .page-grid .card,
+body.apes-one-home .page-grid [class*="-card"],
+body.apes-one-home .page-grid [class*="-panel"],
+body.apes-one-home .page-grid [class*="-composer"],
+body.apes-one-home .page-grid .welcome-strip,
+body.apes-one-home .page-grid .section-tabs,
+body.apes-one-home .page-grid .creator-recruit-banner,
+body.apes-one-home .page-grid .central-frame,
+body.apes-one-home .page-grid .market-warning,
+body.apes-one-home .page-grid .community-detail-header,
+body.apes-one-home .page-grid .community-private-lock,
+body.apes-one-home .page-grid .community-group-bookmark-bar,
+body.apes-one-home .page-grid .community-group-hero,
+body.apes-one-home .page-grid .apes-page-hero,
+body.apes-one-home .page-grid .page-feature{
+  background:#fff!important;
+  border-color:#fff!important;
+  box-shadow:0 3px 14px rgba(20,55,32,.055)!important;
+  color:#183326!important;
+}
+
+/* Preserve the page layout while removing old dark decorative fills. */
+body.apes-one-home .page-grid .profile-cover,
+body.apes-one-home .page-grid .sticker-art,
+body.apes-one-home .page-grid .game-visual,
+body.apes-one-home .page-grid .market-art{
+  background:#fff!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+body.apes-one-home .page-grid .profile-avatar{
+  border-color:#fff!important;
+}
+
+/* Welcome and recruitment sections use white surfaces with APES green accents. */
+body.apes-one-home .page-grid .welcome-strip{
+  border:1px solid #fff!important;
+  color:#183326!important;
+}
+body.apes-one-home .page-grid .welcome-strip h1,
+body.apes-one-home .page-grid .creator-recruit-banner h1{
+  color:#183326!important;
+}
+body.apes-one-home .page-grid .welcome-strip h1 em,
+body.apes-one-home .page-grid .creator-recruit-banner h1 em{
+  color:#0e7840!important;
+}
+body.apes-one-home .page-grid .welcome-strip p,
+body.apes-one-home .page-grid .creator-recruit-banner p{
+  color:#52675a!important;
+}
+body.apes-one-home .page-grid .creator-recruit-banner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  min-height:190px;
+  padding:24px 28px;
+  margin:14px 0 20px;
+  border:1px solid #fff!important;
+  border-radius:18px;
+  background:#fff!important;
+  box-shadow:0 3px 14px rgba(20,55,32,.055)!important;
+  color:#183326!important;
+}
+body.apes-one-home .page-grid .creator-recruit-banner .eyebrow,
+body.apes-one-home .page-grid .eyebrow,
+body.apes-one-home .page-grid .ad-label,
+body.apes-one-home .page-grid .game-kicker{
+  color:#147344!important;
+}
+body.apes-one-home .page-grid .creator-recruit-button{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 17px;
+  border:1px solid #0e7840!important;
+  border-radius:11px;
+  background:#0e7840!important;
+  color:#fff!important;
+  text-decoration:none;
+  font-weight:900;
+  box-shadow:none!important;
+}
+body.apes-one-home .page-grid .creator-recruit-button:hover{
+  background:#159653!important;
+  border-color:#159653!important;
+  color:#fff!important;
+}
 @media(max-width:600px){
- body.apes-one-home .main-column > .creator-recruit-banner{align-items:flex-start;gap:12px;padding:18px 16px;min-height:0}
- body.apes-one-home .creator-recruit-banner p{font-size:13px}
- body.apes-one-home .creator-recruit-button{font-size:12px;padding:10px 12px}
+  body.apes-one-home .page-grid .creator-recruit-banner{
+    align-items:flex-start;
+    gap:12px;
+    padding:18px 16px;
+    min-height:0;
+  }
+  body.apes-one-home .page-grid .creator-recruit-banner p{font-size:13px}
+  body.apes-one-home .page-grid .creator-recruit-button{font-size:12px;padding:10px 12px}
 }
 
-/* APES ONE feed stack: unify the three adjacent surfaces in one deep APES green. */
-body.apes-one-home .main-column > .section-tabs{
-  background:#126b3d!important;
-  border:1px solid #2a9250!important;
+/* Navigation tabs become white; the active tab retains a clear APES-green state. */
+body.apes-one-home .page-grid .section-tabs{
+  border:1px solid #fff!important;
+  background:#fff!important;
 }
-body.apes-one-home .main-column > .section-tabs .section-tab{
-  color:#e1f3e7!important;
+body.apes-one-home .page-grid .section-tab{color:#405b49!important}
+body.apes-one-home .page-grid .section-tab:hover{
+  background:#f0f7f2!important;
+  color:#145d36!important;
 }
-body.apes-one-home .main-column > .section-tabs .section-tab:hover{
-  background:#21824b!important;color:#fff!important;
-}
-body.apes-one-home .main-column > .section-tabs .section-tab.active{
+body.apes-one-home .page-grid .section-tab.active{
   background:linear-gradient(135deg,#a2ffbd,#27dd75)!important;
   color:#07331c!important;
+  box-shadow:0 3px 10px rgba(32,189,115,.13)!important;
 }
-body.apes-one-home .main-column > .creator-recruit-banner{
-  background:#126b3d!important;
-  border-color:#2a9250!important;
-  box-shadow:0 8px 24px rgba(9,45,25,.18)!important;
-}
-body.apes-one-home #view-feed > .apes-feed-composer{
+
+/* Feed composer, form fields and post cards use readable light surfaces. */
+body.apes-one-home .page-grid #view-feed>.apes-feed-composer{
   padding:16px!important;
-  background:#126b3d!important;
-  border:1px solid #2a9250!important;
-  color:#f4fff7!important;
+  background:#fff!important;
+  border:1px solid #fff!important;
+  color:#183326!important;
 }
-body.apes-one-home #view-feed > .apes-feed-composer .composer-top textarea{
-  min-height:88px;
-  padding:12px 14px!important;
-  border:1px solid #d7e7dc!important;
-  border-radius:12px!important;
+body.apes-one-home .page-grid .composer-top textarea,
+body.apes-one-home .page-grid .community-post-composer textarea,
+body.apes-one-home .page-grid .community-comment-form input,
+body.apes-one-home .page-grid .community-setting-row select,
+body.apes-one-home .page-grid .apes-profile-search input,
+body.apes-one-home .page-grid .profile-contact-panel input,
+body.apes-one-home .page-grid .profile-contact-panel textarea,
+body.apes-one-home .page-grid .profile-contact-panel select{
   background:#fff!important;
   color:#183326!important;
+  border:1px solid #dfe8e2!important;
+  color-scheme:light!important;
 }
-body.apes-one-home #view-feed > .apes-feed-composer .composer-top textarea::placeholder{
-  color:#718477!important;
+body.apes-one-home .page-grid .composer-top textarea{min-height:88px;padding:12px 14px!important}
+body.apes-one-home .page-grid .composer-top textarea::placeholder,
+body.apes-one-home .page-grid input::placeholder,
+body.apes-one-home .page-grid textarea::placeholder{
+  color:#75877b!important;
 }
-body.apes-one-home #view-feed > .apes-feed-composer .composer-bottom{
-  border-top-color:rgba(235,255,241,.24)!important;
+body.apes-one-home .page-grid .composer-bottom,
+body.apes-one-home .page-grid .post-actions{
+  border-top-color:#edf2ee!important;
 }
-body.apes-one-home #view-feed > .apes-feed-composer .composer-hint{
-  color:#d5eadc!important;
+body.apes-one-home .page-grid .composer-hint,
+body.apes-one-home .page-grid .left-footer,
+body.apes-one-home .page-grid .right-footer,
+body.apes-one-home .page-grid .profile-card>p,
+body.apes-one-home .page-grid .post-author span,
+body.apes-one-home .page-grid .post-body p,
+body.apes-one-home .page-grid .mini-game p,
+body.apes-one-home .page-grid .game-info p,
+body.apes-one-home .page-grid .market-card p,
+body.apes-one-home .page-grid .community-note,
+body.apes-one-home .page-grid .community-detail-meta,
+body.apes-one-home .page-grid .community-detail-title p,
+body.apes-one-home .page-grid .community-setting-row,
+body.apes-one-home .page-grid .community-check-label,
+body.apes-one-home .page-grid .community-person-copy small,
+body.apes-one-home .page-grid .community-private-lock p,
+body.apes-one-home .page-grid .community-loading,
+body.apes-one-home .page-grid .community-empty{
+  color:#5b6e61!important;
 }
-body.apes-one-home #view-feed > .apes-feed-composer .soft-button{
-  background:rgba(255,255,255,.10)!important;
-  border-color:rgba(226,255,236,.42)!important;
-  color:#f0fff4!important;
+body.apes-one-home .page-grid .post-body h3,
+body.apes-one-home .page-grid .post-author b,
+body.apes-one-home .page-grid .view-heading h2,
+body.apes-one-home .page-grid .feed-heading h2,
+body.apes-one-home .page-grid .mini-game h3,
+body.apes-one-home .page-grid .market-card h3,
+body.apes-one-home .page-grid .community-detail-title h2,
+body.apes-one-home .page-grid .community-management-heading h3,
+body.apes-one-home .page-grid .community-feed-heading h3,
+body.apes-one-home .page-grid .community-private-lock h3,
+body.apes-one-home .page-grid .page-details h3{
+  color:#183326!important;
 }
-body.apes-one-home #view-feed > .apes-feed-composer .primary-button{
-  background:linear-gradient(135deg,#a2ffbd,#27dd75)!important;
-  color:#07331c!important;
+body.apes-one-home .page-grid .post-actions button{color:#52685a!important}
+body.apes-one-home .page-grid .post-actions button:hover,
+body.apes-one-home .page-grid .post-actions button.liked{color:#0e7840!important}
+body.apes-one-home .page-grid .post-tags span{
+  background:#eef7f0!important;
+  color:#17613a!important;
 }
 
-/* Make the scheduled-post date/time control clearly readable on the dark composer. */
-body.apes-one-home #view-feed .apes-feed-composer-actions .apes-schedule-field{
-  background:#21824b!important;
-  border:1px solid #8bd9a8!important;
-  color:#ffffff!important;
+/* Light secondary controls; retain green primary actions and role/coin badges. */
+body.apes-one-home .page-grid .soft-button,
+body.apes-one-home .page-grid .community-soft-button,
+body.apes-one-home .page-grid .community-back-button{
+  background:#f3f7f4!important;
+  border:1px solid #dce8df!important;
+  color:#28583c!important;
+  box-shadow:none!important;
 }
-body.apes-one-home #view-feed .apes-feed-composer-actions .apes-schedule-input{
-  background:#ffffff!important;
+body.apes-one-home .page-grid .apes-feed-composer-actions .apes-schedule-field{
+  background:#fff!important;
+  border:1px solid #e3ece6!important;
+  color:#405b49!important;
+}
+body.apes-one-home .page-grid .apes-feed-composer-actions .apes-schedule-input{
+  background:#fff!important;
+  border:1px solid #dce8df!important;
   color:#183326!important;
-  border:1px solid #c7dfcf!important;
   color-scheme:light!important;
   opacity:1!important;
 }
-body.apes-one-home #view-feed .apes-feed-composer-actions .apes-schedule-input::-webkit-calendar-picker-indicator{
+body.apes-one-home .page-grid .apes-feed-composer-actions .apes-schedule-input::-webkit-calendar-picker-indicator{
   opacity:1!important;
   cursor:pointer;
 }
 
+/* Community and page-management panels are also white, including dynamically rendered content. */
+body.apes-one-home .page-grid .community-settings,
+body.apes-one-home .page-grid .community-management-panel,
+body.apes-one-home .page-grid .community-post-composer,
+body.apes-one-home .page-grid .community-detail-header,
+body.apes-one-home .page-grid .community-group-hero,
+body.apes-one-home .page-grid .community-group-bookmark-bar,
+body.apes-one-home .page-grid .apes-page-hero{
+  background:#fff!important;
+  border-color:#fff!important;
+  color:#183326!important;
+}
+body.apes-one-home .page-grid .community-settings summary,
+body.apes-one-home .page-grid .community-setting-row,
+body.apes-one-home .page-grid .community-person-copy,
+body.apes-one-home .page-grid .community-management-heading h3,
+body.apes-one-home .page-grid .community-feed-heading h3{
+  color:#183326!important;
+}
+body.apes-one-home .page-grid .community-comment-body{
+  background:#f7faf8!important;
+}
+body.apes-one-home .page-grid .community-comment-body b,
+body.apes-one-home .page-grid .community-comment-body p{
+  color:#405b49!important;
+}
+body.apes-one-home .page-grid .community-group-avatar-wrap{
+  border-color:#fff!important;
+  background:#fff!important;
+  box-shadow:0 3px 12px rgba(20,55,32,.06)!important;
+}
+body.apes-one-home .page-grid .community-group-bookmark-tab{
+  color:#405b49!important;
+}
+body.apes-one-home .page-grid .community-group-bookmark-tab:hover{
+  background:#f0f7f2!important;
+  color:#145d36!important;
+}
+body.apes-one-home .page-grid .community-group-bookmark-tab.active{
+  background:linear-gradient(135deg,#a2ffbd,#27dd75)!important;
+  color:#07331c!important;
+}
+
+/* Central-frame controls and market notices stay legible on white. */
+body.apes-one-home .page-grid .frame-page-title,
+body.apes-one-home .page-grid .central-frame-toolbar,
+body.apes-one-home .page-grid .market-warning{
+  color:#52685a!important;
+  border-color:#fff!important;
+}
+body.apes-one-home .page-grid .frame-home-button,
+body.apes-one-home .page-grid .frame-reload-button{
+  background:#f3f7f4!important;
+  border:1px solid #dce8df!important;
+  color:#28583c!important;
+}
