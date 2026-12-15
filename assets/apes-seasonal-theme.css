@@ -503,3 +503,30 @@ body.apes-one-home[data-apes-season] .page-grid .left-rail .ad-orbit{
   border-color:rgba(107,82,20,.35)!important;
   box-shadow:0 0 20px rgba(107,82,20,.08)!important;
 }
+
+
+/* Right-rail action buttons use the same APES yellow as the left rail. */
+body.apes-one-home .page-grid .right-rail button,
+body.apes-one-home .page-grid .right-rail #apesInstallButton,
+body.apes-one-home .page-grid .right-rail #apesInstallDismiss{
+  background:#F7CC05!important;
+  background-image:none!important;
+  border:1px solid #D4AE00!important;
+  color:#2B2107!important;
+}
+body.apes-one-home .page-grid .right-rail button:hover:not(:disabled),
+body.apes-one-home .page-grid .right-rail button:focus-visible:not(:disabled),
+body.apes-one-home .page-grid .right-rail #apesInstallButton:hover,
+body.apes-one-home .page-grid .right-rail #apesInstallDismiss:hover,
+body.apes-one-home .page-grid .right-rail #apesInstallButton:focus-visible,
+body.apes-one-home .page-grid .right-rail #apesInstallDismiss:focus-visible{
+  background:#E7BD05!important;
+  border-color:#B49300!important;
+  color:#2B2107!important;
+}
+body.apes-one-home .page-grid .right-rail button:disabled,
+body.apes-one-home .page-grid .right-rail #apesInstallButton:disabled,
+body.apes-one-home .page-grid .right-rail #apesInstallDismiss:disabled{
+  opacity:.6;
+  cursor:wait;
+}
