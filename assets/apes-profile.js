@@ -833,7 +833,7 @@
       addressSave.type = "button";
       addressSave.addEventListener("click",async()=>{
         const address = addressInput.value
-          .replace(/[\\u0000-\\u001f\\u007f]/g,"").trim();
+          .replace(/[\u0000-\u001f\u007f]/g,"").trim();
         if (address.length > 500) {
           notify("ที่อยู่ต้องมีความยาวไม่เกิน 500 ตัวอักษร");
           addressInput.focus();
