@@ -305,8 +305,8 @@
        birthValue.getTime()>todayUtc){
       formMessage.textContent="กรุณาระบุวันเกิดที่ถูกต้อง ตั้งแต่ปี 1900 และต้องไม่เป็นวันที่ในอนาคต";return;
     }
-    if(password.length<8){
-      formMessage.textContent="รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร";return;
+    if(!isStrongPassword(password)){
+      formMessage.textContent=passwordPolicyMessage();return;
     }
     if(password!==confirmation){
       formMessage.textContent="รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน";return;
