@@ -94,7 +94,7 @@ try {
 const formatCoins = value => {
   if (value === null || value === undefined) return "—";
   const text = String(value);
-  if (!/^-?\\d+$/.test(text)) return text;
+  if (!/^-?\d+$/.test(text)) return text;
   try { return BigInt(text).toLocaleString("th-TH"); } catch { return text; }
 };
 const leaderboardBody = document.getElementById("leaderboardBody");
