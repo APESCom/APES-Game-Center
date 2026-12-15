@@ -58,7 +58,7 @@ body.apes-one-home .page-grid .page-feature{
   background:#fff!important;
   border-color:#fff!important;
   box-shadow:0 3px 14px rgba(20,55,32,.055)!important;
-  color:#183326!important;
+  color:inherit!important;
 }
 
 /* Preserve the page layout while removing old dark decorative fills. */
@@ -107,10 +107,10 @@ body.apes-one-home .page-grid .creator-recruit-banner{
 }
 body.apes-one-home .page-grid .creator-recruit-banner .eyebrow,
 body.apes-one-home .page-grid .eyebrow,
-body.apes-one-home .page-grid .ad-label,
 body.apes-one-home .page-grid .game-kicker{
   color:#147344!important;
 }
+body.apes-one-home .page-grid .ad-label{color:#2B2107!important}
 body.apes-one-home .page-grid .creator-recruit-button{
   display:inline-flex;
   align-items:center;
@@ -177,15 +177,27 @@ body.apes-one-home .page-grid .profile-contact-panel input,
 body.apes-one-home .page-grid .profile-contact-panel textarea,
 body.apes-one-home .page-grid .profile-contact-panel select{
   background:#fff!important;
-  color:#183326!important;
   border:1px solid #dfe8e2!important;
   color-scheme:light!important;
 }
+body.apes-one-home .page-grid .composer-top textarea,
+body.apes-one-home .page-grid .community-post-composer textarea,
+body.apes-one-home .page-grid .community-comment-form input,
+body.apes-one-home .page-grid .community-setting-row select{color:#183326!important}
+body.apes-one-home .page-grid .apes-profile-search input,
+body.apes-one-home .page-grid .profile-contact-panel input,
+body.apes-one-home .page-grid .profile-contact-panel textarea,
+body.apes-one-home .page-grid .profile-contact-panel select{color:#2B2107!important}
 body.apes-one-home .page-grid .composer-top textarea{min-height:88px;padding:12px 14px!important}
 body.apes-one-home .page-grid .composer-top textarea::placeholder,
 body.apes-one-home .page-grid input::placeholder,
 body.apes-one-home .page-grid textarea::placeholder{
   color:#75877b!important;
+}
+body.apes-one-home .page-grid .left-rail input::placeholder,
+body.apes-one-home .page-grid .left-rail textarea::placeholder{
+  color:#2B2107!important;
+  opacity:.65!important;
 }
 body.apes-one-home .page-grid .composer-bottom,
 body.apes-one-home .page-grid .post-actions{
@@ -194,7 +206,6 @@ body.apes-one-home .page-grid .post-actions{
 body.apes-one-home .page-grid .composer-hint,
 body.apes-one-home .page-grid .left-footer,
 body.apes-one-home .page-grid .right-footer,
-body.apes-one-home .page-grid .profile-card>p,
 body.apes-one-home .page-grid .post-author span,
 body.apes-one-home .page-grid .post-body p,
 body.apes-one-home .page-grid .mini-game p,
