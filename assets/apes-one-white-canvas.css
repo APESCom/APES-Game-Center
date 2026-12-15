@@ -494,3 +494,17 @@ body.apes-one-home .page-grid .left-rail .apes-mini-avatar{
   border-color:#6b5523!important;
   color:#fff8e8!important;
 }
+
+body.apes-one-home .page-grid .left-rail .profile-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor),
+body.apes-one-home .page-grid .left-rail .apes-mini-avatar:not(.apes-owner-frame):not(.apes-executive-frame):not(.apes-insignia-avatar-owner):not(.apes-insignia-avatar-executive):not(.apes-insignia-avatar-auditor){
+  border-color:#2B2107!important;
+  box-shadow:0 0 0 2px rgba(43,33,7,.7)!important;
+}
+body.apes-one-home .page-grid .left-rail .sticker-art{
+  background:#2B2107!important;
+  box-shadow:none!important;
+}
+body.apes-one-home .page-grid .left-rail .ad-orbit{
+  color:#fff8e8!important;
+  border-color:rgba(255,248,232,.45)!important;
+}
