@@ -227,6 +227,9 @@
     const password=form.elements.password.value;
     const confirm=form.elements.confirm.value;
     if(password.length<8){showMessage("รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร","error");return;}
+    if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)){
+      showMessage("รหัสผ่านต้องมีตัวพิมพ์เล็ก ตัวพิมพ์ใหญ่ และตัวเลข","error");return;
+    }
     if(password!==confirm){showMessage("รหัสผ่านใหม่ไม่ตรงกัน","error");return;}
     const submit=form.querySelector("button[type=submit]");
     submit.disabled=true;
@@ -305,6 +308,9 @@
     }
     if(password.length<8){
       formMessage.textContent="รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร";return;
+    }
+    if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)){
+      formMessage.textContent="รหัสผ่านต้องมีตัวพิมพ์เล็ก ตัวพิมพ์ใหญ่ และตัวเลข";return;
     }
     if(password!==confirmation){
       formMessage.textContent="รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน";return;
