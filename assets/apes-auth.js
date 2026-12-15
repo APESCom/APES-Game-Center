@@ -30,6 +30,8 @@
     }
   });
 
+  function isStrongPassword(value) { return value.length>=8 && /[A-Z]/.test(value) && /[a-z]/.test(value) && /[0-9]/.test(value); }
+  function passwordPolicyMessage(label="รหัสผ่าน") { return label+"ต้องมีอย่างน้อย 8 ตัวอักษร และประกอบด้วยอักษรพิมพ์ใหญ่ A–Z พิมพ์เล็ก a–z และตัวเลข 0–9"; }
   function showMessage(text,kind="info") {
     status.textContent=text||"";
     status.dataset.kind=kind;
@@ -79,7 +81,7 @@
   }
   function errorText(error) {
     const value=String(error?.message||"").toLowerCase();
-    if(value.includes("weak_password")||value.includes("weak password")) return "รหัสผ่านไม่ผ่านเงื่อนไขของ Supabase Auth ฝั่งเซิร์ฟเวอร์ กรุณาตรวจสอบการตั้งค่า Password Strength ให้กำหนดขั้นต่ำ 8 ตัวอักษรและไม่บังคับชนิดอักขระ";
+    if(value.includes("weak_password")||value.includes("weak password")) return "รหัสผ่านไม่ผ่านนโยบายความปลอดภัยของระบบ กรุณาใช้อย่างน้อย 8 ตัวอักษร โดยมี A–Z, a–z และ 0–9";
     if(value.includes("invalid login credentials")) return "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
     if(value.includes("email not confirmed")) return "กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ";
     if(value.includes("already registered")) return "อีเมลนี้สมัครสมาชิกไว้แล้ว กรุณาเข้าสู่ระบบ";
@@ -226,7 +228,7 @@
     const form=event.currentTarget;
     const password=form.elements.password.value;
     const confirm=form.elements.confirm.value;
-    if(password.length<8){showMessage("รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร","error");return;}
+    if(!isStrongPassword(password)){showMessage(passwordPolicyMessage("รหัสผ่านใหม่"),"error");return;}
     if(password!==confirm){showMessage("รหัสผ่านใหม่ไม่ตรงกัน","error");return;}
     const submit=form.querySelector("button[type=submit]");
     submit.disabled=true;
