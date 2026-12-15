@@ -426,8 +426,22 @@ body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-stats{
 body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-stats button+button{
   border-left-color:rgba(107,82,20,.28)!important;
 }
+/* Keep these same left-rail strips cream-yellow during seasonal themes. */
+body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-display-name-row{
+  background:#FFF9E9!important;
+  border-color:#D9BC64!important;
+}
+body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-stats{
+  background:#FFF9E9!important;
+  border-radius:9px!important;
+  padding-left:10px!important;
+  padding-right:10px!important;
+}
 body.apes-one-home[data-apes-season] .page-grid .left-rail .apes-profile-search{
-  border-top-color:rgba(107,82,20,.28)!important;
+  background:#FFF9E9!important;
+  border:1px solid #D9BC64!important;
+  border-radius:10px!important;
+  padding:10px!important;
 }
 body.apes-one-home[data-apes-season] .page-grid .left-rail .profile-contact-panel{
   background:#FFF9E9!important;
