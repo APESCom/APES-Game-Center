@@ -335,14 +335,7 @@ body.apes-one-home .page-grid .frame-reload-button{
 }
 
 
-/* APES ONE home topbar — solid deep yellow-gold, with no gradient. */
-body.apes-one-home .topbar{
-  background:#F7CC05!important;
-  background-image:none!important;
-  border-bottom:1px solid #B49300!important;
-  box-shadow:0 4px 18px rgba(70,52,12,.12)!important;
-  color:#2B2107!important;
-}
+/* Topbar base surface is defined once in apes-social.css. */
 body.apes-one-home .topbar .brand-word{color:#76550b!important}
 body.apes-one-home .topbar .brand-word span{color:#bd8b18!important}
 body.apes-one-home .topbar .global-search{
