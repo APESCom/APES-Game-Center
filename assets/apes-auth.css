@@ -94,23 +94,30 @@ main.auth-wrap>.auth-card{
 .auth-card .message[data-kind=warning]{color:#654400}
 .footer{text-align:center;color:#66551B;font-size:10px;letter-spacing:1.2px;margin-top:19px}
 
-/* Registration dialog remains a distinct, high-contrast surface. */
+/* Registration dialog uses the same APES gold / cream / brown palette as login. */
 dialog{
   width:min(100% - 24px,500px);max-height:min(90vh,850px);padding:0;
-  border:1px solid rgba(246,201,75,.4);border-radius:20px;
-  background:#0C281A;color:#F6FFF9;box-shadow:0 28px 90px #000B;overflow:auto
+  border:1px solid var(--auth-gold-border);border-radius:20px;
+  background:var(--auth-gold);color:var(--auth-ink);
+  box-shadow:0 28px 90px rgba(43,33,7,.28);overflow:auto
 }
-dialog::backdrop{background:rgba(0,8,4,.78);backdrop-filter:blur(5px)}
-.dialog-inner{padding:22px}
+dialog::backdrop{background:rgba(43,33,7,.48);backdrop-filter:blur(5px)}
+.dialog-inner{padding:22px;color:var(--auth-ink)}
 .dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
-.dialog-head h2{font-size:20px;margin:0;color:#F6C94B}
-.close-btn{width:36px;height:36px;border:1px solid rgba(255,255,255,.13);border-radius:50%;background:#F3EFDF;color:#2B2107;font-size:23px;cursor:pointer}
+.dialog-head h2{font-size:20px;margin:0;color:var(--auth-ink)}
+.close-btn{width:36px;height:36px;border:1px solid var(--auth-gold-border);border-radius:50%;background:#F3EFDF;color:#2B2107;font-size:23px;cursor:pointer}
 .register-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .register-form .full{grid-column:1/-1}
 .register-form .btn{grid-column:1/-1;margin-top:4px}
-.dialog-note{color:#9BB9A6;font-size:11px;line-height:1.6;margin:0 0 15px}
-.confirm-row{display:flex;align-items:center;gap:8px;color:#A9C5B4;font-size:11px}
-.confirm-row input{accent-color:#63FF91}
+.dialog-note{color:var(--auth-muted);font-size:11px;line-height:1.6;margin:0 0 15px}
+.confirm-row{display:flex;align-items:center;gap:8px;color:var(--auth-ink);font-size:11px}
+.confirm-row input{accent-color:#7A6200}
+.register-form .field small,.career-field small{color:var(--auth-muted);font-size:10px;line-height:1.5}
+.career-field label span{color:var(--auth-muted);font-size:10px;font-weight:600}
+.register-form .field label{color:var(--auth-ink)}
+.register-form .field input,.register-form .field textarea,.register-form .career-field select{background:#F3EFDF;color:#2B2107}
+.register-form .field input:focus,.register-form .field textarea:focus,.register-form .career-field select:focus{border-color:#7A6200;box-shadow:0 0 0 3px rgba(122,98,0,.15)}
+.register-form .btn-register{background:#F3EFDF;color:#2B2107;border:1px solid #B49300}
 .auth-text-button{display:block;margin:10px auto 0;border:0;background:transparent;color:var(--auth-ink);font:inherit;font-size:11px;font-weight:800;text-decoration:underline;cursor:pointer}
 .auth-extra-panel{margin-top:16px;padding:16px;border:1px solid var(--auth-gold-border);border-radius:14px;background:#F3EFDF;color:var(--auth-ink)}
 .auth-extra-panel[hidden],#otherOccupationField[hidden]{display:none}
