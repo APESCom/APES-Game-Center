@@ -79,6 +79,7 @@
   }
   function errorText(error) {
     const value=String(error?.message||"").toLowerCase();
+    if(value.includes("weak_password")||value.includes("weak password")) return "รหัสผ่านไม่ผ่านเงื่อนไขของ Supabase Auth ฝั่งเซิร์ฟเวอร์ กรุณาตรวจสอบการตั้งค่า Password Strength ให้กำหนดขั้นต่ำ 8 ตัวอักษรและไม่บังคับชนิดอักขระ";
     if(value.includes("invalid login credentials")) return "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
     if(value.includes("email not confirmed")) return "กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ";
     if(value.includes("already registered")) return "อีเมลนี้สมัครสมาชิกไว้แล้ว กรุณาเข้าสู่ระบบ";
@@ -226,9 +227,6 @@
     const password=form.elements.password.value;
     const confirm=form.elements.confirm.value;
     if(password.length<8){showMessage("รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร","error");return;}
-    if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)){
-      showMessage("รหัสผ่านต้องมีตัวพิมพ์เล็ก ตัวพิมพ์ใหญ่ และตัวเลข (อักขระพิเศษมีหรือไม่มีก็ได้)","error");return;
-    }
     if(password!==confirm){showMessage("รหัสผ่านใหม่ไม่ตรงกัน","error");return;}
     const submit=form.querySelector("button[type=submit]");
     submit.disabled=true;
@@ -307,9 +305,6 @@
     }
     if(password.length<8){
       formMessage.textContent="รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร";return;
-    }
-    if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)){
-      formMessage.textContent="รหัสผ่านต้องมีตัวพิมพ์เล็ก ตัวพิมพ์ใหญ่ และตัวเลข (อักขระพิเศษมีหรือไม่มีก็ได้)";return;
     }
     if(password!==confirmation){
       formMessage.textContent="รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน";return;
