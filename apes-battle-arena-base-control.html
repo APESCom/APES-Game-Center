@@ -362,7 +362,7 @@ function setupJoy(id,onMove){
   const k=distance>max?max/distance:1,x=dx*k,y=dy*k,raw=clamp(distance/max,0,1);
   const responseCurve=id==='moveJoy'?1:.72;
   const baseMagnitude=raw<=DEAD_ZONE?0:Math.pow((raw-DEAD_ZONE)/(1-DEAD_ZONE),responseCurve);
-  // MOVE uses a linear response at 0.85x; AIM remains at 2x.
+  // MOVE uses a linear response at 0.80x; AIM remains at 2x.
   const sensitivity=id==='moveJoy'?.80:2;
   const magnitude=clamp(baseMagnitude*sensitivity,0,1);
   const nx=distance>.001?(dx/distance)*magnitude:0,ny=distance>.001?(dy/distance)*magnitude:0;
