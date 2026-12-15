@@ -308,7 +308,7 @@ function update(dt){
    if(e){const ex=e.x-p.x,ey=e.y-p.y,d=len(ex,ey)||1;aimX=ex/d;aimY=ey/d;if(d<300){if(d>170){dx=ex/d;dy=ey/d}else{dx=-ex/d;dy=-ey/d}}else{dx=tx/td;dy=ty/td}const aiShotRange=p.rocketMs>0?(ROCKET_BULLET_LIFETIME+1)*7.6:p.freezeMs>0?(PLAYER_BULLET_LIFETIME+1)*9.4:NORMAL_BULLET_MAX_RANGE;if(p.cool<=0&&d<aiShotRange&&Math.random()<.055*s)fire(p,aimX,aimY)}
    else{dx=tx/td;dy=ty/td;aimX=dx;aimY=dy;if(td<175&&p.cool<=0)fire(p,tx,ty)}
   }
-  const l=len(dx,dy);if(l>1){dx/=l;dy/=l}if(p.stunMs>0){dx=0;dy=0;p.kx=0;p.ky=0}const steer=steerAroundCover(p,dx,dy),moved=moveCircleAgainstObstacles(p.x,p.y,steer.x*(p.ai?speed:4.6)*s+p.kx*s,steer.y*(p.ai?speed:5.07)*s+p.ky*s);p.x=moved.x;p.y=moved.y;if(len(aimX,aimY)>.01)p.angle=Math.atan2(aimY,aimX);
+  const l=len(dx,dy);if(l>1){dx/=l;dy/=l}if(p.stunMs>0){dx=0;dy=0;p.kx=0;p.ky=0}const steer=steerAroundCover(p,dx,dy),moved=moveCircleAgainstObstacles(p.x,p.y,steer.x*(p.ai?speed:4.6)*s+p.kx*s,steer.y*(p.ai?speed:4.6)*s+p.ky*s);p.x=moved.x;p.y=moved.y;if(len(aimX,aimY)>.01)p.angle=Math.atan2(aimY,aimX);
  }
  updateCannons(dt);pickupTimer-=dt;if(pickupTimer<=0){if(pickups.length<MAX_PICKUPS)spawnPickup();pickupTimer=ITEM_SPAWN_INTERVAL_MS}collectPickups();
  for(let i=bullets.length-1;i>=0;i--){
