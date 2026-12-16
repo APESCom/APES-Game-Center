@@ -241,7 +241,7 @@ async function openConversation(id){
    await loadConversations();c=state.conversations.find(x=>x.id===id)||c;
   }
  }
- state.selected=c;state.requesterHasSent=false;
+ state.selected=c;state.requesterHasSent=false;state.selectedFile=null;if($("messageFileInput"))$("messageFileInput").value="";if($("attachmentPreview"))renderAttachmentPreview();
  const mobileMode=isMobileMessenger();
  $("messengerChat").classList.add("open");
  $("messengerChat").classList.toggle("mobile-open",mobileMode);
@@ -517,6 +517,7 @@ async function renderAttachmentMessage(meta,bubble,replyNode){const {data,error}
 
 async function sendMessage(event){
  event.preventDefault();closeComposerPopups();const caption=$("messageInput").value.trim(),file=state.selectedFile;if((!caption&&!file)||!state.selected)return;
+ if(file&&caption.length>500){toast("คำบรรยายไฟล์แนบยาวได้ไม่เกิน 500 ตัวอักษร");return}
  const button=$("sendMessageButton"),attachButton=$("attachmentButton");button.disabled=true;attachButton.disabled=true;let uploaded=null;
  try{let body=caption;if(file){uploaded=await uploadMessengerAttachment(file,caption);body=encodeAttachmentBody(uploaded)}
   const payload={conversation_id:state.selected.id,sender_id:state.user.id,body,reply_to_id:state.replyTo?.id||null};
