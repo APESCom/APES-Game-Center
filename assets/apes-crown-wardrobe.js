@@ -5,7 +5,7 @@ const ZONE=document.body?.dataset?.apesCrownZone||"apes-one";
 const storageKeyFor=zone=>"apes.crown-wardrobe.v1."+OWNER_ID+"."+zone;
 const normalizeZone=zone=>zone==="hidden-realm"?"hidden-realm":zone==="sticker-shop"?"sticker-shop":"apes-one";
 const PRESETS=[
-{id:"gold",name:"มงกุฎทอง",description:"เจ้าของ APES",base:"#F3C64F",shadow:"#8A5B12",edge:"#80500D",highlight:"#FFF0A6",band:"#D9971D",gem:"#087B49",gemEdge:"#06492E",sparkle:"#FFE58B"},
+{id:"gold",name:"มงกุฎทอง",description:"เจ้าของ APES",base:"#F3C64F",shadow:"#8A5B12",edge:"#80500D",highlight:"#FFF0A6",band:"#D9971D",gem:"#168BEA",gemEdge:"#07529A",sparkle:"#FFE58B"},
 {id:"silver",name:"มงกุฎเงิน",description:"ควบคุม / ตรวจสอบ",base:"#C0C6CE",shadow:"#59616C",edge:"#737D89",highlight:"#FFFFFF",band:"#89939F",gem:"#315A78",gemEdge:"#203E56",sparkle:"#F4F7FA"},
 {id:"marketplace-green",name:"มงกุฎเขียว",description:"แอดมิน Marketplace",base:"#239B58",shadow:"#07542D",edge:"#064B29",highlight:"#BDF5D1",band:"#117541",gem:"#F1D36B",gemEdge:"#8C6814",sparkle:"#D9FFE7"},
 {id:"realm-green",name:"มงกุฎเขียว",description:"แอดมินแดนลับแล",base:"#239B58",shadow:"#07542D",edge:"#064B29",highlight:"#BDF5D1",band:"#117541",gem:"#F1D36B",gemEdge:"#8C6814",sparkle:"#D9FFE7"},
