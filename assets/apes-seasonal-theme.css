@@ -636,3 +636,102 @@ body.apes-games-page footer{
   color:#5B6E61!important;
 }
 body.apes-games-page .footer-brand{color:#76550B!important}
+
+
+/* APES OWNER CENTER — SEASONAL LIGHT PALETTE GUARD
+   The seasonal stylesheet is injected after page styles. Keep OWNER CENTER
+   on the homepage white / green / yellow palette even during holiday themes. */
+html:has(body.apes-owner-page[data-apes-season]),
+html:has(body.apes-owner-page[data-apes-season]) body.apes-owner-page{
+  color-scheme:light!important;
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+}
+body.apes-owner-page[data-apes-season]{
+  --bg:#fff!important;--panel:#fff!important;--panel2:#fff!important;
+  --green:#0E7840!important;--text:#183326!important;--muted:#5B6E61!important;
+  --line:#E8EEE9!important;--apes-season-bg:#fff!important;
+  --apes-season-panel:#fff!important;--apes-season-panel-raised:#fff!important;
+  --apes-season-panel-soft:#FFF9E9!important;--apes-season-text:#183326!important;
+  --apes-season-muted:#5B6E61!important;--apes-season-border:#E8EEE9!important;
+  color:#183326!important;color-scheme:light!important;
+  background:#fff!important;background-color:#fff!important;background-image:none!important;
+}
+body.apes-owner-page[data-apes-season]::before,
+body.apes-owner-page[data-apes-season]::after{
+  content:none!important;display:none!important;background:none!important;
+}
+body.apes-owner-page[data-apes-season] *{
+  color:#183326!important;
+}
+body.apes-owner-page[data-apes-season] header:not(.topbar){
+  background:#F7CC05!important;background-color:#F7CC05!important;
+  background-image:none!important;border-bottom:1px solid #D4AE00!important;
+  color:#2B2107!important;box-shadow:0 2px 12px rgba(107,82,20,.10)!important;
+}
+body.apes-owner-page[data-apes-season] header:not(.topbar) *,
+body.apes-owner-page[data-apes-season] header:not(.topbar) a{
+  color:#2B2107!important;
+}
+body.apes-owner-page[data-apes-season] .brand{color:#76550B!important}
+body.apes-owner-page[data-apes-season] .brand span{color:#0E7840!important}
+body.apes-owner-page[data-apes-season] .header-right{color:#493900!important}
+body.apes-owner-page[data-apes-season] .panel,
+body.apes-owner-page[data-apes-season] .metric,
+body.apes-owner-page[data-apes-season] .rule-summary,
+body.apes-owner-page[data-apes-season] .community-report-card{
+  background:#fff!important;background-color:#fff!important;background-image:none!important;
+  border:1px solid #E8EEE9!important;color:#183326!important;
+  box-shadow:0 3px 14px rgba(20,55,32,.055)!important;
+}
+body.apes-owner-page[data-apes-season] .metric strong,
+body.apes-owner-page[data-apes-season] .status.good{color:#0E7840!important}
+body.apes-owner-page[data-apes-season] .status.bad{color:#B42318!important}
+body.apes-owner-page[data-apes-season] .status.warn{color:#8A5A00!important}
+body.apes-owner-page[data-apes-season] .muted,
+body.apes-owner-page[data-apes-season] .small,
+body.apes-owner-page[data-apes-season] .metric span,
+body.apes-owner-page[data-apes-season] .community-report-meta{color:#5B6E61!important}
+body.apes-owner-page[data-apes-season] button{
+  background:#F7CC05!important;background-color:#F7CC05!important;background-image:none!important;
+  border:1px solid #D4AE00!important;color:#2B2107!important;
+  box-shadow:0 2px 5px rgba(107,82,20,.10)!important;
+}
+body.apes-owner-page[data-apes-season] button:hover:not(:disabled){
+  background:#E7BD05!important;background-color:#E7BD05!important;
+  border-color:#C7A600!important;color:#2B2107!important;
+}
+body.apes-owner-page[data-apes-season] button.secondary{
+  background:#F3F7F4!important;background-color:#F3F7F4!important;
+  border:1px solid #DCE8DF!important;color:#28583C!important;
+}
+body.apes-owner-page[data-apes-season] button.danger{
+  background:#FFF1F0!important;background-color:#FFF1F0!important;
+  border:1px solid #F2C5C1!important;color:#A32118!important;
+}
+body.apes-owner-page[data-apes-season] :where(input,select,textarea){
+  background:#fff!important;background-color:#fff!important;color:#183326!important;
+  border:1px solid #DCE8DF!important;color-scheme:light!important;
+}
+body.apes-owner-page[data-apes-season] :where(input,select,textarea)::placeholder{
+  color:#75877B!important;opacity:1!important;
+}
+body.apes-owner-page[data-apes-season] label{color:#28583C!important}
+body.apes-owner-page[data-apes-season] .pill{
+  background:#EEF7F0!important;background-color:#EEF7F0!important;
+  border:1px solid #DCE8DF!important;color:#17613A!important;
+}
+body.apes-owner-page[data-apes-season] .item,
+body.apes-owner-page[data-apes-season] .empty{
+  background:#FFF9E9!important;background-color:#FFF9E9!important;
+  border-color:#E8EEE9!important;color:#5B6E61!important;
+}
+body.apes-owner-page[data-apes-season] th{background:#FFF9E9!important;color:#28583C!important;border-color:#E8EEE9!important}
+body.apes-owner-page[data-apes-season] td{background:#fff!important;color:#183326!important;border-color:#E8EEE9!important}
+body.apes-owner-page[data-apes-season] .note{
+  background:#FFF5D8!important;border-left-color:#D4AE00!important;color:#493900!important;
+}
+body.apes-owner-page[data-apes-season] footer{
+  background:#FFF5D8!important;color:#5B6E61!important;
+}
