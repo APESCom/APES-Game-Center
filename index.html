@@ -19,7 +19,7 @@
 .apes-install-text b{display:block;color:#e9fff0;font-size:14px}.apes-install-text p{margin:4px 0 0;color:#b4cbbb;font-size:12px;line-height:1.5}
 .apes-install-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 #apesInstallButton{border:0;border-radius:10px;padding:10px 14px;background:#8cffad;color:#052d17;font-weight:900;cursor:pointer}
-#apesInstallButton:disabled{opacity:.6;cursor:wait}#apesInstallDismiss{border:1px solid #4c9e68;border-radius:9px;padding:8px 10px;background:transparent;color:#c8dfd0;cursor:pointer}
+#apesInstallButton:disabled{opacity:.6;cursor:wait}
 #apesInstallHelp{width:min(92vw,440px);border:1px solid #4c9e68;border-radius:18px;padding:22px;background:#10251a;color:#f4fff7;box-shadow:0 24px 80px #0008}
 #apesInstallHelp::backdrop{background:#020805b8;backdrop-filter:blur(3px)}#apesInstallHelp h2{margin:0 0 12px;font-size:19px;color:#a9efc1}
 #apesInstallHelp ol{padding-left:22px;margin:0;line-height:1.75;color:#e1eee5}#apesInstallHelp li{padding:4px 0}
@@ -41,10 +41,10 @@
 .right-rail .apes-install-text p{margin:5px 0 0;color:#b4cbbb;font-size:12px;line-height:1.55}
 .right-rail .apes-install-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px}
 .right-rail #apesInstallButton{border:0;border-radius:10px;padding:11px 12px;background:#8cffad;color:#052d17;font-weight:900;cursor:pointer}
-.right-rail #apesInstallDismiss{border:1px solid #4c9e68;border-radius:9px;padding:8px 10px;background:transparent;color:#c8dfd0;cursor:pointer}
+
 @media(max-width:900px){.right-rail .apes-install-card{margin-bottom:12px}}
 </style>
-<link rel="stylesheet" href="assets/apes-one-white-canvas.css?v=24">
+<link rel="stylesheet" href="assets/apes-one-white-canvas.css?v=25">
 <link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=3">
 </head>
 <body class="apes-one-home" data-apes-crown-zone="apes-one">
@@ -130,7 +130,6 @@
           </div>
           <div class="apes-install-actions">
             <button type="button" id="apesInstallButton">ติดตั้ง APES</button>
-            <button type="button" id="apesInstallDismiss" aria-label="ซ่อนคำแนะนำติดตั้ง">ไว้ทีหลัง</button>
           </div>
         </aside>
       </div>
@@ -334,7 +333,7 @@
 <script src="assets/apes-notifications.js?v=3"></script>
 <script src="assets/age_scan.js?v=3"></script>
 <script src="assets/apes-seasonal-theme.js?v=14"></script>
-<script src="assets/apes-pwa.js?v=3"></script>
+<script src="assets/apes-pwa.js?v=4"></script>
 <script src="assets/apes-gold-topup-modal.js?v=1"></script>
 </body>
 </html>
