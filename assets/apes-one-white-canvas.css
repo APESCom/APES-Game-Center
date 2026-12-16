@@ -586,6 +586,21 @@ body.apes-one-home .page-grid .right-rail #apesInstallButton{
 }
 
 
+/* Inner install panel: warm cream surface with dark, readable copy. */
+body.apes-one-home .page-grid .main-column .creator-recruit-banner .apes-install-card{
+  background:#FBECCB!important;
+  background-image:none!important;
+  border:1px solid #E7CD91!important;
+  color:#2B2107!important;
+  box-shadow:0 3px 12px rgba(107,82,20,.08)!important;
+}
+body.apes-one-home .page-grid .main-column .creator-recruit-banner .apes-install-text b{
+  color:#2B2107!important;
+}
+body.apes-one-home .page-grid .main-column .creator-recruit-banner .apes-install-text p{
+  color:#69552B!important;
+}
+
 /* The APES install prompt lives inside the Creator Community banner.
    Keep its only action on the APES yellow palette. */
 body.apes-one-home .page-grid .main-column .creator-recruit-banner #apesInstallButton{
