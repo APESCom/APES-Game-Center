@@ -244,9 +244,24 @@
     finally { submit.disabled=false; }
   });
 
-  registerButton.addEventListener("click",()=>{showMessage("");dialog.showModal();});
+  function updateRegisterRoute(open) {
+    const url=new URL(location.href);
+    if(open) url.searchParams.set("view","register");
+    else url.searchParams.delete("view");
+    history.replaceState(history.state, "", url);
+  }
+  registerButton.addEventListener("click",()=>{
+    showMessage("");
+    updateRegisterRoute(true);
+    if(!dialog.open) dialog.showModal();
+  });
   $("closeRegister").addEventListener("click",()=>dialog.close());
   dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
+  dialog.addEventListener("close",()=>{
+    if(new URLSearchParams(location.search).get("view")==="register") updateRegisterRoute(false);
+  });
+  // Keep the registration form open after a refresh or when its URL is shared.
+  if(params.get("view")==="register" && !dialog.open) dialog.showModal();
   const occupationSelect=$("occupationKey");
   const otherOccupationField=$("otherOccupationField");
   const otherOccupationInput=$("occupationOther");
