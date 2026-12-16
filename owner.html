@@ -160,6 +160,24 @@ body.apes-owner-page .community-report-snapshot{
 body.apes-owner-page footer{color:#5B6E61!important}
 body.apes-owner-page :focus-visible{outline-color:#0E7840!important}
 </style>
+<style id="apes-owner-category-ui">
+/* OWNER CENTER: category-first navigation */
+body.apes-owner-page .owner-category-home{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px!important;margin:18px 0 24px!important}
+body.apes-owner-page .owner-category-card{display:flex!important;align-items:center!important;gap:14px!important;min-height:104px!important;padding:17px!important;text-align:left!important;background:#fff!important;border:1px solid #E3EAE5!important;border-radius:16px!important;color:#183326!important;box-shadow:0 5px 18px rgba(20,55,32,.06)!important;cursor:pointer!important;transition:transform .16s ease,box-shadow .16s ease!important}
+body.apes-owner-page .owner-category-card:hover{transform:translateY(-2px)!important;box-shadow:0 9px 22px rgba(20,55,32,.11)!important;border-color:#BFD8C7!important}
+body.apes-owner-page .owner-category-icon{display:grid!important;place-items:center!important;flex:0 0 54px!important;width:54px!important;height:54px!important;border-radius:14px!important;background:#FFF5D8!important;border:1px solid #E8D48E!important;font-size:27px!important}
+body.apes-owner-page .owner-category-copy{display:flex!important;flex-direction:column!important;gap:4px!important;min-width:0!important}
+body.apes-owner-page .owner-category-copy strong{font-size:15px!important;color:#183326!important}
+body.apes-owner-page .owner-category-copy small{font-size:12px!important;line-height:1.45!important;color:#68796E!important;font-weight:500!important}
+body.apes-owner-page .owner-category-count{margin-left:auto!important;align-self:flex-start!important;padding:4px 8px!important;border-radius:999px!important;background:#EEF7F0!important;color:#17613A!important;font-size:11px!important;font-weight:700!important;white-space:nowrap!important}
+body.apes-owner-page .owner-category-toolbar{display:flex!important;align-items:center!important;gap:12px!important;margin:18px 0!important;padding:12px 14px!important;background:#FFF9E9!important;border:1px solid #E8DDAF!important;border-radius:14px!important}
+body.apes-owner-page .owner-category-back{background:#F7CC05!important;color:#2B2107!important;border:1px solid #D4AE00!important;border-radius:10px!important;padding:9px 14px!important;font-weight:800!important}
+body.apes-owner-page .owner-category-pane{display:flex!important;flex-direction:column!important;gap:14px!important}
+body.apes-owner-page .owner-category-pane>.panel{margin:0!important;width:100%!important}
+body.apes-owner-page .owner-category-heading{margin:0!important;color:#183326!important;font-size:20px!important}
+@media(max-width:560px){body.apes-owner-page .owner-category-home{grid-template-columns:1fr!important;gap:10px!important}body.apes-owner-page .owner-category-card{min-height:84px!important;padding:13px!important}body.apes-owner-page .owner-category-icon{width:46px!important;height:46px!important;flex-basis:46px!important;font-size:23px!important}}
+</style>
+
 </head>
 <body class="apes-owner-page">
 <header>
@@ -700,6 +718,7 @@ async function loadDashboard() {
     const data = await api("dashboard");
     if (data.role !== "owner") throw new Error("บัญชีนี้ไม่ใช่ Owner จึงไม่สามารถเปิดหน้าจัดการเจ้าของได้");
     dashboardData = data;
+    window.buildOwnerCategoryNavigation?.();
     el("metricRewards").textContent = fmt(data.metrics?.active_rewards);
     el("metricPackages").textContent = fmt(data.metrics?.active_packages);
     el("metricOrders").textContent = fmt(data.metrics?.order_count);
@@ -1619,5 +1638,80 @@ el("newMembersNext")?.addEventListener("click", () => loadNewMembers(newMembersP
 </script>
 <script src="assets/apes-treasury-report.js?v=1"></script>
 <script src="assets/apes-seasonal-theme.js?v=3"></script>
+<script id="apes-owner-category-navigation">
+(function(){
+  const groups=[
+    {id:"members",title:"สมาชิกและชุมชน",icon:"👥",desc:"สมาชิกใหม่และรายงานจากชุมชน",items:["สมาชิกใหม่","รายงานโพสต์จากสมาชิก"]},
+    {id:"access",title:"ผู้ดูแลและสิทธิ์",icon:"🛡️",desc:"จัดการผู้ดูแลและตำแหน่งผู้บริหาร",items:["เพิ่มผู้ดูแลระบบ","ตำแหน่งผู้บริหารเว็บไซต์","ผู้ดูแลระบบ"]},
+    {id:"games",title:"เกมและรางวัล",icon:"🎮",desc:"กติกาเหรียญ รางวัล และการแข่งขัน",items:["กติกาแลกคะแนนเป็นเหรียญ","สร้างรางวัล / ส่วนลด","แพ็กเกจเติมเงินเดิม","APES A-Math Tournament Center"]},
+    {id:"store",title:"ร้านค้า APES",icon:"🛍️",desc:"สินค้า สต็อก และคำสั่งซื้อ",items:["จัดการสินค้าในร้าน APES","คำสั่งซื้อสินค้าด้วยเหรียญทอง"]},
+    {id:"finance",title:"การเงินและคลัง Gold",icon:"💰",desc:"เติม Gold ตรวจสลิป รายงาน และคลังกลาง",items:["APES GOLD TOP-UP","รายงานรายรับ Gold","Gold Treasury"]},
+    {id:"audit",title:"ประวัติระบบ",icon:"📋",desc:"ตรวจสอบประวัติการจัดการย้อนหลัง",items:["ประวัติการจัดการ"]}
+  ];
+  function getPanels(){
+    const dashboard=document.getElementById("dashboard");
+    const layout=dashboard?.querySelector(".layout");
+    if(!dashboard||!layout)return null;
+    const panels=[...layout.querySelectorAll(":scope > section.panel")];
+    const extra=["newMembersPanel","communityReportPanel"].map(id=>document.getElementById(id)).filter(Boolean);
+    return {dashboard,layout,panels:[...extra,...panels]};
+  }
+  function heading(panel){return panel.querySelector("h2")?.textContent?.trim()||"";}
+  window.buildOwnerCategoryNavigation=function(){
+    const data=getPanels(); if(!data)return;
+    const {dashboard,layout,panels}=data;
+    if(document.getElementById("ownerCategoryHome"))return;
+    const home=document.createElement("div");home.id="ownerCategoryHome";home.className="owner-category-home";
+    const views=document.createElement("div");views.id="ownerCategoryViews";views.className="owner-category-views hidden";
+    const metrics=dashboard.querySelector(".metrics");
+    if(metrics) metrics.insertAdjacentElement("afterend",home);
+    else dashboard.insertBefore(home,layout);
+    home.insertAdjacentElement("afterend",views);
+    const assigned=new Set();
+    groups.forEach(group=>{
+      const pane=document.createElement("section");pane.className="owner-category-pane hidden";pane.dataset.category=group.id;
+      const toolbar=document.createElement("div");toolbar.className="owner-category-toolbar";
+      const back=document.createElement("button");back.type="button";back.className="owner-category-back";back.textContent="← กลับหมวดหมู่";
+      back.addEventListener("click",()=>{pane.classList.add("hidden");views.classList.add("hidden");home.classList.remove("hidden");});
+      const title=document.createElement("h2");title.className="owner-category-heading";title.textContent=group.title;
+      toolbar.append(back,title);pane.append(toolbar);
+      group.items.forEach(token=>{
+        const panel=panels.find(p=>!assigned.has(p)&&heading(p).includes(token));
+        if(panel){assigned.add(panel);pane.append(panel);}
+      });
+      views.append(pane);
+      const card=document.createElement("button");card.type="button";card.className="owner-category-card";
+      const icon=document.createElement("span");icon.className="owner-category-icon";icon.textContent=group.icon;
+      const copy=document.createElement("span");copy.className="owner-category-copy";
+      const label=document.createElement("strong");label.textContent=group.title;
+      const desc=document.createElement("small");desc.textContent=group.desc;copy.append(label,desc);
+      const count=document.createElement("span");count.className="owner-category-count";count.textContent=assigned.size+" หัวข้อ";
+      card.append(icon,copy,count);
+      card.addEventListener("click",()=>{
+        home.classList.add("hidden");views.classList.remove("hidden");
+        views.querySelectorAll(".owner-category-pane").forEach(p=>p.classList.toggle("hidden",p!==pane));
+      });
+      home.append(card);
+    });
+    // Panels not classified above remain reachable in a final safety category.
+    const remaining=panels.filter(p=>!assigned.has(p));
+    if(remaining.length){
+      const group={id:"other",title:"เครื่องมืออื่น ๆ",icon:"⚙️",desc:"เครื่องมือจัดการเพิ่มเติม"};
+      const pane=document.createElement("section");pane.className="owner-category-pane hidden";pane.dataset.category=group.id;
+      const toolbar=document.createElement("div");toolbar.className="owner-category-toolbar";
+      const back=document.createElement("button");back.type="button";back.className="owner-category-back";back.textContent="← กลับหมวดหมู่";back.addEventListener("click",()=>{pane.classList.add("hidden");views.classList.add("hidden");home.classList.remove("hidden");});
+      const title=document.createElement("h2");title.className="owner-category-heading";title.textContent=group.title;toolbar.append(back,title);pane.append(toolbar, ...remaining);views.append(pane);
+      const card=document.createElement("button");card.type="button";card.className="owner-category-card";card.innerHTML='<span class="owner-category-icon">⚙️</span><span class="owner-category-copy"><strong>เครื่องมืออื่น ๆ</strong><small>เครื่องมือจัดการเพิ่มเติม</small></span>';
+      card.addEventListener("click",()=>{home.classList.add("hidden");views.classList.remove("hidden");views.querySelectorAll(".owner-category-pane").forEach(p=>p.classList.toggle("hidden",p!==pane));});home.append(card);
+    }
+    layout.classList.add("hidden");
+    // Moderator accounts retain their dedicated community-report-only view.
+    if(!document.getElementById("newMembersPanel")?.classList.contains("hidden")){
+      document.getElementById("communityReportPanel")?.classList.remove("hidden");
+    }
+  };
+})();
+</script>
+
 </body>
 </html>
