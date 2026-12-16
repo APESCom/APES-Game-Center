@@ -427,3 +427,29 @@ html.messenger-dock .messenger-chat .message-composer:not([hidden]){flex:0 0 aut
 .apes-sticker-message-image{display:block;width:min(190px,48vw);max-height:210px;object-fit:contain;border-radius:8px}
 .apes-sticker-message-loading{color:#718477;font-size:10px}
 @media(max-width:520px){.composer-tool-actions{gap:3px}.message-composer .composer-bottom .composer-tool-button{width:32px;height:32px;min-width:32px;font-size:18px}.composer-picker{right:4px;width:min(320px,calc(100vw - 18px));max-height:54dvh}.composer-sticker-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}}
+\n
+/* Inbox layout: show one full-height list at a time instead of stacking friends
+   and conversations and squeezing both into the sidebar. */
+.messenger-sidebar{min-height:0;overflow:hidden}
+.messenger-list-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0 16px 10px;padding:4px;border:1px solid var(--m-line);border-radius:11px;background:#081b11;flex:0 0 auto}
+.messenger-list-tab{min-height:34px;display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:8px;background:transparent;color:var(--m-muted);font-size:11px;font-weight:850}
+.messenger-list-tab span{min-width:19px;height:19px;display:grid;place-items:center;padding:0 5px;border-radius:20px;background:rgba(145,173,156,.14);color:inherit;font-size:9px}
+.messenger-list-tab.active{background:#1b5032;color:#eafff1;box-shadow:0 1px 5px rgba(0,0,0,.16)}
+.messenger-list-tab.active span{background:#63ff91;color:#052315}
+.messenger-list-pane{display:flex;flex:1 1 0;flex-direction:column;min-height:0;overflow:hidden}
+.messenger-list-pane[hidden]{display:none!important}
+.messenger-list-pane>.conversation-search,
+.messenger-list-pane>.friend-directory-search{flex:0 0 38px;margin:0 16px 9px}
+.messenger-list-pane>.conversation-list-heading{flex:0 0 auto;padding:0 19px 7px}
+.messenger-list-pane>.conversation-list{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;padding-bottom:10px}
+.messenger-list-pane .messenger-loading{padding:18px 12px}
+.new-chat-panel,.new-group-panel{max-height:34dvh;overflow:auto;flex:0 1 auto}
+@media(max-width:800px){
+ .sidebar-heading{padding:13px 16px 9px}
+ .sidebar-heading h1{font-size:21px}
+ .sidebar-actions{padding:0 14px 9px;gap:6px}
+ .sidebar-actions button{min-height:36px;padding:8px 10px}
+ .messenger-list-tabs{margin:0 12px 8px}
+ .messenger-list-pane>.conversation-search,
+ .messenger-list-pane>.friend-directory-search{margin-left:12px;margin-right:12px}
+}

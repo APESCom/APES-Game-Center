@@ -80,6 +80,8 @@ async function boot(){
  $("groupFriendSearch").addEventListener("input",e=>renderFriendSearch(e.target.value,true));
  $("conversationSearch").addEventListener("input",renderConversations);
  $("friendDirectorySearch").addEventListener("input",renderFriendDirectory);
+ $("showConversationsTab").addEventListener("click",()=>switchMessengerList("conversations"));
+ $("showFriendsTab").addEventListener("click",()=>switchMessengerList("friends"));
  $("createGroupButton").addEventListener("click",createGroup);
  $("messageForm").addEventListener("submit",sendMessage);
  $("mobileBack").addEventListener("click",closeChatWindow);
@@ -121,6 +123,17 @@ async function loadConversations(){
  renderFriendDirectory();
  renderConversations();
  renderMessageRequests();
+}
+function switchMessengerList(view){
+ const friends=view==="friends";
+ const tabs=[["showConversationsTab","conversationPane",!friends],["showFriendsTab","friendPane",friends]];
+ tabs.forEach(([buttonId,paneId,active])=>{
+  const button=$(buttonId),pane=$(paneId);
+  button.classList.toggle("active",active);
+  button.setAttribute("aria-selected",String(active));
+  pane.hidden=!active;
+  pane.classList.toggle("active",active);
+ });
 }
 function renderFriendDirectory(){
  const q=$("friendDirectorySearch").value.trim().toLowerCase();
