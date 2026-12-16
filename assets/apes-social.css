@@ -1472,3 +1472,8 @@ body[data-apes-age-gate="realm-world"] .apes-career-label{color:#ffb5e6}
   .page-grid>.main-column{order:1!important;min-width:0!important;width:100%!important}
   .page-grid>.right-rail{order:2!important}
 }
+
+/* Plain-text friend and follower totals directly beneath the profile avatar. */
+.profile-social-summary{display:flex;align-items:baseline;justify-content:center;gap:14px;margin:0 auto 8px;color:#2B2107;font-size:10px;line-height:1.35}
+.profile-social-summary span{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+.profile-social-summary b{font-size:12px;font-weight:900;color:#2B2107}
