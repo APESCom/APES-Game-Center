@@ -248,6 +248,30 @@ body.apes-owner-page .owner-admin-section h2{margin-bottom:8px}
   body.apes-owner-page .owner-admin-dialog-header>button{align-self:flex-start}
   body.apes-owner-page .owner-admin-section{padding:14px}
 }
+/* APES A-MATH TOURNAMENT CENTER modal */
+body.apes-owner-page .owner-amath-dialog{
+  width:min(1120px,calc(100vw - 28px));max-width:1120px;max-height:92vh;
+  margin:auto;padding:0;border:1px solid #DCE8DF;border-radius:18px;
+  background:#fff;color:#183326;overflow:auto;
+  box-shadow:0 22px 70px rgba(8,35,20,.28);
+}
+body.apes-owner-page .owner-amath-dialog::backdrop{background:rgba(8,25,15,.62);backdrop-filter:blur(2px)}
+body.apes-owner-page .owner-amath-dialog>.panel{
+  width:100%;margin:0;border:0;border-radius:18px;box-shadow:none!important;
+  padding:22px;background:#fff!important;
+}
+body.apes-owner-page .owner-amath-dialog .hero{align-items:flex-start}
+body.apes-owner-page .owner-amath-dialog .table-wrap{max-height:36vh;overflow:auto;margin-top:8px}
+body.apes-owner-page .owner-amath-dialog th{position:sticky;top:0;background:#F3F7F4;z-index:1}
+body.apes-owner-page .owner-amath-dialog .list{max-height:34vh;overflow:auto}
+@media(max-width:760px){
+  body.apes-owner-page .owner-amath-dialog{width:calc(100vw - 16px);max-height:94vh;border-radius:14px}
+  body.apes-owner-page .owner-amath-dialog>.panel{padding:14px}
+  body.apes-owner-page .owner-amath-dialog .hero{align-items:stretch;gap:12px}
+  body.apes-owner-page .owner-amath-dialog .hero>.top-actions{justify-content:flex-start}
+  body.apes-owner-page .owner-amath-dialog .field-grid.three{grid-template-columns:1fr}
+  body.apes-owner-page .owner-amath-dialog .table-wrap{max-height:30vh}
+}
 </style>
 </head>
 <body class="apes-owner-page">
@@ -261,7 +285,7 @@ body.apes-owner-page .owner-admin-section h2{margin-bottom:8px}
 <main>
   <section class="hero">
     <div><div class="eyebrow">APES COMPUTER • MANAGEMENT</div><h1>ศูนย์จัดการเจ้าของระบบ</h1><p>จัดการกติกาเหรียญ รางวัล ส่วนลด แพ็กเกจ และสิทธิ์ผู้ดูแล</p></div>
-    <div class="top-actions"><button class="secondary hidden" id="newMembersOpenBtn" type="button">สมาชิกใหม่</button><button class="secondary hidden" id="communityReportOpenBtn" type="button">รายงานโพสต์จากสมาชิก</button><button class="secondary hidden" id="gameRuleOpenBtn" type="button">กติกาแลกคะแนนเป็นเหรียญ</button><button class="secondary hidden" id="adminManagerOpenBtn" type="button">จัดการผู้บริหาร</button><button class="secondary hidden" id="refreshBtn" type="button">รีเฟรชข้อมูล</button></div>
+    <div class="top-actions"><button class="secondary hidden" id="newMembersOpenBtn" type="button">สมาชิกใหม่</button><button class="secondary hidden" id="communityReportOpenBtn" type="button">รายงานโพสต์จากสมาชิก</button><button class="secondary hidden" id="gameRuleOpenBtn" type="button">กติกาแลกคะแนนเป็นเหรียญ</button><button class="secondary hidden" id="adminManagerOpenBtn" type="button">จัดการผู้บริหาร</button><button class="secondary hidden" id="amathTournamentOpenBtn" type="button">จัดการแข่งขัน</button><button class="secondary hidden" id="refreshBtn" type="button">รีเฟรชข้อมูล</button></div>
   </section>
 
   <section class="panel login-wrap" id="loginPanel">
@@ -471,45 +495,50 @@ body.apes-owner-page .owner-admin-section h2{margin-bottom:8px}
       </section>
 
 
-      <section class="panel full">
-        <h2>APES A-Math Tournament Center</h2>
-        <p class="small">จัดการรายการทัวร์นาเมนต์ ตรวจสอบผู้สมัคร สายแข่งขัน ผลการแข่งขัน และสถานะการจ่าย Gold จากคลังส่วนกลาง โดยแยกการดวลทั่วไปที่ใช้ Silver ออกจากทัวร์นาเมนต์ฟรี</p>
-        <div class="rule-summary" id="amathFeatureStatus">
-          <span class="pill warn">ระบบออนไลน์: ยังไม่เปิด</span>
-          <span class="pill warn">สมัครแข่งขัน: ล็อกไว้</span>
-          <span class="pill warn">จ่ายรางวัล: ยังไม่เปิด</span>
-        </div>
-        <div class="note">A-Math Cup รองรับสมัคร 8 / 16 / 32 คน สายแพ้คัดออกพร้อมแมตช์ชิงอันดับ 3 คะแนนช่องโบนัส 2×/3× คิดจากเซิร์ฟเวอร์ และรางวัล 3 อันดับเป็น Gold ที่กันสำรองจากคลังส่วนกลางก่อนเปิดรับสมัคร ก่อนเปิดรายการจริงควรทดสอบแมตช์ด้วยบัญชีสมาชิก 2 บัญชี</div>
-        <form id="amathTournamentForm" style="margin-top:16px">
-          <div><label for="amathTitle">ชื่อทัวร์นาเมนต์</label><input id="amathTitle" maxlength="120" required placeholder="เช่น APES A-Math Open #1"></div>
-          <div><label for="amathDescription">รายละเอียด / เงื่อนไข</label><textarea id="amathDescription" maxlength="2000" placeholder="กติกาพิเศษหรือข้อมูลที่ผู้สมัครควรทราบ"></textarea></div>
-          <div class="field-grid three">
-            <div><label for="amathCapacity">จำนวนผู้เล่น</label><select id="amathCapacity"><option value="8">8 คน</option><option value="16">16 คน</option><option value="32">32 คน</option></select></div>
-            <div><label for="amathGrace">เวลารอผู้เล่น (นาที)</label><input id="amathGrace" type="number" min="5" max="60" value="10" required></div>
-            <div><label for="amathPrizeFirst">รางวัลอันดับ 1 (Gold)</label><input id="amathPrizeFirst" type="number" min="1" max="1000000" required placeholder="กรอกจำนวนเหรียญ"></div>
+      <dialog class="owner-amath-dialog" id="amathTournamentModal" aria-labelledby="amathTournamentTitle">
+        <section class="panel full" id="amathTournamentPanel">
+          <div class="hero">
+            <div><div class="eyebrow">APES A-MATH TOURNAMENT CENTER</div><h2 id="amathTournamentTitle">จัดการแข่งขัน</h2>
+              <p class="small">จัดการรายการทัวร์นาเมนต์ ตรวจสอบผู้สมัคร สายแข่งขัน ผลการแข่งขัน และสถานะการจ่าย Gold จากคลังส่วนกลาง โดยแยกการดวลทั่วไปที่ใช้ Silver ออกจากทัวร์นาเมนต์ฟรี</p></div>
+            <div class="top-actions"><button class="secondary" id="amathTournamentClose" type="button">ปิดหน้าต่าง</button></div>
           </div>
-          <div class="field-grid">
-            <div><label for="amathPrizeSecond">รางวัลอันดับ 2 (Gold)</label><input id="amathPrizeSecond" type="number" min="0" max="1000000" value="0"></div>
-            <div><label for="amathPrizeThird">รางวัลอันดับ 3 (Gold)</label><input id="amathPrizeThird" type="number" min="0" max="1000000" value="0"></div>
+          <div class="rule-summary" id="amathFeatureStatus">
+            <span class="pill warn">ระบบออนไลน์: ยังไม่เปิด</span>
+            <span class="pill warn">สมัครแข่งขัน: ล็อกไว้</span>
+            <span class="pill warn">จ่ายรางวัล: ยังไม่เปิด</span>
           </div>
-          <div class="field-grid three">
-            <div><label for="amathRegOpens">เปิดรับสมัคร (เวลาไทย)</label><input id="amathRegOpens" type="datetime-local" required></div>
-            <div><label for="amathRegCloses">ปิดรับสมัคร (เวลาไทย)</label><input id="amathRegCloses" type="datetime-local" required></div>
-            <div><label for="amathStarts">เริ่มแข่งขัน (เวลาไทย)</label><input id="amathStarts" type="datetime-local" required></div>
-          </div>
-          <div class="top-actions">
-            <button id="amathSaveButton" type="submit">สร้างรายการแข่งขันแบบร่าง</button>
-            <button id="amathClearButton" type="button" class="secondary">ล้างฟอร์ม</button>
-          </div>
-        </form>
-        <div class="status" id="amathTournamentStatus" role="status"></div>
-        <div class="list" id="amathTournamentList"></div>
-        <h3 style="margin-top:22px">รายชื่อผู้สมัคร / สายการแข่งขัน</h3>
-        <div class="table-wrap"><table><thead><tr><th>ทัวร์นาเมนต์</th><th>ผู้เล่น</th><th>สถานะ</th><th>สมัครเมื่อ</th></tr></thead><tbody id="amathEntriesTable"></tbody></table></div>
-        <h3 style="margin-top:22px">ผลการแข่งขันและการจ่ายรางวัล</h3>
-        <div class="table-wrap"><table><thead><tr><th>ทัวร์นาเมนต์</th><th>รอบ</th><th>คู่ที่</th><th>ผู้เล่น</th><th>ผล</th><th>สถานะ</th></tr></thead><tbody id="amathMatchesTable"></tbody></table></div>
-        <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>ทัวร์นาเมนต์</th><th>อันดับ</th><th>ผู้รับ</th><th>Gold</th><th>สถานะ</th></tr></thead><tbody id="amathPayoutsTable"></tbody></table></div>
-      </section>
+          <div class="note">A-Math Cup รองรับสมัคร 8 / 16 / 32 คน สายแพ้คัดออกพร้อมแมตช์ชิงอันดับ 3 คะแนนช่องโบนัส 2×/3× คิดจากเซิร์ฟเวอร์ และรางวัล 3 อันดับเป็น Gold ที่กันสำรองจากคลังส่วนกลางก่อนเปิดรับสมัคร ก่อนเปิดรายการจริงควรทดสอบแมตช์ด้วยบัญชีสมาชิก 2 บัญชี</div>
+          <form id="amathTournamentForm" style="margin-top:16px">
+            <div><label for="amathTitle">ชื่อทัวร์นาเมนต์</label><input id="amathTitle" maxlength="120" required placeholder="เช่น APES A-Math Open #1"></div>
+            <div><label for="amathDescription">รายละเอียด / เงื่อนไข</label><textarea id="amathDescription" maxlength="2000" placeholder="กติกาพิเศษหรือข้อมูลที่ผู้สมัครควรทราบ"></textarea></div>
+            <div class="field-grid three">
+              <div><label for="amathCapacity">จำนวนผู้เล่น</label><select id="amathCapacity"><option value="8">8 คน</option><option value="16">16 คน</option><option value="32">32 คน</option></select></div>
+              <div><label for="amathGrace">เวลารอผู้เล่น (นาที)</label><input id="amathGrace" type="number" min="5" max="60" value="10" required></div>
+              <div><label for="amathPrizeFirst">รางวัลอันดับ 1 (Gold)</label><input id="amathPrizeFirst" type="number" min="1" max="1000000" required placeholder="กรอกจำนวนเหรียญ"></div>
+            </div>
+            <div class="field-grid">
+              <div><label for="amathPrizeSecond">รางวัลอันดับ 2 (Gold)</label><input id="amathPrizeSecond" type="number" min="0" max="1000000" value="0"></div>
+              <div><label for="amathPrizeThird">รางวัลอันดับ 3 (Gold)</label><input id="amathPrizeThird" type="number" min="0" max="1000000" value="0"></div>
+            </div>
+            <div class="field-grid three">
+              <div><label for="amathRegOpens">เปิดรับสมัคร (เวลาไทย)</label><input id="amathRegOpens" type="datetime-local" required></div>
+              <div><label for="amathRegCloses">ปิดรับสมัคร (เวลาไทย)</label><input id="amathRegCloses" type="datetime-local" required></div>
+              <div><label for="amathStarts">เริ่มแข่งขัน (เวลาไทย)</label><input id="amathStarts" type="datetime-local" required></div>
+            </div>
+            <div class="top-actions">
+              <button id="amathSaveButton" type="submit">สร้างรายการแข่งขันแบบร่าง</button>
+              <button id="amathClearButton" type="button" class="secondary">ล้างฟอร์ม</button>
+            </div>
+          </form>
+          <div class="status" id="amathTournamentStatus" role="status"></div>
+          <div class="list" id="amathTournamentList"></div>
+          <h3 style="margin-top:22px">รายชื่อผู้สมัคร / สายการแข่งขัน</h3>
+          <div class="table-wrap"><table><thead><tr><th>ทัวร์นาเมนต์</th><th>ผู้เล่น</th><th>สถานะ</th><th>สมัครเมื่อ</th></tr></thead><tbody id="amathEntriesTable"></tbody></table></div>
+          <h3 style="margin-top:22px">ผลการแข่งขันและการจ่ายรางวัล</h3>
+          <div class="table-wrap"><table><thead><tr><th>ทัวร์นาเมนต์</th><th>รอบ</th><th>คู่ที่</th><th>ผู้เล่น</th><th>ผล</th><th>สถานะ</th></tr></thead><tbody id="amathMatchesTable"></tbody></table></div>
+          <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>ทัวร์นาเมนต์</th><th>อันดับ</th><th>ผู้รับ</th><th>Gold</th><th>สถานะ</th></tr></thead><tbody id="amathPayoutsTable"></tbody></table></div>
+        </section>
+      </dialog>
 
       <section class="panel full">
         <h2>💳 APES GOLD TOP-UP — ตั้งค่ารับเงินและตรวจสลิป</h2>
@@ -652,10 +681,12 @@ function showSession(session) {
     if (el("communityReportModal")?.open) el("communityReportModal").close();
     if (el("gameRuleModal")?.open) el("gameRuleModal").close();
     if (el("adminManagerModal")?.open) el("adminManagerModal").close();
+    if (el("amathTournamentModal")?.open) el("amathTournamentModal").close();
     el("newMembersOpenBtn").classList.add("hidden");
     el("communityReportOpenBtn").classList.add("hidden");
     el("gameRuleOpenBtn").classList.add("hidden");
     el("adminManagerOpenBtn").classList.add("hidden");
+    el("amathTournamentOpenBtn").classList.add("hidden");
     el("dashboard").classList.add("hidden");
     el("loginPanel").classList.remove("hidden");
     dashboardData = null;
@@ -826,6 +857,7 @@ async function loadDashboard() {
     el("newMembersOpenBtn").classList.remove("hidden");
     el("gameRuleOpenBtn").classList.remove("hidden");
     el("adminManagerOpenBtn").classList.remove("hidden");
+    el("amathTournamentOpenBtn").classList.remove("hidden");
     renderGames(data.games || []);
     renderRewards(data.rewards || []);
     renderPackages(data.packages || []);
@@ -845,6 +877,8 @@ async function loadDashboard() {
     if (el("gameRuleModal")?.open) el("gameRuleModal").close();
     el("adminManagerOpenBtn").classList.add("hidden");
     if (el("adminManagerModal")?.open) el("adminManagerModal").close();
+    el("amathTournamentOpenBtn").classList.add("hidden");
+    if (el("amathTournamentModal")?.open) el("amathTournamentModal").close();
     el("dashboard").classList.add("hidden");
     el("loginPanel").classList.remove("hidden");
     setStatus("loginStatus", error.message || "ไม่สามารถโหลดข้อมูล Owner ได้", "bad");
@@ -861,6 +895,14 @@ el("communityReportOpenBtn")?.addEventListener("click", () => {
 el("communityReportClose")?.addEventListener("click", () => el("communityReportModal")?.close());
 el("communityReportModal")?.addEventListener("click", event => {
   if (event.target === el("communityReportModal")) el("communityReportModal").close();
+});
+el("amathTournamentOpenBtn")?.addEventListener("click", () => {
+  const dialog = el("amathTournamentModal");
+  if (!dialog?.open) dialog?.showModal();
+});
+el("amathTournamentClose")?.addEventListener("click", () => el("amathTournamentModal")?.close());
+el("amathTournamentModal")?.addEventListener("click", event => {
+  if (event.target === el("amathTournamentModal")) el("amathTournamentModal").close();
 });
 el("adminManagerOpenBtn")?.addEventListener("click", () => {
   const dialog = el("adminManagerModal");
