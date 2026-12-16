@@ -180,3 +180,35 @@ body :where(.market-hero p,.creator-invite p,.creator-invite-points,.market-sect
 body :where(.sticker-cover){background:#FFF9E9!important;color:#0E7840!important}
 body :where(.market-links a,.market-button){background:#FFF9E9!important;border-color:#D9BC64!important;color:#2B2107!important}
 body :where(.market-links a.primary,.market-button.primary){background:#0E7840!important;border-color:#0E7840!important;color:#fff!important}
+
+/* Primary actions match the APES homepage header yellow. */
+body :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary){
+ background:#F7CC05!important;background-image:none!important;
+ border:1px solid #D4AE00!important;color:#2B2107!important;
+ box-shadow:0 2px 5px rgba(107,82,20,.12)!important;
+}
+body :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary):hover:not(:disabled){
+ background:#E7BD05!important;border-color:#C7A600!important;color:#2B2107!important;
+}
+body :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary):active:not(:disabled){
+ background:#DDB400!important;border-color:#BFA000!important;color:#2B2107!important;
+}
+body :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary):focus-visible{
+ outline:3px solid rgba(212,174,0,.35)!important;outline-offset:2px!important;
+}
+/* Explicit legacy primary controls that previously retained green fills. */
+body.messenger-page .messenger-send-button,
+body.messenger-page .message-send-button,
+body.messenger-page .send-button,
+#apes-neo-root .neo-form button,
+#apes-neo-root .neo-suggestions button{
+ background:#F7CC05!important;background-image:none!important;
+ border:1px solid #D4AE00!important;color:#2B2107!important;
+}
+body.messenger-page .messenger-send-button:hover,
+body.messenger-page .message-send-button:hover,
+body.messenger-page .send-button:hover,
+#apes-neo-root .neo-form button:hover,
+#apes-neo-root .neo-suggestions button:hover{
+ background:#E7BD05!important;border-color:#C7A600!important;color:#2B2107!important;
+}
