@@ -145,3 +145,12 @@ html.messenger-dock body.messenger-page .messenger-list-pane>.conversation-list{
   overscroll-behavior:contain!important;
 }
 html.messenger-dock body.messenger-page .messenger-sidebar-foot{flex:0 0 auto!important}
+
+
+/* Dock inbox: remove redundant large “ข้อความ” heading; keep LIVE indicator and tabs. */
+html.messenger-dock body.messenger-page .sidebar-heading{
+  min-height:0!important;
+  padding:3px 12px 4px!important;
+  justify-content:flex-end!important;
+}
+html.messenger-dock body.messenger-page .sidebar-heading>div{display:none!important}
