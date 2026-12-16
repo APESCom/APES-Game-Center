@@ -275,7 +275,8 @@ async function openWebAdminManager(){
 }
 async function changeWebRole(userId,roleKey,assign,control){
   const client=clientForPreferences();
-  if(assign&&!WEB_ADMIN_ROLES.some(item=>item.key===roleKey&&item.assignable))return;\n  if(!assign&&!WEB_ADMIN_ROLES.some(item=>item.key===roleKey))return;
+  if(assign&&!WEB_ADMIN_ROLES.some(item=>item.key===roleKey&&item.assignable))return;
+  if(!assign&&!WEB_ADMIN_ROLES.some(item=>item.key===roleKey))return;
   control.disabled=true;
   try{
     const {data:authData,error:authError}=await client.auth.getUser();
