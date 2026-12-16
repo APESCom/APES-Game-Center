@@ -18,3 +18,37 @@
 .creator-share-card i:first-child{width:70%;background:#e5bd5a}
 .creator-share-card i:last-child{width:30%;background:#4e8964}
 @media(max-width:680px){.creator-invite{grid-template-columns:1fr;padding:19px}.creator-share-card{max-width:340px;width:100%;justify-self:center}.public-featured .market-section-head{align-items:flex-start;flex-direction:column}}
+
+/* APES light owner/creator navigation bar: cream surface, gold navigation actions. */
+.market-nav{
+  padding:12px 14px;
+  border:1px solid #E9D9AD;
+  border-radius:16px;
+  background:#FFF4DC!important;
+  background-image:none!important;
+  box-shadow:0 3px 14px rgba(107,82,20,.08);
+}
+.market-nav .market-brand{
+  color:#2B2107!important;
+}
+.market-nav .market-brand span{
+  color:#0E7840!important;
+}
+.market-nav .market-links a{
+  background:#F7CC05!important;
+  background-image:none!important;
+  border:1px solid #D4AE00!important;
+  color:#2B2107!important;
+}
+.market-nav .market-links a.primary{
+  background:#F7CC05!important;
+  background-image:none!important;
+  border:1px solid #D4AE00!important;
+  color:#2B2107!important;
+}
+.market-nav .market-links a:hover,
+.market-nav .market-links a:focus-visible{
+  background:#E7BD05!important;
+  border-color:#C7A600!important;
+  color:#2B2107!important;
+}
