@@ -159,6 +159,27 @@ body.apes-owner-page .community-report-snapshot{
 }
 body.apes-owner-page footer{color:#5B6E61!important}
 body.apes-owner-page :focus-visible{outline-color:#0E7840!important}
+/* APES MEMBER REGISTRATION modal */
+body.apes-owner-page .owner-member-dialog{
+  width:min(1080px,calc(100vw - 28px));max-width:1080px;max-height:88vh;
+  margin:auto;padding:0;border:1px solid #DCE8DF;border-radius:18px;
+  background:#fff;color:#183326;overflow:auto;
+  box-shadow:0 22px 70px rgba(8,35,20,.28);
+}
+body.apes-owner-page .owner-member-dialog::backdrop{background:rgba(8,25,15,.62);backdrop-filter:blur(2px)}
+body.apes-owner-page .owner-member-dialog>.panel{
+  width:100%;margin:0;border:0;border-radius:18px;box-shadow:none!important;
+  padding:22px;background:#fff!important;
+}
+body.apes-owner-page .owner-member-dialog .hero{align-items:flex-start}
+body.apes-owner-page .owner-member-dialog .table-wrap{max-height:48vh;overflow:auto}
+body.apes-owner-page .owner-member-dialog th{position:sticky;top:0;background:#F3F7F4;z-index:1}
+@media(max-width:620px){
+  body.apes-owner-page .owner-member-dialog{width:calc(100vw - 16px);max-height:92vh;border-radius:14px}
+  body.apes-owner-page .owner-member-dialog>.panel{padding:14px}
+  body.apes-owner-page .owner-member-dialog .hero{align-items:stretch;gap:12px}
+  body.apes-owner-page .owner-member-dialog .hero>.top-actions{justify-content:flex-start}
+}
 </style>
 </head>
 <body class="apes-owner-page">
@@ -172,7 +193,7 @@ body.apes-owner-page :focus-visible{outline-color:#0E7840!important}
 <main>
   <section class="hero">
     <div><div class="eyebrow">APES COMPUTER • MANAGEMENT</div><h1>ศูนย์จัดการเจ้าของระบบ</h1><p>จัดการกติกาเหรียญ รางวัล ส่วนลด แพ็กเกจ และสิทธิ์ผู้ดูแล</p></div>
-    <div class="top-actions"><button class="secondary hidden" id="refreshBtn" type="button">รีเฟรชข้อมูล</button></div>
+    <div class="top-actions"><button class="secondary hidden" id="newMembersOpenBtn" type="button">สมาชิกใหม่</button><button class="secondary hidden" id="refreshBtn" type="button">รีเฟรชข้อมูล</button></div>
   </section>
 
   <section class="panel login-wrap" id="loginPanel">
@@ -195,14 +216,18 @@ body.apes-owner-page :focus-visible{outline-color:#0E7840!important}
       <div class="metric"><strong id="metricProducts">0</strong><span>สินค้าที่เปิดขายด้วยเครดิต APES</span></div>
     </div>
 
-    <section class="panel full hidden" id="newMembersPanel">
-      <div class="hero"><div><div class="eyebrow">APES MEMBER REGISTRATION</div><h2>สมาชิกใหม่</h2><p class="small">รายชื่อบัญชีสมาชิกที่สมัครล่าสุด เรียงจากใหม่ไปเก่า • แสดงเฉพาะข้อมูลพื้นฐานที่จำเป็น</p></div>
-        <div class="top-actions"><button class="secondary" id="newMembersRefresh" type="button">รีเฟรชรายชื่อ</button></div></div>
-      <div class="rule-summary" id="newMembersSummary"></div><div class="status" id="newMembersStatus" role="status" aria-live="polite"></div>
-      <div class="table-wrap"><table style="min-width:620px"><thead><tr><th>ชื่อสมาชิก</th><th>Username</th><th>รหัสสมาชิก</th><th>วันที่สมัคร</th></tr></thead><tbody id="newMembersTable"><tr><td colspan="4">กำลังโหลดรายชื่อ...</td></tr></tbody></table></div>
-      <div class="top-actions" style="justify-content:space-between;margin-top:14px"><button class="secondary" id="newMembersPrev" type="button" disabled>หน้าก่อน</button><span class="muted small" id="newMembersPageLabel">หน้า 1</span><button class="secondary" id="newMembersNext" type="button" disabled>หน้าถัดไป</button></div>
-      <div class="note">แสดงชื่อ, Username, รหัสบัญชีแบบย่อ และเวลาสร้างโปรไฟล์เท่านั้น ไม่แสดงอีเมล เบอร์โทร หรือข้อมูลส่วนตัวอื่น</div>
-    </section>
+    <dialog class="owner-member-dialog" id="newMembersModal" aria-labelledby="newMembersTitle">
+      <section class="panel full" id="newMembersPanel">
+        <div class="hero">
+          <div><div class="eyebrow">APES MEMBER REGISTRATION</div><h2 id="newMembersTitle">สมาชิกใหม่</h2><p class="small">รายชื่อบัญชีสมาชิกที่สมัครล่าสุด เรียงจากใหม่ไปเก่า • แสดงเฉพาะข้อมูลพื้นฐานที่จำเป็น</p></div>
+          <div class="top-actions"><button class="secondary" id="newMembersRefresh" type="button">รีเฟรชรายชื่อ</button><button class="secondary" id="newMembersClose" type="button">ปิดหน้าต่าง</button></div>
+        </div>
+        <div class="rule-summary" id="newMembersSummary"></div><div class="status" id="newMembersStatus" role="status" aria-live="polite"></div>
+        <div class="table-wrap"><table style="min-width:620px"><thead><tr><th>ชื่อสมาชิก</th><th>Username</th><th>รหัสสมาชิก</th><th>วันที่สมัคร</th></tr></thead><tbody id="newMembersTable"><tr><td colspan="4">กดปุ่มสมาชิกใหม่เพื่อโหลดรายชื่อ</td></tr></tbody></table></div>
+        <div class="top-actions" style="justify-content:space-between;margin-top:14px"><button class="secondary" id="newMembersPrev" type="button" disabled>หน้าก่อน</button><span class="muted small" id="newMembersPageLabel">หน้า 1</span><button class="secondary" id="newMembersNext" type="button" disabled>หน้าถัดไป</button></div>
+        <div class="note">แสดงชื่อ, Username, รหัสบัญชีแบบย่อ และเวลาสร้างโปรไฟล์เท่านั้น ไม่แสดงอีเมล เบอร์โทร หรือข้อมูลส่วนตัวอื่น</div>
+      </section>
+    </dialog>
 
     <section class="panel full hidden" id="communityReportPanel">
       <div class="hero">
@@ -539,6 +564,8 @@ function showSession(session) {
   el("logoutBtn").classList.toggle("hidden", !session);
   el("refreshBtn").classList.toggle("hidden", !session);
   if (!session) {
+    if (el("newMembersModal")?.open) el("newMembersModal").close();
+    el("newMembersOpenBtn").classList.add("hidden");
     el("dashboard").classList.add("hidden");
     el("loginPanel").classList.remove("hidden");
     dashboardData = null;
@@ -705,8 +732,7 @@ async function loadDashboard() {
     el("metricOrders").textContent = fmt(data.metrics?.order_count);
     el("metricRedemptions").textContent = fmt(data.metrics?.redemption_count);
     el("metricProducts").textContent = fmt(data.metrics?.active_products);
-    el("newMembersPanel").classList.remove("hidden");
-    loadNewMembers(0);
+    el("newMembersOpenBtn").classList.remove("hidden");
     renderGames(data.games || []);
     renderRewards(data.rewards || []);
     renderPackages(data.packages || []);
@@ -1612,6 +1638,15 @@ async function loadNewMembers(page = newMembersPage) {
     setStatus("newMembersStatus", error.message || "ไม่สามารถโหลดรายชื่อสมาชิกได้", "bad");
   }
 }
+el("newMembersOpenBtn")?.addEventListener("click", () => {
+  const dialog = el("newMembersModal");
+  if (!dialog?.open) dialog?.showModal();
+  loadNewMembers(0);
+});
+el("newMembersClose")?.addEventListener("click", () => el("newMembersModal")?.close());
+el("newMembersModal")?.addEventListener("click", event => {
+  if (event.target === el("newMembersModal")) el("newMembersModal").close();
+});
 el("newMembersRefresh")?.addEventListener("click", () => loadNewMembers(0));
 el("newMembersPrev")?.addEventListener("click", () => loadNewMembers(newMembersPage - 1));
 el("newMembersNext")?.addEventListener("click", () => loadNewMembers(newMembersPage + 1));
