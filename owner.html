@@ -79,9 +79,89 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.full{grid-column:auto}}
 @media(max-width:520px){main{padding:22px 13px 45px}.field-grid,.field-grid.three{grid-template-columns:1fr}.metrics{gap:8px}.metric{padding:13px}.metric strong{font-size:22px}.panel{padding:15px}.item{align-items:flex-start;flex-direction:column}.item-actions{justify-content:start}}
 </style>
-<link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=2">
+<link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=3">
+<style id="apes-owner-home-palette">
+/* APES OWNER CENTER — match the homepage white / APES green / yellow identity. */
+body.apes-owner-page{
+  --bg:#fff;--panel:#fff;--panel2:#fff;--green:#0E7840;--text:#183326;
+  --muted:#5B6E61;--line:#E8EEE9;--red:#B42318;--amber:#8A5A00;
+  background:#fff!important;color:#183326!important;color-scheme:light!important;
+}
+body.apes-owner-page header{
+  background:#F7CC05!important;border-bottom:1px solid #D4AE00!important;
+  color:#2B2107!important;box-shadow:0 2px 12px rgba(107,82,20,.10)!important;
+}
+body.apes-owner-page header :where(a,span,button){color:#2B2107!important}
+body.apes-owner-page .brand{color:#76550B!important}
+body.apes-owner-page .brand span{color:#0E7840!important}
+body.apes-owner-page .header-right{color:#493900!important}
+body.apes-owner-page :where(h1,h2,h3,h4,strong,b){color:#183326}
+body.apes-owner-page :where(p,.muted,.small,footer){color:#5B6E61}
+body.apes-owner-page .eyebrow{color:#147344!important}
+body.apes-owner-page .panel,
+body.apes-owner-page .metric{
+  background:#fff!important;background-image:none!important;color:#183326!important;
+  border:1px solid #E8EEE9!important;border-radius:15px!important;
+  box-shadow:0 3px 14px rgba(20,55,32,.055)!important;
+}
+body.apes-owner-page .metric strong{color:#0E7840!important}
+body.apes-owner-page .metric span{color:#5B6E61!important}
+body.apes-owner-page button{
+  background:#F7CC05!important;border:1px solid #D4AE00!important;
+  color:#2B2107!important;box-shadow:0 2px 5px rgba(107,82,20,.10)!important;
+}
+body.apes-owner-page button:hover:not(:disabled){background:#E7BD05!important;border-color:#C7A600!important}
+body.apes-owner-page button.secondary{
+  background:#F3F7F4!important;border:1px solid #DCE8DF!important;color:#28583C!important;
+}
+body.apes-owner-page button.danger{
+  background:#FFF1F0!important;border:1px solid #F2C5C1!important;color:#A32118!important;
+}
+body.apes-owner-page button:disabled{opacity:.55!important}
+body.apes-owner-page :where(input,select,textarea){
+  background:#fff!important;color:#183326!important;border:1px solid #DCE8DF!important;
+  color-scheme:light!important;
+}
+body.apes-owner-page :where(input,select,textarea)::placeholder{color:#75877B!important}
+body.apes-owner-page :where(input,select,textarea):focus{
+  border-color:#0E7840!important;box-shadow:0 0 0 3px rgba(14,120,64,.10)!important;
+}
+body.apes-owner-page label{color:#28583C!important}
+body.apes-owner-page .status{color:#5B6E61!important}
+body.apes-owner-page .status.good{color:#0E7840!important}
+body.apes-owner-page .status.bad{color:#B42318!important}
+body.apes-owner-page .status.warn{color:#8A5A00!important}
+body.apes-owner-page .pill{
+  background:#EEF7F0!important;border:1px solid #DCE8DF!important;color:#17613A!important;
+}
+body.apes-owner-page .pill.good{color:#0E7840!important;border-color:#B9DCC5!important}
+body.apes-owner-page .pill.warn{color:#8A5A00!important;border-color:#E8D59A!important}
+body.apes-owner-page .item,
+body.apes-owner-page .community-report-card{
+  background:#FFF9E9!important;border:1px solid #E8EEE9!important;color:#183326!important;
+}
+body.apes-owner-page .item-main small,
+body.apes-owner-page .community-report-head small,
+body.apes-owner-page .community-report-meta{color:#5B6E61!important}
+body.apes-owner-page .empty{
+  background:#FFF9E9!important;border:1px dashed #D9BC64!important;color:#5B6E61!important;
+}
+body.apes-owner-page th{color:#28583C!important;border-color:#E8EEE9!important}
+body.apes-owner-page td{color:#183326!important;border-color:#E8EEE9!important}
+body.apes-owner-page .note{
+  background:#FFF5D8!important;border-left-color:#D4AE00!important;color:#493900!important;
+}
+body.apes-owner-page .community-report-reason{
+  background:#FFF5D8!important;border-color:#E2C56B!important;color:#76550B!important;
+}
+body.apes-owner-page .community-report-snapshot{
+  background:#F3F7F4!important;border-left-color:#0E7840!important;color:#183326!important;
+}
+body.apes-owner-page footer{color:#5B6E61!important}
+body.apes-owner-page :focus-visible{outline-color:#0E7840!important}
+</style>
 </head>
-<body>
+<body class="apes-owner-page">
 <header>
   <a class="brand" href="index.html">APES <span>OWNER CENTER</span></a>
   <div class="header-right"><span id="signedInLabel">ยังไม่ได้เข้าสู่ระบบ</span><a href="index.html">กลับหน้าเกม</a>
