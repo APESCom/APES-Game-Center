@@ -453,3 +453,90 @@ html.messenger-dock .messenger-chat .message-composer:not([hidden]){flex:0 0 aut
  .messenger-list-pane>.conversation-search,
  .messenger-list-pane>.friend-directory-search{margin-left:12px;margin-right:12px}
 }
+
+
+/* Mobile inbox-first layout: reclaim vertical space for conversation and friend lists. */
+.sidebar-heading{
+  min-height:0;
+  padding:10px 16px 7px;
+}
+.sidebar-heading .messenger-eyebrow{display:none}
+.sidebar-heading h1{
+  margin:0;
+  font-size:15px;
+  line-height:1.25;
+  letter-spacing:0;
+}
+.sidebar-live{font-size:8px}
+.sidebar-actions{
+  gap:6px;
+  padding:0 12px 8px;
+}
+.sidebar-actions button{
+  min-height:34px;
+  padding:7px 10px;
+  border-radius:9px;
+  font-size:10px;
+}
+.new-chat-panel,.new-group-panel{
+  margin:0 10px 8px;
+  padding:9px;
+}
+.new-chat-panel input,.new-group-panel input{height:34px}
+.messenger-list-tabs{flex:0 0 auto}
+.messenger-list-pane{min-height:0;flex:1;display:flex;flex-direction:column}
+.messenger-list-pane[hidden]{display:none!important}
+.messenger-list-pane .conversation-search,
+.messenger-list-pane .friend-directory-search{
+  flex:0 0 34px;
+  height:34px;
+  margin:0 10px 7px;
+}
+.messenger-list-pane .conversation-list-heading{
+  flex:0 0 auto;
+  padding:0 13px 6px;
+  font-size:9px;
+}
+.messenger-list-pane .conversation-list{
+  min-height:0;
+  flex:1 1 auto;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:0 5px 8px;
+}
+.messenger-sidebar-foot{flex:0 0 auto;padding:7px 10px;font-size:8px}
+
+@media(max-width:760px){
+  .messenger-layout{
+    width:100%;
+    height:calc(var(--apes-visual-height,100dvh) - 72px);
+    min-height:0;
+    margin:0;
+    border-left:0;
+    border-right:0;
+    border-radius:0;
+    grid-template-columns:minmax(0,1fr);
+  }
+  .messenger-sidebar{
+    min-height:0;
+    border-right:0;
+  }
+  .sidebar-heading{padding:8px 12px 5px}
+  .sidebar-heading h1{font-size:14px}
+  .sidebar-actions{padding:0 10px 7px}
+  .sidebar-actions button{min-height:32px}
+  .messenger-list-tabs{padding:0 10px 6px}
+  .messenger-list-pane .conversation-search,
+  .messenger-list-pane .friend-directory-search{margin:0 10px 6px}
+  .conversation-item{padding:8px 7px;gap:9px}
+  .conversation-avatar{width:38px;height:38px}
+  .messenger-sidebar-foot{display:none}
+}
+@media(max-width:380px){
+  .sidebar-heading{padding:6px 10px 4px}
+  .sidebar-actions{gap:5px;padding:0 8px 6px}
+  .sidebar-actions button{padding:6px 8px;font-size:9px}
+  .messenger-list-tabs{padding-bottom:5px}
+  .messenger-list-pane .conversation-search,
+  .messenger-list-pane .friend-directory-search{height:32px;flex-basis:32px}
+}
