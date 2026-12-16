@@ -30,7 +30,7 @@ function makeDialog(){
  status=el("small","apes-role-work-status","กำลังตรวจสอบสิทธิ์…");inner.append(status);
  const tabs=el("div","apes-role-work-tabs");
  content=el("div","");inner.append(tabs,content);
- inner.append(button("ปิดหน้าต่าง",()=>dialog.close()).classList.add("apes-role-work-close")||null);
+ const close=button("ปิดหน้าต่าง",()=>dialog.close());close.classList.add("apes-role-work-close");inner.append(close);
  dialog.append(inner);dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
  document.body.append(dialog);
 }
