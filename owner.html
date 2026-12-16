@@ -1669,6 +1669,7 @@ el("newMembersNext")?.addEventListener("click", () => loadNewMembers(newMembersP
     home.insertAdjacentElement("afterend",views);
     const assigned=new Set();
     groups.forEach(group=>{
+      const beforeCount=assigned.size;
       const pane=document.createElement("section");pane.className="owner-category-pane hidden";pane.dataset.category=group.id;
       const toolbar=document.createElement("div");toolbar.className="owner-category-toolbar";
       const back=document.createElement("button");back.type="button";back.className="owner-category-back";back.textContent="← กลับหมวดหมู่";
@@ -1685,7 +1686,7 @@ el("newMembersNext")?.addEventListener("click", () => loadNewMembers(newMembersP
       const copy=document.createElement("span");copy.className="owner-category-copy";
       const label=document.createElement("strong");label.textContent=group.title;
       const desc=document.createElement("small");desc.textContent=group.desc;copy.append(label,desc);
-      const count=document.createElement("span");count.className="owner-category-count";count.textContent=assigned.size+" หัวข้อ";
+      const count=document.createElement("span");count.className="owner-category-count";count.textContent=(assigned.size-beforeCount)+" หัวข้อ";
       card.append(icon,copy,count);
       card.addEventListener("click",()=>{
         home.classList.add("hidden");views.classList.remove("hidden");
