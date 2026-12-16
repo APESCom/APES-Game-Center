@@ -13,7 +13,7 @@ const PRESETS=[
 {id:"black",name:"มงกุฎดำ",description:"ผู้พัฒนาเว็บ",base:"#202126",shadow:"#030407",edge:"#05070B",highlight:"#D7DEE8",band:"#080A10",gem:"#E7E9EF",gemEdge:"#7D8796",sparkle:"#E9EDF4"},
 {id:"red",name:"มงกุฎแดง",description:"ฝ่ายขายและการตลาด",base:"#D62839",shadow:"#570B18",edge:"#780E1D",highlight:"#FFD0D6",band:"#9E1425",gem:"#FFE7EA",gemEdge:"#8E1020",sparkle:"#FFC4CC"}
 ];
-let dialog=null,switcher=null,dialogStatus=null;
+let dialog=null,switcher=null,dialogStatus=null,adminDialog=null,adminStatus=null,adminButton=null;
 const ZONES=["apes-one","hidden-realm","sticker-shop"];
 const remoteSelections=new Map();
 const clientForPreferences=()=>window.apesSupabaseClient||window.apesStickerMarketClient||null;
@@ -189,9 +189,116 @@ function ensureSwitcher(){
   }
   updateSwitcher();
 }
+
+const WEB_ADMIN_ROLES=[
+  {key:"executive",label:"ผู้บริหารเว็บ APES",badge:"web_executive"},
+  {key:"web_auditor",label:"ผู้ควบคุม / ตรวจสอบ APES",badge:"web_auditor"}
+];
+function ensureAdminStyles(){
+  if(document.getElementById("apesWebAdminManagerStyles"))return;
+  const style=el("style");style.id="apesWebAdminManagerStyles";
+  style.textContent=".apes-web-admin-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;margin:0 0 0 7px;padding:7px 11px;border:1px solid #b58d36;border-radius:10px;background:#fff8e5;color:#563d0c;font:800 12px system-ui,sans-serif;cursor:pointer}.apes-web-admin-dialog{width:min(560px,calc(100vw - 24px));max-height:min(82vh,760px);overflow:auto;padding:0;border:1px solid #d5b45f;border-radius:18px;background:#fff;color:#243126;box-shadow:0 24px 80px #0006}.apes-web-admin-dialog::backdrop{background:#101810a8;backdrop-filter:blur(3px)}.apes-web-admin-inner{padding:18px}.apes-web-admin-inner h2{margin:0;color:#315d3c;font-size:20px}.apes-web-admin-inner p{margin:7px 0 14px;color:#637166;font-size:12px;line-height:1.6}.apes-web-admin-status{display:block;min-height:22px;margin:8px 0;color:#805b12;font-size:12px}.apes-web-admin-list{display:grid;gap:9px}.apes-web-admin-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px;border:1px solid #e2e8df;border-radius:12px;background:#f8fbf7}.apes-web-admin-name{font-weight:800;color:#263b2a;overflow-wrap:anywhere}.apes-web-admin-assigned{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.apes-web-admin-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border-radius:20px;background:#e9f0e8;color:#31563b;font-size:10px}.apes-web-admin-chip button{border:0;background:transparent;color:#9c2929;font-weight:900;cursor:pointer}.apes-web-admin-actions{display:flex;align-items:center;gap:6px}.apes-web-admin-actions select{max-width:145px;padding:7px;border:1px solid #cbd5c9;border-radius:8px;background:#fff;color:#243126;font-size:11px}.apes-web-admin-actions button,.apes-web-admin-close{padding:8px 10px;border:0;border-radius:8px;background:#23683c;color:#fff;font-size:11px;font-weight:800;cursor:pointer}.apes-web-admin-close{margin-top:14px;background:#59645a}@media(max-width:520px){.apes-web-admin-row{grid-template-columns:1fr}.apes-web-admin-actions{justify-content:flex-end}.apes-web-admin-actions select{flex:1;max-width:none}.apes-web-admin-button{margin:6px 0 0}}";
+  document.head.append(style);
+}
+function ensureAdminDialog(){
+  if(adminDialog)return;
+  adminDialog=el("dialog","apes-web-admin-dialog");
+  const inner=el("div","apes-web-admin-inner");
+  inner.append(el("h2","","👑 จัดการมงกุฎผู้ดูแลเว็บไซต์"));
+  inner.append(el("p","","เลือกแต่งตั้งจากรายชื่อเพื่อนที่ยืนยันเป็นเพื่อนแล้วเท่านั้น การแต่งตั้งและถอดถอนถูกควบคุมซ้ำด้วยนโยบายสิทธิ์ในฐานข้อมูล"));
+  adminStatus=el("small","apes-web-admin-status","กำลังโหลดรายชื่อเพื่อน…");
+  inner.append(adminStatus);
+  inner.append(el("div","apes-web-admin-list"));
+  const close=el("button","apes-web-admin-close","ปิดหน้าต่าง");close.type="button";close.addEventListener("click",()=>adminDialog.close());
+  inner.append(close);adminDialog.append(inner);
+  adminDialog.addEventListener("click",event=>{if(event.target===adminDialog)adminDialog.close();});
+  document.body.append(adminDialog);
+}
+async function openWebAdminManager(){
+  const client=clientForPreferences();
+  if(!client?.auth?.getUser||!client?.from){return;}
+  ensureAdminStyles();ensureAdminDialog();
+  adminDialog.showModal();
+  const list=adminDialog.querySelector(".apes-web-admin-list");
+  list.replaceChildren();
+  adminStatus.textContent="กำลังโหลดรายชื่อเพื่อน…";
+  try{
+    const {data:authData,error:authError}=await client.auth.getUser();
+    const owner=authData?.user;
+    if(authError||owner?.id!==OWNER_ID)throw new Error("เฉพาะเจ้าของเว็บไซต์เท่านั้นที่จัดการมงกุฎนี้ได้");
+    const {data:friendRows,error:friendError}=await client.from("profile_friendships")
+      .select("user_low,user_high").eq("status","accepted")
+      .or("user_low.eq."+OWNER_ID+",user_high.eq."+OWNER_ID);
+    if(friendError)throw friendError;
+    const friendIds=(friendRows||[]).map(row=>row.user_low===OWNER_ID?row.user_high:row.user_low).filter(Boolean);
+    if(!friendIds.length){adminStatus.textContent="ยังไม่มีรายชื่อเพื่อนที่ยืนยันแล้ว";return;}
+    const [{data:profiles,error:profileError},{data:roles,error:roleError}]=await Promise.all([
+      client.from("profiles").select("id,display_name,username").in("id",friendIds),
+      client.from("apes_web_roles").select("user_id,role_key").in("user_id",friendIds)
+    ]);
+    if(profileError)throw profileError;
+    if(roleError)throw roleError;
+    const profileMap=new Map((profiles||[]).map(profile=>[profile.id,profile]));
+    const roleMap=new Map();
+    (roles||[]).forEach(row=>{if(!roleMap.has(row.user_id))roleMap.set(row.user_id,[]);roleMap.get(row.user_id).push(row.role_key);});
+    const sorted=friendIds.map(id=>({id,profile:profileMap.get(id)})).filter(x=>x.profile)
+      .sort((a,b)=>(a.profile.display_name||a.profile.username||"").localeCompare(b.profile.display_name||b.profile.username||"","th"));
+    list.replaceChildren();
+    sorted.forEach(({id,profile})=>{
+      const row=el("section","apes-web-admin-row");
+      const details=el("div","");
+      details.append(el("div","apes-web-admin-name",profile.display_name||profile.username||"สมาชิก APES"));
+      const chips=el("div","apes-web-admin-assigned");
+      const assigned=roleMap.get(id)||[];
+      assigned.forEach(roleKey=>{
+        const definition=WEB_ADMIN_ROLES.find(item=>item.key===roleKey);
+        if(!definition)return;
+        const chip=el("span","apes-web-admin-chip",definition.label);
+        const remove=el("button","","×");remove.type="button";remove.title="ถอดตำแหน่ง "+definition.label;
+        remove.addEventListener("click",()=>changeWebRole(id,roleKey,false,chip));
+        chip.append(remove);chips.append(chip);
+      });
+      if(!assigned.some(key=>WEB_ADMIN_ROLES.some(item=>item.key===key)))chips.append(el("small","","ยังไม่มีมงกุฎผู้ดูแลเว็บไซต์"));
+      details.append(chips);row.append(details);
+      const actions=el("div","apes-web-admin-actions");
+      const select=el("select","");select.setAttribute("aria-label","เลือกตำแหน่งผู้ดูแล");
+      WEB_ADMIN_ROLES.forEach(item=>{const option=el("option","",item.label);option.value=item.key;select.append(option);});
+      const assign=el("button","","แต่งตั้ง");assign.type="button";
+      assign.addEventListener("click",()=>changeWebRole(id,select.value,true,assign));
+      actions.append(select,assign);row.append(actions);list.append(row);
+    });
+    adminStatus.textContent="พบเพื่อน "+sorted.length+" คน · เลือกตำแหน่งแล้วกดแต่งตั้ง";
+  }catch(error){adminStatus.textContent="โหลดไม่สำเร็จ: "+(error?.message||"กรุณาลองใหม่");}
+}
+async function changeWebRole(userId,roleKey,assign,control){
+  const client=clientForPreferences();
+  if(!WEB_ADMIN_ROLES.some(item=>item.key===roleKey))return;
+  control.disabled=true;
+  try{
+    const {data:authData,error:authError}=await client.auth.getUser();
+    if(authError||authData?.user?.id!==OWNER_ID)throw new Error("ไม่มีสิทธิ์ดำเนินการ");
+    const result=assign
+      ?await client.from("apes_web_roles").insert({user_id:userId,role_key:roleKey,assigned_by:OWNER_ID})
+      :await client.from("apes_web_roles").delete().eq("user_id",userId).eq("role_key",roleKey);
+    if(result.error)throw result.error;
+    await openWebAdminManager();
+  }catch(error){
+    adminStatus.textContent="บันทึกไม่สำเร็จ: "+(error?.message||"กรุณาลองใหม่");
+    control.disabled=false;
+  }
+}
+function ensureAdminButton(){
+  if(adminButton)return;
+  const host=document.querySelector(".apes-crown-switcher-host");
+  if(!host)return;
+  adminButton=el("button","apes-web-admin-button","👑 จัดการผู้ดูแลเว็บไซต์");
+  adminButton.type="button";adminButton.addEventListener("click",openWebAdminManager);
+  host.append(adminButton);
+}
+
 function activate(userId){
   if(String(userId||"")!==OWNER_ID)return;
-  injectStyles();ensureDialog();ensureSwitcher();
+  injectStyles();ensureDialog();ensureSwitcher();ensureAdminButton();
   decorateAvatar(document.getElementById("profileAvatar"),userId);
   decorateAvatar(document.getElementById("topAvatar"),userId);
   refresh();
