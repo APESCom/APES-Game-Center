@@ -123,3 +123,10 @@
 .apes-insignia-avatar-group-public-relations{outline:2px solid rgba(255,132,65,.72);outline-offset:2px}
 .apes-insignia-avatar-group-welfare{outline:2px solid rgba(115,219,100,.72);outline-offset:2px}
 .apes-insignia-avatar-group-activity{outline:2px solid rgba(230,235,242,.72);outline-offset:2px}
+
+.apes-insignia-marketing{color:#ff7c88;background:rgba(92,13,24,.94)}
+.apes-insignia-accounting{color:#83e5a6;background:rgba(12,76,39,.94)}
+.apes-insignia-developer{color:#d7dce5;background:rgba(24,26,32,.96)}
+.apes-insignia-avatar-marketing{outline:2px solid rgba(214,40,57,.8);outline-offset:2px}
+.apes-insignia-avatar-accounting{outline:2px solid rgba(35,155,88,.8);outline-offset:2px}
+.apes-insignia-avatar-developer{outline:2px solid rgba(65,70,80,.9);outline-offset:2px}
