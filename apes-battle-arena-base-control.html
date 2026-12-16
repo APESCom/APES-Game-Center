@@ -317,7 +317,7 @@ function drawForestDecor(target){
   const b=(Math.sin(seed*4.71)*24634.6345)%1;
   const u=Math.abs(a),v=Math.abs(b);
   const x=edge===0?48+u*1090:edge===1?48+u*1090:edge===2?28+u*55:1116+u*55;
-  const y=edge===0?42+v*43:edge===1?660+v*55:90+v*560:90+v*560;
+  const y=edge===0?42+v*43:edge===1?660+v*55:90+v*560;
   const r=3.5+(i%5)*1.15;
   c.save();c.globalAlpha=.62;c.fillStyle='#0d3927';c.beginPath();c.ellipse(x+2,y+3,r*1.8,r*.8,.2,0,Math.PI*2);c.fill();
   for(let j=0;j<4;j++){const a2=j*Math.PI/2+i*.7,px=x+Math.cos(a2)*r*.6,py=y+Math.sin(a2)*r*.35,g=c.createRadialGradient(px-1,py-1,.5,px,py,r);g.addColorStop(0,'#90b76d');g.addColorStop(.7,'#47774a');g.addColorStop(1,'#1d5035');c.fillStyle=g;c.beginPath();c.ellipse(px,py,r*.75,r*.43,a2,0,Math.PI*2);c.fill()}
