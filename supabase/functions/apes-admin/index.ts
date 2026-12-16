@@ -111,6 +111,132 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
     }
 
+    const isOwner = adminRow?.admin_role === "owner";
+    const canMarket = isOwner || webRoleKeys.has("web_marketing");
+    const canAccount = isOwner || webRoleKeys.has("web_accounting");
+    const canDiagnose = isOwner || webRoleKeys.has("web_developer");
+
+    if (body.action === "marketing_list" || body.action === "marketing_save" ||
+        body.action === "marketing_archive") {
+      if (!canMarket) return jsonResponse({ error: "web_marketing_role_required" }, 403);
+
+      if (body.action === "marketing_list") {
+        const { data, error } = await admin.from("apes_site_promotions")
+          .select("id,title,description,image_url,target_url,sort_order,starts_at,ends_at,is_active,created_at,updated_at")
+          .order("sort_order").order("created_at", { ascending: false }).limit(100);
+        if (error) throw error;
+        return jsonResponse({ ok: true, promotions: data || [] });
+      }
+
+      if (body.action === "marketing_archive") {
+        if (!isUuid(body.promotion_id)) return jsonResponse({ error: "invalid_promotion_id" }, 400);
+        const { data, error } = await admin.from("apes_site_promotions")
+          .update({ is_active: false, updated_by: user.id, updated_at: new Date().toISOString() })
+          .eq("id", body.promotion_id)
+          .select("id,title,is_active").maybeSingle();
+        if (error) throw error;
+        if (!data) return jsonResponse({ error: "promotion_not_found" }, 404);
+        await audit("website_promotion_archived", "website_promotion", data.id, {});
+        return jsonResponse({ ok: true, promotion: data });
+      }
+
+      const id = body.id === undefined || body.id === null || body.id === "" ? null : body.id;
+      if (id !== null && !isUuid(id)) return jsonResponse({ error: "invalid_promotion_id" }, 400);
+      const title = text(body.title, 120);
+      const description = text(body.description, 1000);
+      const imageUrl = text(body.image_url, 2048) || null;
+      const targetUrl = text(body.target_url, 2048) || null;
+      const sortOrder = integer(body.sort_order ?? 100, 0, 10000);
+      const startsAt = body.starts_at ? new Date(body.starts_at) : null;
+      const endsAt = body.ends_at ? new Date(body.ends_at) : null;
+      const validUrl = (value: string | null) => !value || /^https?:\/\//i.test(value);
+      if (!title || sortOrder === null || !validUrl(imageUrl) || !validUrl(targetUrl) ||
+          (body.starts_at && (!startsAt || !Number.isFinite(startsAt.getTime()))) ||
+          (body.ends_at && (!endsAt || !Number.isFinite(endsAt.getTime()))) ||
+          (startsAt && endsAt && endsAt <= startsAt) ||
+          (body.is_active !== undefined && typeof body.is_active !== "boolean")) {
+        return jsonResponse({ error: "invalid_promotion" }, 400);
+      }
+      const values = {
+        title, description, image_url: imageUrl, target_url: targetUrl, sort_order: sortOrder,
+        starts_at: startsAt?.toISOString() || null, ends_at: endsAt?.toISOString() || null,
+        is_active: body.is_active === true, updated_by: user.id, updated_at: new Date().toISOString(),
+      };
+      const saved = id
+        ? await admin.from("apes_site_promotions").update(values).eq("id", id)
+            .select("id,title,description,image_url,target_url,sort_order,starts_at,ends_at,is_active,updated_at").maybeSingle()
+        : await admin.from("apes_site_promotions").insert({ ...values, created_by: user.id })
+            .select("id,title,description,image_url,target_url,sort_order,starts_at,ends_at,is_active,created_at,updated_at").single();
+      if (saved.error) throw saved.error;
+      if (!saved.data) return jsonResponse({ error: "promotion_not_found" }, 404);
+      await audit(id ? "website_promotion_updated" : "website_promotion_created", "website_promotion", saved.data.id, {
+        is_active: saved.data.is_active, sort_order: saved.data.sort_order,
+      });
+      return jsonResponse({ ok: true, promotion: saved.data });
+    }
+
+    if (body.action === "accounting_report") {
+      if (!canAccount) return jsonResponse({ error: "web_accounting_role_required" }, 403);
+      const startDate = text(body.start_date, 10);
+      const endDate = text(body.end_date, 10);
+      const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+      if (!datePattern.test(startDate) || !datePattern.test(endDate) ||
+          Number.isNaN(Date.parse(startDate + "T00:00:00Z")) ||
+          Number.isNaN(Date.parse(endDate + "T00:00:00Z")) ||
+          endDate < startDate ||
+          (Date.parse(endDate + "T00:00:00Z") - Date.parse(startDate + "T00:00:00Z")) > 366 * 86400000) {
+        return jsonResponse({ error: "invalid_report_date_range" }, 400);
+      }
+      const [coinRows, treasuryRows, topupRows] = await Promise.all([
+        admin.from("apes_web_accounting_coin_summary")
+          .select("report_date,bucket,entry_type,entries,net_amount,credit_amount,debit_amount")
+          .gte("report_date", startDate).lte("report_date", endDate)
+          .order("report_date").limit(5000),
+        admin.from("apes_web_accounting_treasury_summary")
+          .select("report_date,source_category,entry_type,entries,net_gold,net_silver")
+          .gte("report_date", startDate).lte("report_date", endDate)
+          .order("report_date").limit(5000),
+        admin.from("apes_web_accounting_topup_summary")
+          .select("report_date,status,orders,amount_thb,total_gold")
+          .gte("report_date", startDate).lte("report_date", endDate)
+          .order("report_date").limit(5000),
+      ]);
+      const reportError = coinRows.error || treasuryRows.error || topupRows.error;
+      if (reportError) throw reportError;
+      return jsonResponse({
+        ok: true, start_date: startDate, end_date: endDate, read_only: true,
+        privacy: "aggregate_only_no_member_identifiers",
+        coin_ledger: coinRows.data || [],
+        treasury_ledger: treasuryRows.data || [],
+        topups: topupRows.data || [],
+      });
+    }
+
+    if (body.action === "developer_diagnostics") {
+      if (!canDiagnose) return jsonResponse({ error: "web_developer_role_required" }, 403);
+      const checks = await Promise.all([
+        admin.from("profiles").select("id", { count: "exact", head: true }),
+        admin.from("games").select("id", { count: "exact", head: true }),
+        admin.from("coin_ledger").select("id", { count: "exact", head: true }),
+        admin.from("apes_web_roles").select("user_id", { count: "exact", head: true }),
+        admin.from("community_group_post_reports").select("id", { count: "exact", head: true }).eq("status", "pending"),
+        admin.from("apes_site_promotions").select("id", { count: "exact", head: true }).eq("is_active", true),
+      ]);
+      const labels = ["profiles", "games", "coin_ledger", "website_roles", "pending_community_reports", "active_promotions"];
+      const failed = checks.map((result, index) => result.error ? labels[index] : null).filter(Boolean);
+      return jsonResponse({
+        ok: failed.length === 0,
+        checked_at: new Date().toISOString(),
+        environment: "production",
+        permissions: "read_only_diagnostics_no_deploy_no_code_mutation_no_financial_details",
+        checks: labels.map((label, index) => ({
+          name: label, status: checks[index].error ? "error" : "ok",
+          count: checks[index].error ? null : checks[index].count || 0,
+        })),
+        failed_checks: failed,
+      });
+    }
+
     if (body.action === "community_reports") {
       const statusFilter = text(body.status || "pending", 20);
       const limit = integer(body.limit ?? 50, 1, 100);
