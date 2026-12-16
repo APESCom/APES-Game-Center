@@ -74,13 +74,14 @@ Deno.serve(async (req: Request) => {
       { auth: { persistSession: false, autoRefreshToken: false } },
     );
 
-    const { data: adminRow, error: roleError } = await admin
-      .from("coin_admins")
-      .select("admin_role")
-      .eq("user_id", user.id)
-      .maybeSingle();
+    const [{ data: adminRow, error: roleError }, { data: webRoleRows, error: webRoleError }] = await Promise.all([
+      admin.from("coin_admins").select("admin_role").eq("user_id", user.id).maybeSingle(),
+      admin.from("apes_web_roles").select("role_key").eq("user_id", user.id),
+    ]);
     if (roleError) throw roleError;
-    if (!adminRow) return jsonResponse({ error: "admin_access_required" }, 403);
+    if (webRoleError) throw webRoleError;
+    const webRoleKeys = new Set((webRoleRows || []).map((row) => row.role_key));
+    if (!adminRow && webRoleKeys.size === 0) return jsonResponse({ error: "admin_access_required" }, 403);
 
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object" || typeof body.action !== "string") {
@@ -91,11 +92,11 @@ Deno.serve(async (req: Request) => {
       "dashboard", "update_game_rule", "save_reward", "toggle_reward",
       "save_package", "set_admin_role", "find_member",
     ]);
-    if (ownerOnly.has(body.action) && adminRow.admin_role !== "owner") {
+    if (ownerOnly.has(body.action) && adminRow?.admin_role !== "owner") {
       return jsonResponse({ error: "owner_access_required" }, 403);
     }
     const communityModeratorActions = new Set(["community_reports", "review_community_report"]);
-    if (communityModeratorActions.has(body.action) && !["owner", "moderator"].includes(adminRow.admin_role)) {
+    if (communityModeratorActions.has(body.action) && !["owner", "moderator"].includes(adminRow?.admin_role) && !webRoleKeys.has("web_auditor")) {
       return jsonResponse({ error: "community_admin_role_required" }, 403);
     }
 
@@ -148,7 +149,7 @@ Deno.serve(async (req: Request) => {
 
       return jsonResponse({
         ok: true,
-        role: adminRow.admin_role,
+        role: adminRow?.admin_role || (webRoleKeys.has("web_auditor") ? "web_auditor" : "website_role"),
         reports: (reports.data || []).map((row) => ({
           ...row,
           reporter_name: profileMap.get(row.reporter_id) || "สมาชิก APES",
