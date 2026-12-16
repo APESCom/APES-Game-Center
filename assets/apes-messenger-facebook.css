@@ -89,3 +89,22 @@ body.messenger-page :where(button,input,textarea):focus-visible{outline:3px soli
  body.messenger-page .messenger-request-toggle{font-size:8px!important;padding:0 5px!important}
  body.messenger-page .messenger-topbar>.apes-notifications-button{width:30px!important;height:30px!important;flex-basis:30px!important}
 }
+
+/* APES Messenger secure file attachments */
+.message-composer .composer-tool-actions{flex-wrap:wrap}
+.messenger-attachment-preview{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 9px;padding:9px 12px;border:1px solid rgba(36,151,91,.22);border-radius:12px;background:#f7fbf8;color:#26372d;font-size:12px}
+.messenger-attachment-preview[hidden]{display:none}
+.attachment-preview-info{display:flex;align-items:center;gap:9px;min-width:0}
+.attachment-preview-info span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.messenger-attachment-preview button{border:0;border-radius:50%;width:28px;height:28px;background:#e9efeb;color:#34483a;font-size:20px}
+#attachmentButton{font-size:17px}#attachmentButton:disabled{opacity:.45;cursor:not-allowed}
+.apes-message-attachment{display:grid;gap:7px;min-width:0;max-width:min(390px,68vw)}
+.apes-attachment-image-link{display:block;overflow:hidden;border-radius:12px;max-width:100%}
+.apes-attachment-image-link img{display:block;max-width:100%;max-height:340px;width:auto;height:auto;object-fit:contain;border-radius:12px}
+.apes-message-attachment video{display:block;width:min(100%,420px);max-height:340px;border-radius:12px;background:#101010}
+.apes-attachment-document{display:flex;align-items:center;gap:11px;min-width:220px;max-width:100%;padding:12px;border:1px solid rgba(80,110,90,.18);border-radius:12px;background:rgba(255,255,255,.82);color:#26372d;text-decoration:none}
+.apes-attachment-document>b{font-size:25px}.apes-attachment-document span{display:grid;gap:4px;min-width:0}
+.apes-attachment-document strong{overflow-wrap:anywhere;font-size:12px}.apes-attachment-document small{font-size:10px;color:#66756b}
+.apes-attachment-caption{margin:0;padding:0 2px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.apes-attachment-loading,.apes-attachment-error{font-size:12px;color:#68766d}.apes-attachment-error{color:#a33}
+@media(max-width:600px){.apes-message-attachment{max-width:78vw}.apes-message-attachment video{max-width:100%}.apes-attachment-image-link img{max-height:280px}.messenger-attachment-preview{font-size:11px}}
