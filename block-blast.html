@@ -182,7 +182,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   }
   window.addEventListener('pointermove',moveDrag,{passive:true});
   window.addEventListener('pointerup',endDrag);
-  window.addEventListener('pointercancel',endDrag);
+  window.addEventListener('pointercancel',ev=>{
+    if(!activeDrag||ev.pointerId!==activeDrag.pointerId)return;
+    activeDrag.ghost.remove();activeDrag.button.classList.remove('dragging');
+    activeDrag=null;selected=-1;clearPreview();renderPieces();
+    hint.textContent='ยกเลิกการลากแล้ว';
+  });
   function updateStats(){scoreEl.textContent=score;clearsEl.textContent=clears;bestEl.textContent=best;}
   function place(r,c){
     if(ended||selected<0||!hand[selected]){hint.textContent='กรุณาเลือกบล็อกก่อน';return;}
