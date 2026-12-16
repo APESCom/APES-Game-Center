@@ -10,7 +10,8 @@
   --auth-line:rgba(43,33,7,.22);
 }
 *{box-sizing:border-box}
-html,body{min-height:100%;margin:0}
+html,body{min-height:100%;margin:0;background-color:#F3EFDF}
+html{background:#F3EFDF}
 body{
   min-height:100vh;
   display:grid;
@@ -106,7 +107,10 @@ dialog::backdrop{background:rgba(43,33,7,.48);backdrop-filter:blur(5px)}
 .dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
 .dialog-head h2{font-size:20px;margin:0;color:var(--auth-ink)}
 .close-btn{width:36px;height:36px;border:1px solid var(--auth-gold-border);border-radius:50%;background:#F3EFDF;color:#2B2107;font-size:23px;cursor:pointer}
-.register-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.register-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px 12px}
+.register-form .field{min-width:0;align-content:start}
+.register-form .field label{display:flex;align-items:flex-end;min-height:2.8em;line-height:1.35}
+.register-form .field input,.register-form .field textarea,.register-form .career-field select{width:100%;min-width:0;min-height:48px}
 .register-form .full{grid-column:1/-1}
 .register-form .btn{grid-column:1/-1;margin-top:4px}
 .dialog-note{color:var(--auth-muted);font-size:11px;line-height:1.6;margin:0 0 15px}
@@ -115,6 +119,7 @@ dialog::backdrop{background:rgba(43,33,7,.48);backdrop-filter:blur(5px)}
 .register-form .field small,.career-field small{color:var(--auth-muted);font-size:10px;line-height:1.5}
 .career-field label span{color:var(--auth-muted);font-size:10px;font-weight:600}
 .register-form .field label{color:var(--auth-ink)}
+.register-form .field small{display:block;min-height:1.5em}
 .register-form .field input,.register-form .field textarea,.register-form .career-field select{background:#F3EFDF;color:#2B2107}
 .register-form .field input:focus,.register-form .field textarea:focus,.register-form .career-field select:focus{border-color:#7A6200;box-shadow:0 0 0 3px rgba(122,98,0,.15)}
 .register-form .btn-register{background:#F3EFDF;color:#2B2107;border:1px solid #B49300}
@@ -140,15 +145,14 @@ dialog::backdrop{background:rgba(43,33,7,.48);backdrop-filter:blur(5px)}
 .password-visibility-toggle:hover{background:#E8E0C9;border-color:#B49300}
 .password-visibility-toggle:focus-visible{outline:2px solid var(--auth-gold-border);outline-offset:2px}
 .password-visibility-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.career-field label span{margin-left:6px;color:#8FB69D;font-size:10px;font-weight:600}
-.career-field small{color:#9BB9A6;font-size:10px;line-height:1.5}
 @media(max-width:480px){
   body{padding:14px}
   main.auth-wrap>.auth-card{padding:24px 19px;border-radius:21px}
   .brand-mark{width:76px;height:76px}
   .auth-card .brand-name{font-size:37px}
-  .register-form{grid-template-columns:1fr}
-  .register-form .full{grid-column:auto}
+  .register-form{grid-template-columns:minmax(0,1fr);gap:13px}
+  .register-form .full{grid-column:1}
+  .register-form .field label{min-height:0}
   .actions{gap:8px}
   .btn{font-size:13px}
 }
