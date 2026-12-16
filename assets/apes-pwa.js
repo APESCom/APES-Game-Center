@@ -2,7 +2,6 @@
   "use strict";
   const card = document.getElementById("apesInstallCard");
   const installButton = document.getElementById("apesInstallButton");
-  const dismissButton = document.getElementById("apesInstallDismiss");
   const helpDialog = document.getElementById("apesInstallHelp");
   const helpTitle = document.getElementById("apesInstallHelpTitle");
   const helpSteps = document.getElementById("apesInstallHelpSteps");
@@ -15,12 +14,8 @@
   const isStandalone = () =>
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
-  const dismissedRecently = () => {
-    try { return Number(localStorage.getItem("apesInstallDismissedUntil") || 0) > Date.now(); }
-    catch (_) { return false; }
-  };
   const hideCard = () => { card.hidden = true; };
-  const showCard = () => { if (!isStandalone() && !dismissedRecently()) card.hidden = false; };
+  const showCard = () => { if (!isStandalone()) card.hidden = false; };
 
   function showHelp() {
     if (!helpDialog || !helpTitle || !helpSteps) return;
@@ -62,10 +57,6 @@
     } finally { installButton.disabled = false; }
   });
 
-  dismissButton?.addEventListener("click", () => {
-    hideCard();
-    try { localStorage.setItem("apesInstallDismissedUntil", String(Date.now() + 1 * 86400000)); } catch (_) {}
-  });
   closeHelp?.addEventListener("click", () => helpDialog.close());
   helpDialog?.addEventListener("click", event => { if (event.target === helpDialog) helpDialog.close(); });
   window.addEventListener("appinstalled", () => { hideCard(); deferredPrompt = null; });
