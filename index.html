@@ -26,7 +26,7 @@
 #apesInstallHelpClose{margin-top:16px;padding:10px 16px;border:0;border-radius:9px;background:#8cffad;color:#052d17;font-weight:800}
 @media(max-width:560px){.apes-install-card{align-items:flex-start;flex-direction:column}.apes-install-actions{width:100%}#apesInstallButton{flex:1}.apes-install-icon{width:42px;height:42px;flex-basis:42px}}
 </style>
-<link rel="stylesheet" href="assets/apes-social.css?v=208">
+<link rel="stylesheet" href="assets/apes-social.css?v=209">
 <link rel="stylesheet" href="assets/apes-insignia.css?v=15">
 <link rel="stylesheet" href="assets/apes-community.css?v=45">
 <link rel="stylesheet" href="assets/apes-notifications.css?v=2">
@@ -72,6 +72,10 @@
     <section class="profile-card">
       <div class="profile-cover" id="profileCover"><img id="coverImage" alt="ภาพหน้าปกโปรไฟล์" hidden><input id="coverFileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden></div>
       <div class="profile-avatar" id="profileAvatar">A</div>
+      <div class="profile-social-summary" aria-label="จำนวนเพื่อนและผู้ติดตาม">
+        <span><b id="profileFriendCount">0</b> เพื่อน</span>
+        <span><b id="profileFollowerCount">0</b> ผู้ติดตาม</span>
+      </div>
       
       <div class="profile-image-actions"><button class="avatar-edit-button" id="changeAvatarButton" type="button">โปรไฟล์</button><label class="cover-edit-button" for="coverFileInput">ปกหลัง</label><button type="button" class="neo-button neo-launch-button" aria-expanded="false" aria-controls="neoCharacterDisplay">NEO AI <span>✦</span><i class="online-dot is-offline neo-status-dot" role="status" aria-label="สถานะปิด"></i></button></div>
       <input id="avatarFileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
@@ -318,7 +322,7 @@
 <script src="assets/apes-crown-wardrobe.js?v=16"></script>
 <script src="assets/apes-web-role-workspace.js?v=2"></script>
 <script src="assets/apes-youtube-preview.js?v=1"></script>
-<script src="assets/apes-profile.js?v=28"></script>
+<script src="assets/apes-profile.js?v=29"></script>
 <script src="assets/apes-account-security.js?v=1"></script>
 <script src="assets/apes-post-interactions.js?v=8"></script>
 <script src="assets/apes-feed.js?v=23"></script>
