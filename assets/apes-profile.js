@@ -866,8 +866,6 @@
         getContacts(currentUser.id),getCounts(currentUser.id),getIncomingRequestCount(currentUser.id)
       ]);
       contactDisplay($("profileContactsPreview"),contacts,true);
-      $("profileFriendCount").textContent = counts.friends.toLocaleString("th-TH");
-      $("profileFollowerCount").textContent = counts.followers.toLocaleString("th-TH");
       $("profileFriendRequestCount").textContent = requestCount.toLocaleString("th-TH");
       const topFriends = $("topFriendCount");
       const topFollowers = $("topFollowerCount");
@@ -1010,8 +1008,8 @@
     });
     avatarNode.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openOwn();}});
     coverNode.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openOwn();}});
-    $("profileFriendsButton")?.addEventListener("click",()=>openMemberList(currentUser.id,"friends"));
-    $("profileFollowersButton")?.addEventListener("click",()=>openMemberList(currentUser.id,"followers"));
+    $("topFriendsButton")?.addEventListener("click",()=>openMemberList(currentUser.id,"friends"));
+    $("topFollowersButton")?.addEventListener("click",()=>openMemberList(currentUser.id,"followers"));
     $("profileFriendRequestsButton")?.addEventListener("click",()=>openMemberList(currentUser.id,"requests"));
     $("editDisplayNameButton")?.addEventListener("click", openDisplayNameDialog);
     $("editProfileContactsButton")?.addEventListener("click",async ()=>{
