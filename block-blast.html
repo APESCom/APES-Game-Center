@@ -38,6 +38,12 @@ h1{position:relative;margin:8px 0 5px;color:#fff;font-size:clamp(29px,7vw,43px);
 .piece:active{transform:scale(.96)}
 .piece[aria-pressed=true]{border:2px solid var(--gold);background:linear-gradient(145deg,#315d39,#1b3b2a);box-shadow:0 0 0 3px #ffd45a24,0 0 22px #ffd45a22}
 .piece:disabled{opacity:.23;filter:grayscale(1);cursor:default}
+.piece{touch-action:none;user-select:none;-webkit-user-select:none}
+.piece.dragging{opacity:.35}
+.drag-ghost{position:fixed;z-index:20;pointer-events:none;display:grid;grid-template-columns:repeat(5,17px);grid-template-rows:repeat(5,17px);gap:3px;padding:8px;border-radius:13px;background:#09251ddd;border:1px solid #c8f6d4aa;box-shadow:0 12px 30px #0008;transform:translate(-50%,-50%);opacity:.96}
+.drag-ghost .piece-cell{width:17px;height:17px}
+@media(max-width:420px){.drag-ghost{grid-template-columns:repeat(5,14px);grid-template-rows:repeat(5,14px);gap:2px}.drag-ghost .piece-cell{width:14px;height:14px}}
+
 .piece-grid{display:grid;grid-template-columns:repeat(5,17px);grid-template-rows:repeat(5,17px);gap:3px}
 .piece-cell{width:17px;height:17px;border-radius:5px;background:linear-gradient(145deg,color-mix(in srgb,var(--piece-color) 65%,white),var(--piece-color) 55%,color-mix(in srgb,var(--piece-color) 65%,#071a16));border:1px solid #ffffff75;box-shadow:inset 0 1px 2px #ffffff70,0 2px 3px #0005}
 .piece-cell.empty{background:transparent;border-color:transparent;box-shadow:none}
@@ -138,9 +144,45 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
       const box=document.createElement('span');box.className='piece-grid';
       const maxR=p?Math.max(...p.cells.map(x=>x[0])):0,maxC=p?Math.max(...p.cells.map(x=>x[1])):0;
       for(let r=0;r<5;r++)for(let c=0;c<5;c++){const sq=document.createElement('i');sq.className='piece-cell'+(p&&p.cells.some(x=>x[0]===r&&x[1]===c)?'':' empty');if(p&&p.cells.some(x=>x[0]===r&&x[1]===c))sq.style.setProperty('--piece-color',p.color);box.append(sq);}
-      btn.append(box);btn.addEventListener('click',()=>{if(!p||ended)return;selected=selected===i?-1:i;renderPieces();hint.textContent=selected<0?'ยกเลิกการเลือกแล้ว':'เลือกบล็อกแล้ว แตะตำแหน่งที่ต้องการบนกระดาน';});piecesEl.append(btn);
+      btn.append(box);
+      btn.addEventListener('pointerdown',ev=>startDrag(ev,i,btn));
+      btn.addEventListener('click',()=>{if(suppressPieceClick){suppressPieceClick=false;return;}if(!p||ended)return;selected=selected===i?-1:i;renderPieces();hint.textContent=selected<0?'ยกเลิกการเลือกแล้ว':'เลือกบล็อกแล้ว แตะตำแหน่งที่ต้องการบนกระดาน';});
+      piecesEl.append(btn);
     });
   }
+  let activeDrag=null,suppressPieceClick=false;
+  function startDrag(ev,index,button){
+    if(ended||!hand[index]||ev.button!==0)return;
+    ev.preventDefault();selected=index;
+    const piece=hand[index],ghost=document.createElement('div');ghost.className='drag-ghost';
+    for(let r=0;r<5;r++)for(let c=0;c<5;c++){
+      const sq=document.createElement('i');sq.className='piece-cell'+(piece.cells.some(x=>x[0]===r&&x[1]===c)?'':' empty');
+      if(piece.cells.some(x=>x[0]===r&&x[1]===c))sq.style.setProperty('--piece-color',piece.color);
+      ghost.append(sq);
+    }
+    document.body.append(ghost);button.classList.add('dragging');
+    activeDrag={index,button,ghost,pointerId:ev.pointerId};moveDrag(ev);
+  }
+  function moveDrag(ev){
+    if(!activeDrag||ev.pointerId!==activeDrag.pointerId)return;
+    activeDrag.ghost.style.left=ev.clientX+'px';activeDrag.ghost.style.top=ev.clientY+'px';
+    const target=document.elementFromPoint(ev.clientX,ev.clientY);
+    const cell=target&&target.closest?target.closest('.cell'):null;
+    if(cell&&boardEl.contains(cell))showPreview(+cell.dataset.r,+cell.dataset.c);else clearPreview();
+  }
+  function endDrag(ev){
+    if(!activeDrag||ev.pointerId!==activeDrag.pointerId)return;
+    const d=activeDrag;activeDrag=null;d.ghost.remove();d.button.classList.remove('dragging');
+    const target=document.elementFromPoint(ev.clientX,ev.clientY);
+    const cell=target&&target.closest?target.closest('.cell'):null;
+    suppressPieceClick=true;
+    if(cell&&boardEl.contains(cell))place(+cell.dataset.r,+cell.dataset.c);
+    else{clearPreview();selected=-1;renderPieces();hint.textContent='ลากบล็อกไปวางบนกระดาน หรือแตะเลือกแล้วแตะตำแหน่งที่ต้องการ';}
+    setTimeout(()=>{suppressPieceClick=false;},0);
+  }
+  window.addEventListener('pointermove',moveDrag,{passive:true});
+  window.addEventListener('pointerup',endDrag);
+  window.addEventListener('pointercancel',endDrag);
   function updateStats(){scoreEl.textContent=score;clearsEl.textContent=clears;bestEl.textContent=best;}
   function place(r,c){
     if(ended||selected<0||!hand[selected]){hint.textContent='กรุณาเลือกบล็อกก่อน';return;}
