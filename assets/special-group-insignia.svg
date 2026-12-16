@@ -88,4 +88,19 @@
 <path d="M51 29Q64 22 77 29L73 49Q64 57 55 49Z" fill="url(#goldMetal)" stroke="#8a4b00" stroke-width="2.5"/><path d="M64 32 70 37 68 46 60 46 58 37Z" fill="#ffde46" stroke="#b56a00" stroke-width="1"/>
 <circle cx="18" cy="64" r="6.5" fill="url(#goldMetal)" stroke="#805000" stroke-width="2"/><circle cx="110" cy="64" r="6.5" fill="url(#goldMetal)" stroke="#805000" stroke-width="2"/>
 <path d="M27 77Q64 88 101 77" fill="none" stroke="#7e9ab8" stroke-width="2"/></g></symbol>
+
+<symbol id="group-kitchen-key" viewBox="0 0 128 96"><g filter="url(#softShadow)">
+  <circle cx="31" cy="43" r="22" fill="none" stroke="url(#silverMetal)" stroke-width="11"/>
+  <circle cx="31" cy="43" r="10" fill="none" stroke="#f4fbff" stroke-width="3"/>
+  <path d="M50 43H113V55H101V68H88V55H50Z" fill="url(#silverMetal)" stroke="#315c94" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M54 44H108" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>
+  <path d="M24 22Q34 17 42 25" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+</g></symbol>
+<symbol id="group-store-key" viewBox="0 0 128 96"><g filter="url(#softShadow)">
+  <circle cx="31" cy="43" r="22" fill="none" stroke="url(#goldMetal)" stroke-width="11"/>
+  <circle cx="31" cy="43" r="10" fill="none" stroke="#fff4a6" stroke-width="3"/>
+  <path d="M50 43H113V55H101V68H88V55H50Z" fill="url(#goldMetal)" stroke="#8c4300" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M54 44H108" fill="none" stroke="#fff8c2" stroke-width="2.5" stroke-linecap="round" opacity=".95"/>
+  <path d="M24 22Q34 17 42 25" fill="none" stroke="#fff9c9" stroke-width="3" stroke-linecap="round" opacity=".95"/>
+</g></symbol>
 </svg>
