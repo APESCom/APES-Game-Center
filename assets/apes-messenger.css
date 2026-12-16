@@ -540,3 +540,8 @@ html.messenger-dock .messenger-chat .message-composer:not([hidden]){flex:0 0 aut
   .messenger-list-pane .conversation-search,
   .messenger-list-pane .friend-directory-search{height:32px;flex-basis:32px}
 }
+
+/* Message reply quotes are navigable and deleted originals never reveal their content. */
+.message-reply[role="button"]{cursor:pointer;transition:background .15s ease,outline-color .15s ease}
+.message-reply[role="button"]:hover,.message-reply[role="button"]:focus-visible{background:rgba(244,202,88,.14);outline:1px solid rgba(244,202,88,.45);outline-offset:1px}
+.message-row.message-highlight .message-bubble{outline:2px solid var(--m-gold);outline-offset:3px;box-shadow:0 0 0 5px rgba(244,202,88,.12)}
