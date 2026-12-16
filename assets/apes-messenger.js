@@ -313,7 +313,7 @@ function reactionMarkup(messageId){
 function messagePreviewText(message){
  if(!message)return "";
  if(message.deleted_at)return "ข้อความนี้ถูกลบแล้ว";
- if(/^\\[\\[APES_STICKER:[0-9a-f-]{36}\\]\\]$/i.test(String(message.body||"")))return "สติกเกอร์";
+ if(/^\[\[APES_STICKER:[0-9a-f-]{36}\]\]$/i.test(String(message.body||"")))return "สติกเกอร์";
  return String(message.body||"").slice(0,110);
 }
 function jumpToMessage(messageId){
