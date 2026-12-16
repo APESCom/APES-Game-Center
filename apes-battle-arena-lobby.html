@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b1d">
+<title>APES BATTLE ARENA — Online Lobby</title>
+<style>
+:root{color-scheme:dark;--bg:#081c14;--panel:#102b20;--line:#396e50;--mint:#70efab;--gold:#f6d47e;--red:#ff7887;--text:#effff4;--muted:#b2cdb9}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -15%,#286344 0,transparent 45%),linear-gradient(145deg,#071910,#0d271b 48%,#071710);color:var(--text);font-family:Inter,system-ui,Tahoma,sans-serif}
+body{padding:clamp(14px,3vw,34px);display:grid;place-items:center}
+button,input{font:inherit}
+button{cursor:pointer}
+.lobby{width:min(1060px,100%);margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:1000;letter-spacing:1px}
+.brand-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#a6ffc3,#28b873);color:#06311d;font-size:22px;box-shadow:0 8px 24px #2cd78335}
+.brand small{display:block;color:#9bc8aa;font-size:10px;letter-spacing:2px;margin-top:3px}
+.home{border:1px solid #8bb89a66;border-radius:999px;padding:10px 15px;color:#eaffef;background:#ffffff0b;text-decoration:none;font-weight:800;font-size:12px}
+.hero{position:relative;overflow:hidden;padding:clamp(24px,5vw,46px);border:1px solid #73d69a44;border-radius:28px;background:linear-gradient(115deg,#0d3426f2,#0c211df0 58%,#17291ff0);box-shadow:0 24px 70px #0006}
+.hero:after{content:"";position:absolute;width:330px;height:330px;border:1px solid #6af1a322;border-radius:50%;right:-115px;top:-145px;box-shadow:0 0 0 25px #6af1a310,0 0 0 55px #6af1a308;pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#b9f5ce;font-size:10px;font-weight:1000;letter-spacing:2px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#5af29b;box-shadow:0 0 12px #5af29b}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.03;letter-spacing:-1.8px;margin:14px 0 12px;font-weight:1000}
+h1 em{font-style:normal;color:var(--mint)}
+.hero p{max-width:640px;margin:0;color:#bfd7c6;font-size:14px;line-height:1.7}
+.stats{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.stat{border:1px solid #ffffff1a;background:#ffffff0a;border-radius:999px;padding:7px 11px;color:#ddf5e4;font-size:10px;font-weight:800}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:28px 2px 13px}
+.section-head h2{margin:0;font-size:17px}
+.section-head p{margin:0;color:#99b9a4;font-size:11px}
+.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.room-card{position:relative;overflow:hidden;min-width:0;padding:20px;border:1px solid #4b805d88;border-radius:20px;background:linear-gradient(145deg,#173c2b,#0e281d 72%);box-shadow:0 12px 30px #0003}
+.room-card:before{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-40px;top:-55px;background:var(--accent);opacity:.11;filter:blur(2px)}
+.room-card.ai{--accent:#75eda7}
+.room-card.duel{--accent:#f4d17c}
+.room-card.team2{--accent:#77c9ff}
+.room-card.team3{--accent:#d6a6ff}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
+.room-icon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent);border:1px solid color-mix(in srgb,var(--accent) 42%,transparent);font-size:20px}
+.capacity{font-size:10px;font-weight:1000;letter-spacing:1px;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);padding:6px 9px;border-radius:999px}
+.room-card h3{position:relative;margin:15px 0 5px;font-size:18px}
+.room-card p{position:relative;margin:0 0 15px;color:#b5cdbb;font-size:12px;line-height:1.55;min-height:39px}
+.action{position:relative;width:100%;min-height:43px;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 85%,white),var(--accent));color:#082219;font-size:12px;font-weight:1000;box-shadow:0 7px 16px color-mix(in srgb,var(--accent) 18%,transparent)}
+.action:disabled{opacity:.5;cursor:wait}
+.duel-tools{position:relative;display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.code-input{width:100%;min-width:0;border:1px solid #f3d58268;border-radius:11px;background:#071c15;color:#fff3c4;padding:11px 12px;text-transform:uppercase;letter-spacing:3px;font-weight:1000;outline:none}
+.code-input:focus{border-color:#f6d47e;box-shadow:0 0 0 3px #f6d47e22}
+.join-btn{border:1px solid #f6d47e66;border-radius:11px;padding:0 15px;color:#2b210c;background:linear-gradient(135deg,#ffe6a0,#daa83e);font-size:11px;font-weight:1000}
+.queue-panel{display:none;margin-top:16px;padding:14px 16px;border:1px solid #85dba466;border-radius:16px;background:#0a2419}
+.queue-panel.show{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.queue-copy strong{display:block;color:#c8ffdc;font-size:13px}
+.queue-copy span{display:block;color:#a4c6af;font-size:11px;margin-top:3px}
+.cancel{border:1px solid #ff9aa477;border-radius:10px;padding:8px 12px;background:#6a2730;color:#ffe7ea;font-size:11px;font-weight:900}
+.notice{min-height:20px;margin:14px 2px 0;color:#b8d7c2;font-size:12px}
+.notice.error{color:#ffadb5}
+.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:20px 2px 0;color:#769b82;font-size:10px}
+@media(max-width:680px){body{padding:13px}.top{margin-bottom:14px}.hero{border-radius:21px;padding:24px 20px}.rooms{grid-template-columns:1fr;gap:10px}.room-card{padding:17px}.room-card p{min-height:0}.section-head{align-items:start;flex-direction:column;gap:4px}.queue-panel.show{align-items:flex-start}.footer{flex-direction:column}}
+</style>
+</head>
+<body>
+<main class="lobby">
+  <header class="top">
+    <div class="brand"><span class="brand-mark">⚔</span><span>APES BATTLE ARENA<small>ONLINE TACTICAL BATTLE</small></span></div>
+    <a class="home" href="index.html">← กลับ APES ONE</a>
+  </header>
+  <section class="hero">
+    <span class="eyebrow"><i class="live-dot"></i> APES ONLINE MATCHMAKING</span>
+    <h1>เลือกสนามรบ<br><em>แล้วลงสนามเลย</em></h1>
+    <p>ฝึกฝีมือกับ AI ท้าดวลเพื่อนแบบ 1 ต่อ 1 หรือเข้าคิวสุ่มทีม 2 ต่อ 2 และ 3 ต่อ 3 แบบเรียลไทม์</p>
+    <div class="stats"><span class="stat">🎮 เล่นฟรี</span><span class="stat">⚡ เล่นข้ามอุปกรณ์</span><span class="stat">📱 รองรับมือถือและคอมพิวเตอร์</span></div>
+  </section>
+  <div class="section-head"><h2>เลือกห้องที่ต้องการ</h2><p>เลือกได้หนึ่งโหมดต่อหนึ่งการแข่งขัน</p></div>
+  <section class="rooms">
+    <article class="room-card ai">
+      <div class="card-top"><span class="room-icon">🤖</span><span class="capacity">SOLO PRACTICE</span></div>
+      <h3>ห้องเล่นกับ AI</h3>
+      <p>ฝึกเดิน เล็ง ยิง เก็บไอเท็ม และบุกทำลายฐานฝ่ายตรงข้าม โดยไม่ต้องรอผู้เล่นคนอื่น</p>
+      <button class="action" id="playAi">เริ่มฝึกกับ AI ↗</button>
+    </article>
+    <article class="room-card duel">
+      <div class="card-top"><span class="room-icon">⚔️</span><span class="capacity">1 VS 1</span></div>
+      <h3>ห้องท้าดวล 1x1</h3>
+      <p>สร้างห้องส่วนตัวแล้วส่งรหัส 6 ตัวให้เพื่อน หรือกรอกรหัสห้องเพื่อเข้าร่วมดวล</p>
+      <button class="action" id="createDuel">＋ สร้างห้องท้าดวล</button>
+      <div class="duel-tools"><input id="roomCode" class="code-input" maxlength="6" minlength="6" autocomplete="off" placeholder="รหัสห้อง 6 ตัว" aria-label="รหัสห้องท้าดวล"><button class="join-btn" id="joinDuel">เข้าห้อง</button></div>
+    </article>
+    <article class="room-card team2">
+      <div class="card-top"><span class="room-icon">🛡️</span><span class="capacity">2 VS 2 · 4 PLAYERS</span></div>
+      <h3>ห้องสุ่มผู้เล่น 2x2</h3>
+      <p>เข้าคิวแล้วระบบจะจับคู่ครบ 4 คน พร้อมแบ่งผู้เล่นเป็นทีม APES และ RIVALS</p>
+      <button class="action" id="queueTeam2">สุ่มทีม 2x2 ↗</button>
+    </article>
+    <article class="room-card team3">
+      <div class="card-top"><span class="room-icon">🏆</span><span class="capacity">3 VS 3 · 6 PLAYERS</span></div>
+      <h3>ห้องสุ่มผู้เล่น 3x3</h3>
+      <p>รวมทีม 6 ผู้เล่น แบ่งเป็น 3 ต่อ 3 เพื่อแข่งขันชิงฐานกลางสนาม</p>
+      <button class="action" id="queueTeam3">สุ่มทีม 3x3 ↗</button>
+    </article>
+  </section>
+  <section class="queue-panel" id="queuePanel" aria-live="polite">
+    <div class="queue-copy"><strong id="queueTitle">กำลังค้นหาผู้เล่น</strong><span id="queueDetail">กำลังจัดทีมให้คุณ</span></div>
+    <button class="cancel" id="cancelQueue">ยกเลิกการค้นหา</button>
+  </section>
+  <div class="notice" id="notice" role="status" aria-live="polite">กำลังตรวจสอบการเข้าสู่ระบบ…</div>
+  <footer class="footer"><span id="memberLabel">สมาชิก APES ONE</span><span>APES ONE · CONNECT • PLAY • CREATE</span></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/apes-route-guard.js?v=3"></script>
+<script>
+(() => {
+  "use strict";
+  const SUPABASE_URL = "https://kjnhcsyknsmaxvhylzup.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+  });
+  const $ = id => document.getElementById(id);
+  let queueMode = null, pollTimer = 0, busy = false;
+  const notice = (message, error = false) => {
+    $("notice").textContent = message;
+    $("notice").classList.toggle("error", !!error);
+  };
+  async function api(action, extra = {}) {
+    const { data, error } = await client.functions.invoke("apes-arena", { body: { action, ...extra } });
+    if (error) {
+      let detail = "";
+      try { detail = await error.context?.json?.().then(v => v.error || "").catch(() => ""); } catch (_) {}
+      throw new Error(detail || "เชื่อมต่อระบบห้องออนไลน์ไม่สำเร็จ");
+    }
+    if (data?.error) throw new Error(data.error);
+    return data || {};
+  }
+  function gameUrl(roomId, code = "") {
+    const url = new URL("apes-battle-arena-base-control.html", location.href);
+    url.searchParams.set("arena", "online");
+    url.searchParams.set("room", roomId);
+    if (code) url.searchParams.set("code", code);
+    return url.href;
+  }
+  function enterRoom(roomId, code = "") {
+    if (!roomId) throw new Error("ไม่พบหมายเลขห้อง");
+    clearInterval(pollTimer);
+    pollTimer = 0;
+    location.href = gameUrl(roomId, code);
+  }
+  function setBusy(value) {
+    busy = value;
+    ["playAi","createDuel","joinDuel","queueTeam2","queueTeam3"].forEach(id => {
+      const button = $(id);
+      if (button) button.disabled = value;
+    });
+  }
+  function showQueue(title, detail) {
+    $("queuePanel").classList.add("show");
+    $("queueTitle").textContent = title;
+    $("queueDetail").textContent = detail;
+  }
+  async function startQueue(mode) {
+    if (busy || queueMode) return;
+    setBusy(true);
+    try {
+      queueMode = mode;
+      const data = await api("join_queue", { mode });
+      if (data.status === "matched" || data.status === "already_in_room") {
+        enterRoom(data.room_id);
+        return;
+      }
+      if (data.status !== "waiting") throw new Error("ไม่สามารถเข้าคิวจับคู่ได้");
+      const capacity = mode === "team2" ? 4 : 6;
+      showQueue("กำลังค้นหาผู้เล่น", "พบผู้เล่น " + (data.players_waiting || 1) + "/" + capacity + " คน · ระบบกำลังจัดทีม");
+      notice("กำลังค้นหาผู้เล่นที่เลือกโหมดเดียวกัน");
+      pollTimer = window.setInterval(checkQueue, 2200);
+    } catch (error) {
+      queueMode = null;
+      $("queuePanel").classList.remove("show");
+      notice(error.message, true);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function checkQueue() {
+    try {
+      const data = await api("queue_status");
+      if (data.status === "matched" && data.room_id) {
+        enterRoom(data.room_id);
+        return;
+      }
+      if (data.status === "cancelled" || data.status === "none") {
+        clearInterval(pollTimer);
+        pollTimer = 0;
+        queueMode = null;
+        $("queuePanel").classList.remove("show");
+        notice("คิวถูกยกเลิกแล้ว");
+      } else {
+        const cap = data.mode === "team2" ? 4 : 6;
+        $("queueDetail").textContent = "พบผู้เล่น " + (data.players_waiting || 1) + "/" + cap + " คน · กำลังรอผู้เล่นเพิ่มเติม";
+      }
+    } catch (error) {
+      notice(error.message, true);
+    }
+  }
+  async function cancelQueue() {
+    clearInterval(pollTimer);
+    pollTimer = 0;
+    try { await api("cancel_queue"); } catch (_) {}
+    queueMode = null;
+    $("queuePanel").classList.remove("show");
+    setBusy(false);
+    notice("ยกเลิกการค้นหาแล้ว");
+  }
+  $("playAi").addEventListener("click", () => {
+    if (!busy) location.href = "apes-battle-arena-base-control.html?arena=ai";
+  });
+  $("createDuel").addEventListener("click", async () => {
+    if (busy || queueMode) return;
+    setBusy(true);
+    try {
+      notice("กำลังสร้างห้องท้าดวล…");
+      const data = await api("create_duel");
+      enterRoom(data.room_id, data.room_code);
+    } catch (error) {
+      notice(error.message, true);
+    } finally { setBusy(false); }
+  });
+  $("joinDuel").addEventListener("click", async () => {
+    if (busy || queueMode) return;
+    const code = $("roomCode").value.trim().toUpperCase();
+    if (!/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code)) {
+      notice("กรุณากรอกรหัสห้อง 6 ตัวอักษร/ตัวเลขให้ถูกต้อง", true);
+      $("roomCode").focus();
+      return;
+    }
+    setBusy(true);
+    try {
+      notice("กำลังเข้าร่วมห้องท้าดวล…");
+      const data = await api("join_duel", { room_code: code });
+      enterRoom(data.room_id, code);
+    } catch (error) {
+      notice(error.message === "room_not_found" ? "ไม่พบห้องนี้ หรือรหัสหมดอายุแล้ว" :
+        error.message === "room_not_waiting" ? "ห้องนี้มีผู้เล่นครบแล้ว หรือการแข่งขันเริ่มไปแล้ว" :
+        error.message === "cannot_join_own_room" ? "ไม่สามารถเข้าห้องที่ตนเองสร้างได้" :
+        error.message === "already_in_room" ? "บัญชีนี้อยู่ในห้องแข่งขันอื่นแล้ว" : error.message, true);
+    } finally { setBusy(false); }
+  });
+  $("roomCode").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^23456789ABCDEFGHJKLMNPQRSTUVWXYZ]/g, "").slice(0,6); });
+  $("roomCode").addEventListener("keydown", e => { if (e.key === "Enter") $("joinDuel").click(); });
+  $("queueTeam2").addEventListener("click", () => startQueue("team2"));
+  $("queueTeam3").addEventListener("click", () => startQueue("team3"));
+  $("cancelQueue").addEventListener("click", cancelQueue);
+  client.auth.getSession().then(({ data, error }) => {
+    if (error || !data.session) {
+      const next = encodeURIComponent(location.pathname + location.search);
+      location.replace("login.html?next=" + next);
+      return;
+    }
+    const user = data.session.user;
+    $("memberLabel").textContent = user.user_metadata?.display_name || user.email?.split("@")[0] || "สมาชิก APES";
+    notice("เลือกโหมดการแข่งขันเพื่อเริ่มเล่น");
+  }).catch(() => notice("ตรวจสอบบัญชีไม่สำเร็จ กรุณาเข้าสู่ระบบอีกครั้ง", true));
+  window.addEventListener("pagehide", () => {
+    if (queueMode) api("cancel_queue").catch(() => {});
+  });
+})();
+</script>
+</body>
+</html>
