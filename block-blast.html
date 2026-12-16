@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F7CC05">
+<meta name="description" content="APES BLOCK BLAST เกมวางบล็อก เคลียร์แถวและคอลัมน์ ทำคะแนนสูงสุด">
+<title>APES BLOCK BLAST | APES GAME CENTER</title>
+<link rel="icon" href="assets/apes-favicon.svg?v=1" type="image/svg+xml">
+<link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=4">
+<style>
+:root{color-scheme:light;--green:#137844;--dark:#123b28;--gold:#f7cc05;--ink:#183326;--muted:#65776c;--line:#e3ebe5}
+*{box-sizing:border-box}body{margin:0;background:#f5f8f5;color:var(--ink);font:15px Arial,Tahoma,sans-serif}
+.top{background:var(--gold);padding:13px max(16px,calc((100% - 900px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:1000;color:#70520a;text-decoration:none;letter-spacing:.5px}.brand span{color:var(--green)}
+.top a:last-child{color:#3c351d;font-weight:800;text-decoration:none;font-size:13px}
+main{width:min(100% - 24px,720px);margin:22px auto 42px}
+.hero{text-align:center;margin-bottom:18px}.eyebrow{color:var(--green);font-size:11px;font-weight:1000;letter-spacing:2px}
+h1{margin:5px 0;color:var(--dark);font-size:clamp(27px,6vw,40px)}.hero p{margin:0;color:var(--muted);line-height:1.6;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0}
+.stat{padding:11px 8px;text-align:center;background:white;border:1px solid var(--line);border-radius:13px}
+.stat small{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.7px}.stat b{display:block;margin-top:3px;color:var(--dark);font-size:22px}
+.game-shell{padding:13px;background:white;border:1px solid var(--line);border-radius:19px;box-shadow:0 8px 28px #173b2410}
+.board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;width:min(100%,500px);margin:auto;aspect-ratio:1;background:#eaf0eb;padding:6px;border-radius:12px;touch-action:manipulation}
+.cell{min-width:0;aspect-ratio:1;border-radius:5px;background:#dce6df;border:1px solid #d3dfd6;transition:background .08s,border-color .08s}
+.cell.filled{background:var(--cell-color,#21864e);border-color:#176b3c;box-shadow:inset 0 1px #ffffff35}
+.cell.preview{background:#9be5b3;border-color:#21864e}.cell.invalid{background:#f5c6b9;border-color:#c85b44}
+.pieces{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px auto 0;max-width:500px}
+.piece{min-height:94px;display:grid;place-items:center;padding:8px;border:2px solid transparent;border-radius:12px;background:#f4f8f4;cursor:pointer;touch-action:manipulation}
+.piece[aria-pressed=true]{border-color:#168047;background:#e5f6eb;box-shadow:0 0 0 2px #16804720}
+.piece:disabled{opacity:.3;cursor:default}.piece-grid{display:grid;grid-template-columns:repeat(4,16px);grid-template-rows:repeat(4,16px);gap:3px}
+.piece-cell{width:16px;height:16px;border-radius:4px;background:var(--piece-color)}.piece-cell.empty{background:transparent}
+.hint{text-align:center;min-height:22px;margin:11px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:13px}
+button.action{min-height:44px;padding:10px 18px;border:1px solid #d7b000;border-radius:10px;background:var(--gold);color:#3c3007;font-weight:900;cursor:pointer}
+button.secondary{background:white;border-color:var(--line);color:var(--dark)}
+.rules{margin:16px 2px 0;padding:13px 15px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.rules b{color:var(--dark)}.rules p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.65}
+.overlay{position:fixed;inset:0;display:none;place-items:center;padding:20px;background:#061b10b8;z-index:5}
+.overlay.show{display:grid}.dialog{width:min(100%,360px);padding:25px;border-radius:18px;background:white;text-align:center;box-shadow:0 20px 60px #0004}
+.dialog h2{margin:0 0 7px;color:var(--dark)}.dialog p{color:var(--muted);line-height:1.6}
+button:focus-visible,a:focus-visible{outline:3px solid #287e4d;outline-offset:3px}
+@media(max-width:420px){.game-shell{padding:8px}.board{gap:3px;padding:4px}.cell{border-radius:3px}.pieces{gap:5px}.piece{min-height:82px;padding:4px}.piece-grid{grid-template-columns:repeat(4,13px);grid-template-rows:repeat(4,13px);gap:2px}.piece-cell{width:13px;height:13px}.stats{gap:6px}.stat b{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">APES <span>GAME CENTER</span></a><a href="games.html">← กลับคลังเกม</a></header>
+<main>
+  <section class="hero"><div class="eyebrow">APES GAME CENTER • PUZZLE</div><h1>🧩 BLOCK BLAST</h1><p>วางบล็อกให้เต็มแถวหรือคอลัมน์ เคลียร์กระดานและทำคะแนนให้สูงที่สุด!</p></section>
+  <section class="stats" aria-label="สถิติการเล่น">
+    <div class="stat"><small>คะแนน</small><b id="score">0</b></div>
+    <div class="stat"><small>สถิติสูงสุด</small><b id="best">0</b></div>
+    <div class="stat"><small>แถวที่เคลียร์</small><b id="clears">0</b></div>
+  </section>
+  <section class="game-shell" aria-label="เกม Block Blast">
+    <div id="board" class="board" role="grid" aria-label="กระดาน 10 คูณ 10"></div>
+    <div id="pieces" class="pieces" aria-label="บล็อกที่เลือกวาง"></div>
+    <p id="hint" class="hint" aria-live="polite">เลือกบล็อกด้านล่าง แล้วแตะช่องบนกระดานเพื่อวาง</p>
+    <div class="controls"><button id="newGame" class="action" type="button">เริ่มเกมใหม่</button><button id="deselect" class="action secondary" type="button">ยกเลิกการเลือก</button></div>
+  </section>
+  <aside class="rules"><b>วิธีเล่น</b><p>1. แตะเลือกบล็อก 1 ชิ้นจากด้านล่าง<br>2. แตะตำแหน่งบนกระดานเพื่อวางบล็อก<br>3. เติมช่องให้ครบ 10 ช่องในแนวนอนหรือแนวตั้งเพื่อเคลียร์แถวนั้น<br>4. เคลียร์หลายแถวพร้อมกันเพื่อรับคะแนนเพิ่ม เกมจบเมื่อไม่มีบล็อกชิ้นใดวางได้</p></aside>
+</main>
+<div class="overlay" id="gameOver" role="dialog" aria-modal="true" aria-labelledby="overTitle">
+  <div class="dialog"><div style="font-size:38px">🏆</div><h2 id="overTitle">จบเกมแล้ว!</h2><p>คะแนนของคุณ <b id="finalScore">0</b><br>สถิติสูงสุด <b id="finalBest">0</b></p><button id="playAgain" class="action" type="button">เล่นอีกครั้ง</button></div>
+</div>
+<script>
+(() => {
+  const root=document;
+  const boardEl=root.getElementById('board'), piecesEl=root.getElementById('pieces');
+  const scoreEl=root.getElementById('score'), bestEl=root.getElementById('best'), clearsEl=root.getElementById('clears'), hint=root.getElementById('hint');
+  const over=root.getElementById('gameOver');
+  const N=10, colors=['#23884f','#287bb5','#d79b22','#8658b8','#d36b48','#299d9b'];
+  const shapes=[
+    [[0,0]],[[0,0],[0,1]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[1,1]],[[0,0],[0,1],[1,0],[1,1]],
+    [[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,0],[1,0],[2,0],[3,0]],
+    [[0,0],[0,1],[0,2],[0,3]],[[0,0],[0,1],[1,1],[1,2]],[[0,0],[1,0],[1,1],[2,1]],
+    [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],[[0,0],[1,0],[2,0],[2,1],[2,2]],
+    [[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]],[[0,0],[1,0],[2,0],[3,0],[4,0]],
+    [[0,0],[0,1],[0,2],[0,3],[0,4]],[[0,0],[1,0],[2,0],[1,1],[1,2]]
+  ];
+  let grid, hand, selected=-1, score=0, clears=0, ended=false, best=0;
+  try{best=Math.max(0,Number(localStorage.getItem('apesBlockBlastBest'))||0)}catch(_){}
+  bestEl.textContent=best;
+  const key=(r,c)=>r*N+c;
+  function makeBoard(){
+    boardEl.innerHTML='';
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+      const cell=document.createElement('button');cell.type='button';cell.className='cell';cell.dataset.r=r;cell.dataset.c=c;cell.setAttribute('role','gridcell');cell.setAttribute('aria-label','แถว '+(r+1)+' คอลัมน์ '+(c+1));cell.addEventListener('click',()=>place(r,c));boardEl.append(cell);
+    }
+  }
+  function randomPiece(){
+    const shape=shapes[Math.floor(Math.random()*shapes.length)];
+    return {cells:shape.map(p=>[p[0],p[1]]),color:colors[Math.floor(Math.random()*colors.length)]};
+  }
+  function deal(){hand=[randomPiece(),randomPiece(),randomPiece()];selected=-1;renderPieces();hint.textContent='เลือกบล็อกด้านล่าง แล้วแตะช่องบนกระดานเพื่อวาง';}
+  function fits(piece,r,c){
+    return piece.cells.every(([dr,dc])=>r+dr<N&&c+dc<N&&!grid[r+dr][c+dc]);
+  }
+  function renderBoard(){
+    [...boardEl.children].forEach(el=>{const r=+el.dataset.r,c=+el.dataset.c,v=grid[r][c];el.classList.toggle('filled',!!v);el.style.setProperty('--cell-color',v||'');});
+  }
+  function renderPieces(){
+    piecesEl.innerHTML='';
+    hand.forEach((p,i)=>{
+      const btn=document.createElement('button');btn.type='button';btn.className='piece';btn.disabled=!p||ended;btn.setAttribute('aria-pressed',String(selected===i));btn.setAttribute('aria-label',p?'เลือกบล็อก '+(i+1):'ใช้บล็อกแล้ว');
+      const box=document.createElement('span');box.className='piece-grid';
+      const maxR=p?Math.max(...p.cells.map(x=>x[0])):0,maxC=p?Math.max(...p.cells.map(x=>x[1])):0;
+      for(let r=0;r<4;r++)for(let c=0;c<4;c++){const sq=document.createElement('i');sq.className='piece-cell'+(p&&p.cells.some(x=>x[0]===r&&x[1]===c)?'':' empty');if(p&&p.cells.some(x=>x[0]===r&&x[1]===c))sq.style.setProperty('--piece-color',p.color);box.append(sq);}
+      btn.append(box);btn.addEventListener('click',()=>{if(!p||ended)return;selected=selected===i?-1:i;renderPieces();hint.textContent=selected<0?'ยกเลิกการเลือกแล้ว':'เลือกบล็อกแล้ว แตะตำแหน่งที่ต้องการบนกระดาน';});piecesEl.append(btn);
+    });
+  }
+  function updateStats(){scoreEl.textContent=score;clearsEl.textContent=clears;bestEl.textContent=best;}
+  function place(r,c){
+    if(ended||selected<0||!hand[selected]){hint.textContent='กรุณาเลือกบล็อกก่อน';return;}
+    const p=hand[selected];if(!fits(p,r,c)){hint.textContent='ตำแหน่งนี้วางไม่ได้ ลองเลือกช่องอื่น';return;}
+    p.cells.forEach(([dr,dc])=>grid[r+dr][c+dc]=p.color);
+    score+=p.cells.length*2;
+    const rows=[],cols=[];
+    for(let y=0;y<N;y++){if(grid[y].every(Boolean))rows.push(y);if(grid.every(row=>row[y]))cols.push(y);}
+    const total=rows.length+cols.length;
+    if(total){
+      const clearSet=new Set();rows.forEach(y=>{for(let x=0;x<N;x++)clearSet.add(key(y,x));});cols.forEach(x=>{for(let y=0;y<N;y++)clearSet.add(key(y,x));});
+      clearSet.forEach(k=>{const y=Math.floor(k/N),x=k%N;grid[y][x]=0;});
+      score+=total*10+Math.max(0,total-1)*total*5;clears+=total;hint.textContent='เยี่ยม! เคลียร์ได้ '+total+' แถว/คอลัมน์';
+    }else hint.textContent='วางสำเร็จ! เลือกบล็อกชิ้นต่อไป';
+    hand[selected]=null;selected=-1;
+    if(hand.every(x=>!x))deal();else renderPieces();
+    if(score>best){best=score;try{localStorage.setItem('apesBlockBlastBest',String(best))}catch(_){}}
+    renderBoard();updateStats();checkGameOver();
+  }
+  function checkGameOver(){
+    const remaining=hand.filter(Boolean);
+    if(remaining.length&&remaining.every(p=>!grid.some((row,r)=>row.some((_,c)=>fits(p,r,c))))){
+      ended=true;root.getElementById('finalScore').textContent=score;root.getElementById('finalBest').textContent=best;over.classList.add('show');renderPieces();root.getElementById('playAgain').focus();
+    }
+  }
+  function newGame(){grid=Array.from({length:N},()=>Array(N).fill(0));score=0;clears=0;ended=false;over.classList.remove('show');makeBoard();renderBoard();deal();updateStats();}
+  root.getElementById('newGame').addEventListener('click',newGame);
+  root.getElementById('playAgain').addEventListener('click',newGame);
+  root.getElementById('deselect').addEventListener('click',()=>{selected=-1;renderPieces();hint.textContent='ยกเลิกการเลือกแล้ว';});
+  newGame();
+})();
+</script>
+</body>
+</html>
