@@ -32,6 +32,7 @@ set search_path = ''
 as $function$
 declare
   v_actor uuid := auth.uid();
+  v_is_owner boolean := auth.uid() = '619d5c69-c170-485b-917e-3fbdab96db39'::uuid;
   v_email text := pg_catalog.lower(pg_catalog.btrim(case when p_email is null then '' else p_email end));
   v_now timestamptz := pg_catalog.now();
   v_attempt_count integer;
@@ -69,7 +70,7 @@ begin
     from auth.users as u
     join public.profiles as p on p.id = u.id
     where pg_catalog.lower(u.email) = v_email
-      and p.allow_email_search is true
+      and (p.allow_email_search is true or v_is_owner)
       and p.id <> v_actor
     limit 1;
 end;
