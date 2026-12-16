@@ -43,7 +43,7 @@ function installMessengerDock(){
  #apesMessengerDock iframe{display:block;flex:1 1 auto;width:100%;height:calc(100% - 44px);min-height:0;border:0;background:#fff}
  #apesMessengerRestore{position:fixed;right:16px;bottom:16px;z-index:9991;display:none;width:56px;height:56px;padding:0;align-items:center;justify-content:center;border:3px solid #fff;border-radius:50%;background:linear-gradient(145deg,#62efa4,#188f5a);color:#062315;font:800 20px Arial,sans-serif;box-shadow:0 5px 22px rgba(0,0,0,.28)}
  #apesMessengerRestore.is-visible{display:flex}
- @media(max-width:620px){#apesMessengerDock{right:12px;bottom:12px;width:calc(100vw - 24px);height:min(78dvh,720px);max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);border-radius:14px}#apesMessengerDock .apes-dock-bar{height:44px;flex-basis:44px;padding:0 9px;font-size:12px}#apesMessengerRestore{right:12px;bottom:14px;width:52px;height:52px}}
+ @media(max-width:620px){#apesMessengerDock{right:8px;bottom:8px;left:8px;top:auto;width:auto;height:calc(100dvh - 24px);height:calc(100svh - 24px);max-width:none;max-height:calc(100dvh - 24px);border-radius:14px 14px 10px 10px}#apesMessengerDock .apes-dock-bar{height:46px;flex-basis:46px;padding:0 10px;font-size:12px}#apesMessengerDock iframe{height:calc(100% - 46px)}#apesMessengerRestore{right:12px;bottom:14px;width:52px;height:52px}}
  `;
  document.head.appendChild(style);
  const dock=document.createElement("section");dock.id="apesMessengerDock";
