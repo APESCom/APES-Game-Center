@@ -108,3 +108,40 @@ body.messenger-page :where(button,input,textarea):focus-visible{outline:3px soli
 .apes-attachment-caption{margin:0;padding:0 2px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .apes-attachment-loading,.apes-attachment-error{font-size:12px;color:#68766d}.apes-attachment-error{color:#a33}
 @media(max-width:600px){.apes-message-attachment{max-width:78vw}.apes-message-attachment video{max-width:100%}.apes-attachment-image-link img{max-height:280px}.messenger-attachment-preview{font-size:11px}}
+
+
+/* DOCK INBOX: expand the actual message/friend list area, not just the outer frame. */
+html.messenger-dock body.messenger-page>.messenger-layout{
+  display:block!important;
+  height:100%!important;
+  min-height:0!important;
+}
+html.messenger-dock body.messenger-page .messenger-sidebar{
+  display:flex!important;
+  flex-direction:column!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+html.messenger-dock body.messenger-page .sidebar-heading,
+html.messenger-dock body.messenger-page .sidebar-actions,
+html.messenger-dock body.messenger-page .messenger-list-tabs{
+  flex:0 0 auto!important;
+}
+html.messenger-dock body.messenger-page .messenger-list-pane:not([hidden]){
+  display:flex!important;
+  flex:1 1 0!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+html.messenger-dock body.messenger-page .messenger-list-pane>.conversation-list{
+  display:block!important;
+  flex:1 1 auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+}
+html.messenger-dock body.messenger-page .messenger-sidebar-foot{flex:0 0 auto!important}
