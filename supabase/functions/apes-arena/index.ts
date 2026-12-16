@@ -160,6 +160,8 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "queue_status") {
+      const { error: cleanupError } = await admin.rpc("apes_arena_cleanup_expired");
+      if (cleanupError) throw cleanupError;
       const { data, error } = await admin.from("apes_arena_match_queue")
         .select("mode,status,room_id,queued_at,updated_at")
         .eq("user_id", user.id)
@@ -188,6 +190,8 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "get_room") {
+      const { error: cleanupError } = await admin.rpc("apes_arena_cleanup_expired");
+      if (cleanupError) throw cleanupError;
       const roomId = body.room_id;
       if (!isUuid(roomId)) return respond(req, { error: "invalid_room_id" }, 400);
       const { data: membership, error: memberError } = await admin.from("apes_arena_room_players")
