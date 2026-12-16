@@ -180,29 +180,36 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   }
   function moveDrag(ev){
     if(!activeDrag||ev.pointerId!==activeDrag.pointerId)return;
-    // Outside the board, keep the full-size piece above the fingertip.
-    activeDrag.ghost.style.left=ev.clientX+'px';activeDrag.ghost.style.top=(ev.clientY-88)+'px';
+    const ghost=activeDrag.ghost;
+    const boardRect=boardEl.getBoundingClientRect();
+    const boardStyle=getComputedStyle(boardEl);
+    const cellSize=boardEl.children[0].getBoundingClientRect().width;
+    const gap=parseFloat(boardStyle.columnGap)||0;
+    const step=cellSize+gap;
+    const padLeft=parseFloat(boardStyle.paddingLeft)||0;
+    const padTop=parseFloat(boardStyle.paddingTop)||0;
+    const gridLeft=boardRect.left+padLeft;
+    const gridTop=boardRect.top+padTop;
+    const ghostWidth=5*cellSize+4*gap;
+    const ghostHeight=ghostWidth;
+    // Keep the whole piece above the fingertip so the finger never covers it.
+    // The board position is calculated from the ghost's snapped top-left,
+    // not from the cell currently underneath the finger.
+    let desiredLeft=ev.clientX-ghostWidth/2;
+    let desiredTop=ev.clientY-ghostHeight-18;
+    if(desiredTop<4)desiredTop=4;
     const target=document.elementFromPoint(ev.clientX,ev.clientY);
-    const fingerCell=target&&target.closest?target.closest('.cell'):null;
-    if(fingerCell&&boardEl.contains(fingerCell)){
-      // The finger is used only to move/snap the ghost. Validation follows
-      // the ghost's snapped top-left board position, never the fingertip cell.
-      const snap=dragOrigin(hand[activeDrag.index],fingerCell);
-      if(snap.r>=0&&snap.c>=0&&snap.r<N&&snap.c<N){
-        const originCell=boardEl.children[key(snap.r,snap.c)],rect=originCell.getBoundingClientRect();
-        activeDrag.ghost.style.left=rect.left+'px';activeDrag.ghost.style.top=rect.top+'px';
-      }else{
-        activeDrag.ghost.style.left=ev.clientX+'px';activeDrag.ghost.style.top=(ev.clientY-88)+'px';
-      }
-      const ghostRect=activeDrag.ghost.getBoundingClientRect();
-      const boardRect=boardEl.getBoundingClientRect();
-      const cellSize=boardEl.children[0].getBoundingClientRect().width;
-      const gap=parseFloat(getComputedStyle(boardEl).columnGap)||0;
-      const col=Math.round((ghostRect.left-boardRect.left-parseFloat(getComputedStyle(boardEl).paddingLeft))/(cellSize+gap));
-      const row=Math.round((ghostRect.top-boardRect.top-parseFloat(getComputedStyle(boardEl).paddingTop))/(cellSize+gap));
+    const overBoard=target&&target.closest&&target.closest('.board')===boardEl;
+    if(overBoard){
+      const col=Math.round((desiredLeft-gridLeft)/step);
+      const row=Math.round((desiredTop-gridTop)/step);
+      ghost.style.left=(gridLeft+col*step)+'px';
+      ghost.style.top=(gridTop+row*step)+'px';
       activeDrag.origin={r:row,c:col};
       showPreview(row,col);
     }else{
+      ghost.style.left=desiredLeft+'px';
+      ghost.style.top=desiredTop+'px';
       activeDrag.origin=null;
       clearPreview();
     }
