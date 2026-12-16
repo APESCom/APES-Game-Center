@@ -9,7 +9,7 @@
     group_red_crown: "group_red", special_red: "group_red"
   };
   const ROLE_COLORS = {
-    promo_blue: "#45b8ff", web_owner: "#f5ce5c", web_executive: "#c9e3f4", web_auditor: "#e5ebf1",
+    promo_blue: "#45b8ff", web_owner: "#f5ce5c", web_executive: "#c9e3f4", web_auditor: "#c7cdd5", web_marketing: "#d62839", web_accounting: "#239b58", web_developer: "#25272d",
     group_owner: "#e9c45b", group_admin: "#8fc7ed", group_silver: "#e5ebf0", group_silver_manager: "#8fc7ed",
     group_red: "#ff7777", group_aso: "#ffffff", group_chorb: "#ffe16a",
     group_finance: "#ffe08a", group_kitchen: "#e8edf2", group_store: "#ffdf78",
@@ -25,6 +25,9 @@
     web_owner: { label: "เจ้าของเว็บ APES", short: "OWNER", cls: "owner", art: "crown" },
     web_executive: { label: "ผู้บริหารเว็บ APES", short: "EXECUTIVE", cls: "executive", art: "crown" },
     web_auditor: { label: "ผู้ควบคุม / ตรวจสอบ APES", short: "AUDIT", cls: "auditor", art: "crown" },
+    web_marketing: { label: "ฝ่ายขายและการตลาด APES", short: "MARKETING", cls: "marketing", art: "crown" },
+    web_accounting: { label: "ฝ่ายบัญชี APES · อ่านรายงานเท่านั้น", short: "ACCOUNTING", cls: "accounting", art: "crown" },
+    web_developer: { label: "ผู้พัฒนา APES · ตรวจสอบระบบเท่านั้น", short: "DEVELOPER", cls: "developer", art: "crown" },
     group_owner: { label: "ผู้สร้างกลุ่ม / ผู้ใหญ่บ้าน", short: "GROUP OWNER", cls: "group-owner", art: "crown" },
     group_admin: { label: "แอดมินกลุ่ม", short: "GROUP ADMIN", cls: "group-admin", art: "shield" },
     group_silver: { label: "ผู้ช่วยผู้นำกลุ่ม", short: "ผู้ช่วย", cls: "group-silver", art: "crown" },
@@ -90,6 +93,14 @@
       add("path", { d: "M7 23h18v3H7z", fill: "currentColor" });
       if (kind === "web_owner" || kind === "group_owner") {
         add("path", { d: "m16 12 3 3-3 4-3-4 3-3Z", fill: "#087b49", stroke: "#06492e", "stroke-width": ".8" });
+      } else if (kind === "web_auditor") {
+        add("path", { d: "m16 12 3.2 3.2-3.2 4-3.2-4 3.2-3.2Z", fill: "#17191d", stroke: "#050607", "stroke-width": ".8" });
+      } else if (kind === "web_marketing") {
+        add("path", { d: "m16 11 4 4-4 5-4-5 4-4Z", fill: "#ffe16a", stroke: "#9a6c08", "stroke-width": ".8" });
+      } else if (kind === "web_accounting") {
+        add("circle", { cx: "16", cy: "15", r: "3.2", fill: "#fff", stroke: "#d7e5dc", "stroke-width": ".8" });
+      } else if (kind === "web_developer") {
+        add("path", { d: "m16 11 4 4-4 5-4-5 4-4Z", fill: "#f4d34f", stroke: "#8e7416", "stroke-width": ".8" });
       } else if (kind === "group_silver") {
         add("path", { d: "m16 11 4 4-4 5-4-5 4-4Z", fill: "#e7edf2", stroke: "#8795a1", "stroke-width": ".8" });
         add("path", { d: "m16 12 2 3-2 3v-6Z", fill: "#ffffff" });
@@ -241,7 +252,7 @@
     ]);
     if (web.error) console.warn("APES web insignias:", web.error);
     else {
-      const priority = { web_owner: 3, web_auditor: 2, web_executive: 1, executive: 1 };
+      const priority = { web_owner: 6, web_auditor: 5, web_marketing: 4, web_accounting: 3, web_developer: 2, web_executive: 1, executive: 1 };
       (web.data || []).forEach(row => {
         const current = result.web.get(row.user_id);
         if (!current || (priority[row.role_key] || 0) > (priority[current] || 0)) result.web.set(row.user_id, row.role_key);
