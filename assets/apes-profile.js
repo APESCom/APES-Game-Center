@@ -234,7 +234,7 @@
   }
   async function getProfile(userId) {
     const { data, error } = await client.from("profiles")
-      .select("id,username,display_name,avatar_url,cover_url,created_at,display_name_changed_at,occupation_key,occupation_label")
+      .select("id,username,display_name,avatar_url,cover_url,created_at,display_name_changed_at,occupation_key,occupation_label,allow_email_search")
       .eq("id", userId).maybeSingle();
     if (error) throw error;
     return data;
@@ -749,6 +749,14 @@
       panel.replaceChildren();
       const form = el("div","apes-contact-bulk-form");
       const controls = new Map();
+      const emailSearchToggle = el("label","apes-email-search-toggle");
+      const emailSearchCheckbox = document.createElement("input");
+      emailSearchCheckbox.type = "checkbox";
+      emailSearchCheckbox.checked = currentProfile?.allow_email_search === true;
+      const emailSearchCopy = el("span","", "อนุญาตให้สมาชิกค้นหาบัญชีของฉันด้วยอีเมล");
+      emailSearchCopy.append(el("small","", "เปิดเฉพาะเมื่อยินยอมให้ค้นหาด้วยอีเมลแบบตรงตัวเท่านั้น"));
+      emailSearchToggle.append(emailSearchCheckbox,emailSearchCopy);
+      form.append(emailSearchToggle);
       contactTypes.forEach(type => {
         const item = byType.get(type.key);
         const row = el("div","apes-contact-edit-row");
@@ -806,8 +814,12 @@
         save.disabled = true;
         save.textContent = "กำลังบันทึก...";
         try {
-          const {data,error} = await client.rpc("save_my_profile_contacts",{p_contacts:contactsToSave});
+          const {data,error} = await client.rpc("save_my_profile_contacts_and_search",{
+            p_contacts:contactsToSave,
+            p_allow_email_search:emailSearchCheckbox.checked
+          });
           if (error) throw error;
+          currentProfile = { ...(currentProfile || {}), allow_email_search: emailSearchCheckbox.checked };
           await refreshOwnContacts();
           panel.hidden = true;
           notify("บันทึกข้อมูลติดต่อเรียบร้อยแล้ว");
@@ -880,22 +892,72 @@
   async function searchMembers() {
     const input = $("profileMemberSearch");
     const results = $("profileSearchResults");
-    const term = (input?.value || "").trim().replace(/[%_,()]/g," ").slice(0,60);
-    if (!term) { results.replaceChildren(); return; }
-    results.replaceChildren(el("p","apes-loading","กำลังค้นหาสมาชิก..."));
-    const { data, error } = await client.from("profiles")
-      .select("id,display_name,avatar_url,username,occupation_key,occupation_label")
-      .ilike("display_name","%" + term + "%").limit(12);
-    if (error) { results.replaceChildren(el("p","apes-contact-empty","ค้นหาไม่สำเร็จ: " + error.message)); return; }
+    const rawTerm = (input?.value || "").trim().slice(0,254);
+    if (!rawTerm) { results.replaceChildren(); return; }
+    if (!currentUser?.id) {
+      results.replaceChildren(el("p","apes-contact-empty","กรุณาเข้าสู่ระบบก่อนค้นหาสมาชิก"));
+      return;
+    }
+
+    const emailSearch = rawTerm.includes("@");
+    results.replaceChildren(el("p","apes-loading",emailSearch ? "กำลังตรวจสอบอีเมล..." : "กำลังค้นหาสมาชิก..."));
+
+    let matches = [];
+    try {
+      if (emailSearch) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawTerm)) {
+          results.replaceChildren(el("p","apes-contact-empty","รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง"));
+          return;
+        }
+        const { data, error } = await client.rpc("apes_search_member_by_email", {
+          p_email: rawTerm.toLowerCase()
+        });
+        if (error) {
+          const rateLimited = String(error.message || "").includes("search_rate_limit_exceeded");
+          results.replaceChildren(el("p","apes-contact-empty",
+            rateLimited ? "ค้นหาด้วยอีเมลได้ไม่เกิน 20 ครั้งต่อชั่วโมง กรุณาลองใหม่ภายหลัง" :
+              "ค้นหาอีเมลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"));
+          return;
+        }
+        matches = data || [];
+      } else {
+        const nameTerm = rawTerm.replace(/[%*_,()]/g," ").trim().slice(0,60);
+        if (!nameTerm) { results.replaceChildren(); return; }
+        const { data, error } = await client.from("profiles")
+          .select("id,display_name,avatar_url,username,occupation_key,occupation_label")
+          .or("display_name.ilike.%" + nameTerm + "%,username.ilike.%" + nameTerm + "%")
+          .limit(12);
+        if (error) throw error;
+        matches = data || [];
+      }
+    } catch (error) {
+      console.error("APES member search:", error);
+      results.replaceChildren(el("p","apes-contact-empty","ค้นหาสมาชิกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"));
+      return;
+    }
+
     results.replaceChildren();
-    const matches = (data || []).filter(p => p.id !== currentUser?.id);
-    if (!matches.length) { results.append(el("p","apes-contact-empty","ไม่พบสมาชิกที่ตรงกับคำค้น")); return; }
-    matches.forEach(p => {
+    matches = matches.filter(member => member.id !== currentUser.id);
+    if (!matches.length) {
+      results.append(el("p","apes-contact-empty",
+        emailSearch ? "ไม่พบสมาชิกที่เปิดอนุญาตให้ค้นหาด้วยอีเมลนี้" : "ไม่พบสมาชิกที่ตรงกับคำค้น"));
+      return;
+    }
+
+    matches.forEach(member => {
       const row = el("button","apes-search-member");
-      row.type = "button"; row.dataset.userId = p.id;
-      const memberAvatar = avatar(p.avatar_url,p.display_name);
-      window.apesDecorateCareerAvatar?.(memberAvatar, p);
-      row.append(memberAvatar,el("span","",p.display_name || "สมาชิก APES"));
+      row.type = "button";
+      row.dataset.userId = member.id;
+      row.setAttribute("aria-label","เปิดโปรไฟล์ " + (member.display_name || "สมาชิก APES"));
+      const memberAvatar = avatar(member.avatar_url,member.display_name);
+      window.apesDecorateCareerAvatar?.(memberAvatar,member);
+      const info = el("span","apes-search-member-info");
+      info.append(
+        el("strong","",member.display_name || "สมาชิก APES"),
+        el("small","",member.username ? "@" + member.username : "เปิดโปรไฟล์เพื่อเพิ่มเพื่อน")
+      );
+      row.append(memberAvatar,info,el("span","apes-search-member-action","ดูโปรไฟล์ ›"));
+      row.addEventListener("click",() => openProfile(member.id));
       results.append(row);
     });
   }
@@ -992,7 +1054,7 @@
       currentUser.user_metadata?.full_name || currentUser.email?.split("@")[0] || "สมาชิก APES";
     const avatarUrl = profile?.avatar_url || currentUser.user_metadata?.avatar_url || "";
     const coverUrl = profile?.cover_url || currentUser.user_metadata?.cover_url || "";
-    currentProfile = { id:currentUser.id,display_name:name,avatar_url:avatarUrl,cover_url:coverUrl };
+    currentProfile = { id:currentUser.id,display_name:name,avatar_url:avatarUrl,cover_url:coverUrl,allow_email_search:profile?.allow_email_search === true };
     if (profile && (profile.avatar_url !== avatarUrl || profile.cover_url !== coverUrl)) {
       const { error:updateError } = await client.from("profiles")
         .update({avatar_url:avatarUrl || null,cover_url:coverUrl || null}).eq("id",currentUser.id);
