@@ -209,10 +209,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   }
   function endDrag(ev){
     if(!activeDrag||ev.pointerId!==activeDrag.pointerId)return;
-    const d=activeDrag;activeDrag=null;d.ghost.remove();d.button.classList.remove('dragging');
-    // Process the final pointer position, then commit exactly the origin
-    // currently occupied by the snapped ghost (not the finger's cell).
+    // Process the final pointer position before ending the drag.
     moveDrag(ev);
+    const d=activeDrag;activeDrag=null;d.ghost.remove();d.button.classList.remove('dragging');
+    // Commit exactly the origin occupied by the snapped ghost, not the fingertip cell.
     const origin=d.origin;
     suppressPieceClick=true;
     if(origin){place(origin.r,origin.c);}
