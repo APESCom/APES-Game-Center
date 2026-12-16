@@ -582,6 +582,34 @@ body.apes-one-home .page-grid .right-rail #apesInstallDismiss{
 }
 
 
+/* The APES install prompt now lives inside the Creator Community banner.
+   Keep both install-card actions on the APES yellow palette after that move. */
+body.apes-one-home .page-grid .main-column .creator-recruit-banner #apesInstallButton,
+body.apes-one-home .page-grid .main-column .creator-recruit-banner #apesInstallDismiss{
+  background:#F7CC05!important;
+  background-image:none!important;
+  border:1px solid #D4AE00!important;
+  color:#2B2107!important;
+  box-shadow:0 2px 5px rgba(107,82,20,.12)!important;
+}
+body.apes-one-home .page-grid .main-column .creator-recruit-banner #apesInstallButton:hover:not(:disabled),
+body.apes-one-home .page-grid .main-column .creator-recruit-banner #apesInstallDismiss:hover:not(:disabled),
+body.apes-one-home .page-grid .main-column .creator-recruit-banner #apesInstallButton:focus-visible,
+body.apes-one-home .page-grid .main-column .creator-recruit-banner #apesInstallDismiss:focus-visible{
+  background:#E7BD05!important;
+  border-color:#C7A600!important;
+  color:#2B2107!important;
+}
+body.apes-one-home .page-grid .main-column .creator-recruit-banner #apesInstallButton:active:not(:disabled),
+body.apes-one-home .page-grid .main-column .creator-recruit-banner #apesInstallDismiss:active:not(:disabled){
+  background:#DDB400!important;
+  border-color:#BFA000!important;
+}
+body.apes-one-home .page-grid .main-column .creator-recruit-banner #apesInstallButton:disabled{
+  opacity:.6;
+  cursor:wait;
+}
+
 /* Yellow backgrounds for every icon tile and symbol badge in the right rail. */
 body.apes-one-home .page-grid .right-rail .quick-icon,
 body.apes-one-home .page-grid .right-rail .right-title>span,
