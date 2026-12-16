@@ -257,7 +257,14 @@ h1 em{font-style:normal;color:var(--mint)}
     }
     const user = data.session.user;
     $("memberLabel").textContent = user.user_metadata?.display_name || user.email?.split("@")[0] || "สมาชิก APES";
-    notice("เลือกโหมดการแข่งขันเพื่อเริ่มเล่น");
+    const inviteCode = new URLSearchParams(location.search).get("join") || "";
+    if (/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/i.test(inviteCode)) {
+      $("roomCode").value = inviteCode.toUpperCase();
+      notice("ได้รับคำเชิญเข้าห้องท้าดวล กำลังเข้าร่วม…");
+      window.setTimeout(() => $("joinDuel").click(), 450);
+    } else {
+      notice("เลือกโหมดการแข่งขันเพื่อเริ่มเล่น");
+    }
   }).catch(() => notice("ตรวจสอบบัญชีไม่สำเร็จ กรุณาเข้าสู่ระบบอีกครั้ง", true));
   window.addEventListener("pagehide", () => {
     if (queueMode) api("cancel_queue").catch(() => {});
