@@ -109,7 +109,7 @@
  .bar{height:4px;margin-top:4px}
  .hint{display:none}
  .status{top:88px;max-width:90%;padding:6px 10px;font-size:9px;line-height:1.4}
- .joystick.left,.joystick.right{width:184px;height:184px;border-width:2px}.joystick.left .stick,.joystick.right .stick{width:84px;height:84px}
+ .joystick.left,.joystick.right{width:184px;height:184px;border-width:2px}.joystick.left .stick,.joystick.right .stick{width:120px;height:120px}
  .joylabel{top:-22px}
 }
 @media(max-width:380px){
@@ -767,7 +767,7 @@ function setupJoy(id,onMove){
   const responseCurve=id==='moveJoy'?1:.72;
   const baseMagnitude=raw<=DEAD_ZONE?0:Math.pow((raw-DEAD_ZONE)/(1-DEAD_ZONE),responseCurve);
   // MOVE uses a linear response at 0.83x; AIM remains at 2x.
-  const sensitivity=id==='moveJoy'?.83:2;
+  const sensitivity=id==='moveJoy'?.9:2;
   const magnitude=clamp(baseMagnitude*sensitivity,0,1);
   const nx=distance>.001?(dx/distance)*magnitude:0,ny=distance>.001?(dy/distance)*magnitude:0;
   knob.style.left='calc(50% + '+x+'px)';knob.style.top='calc(50% + '+y+'px)';
