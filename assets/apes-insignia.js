@@ -57,15 +57,17 @@
     group_welfare: "group-welfare",
     group_activity: "group-activity",
     group_aso: "group-aso",
-    group_chorb: "group-chorb"
+    group_chorb: "group-chorb",
+    group_kitchen: "group-kitchen-key",
+    group_store: "group-store-key"
   });
   function svgFor(kind) {
     const symbolId = VECTOR_SYMBOLS[kind];
     const svg = document.createElementNS(SVG_NS, "svg");
-    svg.setAttribute("viewBox", symbolId ? "0 0 128 96" : kind === "promo_crown" ? "0 0 96 64" : "0 0 32 28");
+    svg.setAttribute("viewBox", symbolId ? "0 0 128 96" : (kind === "promo_crown" || kind.startsWith("web_")) ? "0 0 96 64" : "0 0 32 28");
     if (symbolId) {
       const use = document.createElementNS(SVG_NS, "use");
-      const href = "assets/special-group-insignia.svg?v=1#" + symbolId;
+      const href = "assets/special-group-insignia.svg?v=2#" + symbolId;
       use.setAttribute("href", href);
       use.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", href);
       svg.append(use);
@@ -96,6 +98,30 @@
       add("circle", { cx: "48", cy: "23", r: "3.3", fill: "#f2fbff", stroke: "#075b96", "stroke-width": "1.5" });
       add("circle", { cx: "63", cy: "5", r: "3.3", fill: "#f2fbff", stroke: "#075b96", "stroke-width": "1.5" });
       add("circle", { cx: "88", cy: "13", r: "3.3", fill: "#f2fbff", stroke: "#075b96", "stroke-width": "1.5" });
+    } else if (kind.startsWith("web_")) {
+      // All APES website-role crowns share the approved owner-crown silhouette.
+      // Colors and gemstones communicate each role without changing permissions.
+      const crownPalettes = {
+        web_owner: { base: "#f3c64f", shadow: "#8a5b12", edge: "#80500d", highlight: "#fff0a6", band: "#d9971d", gem: "#168bea", gemEdge: "#07529a", bead: "#fff1a6" },
+        web_executive: { base: "#c9e3f4", shadow: "#526a7b", edge: "#657f92", highlight: "#ffffff", band: "#8fa8b9", gem: "#8be3ff", gemEdge: "#337b9b", bead: "#f4fbff" },
+        web_auditor: { base: "#c7cdd5", shadow: "#414a56", edge: "#202832", highlight: "#ffffff", band: "#7d8793", gem: "#17191d", gemEdge: "#050607", bead: "#ffffff" },
+        web_marketing: { base: "#d62839", shadow: "#580b18", edge: "#780e1d", highlight: "#ffd0d6", band: "#9e1425", gem: "#ffe16a", gemEdge: "#9a6c08", bead: "#ffe6a0" },
+        web_accounting: { base: "#239b58", shadow: "#07542d", edge: "#064b29", highlight: "#bdffd1", band: "#117541", gem: "#ffffff", gemEdge: "#c8d8ce", bead: "#e6ffef" },
+        web_developer: { base: "#25272d", shadow: "#030407", edge: "#05070b", highlight: "#d7dee8", band: "#080a10", gem: "#f4d34f", gemEdge: "#8e7416", bead: "#dce3eb" }
+      };
+      const p = crownPalettes[kind] || crownPalettes.web_owner;
+      add("path", { d: "M8 15 L25 29 L33 7 L48 25 L63 7 L71 29 L88 15 L80 48 Q48 57 16 48 Z", fill: p.shadow, opacity: ".8", transform: "translate(0 3)" });
+      add("path", { d: "M8 13 L25 27 L33 5 L48 23 L63 5 L71 27 L88 13 L80 46 Q48 55 16 46 Z", fill: p.base, stroke: p.edge, "stroke-width": "2.8", "stroke-linejoin": "round" });
+      add("path", { d: "M13 18 L25 28 L32 10 M83 18 L71 28 L64 10 M48 25 L48 43", fill: "none", stroke: p.highlight, "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" });
+      add("path", { d: "M16 39 Q48 47 80 39 L78 51 Q48 59 18 51 Z", fill: p.band, stroke: p.edge, "stroke-width": "2.4", "stroke-linejoin": "round" });
+      add("path", { d: "M20 42 Q48 49 76 42", fill: "none", stroke: p.highlight, "stroke-width": "1.5", "stroke-linecap": "round" });
+      add("path", { d: "M48 29 L55 37 L48 45 L41 37 Z", fill: p.gem, stroke: p.gemEdge, "stroke-width": "1.8" });
+      add("path", { d: "M48 31 L52 37 L48 42 Z", fill: p.highlight, opacity: ".9" });
+      add("circle", { cx: "8", cy: "13", r: "3.3", fill: p.bead, stroke: p.edge, "stroke-width": "1.5" });
+      add("circle", { cx: "33", cy: "5", r: "3.3", fill: p.bead, stroke: p.edge, "stroke-width": "1.5" });
+      add("circle", { cx: "48", cy: "23", r: "3.3", fill: p.bead, stroke: p.edge, "stroke-width": "1.5" });
+      add("circle", { cx: "63", cy: "5", r: "3.3", fill: p.bead, stroke: p.edge, "stroke-width": "1.5" });
+      add("circle", { cx: "88", cy: "13", r: "3.3", fill: p.bead, stroke: p.edge, "stroke-width": "1.5" });
     } else if (kind === "trophy") {
       add("path", { d: "M9 3h14v5c0 5-3 8-7 8s-7-3-7-8V3Z", fill: "currentColor", stroke: "currentColor", "stroke-width": "1.2" });
       add("path", { d: "M9 5H4v3c0 4 2 6 6 6M23 5h5v3c0 4-2 6-6 6", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" });
