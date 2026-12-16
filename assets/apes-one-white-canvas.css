@@ -119,23 +119,31 @@ body.apes-one-home .page-grid .game-kicker{
   color:#147344!important;
 }
 body.apes-one-home .page-grid .ad-label{color:#2B2107!important}
+/* Creator Community CTA follows the APES yellow-and-white homepage palette. */
 body.apes-one-home .page-grid .creator-recruit-button{
   display:inline-flex;
   align-items:center;
   gap:10px;
   padding:11px 17px;
-  border:1px solid #0e7840!important;
+  border:1px solid #D4AE00!important;
   border-radius:11px;
-  background:#0e7840!important;
-  color:#fff!important;
+  background:#F7CC05!important;
+  background-image:none!important;
+  color:#2B2107!important;
   text-decoration:none;
   font-weight:900;
-  box-shadow:none!important;
+  box-shadow:0 2px 5px rgba(107,82,20,.12)!important;
 }
-body.apes-one-home .page-grid .creator-recruit-button:hover{
-  background:#159653!important;
-  border-color:#159653!important;
-  color:#fff!important;
+body.apes-one-home .page-grid .creator-recruit-button:hover,
+body.apes-one-home .page-grid .creator-recruit-button:focus-visible{
+  background:#E7BD05!important;
+  border-color:#C7A600!important;
+  color:#2B2107!important;
+}
+body.apes-one-home .page-grid .creator-recruit-button:active{
+  background:#DDB400!important;
+  border-color:#BFA000!important;
+  color:#2B2107!important;
 }
 @media(max-width:600px){
   body.apes-one-home .page-grid .creator-recruit-banner{
