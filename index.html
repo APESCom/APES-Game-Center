@@ -26,7 +26,7 @@
 #apesInstallHelpClose{margin-top:16px;padding:10px 16px;border:0;border-radius:9px;background:#8cffad;color:#052d17;font-weight:800}
 @media(max-width:560px){.apes-install-card{align-items:flex-start;flex-direction:column}.apes-install-actions{width:100%}#apesInstallButton{flex:1}.apes-install-icon{width:42px;height:42px;flex-basis:42px}}
 </style>
-<link rel="stylesheet" href="assets/apes-social.css?v=209">
+<link rel="stylesheet" href="assets/apes-social.css?v=210">
 <link rel="stylesheet" href="assets/apes-insignia.css?v=15">
 <link rel="stylesheet" href="assets/apes-community.css?v=45">
 <link rel="stylesheet" href="assets/apes-notifications.css?v=2">
@@ -91,7 +91,8 @@
       <button id="profileSecurityButton" class="apes-security-open-button" type="button"><span>🔐 ความปลอดภัยบัญชี</span><span>ตั้งค่า ↗</span></button>
       <section class="apes-profile-search">
         <label for="profileMemberSearch">ค้นหาสมาชิก APES</label>
-        <div><input id="profileMemberSearch" type="search" maxlength="60" placeholder="พิมพ์ชื่อสมาชิก..."><button id="profileMemberSearchButton" type="button">ค้นหา</button></div>
+        <div><input id="profileMemberSearch" type="search" maxlength="254" placeholder="ชื่อสมาชิก / @ชื่อผู้ใช้ / อีเมล"><button id="profileMemberSearchButton" type="button">ค้นหา</button></div>
+        <small class="apes-profile-search-hint">ค้นหาอีเมลได้เมื่อเจ้าของบัญชีเปิดอนุญาตไว้ และต้องตรงกับอีเมลเต็ม</small>
         <div id="profileSearchResults" class="apes-profile-search-results" aria-live="polite"></div>
       </section>
       <div id="apesWebAdminButtonSlot" class="apes-web-admin-slot"></div>
@@ -322,7 +323,7 @@
 <script src="assets/apes-crown-wardrobe.js?v=16"></script>
 <script src="assets/apes-web-role-workspace.js?v=2"></script>
 <script src="assets/apes-youtube-preview.js?v=1"></script>
-<script src="assets/apes-profile.js?v=29"></script>
+<script src="assets/apes-profile.js?v=30"></script>
 <script src="assets/apes-account-security.js?v=1"></script>
 <script src="assets/apes-post-interactions.js?v=8"></script>
 <script src="assets/apes-feed.js?v=23"></script>
