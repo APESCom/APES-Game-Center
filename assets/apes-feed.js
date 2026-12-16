@@ -337,7 +337,7 @@
     window.apesInsignia?.appendBadges(authorName, authorBadges, p);
     copy.append(node("small","",new Intl.DateTimeFormat("th-TH",{dateStyle:"medium",timeStyle:"short"}).format(new Date(post.created_at))));
     if(post.source_realm==="hidden_realm") {
-      const origin=node("span","apes-post-origin-badge","✦ แดนลับแล");
+      const origin=node("span","apes-post-origin-badge","✦ โพสต์จากแดนลับแล");
       origin.setAttribute("aria-label","โพสต์จากแดนลับแล");
       Object.assign(origin.style,{display:"inline-flex",alignItems:"center",width:"fit-content",marginTop:"5px",padding:"3px 9px",border:"1px solid #c99b42",borderRadius:"999px",background:"linear-gradient(135deg,#fff0bd,#e2b653)",color:"#392407",fontSize:"10px",fontWeight:"900",lineHeight:"1.35",letterSpacing:".2px"});
       copy.append(origin);
