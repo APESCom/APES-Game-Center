@@ -218,7 +218,7 @@ async function openWebAdminManager(){
   const client=clientForPreferences();
   if(!client?.auth?.getUser||!client?.from){return;}
   ensureAdminStyles();ensureAdminDialog();
-  adminDialog.showModal();
+  if(!adminDialog.open)adminDialog.showModal();
   const list=adminDialog.querySelector(".apes-web-admin-list");
   list.replaceChildren();
   adminStatus.textContent="กำลังโหลดรายชื่อเพื่อน…";
@@ -312,5 +312,5 @@ window.apesCrownWardrobe={
   htmlStatusBadgeForUser,
   zone:ZONE
 };
-if(ZONE==="sticker-shop"||ZONE==="hidden-realm"){const client=window.apesStickerMarketClient||window.apesSupabaseClient;if(client?.auth?.getSession){client.auth.getSession().then(({data,error})=>{if(!error)activate(data?.session?.user?.id);}).catch(()=>{});client.auth.onAuthStateChange?.((_event,session)=>activate(session?.user?.id));}}
+const authClient=ZONE==="sticker-shop"?(window.apesStickerMarketClient||window.apesSupabaseClient):window.apesSupabaseClient;if(authClient?.auth?.getSession){authClient.auth.getSession().then(({data,error})=>{if(!error)activate(data?.session?.user?.id);}).catch(()=>{});authClient.auth.onAuthStateChange?.((_event,session)=>activate(session?.user?.id));}
 })();
