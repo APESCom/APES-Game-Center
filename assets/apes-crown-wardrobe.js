@@ -323,9 +323,42 @@ function ensureAdminButton(){
   if(adminButton.parentElement!==slot)slot.append(adminButton);
 }
 
+function ensureOwnerCenterLink(){
+  // The Owner Center shortcut belongs only to the APES ONE profile card.
+  if(ZONE!=="apes-one")return;
+  const slot=document.getElementById("apesWebAdminButtonSlot");
+  if(!slot)return;
+  let link=slot.querySelector(".apes-owner-center-link");
+  if(!link){
+    link=el("a","outline-link apes-owner-center-link","🏛️ OWNER CENTER");
+    link.href="owner.html";
+    link.setAttribute("aria-label","เปิดศูนย์จัดการเจ้าของระบบ");
+    link.append(el("span","","↗"));
+  }
+  const linkStyles={
+    display:"flex",width:"100%","box-sizing":"border-box",
+    "align-items":"center","justify-content":"space-between",
+    margin:"8px 0 0",padding:"10px 12px",
+    border:"1px solid #D4AE00","border-radius":"10px",
+    background:"#F7CC05",color:"#2B2107",
+    "font-size":"11px","font-weight":"800",
+    "font-family":"inherit","line-height":"normal",
+    "text-align":"left","text-decoration":"none"
+  };
+  Object.entries(linkStyles).forEach(([property,value])=>
+    link.style.setProperty(property,value,"important")
+  );
+  const arrow=link.querySelector("span");
+  if(arrow){
+    arrow.style.setProperty("margin-left","auto","important");
+    arrow.style.setProperty("padding-left","10px","important");
+  }
+  if(link.parentElement!==slot)slot.append(link);
+}
+
 function activate(userId){
   if(String(userId||"")!==OWNER_ID)return;
-  injectStyles();ensureDialog();ensureSwitcher();ensureAdminButton();
+  injectStyles();ensureDialog();ensureSwitcher();ensureAdminButton();ensureOwnerCenterLink();
   decorateAvatar(document.getElementById("profileAvatar"),userId);
   decorateAvatar(document.getElementById("topAvatar"),userId);
   refresh();
