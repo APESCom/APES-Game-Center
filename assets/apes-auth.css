@@ -118,7 +118,6 @@ dialog::backdrop{background:rgba(43,33,7,.48);backdrop-filter:blur(5px)}
 .confirm-row input{accent-color:#7A6200}
 .register-form .field small,.career-field small{color:var(--auth-muted);font-size:10px;line-height:1.5}
 .career-field label span{color:var(--auth-muted);font-size:10px;font-weight:600}
-.register-form .career-field small{color:var(--auth-muted);font-size:10px;line-height:1.5}
 .register-form .field label{color:var(--auth-ink)}
 .register-form .field small{display:block;min-height:1.5em}
 .register-form .field input,.register-form .field textarea,.register-form .career-field select{background:#F3EFDF;color:#2B2107}
