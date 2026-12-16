@@ -90,7 +90,7 @@ Deno.serve(async (req: Request) => {
 
     const ownerOnly = new Set([
       "dashboard", "update_game_rule", "save_reward", "toggle_reward",
-      "save_package", "set_admin_role", "find_member",
+      "save_package", "set_admin_role", "find_member", "new_member_registrations",
     ]);
     if (ownerOnly.has(body.action) && adminRow?.admin_role !== "owner") {
       return jsonResponse({ error: "owner_access_required" }, 403);
@@ -325,6 +325,31 @@ Deno.serve(async (req: Request) => {
         decision, admin_note: adminNote,
       });
       return jsonResponse({ ok: true, report: data });
+    }
+
+    if (body.action === "new_member_registrations") {
+      const page = integer(body.page ?? 0, 0, 100000);
+      const limit = integer(body.limit ?? 50, 1, 50);
+      if (page === null || limit === null) return jsonResponse({ error: "member_list_invalid_page" }, 400);
+      const offset = page * limit;
+      if (!Number.isSafeInteger(offset) || offset > 5000000) return jsonResponse({ error: "member_list_invalid_page" }, 400);
+      const { data, error, count } = await admin.from("profiles")
+        .select("id,display_name,username,created_at", { count: "exact" })
+        .order("created_at", { ascending: false }).range(offset, offset + limit - 1);
+      if (error) throw error;
+      const totalCount = count || 0;
+      await audit("new_member_registration_list_viewed", "member_directory", null, {
+        page, page_size: limit, returned: (data || []).length,
+      });
+      return jsonResponse({
+        ok: true,
+        members: (data || []).map((row) => ({
+          id: row.id, display_name: row.display_name || null,
+          username: row.username || null, created_at: row.created_at,
+        })),
+        page, page_size: limit, total_count: totalCount,
+        total_pages: Math.max(1, Math.ceil(totalCount / limit)),
+      });
     }
 
     if (body.action === "dashboard") {
