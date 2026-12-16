@@ -6,7 +6,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSe
 window.apesSupabaseClient=db;
 const APES_OWNER_USER_ID="619d5c69-c170-485b-917e-3fbdab96db39";
 const $=id=>document.getElementById(id);
-const state={user:null,friends:[],conversations:[],selected:null,messages:[],reactions:new Map(),profiles:new Map(),members:new Map(),insignias:{web:new Map(),trophies:new Map()},channel:null,replyTo:null,contextMessageId:null,toastTimer:null,messagePressTimer:null,messagePressPoint:null,longPressOpened:false,composerPopup:null,stickerItems:[]};
+const state={user:null,friends:[],conversations:[],selected:null,messages:[],reactions:new Map(),profiles:new Map(),members:new Map(),insignias:{web:new Map(),trophies:new Map()},channel:null,replyTo:null,contextMessageId:null,toastTimer:null,messagePressTimer:null,messagePressPoint:null,longPressOpened:false,composerPopup:null,stickerItems:[],selectedFile:null};
 const toast=message=>{const n=$("messengerToast");n.textContent=message;n.classList.add("show");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>n.classList.remove("show"),2600)};
 const initials=name=>(String(name||"A").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("")||"A").toUpperCase();
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -260,6 +260,7 @@ async function openConversation(id){
  $("messageForm").classList.toggle("composer-request-waiting",isPending&&!isIncoming);
  $("messageInput").disabled=isIncoming||(isPending&&state.requesterHasSent);
  $("sendMessageButton").disabled=isIncoming||(isPending&&state.requesterHasSent);
+ $("attachmentButton").disabled=isIncoming||(isPending&&state.requesterHasSent);
  if(isIncoming)$("messageInput").placeholder="ยอมรับคำขอก่อนจึงจะตอบกลับได้";
  else if(isPending)$("messageInput").placeholder="ส่งข้อความแรกเพื่อเริ่มคำขอ";
  else $("messageInput").placeholder="พิมพ์ข้อความ...";
@@ -272,9 +273,9 @@ async function openConversation(id){
  }
  clearReply();await loadMessages(id);
  state.requesterHasSent=state.messages.some(m=>m.sender_id===state.user.id);
- if(isPending&&state.requesterHasSent){$("messageInput").disabled=true;$("sendMessageButton").disabled=true;$("messageInput").placeholder="ส่งคำขอแล้ว รอผู้รับตอบรับ";}
+ if(isPending&&state.requesterHasSent){$("messageInput").disabled=true;$("sendMessageButton").disabled=true;$("attachmentButton").disabled=true;$("messageInput").placeholder="ส่งคำขอแล้ว รอผู้รับตอบรับ";}
  if(!isIncoming&&c.request_status!=="declined"){
-  $("messageForm").hidden=false;$("messageInput").disabled=isPending&&state.requesterHasSent;$("sendMessageButton").disabled=isPending&&state.requesterHasSent;
+  $("messageForm").hidden=false;$("messageInput").disabled=isPending&&state.requesterHasSent;$("sendMessageButton").disabled=isPending&&state.requesterHasSent;$("attachmentButton").disabled=isPending&&state.requesterHasSent;
   requestAnimationFrame(()=>{$("messageInput").focus({preventScroll:true});$("messageList").scrollTop=$("messageList").scrollHeight;});
  }
  await markRead(id);renderConversations();renderMessageRequests();subscribeMessages(id);
@@ -314,6 +315,7 @@ function messagePreviewText(message){
  if(!message)return "";
  if(message.deleted_at)return "ข้อความนี้ถูกลบแล้ว";
  if(/^\[\[APES_STICKER:[0-9a-f-]{36}\]\]$/i.test(String(message.body||"")))return "สติกเกอร์";
+ const attachment=parseAttachmentBody(message.body);if(attachment)return "📎 "+attachment.name;
  return String(message.body||"").slice(0,110);
 }
 function jumpToMessage(messageId){
@@ -333,7 +335,8 @@ function renderMessages(){
  $("messageList").innerHTML=state.messages.map(m=>{
   const mine=m.sender_id===state.user.id,p=profile(m.sender_id),reply=state.messages.find(x=>x.id===m.reply_to_id),deleted=!!m.deleted_at;
   const stickerMatch=!deleted&&String(m.body||"").match(/^\[\[APES_STICKER:([0-9a-f-]{36})\]\]$/i);
-  const body=deleted?'<span class="message-deleted">ข้อความนี้ถูกลบแล้ว</span>':stickerMatch?'<span class="apes-sticker-message-loading">กำลังโหลดสติกเกอร์…</span>':esc(m.body);
+  const attachment=!deleted?parseAttachmentBody(m.body):null;
+  const body=deleted?'<span class="message-deleted">ข้อความนี้ถูกลบแล้ว</span>':stickerMatch?'<span class="apes-sticker-message-loading">กำลังโหลดสติกเกอร์…</span>':attachment?'<span class="apes-attachment-loading">กำลังโหลดไฟล์แนบ…</span>':esc(m.body);
   return '<article class="message-row '+(mine?"mine":"")+'" data-message-row="'+m.id+'">'+(mine?"":avatarMarkup(p,"message-avatar"))+'<div class="message-content">'+(mine?"":'<div class="message-sender">'+esc(p.display_name)+'</div>')+'<div class="message-bubble" data-message-bubble="'+m.id+'">'+(!deleted&&reply?'<div class="message-reply" role="button" tabindex="0" data-reply-target="'+reply.id+'" title="ไปยังข้อความต้นฉบับ">↳ '+esc(messagePreviewText(reply))+'</div>':"")+body+'</div>'+(deleted?"":reactionMarkup(m.id))+'<div class="message-meta"><time>'+timeLabel(m.created_at)+'</time>'+(mine&&m.id===lastMine?.id&&readByOthers?" · อ่านแล้ว":"")+'</div></div></article>';
  }).join("");
  const messageBubbles=$("messageList").querySelectorAll(".message-bubble");
@@ -342,6 +345,7 @@ function renderMessages(){
   const replyNode=bubble.querySelector(".message-reply");
   const stickerMatch=String(message.body||"").match(/^\[\[APES_STICKER:([0-9a-f-]{36})\]\]$/i);
   if(stickerMatch){renderStickerMessage(stickerMatch[1],bubble,replyNode);return;}
+  const attachment=parseAttachmentBody(message.body);if(attachment){renderAttachmentMessage(attachment,bubble,replyNode);return;}
   const richText=window.apesCreateRichText?.(message.body,"apes-messenger-rich-text");
   if(richText)bubble.replaceChildren(...(replyNode?[replyNode]:[]),richText);
  });
@@ -454,6 +458,8 @@ function closeComposerPopups(){["emojiPickerPanel","stickerPickerPanel"].forEach
 function toggleComposerPopup(id,button){const p=$(id),open=p.hidden;closeComposerPopups();if(open){p.hidden=false;state.composerPopup=id;button.setAttribute("aria-expanded","true");if(id==="stickerPickerPanel")loadComposerStickers()}}
 function insertComposerText(value){const input=$("messageInput");if(input.disabled)return;const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.setRangeText(value,start,end,"end");input.focus();input.dispatchEvent(new Event("input",{bubbles:true}))}
 function initComposerTools(){
+ $("attachmentButton").addEventListener("click",()=>{if(!$("attachmentButton").disabled)$("messageFileInput").click()});
+ $("messageFileInput").addEventListener("change",event=>{const file=event.target.files?.[0]||null;if(!file)return;const problem=validateMessengerFile(file);if(problem){toast(problem);event.target.value="";return}state.selectedFile=file;renderAttachmentPreview()});
  $("composerEmojiButton").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();toggleComposerPopup("emojiPickerPanel",$("composerEmojiButton"))});
  $("composerStickerButton").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();toggleComposerPopup("stickerPickerPanel",$("composerStickerButton"))});
  COMPOSER_EMOJIS.forEach(emoji=>{const b=document.createElement("button");b.type="button";b.className="composer-emoji-choice";b.textContent=emoji;b.setAttribute("aria-label","แทรก "+emoji);b.addEventListener("click",()=>{insertComposerText(emoji);closeComposerPopups()});$("composerEmojiGrid").append(b)});
@@ -495,17 +501,31 @@ async function markRead(id){
  if(error)console.warn("Could not update read receipt",error);
  const c=state.conversations.find(x=>x.id===id);if(c?.myMember)c.myMember.last_read_at=new Date().toISOString();
 }
+
+const MESSENGER_FILE_BUCKET="apes-messenger-media",MESSENGER_FILE_LIMIT=25*1024*1024;
+const MESSENGER_FILE_TYPES={"image/jpeg":"image","image/png":"image","image/webp":"image","image/gif":"image","video/mp4":"video","video/webm":"video","application/pdf":"document","text/plain":"document","application/msword":"document","application/vnd.openxmlformats-officedocument.wordprocessingml.document":"document","application/vnd.ms-excel":"document","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":"document","application/vnd.ms-powerpoint":"document","application/vnd.openxmlformats-officedocument.presentationml.presentation":"document","application/zip":"document","application/x-zip-compressed":"document"};
+const MESSENGER_FILE_EXTENSIONS=new Set(["jpg","jpeg","png","webp","gif","mp4","webm","pdf","txt","doc","docx","xls","xlsx","ppt","pptx","zip"]);
+function safeFileExtension(name){const m=String(name||"").toLowerCase().match(/\.([a-z0-9]{1,10})$/);return m?m[1]:"";}
+function encodeAttachmentBody(meta){const bytes=new TextEncoder().encode(JSON.stringify(meta));let binary="";bytes.forEach(b=>binary+=String.fromCharCode(b));return "[[APES_ATTACHMENT:"+btoa(binary)+"]]";}
+function parseAttachmentBody(body){const match=String(body||"").match(/^\[\[APES_ATTACHMENT:([A-Za-z0-9+/=]+)\]\]$/);if(!match)return null;try{const binary=atob(match[1]),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0)),meta=JSON.parse(new TextDecoder().decode(bytes));if(!meta||typeof meta.path!=="string"||typeof meta.name!=="string"||!Number.isFinite(Number(meta.size)))return null;return meta}catch{return null}}
+function formatFileSize(bytes){const n=Number(bytes)||0;if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(0)+" KB";return (n/1048576).toFixed(1)+" MB";}
+function validateMessengerFile(file){if(!file)return "ไม่พบไฟล์ที่เลือก";if(file.size<=0)return "ไฟล์นี้ว่างเปล่า";if(file.size>MESSENGER_FILE_LIMIT)return "ไฟล์มีขนาดเกิน 25 MB";const ext=safeFileExtension(file.name),mime=file.type||"";if(!MESSENGER_FILE_EXTENSIONS.has(ext))return "ชนิดไฟล์นี้ยังไม่รองรับ";if(mime&&!MESSENGER_FILE_TYPES[mime]&&mime!=="application/octet-stream")return "ชนิดไฟล์นี้ยังไม่รองรับ";return ""}
+function renderAttachmentPreview(){const root=$("attachmentPreview"),file=state.selectedFile;root.replaceChildren();if(!file){root.hidden=true;return}root.hidden=false;const info=document.createElement("span");info.className="attachment-preview-info";const icon=document.createElement("b");icon.textContent=file.type.startsWith("image/")?"🖼":file.type.startsWith("video/")?"🎬":"📄";const label=document.createElement("span");label.textContent=file.name+" · "+formatFileSize(file.size);const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","ยกเลิกไฟล์แนบ");remove.addEventListener("click",()=>{state.selectedFile=null;$("messageFileInput").value="";renderAttachmentPreview()});info.append(icon,label);root.append(info,remove)}
+async function uploadMessengerAttachment(file,caption){const ext=safeFileExtension(file.name)||"bin",objectId=crypto.randomUUID(),path=state.user.id+"/"+state.selected.id+"/"+objectId+"."+ext,contentType=file.type||"application/octet-stream";const {error}=await db.storage.from(MESSENGER_FILE_BUCKET).upload(path,file,{cacheControl:"3600",contentType,upsert:false});if(error)throw error;return {path,name:file.name,mime:contentType,size:file.size,kind:MESSENGER_FILE_TYPES[contentType]||"document",caption}}
+async function renderAttachmentMessage(meta,bubble,replyNode){const {data,error}=await db.storage.from(MESSENGER_FILE_BUCKET).createSignedUrl(meta.path,3600);if(error||!data?.signedUrl){const failed=document.createElement("span");failed.className="apes-attachment-error";failed.textContent="ไม่สามารถเปิดไฟล์แนบนี้ได้";bubble.replaceChildren(...(replyNode?[replyNode]:[]),failed);return}const wrap=document.createElement("div");wrap.className="apes-message-attachment";if(meta.kind==="image"){const link=document.createElement("a");link.href=data.signedUrl;link.target="_blank";link.rel="noopener noreferrer";link.className="apes-attachment-image-link";const img=document.createElement("img");img.src=data.signedUrl;img.alt=meta.name;img.loading="lazy";link.append(img);wrap.append(link)}else if(meta.kind==="video"){const video=document.createElement("video");video.src=data.signedUrl;video.controls=true;video.preload="metadata";video.playsInline=true;video.setAttribute("aria-label","วิดีโอ "+meta.name);wrap.append(video)}else{const link=document.createElement("a");link.href=data.signedUrl;link.target="_blank";link.rel="noopener noreferrer";link.className="apes-attachment-document";link.download=meta.name;const icon=document.createElement("b");icon.textContent="📄";const details=document.createElement("span");const title=document.createElement("strong");title.textContent=meta.name;const size=document.createElement("small");size.textContent=formatFileSize(meta.size)+" · แตะเพื่อเปิดหรือดาวน์โหลด";details.append(title,size);link.append(icon,details);wrap.append(link)}if(meta.caption){const caption=document.createElement("p");caption.className="apes-attachment-caption";caption.textContent=meta.caption;wrap.append(caption)}bubble.replaceChildren(...(replyNode?[replyNode]:[]),wrap)}
+
 async function sendMessage(event){
- event.preventDefault();closeComposerPopups();const body=$("messageInput").value.trim();if(!body||!state.selected)return;
- const button=$("sendMessageButton");button.disabled=true;
- const payload={conversation_id:state.selected.id,sender_id:state.user.id,body,reply_to_id:state.replyTo?.id||null};
- const {data,error}=await db.from("apes_messages").insert(payload).select().single();
- button.disabled=false;
- if(error){showError(error,"ส่งข้อความไม่สำเร็จ");return}
- $("messageInput").value="";clearReply();
- if(data&&!state.messages.some(m=>m.id===data.id)){state.messages.push(data);renderMessages()}
- await markRead(state.selected.id);await loadConversations();renderMessageRequests();
- if(state.selected.request_status==="pending"){state.requesterHasSent=true;$("messageInput").disabled=true;$("sendMessageButton").disabled=true;$("messageInput").placeholder="ส่งคำขอแล้ว รอผู้รับตอบรับ";}
+ event.preventDefault();closeComposerPopups();const caption=$("messageInput").value.trim(),file=state.selectedFile;if((!caption&&!file)||!state.selected)return;
+ const button=$("sendMessageButton"),attachButton=$("attachmentButton");button.disabled=true;attachButton.disabled=true;let uploaded=null;
+ try{let body=caption;if(file){uploaded=await uploadMessengerAttachment(file,caption);body=encodeAttachmentBody(uploaded)}
+  const payload={conversation_id:state.selected.id,sender_id:state.user.id,body,reply_to_id:state.replyTo?.id||null};
+  const {data,error}=await db.from("apes_messages").insert(payload).select().single();if(error)throw error;
+  $("messageInput").value="";state.selectedFile=null;$("messageFileInput").value="";renderAttachmentPreview();clearReply();
+  if(data&&!state.messages.some(m=>m.id===data.id)){state.messages.push(data);renderMessages()}
+  await markRead(state.selected.id);await loadConversations();renderMessageRequests();
+  if(state.selected.request_status==="pending"){state.requesterHasSent=true;$("messageInput").disabled=true;button.disabled=true;attachButton.disabled=true;$("messageInput").placeholder="ส่งคำขอแล้ว รอผู้รับตอบรับ";}
+ }catch(error){if(uploaded){const {error:cleanupError}=await db.storage.from(MESSENGER_FILE_BUCKET).remove([uploaded.path]);if(cleanupError)console.warn("Attachment cleanup failed:",cleanupError)}showError(error,"ส่งไฟล์หรือข้อความไม่สำเร็จ")}
+ finally{button.disabled=!!(state.selected?.request_status==="pending"&&state.requesterHasSent);attachButton.disabled=!!(state.selected?.request_status==="pending"&&state.requesterHasSent)}
 }
 function subscribeMessages(id){
  if(state.channel){db.removeChannel(state.channel);state.channel=null}
