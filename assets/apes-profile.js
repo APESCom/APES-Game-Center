@@ -867,6 +867,10 @@
       ]);
       contactDisplay($("profileContactsPreview"),contacts,true);
       $("profileFriendRequestCount").textContent = requestCount.toLocaleString("th-TH");
+      const profileFriends = $("profileFriendCount");
+      const profileFollowers = $("profileFollowerCount");
+      if (profileFriends) profileFriends.textContent = counts.friends.toLocaleString("th-TH");
+      if (profileFollowers) profileFollowers.textContent = counts.followers.toLocaleString("th-TH");
       const topFriends = $("topFriendCount");
       const topFollowers = $("topFollowerCount");
       if (topFriends) topFriends.textContent = counts.friends.toLocaleString("th-TH");
