@@ -46,9 +46,8 @@ h1{position:relative;margin:8px 0 5px;color:#fff;font-size:clamp(29px,7vw,43px);
 .piece:disabled{opacity:.23;filter:grayscale(1);cursor:default}
 .piece{touch-action:none;user-select:none;-webkit-user-select:none}
 .piece.dragging{opacity:.35}
-.drag-ghost{position:fixed;z-index:20;pointer-events:none;display:grid;grid-template-columns:repeat(5,17px);grid-template-rows:repeat(5,17px);gap:3px;padding:4px;border-radius:8px;background:transparent;border:0;box-shadow:none;transform:translate(-50%,-50%);opacity:.98;filter:drop-shadow(0 5px 9px #000b)}
-.drag-ghost .piece-cell{width:17px;height:17px}
-@media(max-width:420px){.drag-ghost{grid-template-columns:repeat(5,14px);grid-template-rows:repeat(5,14px);gap:2px}.drag-ghost .piece-cell{width:14px;height:14px}}
+.drag-ghost{position:fixed;z-index:20;pointer-events:none;display:grid;grid-template-columns:repeat(5,var(--drag-cell,17px));grid-template-rows:repeat(5,var(--drag-cell,17px));gap:var(--drag-gap,3px);padding:0;border:0;background:transparent;box-shadow:none;transform:none;opacity:.98;filter:drop-shadow(0 4px 7px #000b)}
+.drag-ghost .piece-cell{width:var(--drag-cell,17px);height:var(--drag-cell,17px);border-radius:var(--drag-radius,5px)}
 
 .piece-grid{display:grid;grid-template-columns:repeat(5,17px);grid-template-rows:repeat(5,17px);gap:3px}
 .piece-cell{width:17px;height:17px;border-radius:5px;background:linear-gradient(145deg,color-mix(in srgb,var(--piece-color) 65%,white),var(--piece-color) 55%,color-mix(in srgb,var(--piece-color) 65%,#071a16));border:1px solid #ffffff75;box-shadow:inset 0 1px 2px #ffffff70,0 2px 3px #0005}
@@ -110,7 +109,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   function makeBoard(){
     boardEl.innerHTML='';
     for(let r=0;r<N;r++)for(let c=0;c<N;c++){
-      const cell=document.createElement('button');cell.type='button';cell.className='cell';cell.dataset.r=r;cell.dataset.c=c;cell.setAttribute('role','gridcell');cell.setAttribute('aria-label','แถว '+(r+1)+' คอลัมน์ '+(c+1));cell.addEventListener('click',()=>place(r,c));boardEl.append(cell);
+      const cell=document.createElement('button');cell.type='button';cell.className='cell';cell.dataset.r=r;cell.dataset.c=c;cell.setAttribute('role','gridcell');cell.setAttribute('aria-label','แถว '+(r+1)+' คอลัมน์ '+(c+1));cell.addEventListener('click',()=>{if(selected>=0&&hand[selected]){const origin=dragOrigin(hand[selected],cell);place(origin.r,origin.c);}});boardEl.append(cell);
     }
   }
   function randomPiece(){
@@ -167,6 +166,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
       ghost.append(sq);
     }
     document.body.append(ghost);button.classList.add('dragging');
+    const boardCell=boardEl.children[0],cellRect=boardCell.getBoundingClientRect(),boardStyle=getComputedStyle(boardEl);
+    const boardGap=parseFloat(boardStyle.columnGap)||0;
+    ghost.style.setProperty('--drag-cell',cellRect.width+'px');
+    ghost.style.setProperty('--drag-gap',boardGap+'px');
+    ghost.style.setProperty('--drag-radius',getComputedStyle(boardCell).borderRadius);
     try{button.setPointerCapture(ev.pointerId)}catch(_){}
     activeDrag={index,button,ghost,pointerId:ev.pointerId};moveDrag(ev);
   }
@@ -176,12 +180,17 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   }
   function moveDrag(ev){
     if(!activeDrag||ev.pointerId!==activeDrag.pointerId)return;
-    // Keep the visual block above the fingertip so it never hides the target cell.
+    // Outside the board, keep the full-size piece above the fingertip.
     activeDrag.ghost.style.left=ev.clientX+'px';activeDrag.ghost.style.top=(ev.clientY-88)+'px';
     const target=document.elementFromPoint(ev.clientX,ev.clientY);
     const cell=target&&target.closest?target.closest('.cell'):null;
     if(cell&&boardEl.contains(cell)){
       const origin=dragOrigin(hand[activeDrag.index],cell);showPreview(origin.r,origin.c);
+      // Snap the ghost to the exact board-cell geometry used by the validator.
+      if(origin.r>=0&&origin.c>=0&&origin.r<N&&origin.c<N){
+        const originCell=boardEl.children[key(origin.r,origin.c)],rect=originCell.getBoundingClientRect();
+        activeDrag.ghost.style.left=rect.left+'px';activeDrag.ghost.style.top=rect.top+'px';
+      }
     }else clearPreview();
   }
   function endDrag(ev){
