@@ -21,7 +21,7 @@
     return ROLE_ALIASES[key] || key;
   };
   const DEFINITIONS = {
-    promo_blue: { label: "สมาชิกใหม่ APES", short: "WELCOME", cls: "promo-blue", art: "promo_crown" },
+    promo_blue: { label: "ผู้ร่วมพัฒนา APES", short: "ผู้ร่วมพัฒนา", cls: "promo-blue", art: "promo_crown" },
     web_owner: { label: "เจ้าของเว็บ APES", short: "OWNER", cls: "owner", art: "crown" },
     web_executive: { label: "ผู้บริหารเว็บ APES", short: "EXECUTIVE", cls: "executive", art: "crown" },
     web_auditor: { label: "ผู้ควบคุม / ตรวจสอบ APES", short: "AUDIT", cls: "auditor", art: "crown" },
@@ -84,7 +84,7 @@
       svg.append(node);
     };
     if (kind === "promo_crown") {
-      // Match the exact APES owner-crown silhouette, recolored as a blue welcome crown.
+      // Match the exact APES owner-crown silhouette, recolored for APES co-developers.
       // SVG has no background rectangle; the surrounding avatar badge is transparent too.
       add("path", { d: "M8 15 L25 29 L33 7 L48 25 L63 7 L71 29 L88 15 L80 48 Q48 57 16 48 Z", fill: "#073b68", opacity: ".8", transform: "translate(0 3)" });
       add("path", { d: "M8 13 L25 27 L33 5 L48 23 L63 5 L71 27 L88 13 L80 46 Q48 55 16 46 Z", fill: "#45b8ff", stroke: "#075b96", "stroke-width": "2.8", "stroke-linejoin": "round" });
