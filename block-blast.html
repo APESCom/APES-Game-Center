@@ -40,13 +40,13 @@ h1{position:relative;margin:8px 0 5px;color:#fff;font-size:clamp(29px,7vw,43px);
 @media(prefers-reduced-motion:reduce){.cell.clearing,.blast-particle{animation:none!important;opacity:0!important}}
 .pieces{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px auto 0;max-width:500px;touch-action:none;overscroll-behavior:contain}
 .pieces,.pieces *{touch-action:none!important;-webkit-user-select:none;user-select:none}
-.piece{min-height:103px;display:grid;place-items:center;padding:9px;border:1px solid #b4ebc52b;border-radius:16px;background:linear-gradient(145deg,#214a38,#122e24);box-shadow:0 5px 14px #0003,inset 0 1px #ffffff12;cursor:pointer;touch-action:manipulation;transition:transform .15s,border-color .15s,background .15s}
+.piece{min-height:103px;display:grid;place-items:center;padding:9px;border:1px solid transparent;border-radius:16px;background:transparent;box-shadow:none;cursor:pointer;touch-action:none;transition:transform .15s,filter .15s}
 .piece:active{transform:scale(.96)}
-.piece[aria-pressed=true]{border:2px solid var(--gold);background:linear-gradient(145deg,#315d39,#1b3b2a);box-shadow:0 0 0 3px #ffd45a24,0 0 22px #ffd45a22}
+.piece[aria-pressed=true]{border-color:transparent;background:transparent;box-shadow:none}.piece[aria-pressed=true] .piece-cell:not(.empty){filter:brightness(1.2);box-shadow:0 0 9px color-mix(in srgb,var(--piece-color) 70%,white),inset 0 1px 2px #ffffff90,0 2px 3px #0005}
 .piece:disabled{opacity:.23;filter:grayscale(1);cursor:default}
 .piece{touch-action:none;user-select:none;-webkit-user-select:none}
 .piece.dragging{opacity:.35}
-.drag-ghost{position:fixed;z-index:20;pointer-events:none;display:grid;grid-template-columns:repeat(5,17px);grid-template-rows:repeat(5,17px);gap:3px;padding:8px;border-radius:13px;background:#09251ddd;border:1px solid #c8f6d4aa;box-shadow:0 12px 30px #0008;transform:translate(-50%,-50%);opacity:.96}
+.drag-ghost{position:fixed;z-index:20;pointer-events:none;display:grid;grid-template-columns:repeat(5,17px);grid-template-rows:repeat(5,17px);gap:3px;padding:4px;border-radius:8px;background:transparent;border:0;box-shadow:none;transform:translate(-50%,-50%);opacity:.98;filter:drop-shadow(0 5px 9px #000b)}
 .drag-ghost .piece-cell{width:17px;height:17px}
 @media(max-width:420px){.drag-ghost{grid-template-columns:repeat(5,14px);grid-template-rows:repeat(5,14px);gap:2px}.drag-ghost .piece-cell{width:14px;height:14px}}
 
@@ -170,12 +170,19 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     try{button.setPointerCapture(ev.pointerId)}catch(_){}
     activeDrag={index,button,ghost,pointerId:ev.pointerId};moveDrag(ev);
   }
+  function dragOrigin(piece,cell){
+    const maxR=Math.max(...piece.cells.map(([r])=>r)),maxC=Math.max(...piece.cells.map(([,col])=>col));
+    return {r:+cell.dataset.r-Math.floor(maxR/2),c:+cell.dataset.c-Math.floor(maxC/2)};
+  }
   function moveDrag(ev){
     if(!activeDrag||ev.pointerId!==activeDrag.pointerId)return;
-    activeDrag.ghost.style.left=ev.clientX+'px';activeDrag.ghost.style.top=ev.clientY+'px';
+    // Keep the visual block above the fingertip so it never hides the target cell.
+    activeDrag.ghost.style.left=ev.clientX+'px';activeDrag.ghost.style.top=(ev.clientY-88)+'px';
     const target=document.elementFromPoint(ev.clientX,ev.clientY);
     const cell=target&&target.closest?target.closest('.cell'):null;
-    if(cell&&boardEl.contains(cell))showPreview(+cell.dataset.r,+cell.dataset.c);else clearPreview();
+    if(cell&&boardEl.contains(cell)){
+      const origin=dragOrigin(hand[activeDrag.index],cell);showPreview(origin.r,origin.c);
+    }else clearPreview();
   }
   function endDrag(ev){
     if(!activeDrag||ev.pointerId!==activeDrag.pointerId)return;
@@ -183,8 +190,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     const target=document.elementFromPoint(ev.clientX,ev.clientY);
     const cell=target&&target.closest?target.closest('.cell'):null;
     suppressPieceClick=true;
-    if(cell&&boardEl.contains(cell))place(+cell.dataset.r,+cell.dataset.c);
-    else{clearPreview();selected=-1;renderPieces();hint.textContent='ลากบล็อกไปวางบนกระดาน หรือแตะเลือกแล้วแตะตำแหน่งที่ต้องการ';}
+    if(cell&&boardEl.contains(cell)){
+      const origin=dragOrigin(hand[d.index],cell);place(origin.r,origin.c);
+    }else{clearPreview();selected=-1;renderPieces();hint.textContent='ลากบล็อกไปวางบนกระดาน หรือแตะเลือกแล้วแตะตำแหน่งที่ต้องการ';}
     setTimeout(()=>{suppressPieceClick=false;},0);
   }
   window.addEventListener('pointermove',moveDrag,{passive:true});
