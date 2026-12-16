@@ -220,3 +220,44 @@ body :where(.primary-button,.community-primary-button,.community-open-button,.cr
 body :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary):focus-visible{outline:3px solid rgba(212,174,0,.35)!important;outline-offset:2px!important}
 body.messenger-page .messenger-send-button,body.messenger-page .message-send-button,body.messenger-page .send-button,#apes-neo-root .neo-form button,#apes-neo-root .neo-suggestions button{background:#F7CC05!important;background-image:none!important;border:1px solid #D4AE00!important;color:#2B2107!important}
 body.messenger-page .messenger-send-button:hover,body.messenger-page .message-send-button:hover,body.messenger-page .send-button:hover,#apes-neo-root .neo-form button:hover,#apes-neo-root .neo-suggestions button:hover{background:#E7BD05!important;border-color:#C7A600!important;color:#2B2107!important}
+
+/* APES FEED BUTTONS — MATCH LEFT RAIL
+   Keep this scoped to feed actions; preserve image-tile buttons and layout. */
+body.apes-one-home #view-feed button:not(.apes-feed-image-button),
+body.apes-one-home .apes-feed-lightbox button,
+body.apes-one-home .apes-live-layer button,
+body.apes-one-home #view-feed a.primary-button,
+body.apes-one-home #view-feed a.link-button{
+  background:#F7CC05!important;
+  background-image:none!important;
+  border:1px solid #D4AE00!important;
+  color:#2B2107!important;
+  box-shadow:0 2px 5px rgba(107,82,20,.12)!important;
+}
+body.apes-one-home #view-feed button:not(.apes-feed-image-button):hover:not(:disabled),
+body.apes-one-home .apes-feed-lightbox button:hover:not(:disabled),
+body.apes-one-home .apes-live-layer button:hover:not(:disabled),
+body.apes-one-home #view-feed a.primary-button:hover,
+body.apes-one-home #view-feed a.link-button:hover{
+  background:#E7BD05!important;
+  background-image:none!important;
+  border-color:#C7A600!important;
+  color:#2B2107!important;
+}
+body.apes-one-home #view-feed button:not(.apes-feed-image-button):active:not(:disabled),
+body.apes-one-home .apes-feed-lightbox button:active:not(:disabled),
+body.apes-one-home .apes-live-layer button:active:not(:disabled),
+body.apes-one-home #view-feed a.primary-button:active,
+body.apes-one-home #view-feed a.link-button:active{
+  background:#DDB400!important;
+  border-color:#BFA000!important;
+  color:#2B2107!important;
+}
+body.apes-one-home #view-feed button:not(.apes-feed-image-button):focus-visible,
+body.apes-one-home .apes-feed-lightbox button:focus-visible,
+body.apes-one-home .apes-live-layer button:focus-visible,
+body.apes-one-home #view-feed a.primary-button:focus-visible,
+body.apes-one-home #view-feed a.link-button:focus-visible{
+  outline:3px solid rgba(212,174,0,.35)!important;
+  outline-offset:2px!important;
+}
