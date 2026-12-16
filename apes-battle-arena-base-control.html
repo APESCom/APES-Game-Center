@@ -512,7 +512,7 @@ function update(dt){
   if(p.hp<=0){p.respawn=Math.max(0,p.respawn-dt);if(p.respawn<=0){spawnPlayer(p);$('status').textContent=p.name+' กลับเข้าสนามแล้ว'}continue}
   p.damageBoostMs=Math.max(0,p.damageBoostMs-dt);p.rocketMs=Math.max(0,p.rocketMs-dt);p.freezeMs=Math.max(0,p.freezeMs-dt);p.stunMs=Math.max(0,p.stunMs-dt);if(p.stunMs>0){p.kx=0;p.ky=0}else{p.kx*=Math.pow(.86,s);p.ky*=Math.pow(.86,s)}
   p.cool=Math.max(0,p.cool-s);p.flash=Math.max(0,p.flash-s);let dx=0,dy=0,aimX=Math.cos(p.angle),aimY=Math.sin(p.angle);
-  if(onlineSession&&onlineSession.active){const input=p.id===onlineSession.myPlayerIndex?getLocalArenaInput(p):(p.input||{});dx=clamp(Number(input.dx)||0,-1,1);dy=clamp(Number(input.dy)||0,-1,1);aimX=clamp(Number(input.aimX)||0,-1200,1200);aimY=clamp(Number(input.aimY)||0,-750,750);if(input.fire)fire(p,aimX,aimY)}else if(!p.ai){
+  if(onlineSession&&onlineSession.active){let input=p.id===onlineSession.myPlayerIndex?getLocalArenaInput(p):(p.input||{});if(p.id!==onlineSession.myPlayerIndex&&performance.now()-(onlineSession.inputTimes.get(p.id)||0)>450)input={dx:0,dy:0,aimX:0,aimY:0,fire:false};dx=clamp(Number(input.dx)||0,-1,1);dy=clamp(Number(input.dy)||0,-1,1);aimX=clamp(Number(input.aimX)||0,-1200,1200);aimY=clamp(Number(input.aimY)||0,-750,750);if(input.fire)fire(p,aimX,aimY)}else if(!p.ai){
    if(p.id===0){dx=(keys.has('d')?1:0)-(keys.has('a')?1:0)+moveVec.x;dy=(keys.has('s')?1:0)-(keys.has('w')?1:0)+moveVec.y;const keyAimX=(keys.has('arrowright')?1:0)-(keys.has('arrowleft')?1:0),keyAimY=(keys.has('arrowdown')?1:0)-(keys.has('arrowup')?1:0),hasKeyAim=mode==='solo'&&(keyAimX!==0||keyAimY!==0);if(hasKeyAim){aimX=keyAimX;aimY=keyAimY}else if(len(aimVec.x,aimVec.y)>.1){aimX=aimVec.x;aimY=aimVec.y}else{aimX=mouse.x-p.x;aimY=mouse.y-p.y}if(mouse.down||keys.has(' '))fire(p,hasKeyAim?aimX:mouse.x-p.x,hasKeyAim?aimY:mouse.y-p.y)}
    else if(p.id===1){dx=(keys.has('arrowright')?1:0)-(keys.has('arrowleft')?1:0);dy=(keys.has('arrowdown')?1:0)-(keys.has('arrowup')?1:0);const e=nearestEnemy(p);if(e){aimX=e.x-p.x;aimY=e.y-p.y;if(keys.has('shift'))fire(p,aimX,aimY)}else{const f=bases[1-p.team];aimX=f.x-p.x;aimY=f.y-p.y;if(keys.has('shift'))fire(p,aimX,aimY)}}
    else if(p.id===2){dx=(keys.has('l')?1:0)-(keys.has('j')?1:0);dy=(keys.has('k')?1:0)-(keys.has('i')?1:0);const e=nearestEnemy(p);if(e){aimX=e.x-p.x;aimY=e.y-p.y;if(keys.has('o'))fire(p,aimX,aimY)}else{const f=bases[1-p.team];aimX=f.x-p.x;aimY=f.y-p.y;if(keys.has('o'))fire(p,aimX,aimY)}}
@@ -620,9 +620,9 @@ function applyArenaSnapshot(state){
  }
  if(gameOver)drawMatchResults();
 }
-function arenaSendSnapshot(now){
+function arenaSendSnapshot(now,force=false){
  if(!onlineSession||!onlineSession.isHost||!onlineSession.channel||!onlineSession.started)return;
- if(now-onlineSession.lastSnapshotAt<100)return;
+ if(!force&&now-onlineSession.lastSnapshotAt<100)return;
  onlineSession.lastSnapshotAt=now;
  const payload={players:players.map(p=>({...p,input:undefined})),bullets,pickups,bases,explosions,muzzleFlashes,elapsed,gameOver,winner,statusText:$('status').textContent};
  onlineSession.channel.send({type:'broadcast',event:'state',payload}).catch(()=>{});
@@ -632,8 +632,6 @@ function arenaReceiveInput(message){
  const index=Number(message.player_index);
  const member=onlineSession.roster.find(row=>Number(row.player_index)===index);
  if(!member||member.user_id===onlineSession.userId)return;
- const sentAt=Number(message.sent_at)||0;
- if(sentAt&&Date.now()-sentAt>1800)return;
  const now=performance.now(),lastInput=onlineSession.inputTimes.get(index)||0;
  if(now-lastInput<35)return;
  onlineSession.inputTimes.set(index,now);
@@ -750,7 +748,7 @@ async function initOnlineArena(){
 }
 
 let arenaClient=null;
-function loop(now){const dt=Math.min(100,Math.max(0,now-last));last=now;if(dt>0){if(!onlineSession||!onlineSession.active||onlineSession.isHost&&onlineSession.started)update(dt);if(onlineSession&&onlineSession.isHost&&onlineSession.started)arenaSendSnapshot(now);draw()}requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(100,Math.max(0,now-last));last=now;if(dt>0){if(!onlineSession||!onlineSession.active||onlineSession.isHost&&onlineSession.started)update(dt);if(onlineSession&&onlineSession.isHost&&onlineSession.started){if(gameOver&&!onlineCompleteSent){arenaSendSnapshot(now,true);onlineCompleteSent=true;arenaApi('complete_room',{room_id:onlineSession.roomId}).catch(()=>{});}else arenaSendSnapshot(now);}draw()}requestAnimationFrame(loop)}
 function setupJoy(id,onMove){
  const el=$(id),knob=el.querySelector('.stick');let pointer=null;
  const DEAD_ZONE=id==='aimJoy'?.12:.08;
