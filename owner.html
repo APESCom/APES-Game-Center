@@ -115,6 +115,15 @@ footer{color:#8090a4;text-align:center;padding:20px;font-size:12px}
       <div class="metric"><strong id="metricProducts">0</strong><span>สินค้าที่เปิดขายด้วยเครดิต APES</span></div>
     </div>
 
+    <section class="panel full hidden" id="newMembersPanel">
+      <div class="hero"><div><div class="eyebrow">APES MEMBER REGISTRATION</div><h2>สมาชิกใหม่</h2><p class="small">รายชื่อบัญชีสมาชิกที่สมัครล่าสุด เรียงจากใหม่ไปเก่า • แสดงเฉพาะข้อมูลพื้นฐานที่จำเป็น</p></div>
+        <div class="top-actions"><button class="secondary" id="newMembersRefresh" type="button">รีเฟรชรายชื่อ</button></div></div>
+      <div class="rule-summary" id="newMembersSummary"></div><div class="status" id="newMembersStatus" role="status" aria-live="polite"></div>
+      <div class="table-wrap"><table style="min-width:620px"><thead><tr><th>ชื่อสมาชิก</th><th>Username</th><th>รหัสสมาชิก</th><th>วันที่สมัคร</th></tr></thead><tbody id="newMembersTable"><tr><td colspan="4">กำลังโหลดรายชื่อ...</td></tr></tbody></table></div>
+      <div class="top-actions" style="justify-content:space-between;margin-top:14px"><button class="secondary" id="newMembersPrev" type="button" disabled>หน้าก่อน</button><span class="muted small" id="newMembersPageLabel">หน้า 1</span><button class="secondary" id="newMembersNext" type="button" disabled>หน้าถัดไป</button></div>
+      <div class="note">แสดงชื่อ, Username, รหัสบัญชีแบบย่อ และเวลาสร้างโปรไฟล์เท่านั้น ไม่แสดงอีเมล เบอร์โทร หรือข้อมูลส่วนตัวอื่น</div>
+    </section>
+
     <section class="panel full hidden" id="communityReportPanel">
       <div class="hero">
         <div><div class="eyebrow">APES COMMUNITY SAFETY</div><h2>รายงานโพสต์จากสมาชิก</h2>
@@ -616,6 +625,8 @@ async function loadDashboard() {
     el("metricOrders").textContent = fmt(data.metrics?.order_count);
     el("metricRedemptions").textContent = fmt(data.metrics?.redemption_count);
     el("metricProducts").textContent = fmt(data.metrics?.active_products);
+    el("newMembersPanel").classList.remove("hidden");
+    loadNewMembers(0);
     renderGames(data.games || []);
     renderRewards(data.rewards || []);
     renderPackages(data.packages || []);
@@ -1474,6 +1485,56 @@ el("apesExecutiveSearchForm")?.addEventListener("submit", async event => {
     setStatus("apesExecutiveStatus", "ค้นหาไม่สำเร็จ: " + (error.message || "เกิดข้อผิดพลาด"), "bad");
   }
 });
+
+
+let newMembersPage = 0;
+let newMembersTotalPages = 1;
+async function loadNewMembers(page = newMembersPage) {
+  if (!el("newMembersPanel") || !currentSession) return;
+  newMembersPage = Math.max(0, Number(page) || 0);
+  const body = el("newMembersTable"); body.replaceChildren();
+  const loading = document.createElement("tr"), loadingCell = document.createElement("td");
+  loadingCell.colSpan = 4; loadingCell.textContent = "กำลังโหลดรายชื่อสมาชิก...";
+  loading.append(loadingCell); body.append(loading);
+  setStatus("newMembersStatus", "กำลังดึงรายชื่อสมาชิก...");
+  try {
+    const data = await api("new_member_registrations", { page: newMembersPage, limit: 50 });
+    newMembersTotalPages = Math.max(1, Number(data.total_pages) || 1);
+    el("newMembersSummary").replaceChildren();
+    const total = document.createElement("span"); total.className = "pill good";
+    total.textContent = "สมาชิกทั้งหมด " + fmt(data.total_count);
+    const newest = document.createElement("span"); newest.className = "pill";
+    newest.textContent = "เรียงตามวันที่สมัครล่าสุด";
+    el("newMembersSummary").append(total, newest);
+    body.replaceChildren();
+    for (const member of data.members || []) {
+      const row = document.createElement("tr");
+      const name = document.createElement("td"); name.textContent = member.display_name || "สมาชิก APES";
+      const username = document.createElement("td"); username.textContent = member.username ? "@" + member.username : "—";
+      const memberId = document.createElement("td");
+      memberId.textContent = String(member.id || "").replace(/-/g, "").slice(0, 8).toUpperCase() || "—";
+      memberId.title = "รหัสบัญชีสมาชิกจากระบบ";
+      const created = document.createElement("td"); created.textContent = dateTime(member.created_at);
+      row.append(name, username, memberId, created); body.append(row);
+    }
+    if (!body.children.length) {
+      const row = document.createElement("tr"), cell = document.createElement("td");
+      cell.colSpan = 4; cell.textContent = "ยังไม่พบข้อมูลสมาชิกในโปรไฟล์"; row.append(cell); body.append(row);
+    }
+    el("newMembersPageLabel").textContent = "หน้า " + (newMembersPage + 1) + " / " + newMembersTotalPages;
+    el("newMembersPrev").disabled = newMembersPage <= 0;
+    el("newMembersNext").disabled = newMembersPage + 1 >= newMembersTotalPages;
+    setStatus("newMembersStatus", "แสดง " + fmt((data.members || []).length) + " รายชื่อในหน้านี้", "good");
+  } catch (error) {
+    body.replaceChildren();
+    const row = document.createElement("tr"), cell = document.createElement("td");
+    cell.colSpan = 4; cell.textContent = "โหลดรายชื่อไม่สำเร็จ"; row.append(cell); body.append(row);
+    setStatus("newMembersStatus", error.message || "ไม่สามารถโหลดรายชื่อสมาชิกได้", "bad");
+  }
+}
+el("newMembersRefresh")?.addEventListener("click", () => loadNewMembers(0));
+el("newMembersPrev")?.addEventListener("click", () => loadNewMembers(newMembersPage - 1));
+el("newMembersNext")?.addEventListener("click", () => loadNewMembers(newMembersPage + 1));
 
 </script>
 <script src="assets/apes-treasury-report.js?v=1"></script>
