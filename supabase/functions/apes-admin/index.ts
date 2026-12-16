@@ -335,7 +335,7 @@ Deno.serve(async (req: Request) => {
       if (!Number.isSafeInteger(offset) || offset > 5000000) return jsonResponse({ error: "member_list_invalid_page" }, 400);
       const { data, error, count } = await admin.from("profiles")
         .select("id,display_name,username,created_at", { count: "exact" })
-        .order("created_at", { ascending: false }).range(offset, offset + limit - 1);
+        .order("created_at", { ascending: false }).order("id", { ascending: false }).range(offset, offset + limit - 1);
       if (error) throw error;
       const totalCount = count || 0;
       await audit("new_member_registration_list_viewed", "member_directory", null, {
