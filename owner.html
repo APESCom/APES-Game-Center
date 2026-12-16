@@ -224,6 +224,30 @@ body.apes-owner-page .owner-rule-dialog form{gap:16px}
   body.apes-owner-page .owner-rule-dialog .hero>.top-actions{justify-content:flex-start}
   body.apes-owner-page .owner-rule-dialog .field-grid.three{grid-template-columns:1fr}
 }
+/* APES ADMINISTRATION combined modal */
+body.apes-owner-page .owner-admin-dialog{
+  width:min(820px,calc(100vw - 28px));max-width:820px;max-height:90vh;
+  margin:auto;padding:0;border:1px solid #DCE8DF;border-radius:18px;
+  background:#F7FAF7;color:#183326;overflow:auto;
+  box-shadow:0 22px 70px rgba(8,35,20,.28);
+}
+body.apes-owner-page .owner-admin-dialog::backdrop{background:rgba(8,25,15,.62);backdrop-filter:blur(2px)}
+body.apes-owner-page .owner-admin-dialog-content{display:grid;gap:14px;padding:20px}
+body.apes-owner-page .owner-admin-dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+body.apes-owner-page .owner-admin-dialog-header h2{margin:5px 0}
+body.apes-owner-page .owner-admin-dialog-header p{margin:0}
+body.apes-owner-page .owner-admin-section{
+  width:100%;margin:0;background:#fff!important;border:1px solid #E8EEE9!important;
+  border-radius:14px!important;box-shadow:0 3px 14px rgba(20,55,32,.055)!important;
+}
+body.apes-owner-page .owner-admin-section h2{margin-bottom:8px}
+@media(max-width:620px){
+  body.apes-owner-page .owner-admin-dialog{width:calc(100vw - 16px);max-height:92vh;border-radius:14px}
+  body.apes-owner-page .owner-admin-dialog-content{padding:12px;gap:10px}
+  body.apes-owner-page .owner-admin-dialog-header{align-items:stretch;flex-direction:column}
+  body.apes-owner-page .owner-admin-dialog-header>button{align-self:flex-start}
+  body.apes-owner-page .owner-admin-section{padding:14px}
+}
 </style>
 </head>
 <body class="apes-owner-page">
@@ -237,7 +261,7 @@ body.apes-owner-page .owner-rule-dialog form{gap:16px}
 <main>
   <section class="hero">
     <div><div class="eyebrow">APES COMPUTER • MANAGEMENT</div><h1>ศูนย์จัดการเจ้าของระบบ</h1><p>จัดการกติกาเหรียญ รางวัล ส่วนลด แพ็กเกจ และสิทธิ์ผู้ดูแล</p></div>
-    <div class="top-actions"><button class="secondary hidden" id="newMembersOpenBtn" type="button">สมาชิกใหม่</button><button class="secondary hidden" id="communityReportOpenBtn" type="button">รายงานโพสต์จากสมาชิก</button><button class="secondary hidden" id="gameRuleOpenBtn" type="button">กติกาแลกคะแนนเป็นเหรียญ</button><button class="secondary hidden" id="refreshBtn" type="button">รีเฟรชข้อมูล</button></div>
+    <div class="top-actions"><button class="secondary hidden" id="newMembersOpenBtn" type="button">สมาชิกใหม่</button><button class="secondary hidden" id="communityReportOpenBtn" type="button">รายงานโพสต์จากสมาชิก</button><button class="secondary hidden" id="gameRuleOpenBtn" type="button">กติกาแลกคะแนนเป็นเหรียญ</button><button class="secondary hidden" id="adminManagerOpenBtn" type="button">จัดการผู้บริหาร</button><button class="secondary hidden" id="refreshBtn" type="button">รีเฟรชข้อมูล</button></div>
   </section>
 
   <section class="panel login-wrap" id="loginPanel">
@@ -319,36 +343,44 @@ body.apes-owner-page .owner-rule-dialog form{gap:16px}
         </section>
       </dialog>
 
-      <section class="panel">
-        <h2>เพิ่มผู้ดูแลระบบ</h2>
-        <p class="small">ค้นหาจากอีเมลบัญชีสมาชิกที่ลงทะเบียนแล้วเท่านั้น</p>
-        <form id="findMemberForm">
-          <div><label for="memberEmail">อีเมลสมาชิก</label><input id="memberEmail" type="email" required></div>
-          <button type="submit" class="secondary">ค้นหาสมาชิก</button>
-        </form>
-        <div id="memberFound" class="hidden">
-          <div class="rule-summary"><span class="pill good" id="memberFoundLabel"></span></div>
-          <form id="assignRoleForm">
-            <div><label for="newAdminRole">สิทธิ์ที่ต้องการให้</label><select id="newAdminRole"><option value="moderator">Moderator — ดูแลชุมชน</option><option value="finance">Finance — งานการเงิน</option><option value="owner">Owner — เจ้าของระบบ</option></select></div>
-            <button type="submit">กำหนดสิทธิ์</button>
-          </form>
+      <dialog class="owner-admin-dialog" id="adminManagerModal" aria-labelledby="adminManagerTitle">
+        <div class="owner-admin-dialog-content">
+          <div class="owner-admin-dialog-header">
+            <div><div class="eyebrow">APES ADMINISTRATION</div><h2 id="adminManagerTitle">จัดการผู้บริหาร</h2>
+              <p class="small">จัดการสิทธิ์ผู้ดูแลระบบและตำแหน่งผู้บริหารเว็บไซต์จากหน้าต่างเดียว</p></div>
+            <button class="secondary" id="adminManagerClose" type="button">ปิดหน้าต่าง</button>
+          </div>
+          <section class="panel owner-admin-section" id="adminAssignmentPanel">
+            <h2>เพิ่มผู้ดูแลระบบ</h2>
+            <p class="small">ค้นหาจากอีเมลบัญชีสมาชิกที่ลงทะเบียนแล้วเท่านั้น</p>
+            <form id="findMemberForm">
+              <div><label for="memberEmail">อีเมลสมาชิก</label><input id="memberEmail" type="email" required></div>
+              <button type="submit" class="secondary">ค้นหาสมาชิก</button>
+            </form>
+            <div id="memberFound" class="hidden">
+              <div class="rule-summary"><span class="pill good" id="memberFoundLabel"></span></div>
+              <form id="assignRoleForm">
+                <div><label for="newAdminRole">สิทธิ์ที่ต้องการให้</label><select id="newAdminRole"><option value="moderator">Moderator — ดูแลชุมชน</option><option value="finance">Finance — งานการเงิน</option><option value="owner">Owner — เจ้าของระบบ</option></select></div>
+                <button type="submit">กำหนดสิทธิ์</button>
+              </form>
+            </div>
+            <div class="status" id="memberStatus" role="status"></div>
+            <div class="note">ให้สิทธิ์ Owner เฉพาะคนที่ไว้ใจได้ เพราะสามารถเปลี่ยนกติกาเหรียญและสิทธิ์ผู้ดูแลคนอื่นได้</div>
+          </section>
+          <section class="panel owner-admin-section" id="apesExecutivePanel">
+            <h2>ตำแหน่งผู้บริหารเว็บไซต์</h2>
+            <p class="small">แต่งตั้งหรือถอดตรามงกุฎเงินประดับบลูไดมอนด์ ตำแหน่งนี้เป็นเครื่องหมายแสดงบทบาทบน APES ไม่ได้เพิ่มสิทธิ์การเงินหรือสิทธิ์ระบบอื่นโดยอัตโนมัติ</p>
+            <form id="apesExecutiveSearchForm">
+              <div><label for="apesExecutiveSearch">ค้นหาสมาชิกจากชื่อหรือ Username</label><input id="apesExecutiveSearch" type="search" maxlength="80" required placeholder="พิมพ์ชื่อสมาชิกหรือ Username"></div>
+              <button type="submit" class="secondary">ค้นหาสมาชิก</button>
+            </form>
+            <div id="apesExecutiveSearchResults" class="list"></div>
+            <div class="status" id="apesExecutiveStatus" role="status"></div>
+            <h3>ผู้บริหารเว็บไซต์ปัจจุบัน</h3>
+            <div id="apesExecutiveList" class="list"><div class="empty">กำลังโหลดรายชื่อ...</div></div>
+          </section>
         </div>
-        <div class="status" id="memberStatus" role="status"></div>
-        <div class="note">ให้สิทธิ์ Owner เฉพาะคนที่ไว้ใจได้ เพราะสามารถเปลี่ยนกติกาเหรียญและสิทธิ์ผู้ดูแลคนอื่นได้</div>
-      </section>
-
-      <section class="panel" id="apesExecutivePanel">
-        <h2>ตำแหน่งผู้บริหารเว็บไซต์</h2>
-        <p class="small">แต่งตั้งหรือถอดตรามงกุฎเงินประดับบลูไดมอนด์ ตำแหน่งนี้เป็นเครื่องหมายแสดงบทบาทบน APES ไม่ได้เพิ่มสิทธิ์การเงินหรือสิทธิ์ระบบอื่นโดยอัตโนมัติ</p>
-        <form id="apesExecutiveSearchForm">
-          <div><label for="apesExecutiveSearch">ค้นหาสมาชิกจากชื่อหรือ Username</label><input id="apesExecutiveSearch" type="search" maxlength="80" required placeholder="พิมพ์ชื่อสมาชิกหรือ Username"></div>
-          <button type="submit" class="secondary">ค้นหาสมาชิก</button>
-        </form>
-        <div id="apesExecutiveSearchResults" class="list"></div>
-        <div class="status" id="apesExecutiveStatus" role="status"></div>
-        <h3>ผู้บริหารเว็บไซต์ปัจจุบัน</h3>
-        <div id="apesExecutiveList" class="list"><div class="empty">กำลังโหลดรายชื่อ...</div></div>
-      </section>
+      </dialog>
 
       <section class="panel">
         <h2>สร้างรางวัล / ส่วนลด</h2>
@@ -619,9 +651,11 @@ function showSession(session) {
     if (el("newMembersModal")?.open) el("newMembersModal").close();
     if (el("communityReportModal")?.open) el("communityReportModal").close();
     if (el("gameRuleModal")?.open) el("gameRuleModal").close();
+    if (el("adminManagerModal")?.open) el("adminManagerModal").close();
     el("newMembersOpenBtn").classList.add("hidden");
     el("communityReportOpenBtn").classList.add("hidden");
     el("gameRuleOpenBtn").classList.add("hidden");
+    el("adminManagerOpenBtn").classList.add("hidden");
     el("dashboard").classList.add("hidden");
     el("loginPanel").classList.remove("hidden");
     dashboardData = null;
@@ -791,6 +825,7 @@ async function loadDashboard() {
     el("metricProducts").textContent = fmt(data.metrics?.active_products);
     el("newMembersOpenBtn").classList.remove("hidden");
     el("gameRuleOpenBtn").classList.remove("hidden");
+    el("adminManagerOpenBtn").classList.remove("hidden");
     renderGames(data.games || []);
     renderRewards(data.rewards || []);
     renderPackages(data.packages || []);
@@ -808,6 +843,8 @@ async function loadDashboard() {
     if (el("communityReportModal")?.open) el("communityReportModal").close();
     el("gameRuleOpenBtn").classList.add("hidden");
     if (el("gameRuleModal")?.open) el("gameRuleModal").close();
+    el("adminManagerOpenBtn").classList.add("hidden");
+    if (el("adminManagerModal")?.open) el("adminManagerModal").close();
     el("dashboard").classList.add("hidden");
     el("loginPanel").classList.remove("hidden");
     setStatus("loginStatus", error.message || "ไม่สามารถโหลดข้อมูล Owner ได้", "bad");
@@ -824,6 +861,14 @@ el("communityReportOpenBtn")?.addEventListener("click", () => {
 el("communityReportClose")?.addEventListener("click", () => el("communityReportModal")?.close());
 el("communityReportModal")?.addEventListener("click", event => {
   if (event.target === el("communityReportModal")) el("communityReportModal").close();
+});
+el("adminManagerOpenBtn")?.addEventListener("click", () => {
+  const dialog = el("adminManagerModal");
+  if (!dialog?.open) dialog?.showModal();
+});
+el("adminManagerClose")?.addEventListener("click", () => el("adminManagerModal")?.close());
+el("adminManagerModal")?.addEventListener("click", event => {
+  if (event.target === el("adminManagerModal")) el("adminManagerModal").close();
 });
 el("gameRuleOpenBtn")?.addEventListener("click", () => {
   const dialog = el("gameRuleModal");
