@@ -183,25 +183,40 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     // Outside the board, keep the full-size piece above the fingertip.
     activeDrag.ghost.style.left=ev.clientX+'px';activeDrag.ghost.style.top=(ev.clientY-88)+'px';
     const target=document.elementFromPoint(ev.clientX,ev.clientY);
-    const cell=target&&target.closest?target.closest('.cell'):null;
-    if(cell&&boardEl.contains(cell)){
-      const origin=dragOrigin(hand[activeDrag.index],cell);showPreview(origin.r,origin.c);
-      // Snap the ghost to the exact board-cell geometry used by the validator.
-      if(origin.r>=0&&origin.c>=0&&origin.r<N&&origin.c<N){
-        const originCell=boardEl.children[key(origin.r,origin.c)],rect=originCell.getBoundingClientRect();
+    const fingerCell=target&&target.closest?target.closest('.cell'):null;
+    if(fingerCell&&boardEl.contains(fingerCell)){
+      // The finger is used only to move/snap the ghost. Validation follows
+      // the ghost's snapped top-left board position, never the fingertip cell.
+      const snap=dragOrigin(hand[activeDrag.index],fingerCell);
+      if(snap.r>=0&&snap.c>=0&&snap.r<N&&snap.c<N){
+        const originCell=boardEl.children[key(snap.r,snap.c)],rect=originCell.getBoundingClientRect();
         activeDrag.ghost.style.left=rect.left+'px';activeDrag.ghost.style.top=rect.top+'px';
+      }else{
+        activeDrag.ghost.style.left=ev.clientX+'px';activeDrag.ghost.style.top=(ev.clientY-88)+'px';
       }
-    }else clearPreview();
+      const ghostRect=activeDrag.ghost.getBoundingClientRect();
+      const boardRect=boardEl.getBoundingClientRect();
+      const cellSize=boardEl.children[0].getBoundingClientRect().width;
+      const gap=parseFloat(getComputedStyle(boardEl).columnGap)||0;
+      const col=Math.round((ghostRect.left-boardRect.left-parseFloat(getComputedStyle(boardEl).paddingLeft))/(cellSize+gap));
+      const row=Math.round((ghostRect.top-boardRect.top-parseFloat(getComputedStyle(boardEl).paddingTop))/(cellSize+gap));
+      activeDrag.origin={r:row,c:col};
+      showPreview(row,col);
+    }else{
+      activeDrag.origin=null;
+      clearPreview();
+    }
   }
   function endDrag(ev){
     if(!activeDrag||ev.pointerId!==activeDrag.pointerId)return;
     const d=activeDrag;activeDrag=null;d.ghost.remove();d.button.classList.remove('dragging');
-    const target=document.elementFromPoint(ev.clientX,ev.clientY);
-    const cell=target&&target.closest?target.closest('.cell'):null;
+    // Process the final pointer position, then commit exactly the origin
+    // currently occupied by the snapped ghost (not the finger's cell).
+    moveDrag(ev);
+    const origin=d.origin;
     suppressPieceClick=true;
-    if(cell&&boardEl.contains(cell)){
-      const origin=dragOrigin(hand[d.index],cell);place(origin.r,origin.c);
-    }else{clearPreview();selected=-1;renderPieces();hint.textContent='ลากบล็อกไปวางบนกระดาน หรือแตะเลือกแล้วแตะตำแหน่งที่ต้องการ';}
+    if(origin){place(origin.r,origin.c);}
+    else{clearPreview();selected=-1;renderPieces();hint.textContent='ลากบล็อกไปวางบนกระดาน หรือแตะเลือกแล้วแตะตำแหน่งที่ต้องการ';}
     setTimeout(()=>{suppressPieceClick=false;},0);
   }
   window.addEventListener('pointermove',moveDrag,{passive:true});
