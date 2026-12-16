@@ -33,7 +33,8 @@ h1{position:relative;margin:8px 0 5px;color:#fff;font-size:clamp(29px,7vw,43px);
 .cell.filled{background:linear-gradient(145deg,color-mix(in srgb,var(--cell-color,#21c477) 82%,white),var(--cell-color,#21c477) 55%,color-mix(in srgb,var(--cell-color,#21c477) 65%,#071a16));border:1px solid #ffffff70;box-shadow:inset 0 2px 2px #ffffff55,inset 0 -4px 5px #0003,0 2px 5px #0005}
 .cell.preview{background:linear-gradient(145deg,#c5ffad,#45d989);border:1px solid #eaffdc;box-shadow:0 0 13px #7cffac80}
 .cell.invalid{background:linear-gradient(145deg,#ff9b8a,#a83d38);border-color:#ffd0c7}
-.pieces{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px auto 0;max-width:500px}
+.pieces{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px auto 0;max-width:500px;touch-action:none;overscroll-behavior:contain}
+.pieces,.pieces *{touch-action:none!important;-webkit-user-select:none;user-select:none}
 .piece{min-height:103px;display:grid;place-items:center;padding:9px;border:1px solid #b4ebc52b;border-radius:16px;background:linear-gradient(145deg,#214a38,#122e24);box-shadow:0 5px 14px #0003,inset 0 1px #ffffff12;cursor:pointer;touch-action:manipulation;transition:transform .15s,border-color .15s,background .15s}
 .piece:active{transform:scale(.96)}
 .piece[aria-pressed=true]{border:2px solid var(--gold);background:linear-gradient(145deg,#315d39,#1b3b2a);box-shadow:0 0 0 3px #ffd45a24,0 0 22px #ffd45a22}
@@ -161,6 +162,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
       ghost.append(sq);
     }
     document.body.append(ghost);button.classList.add('dragging');
+    try{button.setPointerCapture(ev.pointerId)}catch(_){}
     activeDrag={index,button,ghost,pointerId:ev.pointerId};moveDrag(ev);
   }
   function moveDrag(ev){
