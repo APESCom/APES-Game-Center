@@ -99,9 +99,10 @@ body.apes-one-home .page-grid .creator-recruit-banner{
   min-height:190px;
   padding:24px 28px;
   margin:14px 0 20px;
-  border:1px solid #fff!important;
+  border:1px solid #E9D9AD!important;
   border-radius:18px;
-  background:#fff!important;
+  background:#FFF4DC!important;
+  background-image:none!important;
   box-shadow:0 3px 14px rgba(20,55,32,.055)!important;
   color:#183326!important;
 }
