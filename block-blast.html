@@ -208,15 +208,17 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
         const blockTop=desiredTop+dr*step;
         const blockRight=blockLeft+cellSize;
         const blockBottom=blockTop+cellSize;
-        for(let i=0;i<boardEl.children.length;i++){
-          const cell=boardEl.children[i];
-          const rect=cell.getBoundingClientRect();
-          const overlapW=Math.max(0,Math.min(blockRight,rect.right)-Math.max(blockLeft,rect.left));
-          const overlapH=Math.max(0,Math.min(blockBottom,rect.bottom)-Math.max(blockTop,rect.top));
+        const baseRow=Math.floor((blockTop-gridTop)/step);
+        const baseCol=Math.floor((blockLeft-gridLeft)/step);
+        for(let r=baseRow-1;r<=baseRow+1;r++)for(let c=baseCol-1;c<=baseCol+1;c++){
+          if(r<0||r>=N||c<0||c>=N)continue;
+          const cell=boardEl.children[key(r,c)];
+          if(!cell)continue;
+          const cellLeft=gridLeft+c*step,cellTop=gridTop+r*step;
+          const overlapW=Math.max(0,Math.min(blockRight,cellLeft+cellSize)-Math.max(blockLeft,cellLeft));
+          const overlapH=Math.max(0,Math.min(blockBottom,cellTop+cellSize)-Math.max(blockTop,cellTop));
           const area=overlapW*overlapH;
-          if(area>0&&(!best||area>best.area)){
-            best={area,r:+cell.dataset.r-dr,c:+cell.dataset.c-dc};
-          }
+          if(area>0&&(!best||area>best.area))best={area,r:r-dr,c:c-dc};
         }
       }
     }
