@@ -133,7 +133,45 @@
  .arena-mode-tag{display:inline-flex;align-items:center;margin-left:7px;padding:4px 7px;border:1px solid #f0d17f88;border-radius:999px;background:#f0d17f20;color:#ffe7a5;font-size:9px;letter-spacing:.4px;vertical-align:middle}
  .arena-mode-tag[hidden]{display:none}
  @media(max-width:800px){.arena-online-card{padding:21px}.arena-mode-tag{font-size:7px;padding:3px 5px;margin-left:2px}}
- </style>
+ 
+/* APES GLASS TACTICAL JOYSTICKS — visual-only override; input behavior unchanged. */
+.joystick{
+  background:radial-gradient(circle at 50% 50%,rgba(12,42,33,.12) 0 34%,rgba(8,29,25,.20) 66%,rgba(4,18,17,.28) 100%);
+  border-color:rgba(190,238,211,.42);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 0 22px rgba(151,242,190,.07),0 5px 18px rgba(0,0,0,.12);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  opacity:.62;
+  transition:opacity .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.joystick::before{
+  content:"";position:absolute;inset:8px;border:1px dashed rgba(220,255,232,.20);
+  border-radius:50%;pointer-events:none;
+}
+.joystick.left{border-color:rgba(92,236,166,.52)}
+.joystick.right{border-color:rgba(245,211,125,.56)}
+.joystick:active{
+  opacity:.96;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 0 25px rgba(151,242,190,.12),0 7px 22px rgba(0,0,0,.2);
+}
+.joystick.left:active{border-color:rgba(92,255,177,.9)}
+.joystick.right:active{border-color:rgba(255,221,139,.95)}
+.joystick .stick{
+  background:radial-gradient(circle at 34% 28%,rgba(244,255,248,.88),rgba(119,230,170,.70) 42%,rgba(30,139,97,.62) 78%,rgba(12,74,57,.68));
+  border-color:rgba(220,255,232,.76);
+  box-shadow:0 3px 12px rgba(0,0,0,.24),0 0 13px rgba(67,230,160,.22);
+}
+.joystick.right .stick{
+  background:radial-gradient(circle at 34% 28%,rgba(255,249,223,.9),rgba(246,212,127,.72) 42%,rgba(187,133,51,.65) 78%,rgba(103,69,29,.7));
+  border-color:rgba(255,242,196,.82);
+  box-shadow:0 3px 12px rgba(0,0,0,.24),0 0 13px rgba(245,210,124,.22);
+}
+.joylabel{
+  background:rgba(5,25,22,.38);border-color:rgba(255,255,255,.20);
+  opacity:.78;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+}
+.joystick:active .joylabel{opacity:1}
+
+</style>
  <link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=2">
 </head>
 <body><main class="wrap">
