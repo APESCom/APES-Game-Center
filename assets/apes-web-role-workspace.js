@@ -72,10 +72,11 @@ async function loadPromotions(){
   const start=field("เริ่มแสดง","datetime-local","");
   const end=field("สิ้นสุด","datetime-local","");
   const active=el("label","apes-role-work-field","");const check=el("input","");check.type="checkbox";active.append(check,document.createTextNode(" เปิดใช้งานทันที"));
+  let editingId=null;
   const save=button("บันทึกโปรโมชั่น",async()=>{
    save.disabled=true;setStatus("กำลังบันทึก…");
    try{
-    await invoke("marketing_save",{title:title.input.value,description:description.input.value,image_url:image.input.value,target_url:target.input.value,sort_order:Number(order.input.value),starts_at:start.input.value?new Date(start.input.value).toISOString():null,ends_at:end.input.value?new Date(end.input.value).toISOString():null,is_active:check.checked});
+    await invoke("marketing_save",{id:editingId,title:title.input.value,description:description.input.value,image_url:image.input.value,target_url:target.input.value,sort_order:Number(order.input.value),starts_at:start.input.value?new Date(start.input.value).toISOString():null,ends_at:end.input.value?new Date(end.input.value).toISOString():null,is_active:check.checked});
     setStatus("บันทึกโปรโมชั่นแล้ว");await loadPromotions();
    }catch(e){setStatus("บันทึกไม่สำเร็จ: "+e.message);save.disabled=false;}
   });
@@ -84,8 +85,17 @@ async function loadPromotions(){
   (result.promotions||[]).forEach(p=>{
    const card=el("section","apes-role-work-card");card.append(el("strong","",p.title),el("div","apes-role-work-muted",(p.is_active?"กำลังเปิด":"ปิดอยู่")+" · ลำดับ "+p.sort_order+" · "+(p.starts_at||"ไม่กำหนดวันเริ่ม")));
    if(p.description)card.append(el("p","apes-role-work-muted",p.description));
-   card.append(button(p.is_active?"ปิดโปรโมชั่น":"ปิด/เก็บรายการ",async()=>{try{await invoke("marketing_archive",{promotion_id:p.id});await loadPromotions();}catch(e){setStatus("ทำรายการไม่สำเร็จ: "+e.message);}}));
-   content.append(card);
+   const edit=button("แก้ไข",()=>{
+    editingId=p.id;title.input.value=p.title||"";description.input.value=p.description||"";
+    image.input.value=p.image_url||"";target.input.value=p.target_url||"";
+    order.input.value=String(p.sort_order??100);
+    start.input.value=p.starts_at?new Date(p.starts_at).toISOString().slice(0,16):"";
+    end.input.value=p.ends_at?new Date(p.ends_at).toISOString().slice(0,16):"";
+    check.checked=Boolean(p.is_active);save.textContent="บันทึกการแก้ไข";
+    form.scrollIntoView({behavior:"smooth",block:"start"});
+   });
+   const archive=button(p.is_active?"ปิดโปรโมชั่น":"เก็บรายการ",async()=>{try{await invoke("marketing_archive",{promotion_id:p.id});await loadPromotions();}catch(e){setStatus("ทำรายการไม่สำเร็จ: "+e.message);}});
+   card.append(edit,archive);content.append(card);
   });
   setStatus("พบโปรโมชั่น "+(result.promotions||[]).length+" รายการ · ฝ่ายการตลาดจัดการได้เฉพาะเนื้อหาโปรโมชั่น");
  }catch(e){setStatus("โหลดโปรโมชั่นไม่สำเร็จ: "+e.message);}
