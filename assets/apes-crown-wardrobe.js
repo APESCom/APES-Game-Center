@@ -191,8 +191,11 @@ function ensureSwitcher(){
 }
 
 const WEB_ADMIN_ROLES=[
-  {key:"executive",label:"ผู้บริหารเว็บ APES",badge:"web_executive"},
-  {key:"web_auditor",label:"ผู้ควบคุม / ตรวจสอบ APES",badge:"web_auditor"}
+  {key:"executive",label:"ผู้บริหารเว็บเดิม (ตำแหน่งเก่า)",badge:"web_executive",assignable:false},
+  {key:"web_auditor",label:"ผู้ควบคุม / ตรวจสอบ APES",badge:"web_auditor",assignable:true},
+  {key:"web_marketing",label:"ฝ่ายขายและการตลาด APES",badge:"web_marketing",assignable:true},
+  {key:"web_accounting",label:"ฝ่ายบัญชี APES · อ่านรายงานเท่านั้น",badge:"web_accounting",assignable:true},
+  {key:"web_developer",label:"ผู้พัฒนา APES · ตรวจสอบระบบเท่านั้น",badge:"web_developer",assignable:true}
 ];
 function ensureAdminStyles(){
   if(document.getElementById("apesWebAdminManagerStyles"))return;
@@ -262,7 +265,7 @@ async function openWebAdminManager(){
       details.append(chips);row.append(details);
       const actions=el("div","apes-web-admin-actions");
       const select=el("select","");select.setAttribute("aria-label","เลือกตำแหน่งผู้ดูแล");
-      WEB_ADMIN_ROLES.forEach(item=>{const option=el("option","",item.label);option.value=item.key;select.append(option);});
+      WEB_ADMIN_ROLES.filter(item=>item.assignable).forEach(item=>{const option=el("option","",item.label);option.value=item.key;select.append(option);});
       const assign=el("button","","แต่งตั้ง");assign.type="button";
       assign.addEventListener("click",()=>changeWebRole(id,select.value,true,assign));
       actions.append(select,assign);row.append(actions);list.append(row);
@@ -272,7 +275,7 @@ async function openWebAdminManager(){
 }
 async function changeWebRole(userId,roleKey,assign,control){
   const client=clientForPreferences();
-  if(!WEB_ADMIN_ROLES.some(item=>item.key===roleKey))return;
+  if(assign&&!WEB_ADMIN_ROLES.some(item=>item.key===roleKey&&item.assignable))return;\n  if(!assign&&!WEB_ADMIN_ROLES.some(item=>item.key===roleKey))return;
   control.disabled=true;
   try{
     const {data:authData,error:authError}=await client.auth.getUser();
