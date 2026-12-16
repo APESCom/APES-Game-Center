@@ -192,24 +192,42 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     const gridTop=boardRect.top+padTop;
     const ghostWidth=5*cellSize+4*gap;
     const ghostHeight=ghostWidth;
-    // Keep the whole piece above the fingertip so the finger never covers it.
-    // The board position is calculated from the ghost's snapped top-left,
-    // not from the cell currently underneath the finger.
-    let desiredLeft=ev.clientX-ghostWidth/2;
+    // Keep the visual block above the fingertip; placement is determined
+    // only by contact between occupied ghost squares and real board cells.
+    const desiredLeft=ev.clientX-ghostWidth/2;
     let desiredTop=ev.clientY-ghostHeight-18;
     if(desiredTop<4)desiredTop=4;
-    const target=document.elementFromPoint(ev.clientX,ev.clientY);
-    const overBoard=target&&target.closest&&target.closest('.board')===boardEl;
-    if(overBoard){
-      const col=Math.round((desiredLeft-gridLeft)/step);
-      const row=Math.round((desiredTop-gridTop)/step);
+    ghost.style.left=desiredLeft+'px';
+    ghost.style.top=desiredTop+'px';
+
+    const piece=hand[activeDrag.index];
+    let best=null;
+    if(piece){
+      for(const [dr,dc] of piece.cells){
+        const blockLeft=desiredLeft+dc*step;
+        const blockTop=desiredTop+dr*step;
+        const blockRight=blockLeft+cellSize;
+        const blockBottom=blockTop+cellSize;
+        for(let i=0;i<boardEl.children.length;i++){
+          const cell=boardEl.children[i];
+          const rect=cell.getBoundingClientRect();
+          const overlapW=Math.max(0,Math.min(blockRight,rect.right)-Math.max(blockLeft,rect.left));
+          const overlapH=Math.max(0,Math.min(blockBottom,rect.bottom)-Math.max(blockTop,rect.top));
+          const area=overlapW*overlapH;
+          if(area>0&&(!best||area>best.area)){
+            best={area,r:+cell.dataset.r-dr,c:+cell.dataset.c-dc};
+          }
+        }
+      }
+    }
+    if(best){
+      // Snap the exact occupied block square that touched a board cell.
+      const row=best.r,col=best.c;
       ghost.style.left=(gridLeft+col*step)+'px';
       ghost.style.top=(gridTop+row*step)+'px';
       activeDrag.origin={r:row,c:col};
       showPreview(row,col);
     }else{
-      ghost.style.left=desiredLeft+'px';
-      ghost.style.top=desiredTop+'px';
       activeDrag.origin=null;
       clearPreview();
     }
