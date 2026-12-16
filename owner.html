@@ -272,6 +272,28 @@ body.apes-owner-page .owner-amath-dialog .list{max-height:34vh;overflow:auto}
   body.apes-owner-page .owner-amath-dialog .field-grid.three{grid-template-columns:1fr}
   body.apes-owner-page .owner-amath-dialog .table-wrap{max-height:30vh}
 }
+/* APES GOLD TOP-UP modal */
+body.apes-owner-page .owner-topup-dialog{
+  width:min(1040px,calc(100vw - 28px));max-width:1040px;max-height:92vh;
+  margin:auto;padding:0;border:1px solid #DCE8DF;border-radius:18px;
+  background:#fff;color:#183326;overflow:auto;
+  box-shadow:0 22px 70px rgba(8,35,20,.28);
+}
+body.apes-owner-page .owner-topup-dialog::backdrop{background:rgba(8,25,15,.62);backdrop-filter:blur(2px)}
+body.apes-owner-page .owner-topup-dialog>.panel{
+  width:100%;margin:0;border:0;border-radius:18px;box-shadow:none!important;
+  padding:22px;background:#fff!important;
+}
+body.apes-owner-page .owner-topup-dialog .hero{align-items:flex-start}
+body.apes-owner-page .owner-topup-dialog .table-wrap{max-height:42vh;overflow:auto}
+body.apes-owner-page .owner-topup-dialog th{position:sticky;top:0;background:#F3F7F4;z-index:1}
+@media(max-width:760px){
+  body.apes-owner-page .owner-topup-dialog{width:calc(100vw - 16px);max-height:94vh;border-radius:14px}
+  body.apes-owner-page .owner-topup-dialog>.panel{padding:14px}
+  body.apes-owner-page .owner-topup-dialog .hero{align-items:stretch;gap:12px}
+  body.apes-owner-page .owner-topup-dialog .hero>.top-actions{justify-content:flex-start}
+  body.apes-owner-page .owner-topup-dialog .table-wrap{max-height:38vh}
+}
 </style>
 </head>
 <body class="apes-owner-page">
@@ -285,7 +307,7 @@ body.apes-owner-page .owner-amath-dialog .list{max-height:34vh;overflow:auto}
 <main>
   <section class="hero">
     <div><div class="eyebrow">APES COMPUTER • MANAGEMENT</div><h1>ศูนย์จัดการเจ้าของระบบ</h1><p>จัดการกติกาเหรียญ รางวัล ส่วนลด แพ็กเกจ และสิทธิ์ผู้ดูแล</p></div>
-    <div class="top-actions"><button class="secondary hidden" id="newMembersOpenBtn" type="button">สมาชิกใหม่</button><button class="secondary hidden" id="communityReportOpenBtn" type="button">รายงานโพสต์จากสมาชิก</button><button class="secondary hidden" id="gameRuleOpenBtn" type="button">กติกาแลกคะแนนเป็นเหรียญ</button><button class="secondary hidden" id="adminManagerOpenBtn" type="button">จัดการผู้บริหาร</button><button class="secondary hidden" id="amathTournamentOpenBtn" type="button">จัดการแข่งขัน</button><button class="secondary hidden" id="refreshBtn" type="button">รีเฟรชข้อมูล</button></div>
+    <div class="top-actions"><button class="secondary hidden" id="newMembersOpenBtn" type="button">สมาชิกใหม่</button><button class="secondary hidden" id="communityReportOpenBtn" type="button">รายงานโพสต์จากสมาชิก</button><button class="secondary hidden" id="gameRuleOpenBtn" type="button">กติกาแลกคะแนนเป็นเหรียญ</button><button class="secondary hidden" id="adminManagerOpenBtn" type="button">จัดการผู้บริหาร</button><button class="secondary hidden" id="amathTournamentOpenBtn" type="button">จัดการแข่งขัน</button><button class="secondary hidden" id="goldTopupOpenBtn" type="button">เติมเงิน</button><button class="secondary hidden" id="refreshBtn" type="button">รีเฟรชข้อมูล</button></div>
   </section>
 
   <section class="panel login-wrap" id="loginPanel">
@@ -540,24 +562,29 @@ body.apes-owner-page .owner-amath-dialog .list{max-height:34vh;overflow:auto}
         </section>
       </dialog>
 
-      <section class="panel full">
-        <h2>💳 APES GOLD TOP-UP — ตั้งค่ารับเงินและตรวจสลิป</h2>
-        <p class="small">ระบบคิด 1 บาท = 1 Gold และโบนัสต่อรายการ: 100–999 บาท +2, 1,000–4,999 บาท +5, ตั้งแต่ 5,000 บาท +10 Gold • เติมเข้ากระเป๋าเมื่อผู้ดูแลตรวจยอดเงินจริงแล้วเท่านั้น</p>
-        <form id="topupSettingsForm" class="form-grid">
-          <div><label for="topupPaymentMethod">ช่องทางรับเงิน</label><select id="topupPaymentMethod"><option value="bank_transfer">โอนบัญชีธนาคาร</option><option value="promptpay">PromptPay</option></select></div>
-          <div><label for="topupBankName">ธนาคาร</label><input id="topupBankName" maxlength="80"></div>
-          <div><label for="topupAccountName">ชื่อบัญชี</label><input id="topupAccountName" maxlength="100"></div>
-          <div><label for="topupAccountNumber">เลขบัญชี</label><input id="topupAccountNumber" maxlength="40"></div>
-          <div><label for="topupPromptpayId">เลข PromptPay</label><input id="topupPromptpayId" maxlength="30"></div>
-          <div class="full"><label for="topupInstructions">คำแนะนำการโอน</label><textarea id="topupInstructions" rows="2" maxlength="500"></textarea></div>
-          <div class="full"><label><input id="topupEnabled" type="checkbox"> เปิดรับเติม Gold ผ่านระบบ</label></div>
-          <div class="full"><button type="submit" id="topupSettingsSave">บันทึกการตั้งค่ารับเงิน</button></div>
-        </form>
-        <div class="status" id="topupSettingsStatus" role="status"></div>
-        <h3 style="margin-top:20px">รายการแนบสลิปรอตรวจสอบ</h3>
-        <div class="table-wrap"><table><thead><tr><th>สมาชิก</th><th>ยอดโอน</th><th>Gold ที่จะได้รับ</th><th>สลิป</th><th>ตรวจสอบ</th></tr></thead><tbody id="topupReviewTable"></tbody></table></div>
-        <div class="status" id="topupReviewStatus" role="status"></div>
-      </section>
+      <dialog class="owner-topup-dialog" id="goldTopupModal" aria-labelledby="goldTopupTitle">
+        <section class="panel full" id="goldTopupPanel">
+          <div class="hero">
+            <div><div class="eyebrow">APES GOLD TOP-UP</div><h2 id="goldTopupTitle">ตั้งค่ารับเงินและตรวจสลิป</h2>
+              <p class="small">ระบบคิด 1 บาท = 1 Gold และโบนัสต่อรายการ: 100–999 บาท +2, 1,000–4,999 บาท +5, ตั้งแต่ 5,000 บาท +10 Gold • เติมเข้ากระเป๋าเมื่อผู้ดูแลตรวจยอดเงินจริงแล้วเท่านั้น</p></div>
+            <div class="top-actions"><button class="secondary" id="goldTopupClose" type="button">ปิดหน้าต่าง</button></div>
+          </div>
+          <form id="topupSettingsForm" class="form-grid">
+            <div><label for="topupPaymentMethod">ช่องทางรับเงิน</label><select id="topupPaymentMethod"><option value="bank_transfer">โอนบัญชีธนาคาร</option><option value="promptpay">PromptPay</option></select></div>
+            <div><label for="topupBankName">ธนาคาร</label><input id="topupBankName" maxlength="80"></div>
+            <div><label for="topupAccountName">ชื่อบัญชี</label><input id="topupAccountName" maxlength="100"></div>
+            <div><label for="topupAccountNumber">เลขบัญชี</label><input id="topupAccountNumber" maxlength="40"></div>
+            <div><label for="topupPromptpayId">เลข PromptPay</label><input id="topupPromptpayId" maxlength="30"></div>
+            <div class="full"><label for="topupInstructions">คำแนะนำการโอน</label><textarea id="topupInstructions" rows="2" maxlength="500"></textarea></div>
+            <div class="full"><label><input id="topupEnabled" type="checkbox"> เปิดรับเติม Gold ผ่านระบบ</label></div>
+            <div class="full"><button type="submit" id="topupSettingsSave">บันทึกการตั้งค่ารับเงิน</button></div>
+          </form>
+          <div class="status" id="topupSettingsStatus" role="status"></div>
+          <h3 style="margin-top:20px">รายการแนบสลิปรอตรวจสอบ</h3>
+          <div class="table-wrap"><table><thead><tr><th>สมาชิก</th><th>ยอดโอน</th><th>Gold ที่จะได้รับ</th><th>สลิป</th><th>ตรวจสอบ</th></tr></thead><tbody id="topupReviewTable"></tbody></table></div>
+          <div class="status" id="topupReviewStatus" role="status"></div>
+        </section>
+      </dialog>
 
       <section class="panel full" id="treasurySourceReportPanel">
         <h2>📊 รายงานรายรับ Gold ตามช่องทาง</h2>
@@ -682,11 +709,13 @@ function showSession(session) {
     if (el("gameRuleModal")?.open) el("gameRuleModal").close();
     if (el("adminManagerModal")?.open) el("adminManagerModal").close();
     if (el("amathTournamentModal")?.open) el("amathTournamentModal").close();
+    if (el("goldTopupModal")?.open) el("goldTopupModal").close();
     el("newMembersOpenBtn").classList.add("hidden");
     el("communityReportOpenBtn").classList.add("hidden");
     el("gameRuleOpenBtn").classList.add("hidden");
     el("adminManagerOpenBtn").classList.add("hidden");
     el("amathTournamentOpenBtn").classList.add("hidden");
+    el("goldTopupOpenBtn").classList.add("hidden");
     el("dashboard").classList.add("hidden");
     el("loginPanel").classList.remove("hidden");
     dashboardData = null;
@@ -858,6 +887,7 @@ async function loadDashboard() {
     el("gameRuleOpenBtn").classList.remove("hidden");
     el("adminManagerOpenBtn").classList.remove("hidden");
     el("amathTournamentOpenBtn").classList.remove("hidden");
+    el("goldTopupOpenBtn").classList.remove("hidden");
     renderGames(data.games || []);
     renderRewards(data.rewards || []);
     renderPackages(data.packages || []);
@@ -879,6 +909,8 @@ async function loadDashboard() {
     if (el("adminManagerModal")?.open) el("adminManagerModal").close();
     el("amathTournamentOpenBtn").classList.add("hidden");
     if (el("amathTournamentModal")?.open) el("amathTournamentModal").close();
+    el("goldTopupOpenBtn").classList.add("hidden");
+    if (el("goldTopupModal")?.open) el("goldTopupModal").close();
     el("dashboard").classList.add("hidden");
     el("loginPanel").classList.remove("hidden");
     setStatus("loginStatus", error.message || "ไม่สามารถโหลดข้อมูล Owner ได้", "bad");
@@ -895,6 +927,15 @@ el("communityReportOpenBtn")?.addEventListener("click", () => {
 el("communityReportClose")?.addEventListener("click", () => el("communityReportModal")?.close());
 el("communityReportModal")?.addEventListener("click", event => {
   if (event.target === el("communityReportModal")) el("communityReportModal").close();
+});
+el("goldTopupOpenBtn")?.addEventListener("click", () => {
+  const dialog = el("goldTopupModal");
+  if (!dialog?.open) dialog?.showModal();
+  loadTopupDashboard();
+});
+el("goldTopupClose")?.addEventListener("click", () => el("goldTopupModal")?.close());
+el("goldTopupModal")?.addEventListener("click", event => {
+  if (event.target === el("goldTopupModal")) el("goldTopupModal").close();
 });
 el("amathTournamentOpenBtn")?.addEventListener("click", () => {
   const dialog = el("amathTournamentModal");
