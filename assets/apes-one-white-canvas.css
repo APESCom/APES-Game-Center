@@ -586,6 +586,82 @@ body.apes-one-home .page-grid .right-rail #apesInstallButton{
 }
 
 
+/* Keep Creator Community recruitment and PWA install actions on one row when space allows. */
+body.apes-one-home .page-grid .creator-recruit-copy{
+  width:100%;
+  min-width:0;
+}
+body.apes-one-home .page-grid .creator-recruit-actions{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  width:100%;
+  margin-top:10px;
+}
+body.apes-one-home .page-grid .creator-recruit-actions>.creator-recruit-button{
+  flex:0 0 auto;
+  margin:0;
+}
+body.apes-one-home .page-grid .creator-recruit-actions>.apes-install-card{
+  display:flex;
+  flex:1 1 340px;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-width:0;
+  max-width:100%;
+  margin:0;
+  padding:9px 12px;
+  flex-direction:row;
+}
+body.apes-one-home .page-grid .creator-recruit-actions .apes-install-copy{
+  display:flex;
+  flex:1 1 auto;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+body.apes-one-home .page-grid .creator-recruit-actions .apes-install-icon{
+  width:38px;
+  height:38px;
+  flex:0 0 38px;
+}
+body.apes-one-home .page-grid .creator-recruit-actions .apes-install-text{
+  min-width:0;
+}
+body.apes-one-home .page-grid .creator-recruit-actions .apes-install-text b{
+  font-size:13px;
+  line-height:1.35;
+}
+body.apes-one-home .page-grid .creator-recruit-actions .apes-install-text p{
+  margin-top:3px;
+  font-size:11px;
+  line-height:1.35;
+}
+body.apes-one-home .page-grid .creator-recruit-actions .apes-install-actions{
+  display:flex;
+  flex:0 0 auto;
+  width:auto;
+}
+body.apes-one-home .page-grid .creator-recruit-actions #apesInstallButton{
+  flex:0 0 auto;
+  white-space:nowrap;
+  padding:9px 12px;
+}
+@media(max-width:600px){
+  body.apes-one-home .page-grid .creator-recruit-actions{
+    align-items:stretch;
+    gap:9px;
+  }
+  body.apes-one-home .page-grid .creator-recruit-actions>.creator-recruit-button{
+    align-self:flex-start;
+  }
+  body.apes-one-home .page-grid .creator-recruit-actions>.apes-install-card{
+    flex-basis:320px;
+  }
+}
+
 /* Inner install panel: warm cream surface with dark, readable copy. */
 body.apes-one-home .page-grid .main-column .creator-recruit-banner .apes-install-card{
   background:#FBECCB!important;
