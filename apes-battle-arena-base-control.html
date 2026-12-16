@@ -171,6 +171,34 @@
 }
 .joystick:active .joylabel{opacity:1}
 
+
+/* COMPACT MOBILE TEAM HEALTH HUD — preserve the battlefield view. */
+@media (pointer:coarse),(max-width:800px){
+ .topbar{
+  grid-template-columns:minmax(0,1.2fr) minmax(82px,.9fr) auto auto;
+  top:5px;left:5px;right:5px;gap:3px;padding:5px;
+  border-radius:10px;background:rgba(5,25,24,.72);
+  box-shadow:0 4px 12px rgba(0,12,10,.2);
+ }
+ .brand{padding:5px 6px;font-size:8px;letter-spacing:.35px}
+ .mode{padding:5px 4px;font-size:8px}
+ .reset-btn,#exitArena{padding:5px 6px;font-size:7px}
+ .teams{grid-column:1/-1;gap:4px;margin:0}
+ .team{padding:3px 6px;border-radius:7px}
+ .team b{font-size:8px;line-height:1.1}
+ .bar{height:3px;margin-top:2px}
+ .status{top:67px;max-width:92%;padding:4px 8px;font-size:8px;line-height:1.25}
+}
+@media(max-width:380px){
+ .topbar{grid-template-columns:minmax(96px,1fr) minmax(76px,.85fr) auto auto;gap:2px;padding:4px}
+ .brand{font-size:7px;padding:4px}
+ .reset-btn,#exitArena{font-size:6px;padding:4px 5px}
+ .team{padding:2px 5px}
+ .team b{font-size:7px}
+ .bar{height:2px;margin-top:2px}
+ .status{top:61px;font-size:7px;padding:3px 6px}
+}
+
 </style>
  <link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=2">
 </head>
