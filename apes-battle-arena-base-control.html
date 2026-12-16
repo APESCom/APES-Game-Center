@@ -797,14 +797,15 @@ let arenaClient=null;
 function loop(now){const dt=Math.min(100,Math.max(0,now-last));last=now;if(dt>0){if(!onlineModeRequested||onlineSession&&onlineSession.active&&onlineSession.isHost&&onlineSession.started)update(dt);if(onlineSession&&onlineSession.isHost&&onlineSession.started){if(gameOver&&!onlineCompleteSent){arenaSendSnapshot(now,true);onlineCompleteSent=true;arenaApi('complete_room',{room_id:onlineSession.roomId}).catch(()=>{});}else arenaSendSnapshot(now);}draw()}requestAnimationFrame(loop)}
 function setupJoy(id,onMove){
  const el=$(id),knob=el.querySelector('.stick');let pointer=null,origin=null;
- const DEAD_ZONE=id==='aimJoy'?.12:.08;
+ const DEAD_ZONE=id==='aimJoy'?.06:.08;
  function move(e){
   if(!origin)return;
   const r=el.getBoundingClientRect(),dx=e.clientX-(r.left+origin.x),dy=e.clientY-(r.top+origin.y);
   const distance=len(dx,dy),max=Math.max(1,origin.max),k=distance>max?max/distance:1,x=dx*k,y=dy*k,raw=clamp(distance/max,0,1);
-  const responseCurve=id==='moveJoy'?1:.72;
+  // MOBA-style radial response: preserve fine control near center, reach full output only on a deliberate drag.
+  const responseCurve=id==='moveJoy'?1.2:1.1;
   const baseMagnitude=raw<=DEAD_ZONE?0:Math.pow((raw-DEAD_ZONE)/(1-DEAD_ZONE),responseCurve);
-  const sensitivity=id==='moveJoy'?1.3:2;
+  const sensitivity=id==='moveJoy'?1.05:1.35;
   const magnitude=clamp(baseMagnitude*sensitivity,0,1);
   const nx=distance>.001?(dx/distance)*magnitude:0,ny=distance>.001?(dy/distance)*magnitude:0;
   knob.style.left=(origin.x+x)+'px';knob.style.top=(origin.y+y)+'px';
