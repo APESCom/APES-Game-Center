@@ -21,7 +21,7 @@
     return ROLE_ALIASES[key] || key;
   };
   const DEFINITIONS = {
-    promo_blue: { label: "สมาชิกใหม่ APES", short: "WELCOME", cls: "promo-blue", art: "crown" },
+    promo_blue: { label: "สมาชิกใหม่ APES", short: "WELCOME", cls: "promo-blue", art: "promo_crown" },
     web_owner: { label: "เจ้าของเว็บ APES", short: "OWNER", cls: "owner", art: "crown" },
     web_executive: { label: "ผู้บริหารเว็บ APES", short: "EXECUTIVE", cls: "executive", art: "crown" },
     web_auditor: { label: "ผู้ควบคุม / ตรวจสอบ APES", short: "AUDIT", cls: "auditor", art: "crown" },
@@ -62,7 +62,7 @@
   function svgFor(kind) {
     const symbolId = VECTOR_SYMBOLS[kind];
     const svg = document.createElementNS(SVG_NS, "svg");
-    svg.setAttribute("viewBox", symbolId ? "0 0 128 96" : "0 0 32 28");
+    svg.setAttribute("viewBox", symbolId ? "0 0 128 96" : kind === "promo_crown" ? "0 0 96 64" : "0 0 32 28");
     if (symbolId) {
       const use = document.createElementNS(SVG_NS, "use");
       const href = "assets/special-group-insignia.svg?v=1#" + symbolId;
@@ -81,7 +81,22 @@
       Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
       svg.append(node);
     };
-    if (kind === "trophy") {
+    if (kind === "promo_crown") {
+      // Match the exact APES owner-crown silhouette, recolored as a blue welcome crown.
+      // SVG has no background rectangle; the surrounding avatar badge is transparent too.
+      add("path", { d: "M8 15 L25 29 L33 7 L48 25 L63 7 L71 29 L88 15 L80 48 Q48 57 16 48 Z", fill: "#073b68", opacity: ".8", transform: "translate(0 3)" });
+      add("path", { d: "M8 13 L25 27 L33 5 L48 23 L63 5 L71 27 L88 13 L80 46 Q48 55 16 46 Z", fill: "#45b8ff", stroke: "#075b96", "stroke-width": "2.8", "stroke-linejoin": "round" });
+      add("path", { d: "M13 18 L25 28 L32 10 M83 18 L71 28 L64 10 M48 25 L48 43", fill: "none", stroke: "#e8f7ff", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" });
+      add("path", { d: "M16 39 Q48 47 80 39 L78 51 Q48 59 18 51 Z", fill: "#1479bf", stroke: "#075b96", "stroke-width": "2.4", "stroke-linejoin": "round" });
+      add("path", { d: "M20 42 Q48 49 76 42", fill: "none", stroke: "#e8f7ff", "stroke-width": "1.5", "stroke-linecap": "round" });
+      add("path", { d: "M48 29 L55 37 L48 45 L41 37 Z", fill: "#d8f4ff", stroke: "#075b96", "stroke-width": "1.8" });
+      add("path", { d: "M48 31 L52 37 L48 42 Z", fill: "#ffffff", opacity: ".9" });
+      add("circle", { cx: "8", cy: "13", r: "3.3", fill: "#f2fbff", stroke: "#075b96", "stroke-width": "1.5" });
+      add("circle", { cx: "33", cy: "5", r: "3.3", fill: "#f2fbff", stroke: "#075b96", "stroke-width": "1.5" });
+      add("circle", { cx: "48", cy: "23", r: "3.3", fill: "#f2fbff", stroke: "#075b96", "stroke-width": "1.5" });
+      add("circle", { cx: "63", cy: "5", r: "3.3", fill: "#f2fbff", stroke: "#075b96", "stroke-width": "1.5" });
+      add("circle", { cx: "88", cy: "13", r: "3.3", fill: "#f2fbff", stroke: "#075b96", "stroke-width": "1.5" });
+    } else if (kind === "trophy") {
       add("path", { d: "M9 3h14v5c0 5-3 8-7 8s-7-3-7-8V3Z", fill: "currentColor", stroke: "currentColor", "stroke-width": "1.2" });
       add("path", { d: "M9 5H4v3c0 4 2 6 6 6M23 5h5v3c0 4-2 6-6 6", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" });
       add("path", { d: "M14 16v5h-4v3h12v-3h-4v-5", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linejoin": "round" });
