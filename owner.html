@@ -203,6 +203,27 @@ body.apes-owner-page .owner-community-dialog .community-report-grid{
   body.apes-owner-page .owner-community-dialog .hero>.top-actions{justify-content:flex-start}
   body.apes-owner-page .owner-community-dialog .community-report-grid{max-height:58vh}
 }
+/* APES GAME REWARD RULES modal */
+body.apes-owner-page .owner-rule-dialog{
+  width:min(760px,calc(100vw - 28px));max-width:760px;max-height:88vh;
+  margin:auto;padding:0;border:1px solid #DCE8DF;border-radius:18px;
+  background:#fff;color:#183326;overflow:auto;
+  box-shadow:0 22px 70px rgba(8,35,20,.28);
+}
+body.apes-owner-page .owner-rule-dialog::backdrop{background:rgba(8,25,15,.62);backdrop-filter:blur(2px)}
+body.apes-owner-page .owner-rule-dialog>.panel{
+  width:100%;margin:0;border:0;border-radius:18px;box-shadow:none!important;
+  padding:22px;background:#fff!important;
+}
+body.apes-owner-page .owner-rule-dialog .hero{align-items:flex-start}
+body.apes-owner-page .owner-rule-dialog form{gap:16px}
+@media(max-width:620px){
+  body.apes-owner-page .owner-rule-dialog{width:calc(100vw - 16px);max-height:92vh;border-radius:14px}
+  body.apes-owner-page .owner-rule-dialog>.panel{padding:14px}
+  body.apes-owner-page .owner-rule-dialog .hero{align-items:stretch;gap:12px}
+  body.apes-owner-page .owner-rule-dialog .hero>.top-actions{justify-content:flex-start}
+  body.apes-owner-page .owner-rule-dialog .field-grid.three{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body class="apes-owner-page">
@@ -216,7 +237,7 @@ body.apes-owner-page .owner-community-dialog .community-report-grid{
 <main>
   <section class="hero">
     <div><div class="eyebrow">APES COMPUTER • MANAGEMENT</div><h1>ศูนย์จัดการเจ้าของระบบ</h1><p>จัดการกติกาเหรียญ รางวัล ส่วนลด แพ็กเกจ และสิทธิ์ผู้ดูแล</p></div>
-    <div class="top-actions"><button class="secondary hidden" id="newMembersOpenBtn" type="button">สมาชิกใหม่</button><button class="secondary hidden" id="communityReportOpenBtn" type="button">รายงานโพสต์จากสมาชิก</button><button class="secondary hidden" id="refreshBtn" type="button">รีเฟรชข้อมูล</button></div>
+    <div class="top-actions"><button class="secondary hidden" id="newMembersOpenBtn" type="button">สมาชิกใหม่</button><button class="secondary hidden" id="communityReportOpenBtn" type="button">รายงานโพสต์จากสมาชิก</button><button class="secondary hidden" id="gameRuleOpenBtn" type="button">กติกาแลกคะแนนเป็นเหรียญ</button><button class="secondary hidden" id="refreshBtn" type="button">รีเฟรชข้อมูล</button></div>
   </section>
 
   <section class="panel login-wrap" id="loginPanel">
@@ -277,21 +298,26 @@ body.apes-owner-page .owner-community-dialog .community-report-grid{
     </dialog>
 
     <div class="layout">
-      <section class="panel">
-        <h2>กติกาแลกคะแนนเป็นเหรียญ</h2>
-        <p class="small">ระบบคิดจากคะแนนที่เซิร์ฟเวอร์บันทึก และจำกัดเหรียญต่อรอบ/ต่อวัน (เวลาไทย)</p>
-        <form id="ruleForm">
-          <div><label for="gameSelect">เกม</label><select id="gameSelect" required></select></div>
-          <div class="field-grid three">
-            <div><label for="pointsPerCoin">คะแนนต่อ 1 เหรียญ</label><input id="pointsPerCoin" type="number" min="1" max="100000" required></div>
-            <div><label for="perRunLimit">สูงสุดต่อรอบ</label><input id="perRunLimit" type="number" min="1" max="100" required></div>
-            <div><label for="dailyLimit">สูงสุดต่อวัน</label><input id="dailyLimit" type="number" min="1" max="3000" required></div>
+      <dialog class="owner-rule-dialog" id="gameRuleModal" aria-labelledby="gameRuleTitle">
+        <section class="panel full" id="gameRulePanel">
+          <div class="hero">
+            <div><div class="eyebrow">APES GAME REWARD RULES</div><h2 id="gameRuleTitle">กติกาแลกคะแนนเป็นเหรียญ</h2>
+              <p class="small">ระบบคิดจากคะแนนที่เซิร์ฟเวอร์บันทึก และจำกัดเหรียญต่อรอบ/ต่อวัน (เวลาไทย)</p></div>
+            <div class="top-actions"><button class="secondary" id="gameRuleClose" type="button">ปิดหน้าต่าง</button></div>
           </div>
-          <div class="checkbox-row"><input id="ruleEnabled" type="checkbox"><label for="ruleEnabled">เปิดรับเหรียญจากเกมนี้</label></div>
-          <button type="submit">บันทึกกติกา</button>
-        </form>
-        <div class="status" id="ruleStatus" role="status"></div>
-      </section>
+          <form id="ruleForm">
+            <div><label for="gameSelect">เกม</label><select id="gameSelect" required></select></div>
+            <div class="field-grid three">
+              <div><label for="pointsPerCoin">คะแนนต่อ 1 เหรียญ</label><input id="pointsPerCoin" type="number" min="1" max="100000" required></div>
+              <div><label for="perRunLimit">สูงสุดต่อรอบ</label><input id="perRunLimit" type="number" min="1" max="100" required></div>
+              <div><label for="dailyLimit">สูงสุดต่อวัน</label><input id="dailyLimit" type="number" min="1" max="3000" required></div>
+            </div>
+            <div class="checkbox-row"><input id="ruleEnabled" type="checkbox"><label for="ruleEnabled">เปิดรับเหรียญจากเกมนี้</label></div>
+            <button type="submit">บันทึกกติกา</button>
+          </form>
+          <div class="status" id="ruleStatus" role="status"></div>
+        </section>
+      </dialog>
 
       <section class="panel">
         <h2>เพิ่มผู้ดูแลระบบ</h2>
@@ -592,8 +618,10 @@ function showSession(session) {
   if (!session) {
     if (el("newMembersModal")?.open) el("newMembersModal").close();
     if (el("communityReportModal")?.open) el("communityReportModal").close();
+    if (el("gameRuleModal")?.open) el("gameRuleModal").close();
     el("newMembersOpenBtn").classList.add("hidden");
     el("communityReportOpenBtn").classList.add("hidden");
+    el("gameRuleOpenBtn").classList.add("hidden");
     el("dashboard").classList.add("hidden");
     el("loginPanel").classList.remove("hidden");
     dashboardData = null;
@@ -762,6 +790,7 @@ async function loadDashboard() {
     el("metricRedemptions").textContent = fmt(data.metrics?.redemption_count);
     el("metricProducts").textContent = fmt(data.metrics?.active_products);
     el("newMembersOpenBtn").classList.remove("hidden");
+    el("gameRuleOpenBtn").classList.remove("hidden");
     renderGames(data.games || []);
     renderRewards(data.rewards || []);
     renderPackages(data.packages || []);
@@ -777,6 +806,8 @@ async function loadDashboard() {
   } catch (error) {
     el("communityReportOpenBtn").classList.add("hidden");
     if (el("communityReportModal")?.open) el("communityReportModal").close();
+    el("gameRuleOpenBtn").classList.add("hidden");
+    if (el("gameRuleModal")?.open) el("gameRuleModal").close();
     el("dashboard").classList.add("hidden");
     el("loginPanel").classList.remove("hidden");
     setStatus("loginStatus", error.message || "ไม่สามารถโหลดข้อมูล Owner ได้", "bad");
@@ -793,6 +824,14 @@ el("communityReportOpenBtn")?.addEventListener("click", () => {
 el("communityReportClose")?.addEventListener("click", () => el("communityReportModal")?.close());
 el("communityReportModal")?.addEventListener("click", event => {
   if (event.target === el("communityReportModal")) el("communityReportModal").close();
+});
+el("gameRuleOpenBtn")?.addEventListener("click", () => {
+  const dialog = el("gameRuleModal");
+  if (!dialog?.open) dialog?.showModal();
+});
+el("gameRuleClose")?.addEventListener("click", () => el("gameRuleModal")?.close());
+el("gameRuleModal")?.addEventListener("click", event => {
+  if (event.target === el("gameRuleModal")) el("gameRuleModal").close();
 });
 el("communityReportFilter").addEventListener("change", loadCommunityReports);
 el("communityReportRefresh").addEventListener("click", loadCommunityReports);
