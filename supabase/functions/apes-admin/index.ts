@@ -111,6 +111,16 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
     }
 
+    if (body.action === "my_web_roles") {
+      return jsonResponse({
+        ok: true,
+        is_owner: adminRow?.admin_role === "owner",
+        roles: Array.from(webRoleKeys).filter((key) => [
+          "web_auditor", "web_marketing", "web_accounting", "web_developer",
+        ].includes(key)),
+      });
+    }
+
     const isOwner = adminRow?.admin_role === "owner";
     const canMarket = isOwner || webRoleKeys.has("web_marketing");
     const canAccount = isOwner || webRoleKeys.has("web_accounting");
