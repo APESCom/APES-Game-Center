@@ -106,7 +106,7 @@
 .apes-insignia-avatar-group-silver>.apes-insignia-avatar-badge{color:#e5ebf0!important}
 .apes-insignia-avatar-group-red>.apes-insignia-avatar-badge{color:#ff7777!important}
 
-/* Permanent blue welcome crown: a cosmetic item, never an authorization role. */
+/* APES co-developer blue crown: a cosmetic recognition badge, not an authorization role. */
 .apes-insignia-promo-blue{color:#45b8ff;background:rgba(10,48,78,.92);border-color:#45b8ff;box-shadow:0 0 8px rgba(69,184,255,.42)}
 .apes-insignia-avatar-promo-blue{outline:2px solid rgba(69,184,255,.82);outline-offset:2px}
 .apes-insignia-avatar-promo-blue>.apes-insignia-avatar-badge{color:#45b8ff!important}
@@ -132,7 +132,7 @@
 .apes-insignia-avatar-developer{outline:2px solid rgba(65,70,80,.9);outline-offset:2px}
 
 
-/* Blue welcome crown: same APES crown silhouette, with no square badge tile. */
+/* Blue co-developer crown: same APES crown silhouette, with no square badge tile. */
 .apes-insignia-avatar-badge.apes-insignia-promo-blue{
   background:transparent!important;
   border:0!important;
