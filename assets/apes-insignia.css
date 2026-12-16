@@ -148,3 +148,22 @@
   overflow:visible!important;
   filter:drop-shadow(0 2px 2px rgba(0,0,0,.65));
 }
+
+
+/* Every avatar insignia is an image-only ornament; role pill backgrounds stay off the photo. */
+.apes-insignia-avatar-badge.apes-insignia{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:0!important;
+  overflow:visible!important;
+}
+.apes-insignia-avatar-badge.apes-insignia svg{
+  width:40px!important;
+  height:30px!important;
+  max-width:none!important;
+  display:block!important;
+  overflow:visible!important;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.65));
+}
