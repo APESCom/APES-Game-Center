@@ -27,8 +27,6 @@ h1{position:relative;margin:8px 0 5px;color:#fff;font-size:clamp(29px,7vw,43px);
 .stat small{display:block;color:#9fbeac;font-size:10px;font-weight:900;letter-spacing:1px}
 .stat b{display:block;margin-top:4px;color:#fff;font-size:24px;text-shadow:0 2px 12px #55e99b35}
 .game-shell{position:relative;isolation:isolate;padding:15px;background:linear-gradient(145deg,#17382d,#0b211b);border:1px solid #b7f4cd24;border-radius:23px;box-shadow:0 20px 55px #0005,inset 0 1px #ffffff12}
-.block-webgl-layer{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:4}
-.game-shell.webgl-ready .piece-grid{opacity:0}
 .board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;width:min(100%,500px);margin:auto;aspect-ratio:1;background:linear-gradient(145deg,#061713,#0b211a);padding:9px;border:1px solid #8de5aa28;border-radius:17px;box-shadow:inset 0 5px 18px #0008,0 5px 18px #0003;touch-action:manipulation}
 .cell{min-width:0;aspect-ratio:1;border-radius:6px;background:linear-gradient(145deg,#1b3a30,#142c24);border:1px solid #8fc6a21a;box-shadow:inset 0 1px 2px #ffffff08;transition:none}
 .cell:active{transform:none}
@@ -191,12 +189,11 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
 <audio id="apesBackgroundMusic" preload="none" loop>
   <source src="https://cdn.jsdelivr.net/gh/uncle-sheepsky/duru-ai-cc0-bgm@21f08fd3e3e63454e6993666ae48a45ab7db60cc/mp3/duru-roomscene-lofi.mp3" type="audio/mpeg">
 </audio>
-<audio id="apesClearSparkle" preload="auto" src="https://sfxmint.com/dl/magic-sparkle-08.mp3"></audio>
-<audio id="apesClearPop" preload="auto" src="https://raw.githubusercontent.com/AieatAssam/bonbon-boing/35260065bdb3e7846636f18eea59328d86543f3e/assets-src/audio/freesound/fs463589_jellybounce_Mixtos.mp3"></audio>
-<audio id="apesPlaceClick" preload="auto" src="https://sfxmint.com/dl/ui-click-89.mp3"></audio>
-<audio id="apesClearBoing" preload="auto" src="https://raw.githubusercontent.com/AieatAssam/bonbon-boing/35260065bdb3e7846636f18eea59328d86543f3e/assets-src/audio/freesound/fs161122_cartoon-boing_reelworldstudio.mp3"></audio>
-<audio id="apesClearChime" preload="auto" src="https://raw.githubusercontent.com/AieatAssam/bonbon-boing/35260065bdb3e7846636f18eea59328d86543f3e/assets-src/audio/kenney/interface-sounds/Audio/bong_001.ogg"></audio>
-<script src="assets/block-blast-3d.js?v=2"></script>
+<audio id="apesClearSparkle" preload="none" src="https://sfxmint.com/dl/magic-sparkle-08.mp3"></audio>
+<audio id="apesClearPop" preload="none" src="https://raw.githubusercontent.com/AieatAssam/bonbon-boing/35260065bdb3e7846636f18eea59328d86543f3e/assets-src/audio/freesound/fs463589_jellybounce_Mixtos.mp3"></audio>
+<audio id="apesPlaceClick" preload="none" src="https://sfxmint.com/dl/ui-click-89.mp3"></audio>
+<audio id="apesClearBoing" preload="none" src="https://raw.githubusercontent.com/AieatAssam/bonbon-boing/35260065bdb3e7846636f18eea59328d86543f3e/assets-src/audio/freesound/fs161122_cartoon-boing_reelworldstudio.mp3"></audio>
+<audio id="apesClearChime" preload="none" src="https://raw.githubusercontent.com/AieatAssam/bonbon-boing/35260065bdb3e7846636f18eea59328d86543f3e/assets-src/audio/kenney/interface-sounds/Audio/bong_001.ogg"></audio>
 <script>
 (() => {
   const root=document;
@@ -213,7 +210,7 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     [[0,0],[0,1],[0,2],[0,3],[0,4]],[[0,0],[1,0],[2,0],[1,1],[1,2]]
   ];
   let grid, hand, selected=-1, score=0, clears=0, ended=false, best=0;
-  let boardCanvas=null,boardCtx=null,boardCanvasWidth=0,boardCanvasHeight=0,boardCanvasDpr=1,boardCanvasGap=5,previewState=null,clearFx=null,clearFxFrame=0,block3D=null;
+  let boardCanvas=null,boardCtx=null,boardCanvasWidth=0,boardCanvasHeight=0,boardCanvasDpr=1,boardCanvasGap=5,previewState=null,clearFx=null,clearFxFrame=0;
   try{best=Math.max(0,Number(localStorage.getItem('apesBlockBlastBest'))||0)}catch(_){}
   bestEl.textContent=best;
   const key=(r,c)=>r*N+c;
@@ -236,12 +233,12 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
   }
   function drawBlockTile(ctx,x,y,w,h,color,{shadow=true,shine=true,radius=Math.min(6,w*.17)}={}){
     // A raised lower/right body gives each square a visible physical thickness.
-    const depth=Math.max(1.4,Math.min(w*.17,6.2));
-    const faceX=x+.25,faceY=y+.2;
+    const depth=Math.max(2.4,Math.min(Math.min(w,h)*.22,9.2));
+    const faceX=x+depth*.22,faceY=y+depth*.18;
     const faceW=Math.max(1,w-depth*.72),faceH=Math.max(1,h-depth*.86);
     const faceR=Math.max(1,Math.min(radius,w*.17,faceW*.22,faceH*.22));
-    const baseColor=shadeBlockColor(color,.54);
-    const sideColor=shadeBlockColor(color,.68);
+    const baseColor=shadeBlockColor(color,.46);
+    const sideColor=shadeBlockColor(color,.60);
     ctx.save();
 
     // Soft cast shadow under the whole piece.
@@ -250,9 +247,9 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
       roundedPath(ctx,x+depth*.28,y+depth*.48,w-depth*.28,h-depth*.38,faceR);
       ctx.fillStyle=baseColor;
       ctx.shadowColor='rgba(4,22,13,.46)';
-      ctx.shadowBlur=Math.max(2,w*.20);
-      ctx.shadowOffsetX=Math.max(1,w*.035);
-      ctx.shadowOffsetY=Math.max(1.3,w*.105);
+      ctx.shadowBlur=Math.max(3,w*.23);
+      ctx.shadowOffsetX=Math.max(1.3,w*.045);
+      ctx.shadowOffsetY=Math.max(1.8,w*.13);
       ctx.fill();
       ctx.restore();
     }
@@ -260,9 +257,9 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     // Solid body behind the face, visible along the right and lower edges.
     roundedPath(ctx,x+depth*.34,y+depth*.40,w-depth*.34,h-depth*.40,faceR);
     const bodyGradient=ctx.createLinearGradient(x,y,x+w,y+h);
-    bodyGradient.addColorStop(0,shadeBlockColor(color,.82));
+    bodyGradient.addColorStop(0,shadeBlockColor(color,.78));
     bodyGradient.addColorStop(.48,sideColor);
-    bodyGradient.addColorStop(1,shadeBlockColor(color,.40));
+    bodyGradient.addColorStop(1,shadeBlockColor(color,.32));
     ctx.fillStyle=bodyGradient;ctx.fill();
 
     // Right extrusion face.
@@ -276,7 +273,7 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     const rightFace=ctx.createLinearGradient(faceX+faceW,0,x+w,0);
     rightFace.addColorStop(0,shadeBlockColor(color,.74));
     rightFace.addColorStop(.55,shadeBlockColor(color,.50));
-    rightFace.addColorStop(1,shadeBlockColor(color,.34));
+    rightFace.addColorStop(1,shadeBlockColor(color,.27));
     ctx.fillStyle=rightFace;ctx.fill();
     ctx.strokeStyle='rgba(0,0,0,.20)';ctx.lineWidth=Math.max(.6,w*.018);ctx.stroke();
     ctx.restore();
@@ -291,7 +288,7 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     ctx.closePath();
     const lowerFace=ctx.createLinearGradient(0,faceY+faceH,0,y+h);
     lowerFace.addColorStop(0,shadeBlockColor(color,.62));
-    lowerFace.addColorStop(1,shadeBlockColor(color,.38));
+    lowerFace.addColorStop(1,shadeBlockColor(color,.30));
     ctx.fillStyle=lowerFace;ctx.fill();
     ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=Math.max(.6,w*.018);ctx.stroke();
     ctx.restore();
@@ -366,6 +363,30 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     ctx.lineWidth=Math.max(.7,w*.024);ctx.stroke();
     ctx.restore();
   }
+  const boardTileCache=new Map();
+  function drawCachedBlockTile(ctx,x,y,w,h,color){
+    const dpr=boardCanvasDpr||1;
+    const radius=Math.min(5,w*.14);
+    const key=[Math.round(w*100),Math.round(h*100),dpr,String(color),radius].join('|');
+    let cached=boardTileCache.get(key);
+    if(!cached){
+      const pad=Math.ceil(Math.max(w,h)*.38);
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.ceil((w+pad*2)*dpr));
+      canvas.height=Math.max(1,Math.ceil((h+pad*2)*dpr));
+      const tileCtx=canvas.getContext('2d',{alpha:true});
+      if(!tileCtx){
+        drawBlockTile(ctx,x,y,w,h,color,{radius});
+        return;
+      }
+      tileCtx.setTransform(dpr,0,0,dpr,0,0);
+      drawBlockTile(tileCtx,pad,pad,w,h,color,{radius});
+      cached={canvas,pad};
+      if(boardTileCache.size>=48)boardTileCache.delete(boardTileCache.keys().next().value);
+      boardTileCache.set(key,cached);
+    }
+    ctx.drawImage(cached.canvas,x-cached.pad,y-cached.pad,w+cached.pad*2,h+cached.pad*2);
+  }
   function syncBoardCanvas(){
     if(!boardCanvas||!boardCtx)return;
     const rect=boardCanvas.getBoundingClientRect();
@@ -409,8 +430,8 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
       ctx.globalAlpha=opacity;
       ctx.translate(x+cellW/2+offsetX,y+cellH/2+offsetY);
       ctx.scale(tileScale,tileScale);
-      if(value&&!block3D){
-        drawBlockTile(ctx,-cellW/2,-cellH/2,cellW,cellH,value,{radius:Math.min(5,cellW*.14)});
+      if(value){
+        drawCachedBlockTile(ctx,-cellW/2,-cellH/2,cellW,cellH,value);
       }else if(!value){
         roundedPath(ctx,-cellW/2,-cellH/2,cellW,cellH,Math.min(5,cellW*.14));
         ctx.fillStyle='#153424';ctx.fill();
@@ -456,7 +477,7 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
       }
       ctx.globalAlpha=1;
     }
-    if(!block3D&&previewState&&selected>=0&&hand&&hand[selected]){
+    if(previewState&&selected>=0&&hand&&hand[selected]){
       const piece=hand[selected],fill=previewState.valid?'#00F58A':'#FF315D';
       for(const [dr,dc] of piece.cells){
         const r=previewState.r+dr,c=previewState.c+dc;
@@ -471,7 +492,6 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
         ctx.restore();
       }
     }
-    if(block3D)block3D.render(now);
   }
   window.addEventListener('resize',syncBoardCanvas,{passive:true});
   function makeBoard(){
@@ -525,7 +545,6 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
       btn.addEventListener('click',()=>{if(activeDrag)return;if(suppressPieceClick){suppressPieceClick=false;return;}if(!p||ended)return;clearPreview();selected=selected===i?-1:i;renderPieces();hint.textContent=selected<0?'ยกเลิกการเลือกแล้ว':'เลือกบล็อกแล้ว แตะตำแหน่งที่ต้องการบนกระดาน';});
       piecesEl.append(btn);
     });
-    if(block3D)block3D.render();
   }
   let activeDrag=null,pendingPress=null,suppressPieceClick=false;
   const DRAG_START_DISTANCE=9;
@@ -550,21 +569,19 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     const boardGap=parseFloat(boardStyle.columnGap)||0;
     const cellSize=cellRect.width,step=cellSize+boardGap;
     const maxRow=Math.max(...piece.cells.map(([r])=>r)),maxCol=Math.max(...piece.cells.map(([,c])=>c));
-    let ghost=null;
-    if(!block3D){
-      ghost=document.createElement('canvas');ghost.className='drag-ghost';
-      const ghostCssSize=5*cellSize+4*boardGap,ghostDpr=Math.min(window.devicePixelRatio||1,2);
-      ghost.width=Math.max(1,Math.round(ghostCssSize*ghostDpr));
-      ghost.height=Math.max(1,Math.round(ghostCssSize*ghostDpr));
-      ghost.style.width=ghostCssSize+'px';ghost.style.height=ghostCssSize+'px';
-      const ghostCtx=ghost.getContext('2d',{alpha:true,desynchronized:true})||ghost.getContext('2d');
-      ghostCtx.setTransform(ghostDpr,0,0,ghostDpr,0,0);
-      for(const [r,c] of piece.cells){
-        const x=c*step,y=r*step;
-        drawBlockTile(ghostCtx,x,y,cellSize,cellSize,piece.color,{radius:Math.min(5,cellSize*.14)});
-      }
-      document.body.append(ghost);
+    const ghost=document.createElement('canvas');
+    ghost.className='drag-ghost';
+    const ghostCssSize=5*cellSize+4*boardGap,ghostDpr=Math.min(window.devicePixelRatio||1,2);
+    ghost.width=Math.max(1,Math.round(ghostCssSize*ghostDpr));
+    ghost.height=Math.max(1,Math.round(ghostCssSize*ghostDpr));
+    ghost.style.width=ghostCssSize+'px';ghost.style.height=ghostCssSize+'px';
+    const ghostCtx=ghost.getContext('2d',{alpha:true,desynchronized:true})||ghost.getContext('2d');
+    ghostCtx.setTransform(ghostDpr,0,0,ghostDpr,0,0);
+    for(const [r,c] of piece.cells){
+      const x=c*step,y=r*step;
+      drawBlockTile(ghostCtx,x,y,cellSize,cellSize,piece.color,{radius:Math.min(5,cellSize*.14)});
     }
+    document.body.append(ghost);
     button.classList.add('dragging');
     const boardRect=boardEl.getBoundingClientRect();
     activeDrag={index,button,ghost,piece,pointerId:ev.pointerId,bounds:{maxRow,maxCol},
@@ -608,7 +625,6 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
       drag.origin=null;
       if(drag.lastPreview!==null){clearPreview();drag.lastPreview=null;}
     }
-    if(block3D)block3D.render();
   }
   let dragFrame=0,pendingDragEvent=null;
   function cleanupDrag({resetSelection=false}={}){
@@ -634,7 +650,6 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     piecesEl.querySelectorAll('.piece.dragging').forEach(node=>node.classList.remove('dragging'));
     clearPreview();
     if(resetSelection){selected=-1;renderPieces();}
-    if(block3D)block3D.render();
     return drag||press;
   }
   function cancelDrag(ev,message='ยกเลิกการลากแล้ว'){
@@ -751,11 +766,19 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     playClip(clearChime,.28);
     if(lineCount>=2)playClip(clearBoing,.38);
   }
+  let clearEffectVersion=0;
+  function cancelClearEffect(){
+    clearEffectVersion+=1;
+    if(clearFxFrame){cancelAnimationFrame(clearFxFrame);clearFxFrame=0;}
+    clearFx=null;
+    boardEl.classList.remove('board-shaking');
+  }
   function runClearEffect(clearSet,color,lineCount,onComplete){
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
       playClearSound(lineCount);onComplete();return;
     }
-    if(clearFxFrame)cancelAnimationFrame(clearFxFrame);
+    if(clearFxFrame){cancelAnimationFrame(clearFxFrame);clearFxFrame=0;}
+    const effectVersion=++clearEffectVersion;
     const cellW=(boardCanvasWidth-boardCanvasGap*(N-1))/N;
     const cellH=(boardCanvasHeight-boardCanvasGap*(N-1))/N;
     const stepX=cellW+boardCanvasGap,stepY=cellH+boardCanvasGap;
@@ -787,7 +810,7 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     void boardEl.offsetWidth;
     boardEl.classList.add('board-shaking');
     function animateClear(now){
-      if(!clearFx)return;
+      if(effectVersion!==clearEffectVersion||!clearFx)return;
       const elapsed=now-clearFx.started;
       if(!clearFx.soundPlayed&&elapsed>=clearFx.shakeMs){
         clearFx.soundPlayed=true;playClearSound(lineCount);
@@ -849,28 +872,10 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
       ended=true;root.getElementById('finalScore').textContent=score;root.getElementById('finalBest').textContent=best;over.classList.add('show');renderPieces();root.getElementById('playAgain').focus();
     }
   }
-  function newGame(){cleanupDrag({resetSelection:false});grid=Array.from({length:N},()=>Array(N).fill(0));score=0;clears=0;ended=false;over.classList.remove('show');makeBoard();renderBoard();deal();updateStats();}
+  function newGame(){cancelClearEffect();clearing=false;cleanupDrag({resetSelection:false});grid=Array.from({length:N},()=>Array(N).fill(0));score=0;clears=0;ended=false;over.classList.remove('show');makeBoard();renderBoard();deal();updateStats();}
   root.getElementById('newGame').addEventListener('click',newGame);
   root.getElementById('playAgain').addEventListener('click',newGame);
   root.getElementById('deselect').addEventListener('click',()=>{cleanupDrag({resetSelection:false});selected=-1;renderPieces();hint.textContent='ยกเลิกการเลือกแล้ว';});
-  if(window.APESBlockBlast3D&&typeof window.APESBlockBlast3D.createRenderer==='function'){
-    try{
-      block3D=window.APESBlockBlast3D.createRenderer({
-        shell:root.querySelector('.game-shell'),
-        board:boardEl,
-        pieces:piecesEl,
-        getState:()=>({N,grid,hand,selected,preview:previewState,clearFx,drag:activeDrag,boardGap:boardCanvasGap}),
-        onFallback:()=>{
-          block3D=null;
-          drawBoardCanvas();
-          renderPieces();
-        }
-      });
-    }catch(error){
-      block3D=null;
-      if(window.console&&console.warn)console.warn('APES BLOCK BLAST: WebGL renderer unavailable; using Canvas fallback.',error);
-    }
-  }
   newGame();
 })();
 </script>
