@@ -239,6 +239,62 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
 }
 .piece:active .piece-cell:not(.empty){transform:translateY(1px)!important}
 
+
+/* Mobile play mode: keep live score metrics pinned below the sticky navigation. */
+@media(max-width:899px){
+  main{
+    grid-template-areas:"hero" "stats" "leaderboard" "game" "rules";
+  }
+  .game-info{display:contents}
+  .stats{
+    grid-area:stats;
+    position:sticky;
+    top:calc(42px + env(safe-area-inset-top,0px));
+    z-index:8;
+    align-self:start;
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:4px;
+    margin:0;
+    padding:4px;
+    border:1px solid #E2C56B;
+    border-radius:10px;
+    background:rgba(255,245,216,.97);
+    box-shadow:0 3px 12px rgba(43,33,7,.12);
+    backdrop-filter:blur(8px);
+  }
+  .stats .stat{
+    min-width:0;
+    padding:5px 3px;
+    border-radius:7px;
+    box-shadow:none;
+    text-align:center;
+  }
+  .stats .stat small{
+    overflow:hidden;
+    text-overflow:clip;
+    white-space:nowrap;
+    font-size:8px;
+    letter-spacing:0;
+    line-height:1.15;
+  }
+  .stats .stat b{
+    margin-top:2px;
+    font-size:14px;
+    line-height:1.1;
+    white-space:nowrap;
+  }
+  .leaderboard{grid-area:leaderboard}
+  .game-shell{grid-area:game}
+  .rules{grid-area:rules}
+}
+@media(max-width:380px){
+  .stats{gap:3px;padding:3px}
+  .stats .stat{padding:5px 2px}
+  .stats .stat small{font-size:7px}
+  .stats .stat b{font-size:13px}
+}
+
 /* Expanded play area with a compact, always-visible information rail. */
 main{
   width:min(calc(100% - 32px),1180px);
