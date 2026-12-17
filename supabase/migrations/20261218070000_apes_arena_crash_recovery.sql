@@ -76,6 +76,9 @@ begin
   if v_room.host_user_id <> p_user_id then
     return jsonb_build_object('status', 'host_changed');
   end if;
+  if v_room.host_lease_until <= now() then
+    return jsonb_build_object('status', 'lease_expired');
+  end if;
   if v_room.status <> 'playing' or v_room.expires_at <= now() then
     return jsonb_build_object('status', 'room_not_playing');
   end if;
@@ -135,7 +138,11 @@ begin
         expires_at = now() + interval '5 minutes',
         updated_at = now()
     where id = p_room_id;
-    return jsonb_build_object('status', 'already_host', 'host_user_id', p_user_id);
+    return jsonb_build_object(
+      'status', 'already_host',
+      'host_user_id', p_user_id,
+      'host_lease_until', now() + interval '25 seconds'
+    );
   end if;
 
   if v_room.host_lease_until > now() then
