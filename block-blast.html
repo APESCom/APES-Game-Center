@@ -180,7 +180,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     ghost.style.setProperty('--drag-gap',boardGap+'px');
     ghost.style.setProperty('--drag-radius',getComputedStyle(boardCell).borderRadius);
     const boardRect=boardEl.getBoundingClientRect();
-    const boardStyle=getComputedStyle(boardEl);
     const cellSize=cellRect.width;
     const gap=parseFloat(boardStyle.columnGap)||0;
     const step=cellSize+gap;
