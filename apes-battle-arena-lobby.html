@@ -221,7 +221,11 @@ h1 em{font-style:normal;color:var(--mint)}
       const data = await api("create_duel");
       enterRoom(data.room_id, data.room_code);
     } catch (error) {
-      notice(error.message, true);
+      notice(error.message === "already_in_room"
+        ? "บัญชีนี้อยู่ในห้องแข่งขันอื่นแล้ว กรุณาออกจากห้องเดิมก่อนสร้างห้องใหม่"
+        : error.message === "arena_request_failed"
+          ? "สร้างห้องไม่สำเร็จ ระบบขัดข้องชั่วคราว กรุณาลองใหม่อีกครั้ง"
+          : error.message, true);
     } finally { setBusy(false); }
   });
   $("joinDuel").addEventListener("click", async () => {
