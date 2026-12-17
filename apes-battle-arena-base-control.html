@@ -781,7 +781,7 @@ function arenaSendSnapshot(now,force=false){
  });
 }
 function arenaPersistSnapshot(now,force=false){
- if(!onlineSession||!onlineSession.isHost||!onlineSession.started||!onlineSession.room||onlineSession.room.status!=='playing')return;
+ if(!onlineSession||!onlineSession.isHost||onlineSession.diag.channel!=='SUBSCRIBED'||!onlineSession.started||!onlineSession.room||onlineSession.room.status!=='playing')return;
  if(onlineSession.persistInFlight)return;
  if(!force&&now-(onlineSession.lastPersistAt||0)<2500)return;
  onlineSession.lastPersistAt=now;
@@ -924,6 +924,22 @@ async function pollArenaRoom(){
    return;
   }
   if(data.room.status==='playing'){
+   if(onlineSession.isHost){
+    const leaseUntil=Date.parse(data.room.host_lease_until||'');
+    if(Number.isFinite(leaseUntil)&&leaseUntil<=Date.now()&&onlineSession.diag.channel==='SUBSCRIBED'&&Date.now()-(onlineSession.lastHostClaimAt||0)>5000){
+     onlineSession.lastHostClaimAt=Date.now();
+     const lease=await arenaApi('claim_host',{room_id:onlineSession.roomId});
+     if(lease.status==='already_host'){
+      onlineSession.room.host_lease_until=lease.host_lease_until||new Date(Date.now()+25000).toISOString();
+     }else if(lease.status==='claimed'){
+      onlineSession.isHost=true;
+      onlineSession.needsHostChannelRefresh=true;
+      await refreshArenaChannel();
+     }else if(lease.status==='host_active'){
+      onlineSession.isHost=false;
+     }
+    }
+   }
    if(onlineSession.isHost&&onlineSession.needsHostChannelRefresh&&Date.now()-(onlineSession.lastHostChannelRetryAt||0)>5000){
     onlineSession.lastHostChannelRetryAt=Date.now();
     await refreshArenaChannel();
