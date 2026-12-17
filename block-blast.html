@@ -41,6 +41,34 @@ h1{position:relative;margin:8px 0 5px;color:#fff;font-size:clamp(29px,7vw,43px);
 .my-rank-value{flex:0 0 auto;color:#0e7840;font-size:24px;font-weight:1000;font-variant-numeric:tabular-nums}
 .leaderboard-status{margin:8px 2px 0;color:#748276;font-size:10px;line-height:1.5;text-align:center}
 @media(max-width:420px){.leaderboard{padding:11px}.leaderboard-top{gap:5px}.leaderboard-player{padding:9px 4px}.leaderboard-player .rank-avatar{width:36px;height:36px}.leaderboard-player .rank-name{font-size:10px}.leaderboard-player .rank-score{font-size:12px}.leaderboard-head h2{font-size:15px}}
+
+/* Compact leaderboard: preserve all rank information without pushing the game down. */
+.leaderboard{margin:7px 0 9px;padding:7px 9px;border-radius:11px;box-shadow:none}
+.leaderboard-head{gap:5px;margin-bottom:5px}
+.leaderboard-head h2{font-size:12px}
+.leaderboard-head small{font-size:9px}
+.leaderboard-top{gap:5px}
+.leaderboard-player{display:grid;grid-template-columns:15px 24px minmax(0,1fr) auto;align-items:center;gap:4px;padding:5px;border-radius:9px;box-shadow:none;text-align:left}
+.leaderboard-player .rank-medal{font-size:13px;line-height:1}
+.leaderboard-player .rank-avatar{width:24px;height:24px;margin:0;border-width:1px}
+.leaderboard-player .rank-name{font-size:9px;line-height:1.15}
+.leaderboard-player .rank-score{margin:0;font-size:9px;white-space:nowrap}
+.leaderboard-player .rank-empty{grid-column:1/-1;padding:5px 2px;font-size:9px}
+.my-rank{gap:6px;margin-top:5px;padding:5px 8px;border-radius:9px}
+.my-rank-label{gap:1px}
+.my-rank-label b{font-size:10px}
+.my-rank-label small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;line-height:1.2}
+.my-rank-value{font-size:16px}
+.leaderboard-status{margin:3px 1px 0;font-size:8px;line-height:1.2}
+@media(max-width:360px){
+  .leaderboard{padding:6px}
+  .leaderboard-head h2{font-size:10px}
+  .leaderboard-head small{font-size:8px}
+  .leaderboard-top{gap:3px}
+  .leaderboard-player{grid-template-columns:13px 21px minmax(0,1fr) auto;gap:3px;padding:4px 3px}
+  .leaderboard-player .rank-avatar{width:21px;height:21px}
+  .leaderboard-player .rank-name,.leaderboard-player .rank-score{font-size:8px}
+}
 .stat{position:relative;overflow:hidden;padding:12px 8px;text-align:center;background:linear-gradient(145deg,#173c2f,#0e281f);border:1px solid #a4e8bd25;border-radius:15px;box-shadow:0 8px 18px #0002}
 .stat:after{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(var(--lime),var(--green))}
 .stat small{display:block;color:#9fbeac;font-size:10px;font-weight:900;letter-spacing:1px}
