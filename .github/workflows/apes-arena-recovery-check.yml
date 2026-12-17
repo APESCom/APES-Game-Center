@@ -67,6 +67,8 @@ jobs:
           grep -q 'status: "already_in_room"' supabase/functions/apes-arena/index.ts
           grep -q "async function retryResumeRoom" apes-battle-arena-lobby.html
           grep -q 'data.status === "already_in_room"' apes-battle-arena-lobby.html
+          grep -q 'body.action === "recover_invite"' supabase/functions/apes-arena/index.ts
+          grep -q "arenaApi('recover_invite'" apes-battle-arena-base-control.html
           grep -q "function scheduleArenaReconnect" apes-battle-arena-base-control.html
           grep -q "onlineSession.channel!==channel" apes-battle-arena-base-control.html
           grep -q "session.pageLeaving=true" apes-battle-arena-base-control.html
