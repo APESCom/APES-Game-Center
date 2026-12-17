@@ -467,8 +467,8 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
             ctx.shadowColor='#FFB800';
             ctx.shadowBlur=thickness*1.35;
             const gradient=horizontal
-              ?ctx.createLinearGradient(0,center,0,center+1)
-              :ctx.createLinearGradient(center,0,center+1,0);
+              ?ctx.createLinearGradient(0,center-thickness*.34,0,center+thickness*.34)
+              :ctx.createLinearGradient(center-thickness*.34,0,center+thickness*.34,0);
             gradient.addColorStop(0,'rgba(255,151,0,0)');
             gradient.addColorStop(.18,'rgba(255,190,25,.92)');
             gradient.addColorStop(.5,'rgba(255,255,226,1)');
