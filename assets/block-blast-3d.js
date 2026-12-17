@@ -28,13 +28,13 @@
       "out vec3 vNormal;",
       "out vec4 vColor;",
       "void main() {",
-      "  float depth = max(1.0, min(iRect.z, iRect.w)) * 0.19;",
+      "  float tileSize = max(1.0, min(iRect.z, iRect.w));",
       "  float extrusion = -aPosition.z;",
       "  vec2 center = iRect.xy + iRect.zw * 0.5;",
       "  vec2 screen = center + vec2(aPosition.x * iRect.z, -aPosition.y * iRect.w);",
-      "  screen += vec2(extrusion * depth * 0.24, extrusion * depth * 0.38);",
+      "  screen += vec2(extrusion * tileSize * 0.24, extrusion * tileSize * 0.38);",
       "  screen.y -= iLift;",
-      "  if (uShadow > 0.5) screen += vec2(1.1, depth * 0.42 + 1.8);",
+      "  if (uShadow > 0.5) screen += vec2(1.1, tileSize * 0.195 * 0.42 + 1.8);",
       "  vec2 clip = vec2((screen.x / uViewport.x) * 2.0 - 1.0, 1.0 - (screen.y / uViewport.y) * 2.0);",
       "  float z = uShadow > 0.5 ? 0.22 : clamp(extrusion * 0.035, 0.0, 0.18);",
       "  gl_Position = vec4(clip, z, 1.0);",
@@ -270,18 +270,37 @@
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
 
       gl.uniform1f(shadowLocation, 1);
-      gl.disable(gl.DEPTH_TEST);
-      gl.depthMask(false);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LESS);
+      gl.depthMask(true);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.drawArraysInstanced(gl.TRIANGLES, 0, vertexCount, instances.length);
 
+      gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.uniform1f(shadowLocation, 0);
-      gl.enable(gl.DEPTH_TEST);
-      gl.depthMask(true);
+      gl.depthFunc(gl.LEQUAL);
       gl.drawArraysInstanced(gl.TRIANGLES, 0, vertexCount, instances.length);
     }
 
+    function handleContextLost(event) {
+      if (event && typeof event.preventDefault === "function") event.preventDefault();
+      if (disposed) return;
+      disposed = true;
+      if (resizeObserver) resizeObserver.disconnect();
+      window.removeEventListener("resize", resize);
+      shell.classList.remove("webgl-ready");
+      if (canvas.isConnected) canvas.remove();
+      if (typeof options.onFallback === "function") options.onFallback();
+    }
+
+    canvas.addEventListener("webglcontextlost", handleContextLost, false);
+
     function render(now) {
       if (disposed) return;
+      if (gl.isContextLost()) {
+        handleContextLost(null);
+        return;
+      }
       if (!pixelWidth || !pixelHeight) resize();
       const state = getState();
       if (!state || !state.grid) return;
