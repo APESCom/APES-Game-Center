@@ -328,6 +328,17 @@ Deno.serve(async (req: Request) => {
       const roomId = body.room_id;
       if (!isUuid(roomId)) return respond(req, { error: "invalid_room_id" }, 400);
 
+      const { data: currentRoom, error: roomError } = await admin.from("apes_arena_rooms")
+        .select("room_code_hash")
+        .eq("id", roomId)
+        .eq("host_user_id", user.id)
+        .eq("mode", "duel")
+        .eq("status", "waiting")
+        .gt("expires_at", new Date().toISOString())
+        .maybeSingle();
+      if (roomError) throw roomError;
+      if (!currentRoom) return respond(req, { error: "room_not_recoverable" }, 409);
+
       const code = makeRoomCode();
       const codeHash = await hashRoomCode(code);
       const { data: updated, error: updateError } = await admin.from("apes_arena_rooms")
@@ -336,11 +347,12 @@ Deno.serve(async (req: Request) => {
         .eq("host_user_id", user.id)
         .eq("mode", "duel")
         .eq("status", "waiting")
+        .eq("room_code_hash", currentRoom.room_code_hash)
         .gt("expires_at", new Date().toISOString())
         .select("id")
         .maybeSingle();
       if (updateError) throw updateError;
-      if (!updated) return respond(req, { error: "room_not_recoverable" }, 409);
+      if (!updated) return respond(req, { error: "invite_code_already_refreshed" }, 409);
 
       return respond(req, { status: "rotated", room_id: roomId, room_code: code });
     }
