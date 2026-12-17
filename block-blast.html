@@ -333,15 +333,26 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
       piecesEl.append(btn);
     });
   }
-  let activeDrag=null,suppressPieceClick=false;
+  let activeDrag=null,pendingPress=null,suppressPieceClick=false;
+  const DRAG_START_DISTANCE=9;
+  // A press by itself is not a drag. This keeps long clicks/touches visually quiet.
+  piecesEl.addEventListener('contextmenu',ev=>{
+    if(ev.target&&ev.target.closest&&ev.target.closest('.piece'))ev.preventDefault();
+  });
+  piecesEl.addEventListener('dragstart',ev=>ev.preventDefault());
   function startDrag(ev,index,button){
-    if(ended||!hand[index]||ev.button!==0)return;
-    // Ignore a second pointer; the active pointer must finish or be cancelled first.
-    if(activeDrag)return;
-    // Sweep any orphaned drag visuals before creating a new ghost.
+    if(ended||!hand[index]||ev.button!==0||ev.isPrimary===false)return;
+    // Ignore additional pointers until the current press/drag has ended.
+    if(activeDrag||pendingPress)return;
     cleanupDrag({resetSelection:false});
-    ev.preventDefault();selected=index;
-    const piece=hand[index],boardCell=boardEl.children[0];
+    pendingPress={index,button,pointerId:ev.pointerId,startX:ev.clientX,startY:ev.clientY};
+    try{button.setPointerCapture(ev.pointerId)}catch(_){}
+  }
+  function beginDrag(ev,press){
+    const index=press.index,button=press.button,piece=hand[index];
+    if(ended||!piece||!button||!button.isConnected)return;
+    selected=index;
+    const boardCell=boardEl.children[0];
     const cellRect=boardCell.getBoundingClientRect(),boardStyle=getComputedStyle(boardEl);
     const boardGap=parseFloat(boardStyle.columnGap)||0;
     const cellSize=cellRect.width,step=cellSize+boardGap;
@@ -366,7 +377,6 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     activeDrag={index,button,ghost,pointerId:ev.pointerId,bounds:{maxRow,maxCol},
       metrics:{gridLeft:boardRect.left+(parseFloat(boardStyle.paddingLeft)||0),gridTop:boardRect.top+(parseFloat(boardStyle.paddingTop)||0),cellSize,step},
       lastPreview:null};
-    try{button.setPointerCapture(ev.pointerId)}catch(_){}
     moveDrag(ev);
   }
   function dragOrigin(piece,cell){
@@ -407,18 +417,20 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
   }
   let dragFrame=0,pendingDragEvent=null;
   function cleanupDrag({resetSelection=false}={}){
-    // Invalidate the active drag before releasing capture; this also makes a
-    // resulting lostpointercapture event harmless.
-    const drag=activeDrag;
-    activeDrag=null;
+    // Invalidate gesture state before releasing capture; lostpointercapture is then harmless.
+    const drag=activeDrag,press=pendingPress;
+    activeDrag=null;pendingPress=null;
     if(dragFrame){cancelAnimationFrame(dragFrame);dragFrame=0;}
     pendingDragEvent=null;
     if(drag){
       if(drag.ghost&&drag.ghost.isConnected)drag.ghost.remove();
       if(drag.button)drag.button.classList.remove('dragging');
+    }
+    const captureTarget=drag||press;
+    if(captureTarget){
       try{
-        if(drag.button&&drag.button.hasPointerCapture&&drag.button.hasPointerCapture(drag.pointerId)){
-          drag.button.releasePointerCapture(drag.pointerId);
+        if(captureTarget.button&&captureTarget.button.hasPointerCapture&&captureTarget.button.hasPointerCapture(captureTarget.pointerId)){
+          captureTarget.button.releasePointerCapture(captureTarget.pointerId);
         }
       }catch(_){}
     }
@@ -427,17 +439,28 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     piecesEl.querySelectorAll('.piece.dragging').forEach(node=>node.classList.remove('dragging'));
     clearPreview();
     if(resetSelection){selected=-1;renderPieces();}
-    return drag;
+    return drag||press;
   }
   function cancelDrag(ev,message='ยกเลิกการลากแล้ว'){
-    if(!activeDrag)return;
-    if(ev&&typeof ev.pointerId==='number'&&ev.pointerId!==activeDrag.pointerId)return;
-    cleanupDrag({resetSelection:true});
-    suppressPieceClick=true;
-    window.setTimeout(()=>{suppressPieceClick=false;},0);
-    if(message)hint.textContent=message;
+    const gesture=activeDrag||pendingPress;
+    if(!gesture)return;
+    if(ev&&typeof ev.pointerId==='number'&&ev.pointerId!==gesture.pointerId)return;
+    const wasDragging=!!activeDrag;
+    cleanupDrag({resetSelection:wasDragging});
+    if(wasDragging){
+      suppressPieceClick=true;
+      window.setTimeout(()=>{suppressPieceClick=false;},0);
+    }
+    if(message&&wasDragging)hint.textContent=message;
   }
   function queueDragMove(ev){
+    if(!activeDrag){
+      if(!pendingPress||ev.pointerId!==pendingPress.pointerId)return;
+      const distance=Math.hypot(ev.clientX-pendingPress.startX,ev.clientY-pendingPress.startY);
+      if(distance<DRAG_START_DISTANCE)return;
+      const press=pendingPress;pendingPress=null;
+      beginDrag(ev,press);
+    }
     if(!activeDrag||ev.pointerId!==activeDrag.pointerId)return;
     pendingDragEvent=ev;
     if(dragFrame)return;
@@ -448,17 +471,21 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     });
   }
   function endDrag(ev){
-    if(!activeDrag||ev.pointerId!==activeDrag.pointerId)return;
-    // Use the final pointer position before the shared cleanup removes the ghost.
-    if(dragFrame){cancelAnimationFrame(dragFrame);dragFrame=0;}
-    pendingDragEvent=null;
-    moveDrag(ev);
-    const origin=activeDrag?activeDrag.origin:null;
-    cleanupDrag({resetSelection:false});
-    suppressPieceClick=true;
-    if(origin){place(origin.r,origin.c);}
-    else{selected=-1;renderPieces();hint.textContent='ลากบล็อกไปวางบนกระดาน หรือแตะเลือกแล้วแตะตำแหน่งที่ต้องการ';}
-    window.setTimeout(()=>{suppressPieceClick=false;},0);
+    if(activeDrag&&ev.pointerId===activeDrag.pointerId){
+      // Use the final pointer position before the shared cleanup removes the ghost.
+      if(dragFrame){cancelAnimationFrame(dragFrame);dragFrame=0;}
+      pendingDragEvent=null;
+      moveDrag(ev);
+      const origin=activeDrag?activeDrag.origin:null;
+      cleanupDrag({resetSelection:false});
+      suppressPieceClick=true;
+      if(origin){place(origin.r,origin.c);}
+      else{selected=-1;renderPieces();hint.textContent='ลากบล็อกไปวางบนกระดาน หรือแตะเลือกแล้วแตะตำแหน่งที่ต้องการ';}
+      window.setTimeout(()=>{suppressPieceClick=false;},0);
+      return;
+    }
+    // A short press (including a long stationary press) remains a normal click.
+    if(pendingPress&&ev.pointerId===pendingPress.pointerId)pendingPress=null;
   }
   window.addEventListener('pointermove',queueDragMove,{passive:true});
   window.addEventListener('pointerup',endDrag);
