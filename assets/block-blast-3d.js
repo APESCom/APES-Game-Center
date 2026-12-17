@@ -234,6 +234,7 @@
       if (vao) gl.deleteVertexArray(vao);
       if (geometryBuffer) gl.deleteBuffer(geometryBuffer);
       if (instanceBuffer) gl.deleteBuffer(instanceBuffer);
+      if (global.console && typeof global.console.warn === "function") global.console.warn("APES BLOCK BLAST WebGL2 initialization failed; using Canvas fallback.", error);
       return null;
     }
 
@@ -318,7 +319,7 @@
       gl.enable(gl.DEPTH_TEST);
       gl.depthFunc(gl.LEQUAL);
 
-      const shellRect = shell.getBoundingClientRect();
+      const layerRect = canvas.getBoundingClientRect();
       const instances = [];
       const nowMs = typeof now === "number" ? now : performance.now();
       const fx = state.clearFx;
@@ -353,8 +354,8 @@
               scale = Math.max(0.025, 1 - burstEase * 0.96);
               alpha = 1 - burstEase;
             }
-            const x = boardRect.left - shellRect.left + col * stepX + offsetX + (cellW * (1 - scale)) / 2;
-            const y = boardRect.top - shellRect.top + row * stepY + offsetY + (cellH * (1 - scale)) / 2;
+            const x = boardRect.left - layerRect.left + col * stepX + offsetX + (cellW * (1 - scale)) / 2;
+            const y = boardRect.top - layerRect.top + row * stepY + offsetY + (cellH * (1 - scale)) / 2;
             const rgb = parseColor(color);
             instances.push([x, y, cellW * scale, cellH * scale, rgb[0], rgb[1], rgb[2], alpha, 0]);
           }
@@ -368,8 +369,8 @@
             const row = state.preview.r + dr;
             const col = state.preview.c + dc;
             if (row < 0 || row >= state.N || col < 0 || col >= state.N) continue;
-            const x = boardRect.left - shellRect.left + col * stepX;
-            const y = boardRect.top - shellRect.top + row * stepY;
+            const x = boardRect.left - layerRect.left + col * stepX;
+            const y = boardRect.top - layerRect.top + row * stepY;
             instances.push([x, y, cellW, cellH, rgb[0], rgb[1], rgb[2], 0.86, 2.2]);
           }
         }
@@ -385,8 +386,8 @@
         const cellRect = firstCell.getBoundingClientRect();
         const gap = parseFloat(getComputedStyle(grid).columnGap) || 2;
         const step = cellRect.width + gap;
-        const x0 = cellRect.left - shellRect.left;
-        const y0 = cellRect.top - shellRect.top;
+        const x0 = cellRect.left - layerRect.left;
+        const y0 = cellRect.top - layerRect.top;
         const rgb = parseColor(piece.color);
         const alpha = button.classList.contains("dragging") ? 0.16 : (button.disabled ? 0.22 : 1);
         const lift = state.selected === index ? 1.7 : 0;
@@ -398,8 +399,8 @@
       if (state.drag && state.drag.visual && state.drag.piece) {
         const visual = state.drag.visual;
         const rgb = parseColor(state.drag.piece.color);
-        const x0 = visual.left - shellRect.left;
-        const y0 = visual.top - shellRect.top;
+        const x0 = visual.left - layerRect.left;
+        const y0 = visual.top - layerRect.top;
         for (const [row, col] of state.drag.piece.cells) {
           instances.push([x0 + col * visual.step, y0 + row * visual.step, visual.cellSize, visual.cellSize, rgb[0], rgb[1], rgb[2], 0.97, 4.5]);
         }
