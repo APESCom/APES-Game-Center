@@ -69,7 +69,7 @@
       "  float broadGlint = pow(max(dot(n, halfDir), 0.0), 9.0) * 0.13;",
       "  vec3 base = pow(max(vColor.rgb, vec3(0.0)), vec3(2.2));",
       "  float fill = max(dot(n, normalize(vec3(0.72, -0.28, 0.65))), 0.0) * 0.15;",
-      "  float diffuse = 0.92 + ndl * 0.98 + fill;",
+      "  float diffuse = 0.18 + ndl * 0.98 + fill;",
       "  vec3 lit = base * (ambient + diffuse);",
       "  lit += vec3(1.0, 0.96, 0.88) * specular;",
       "  lit += vec3(0.62, 0.84, 1.0) * broadGlint;",
