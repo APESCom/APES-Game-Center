@@ -228,7 +228,7 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
   }
   // Shared glossy bevel style for board blocks, previews, and the floating drag ghost.
   function shadeBlockColor(color,factor){
-    const hex=String(color||'#23884f').replace('#','');
+    const hex=String(color||'#00E676').replace('#','');
     if(!/^[0-9a-f]{6}$/i.test(hex))return factor<1?'#12452c':'#d9ffe8';
     const channels=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
     const adjusted=channels.map(v=>Math.max(0,Math.min(255,Math.round(factor<1?v*factor:v+(255-v)*(factor-1)))));
