@@ -917,6 +917,7 @@ async function pollArenaRoom(){
   updateArenaExitAction();
   const wasHost=onlineSession.isHost;
   onlineSession.isHost=!!data.is_host;
+  updateArenaExitAction();
   if(wasHost&&!onlineSession.isHost){
    onlineSession.needsHostChannelRefresh=false;
    onlineSession.hasRealtimeSnapshot=false;
@@ -971,6 +972,9 @@ async function pollArenaRoom(){
       onlineSession.isHost=true;
       onlineSession.room.host_user_id=onlineSession.userId;
       onlineSession.stateVersion=Number(data.room.state_version)||0;
+      // Force the next successful room poll to restore the persisted checkpoint.
+      // This also covers a failed channel refresh followed by a later retry.
+      onlineSession.started=false;
       onlineSession.needsHostChannelRefresh=true;
       if(onlineSyncTimer){clearInterval(onlineSyncTimer);onlineSyncTimer=0;}
       const channelReady=await refreshArenaChannel();
