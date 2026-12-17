@@ -71,6 +71,41 @@ async function profileName(admin: ReturnType<typeof createClient>, user: { id: s
     cleanText(user.email?.split("@")[0], 80) ||
     "สมาชิก APES";
 }
+
+async function activeRoomForUser(admin: ReturnType<typeof createClient>, userId: string) {
+  const { error: cleanupError } = await admin.rpc("apes_arena_cleanup_expired");
+  if (cleanupError) throw cleanupError;
+
+  const { data: lock, error: lockError } = await admin.from("apes_arena_player_locks")
+    .select("room_id").eq("user_id", userId).maybeSingle();
+  if (lockError) throw lockError;
+  if (!lock?.room_id) return { status: "none" as const };
+
+  const [{ data: room, error: roomError }, { count: playerCount, error: playerError }] = await Promise.all([
+    admin.from("apes_arena_rooms")
+      .select("id,mode,status,host_user_id,capacity,expires_at,host_lease_until,created_at,started_at")
+      .eq("id", lock.room_id).maybeSingle(),
+    admin.from("apes_arena_room_players")
+      .select("user_id", { count: "exact", head: true })
+      .eq("room_id", lock.room_id),
+  ]);
+  if (roomError) throw roomError;
+  if (playerError) throw playerError;
+  if (!room || !["waiting", "playing"].includes(room.status) || new Date(room.expires_at).getTime() <= Date.now()) {
+    return { status: "none" as const };
+  }
+
+  return {
+    status: "active" as const,
+    room_id: room.id,
+    mode: room.mode,
+    room_status: room.status,
+    player_count: playerCount ?? 0,
+    capacity: room.capacity,
+    is_host: room.host_user_id === userId,
+    host_lease_until: room.host_lease_until,
+  };
+}
 function publicError(error: unknown) {
   // Supabase PostgREST errors are plain objects, not necessarily Error instances.
   // Reading String(error) would produce "[object Object]" and hide known Arena
@@ -141,7 +176,14 @@ Deno.serve(async (req: Request) => {
         p_display_name: name,
         p_room_code_hash: codeHash,
       });
-      if (error) throw error;
+      if (error) {
+        const mapped = publicError(error);
+        if (mapped.error === "already_in_room") {
+          const existing = await activeRoomForUser(admin, user.id);
+          if (existing.status === "active") return respond(req, { ...existing, status: "already_in_room" });
+        }
+        throw error;
+      }
       return respond(req, { ...data, room_code: code, host: true });
     }
 
@@ -156,7 +198,14 @@ Deno.serve(async (req: Request) => {
         p_display_name: name,
         p_room_code_hash: await hashRoomCode(code),
       });
-      if (error) throw error;
+      if (error) {
+        const mapped = publicError(error);
+        if (mapped.error === "already_in_room") {
+          const existing = await activeRoomForUser(admin, user.id);
+          if (existing.status === "active") return respond(req, { ...existing, status: "already_in_room" });
+        }
+        throw error;
+      }
       return respond(req, { ...data, host: false });
     }
 
@@ -270,35 +319,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "find_active_room") {
-      const { error: cleanupError } = await admin.rpc("apes_arena_cleanup_expired");
-      if (cleanupError) throw cleanupError;
-      const { data: lock, error: lockError } = await admin.from("apes_arena_player_locks")
-        .select("room_id").eq("user_id", user.id).maybeSingle();
-      if (lockError) throw lockError;
-      if (!lock?.room_id) return respond(req, { status: "none" });
-      const [{ data: room, error: roomError }, { count: playerCount, error: playerError }] = await Promise.all([
-        admin.from("apes_arena_rooms")
-          .select("id,mode,status,host_user_id,capacity,expires_at,host_lease_until,created_at,started_at")
-          .eq("id", lock.room_id).maybeSingle(),
-        admin.from("apes_arena_room_players")
-          .select("user_id", { count: "exact", head: true })
-          .eq("room_id", lock.room_id),
-      ]);
-      if (roomError) throw roomError;
-      if (playerError) throw playerError;
-      if (!room || !["waiting", "playing"].includes(room.status) || new Date(room.expires_at).getTime() <= Date.now()) {
-        return respond(req, { status: "none" });
-      }
-      return respond(req, {
-        status: "active",
-        room_id: room.id,
-        mode: room.mode,
-        room_status: room.status,
-        player_count: playerCount ?? 0,
-        capacity: room.capacity,
-        is_host: room.host_user_id === user.id,
-        host_lease_until: room.host_lease_until,
-      });
+      return respond(req, await activeRoomForUser(admin, user.id));
     }
 
     if (body.action === "get_room") {
