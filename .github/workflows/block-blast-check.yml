@@ -44,3 +44,7 @@ jobs:
           grep -q 'drawCachedBlockTile' block-blast.html
           grep -q 'cancelClearEffect' block-blast.html
           grep -q 'effectVersion!==clearEffectVersion' block-blast.html
+          grep -q 'function canFitAnywhere' block-blast.html
+          grep -q 'shapes.filter(cells=>canFitAnywhere({cells}))' block-blast.html
+          grep -q 'randomPiece(playableShapes)' block-blast.html
+          grep -q 'if(!remaining.some(canFitAnywhere))endGame()' block-blast.html
