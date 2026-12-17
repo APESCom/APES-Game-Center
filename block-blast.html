@@ -31,6 +31,34 @@ h1{position:relative;margin:8px 0 5px;color:#fff;font-size:clamp(29px,7vw,43px);
 .stat.combo-stat b{color:#a86b00!important;text-shadow:0 2px 12px #f7cc0560!important}
 .stat.combo-stat.combo-active{animation:comboPulse .7s ease-in-out infinite alternate}
 @keyframes comboPulse{from{box-shadow:0 3px 12px rgba(220,166,20,.16)}to{box-shadow:0 4px 24px rgba(255,190,0,.48);transform:translateY(-1px)}}
+/* Spectacular combo reveal, contained inside the board and never intercepting input. */
+.combo-overlay{position:absolute;inset:0;z-index:9;display:grid;place-items:center;overflow:hidden;pointer-events:none;opacity:0;isolation:isolate}
+.combo-overlay.show{animation:comboScene 1.55s ease-out both}
+.combo-overlay:before{content:"";position:absolute;inset:-22%;z-index:-1;background:radial-gradient(circle at 50% 50%,rgba(255,255,235,.98) 0 3%,rgba(255,218,79,.82) 9%,rgba(255,157,0,.3) 25%,transparent 57%);opacity:0;transform:scale(.2)}
+.combo-overlay.show:before{animation:comboFlash 1.25s ease-out both}
+.combo-overlay:after{content:"";position:absolute;inset:-35%;z-index:-1;background:repeating-conic-gradient(from -8deg at 50% 50%,rgba(255,239,156,.0) 0deg 7deg,rgba(255,218,92,.44) 8deg 9deg,rgba(255,239,156,.0) 10deg 17deg);opacity:0;transform:scale(.25) rotate(-12deg);-webkit-mask-image:radial-gradient(circle,black 0 12%,transparent 67%);mask-image:radial-gradient(circle,black 0 12%,transparent 67%)}
+.combo-overlay.show:after{animation:comboRays 1.45s cubic-bezier(.12,.72,.2,1) both}
+.combo-ring{position:absolute;left:50%;top:50%;width:min(76%,370px);aspect-ratio:1;border:4px solid rgba(255,250,205,.96);border-radius:50%;box-shadow:0 0 12px #fff,0 0 28px #ffd21a,inset 0 0 22px #ffd21a;opacity:0}
+.combo-ring.inner{width:min(57%,280px);border-width:2px;border-color:#fff7ad;box-shadow:0 0 10px #fff,inset 0 0 18px #ffbc28}
+.combo-overlay.show .combo-ring.outer{animation:comboRing 1.28s cubic-bezier(.12,.72,.2,1) both}
+.combo-overlay.show .combo-ring.inner{animation:comboRing 1.1s cubic-bezier(.12,.72,.2,1) .08s both}
+.combo-copy{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:70%;padding:12px 16px 13px;border:1px solid rgba(255,247,181,.88);border-radius:18px;background:linear-gradient(145deg,rgba(38,25,4,.92),rgba(103,61,0,.84));box-shadow:0 0 0 2px rgba(255,210,26,.28),0 8px 24px rgba(0,0,0,.4),0 0 34px rgba(255,190,0,.72);opacity:0;transform:scale(.32) rotate(-8deg);backdrop-filter:blur(3px);animation:none}
+.combo-overlay.show .combo-copy{animation:comboText 1.38s cubic-bezier(.16,1.32,.32,1) .04s both}
+.combo-title{color:#fff3a5;font-size:clamp(12px,3vw,18px);font-weight:1000;letter-spacing:clamp(2px,.8vw,5px);line-height:1;text-shadow:0 2px 8px #ffb000}
+.combo-value{font-size:clamp(58px,17vw,108px);font-weight:1000;letter-spacing:-5px;line-height:.9;font-style:italic;color:#fff8c9;-webkit-text-stroke:2px #fff; background:linear-gradient(180deg,#fff 0%,#fff5a4 34%,#ffc21d 68%,#ff7b00 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #9b4d00) drop-shadow(0 0 12px #ffcf20)}
+.combo-reward{color:#fff;font-size:clamp(10px,2.7vw,14px);font-weight:1000;letter-spacing:1px;text-shadow:0 2px 5px #000}
+.combo-sparks{position:absolute;inset:0;z-index:3;overflow:hidden}
+.combo-spark{position:absolute;left:50%;top:50%;width:var(--spark-size);height:var(--spark-size);border-radius:2px;background:linear-gradient(135deg,#fff,#ffe15b 55%,#ff8c00);box-shadow:0 0 8px #fff,0 0 15px #ffc400;opacity:0;transform:translate(-50%,-50%);animation:comboSpark 1.18s cubic-bezier(.12,.72,.2,1) var(--spark-delay) both}
+.combo-overlay[data-tier="3"] .combo-copy,.combo-overlay[data-tier="4"] .combo-copy,.combo-overlay[data-tier="5"] .combo-copy{box-shadow:0 0 0 2px rgba(255,236,133,.45),0 10px 28px rgba(0,0,0,.5),0 0 48px rgba(255,190,0,.95)}
+.combo-overlay[data-tier="5"] .combo-value{filter:drop-shadow(0 4px 0 #873300) drop-shadow(0 0 18px #fff000) drop-shadow(0 0 34px #ff8c00)}
+@keyframes comboScene{0%{opacity:0}9%{opacity:1}75%{opacity:1}100%{opacity:0}}
+@keyframes comboFlash{0%{opacity:0;transform:scale(.2)}18%{opacity:1}100%{opacity:0;transform:scale(1.55)}}
+@keyframes comboRays{0%{opacity:0;transform:scale(.25) rotate(-12deg)}25%{opacity:1}100%{opacity:0;transform:scale(1.3) rotate(22deg)}}
+@keyframes comboRing{0%{opacity:0;transform:translate(-50%,-50%) scale(.12) rotate(-25deg)}22%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(2.1) rotate(65deg)}}
+@keyframes comboText{0%{opacity:0;transform:scale(.32) rotate(-8deg)}42%{opacity:1;transform:scale(1.12) rotate(2deg)}58%{transform:scale(.97) rotate(0)}100%{opacity:0;transform:scale(1.04) rotate(0)}}
+@keyframes comboSpark{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--spark-angle)) translateY(0) rotate(45deg) scale(.2)}18%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--spark-angle)) translateY(calc(-1 * var(--spark-distance))) rotate(405deg) scale(.05)}}
+@media(max-width:420px){.combo-copy{min-width:76%;padding:10px 12px;border-radius:14px}.combo-value{font-size:clamp(58px,19vw,82px)}}
+@media(prefers-reduced-motion:reduce){.combo-overlay.show,.combo-overlay.show:before,.combo-overlay.show:after,.combo-overlay.show .combo-ring,.combo-overlay.show .combo-copy,.combo-overlay.show .combo-spark{animation:none!important}.combo-overlay.show{opacity:1}.combo-overlay.show:before{opacity:.8;transform:none}.combo-overlay.show .combo-ring{opacity:.8;transform:translate(-50%,-50%) scale(1)}.combo-overlay.show .combo-copy{opacity:1;transform:none}.combo-overlay.show .combo-spark{opacity:.9;transform:translate(-50%,-50%) rotate(var(--spark-angle)) translateY(calc(-1 * var(--spark-distance)))}}
 .game-shell{position:relative;isolation:isolate;padding:15px;background:linear-gradient(145deg,#17382d,#0b211b);border:1px solid #b7f4cd24;border-radius:23px;box-shadow:0 20px 55px #0005,inset 0 1px #ffffff12}
 .board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;width:min(100%,500px);margin:auto;aspect-ratio:1;background:linear-gradient(145deg,#061713,#0b211a);padding:9px;border:1px solid #8de5aa28;border-radius:17px;box-shadow:inset 0 5px 18px #0008,0 5px 18px #0003;touch-action:manipulation}
 .cell{min-width:0;aspect-ratio:1;border-radius:6px;background:linear-gradient(145deg,#1b3a30,#142c24);border:1px solid #8fc6a21a;box-shadow:inset 0 1px 2px #ffffff08;transition:none}
@@ -217,6 +245,7 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
   ];
   let grid, hand, selected=-1, score=0, clears=0, combo=0, ended=false, best=0;
   let boardCanvas=null,boardCtx=null,boardCanvasWidth=0,boardCanvasHeight=0,boardCanvasDpr=1,boardCanvasGap=5,previewState=null,clearFx=null,clearFxFrame=0;
+  let comboOverlay=null,comboTitle=null,comboValue=null,comboReward=null,comboSparks=null,comboEffectTimer=0;
   try{best=Math.max(0,Number(localStorage.getItem('apesBlockBlastBest'))||0)}catch(_){}
   bestEl.textContent=best;
   const key=(r,c)=>r*N+c;
@@ -551,6 +580,11 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     boardCanvas.className='board-canvas';boardCanvas.setAttribute('aria-hidden','true');
     boardEl.append(boardCanvas);
     boardCtx=boardCanvas.getContext('2d',{alpha:true,desynchronized:true})||boardCanvas.getContext('2d');
+    comboOverlay=document.createElement('div');comboOverlay.className='combo-overlay';comboOverlay.setAttribute('aria-hidden','true');
+    comboOverlay.innerHTML='<div class="combo-ring outer"></div><div class="combo-ring inner"></div><div class="combo-sparks"></div><div class="combo-copy"><span class="combo-title"></span><strong class="combo-value"></strong><span class="combo-reward"></span></div>';
+    comboTitle=comboOverlay.querySelector('.combo-title');comboValue=comboOverlay.querySelector('.combo-value');comboReward=comboOverlay.querySelector('.combo-reward');comboSparks=comboOverlay.querySelector('.combo-sparks');
+    comboOverlay.addEventListener('animationend',ev=>{if(ev.target===comboOverlay&&!ev.pseudoElement){comboOverlay.classList.remove('show');comboOverlay.setAttribute('aria-hidden','true');}});
+    boardEl.append(comboOverlay);
     syncBoardCanvas();
   }
   function randomPiece(availableShapes=shapes){
@@ -795,6 +829,33 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
   });
   window.addEventListener('pagehide',()=>cancelDrag(null,'ยกเลิกการลากเมื่อออกจากหน้าเกม'));
   function updateStats(){scoreEl.textContent=score;clearsEl.textContent=clears;bestEl.textContent=best;comboEl.textContent=combo?'×'+Math.min(combo,5):'—';comboStat.classList.toggle('combo-active',combo>0);}
+  function showComboEffect(multiplier,points,lineCount){
+    if(!comboOverlay)return;
+    if(comboEffectTimer){window.clearTimeout(comboEffectTimer);comboEffectTimer=0;}
+    const tier=Math.max(1,Math.min(5,multiplier));
+    const titles=['COMBO','SUPER COMBO','MEGA COMBO','ULTRA COMBO','LEGENDARY COMBO'];
+    comboOverlay.dataset.tier=String(tier);
+    comboTitle.textContent=titles[tier-1];
+    comboValue.textContent='×'+tier;
+    comboReward.textContent='+'+points.toLocaleString('en-US')+' POINTS  •  '+lineCount+' LINE'+(lineCount===1?'':'S');
+    comboSparks.replaceChildren();
+    const sparkCount=14+tier*5;
+    for(let i=0;i<sparkCount;i++){
+      const spark=document.createElement('i');spark.className='combo-spark';
+      spark.style.setProperty('--spark-angle',(i*360/sparkCount+(Math.random()*12-6))+'deg');
+      spark.style.setProperty('--spark-distance',(Math.min(boardCanvasWidth,boardCanvasHeight)*(.34+Math.random()*.2))+'px');
+      spark.style.setProperty('--spark-delay',(Math.random()*.12)+'s');
+      spark.style.setProperty('--spark-size',(3+Math.random()*5+tier*.45)+'px');
+      comboSparks.append(spark);
+    }
+    comboOverlay.classList.remove('show');
+    comboOverlay.setAttribute('aria-hidden','false');
+    void comboOverlay.offsetWidth;
+    comboOverlay.classList.add('show');
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      comboEffectTimer=window.setTimeout(()=>{comboEffectTimer=0;if(comboOverlay){comboOverlay.classList.remove('show');comboOverlay.setAttribute('aria-hidden','true');}},780);
+    }
+  }
   // Original synthesized APES game audio; starts only after the player's first gesture.
   let musicEnabled=true;
   const musicBtn=root.getElementById('musicToggle');
@@ -941,18 +1002,22 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     finishPlacement(0,placedIndices);
   }
   function finishPlacement(total,changedIndices){
+    let comboAward=0;
     if(total){
       combo=Math.min(combo+1,5);
       const clearPoints=total*10+Math.max(0,total-1)*total*5;
       const comboBonus=clearPoints*(combo-1);
-      score+=clearPoints*combo;clears+=total;
+      comboAward=clearPoints*combo;
+      score+=comboAward;clears+=total;
       hint.textContent='🔥 COMBO ×'+combo+'! เคลียร์ '+total+' แถว/คอลัมน์ รับโบนัสคอมโบ +'+comboBonus+' คะแนน';
     }
     else{combo=0;hint.textContent='วางสำเร็จ! คอมโบรีเซ็ต เลือกบล็อกชิ้นต่อไป';}
     hand[selected]=null;selected=-1;clearing=false;
     if(hand.every(x=>!x))deal();else renderPieces();
     if(score>best){best=score;try{localStorage.setItem('apesBlockBlastBest',String(best))}catch(_){}}
-    renderChangedCells(changedIndices);updateStats();checkGameOver();
+    renderChangedCells(changedIndices);updateStats();
+    if(total)showComboEffect(combo,comboAward,total);
+    checkGameOver();
   }
   function endGame(){
     if(ended)return;
@@ -969,7 +1034,7 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     // If the player's placement blocks even one remaining piece, the run is over.
     if(remaining.length&&remaining.some(piece=>!canFitAnywhere(piece)))endGame();
   }
-  function newGame(){cancelClearEffect();clearing=false;cleanupDrag({resetSelection:false});grid=Array.from({length:N},()=>Array(N).fill(0));score=0;clears=0;combo=0;ended=false;over.classList.remove('show');makeBoard();renderBoard();deal();updateStats();}
+  function newGame(){cancelClearEffect();if(comboEffectTimer){window.clearTimeout(comboEffectTimer);comboEffectTimer=0;}if(comboOverlay){comboOverlay.classList.remove('show');comboOverlay.setAttribute('aria-hidden','true');}clearing=false;cleanupDrag({resetSelection:false});grid=Array.from({length:N},()=>Array(N).fill(0));score=0;clears=0;combo=0;ended=false;over.classList.remove('show');makeBoard();renderBoard();deal();updateStats();}
   root.getElementById('newGame').addEventListener('click',newGame);
   root.getElementById('playAgain').addEventListener('click',newGame);
   root.getElementById('deselect').addEventListener('click',()=>{cleanupDrag({resetSelection:false});selected=-1;renderPieces();hint.textContent='ยกเลิกการเลือกแล้ว';});
