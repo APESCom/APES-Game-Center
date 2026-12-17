@@ -904,8 +904,9 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
   }
   function checkGameOver(){
     const remaining=hand.filter(Boolean);
-    // The game ends only after every remaining piece has become unplaceable.
-    if(!remaining.some(canFitAnywhere))endGame();
+    // A dealt hand is valid only while every remaining piece still has a legal move.
+    // If the player's placement blocks even one remaining piece, the run is over.
+    if(remaining.length&&remaining.some(piece=>!canFitAnywhere(piece)))endGame();
   }
   function newGame(){cancelClearEffect();clearing=false;cleanupDrag({resetSelection:false});grid=Array.from({length:N},()=>Array(N).fill(0));score=0;clears=0;ended=false;over.classList.remove('show');makeBoard();renderBoard();deal();updateStats();}
   root.getElementById('newGame').addEventListener('click',newGame);
