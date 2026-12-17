@@ -99,13 +99,13 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
 
 /* Canvas paints the board; transparent buttons remain as hit targets and keyboard controls. */
 .board{position:relative;isolation:isolate;contain:layout paint}
-.board-canvas{position:absolute;inset:9px;width:auto;height:auto;display:block;pointer-events:none;z-index:0}
+.board-canvas{position:absolute;left:9px;top:9px;width:calc(100% - 18px);height:calc(100% - 18px);display:block;pointer-events:none;z-index:0}
 .board .cell,.board .cell.filled,.board .cell.preview,.board .cell.invalid{
   position:relative;z-index:1;padding:0;background:transparent!important;
   border:0!important;box-shadow:none!important;border-radius:0!important;transition:none!important;
 }
 .board .cell:focus-visible{outline:3px solid #F7CC05!important;outline-offset:-3px!important}
-@media(max-width:420px){.board-canvas{inset:6px}}
+@media(max-width:420px){.board-canvas{left:6px;top:6px;width:calc(100% - 12px);height:calc(100% - 12px)}}
 </style>
 </head>
 <body>
@@ -399,8 +399,9 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
   }
   document.addEventListener('pointerdown',firstGameGesture,{passive:true});
   function playBlastSound(){
-    playClip(blastMain,1);
-    window.setTimeout(()=>playClip(blastDeep,.38),65);
+    // Start both licensed audio files synchronously within the player's placement gesture.
+    playClip(blastMain,.96);
+    playClip(blastDeep,.34);
   }
   function burstCenter(color){
     const rect=boardEl.getBoundingClientRect(),ring=document.createElement('i');
