@@ -449,6 +449,48 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     }
     if(fx&&bursting&&burstProgress<1){
       const fade=1-burstProgress;
+      // Brilliant gold energy beams run across every cleared row and column.
+      // A white-hot core and wide amber glow make the whole cleared line read as one blast.
+      if(fx.lines&&fx.lines.length){
+        const beamPulse=Math.sin(Math.PI*Math.min(1,burstProgress/.78));
+        const beamAlpha=Math.max(0,beamPulse)*(1-burstProgress*.32);
+        if(beamAlpha>.01){
+          ctx.save();
+          ctx.globalCompositeOperation='lighter';
+          for(const line of fx.lines){
+            const horizontal=line.axis==='row';
+            const center=horizontal?line.index*stepY+cellH/2:line.index*stepX+cellW/2;
+            const length=horizontal?boardCanvasWidth:boardCanvasHeight;
+            const thickness=(horizontal?cellH:cellW);
+            ctx.save();
+            ctx.globalAlpha=beamAlpha;
+            ctx.shadowColor='#FFB800';
+            ctx.shadowBlur=thickness*1.35;
+            const gradient=horizontal
+              ?ctx.createLinearGradient(0,center,0,center+1)
+              :ctx.createLinearGradient(center,0,center+1,0);
+            gradient.addColorStop(0,'rgba(255,151,0,0)');
+            gradient.addColorStop(.18,'rgba(255,190,25,.92)');
+            gradient.addColorStop(.5,'rgba(255,255,226,1)');
+            gradient.addColorStop(.82,'rgba(255,190,25,.92)');
+            gradient.addColorStop(1,'rgba(255,151,0,0)');
+            ctx.fillStyle=gradient;
+            if(horizontal){
+              ctx.fillRect(0,center-thickness*.34,length,thickness*.68);
+              ctx.shadowBlur=thickness*.7;
+              ctx.fillStyle='rgba(255,255,244,.96)';
+              ctx.fillRect(0,center-thickness*.075,length,thickness*.15);
+            }else{
+              ctx.fillRect(center-thickness*.34,0,thickness*.68,length);
+              ctx.shadowBlur=thickness*.7;
+              ctx.fillStyle='rgba(255,255,244,.96)';
+              ctx.fillRect(center-thickness*.075,0,thickness*.15,length);
+            }
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+      }
       if(burstProgress<.14){
         ctx.fillStyle='rgba(255,250,218,'+((.14-burstProgress)*.34/.14)+')';
         ctx.fillRect(0,0,boardCanvasWidth,boardCanvasHeight);
@@ -811,27 +853,30 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     const stepX=cellW+boardCanvasGap,stepY=cellH+boardCanvasGap;
     const particles=[];
     let centerX=0,centerY=0;
-    const palette=[color||'#F7CC05','#FFF4A8','#FFFFFF','#8FF0B4','#F7CC05'];
+    const palette=['#FFD21A','#FFF3A0','#FFFFFF','#FF9D00','#FFFBE0','#F7CC05'];
     for(const cellKey of clearSet){
       const r=Math.floor(cellKey/N),c=cellKey%N;
       const x=c*stepX+cellW/2,y=r*stepY+cellH/2;
       centerX+=x;centerY+=y;
-      for(let i=0;i<3;i++){
-        const angle=Math.random()*Math.PI*2,speed=22+Math.random()*76;
+      for(let i=0;i<7;i++){
+        const angle=Math.random()*Math.PI*2,speed=38+Math.random()*118;
         particles.push({
           x:x+(Math.random()-.5)*cellW*.35,
           y:y+(Math.random()-.5)*cellH*.35,
           vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
-          size:1.3+Math.random()*2.2,rotation:Math.random()*Math.PI,
+          size:1.8+Math.random()*3.4,rotation:Math.random()*Math.PI,
           color:palette[Math.floor(Math.random()*palette.length)]
         });
       }
     }
     const count=Math.max(1,clearSet.size);
+    const lines=[];
+    for(let r=0;r<N;r++)if(grid[r].every(Boolean))lines.push({axis:'row',index:r});
+    for(let c=0;c<N;c++)if(grid.every(row=>row[c]))lines.push({axis:'col',index:c});
     clearFx={
-      started:performance.now(),shakeMs:300,burstMs:620,
-      cellKeys:new Set(clearSet),particles,centerX:centerX/count,centerY:centerY/count,
-      color:color||'#F7CC05',soundPlayed:false
+      started:performance.now(),shakeMs:260,burstMs:760,
+      cellKeys:new Set(clearSet),particles,lines,centerX:centerX/count,centerY:centerY/count,
+      color:'#FFD21A',soundPlayed:false
     };
     boardEl.classList.remove('board-shaking');
     void boardEl.offsetWidth;
