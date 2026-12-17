@@ -223,7 +223,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     }
     if(best){
       const row=best.r,col=best.c,previewKey=row+':'+col;
-      ghost.style.transform='translate3d('+(gridLeft+col*step)+'px,'+(gridTop+row*step)+'px,0)';
+      // Keep the floating piece attached to the finger; only the board preview snaps to cells.
+      // The selected origin is used for placement on release, never to reposition the drag ghost.
       drag.origin={r:row,c:col};
       if(drag.lastPreview!==previewKey){showPreview(row,col);drag.lastPreview=previewKey;}
     }else{
