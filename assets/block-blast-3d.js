@@ -32,9 +32,12 @@
       "  float extrusion = -aPosition.z;",
       "  vec2 center = iRect.xy + iRect.zw * 0.5;",
       "  vec2 screen = center + vec2(aPosition.x * iRect.z, -aPosition.y * iRect.w);",
-      "  screen += vec2(extrusion * tileSize * 0.24, extrusion * tileSize * 0.38);",
+      "  screen += vec2(extrusion * tileSize * 0.28, extrusion * tileSize * 0.43);",
       "  screen.y -= iLift;",
-      "  if (uShadow > 0.5) screen += vec2(1.1, tileSize * 0.195 * 0.42 + 1.8);",
+      "  if (uShadow > 0.5) {",
+      "    float shadowLayer = clamp(uShadow - 1.0, 0.0, 2.0);",
+      "    screen += vec2(1.0 + shadowLayer * 0.9, tileSize * (0.16 + shadowLayer * 0.075) + 1.5 + shadowLayer * 1.4);",
+      "  }
       "  vec2 clip = vec2((screen.x / uViewport.x) * 2.0 - 1.0, 1.0 - (screen.y / uViewport.y) * 2.0);",
       "  float z = uShadow > 0.5 ? 0.22 : clamp(extrusion * 0.035, 0.0, 0.18);",
       "  gl_Position = vec4(clip, z, 1.0);",
@@ -52,24 +55,26 @@
       "out vec4 outColor;",
       "void main() {",
       "  if (uShadow > 0.5) {",
-      "    outColor = vec4(0.006, 0.018, 0.012, vColor.a * 0.42);",
+      "    float shadowAlpha = uShadow > 2.5 ? 0.065 : (uShadow > 1.5 ? 0.13 : 0.24);",
+      "    outColor = vec4(0.004, 0.014, 0.009, vColor.a * shadowAlpha);",
       "    return;",
-      "  }",
+      "  }"
       "  vec3 n = normalize(vNormal);",
-      "  vec3 lightDir = normalize(vec3(-0.62, 0.82, 1.05));",
+      "  vec3 lightDir = normalize(vec3(-0.58, 0.78, 1.10));",
       "  vec3 viewDir = vec3(0.0, 0.0, 1.0);",
       "  vec3 halfDir = normalize(lightDir + viewDir);",
-      "  float diffuse = max(dot(n, lightDir), 0.0);",
-      "  float ambient = 0.20 + 0.10 * max(n.z, 0.0);",
-      "  float specular = pow(max(dot(n, halfDir), 0.0), 64.0) * 0.52;",
-      "  float broadGlint = pow(max(dot(n, halfDir), 0.0), 10.0) * 0.10;",
+      "  float ndl = max(dot(n, lightDir), 0.0);",
+      "  float ambient = 0.17 + 0.09 * max(n.z, 0.0);",
+      "  float specular = pow(max(dot(n, halfDir), 0.0), 56.0) * 0.62;",
+      "  float broadGlint = pow(max(dot(n, halfDir), 0.0), 9.0) * 0.13;",
       "  vec3 base = pow(max(vColor.rgb, vec3(0.0)), vec3(2.2));",
-      "  float fill = max(dot(n, normalize(vec3(0.72, -0.28, 0.65))), 0.0) * 0.13;",
-      "  vec3 lit = base * (ambient + diffuse * 1.02 + fill);",
-      "  lit += vec3(1.0) * specular;",
-      "  lit += vec3(0.58, 0.82, 1.0) * broadGlint;",
-      "  float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 2.4);",
-      "  lit += base * rim * 0.16;",
+      "  float fill = max(dot(n, normalize(vec3(0.72, -0.28, 0.65))), 0.0) * 0.15;",
+      "  float diffuse = 0.92 + ndl * 0.98 + fill;",
+      "  vec3 lit = base * (ambient + diffuse);",
+      "  lit += vec3(1.0, 0.96, 0.88) * specular;",
+      "  lit += vec3(0.62, 0.84, 1.0) * broadGlint;",
+      "  float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 2.8);",
+      "  lit += base * rim * 0.19;",
       "  vec3 srgb = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));",
       "  outColor = vec4(srgb, vColor.a);",
       "}"
@@ -113,14 +118,14 @@
   function createRoundedBlockGeometry() {
     const segments = 7;
     const rings = [
-      roundedContour(0.405, 0.115, -0.195, segments),
-      roundedContour(0.475, 0.145, -0.155, segments),
-      roundedContour(0.495, 0.155, -0.052, segments),
+      roundedContour(0.395, 0.112, -0.235, segments),
+      roundedContour(0.475, 0.145, -0.185, segments),
+      roundedContour(0.495, 0.155, -0.062, segments),
       roundedContour(0.435, 0.125, 0.0, segments)
     ];
     const values = [];
 
-    function pushTriangle(a, b, c) {
+    function pushTriangle(a, b, c, smoothNormals) {
       const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
       const ac = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
       const normal = [
@@ -132,9 +137,19 @@
       const nx = normal[0] / length;
       const ny = normal[1] / length;
       const nz = normal[2] / length;
-      for (const point of [a, b, c]) {
-        values.push(point[0], point[1], point[2], nx, ny, nz);
+      const points = [a, b, c];
+      for (let index = 0; index < points.length; index += 1) {
+        const point = points[index];
+        const normal = smoothNormals && smoothNormals[index] ? smoothNormals[index] : [nx, ny, nz];
+        values.push(point[0], point[1], point[2], normal[0], normal[1], normal[2]);
       }
+    }
+
+    function bevelNormal(point, ring) {
+      const radial = ring === 1 ? 1.0 : 0.82;
+      const vertical = ring === 0 ? -0.58 : (ring === 1 ? 0.06 : 0.68);
+      const length = Math.hypot(point[0] * radial, point[1] * radial, vertical) || 1;
+      return [point[0] * radial / length, point[1] * radial / length, vertical / length];
     }
 
     for (let ring = 0; ring < rings.length - 1; ring += 1) {
@@ -142,8 +157,12 @@
       const upper = rings[ring + 1];
       for (let i = 0; i < lower.length; i += 1) {
         const next = (i + 1) % lower.length;
-        pushTriangle(lower[i], lower[next], upper[next]);
-        pushTriangle(lower[i], upper[next], upper[i]);
+        const lowerNormal = bevelNormal(lower[i], ring);
+        const lowerNextNormal = bevelNormal(lower[next], ring);
+        const upperNextNormal = bevelNormal(upper[next], ring + 1);
+        const upperNormal = bevelNormal(upper[i], ring + 1);
+        pushTriangle(lower[i], lower[next], upper[next], [lowerNormal, lowerNextNormal, upperNextNormal]);
+        pushTriangle(lower[i], upper[next], upper[i], [lowerNormal, upperNextNormal, upperNormal]);
       }
     }
 
@@ -271,12 +290,14 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, instanceBuffer);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
 
-      gl.uniform1f(shadowLocation, 1);
       gl.enable(gl.DEPTH_TEST);
       gl.depthFunc(gl.LESS);
       gl.depthMask(true);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.drawArraysInstanced(gl.TRIANGLES, 0, vertexCount, instances.length);
+      for (const shadowLayer of [1, 2, 3]) {
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        gl.uniform1f(shadowLocation, shadowLayer);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, vertexCount, instances.length);
+      }
 
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.uniform1f(shadowLocation, 0);
