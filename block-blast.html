@@ -329,7 +329,7 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
       btn.append(box);
       btn.addEventListener('pointerdown',ev=>startDrag(ev,i,btn));
       btn.addEventListener('lostpointercapture',ev=>cancelDrag(ev));
-      btn.addEventListener('click',()=>{if(suppressPieceClick){suppressPieceClick=false;return;}if(!p||ended)return;selected=selected===i?-1:i;renderPieces();hint.textContent=selected<0?'ยกเลิกการเลือกแล้ว':'เลือกบล็อกแล้ว แตะตำแหน่งที่ต้องการบนกระดาน';});
+      btn.addEventListener('click',()=>{if(activeDrag)return;if(suppressPieceClick){suppressPieceClick=false;return;}if(!p||ended)return;selected=selected===i?-1:i;renderPieces();hint.textContent=selected<0?'ยกเลิกการเลือกแล้ว':'เลือกบล็อกแล้ว แตะตำแหน่งที่ต้องการบนกระดาน';});
       piecesEl.append(btn);
     });
   }
