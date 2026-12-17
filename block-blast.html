@@ -28,10 +28,10 @@ h1{position:relative;margin:8px 0 5px;color:#fff;font-size:clamp(29px,7vw,43px);
 .stat b{display:block;margin-top:4px;color:#fff;font-size:24px;text-shadow:0 2px 12px #55e99b35}
 .game-shell{padding:15px;background:linear-gradient(145deg,#17382d,#0b211b);border:1px solid #b7f4cd24;border-radius:23px;box-shadow:0 20px 55px #0005,inset 0 1px #ffffff12}
 .board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;width:min(100%,500px);margin:auto;aspect-ratio:1;background:linear-gradient(145deg,#061713,#0b211a);padding:9px;border:1px solid #8de5aa28;border-radius:17px;box-shadow:inset 0 5px 18px #0008,0 5px 18px #0003;touch-action:manipulation}
-.cell{min-width:0;aspect-ratio:1;border-radius:6px;background:linear-gradient(145deg,#1b3a30,#142c24);border:1px solid #8fc6a21a;box-shadow:inset 0 1px 2px #ffffff08;transition:transform .08s}
-.cell:active{transform:scale(.94)}
+.cell{min-width:0;aspect-ratio:1;border-radius:6px;background:linear-gradient(145deg,#1b3a30,#142c24);border:1px solid #8fc6a21a;box-shadow:inset 0 1px 2px #ffffff08;transition:none}
+.cell:active{transform:none}
 .cell.filled{background:linear-gradient(145deg,color-mix(in srgb,var(--cell-color,#21c477) 82%,white),var(--cell-color,#21c477) 55%,color-mix(in srgb,var(--cell-color,#21c477) 65%,#071a16));border:1px solid #ffffff70;box-shadow:inset 0 1px 2px #ffffff55,0 1px 2px #0003}
-.cell.preview{background:linear-gradient(145deg,#c5ffad,#45d989);border:1px solid #eaffdc;box-shadow:0 0 13px #7cffac80}
+.cell.preview{background:linear-gradient(145deg,#c5ffad,#45d989);border:1px solid #eaffdc;box-shadow:inset 0 0 0 2px #eaffdc}
 .cell.invalid{background:linear-gradient(145deg,#ff9b8a,#a83d38);border-color:#ffd0c7}
 .blast-ring{position:fixed;z-index:29;width:var(--ring-size);height:var(--ring-size);border:2px solid var(--spark);border-radius:50%;pointer-events:none;box-shadow:0 0 12px var(--spark),inset 0 0 8px var(--spark);animation:ringBurst .48s ease-out forwards}
 @keyframes ringBurst{0%{opacity:.95;transform:translate(-50%,-50%) scale(.18)}55%{opacity:.75}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
@@ -43,9 +43,9 @@ h1{position:relative;margin:8px 0 5px;color:#fff;font-size:clamp(29px,7vw,43px);
 .piece[aria-pressed=true]{border-color:transparent;background:transparent;box-shadow:none}.piece[aria-pressed=true] .piece-cell:not(.empty){filter:brightness(1.2);box-shadow:0 0 9px color-mix(in srgb,var(--piece-color) 70%,white),inset 0 1px 2px #ffffff90,0 2px 3px #0005}
 .piece:disabled{opacity:.23;filter:grayscale(1);cursor:default}
 .piece{touch-action:none;user-select:none;-webkit-user-select:none}
-.piece.dragging{opacity:.35}
-.drag-ghost{position:fixed;left:0;top:0;z-index:20;pointer-events:none;display:grid;grid-template-columns:repeat(5,var(--drag-cell,17px));grid-template-rows:repeat(5,var(--drag-cell,17px));gap:var(--drag-gap,3px);padding:0;border:0;background:transparent;box-shadow:none;transform:translate3d(-200vw,-200vh,0);will-change:transform;opacity:.98;filter:drop-shadow(0 3px 5px #0008)}
-.drag-ghost .piece-cell{width:var(--drag-cell,17px);height:var(--drag-cell,17px);border-radius:var(--drag-radius,5px)}
+.piece.dragging{opacity:.28;transform:none!important;transition:none!important}
+.drag-ghost{position:fixed;left:0;top:0;z-index:20;pointer-events:none;display:grid;grid-template-columns:repeat(5,var(--drag-cell,17px));grid-template-rows:repeat(5,var(--drag-cell,17px));gap:var(--drag-gap,3px);padding:0;border:0;background:transparent;box-shadow:none;transform:translate3d(-200vw,-200vh,0);will-change:transform;opacity:.98;filter:none;contain:layout paint style}
+.drag-ghost .piece-cell{width:var(--drag-cell,17px);height:var(--drag-cell,17px);border-radius:var(--drag-radius,5px);box-shadow:inset 0 1px 1px #ffffff75!important}
 
 .piece-grid{display:grid;grid-template-columns:repeat(5,17px);grid-template-rows:repeat(5,17px);gap:3px}
 .piece-cell{width:17px;height:17px;border-radius:5px;background:linear-gradient(145deg,color-mix(in srgb,var(--piece-color) 65%,white),var(--piece-color) 55%,color-mix(in srgb,var(--piece-color) 65%,#071a16));border:1px solid #ffffff75;box-shadow:inset 0 1px 2px #ffffff70,0 2px 3px #0005}
@@ -176,18 +176,25 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
       if(cell){cell.classList.add(previewClass);previewCells.push(index);}
     });
   }
+  function paintBoardCell(index){
+    const el=boardEl.children[index];
+    if(!el)return;
+    const r=(index/N)|0,c=index%N,v=grid[r][c];
+    if(v){
+      el.classList.add('filled');
+      el.style.setProperty('--cell-color',v);
+    }else{
+      el.classList.remove('filled');
+      el.style.removeProperty('--cell-color');
+    }
+  }
   function renderBoard(){
     clearPreview();
-    for(let i=0;i<boardEl.children.length;i++){
-      const el=boardEl.children[i],r=(i/N)|0,c=i%N,v=grid[r][c];
-      if(v){
-        el.classList.add('filled');
-        el.style.setProperty('--cell-color',v);
-      }else{
-        el.classList.remove('filled');
-        el.style.removeProperty('--cell-color');
-      }
-    }
+    for(let i=0;i<boardEl.children.length;i++)paintBoardCell(i);
+  }
+  function renderChangedCells(indices){
+    clearPreview();
+    for(const index of indices)paintBoardCell(index);
   }
   function renderPieces(){
     piecesEl.innerHTML='';
@@ -302,13 +309,23 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
   });
   function updateStats(){scoreEl.textContent=score;clearsEl.textContent=clears;bestEl.textContent=best;}
   // Original synthesized APES game audio; starts only after the player's first gesture.
-  let audioCtx=null,musicSource=null,musicGain=null,musicBuffer=null,noiseBuffer=null,musicEnabled=true;
+  let audioCtx=null,musicSource=null,musicGain=null,musicBuffer=null,noiseBuffer=null,musicEnabled=true,audioBus=null;
   const musicBtn=root.getElementById('musicToggle');
   function ensureAudio(){
     const AudioContextClass=window.AudioContext||window.webkitAudioContext;
     if(!AudioContextClass)return null;
-    if(!audioCtx)audioCtx=new AudioContextClass();
-    if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+    if(!audioCtx){
+      audioCtx=new AudioContextClass();
+      const limiter=audioCtx.createDynamicsCompressor();
+      limiter.threshold.value=-12;
+      limiter.knee.value=14;
+      limiter.ratio.value=8;
+      limiter.attack.value=.003;
+      limiter.release.value=.24;
+      limiter.connect(audioCtx.destination);
+      audioBus=limiter;
+    }
+    if(audioCtx.state!=='running')audioCtx.resume().catch(()=>{});
     return audioCtx;
   }
   function buildMusicBuffer(ctx){
@@ -338,8 +355,8 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
   function startMusic(){
     const ctx=ensureAudio();if(!ctx||musicSource||!musicEnabled)return;
     const source=ctx.createBufferSource(),gain=ctx.createGain();
-    source.buffer=buildMusicBuffer(ctx);source.loop=true;gain.gain.value=.24;
-    source.connect(gain);gain.connect(ctx.destination);source.start();
+    source.buffer=buildMusicBuffer(ctx);source.loop=true;gain.gain.value=.14;
+    source.connect(gain);gain.connect(audioBus||ctx.destination);source.start();
     musicSource=source;musicGain=gain;
   }
   function stopMusic(){
@@ -360,8 +377,6 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
   document.addEventListener('pointerdown',firstGameGesture,{passive:true});
   function playBlastSound(){
     const ctx=ensureAudio();if(!ctx)return;
-    // Mobile browsers may still be resuming audio when a clear happens.
-    // Retry the effect only after the AudioContext is actually running.
     if(ctx.state!=='running'){
       ctx.resume().then(()=>{if(ctx.state==='running')playBlastSoundNow(ctx)}).catch(()=>{});
       return;
@@ -370,18 +385,50 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
   }
   function playBlastSoundNow(ctx){
     if(!noiseBuffer){
-      noiseBuffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.2),ctx.sampleRate);
+      const length=Math.floor(ctx.sampleRate*.72);
+      noiseBuffer=ctx.createBuffer(1,length,ctx.sampleRate);
       const samples=noiseBuffer.getChannelData(0);
-      for(let i=0;i<samples.length;i++)samples[i]=(Math.random()*2-1)*(1-i/samples.length);
+      for(let i=0;i<length;i++){
+        const fade=1-.18*(i/length);
+        samples[i]=(Math.random()*2-1)*fade;
+      }
     }
-    const now=ctx.currentTime,noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),noiseGain=ctx.createGain();
-    noise.buffer=noiseBuffer;filter.type='lowpass';filter.frequency.setValueAtTime(950,now);filter.frequency.exponentialRampToValueAtTime(180,now+.19);
-    noiseGain.gain.setValueAtTime(.0001,now);noiseGain.gain.exponentialRampToValueAtTime(.19,now+.012);noiseGain.gain.exponentialRampToValueAtTime(.0001,now+.2);
-    noise.connect(filter);filter.connect(noiseGain);noiseGain.connect(ctx.destination);noise.start(now);noise.stop(now+.21);
-    const osc=ctx.createOscillator(),boomGain=ctx.createGain();osc.type='sine';
-    osc.frequency.setValueAtTime(105,now);osc.frequency.exponentialRampToValueAtTime(42,now+.17);
-    boomGain.gain.setValueAtTime(.0001,now);boomGain.gain.exponentialRampToValueAtTime(.28,now+.008);boomGain.gain.exponentialRampToValueAtTime(.0001,now+.2);
-    osc.connect(boomGain);boomGain.connect(ctx.destination);osc.start(now);osc.stop(now+.21);
+    const now=ctx.currentTime,output=audioBus||ctx.destination;
+    // Broad, low-frequency blast body.
+    const body=ctx.createBufferSource(),bodyFilter=ctx.createBiquadFilter(),bodyGain=ctx.createGain();
+    body.buffer=noiseBuffer;bodyFilter.type='lowpass';
+    bodyFilter.frequency.setValueAtTime(1850,now);
+    bodyFilter.frequency.exponentialRampToValueAtTime(170,now+.58);
+    bodyGain.gain.setValueAtTime(.0001,now);
+    bodyGain.gain.exponentialRampToValueAtTime(.72,now+.016);
+    bodyGain.gain.exponentialRampToValueAtTime(.0001,now+.59);
+    body.connect(bodyFilter);bodyFilter.connect(bodyGain);bodyGain.connect(output);
+    body.start(now);body.stop(now+.61);
+
+    // Sharp crack at the front of the explosion.
+    const crack=ctx.createBufferSource(),crackFilter=ctx.createBiquadFilter(),crackGain=ctx.createGain();
+    crack.buffer=noiseBuffer;crackFilter.type='highpass';crackFilter.frequency.setValueAtTime(1500,now);
+    crackFilter.frequency.exponentialRampToValueAtTime(620,now+.09);
+    crackGain.gain.setValueAtTime(.0001,now);
+    crackGain.gain.exponentialRampToValueAtTime(.48,now+.004);
+    crackGain.gain.exponentialRampToValueAtTime(.0001,now+.095);
+    crack.connect(crackFilter);crackFilter.connect(crackGain);crackGain.connect(output);
+    crack.start(now);crack.stop(now+.1);
+
+    // Deep sub impact plus a mid-bass punch that remains audible on small speakers.
+    const addImpact=(frequencyStart,frequencyEnd,peak,duration,delay,type)=>{
+      const osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+delay;
+      osc.type=type||'sine';
+      osc.frequency.setValueAtTime(frequencyStart,start);
+      osc.frequency.exponentialRampToValueAtTime(frequencyEnd,start+duration);
+      gain.gain.setValueAtTime(.0001,start);
+      gain.gain.exponentialRampToValueAtTime(peak,start+.009);
+      gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+      osc.connect(gain);gain.connect(output);osc.start(start);osc.stop(start+duration+.015);
+    };
+    addImpact(92,34,.88,.56,0,'sine');
+    addImpact(168,48,.52,.34,0,'triangle');
+    addImpact(76,31,.3,.44,.13,'sine');
   }
   function burstCenter(color){
     const rect=boardEl.getBoundingClientRect(),ring=document.createElement('i');
@@ -394,7 +441,13 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     if(clearing)return;
     if(ended||selected<0||!hand[selected]){hint.textContent='กรุณาเลือกบล็อกก่อน';return;}
     const p=hand[selected];if(!fits(p,r,c)){showPreview(r,c);hint.textContent='วางตรงนี้ไม่ได้: บล็อกทั้งชิ้นอาจชนช่องที่มีบล็อกอยู่ หรือบางส่วนเกินขอบกระดาน';return;}
-    p.cells.forEach(([dr,dc])=>grid[r+dr][c+dc]=p.color);
+    clearPreview();
+    const placedIndices=[];
+    p.cells.forEach(([dr,dc])=>{
+      const y=r+dr,x=c+dc;
+      grid[y][x]=p.color;
+      placedIndices.push(key(y,x));
+    });
     score+=p.cells.length*2;
     const rows=[],cols=[];
     for(let y=0;y<N;y++){if(grid[y].every(Boolean))rows.push(y);if(grid.every(row=>row[y]))cols.push(y);}
@@ -407,19 +460,21 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
       const delay=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:170;
       window.setTimeout(()=>{
         clearSet.forEach(k=>{const y=Math.floor(k/N),x=k%N;grid[y][x]=0;});
-        finishPlacement(total);
+        const changedIndices=new Set(placedIndices);
+        clearSet.forEach(k=>changedIndices.add(k));
+        finishPlacement(total,changedIndices);
       },delay);
       return;
     }
-    finishPlacement(0);
+    finishPlacement(0,placedIndices);
   }
-  function finishPlacement(total){
+  function finishPlacement(total,changedIndices){
     if(total){score+=total*10+Math.max(0,total-1)*total*5;clears+=total;hint.textContent='💥 สุดยอด! เคลียร์ '+total+' แถว/คอลัมน์สำเร็จ';}
     else hint.textContent='วางสำเร็จ! เลือกบล็อกชิ้นต่อไป';
-    hand[selected]=null;selected=-1;clearing=false;clearPreview();
+    hand[selected]=null;selected=-1;clearing=false;
     if(hand.every(x=>!x))deal();else renderPieces();
     if(score>best){best=score;try{localStorage.setItem('apesBlockBlastBest',String(best))}catch(_){}}
-    renderBoard();updateStats();checkGameOver();
+    renderChangedCells(changedIndices);updateStats();checkGameOver();
   }
   function checkGameOver(){
     const remaining=hand.filter(Boolean);
