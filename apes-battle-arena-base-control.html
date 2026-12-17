@@ -209,6 +209,11 @@
  .status{top:5px;left:5px;right:106px;padding:3px 5px;font-size:7px}
 }
 
+
+.arena-input-status{position:absolute;z-index:7;left:50%;top:130px;transform:translateX(-50%);max-width:min(82%,560px);padding:6px 11px;border:1px solid #8bc5a477;border-radius:999px;background:#08271fe8;color:#d8ffe6;font-size:10px;font-weight:800;letter-spacing:.15px;text-align:center;box-shadow:0 5px 18px #0005;pointer-events:none;white-space:nowrap}
+.arena-input-status[data-state="error"]{border-color:#ff879477;color:#ffd8dc}
+.arena-input-status[data-state="waiting"]{border-color:#f2d27a77;color:#ffedbb}
+@media(pointer:coarse),(max-width:800px){.arena-input-status{top:80px;max-width:90%;font-size:9px;padding:5px 8px}}
 </style>
  <link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=2">
 </head>
@@ -237,6 +242,7 @@
  <div class="hint">P1 WASD เดิน · เมาส์เล็ง · คลิกซ้าย/Space ยิง (โหมด 1 คนใช้ลูกศรเล็ง) · P2 ลูกศร/Shift · P3 IJKL/O · E ยึดฐาน</div>
 </div>
 <div class="status" id="status" aria-live="polite">APES เริ่มที่ฐานเขียว • RIVALS เริ่มที่ฐานแดง • บุกยึดฐานฝ่ายตรงข้าม • ยิงโดนคู่แข่งได้คะแนนส่วนตัว</div>
+<div class="arena-input-status" id="arenaInputStatus" aria-live="polite" hidden>กำลังตรวจสอบการควบคุมออนไลน์…</div>
 <div class="joystick left" id="moveJoy"><span class="joylabel">MOVE</span><div class="stick"></div></div>
 <div class="joystick right" id="aimJoy"><span class="joylabel">AIM</span><div class="stick"></div></div>
 
@@ -346,7 +352,8 @@ function activeEffectSlots(p){return Object.entries(EFFECT_META).map(([key,meta]
 function applyTimedEffect(p,key){const active=activeEffectSlots(p);let replaced=null;if(!active.some(effect=>effect.key===key)&&active.length>=MAX_ACTIVE_EFFECTS){replaced=active.reduce((shortest,effect)=>effect.remaining<shortest.remaining?effect:shortest);p[replaced.key]=0}p[key]=BUFF_DURATION_MS;return replaced}
 function spawnPickup(){if(pickups.length>=MAX_PICKUPS)return;let x=100,y=100,attempts=0;do{x=100+Math.random()*(W-200);y=100+Math.random()*(H-200);attempts++}while((bases.some(base=>len(x-base.x,y-base.y)<base.r+38)||pickups.some(item=>len(x-item.x,y-item.y)<72)||OBSTACLES.some(o=>x+30>o.x&&x-30<o.x+o.w&&y+30>o.y&&y-30<o.y+o.h))&&attempts<40);const types=['damage','rocket','hp','freeze'];pickups.push({x,y,type:types[Math.floor(Math.random()*types.length)],pulse:Math.random()*Math.PI*2})}
 function collectPickups(){for(let i=pickups.length-1;i>=0;i--){const item=pickups[i],p=players.find(q=>q.hp>0&&(item.type!=='hp'||q.hp<100)&&len(q.x-item.x,q.y-item.y)<25);if(!p)continue;if(item.type==='hp'){const before=p.hp;p.hp=Math.min(100,p.hp+40);$('status').textContent=p.name+' เก็บไอเท็ม HP! ฟื้นฟูพลังชีวิต +'+(p.hp-before)}else{const key=item.type==='damage'?'damageBoostMs':item.type==='rocket'?'rocketMs':'freezeMs',replaced=applyTimedEffect(p,key),replaceNote=replaced?' • แทนที่ '+replaced.label+' ที่เหลือเวลาน้อยที่สุด':'';$('status').textContent=item.type==='damage'?p.name+' เก็บไอเท็มเพิ่มพลังโจมตี! 30 วินาที'+replaceNote:item.type==='rocket'?p.name+' เก็บมิสไซล์นำวิถี! ไล่ตามศัตรูอัตโนมัติ • ยิงช้าลง 50% • 30 วินาที'+replaceNote:p.name+' เก็บกระสุนแช่แข็ง! ยิงโดนแล้วหยุดศัตรู 1 วินาที นาน 30 วินาที'+replaceNote}addBurst(item.x,item.y,item.type==='freeze'?'#8ceeff':item.type==='hp'?'#ff819c':item.type==='rocket'?'#ffad65':'#fff08a',22,5);playSfx('pickup',item.x,item.y);pickups.splice(i,1)}}
-function explodeRocket(b){const radius=ROCKET_RADIUS,owner=b.owner>=0?players[b.owner]:null;explosions.push({x:b.x,y:b.y,r:radius,life:38,maxLife:38,freezeEffect:!!b.freezeEffect});playSfx('explosion',b.x,b.y);if(b.freezeEffect)playSfx('freeze',b.x,b.y);for(const p of players){if(p.hp<=0||p.team===b.team)continue;const dx=p.x-b.x,dy=p.y-b.y,d=len(dx,dy);if(d>radius||firstObstacleHit(b.x,b.y,p.x,p.y,-1))continue;const falloff=1-d/radius,damage=Math.max(12,Math.round((b.damage||48)*falloff));p.hp=Math.max(0,p.hp-damage);p.flash=8;if(b.freezeEffect)p.stunMs=Math.max(p.stunMs,1000);const nx=d>1?dx/d:Math.cos(owner?.angle||0),ny=d>1?dy/d:Math.sin(owner?.angle||0),impulse=5+8*falloff;p.kx+=nx*impulse;p.ky+=ny*impulse;if(owner){owner.score+=10;owner.hit++}if(p.hp<=0){p.respawn=RESPAWN_MS;if(owner){owner.kills++;owner.score+=20}}}addBurst(b.x,b.y,b.freezeEffect?'#8ceeff':'#ffb45f',48,8);addBurst(b.x,b.y,b.freezeEffect?'#d5faff':'#fff0b0',22,6);$('status').textContent=b.freezeEffect?'มิสไซล์น้ำแข็งระเบิด! ศัตรูในวงระเบิดถูกแช่แข็ง 1 วินาที':'จรวดมิสไซล์ระเบิด! แรงระเบิดผลักศัตรูกระเด็น'}
+function arenaPlayerById(id){return players.find(player=>Number(player.id)===Number(id))||null;}
+function explodeRocket(b){const radius=ROCKET_RADIUS,owner=b.owner>=0?arenaPlayerById(b.owner):null;explosions.push({x:b.x,y:b.y,r:radius,life:38,maxLife:38,freezeEffect:!!b.freezeEffect});playSfx('explosion',b.x,b.y);if(b.freezeEffect)playSfx('freeze',b.x,b.y);for(const p of players){if(p.hp<=0||p.team===b.team)continue;const dx=p.x-b.x,dy=p.y-b.y,d=len(dx,dy);if(d>radius||firstObstacleHit(b.x,b.y,p.x,p.y,-1))continue;const falloff=1-d/radius,damage=Math.max(12,Math.round((b.damage||48)*falloff));p.hp=Math.max(0,p.hp-damage);p.flash=8;if(b.freezeEffect)p.stunMs=Math.max(p.stunMs,1000);const nx=d>1?dx/d:Math.cos(owner?.angle||0),ny=d>1?dy/d:Math.sin(owner?.angle||0),impulse=5+8*falloff;p.kx+=nx*impulse;p.ky+=ny*impulse;if(owner){owner.score+=10;owner.hit++}if(p.hp<=0){p.respawn=RESPAWN_MS;if(owner){owner.kills++;owner.score+=20}}}addBurst(b.x,b.y,b.freezeEffect?'#8ceeff':'#ffb45f',48,8);addBurst(b.x,b.y,b.freezeEffect?'#d5faff':'#fff0b0',22,6);$('status').textContent=b.freezeEffect?'มิสไซล์น้ำแข็งระเบิด! ศัตรูในวงระเบิดถูกแช่แข็ง 1 วินาที':'จรวดมิสไซล์ระเบิด! แรงระเบิดผลักศัตรูกระเด็น'}
 function fire(p,dx,dy){if(p.hp<=0||p.cool>0||p.stunMs>0)return;let l=len(dx,dy);if(l<.05){dx=Math.cos(p.angle);dy=Math.sin(p.angle);l=1}dx/=l;dy/=l;p.angle=Math.atan2(dy,dx);const rocket=p.rocketMs>0;p.cool=rocket?50:15;p.shots++;const freeze=p.freezeMs>0,kind=rocket?'rocket':freeze?'freeze':'player',damage=rocket?(p.damageBoostMs>0?64:48):(p.damageBoostMs>0?32:18);if(bullets.length<MAX_BULLETS)bullets.push({x:p.x+dx*23,y:p.y+dy*23,vx:dx*(rocket?7.6:freeze?9.4:10.5),vy:dy*(rocket?7.6:freeze?9.4:10.5),team:p.team,owner:p.id,life:0,travelled:0,kind,damage,freezeEffect:rocket&&freeze,homing:rocket});muzzleFlashes.push({x:p.x+dx*28,y:p.y+dy*28,angle:p.angle,life:7,maxLife:7,color:rocket?'#ff9d4d':freeze?'#8ceeff':'#fff2bc'});addBurst(p.x+dx*25,p.y+dy*25,rocket?'#ff9d4d':freeze?'#8ceeff':'#fff4b0',rocket?14:freeze?10:7,4);playSfx(rocket?'rocket':'gun',p.x,p.y)}
 function getTeamMatchSummary(team){
  const roster=players.filter(p=>p.team===team);
@@ -620,14 +627,14 @@ function update(dt){
     $('status').textContent='ป้อม '+(fortHit.team===0?'APES':'RIVALS')+' ยังมีเกราะ! ต้องกำจัดผู้เล่นฝ่ายป้องกันก่อน';
    }else{
     fortHit.hp=Math.max(0,fortHit.hp-(b.damage||45));
-    const shooter=players[b.owner];if(shooter)shooter.score+=5;
+    const shooter=arenaPlayerById(b.owner);if(shooter)shooter.score+=5;
     addBurst(b.x,b.y,TEAM[fortHit.team],14,4);addBurst(b.x,b.y,'#fff0b0',6,2);
     $('status').textContent='ยิงโดนป้อม '+(fortHit.team===0?'APES':'RIVALS')+'! เหลือ '+Math.ceil(fortHit.hp)+' HP';
     if(fortHit.hp<=0){fortHit.destroyed=true;winner=1-fortHit.team;gameOver=true;bullets=[];$('status').textContent=(winner===0?'APES':'RIVALS')+' ชนะ! ทำลายป้อมปราการฝ่ายตรงข้ามสำเร็จ';addBurst(fortHit.x,fortHit.y,'#ffe6a1',60,7);playSfx('explosion',fortHit.x,fortHit.y)}
    }
    bullets.splice(i,1);continue;
   }
-  if(playerHit){b.x=fromX+(toX-fromX)*playerT;b.y=fromY+(toY-fromY)*playerT;const hit=playerHit,owner=b.owner>=0?players[b.owner]:null;
+  if(playerHit){b.x=fromX+(toX-fromX)*playerT;b.y=fromY+(toY-fromY)*playerT;const hit=playerHit,owner=b.owner>=0?arenaPlayerById(b.owner):null;
    if(b.kind==='rocket')explodeRocket(b);else{hit.hp=Math.max(0,hit.hp-(b.damage||18));hit.flash=5;if(b.kind==='freeze'){hit.stunMs=Math.max(hit.stunMs,1000);playSfx('freeze',b.x,b.y)}if(owner){owner.score+=10;owner.hit++}
     if(hit.hp<=0){hit.respawn=RESPAWN_MS;if(owner){owner.kills++;owner.score+=20}$('status').textContent=hit.name+' ถูกกำจัด • จะกลับมาใน 5 วินาที'}else if(owner){$('status').textContent=owner.name+' ยิงโดน '+hit.name+' • +10 คะแนน'}
     addBurst(b.x,b.y,b.kind==='freeze'?'#8ceeff':b.team?'#ffad9e':'#baffd4',b.kind==='freeze'?22:12,4)}
@@ -683,6 +690,14 @@ async function copyArenaInvite(){
  try{await navigator.clipboard.writeText(invite.href);$('arenaShareInvite').textContent='คัดลอกแล้ว';}
  catch(_){$('arenaShareInvite').textContent='คัดลอกรหัส '+code;}
 }
+function setArenaInputStatus(message,state='waiting'){
+ const element=$('arenaInputStatus');
+ if(!element)return;
+ if(!onlineSession||onlineSession.isHost){element.hidden=true;return}
+ element.hidden=false;
+ element.textContent=message;
+ element.dataset.state=state;
+}
 function applyArenaSnapshot(state,source='realtime'){
  if(!onlineSession||!state||!Array.isArray(state.players)||!state.players.length)return;
  if(source==='realtime'){
@@ -691,6 +706,20 @@ function applyArenaSnapshot(state,source='realtime'){
  }
  onlineSession.stateRequestCount=0;
  players=state.players.map(p=>({...p,input:p.input||{dx:0,dy:0,aimX:0,aimY:0,fire:false}}));
+ if(!onlineSession.isHost){
+  const localPlayer=arenaPlayerById(onlineSession.myPlayerIndex);
+  const ack=Number(localPlayer?.inputAckSequence)||0;
+  if(Number.isSafeInteger(ack)&&ack>0){
+   onlineSession.nextInputSequence=Math.max(onlineSession.nextInputSequence||0,ack);
+   onlineSession.lastInputAckSequence=Math.max(onlineSession.lastInputAckSequence||0,ack);
+  }
+  if((onlineSession.lastInputSequence||0)>(onlineSession.lastInputAckSequence||0)){
+   const waitingMs=Date.now()-(onlineSession.lastInputSendAt||Date.now());
+   setArenaInputStatus(waitingMs>1400?'ส่งคำสั่งแล้ว แต่ยังไม่ได้รับการตอบรับจากเจ้าของห้อง':'กำลังส่งคำสั่งควบคุมไปยังเจ้าของห้อง…',waitingMs>1400?'error':'waiting');
+  }else if((onlineSession.lastInputAckSequence||0)>0){
+   setArenaInputStatus('ควบคุมออนไลน์แล้ว • สนามตอบรับคำสั่ง', 'connected');
+  }
+ }
  bullets=Array.isArray(state.bullets)?state.bullets:[];
  pickups=Array.isArray(state.pickups)?state.pickups:[];
  if(Array.isArray(state.bases))for(let i=0;i<Math.min(bases.length,state.bases.length);i++)Object.assign(bases[i],state.bases[i]);
@@ -729,6 +758,7 @@ function arenaSendSnapshot(now,force=false){
 function arenaReceiveInput(message){
  if(!onlineSession||!onlineSession.isHost||!message)return;
  const index=Number(message.player_index);
+ if(!Number.isInteger(index))return;
  const member=onlineSession.roster.find(row=>Number(row.player_index)===index);
  if(!member||member.user_id===onlineSession.userId)return;
  const now=performance.now(),lastInput=onlineSession.inputTimes.get(index)||0;
@@ -739,9 +769,22 @@ function arenaReceiveInput(message){
   if(now-lastRequest>=500){onlineSession.stateRequestTimes.set(index,now);if(onlineSession.started)arenaSendSnapshot(now,true);}
   return;
  }
- const p=players.find(row=>row.id===index);
+ const p=arenaPlayerById(index);
  if(!p)return;
- p.input={dx:clamp(Number(message.dx)||0,-1,1),dy:clamp(Number(message.dy)||0,-1,1),aimX:clamp(Number(message.aimX)||0,-1200,1200),aimY:clamp(Number(message.aimY)||0,-750,750),fire:!!message.fire};
+ const sequence=Number(message.sequence);
+ const lastAccepted=Number(p.inputAckSequence)||0;
+ if(!Number.isSafeInteger(sequence)||sequence<1||sequence<=lastAccepted)return;
+ const values=[message.dx,message.dy,message.aimX,message.aimY].map(Number);
+ if(!values.every(Number.isFinite))return;
+ p.input={
+  dx:clamp(values[0],-1,1),
+  dy:clamp(values[1],-1,1),
+  aimX:clamp(values[2],-1200,1200),
+  aimY:clamp(values[3],-750,750),
+  fire:message.fire===true
+ };
+ p.inputAckSequence=sequence;
+ p.inputReceivedAt=Date.now();
 }
 async function requestArenaState(){
  if(!onlineSession||onlineSession.isHost||onlineSession.hasRealtimeSnapshot||!onlineSession.channel)return;
@@ -762,11 +805,28 @@ async function sendArenaInput(){
  const now=performance.now();
  if(now-onlineSession.lastInputAt<90)return;
  onlineSession.lastInputAt=now;
- const p=players.find(row=>row.id===onlineSession.myPlayerIndex)||{x:200,y:375};
+ const p=arenaPlayerById(onlineSession.myPlayerIndex)||{x:200,y:375};
  const input=getLocalArenaInput(p);
+ const sequence=(onlineSession.nextInputSequence||0)+1;
+ onlineSession.nextInputSequence=sequence;
+ onlineSession.lastInputSequence=sequence;
  try{
-  await onlineSession.channel.send({type:'broadcast',event:'input',payload:{player_index:onlineSession.myPlayerIndex,...input,sent_at:Date.now()}});
- }catch(_){}
+  const status=await onlineSession.channel.send({type:'broadcast',event:'input',payload:{player_index:onlineSession.myPlayerIndex,sequence,...input,sent_at:Date.now()}});
+  if(status==='ok'){
+   onlineSession.lastInputSendAt=Date.now();
+   if((onlineSession.lastInputAckSequence||0)<sequence){
+    setArenaInputStatus('ส่งคำสั่งแล้ว • กำลังรอสนามตอบรับ', 'waiting');
+   }
+  }else{
+   onlineSession.lastInputSendAt=Date.now();
+   setArenaInputStatus('ส่งคำสั่งควบคุมไม่สำเร็จ ('+String(status)+')','error');
+   console.warn('APES Arena input Broadcast returned a non-ok status',status);
+  }
+ }catch(error){
+  onlineSession.lastInputSendAt=Date.now();
+  setArenaInputStatus('ส่งคำสั่งควบคุมไม่สำเร็จ • กำลังเชื่อมต่อใหม่','error');
+  console.warn('APES Arena input Broadcast failed',error);
+ }
 }
 async function pollArenaRoom(){
  if(!onlineSession||onlinePollBusy)return;
@@ -851,7 +911,7 @@ async function initOnlineArena(){
  }
  await arenaClient.realtime.setAuth(sessionData.session.access_token);
  const data=await arenaApi('get_room',{room_id:roomId});
- onlineSession={active:true,roomId,room:data.room,roster:data.players||[],myPlayerIndex:Number(data.my_player_index),isHost:!!data.is_host,userId:sessionData.session.user.id,channel:null,started:false,hasRealtimeSnapshot:false,lastSnapshotAt:0,lastInputAt:0,lastStateRequestAt:0,stateRequestCount:0,inputTimes:new Map(),stateRequestTimes:new Map()};
+ onlineSession={active:true,roomId,room:data.room,roster:data.players||[],myPlayerIndex:Number(data.my_player_index),isHost:!!data.is_host,userId:sessionData.session.user.id,channel:null,started:false,hasRealtimeSnapshot:false,lastSnapshotAt:0,lastInputAt:0,lastStateRequestAt:0,stateRequestCount:0,nextInputSequence:0,lastInputSequence:0,lastInputAckSequence:0,lastInputSendAt:0,inputTimes:new Map(),stateRequestTimes:new Map()};
  $('mode').style.display='none';
  $('resetGame').hidden=true;
  $('arenaModeTag').hidden=false;
