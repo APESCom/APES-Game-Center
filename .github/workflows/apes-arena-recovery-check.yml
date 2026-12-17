@@ -1,0 +1,73 @@
+name: APES Arena recovery checks
+
+on:
+  pull_request:
+    paths:
+      - "apes-battle-arena-base-control.html"
+      - "apes-battle-arena-lobby.html"
+      - "supabase/functions/apes-arena/**"
+      - ".github/workflows/apes-arena-recovery-check.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "apes-battle-arena-base-control.html"
+      - "apes-battle-arena-lobby.html"
+      - "supabase/functions/apes-arena/**"
+      - ".github/workflows/apes-arena-recovery-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-and-recovery-guards:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Extract and syntax-check browser scripts
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          for source, target in [
+              ("apes-battle-arena-base-control.html", "/tmp/arena-game.js"),
+              ("apes-battle-arena-lobby.html", "/tmp/arena-lobby.js"),
+          ]:
+              html = Path(source).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", html, flags=re.I | re.S)
+              inline = [script for script in scripts if script.strip()]
+              if len(inline) != 1:
+                  raise SystemExit(f"{source}: expected one inline script, found {len(inline)}")
+              Path(target).write_text(inline[0], encoding="utf-8")
+          PY
+          node --check /tmp/arena-game.js
+          node --check /tmp/arena-lobby.js
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check Arena Edge Function
+        run: deno check --no-lock supabase/functions/apes-arena/index.ts
+
+      - name: Verify recovery and exit safeguards
+        shell: bash
+        run: |
+          grep -q "async function activeRoomForUser" supabase/functions/apes-arena/index.ts
+          grep -q 'status: "already_in_room"' supabase/functions/apes-arena/index.ts
+          grep -q "async function retryResumeRoom" apes-battle-arena-lobby.html
+          grep -q 'data.status === "already_in_room"' apes-battle-arena-lobby.html
+          grep -q "function scheduleArenaReconnect" apes-battle-arena-base-control.html
+          grep -q "onlineSession.channel!==channel" apes-battle-arena-base-control.html
+          grep -q "session.pageLeaving=true" apes-battle-arena-base-control.html
+          grep -q "server_did_not_confirm_room_exit" apes-battle-arena-base-control.html
