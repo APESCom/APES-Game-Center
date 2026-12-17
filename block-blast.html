@@ -130,10 +130,12 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
 </div>
 <!-- CC0 audio sources:
      Music: "Happy Vibes" by Ruskerdax (OpenGameArt), sourced via the fruit-game public asset copy.
-     Clear SFX: "jellybounce" by Mixtos and "Cartoon Boing" by reelworldstudio (Freesound CC0).
-     Reward chime: Kenney Interface Sounds (CC0). Details and credits are documented in the project sources. -->
+     Clear SFX: Kenney explosionCrunch_001 (Impact Sounds, CC0) layered with the existing jellybounce + reward chime.
+     Placement SFX: Kenney click_001 (Interface Sounds, CC0). -->
 <audio id="apesBackgroundMusic" preload="none" loop src="https://raw.githubusercontent.com/zxibizz/fruit-game/1c980e4efa27b04cad924b97a73a81daeec60c35/public/music/sunny.mp3"></audio>
+<audio id="apesClearBurst" preload="auto" src="https://raw.githubusercontent.com/euuuuuuan/voidclad-public/main/assets/sfx/kenney/explosionCrunch_001.ogg"></audio>
 <audio id="apesClearPop" preload="auto" src="https://raw.githubusercontent.com/AieatAssam/bonbon-boing/35260065bdb3e7846636f18eea59328d86543f3e/assets-src/audio/freesound/fs463589_jellybounce_Mixtos.mp3"></audio>
+<audio id="apesPlaceClick" preload="auto" src="https://raw.githubusercontent.com/AieatAssam/bonbon-boing/35260065bdb3e7846636f18eea59328d86543f3e/assets-src/audio/kenney/interface-sounds/Audio/click_001.ogg"></audio>
 <audio id="apesClearBoing" preload="auto" src="https://raw.githubusercontent.com/AieatAssam/bonbon-boing/35260065bdb3e7846636f18eea59328d86543f3e/assets-src/audio/freesound/fs161122_cartoon-boing_reelworldstudio.mp3"></audio>
 <audio id="apesClearChime" preload="auto" src="https://raw.githubusercontent.com/AieatAssam/bonbon-boing/35260065bdb3e7846636f18eea59328d86543f3e/assets-src/audio/kenney/interface-sounds/Audio/bong_001.ogg"></audio>
 <script>
@@ -369,7 +371,9 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
   let musicEnabled=true;
   const musicBtn=root.getElementById('musicToggle');
   const backgroundMusic=root.getElementById('apesBackgroundMusic');
+  const clearBurst=root.getElementById('apesClearBurst');
   const clearPop=root.getElementById('apesClearPop');
+  const placeClick=root.getElementById('apesPlaceClick');
   const clearBoing=root.getElementById('apesClearBoing');
   const clearChime=root.getElementById('apesClearChime');
   function playClip(audio,volume){
@@ -402,11 +406,16 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     if(musicEnabled)startMusic();
   }
   document.addEventListener('pointerdown',firstGameGesture,{passive:true});
+  function playPlacementSound(){
+    // Short, crisp UI click when a valid block locks into the board.
+    playClip(placeClick,.48);
+  }
   function playClearSound(lineCount){
-    // Rewarding cartoon sounds for completing a row or column — never a realistic explosion.
-    playClip(clearPop,.78);
-    playClip(clearChime,.42);
-    if(lineCount>=2)playClip(clearBoing,.58);
+    // Arcade-style crunchy block burst layered with a soft cartoon bounce and reward chime.
+    playClip(clearBurst,.72);
+    playClip(clearPop,.48);
+    playClip(clearChime,.34);
+    if(lineCount>=2)playClip(clearBoing,.52);
   }
   function burstCenter(color){
     const rect=boardEl.getBoundingClientRect(),ring=document.createElement('i');
@@ -420,6 +429,7 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     if(ended||selected<0||!hand[selected]){hint.textContent='กรุณาเลือกบล็อกก่อน';return;}
     const p=hand[selected];if(!fits(p,r,c)){showPreview(r,c);hint.textContent='วางตรงนี้ไม่ได้: บล็อกทั้งชิ้นอาจชนช่องที่มีบล็อกอยู่ หรือบางส่วนเกินขอบกระดาน';return;}
     clearPreview();
+    playPlacementSound();
     const placedIndices=[];
     p.cells.forEach(([dr,dc])=>{
       const y=r+dr,x=c+dc;
