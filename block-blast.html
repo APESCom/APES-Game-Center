@@ -28,18 +28,14 @@ h1{position:relative;margin:8px 0 5px;color:#fff;font-size:clamp(29px,7vw,43px);
 .stat b{display:block;margin-top:4px;color:#fff;font-size:24px;text-shadow:0 2px 12px #55e99b35}
 .game-shell{padding:15px;background:linear-gradient(145deg,#17382d,#0b211b);border:1px solid #b7f4cd24;border-radius:23px;box-shadow:0 20px 55px #0005,inset 0 1px #ffffff12}
 .board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;width:min(100%,500px);margin:auto;aspect-ratio:1;background:linear-gradient(145deg,#061713,#0b211a);padding:9px;border:1px solid #8de5aa28;border-radius:17px;box-shadow:inset 0 5px 18px #0008,0 5px 18px #0003;touch-action:manipulation}
-.cell{min-width:0;aspect-ratio:1;border-radius:6px;background:linear-gradient(145deg,#1b3a30,#142c24);border:1px solid #8fc6a21a;box-shadow:inset 0 1px 2px #ffffff08;transition:transform .12s,filter .12s,background .12s}
+.cell{min-width:0;aspect-ratio:1;border-radius:6px;background:linear-gradient(145deg,#1b3a30,#142c24);border:1px solid #8fc6a21a;box-shadow:inset 0 1px 2px #ffffff08;transition:transform .08s}
 .cell:active{transform:scale(.94)}
-.cell.filled{background:linear-gradient(145deg,color-mix(in srgb,var(--cell-color,#21c477) 82%,white),var(--cell-color,#21c477) 55%,color-mix(in srgb,var(--cell-color,#21c477) 65%,#071a16));border:1px solid #ffffff70;box-shadow:inset 0 2px 2px #ffffff55,inset 0 -4px 5px #0003,0 2px 5px #0005}
+.cell.filled{background:linear-gradient(145deg,color-mix(in srgb,var(--cell-color,#21c477) 82%,white),var(--cell-color,#21c477) 55%,color-mix(in srgb,var(--cell-color,#21c477) 65%,#071a16));border:1px solid #ffffff70;box-shadow:inset 0 1px 2px #ffffff55,0 1px 2px #0003}
 .cell.preview{background:linear-gradient(145deg,#c5ffad,#45d989);border:1px solid #eaffdc;box-shadow:0 0 13px #7cffac80}
 .cell.invalid{background:linear-gradient(145deg,#ff9b8a,#a83d38);border-color:#ffd0c7}
-.cell.clearing{z-index:1;position:relative;will-change:transform,opacity;animation:cellBlast .42s ease-out both}
-@keyframes cellBlast{0%{transform:scale(1);opacity:1}24%{transform:scale(1.12);opacity:1}68%{transform:scale(.92);opacity:.8}100%{transform:scale(.2);opacity:0}}
 .blast-ring{position:fixed;z-index:29;width:var(--ring-size);height:var(--ring-size);border:2px solid var(--spark);border-radius:50%;pointer-events:none;box-shadow:0 0 12px var(--spark),inset 0 0 8px var(--spark);animation:ringBurst .48s ease-out forwards}
 @keyframes ringBurst{0%{opacity:.95;transform:translate(-50%,-50%) scale(.18)}55%{opacity:.75}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
-.blast-particle{position:fixed;z-index:30;width:var(--spark-size,7px);height:var(--spark-size,5px);border-radius:2px 50% 2px 50%;pointer-events:none;background:linear-gradient(135deg,#fff,var(--spark) 65%);animation:particleBurst .42s ease-out forwards}
-@keyframes particleBurst{0%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(0)}65%{opacity:.9}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.08) rotate(260deg)}}
-@media(prefers-reduced-motion:reduce){.cell.clearing,.blast-particle,.blast-ring{animation:none!important;opacity:0!important}}
+@media(prefers-reduced-motion:reduce){.blast-ring{animation:none!important;opacity:0!important}}
 .pieces{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px auto 0;max-width:500px;touch-action:none;overscroll-behavior:contain}
 .pieces,.pieces *{touch-action:none!important;-webkit-user-select:none;user-select:none}
 .piece{min-height:103px;display:grid;place-items:center;padding:9px;border:1px solid transparent;border-radius:16px;background:transparent;box-shadow:none;cursor:pointer;touch-action:none;transition:transform .15s,filter .15s}
@@ -86,7 +82,7 @@ h1{color:#183326!important;text-shadow:none!important}
 .stat{background:#fff!important;border:1px solid #E8EEE9!important;box-shadow:0 3px 14px rgba(20,55,32,.055)}
 .stat small{color:#5B6E61!important}.stat b{color:#0E7840!important;text-shadow:none!important}
 .game-shell{background:#fff!important;border:1px solid #E8EEE9!important;box-shadow:0 8px 26px rgba(20,55,32,.08)!important}
-.board{background:#FFF5D8!important;border:1px solid #E2C56B!important;box-shadow:inset 0 2px 8px rgba(75,48,6,.06),0 3px 12px rgba(20,55,32,.05)!important}
+.board{background:linear-gradient(145deg,#10271C,#07170F)!important;border:2px solid #17452D!important;box-shadow:inset 0 3px 12px rgba(0,0,0,.55),0 4px 14px rgba(20,55,32,.16)!important}
 .cell{background:linear-gradient(145deg,#C8D9CA,#B7CCBA)!important;border:1px solid #9FB9A4!important;box-shadow:inset 0 1px 2px #ffffffa0, inset 0 -2px 3px rgba(24,51,38,.08)!important}
 .cell.filled{background:linear-gradient(145deg,color-mix(in srgb,var(--cell-color,#21c477) 82%,white),var(--cell-color,#21c477) 55%,color-mix(in srgb,var(--cell-color,#21c477) 65%,#183326))!important;border:1px solid #ffffffb0!important}
 .cell.preview{background:linear-gradient(145deg,#D9F4C8,#45D989)!important;border:1px solid #fff!important}
@@ -161,29 +157,37 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
       return y>=0&&y<N&&x>=0&&x<N&&!grid[y][x];
     });
   }
+  let previewCells=[];
   function clearPreview(){
-    boardEl.querySelectorAll('.cell.preview,.cell.invalid').forEach(el=>el.classList.remove('preview','invalid'));
+    for(let i=0;i<previewCells.length;i++){
+      const cell=boardEl.children[previewCells[i]];
+      if(cell)cell.classList.remove('preview','invalid');
+    }
+    previewCells.length=0;
   }
   function showPreview(r,c){
     clearPreview();
     if(selected<0||!hand[selected]||ended)return;
-    const p=hand[selected],valid=fits(p,r,c);
+    const p=hand[selected],valid=fits(p,r,c),previewClass=valid?'preview':'invalid';
     p.cells.forEach(([dr,dc])=>{
       const y=r+dr,x=c+dc;
       if(y<0||y>=N||x<0||x>=N)return;
-      const cell=boardEl.children[key(y,x)];
-      if(cell)cell.classList.add(valid?'preview':'invalid');
+      const index=key(y,x),cell=boardEl.children[index];
+      if(cell){cell.classList.add(previewClass);previewCells.push(index);}
     });
   }
   function renderBoard(){
     clearPreview();
-    [...boardEl.children].forEach(el=>{
-      const r=+el.dataset.r,c=+el.dataset.c,v=grid[r][c];
-      // Always clear transient animation state before painting the new board.
-      el.classList.remove('clearing');
-      el.classList.toggle('filled',!!v);
-      el.style.setProperty('--cell-color',v||'');
-    });
+    for(let i=0;i<boardEl.children.length;i++){
+      const el=boardEl.children[i],r=(i/N)|0,c=i%N,v=grid[r][c];
+      if(v){
+        el.classList.add('filled');
+        el.style.setProperty('--cell-color',v);
+      }else{
+        el.classList.remove('filled');
+        el.style.removeProperty('--cell-color');
+      }
+    }
   }
   function renderPieces(){
     piecesEl.innerHTML='';
@@ -203,6 +207,7 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     if(ended||!hand[index]||ev.button!==0)return;
     ev.preventDefault();selected=index;
     const piece=hand[index],ghost=document.createElement('div');ghost.className='drag-ghost';
+    const maxRow=Math.max(...piece.cells.map(([r])=>r)),maxCol=Math.max(...piece.cells.map(([,c])=>c));
     for(let r=0;r<5;r++)for(let c=0;c<5;c++){
       const sq=document.createElement('i');sq.className='piece-cell'+(piece.cells.some(x=>x[0]===r&&x[1]===c)?'':' empty');
       if(piece.cells.some(x=>x[0]===r&&x[1]===c))sq.style.setProperty('--piece-color',piece.color);
@@ -218,8 +223,8 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     const cellSize=cellRect.width;
     const gap=parseFloat(boardStyle.columnGap)||0;
     const step=cellSize+gap;
-    activeDrag={index,button,ghost,pointerId:ev.pointerId,
-      metrics:{gridLeft:boardRect.left+(parseFloat(boardStyle.paddingLeft)||0),gridTop:boardRect.top+(parseFloat(boardStyle.paddingTop)||0),cellSize,gap,step},
+    activeDrag={index,button,ghost,pointerId:ev.pointerId,bounds:{maxRow,maxCol},
+      metrics:{gridLeft:boardRect.left+(parseFloat(boardStyle.paddingLeft)||0),gridTop:boardRect.top+(parseFloat(boardStyle.paddingTop)||0),cellSize,step},
       lastPreview:null};
     try{button.setPointerCapture(ev.pointerId)}catch(_){}
     moveDrag(ev);
@@ -231,34 +236,28 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
   function moveDrag(ev){
     if(!activeDrag||ev.pointerId!==activeDrag.pointerId)return;
     const drag=activeDrag,ghost=drag.ghost,piece=hand[drag.index],m=drag.metrics;
-    const {gridLeft,gridTop,cellSize,gap,step}=m;
-    const minRow=Math.min(...piece.cells.map(([r])=>r));
-    const maxRow=Math.max(...piece.cells.map(([r])=>r));
-    const minCol=Math.min(...piece.cells.map(([,c])=>c));
-    const maxCol=Math.max(...piece.cells.map(([,c])=>c));
-    const desiredLeft=ev.clientX-((minCol+maxCol+1)*step)/2;
+    const {gridLeft,gridTop,cellSize,step}=m,{maxRow,maxCol}=drag.bounds;
+    const desiredLeft=ev.clientX-((maxCol+1)*step)/2;
     const desiredTop=ev.clientY-(maxRow+1)*step-8;
     ghost.style.transform='translate3d('+desiredLeft+'px,'+desiredTop+'px,0)';
 
+    // Each ghost cell shares the same grid pitch. Find its best-overlap board
+    // cell directly instead of scanning a 3x3 neighborhood for every block.
     let best=null;
     for(const [dr,dc] of piece.cells){
       const blockLeft=desiredLeft+dc*step,blockTop=desiredTop+dr*step;
-      const blockRight=blockLeft+cellSize,blockBottom=blockTop+cellSize;
-      const baseRow=Math.floor((blockTop-gridTop)/step);
-      const baseCol=Math.floor((blockLeft-gridLeft)/step);
-      for(let r=baseRow-1;r<=baseRow+1;r++)for(let c=baseCol-1;c<=baseCol+1;c++){
-        if(r<0||r>=N||c<0||c>=N)continue;
-        const cellLeft=gridLeft+c*step,cellTop=gridTop+r*step;
-        const overlapW=Math.max(0,Math.min(blockRight,cellLeft+cellSize)-Math.max(blockLeft,cellLeft));
-        const overlapH=Math.max(0,Math.min(blockBottom,cellTop+cellSize)-Math.max(blockTop,cellTop));
-        const area=overlapW*overlapH;
-        if(area>0&&(!best||area>best.area))best={area,r:r-dr,c:c-dc};
-      }
+      const rawCol=Math.ceil((blockLeft-gridLeft)/step-.5);
+      const rawRow=Math.ceil((blockTop-gridTop)/step-.5);
+      const c=Math.max(0,Math.min(N-1,rawCol));
+      const r=Math.max(0,Math.min(N-1,rawRow));
+      const cellLeft=gridLeft+c*step,cellTop=gridTop+r*step;
+      const overlapW=Math.max(0,Math.min(blockLeft+cellSize,cellLeft+cellSize)-Math.max(blockLeft,cellLeft));
+      const overlapH=Math.max(0,Math.min(blockTop+cellSize,cellTop+cellSize)-Math.max(blockTop,cellTop));
+      const area=overlapW*overlapH;
+      if(area>0&&(!best||area>best.area))best={area,r:r-dr,c:c-dc};
     }
     if(best){
       const row=best.r,col=best.c,previewKey=row+':'+col;
-      // Keep the floating piece attached to the finger; only the board preview snaps to cells.
-      // The selected origin is used for placement on release, never to reposition the drag ghost.
       drag.origin={r:row,c:col};
       if(drag.lastPreview!==previewKey){showPreview(row,col);drag.lastPreview=previewKey;}
     }else{
@@ -391,15 +390,6 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     document.body.append(ring);ring.addEventListener('animationend',()=>ring.remove(),{once:true});
   }
   let clearing=false;
-  function burstAt(cell,color){
-    const rect=cell.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
-    const angle=Math.random()*Math.PI*2,distance=24+Math.random()*18;
-    const shard=document.createElement('i');shard.className='blast-particle';
-    shard.style.left=cx+'px';shard.style.top=cy+'px';shard.style.setProperty('--spark',color||'#F7CC05');
-    shard.style.setProperty('--spark-size',(6+Math.random()*3)+'px');
-    shard.style.setProperty('--dx',(Math.cos(angle)*distance)+'px');shard.style.setProperty('--dy',(Math.sin(angle)*distance)+'px');
-    document.body.append(shard);shard.addEventListener('animationend',()=>shard.remove(),{once:true});
-  }
   function place(r,c){
     if(clearing)return;
     if(ended||selected<0||!hand[selected]){hint.textContent='กรุณาเลือกบล็อกก่อน';return;}
@@ -412,13 +402,9 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     if(total){
       const clearSet=new Set();rows.forEach(y=>{for(let x=0;x<N;x++)clearSet.add(key(y,x));});cols.forEach(x=>{for(let y=0;y<N;y++)clearSet.add(key(y,x));});
       clearing=true;
-      playBlastSound();burstCenter(grid[rows[0]??0][cols[0]??0]);
-      clearSet.forEach(k=>{
-        const y=Math.floor(k/N),x=k%N,cell=boardEl.children[k];
-        if(cell){cell.classList.add('clearing');burstAt(cell,grid[y][x]);}
-      });
+      playBlastSound();burstCenter(p.color);
       hint.textContent='💥 BOOM! เคลียร์ได้ '+total+' แถว/คอลัมน์';
-      const delay=window.matchMedia('(prefers-reduced-motion: reduce)').matches?60:440;
+      const delay=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:170;
       window.setTimeout(()=>{
         clearSet.forEach(k=>{const y=Math.floor(k/N),x=k%N;grid[y][x]=0;});
         finishPlacement(total);
