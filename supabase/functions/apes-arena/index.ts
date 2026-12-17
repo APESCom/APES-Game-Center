@@ -72,13 +72,27 @@ async function profileName(admin: ReturnType<typeof createClient>, user: { id: s
     "สมาชิก APES";
 }
 function publicError(error: unknown) {
-  const message = error instanceof Error ? error.message : String(error ?? "");
+  // Supabase PostgREST errors are plain objects, not necessarily Error instances.
+  // Reading String(error) would produce "[object Object]" and hide known Arena
+  // error codes such as arena_player_already_in_room.
+  let message = "";
+  let code = "";
+  if (error instanceof Error) {
+    message = error.message;
+  } else if (error && typeof error === "object") {
+    const value = error as Record<string, unknown>;
+    message = typeof value.message === "string" ? value.message : "";
+    code = typeof value.code === "string" ? value.code : "";
+  } else {
+    message = String(error ?? "");
+  }
+
   const mapped = mapError(message);
   if (mapped) return mapped;
-  if (message.includes("duplicate key") || message.includes("unique constraint")) {
+  if (code === "23505" || message.includes("duplicate key") || message.includes("unique constraint")) {
     return { error: "already_in_room", status: 409 };
   }
-  console.error("apes-arena database error:", message);
+  console.error("apes-arena database error:", JSON.stringify({ code: code || undefined, message: message || "unknown_error" }));
   return { error: "arena_request_failed", status: 500 };
 }
 
