@@ -505,17 +505,44 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     boardCtx=boardCanvas.getContext('2d',{alpha:true,desynchronized:true})||boardCanvas.getContext('2d');
     syncBoardCanvas();
   }
-  function randomPiece(){
-    const shape=shapes[Math.floor(Math.random()*shapes.length)];
+  function randomPiece(availableShapes=shapes){
+    const shape=availableShapes[Math.floor(Math.random()*availableShapes.length)];
     return {cells:shape.map(p=>[p[0],p[1]]),color:colors[Math.floor(Math.random()*colors.length)]};
   }
-  function deal(){hand=[randomPiece(),randomPiece(),randomPiece()];selected=-1;renderPieces();hint.textContent='เลือกบล็อกด้านล่าง แล้วแตะช่องบนกระดานเพื่อวาง';}
   function fits(piece,r,c){
     if(!piece||!Number.isInteger(r)||!Number.isInteger(c))return false;
     return piece.cells.every(([dr,dc])=>{
       const y=r+dr,x=c+dc;
       return y>=0&&y<N&&x>=0&&x<N&&!grid[y][x];
     });
+  }
+  function canFitAnywhere(piece){
+    if(!piece||!Array.isArray(piece.cells)||!piece.cells.length)return false;
+    const maxRow=Math.max(...piece.cells.map(([r])=>r));
+    const maxCol=Math.max(...piece.cells.map(([,c])=>c));
+    for(let r=0;r<=N-1-maxRow;r++){
+      for(let c=0;c<=N-1-maxCol;c++){
+        if(fits(piece,r,c))return true;
+      }
+    }
+    return false;
+  }
+  function deal(){
+    // Filter out every shape that cannot be placed anywhere on the current board.
+    const playableShapes=shapes.filter(cells=>canFitAnywhere({cells}));
+    if(!playableShapes.length){
+      hand=[null,null,null];
+      selected=-1;
+      hint.textContent='ไม่มีบล็อกที่วางได้แล้ว เกมจบ!';
+      endGame();
+      return false;
+    }
+    // All three pieces are legal at deal time. Later placements can still block them.
+    hand=[randomPiece(playableShapes),randomPiece(playableShapes),randomPiece(playableShapes)];
+    selected=-1;
+    renderPieces();
+    hint.textContent='เลือกบล็อกด้านล่าง แล้วแตะช่องบนกระดานเพื่อวาง';
+    return true;
   }
   let previewTimer=0;
   function clearPreview(){
@@ -866,11 +893,19 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     if(score>best){best=score;try{localStorage.setItem('apesBlockBlastBest',String(best))}catch(_){}}
     renderChangedCells(changedIndices);updateStats();checkGameOver();
   }
+  function endGame(){
+    if(ended)return;
+    ended=true;
+    root.getElementById('finalScore').textContent=score;
+    root.getElementById('finalBest').textContent=best;
+    over.classList.add('show');
+    renderPieces();
+    root.getElementById('playAgain').focus();
+  }
   function checkGameOver(){
     const remaining=hand.filter(Boolean);
-    if(remaining.length&&remaining.every(p=>!grid.some((row,r)=>row.some((_,c)=>fits(p,r,c))))){
-      ended=true;root.getElementById('finalScore').textContent=score;root.getElementById('finalBest').textContent=best;over.classList.add('show');renderPieces();root.getElementById('playAgain').focus();
-    }
+    // The game ends only after every remaining piece has become unplaceable.
+    if(!remaining.some(canFitAnywhere))endGame();
   }
   function newGame(){cancelClearEffect();clearing=false;cleanupDrag({resetSelection:false});grid=Array.from({length:N},()=>Array(N).fill(0));score=0;clears=0;ended=false;over.classList.remove('show');makeBoard();renderBoard();deal();updateStats();}
   root.getElementById('newGame').addEventListener('click',newGame);
