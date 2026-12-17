@@ -705,11 +705,29 @@ function applyArenaSnapshot(state){
  if(gameOver)drawMatchResults();
 }
 function arenaSendSnapshot(now,force=false){
- if(!onlineSession||!onlineSession.isHost||!onlineSession.channel||!onlineSession.started)return;
+ if(!onlineSession||!onlineSession.isHost||!onlineSession.channel||onlineSession.channelStatus!=='SUBSCRIBED'||!onlineSession.started)return;
  if(!force&&now-onlineSession.lastSnapshotAt<100)return;
  onlineSession.lastSnapshotAt=now;
+ const roomId=onlineSession.roomId;
  const payload={players:players.map(p=>({...p,input:undefined})),bullets,pickups,bases,explosions,muzzleFlashes,elapsed,gameOver,winner,statusText:$('status').textContent};
- onlineSession.channel.send({type:'broadcast',event:'state',payload}).catch(()=>{});
+ onlineSession.channel.send({type:'broadcast',event:'state',payload}).then(result=>{
+  if(!onlineSession||onlineSession.roomId!==roomId)return;
+  if(result==='ok'){onlineSession.lastSnapshotError='';return;}
+  const reason=String(result||'error');
+  if(onlineSession.lastSnapshotError!==reason){
+   onlineSession.lastSnapshotError=reason;
+   console.error('APES Arena state broadcast failed:',reason);
+   $('status').textContent='ส่งข้อมูลสนามไม่สำเร็จ ('+reason+')';
+  }
+ }).catch(error=>{
+  if(!onlineSession||onlineSession.roomId!==roomId)return;
+  const reason=String(error?.message||error||'error').slice(0,120);
+  if(onlineSession.lastSnapshotError!==reason){
+   onlineSession.lastSnapshotError=reason;
+   console.error('APES Arena state broadcast error:',error);
+   $('status').textContent='ส่งข้อมูลสนามไม่สำเร็จ ('+reason+')';
+  }
+ });
 }
 function arenaReceiveInput(message){
  if(!onlineSession||!onlineSession.isHost||!message)return;
@@ -724,7 +742,7 @@ function arenaReceiveInput(message){
  p.input={dx:clamp(Number(message.dx)||0,-1,1),dy:clamp(Number(message.dy)||0,-1,1),aimX:clamp(Number(message.aimX)||0,-1200,1200),aimY:clamp(Number(message.aimY)||0,-750,750),fire:!!message.fire};
 }
 async function sendArenaInput(){
- if(!onlineSession||onlineSession.isHost||!onlineSession.channel||!onlineSession.started)return;
+ if(!onlineSession||onlineSession.isHost||!onlineSession.channel||onlineSession.channelStatus!=='SUBSCRIBED'||!onlineSession.started)return;
  const now=performance.now();
  if(now-onlineSession.lastInputAt<90)return;
  onlineSession.lastInputAt=now;
@@ -741,6 +759,12 @@ async function pollArenaRoom(){
   const data=await arenaApi('get_room',{room_id:onlineSession.roomId});
   onlineSession.room=data.room;
   onlineSession.roster=data.players||onlineSession.roster;
+  if(onlineSession.channelStatus!=='SUBSCRIBED'){
+   const failed=['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(onlineSession.channelStatus);
+   setArenaWait(true,failed?'เชื่อมต่อสนามไม่สำเร็จ':'กำลังเชื่อมต่อสนาม',
+    failed?'Realtime ไม่พร้อม ('+onlineSession.channelStatus+') กรุณารีเฟรชหน้าเกมเพื่อลองอีกครั้ง':'กำลังรอการยืนยันช่องสื่อสารจากระบบ…');
+   return;
+  }
   if(data.room.status==='cancelled'){
    setArenaWait(true,'ห้องแข่งขันถูกยกเลิก','ผู้เล่นออกจากห้อง หรือห้องหมดอายุแล้ว กลับไปเริ่มห้องใหม่ได้เลย');
    return;
@@ -759,8 +783,10 @@ async function pollArenaRoom(){
    return;
   }
   if(data.room.status==='playing'&&!onlineSession.started){
-   if(onlineSession.isHost){startArenaMatch();}
-   else{setArenaWait(true,'กำลังเชื่อมต่อสนาม','รอข้อมูลสนามจากเจ้าของห้อง…');}
+   if(onlineSession.isHost){
+    if(onlineSession.channelStatus==='SUBSCRIBED')startArenaMatch();
+    else setArenaWait(true,'กำลังเชื่อมต่อสนาม','กำลังรอระบบสื่อสารพร้อมก่อนเริ่มการแข่งขัน…');
+   }else{setArenaWait(true,'กำลังเชื่อมต่อสนาม','รอข้อมูลสนามจากเจ้าของห้อง…');}
   }
  }catch(error){
   if(String(error.message||'').includes('not_a_player'))setArenaWait(true,'ไม่พบสิทธิ์เข้าห้อง','บัญชีนี้ไม่ได้อยู่ในห้องดังกล่าว กรุณากลับไปหน้าเลือกห้อง');
@@ -768,7 +794,7 @@ async function pollArenaRoom(){
  }finally{onlinePollBusy=false}
 }
 function startArenaMatch(){
- if(!onlineSession||!onlineSession.isHost||onlineSession.started)return;
+ if(!onlineSession||!onlineSession.isHost||onlineSession.channelStatus!=='SUBSCRIBED'||onlineSession.started)return;
  onlineSession.started=true;
  reset();
  setArenaWait(false);
@@ -805,7 +831,7 @@ async function initOnlineArena(){
  }
  await arenaClient.realtime.setAuth(sessionData.session.access_token);
  const data=await arenaApi('get_room',{room_id:roomId});
- onlineSession={active:true,roomId,room:data.room,roster:data.players||[],myPlayerIndex:Number(data.my_player_index),isHost:!!data.is_host,userId:sessionData.session.user.id,channel:null,started:false,lastSnapshotAt:0,lastInputAt:0,inputTimes:new Map()};
+ onlineSession={active:true,roomId,room:data.room,roster:data.players||[],myPlayerIndex:Number(data.my_player_index),isHost:!!data.is_host,userId:sessionData.session.user.id,channel:null,channelStatus:'JOINING',lastSnapshotError:'',started:false,lastSnapshotAt:0,lastInputAt:0,inputTimes:new Map()};
  $('mode').style.display='none';
  $('resetGame').hidden=true;
  $('arenaModeTag').hidden=false;
@@ -813,16 +839,20 @@ async function initOnlineArena(){
  $('exitArena').textContent='ออกจากห้อง';
  $('exitArena').title='ออกจากห้องออนไลน์';
  setArenaWait(true,'กำลังเชื่อมต่อห้อง','ตรวจสอบการเชื่อมต่อผู้เล่น…',data.is_host?(params.get('code')||''):'');
- const channel=arenaClient.channel('apes-arena:'+roomId,{config:{private:true,broadcast:{self:false}}});
+ const channel=arenaClient.channel('apes-arena:'+roomId,{config:{private:true,broadcast:{self:false,ack:true}}});
  onlineSession.channel=channel;
  channel.on('broadcast',{event:'input'},event=>arenaReceiveInput(event.payload))
   .on('broadcast',{event:'state'},event=>applyArenaSnapshot(event.payload))
-  .subscribe(status=>{
+  .subscribe((status,error)=>{
+   onlineSession.channelStatus=status;
    if(status==='SUBSCRIBED'){
     $('status').textContent='เชื่อมต่อห้องออนไลน์แล้ว';
     pollArenaRoom();
+    if(onlineSession.isHost&&onlineSession.started)arenaSendSnapshot(performance.now()+200,true);
    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
-    $('status').textContent='Realtime หลุดการเชื่อมต่อ กำลังตรวจสอบ…';
+    console.error('APES Arena Realtime subscription failed:',status,error);
+    $('status').textContent='Realtime หลุดการเชื่อมต่อ ('+status+')';
+    if(status!=='CLOSED')setArenaWait(true,'เชื่อมต่อสนามไม่สำเร็จ','ระบบสื่อสารกับห้องแข่งขันขัดข้อง กรุณารีเฟรชหน้าเกมเพื่อลองอีกครั้ง');
    }
   });
  onlinePollTimer=window.setInterval(pollArenaRoom,1800);
