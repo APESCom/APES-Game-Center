@@ -1,0 +1,46 @@
+name: BLOCK BLAST checks
+
+on:
+  pull_request:
+    paths:
+      - "block-blast.html"
+      - ".github/workflows/block-blast-check.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "block-blast.html"
+      - ".github/workflows/block-blast-check.yml"
+
+jobs:
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Extract and syntax-check game script
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          html = Path("block-blast.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", html, flags=re.I | re.S)
+          inline = [script for script in scripts if script.strip()]
+          if len(inline) != 1:
+              raise SystemExit(f"Expected exactly one inline game script, found {len(inline)}")
+          Path("/tmp/block-blast.js").write_text(inline[0], encoding="utf-8")
+          PY
+          node --check /tmp/block-blast.js
+      - name: Verify rendering and reset safeguards
+        shell: bash
+        run: |
+          ! grep -Eq 'APESBlockBlast3D|block-webgl-layer|preload="auto"' block-blast.html
+          grep -q 'drawCachedBlockTile' block-blast.html
+          grep -q 'cancelClearEffect' block-blast.html
+          grep -q 'effectVersion!==clearEffectVersion' block-blast.html
