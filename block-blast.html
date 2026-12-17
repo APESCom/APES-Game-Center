@@ -195,7 +195,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     // Keep the visual block above the fingertip; placement is determined
     // only by contact between occupied ghost squares and real board cells.
     const desiredLeft=ev.clientX-ghostWidth/2;
-    let desiredTop=ev.clientY-ghostHeight-18;
+    // Keep the ghost only slightly above the fingertip, not an entire
+    // piece-height above it. This makes the preview easier to control.
+    let desiredTop=ev.clientY-ghostHeight/2-22;
     if(desiredTop<4)desiredTop=4;
     ghost.style.left=desiredLeft+'px';
     ghost.style.top=desiredTop+'px';
