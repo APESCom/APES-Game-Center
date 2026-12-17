@@ -583,7 +583,7 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     comboOverlay=document.createElement('div');comboOverlay.className='combo-overlay';comboOverlay.setAttribute('aria-hidden','true');
     comboOverlay.innerHTML='<div class="combo-ring outer"></div><div class="combo-ring inner"></div><div class="combo-sparks"></div><div class="combo-copy"><span class="combo-title"></span><strong class="combo-value"></strong><span class="combo-reward"></span></div>';
     comboTitle=comboOverlay.querySelector('.combo-title');comboValue=comboOverlay.querySelector('.combo-value');comboReward=comboOverlay.querySelector('.combo-reward');comboSparks=comboOverlay.querySelector('.combo-sparks');
-    comboOverlay.addEventListener('animationend',ev=>{if(ev.target===comboOverlay){comboOverlay.classList.remove('show');comboOverlay.setAttribute('aria-hidden','true');}});
+    comboOverlay.addEventListener('animationend',ev=>{if(ev.target===comboOverlay&&!ev.pseudoElement){comboOverlay.classList.remove('show');comboOverlay.setAttribute('aria-hidden','true');}});
     boardEl.append(comboOverlay);
     syncBoardCanvas();
   }
