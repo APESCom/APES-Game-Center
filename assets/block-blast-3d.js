@@ -37,7 +37,7 @@
       "  if (uShadow > 0.5) {",
       "    float shadowLayer = clamp(uShadow - 1.0, 0.0, 2.0);",
       "    screen += vec2(1.0 + shadowLayer * 0.9, tileSize * (0.16 + shadowLayer * 0.075) + 1.5 + shadowLayer * 1.4);",
-      "  }
+      "  }",
       "  vec2 clip = vec2((screen.x / uViewport.x) * 2.0 - 1.0, 1.0 - (screen.y / uViewport.y) * 2.0);",
       "  float z = uShadow > 0.5 ? 0.22 : clamp(extrusion * 0.035, 0.0, 0.18);",
       "  gl_Position = vec4(clip, z, 1.0);",
@@ -58,7 +58,7 @@
       "    float shadowAlpha = uShadow > 2.5 ? 0.065 : (uShadow > 1.5 ? 0.13 : 0.24);",
       "    outColor = vec4(0.004, 0.014, 0.009, vColor.a * shadowAlpha);",
       "    return;",
-      "  }"
+      "  }",
       "  vec3 n = normalize(vNormal);",
       "  vec3 lightDir = normalize(vec3(-0.58, 0.78, 1.10));",
       "  vec3 viewDir = vec3(0.0, 0.0, 1.0);",
