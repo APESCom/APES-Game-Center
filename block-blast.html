@@ -196,7 +196,7 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
 <audio id="apesPlaceClick" preload="auto" src="https://sfxmint.com/dl/ui-click-89.mp3"></audio>
 <audio id="apesClearBoing" preload="auto" src="https://raw.githubusercontent.com/AieatAssam/bonbon-boing/35260065bdb3e7846636f18eea59328d86543f3e/assets-src/audio/freesound/fs161122_cartoon-boing_reelworldstudio.mp3"></audio>
 <audio id="apesClearChime" preload="auto" src="https://raw.githubusercontent.com/AieatAssam/bonbon-boing/35260065bdb3e7846636f18eea59328d86543f3e/assets-src/audio/kenney/interface-sounds/Audio/bong_001.ogg"></audio>
-<script src="assets/block-blast-3d.js?v=1"></script>
+<script src="assets/block-blast-3d.js?v=2"></script>
 <script>
 (() => {
   const root=document;
@@ -457,7 +457,7 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
       ctx.globalAlpha=1;
     }
     if(!block3D&&previewState&&selected>=0&&hand&&hand[selected]){
-      const piece=hand[selected],fill=previewState.valid?'#8BEA75':'#E66A5D';
+      const piece=hand[selected],fill=previewState.valid?'#00F58A':'#FF315D';
       for(const [dr,dc] of piece.cells){
         const r=previewState.r+dr,c=previewState.c+dc;
         if(r<0||r>=N||c<0||c>=N)continue;
@@ -567,7 +567,7 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     }
     button.classList.add('dragging');
     const boardRect=boardEl.getBoundingClientRect();
-    activeDrag={index,button,ghost,pointerId:ev.pointerId,bounds:{maxRow,maxCol},
+    activeDrag={index,button,ghost,piece,pointerId:ev.pointerId,bounds:{maxRow,maxCol},
       metrics:{gridLeft:boardRect.left+(parseFloat(boardStyle.paddingLeft)||0),gridTop:boardRect.top+(parseFloat(boardStyle.paddingTop)||0),cellSize,step},
       lastPreview:null};
     moveDrag(ev);
@@ -859,7 +859,12 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
         shell:root.querySelector('.game-shell'),
         board:boardEl,
         pieces:piecesEl,
-        getState:()=>({N,grid,hand,selected,preview:previewState,clearFx,drag:activeDrag,boardGap:boardCanvasGap})
+        getState:()=>({N,grid,hand,selected,preview:previewState,clearFx,drag:activeDrag,boardGap:boardCanvasGap}),
+        onFallback:()=>{
+          block3D=null;
+          drawBoardCanvas();
+          renderPieces();
+        }
       });
     }catch(error){
       block3D=null;
