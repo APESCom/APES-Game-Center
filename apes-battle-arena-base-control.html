@@ -683,9 +683,12 @@ async function copyArenaInvite(){
  try{await navigator.clipboard.writeText(invite.href);$('arenaShareInvite').textContent='คัดลอกแล้ว';}
  catch(_){$('arenaShareInvite').textContent='คัดลอกรหัส '+code;}
 }
-function applyArenaSnapshot(state){
+function applyArenaSnapshot(state,source='realtime'){
  if(!onlineSession||!state||!Array.isArray(state.players)||!state.players.length)return;
- if(onlineSyncTimer){clearInterval(onlineSyncTimer);onlineSyncTimer=0;}
+ if(source==='realtime'){
+  onlineSession.hasRealtimeSnapshot=true;
+  if(onlineSyncTimer){clearInterval(onlineSyncTimer);onlineSyncTimer=0;}
+ }
  onlineSession.stateRequestCount=0;
  players=state.players.map(p=>({...p,input:p.input||{dx:0,dy:0,aimX:0,aimY:0,fire:false}}));
  bullets=Array.isArray(state.bullets)?state.bullets:[];
@@ -706,11 +709,14 @@ function applyArenaSnapshot(state){
  }
  if(gameOver)drawMatchResults();
 }
+function buildArenaSnapshot(){
+ return {players:players.map(p=>({...p,input:undefined})),bullets,pickups,bases,explosions,muzzleFlashes,elapsed,gameOver,winner,statusText:$('status').textContent};
+}
 function arenaSendSnapshot(now,force=false){
  if(!onlineSession||!onlineSession.isHost||!onlineSession.channel||!onlineSession.started)return;
  if(!force&&now-onlineSession.lastSnapshotAt<100)return;
  onlineSession.lastSnapshotAt=now;
- const payload={players:players.map(p=>({...p,input:undefined})),bullets,pickups,bases,explosions,muzzleFlashes,elapsed,gameOver,winner,statusText:$('status').textContent};
+ const payload=buildArenaSnapshot();
  onlineSession.channel.send({type:'broadcast',event:'state',payload}).then(status=>{
   if(status==='ok')return;
   const failedAt=performance.now();
@@ -738,7 +744,7 @@ function arenaReceiveInput(message){
  p.input={dx:clamp(Number(message.dx)||0,-1,1),dy:clamp(Number(message.dy)||0,-1,1),aimX:clamp(Number(message.aimX)||0,-1200,1200),aimY:clamp(Number(message.aimY)||0,-750,750),fire:!!message.fire};
 }
 async function requestArenaState(){
- if(!onlineSession||onlineSession.isHost||onlineSession.started||!onlineSession.channel)return;
+ if(!onlineSession||onlineSession.isHost||onlineSession.hasRealtimeSnapshot||!onlineSession.channel)return;
  const now=performance.now();
  if(now-(onlineSession.lastStateRequestAt||0)<1000)return;
  onlineSession.lastStateRequestAt=now;
@@ -788,7 +794,12 @@ async function pollArenaRoom(){
   }
   if(data.room.status==='playing'&&!onlineSession.started){
    if(onlineSession.isHost){startArenaMatch();}
-   else{const stalled=(onlineSession.stateRequestCount||0)>=6;setArenaWait(true,stalled?'ยังไม่ได้รับข้อมูลสนาม':'กำลังเชื่อมต่อสนาม',stalled?'ส่งคำขอข้อมูลไปยังเจ้าของห้องแล้ว แต่ยังไม่ได้รับสถานะสนาม · กำลังลองใหม่…':'รอข้อมูลสนามจากเจ้าของห้อง…');}
+   else if(data.room.initial_state&&Array.isArray(data.room.initial_state.players)){
+    applyArenaSnapshot(data.room.initial_state,'database');
+   }else{
+    const stalled=(onlineSession.stateRequestCount||0)>=6;
+    setArenaWait(true,stalled?'ยังไม่ได้รับข้อมูลสนาม':'กำลังเชื่อมต่อสนาม',stalled?'กำลังขอข้อมูลสนามจากเจ้าของห้องอีกครั้ง…':'รอข้อมูลสนามจากเจ้าของห้อง…');
+   }
   }
  }catch(error){
   if(String(error.message||'').includes('not_a_player'))setArenaWait(true,'ไม่พบสิทธิ์เข้าห้อง','บัญชีนี้ไม่ได้อยู่ในห้องดังกล่าว กรุณากลับไปหน้าเลือกห้อง');
@@ -801,6 +812,11 @@ function startArenaMatch(){
  reset();
  setArenaWait(false);
  $('status').textContent=arenaModeLabel(onlineSession.room.mode)+' • เชื่อมต่อครบแล้ว เริ่มการแข่งขัน!';
+ const initialState=buildArenaSnapshot();
+ arenaApi('publish_initial_state',{room_id:onlineSession.roomId,state:initialState}).then(result=>{
+  if(result.status==='published'||result.status==='already_published')return;
+  console.warn('APES Arena initial state persistence returned an unexpected status',result.status);
+ }).catch(error=>console.warn('APES Arena initial state persistence failed',error));
  arenaSendSnapshot(performance.now()+200);
 }
 async function exitOnlineArena(){
@@ -835,7 +851,7 @@ async function initOnlineArena(){
  }
  await arenaClient.realtime.setAuth(sessionData.session.access_token);
  const data=await arenaApi('get_room',{room_id:roomId});
- onlineSession={active:true,roomId,room:data.room,roster:data.players||[],myPlayerIndex:Number(data.my_player_index),isHost:!!data.is_host,userId:sessionData.session.user.id,channel:null,started:false,lastSnapshotAt:0,lastInputAt:0,lastStateRequestAt:0,stateRequestCount:0,inputTimes:new Map(),stateRequestTimes:new Map()};
+ onlineSession={active:true,roomId,room:data.room,roster:data.players||[],myPlayerIndex:Number(data.my_player_index),isHost:!!data.is_host,userId:sessionData.session.user.id,channel:null,started:false,hasRealtimeSnapshot:false,lastSnapshotAt:0,lastInputAt:0,lastStateRequestAt:0,stateRequestCount:0,inputTimes:new Map(),stateRequestTimes:new Map()};
  $('mode').style.display='none';
  $('resetGame').hidden=true;
  $('arenaModeTag').hidden=false;
