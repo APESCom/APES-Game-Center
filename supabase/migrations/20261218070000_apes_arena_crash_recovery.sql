@@ -32,7 +32,7 @@ begin
   end if;
 
   update public.apes_arena_rooms r
-  set expires_at = greatest(r.expires_at, now() + interval '5 minutes'),
+  set expires_at = now() + interval '5 minutes',
       host_lease_until = case
         when r.host_user_id = p_user_id then now() + interval '25 seconds'
         else r.host_lease_until
@@ -88,7 +88,7 @@ begin
       state_version = p_state_version,
       state_saved_at = now(),
       host_lease_until = now() + interval '25 seconds',
-      expires_at = greatest(expires_at, now() + interval '5 minutes'),
+      expires_at = now() + interval '5 minutes',
       updated_at = now()
   where id = p_room_id
     and host_user_id = p_user_id
@@ -132,7 +132,7 @@ begin
   if v_room.host_user_id = p_user_id then
     update public.apes_arena_rooms
     set host_lease_until = now() + interval '25 seconds',
-        expires_at = greatest(expires_at, now() + interval '5 minutes'),
+        expires_at = now() + interval '5 minutes',
         updated_at = now()
     where id = p_room_id;
     return jsonb_build_object('status', 'already_host', 'host_user_id', p_user_id);
@@ -148,7 +148,7 @@ begin
   update public.apes_arena_rooms
   set host_user_id = p_user_id,
       host_lease_until = now() + interval '25 seconds',
-      expires_at = greatest(expires_at, now() + interval '5 minutes'),
+      expires_at = now() + interval '5 minutes',
       updated_at = now()
   where id = p_room_id;
 
