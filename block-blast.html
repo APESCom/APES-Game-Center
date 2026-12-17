@@ -191,18 +191,19 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     const gridLeft=boardRect.left+padLeft;
     const gridTop=boardRect.top+padTop;
     const ghostWidth=5*cellSize+4*gap;
-    const ghostHeight=ghostWidth;
-    // Keep the visual block above the fingertip; placement is determined
-    // only by contact between occupied ghost squares and real board cells.
-    const desiredLeft=ev.clientX-ghostWidth/2;
-    // Keep the ghost only slightly above the fingertip, not an entire
-    // piece-height above it. This makes the preview easier to control.
-    let desiredTop=ev.clientY-ghostHeight/2-22;
-    if(desiredTop<4)desiredTop=4;
+    // Anchor the visible shape (not the empty 5x5 padding) just above
+    // the fingertip. Do not clamp at the screen edge: that breaks the
+    // relationship between the finger and the floating piece.
+    const piece=hand[activeDrag.index];
+    const minRow=piece?Math.min(...piece.cells.map(([r])=>r)):0;
+    const maxRow=piece?Math.max(...piece.cells.map(([r])=>r)):4;
+    const minCol=piece?Math.min(...piece.cells.map(([,c])=>c)):0;
+    const maxCol=piece?Math.max(...piece.cells.map(([,c])=>c)):4;
+    const desiredLeft=ev.clientX-((minCol+maxCol+1)*step)/2;
+    const desiredTop=ev.clientY-(maxRow+1)*step-8;
     ghost.style.left=desiredLeft+'px';
     ghost.style.top=desiredTop+'px';
 
-    const piece=hand[activeDrag.index];
     let best=null;
     if(piece){
       for(const [dr,dc] of piece.cells){
