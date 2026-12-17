@@ -104,7 +104,7 @@
 - Rejected slips do not credit Gold. The payment configuration is disabled by default until the Owner sets bank or PromptPay details and explicitly enables top-ups.
 - The private slip bucket is limited to JPEG/PNG/WEBP images up to 5 MB. Member uploads are restricted to their own user-ID folder; review links are short-lived signed URLs.
 - The Gold top-up flow is separate from Gold buyback into the central Treasury and separate from tournament prize payouts.
- 
+
 ## 9. รางวัลเหรียญเงินจาก APES BLOCK BLAST
 
 - ผู้เล่นที่เข้าสู่ระบบ APES ONE และจบเกมด้วยคะแนนที่เซิร์ฟเวอร์ตรวจสอบแล้ว จะได้รับ Silver ตามคะแนน
