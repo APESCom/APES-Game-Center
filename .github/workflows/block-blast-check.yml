@@ -47,4 +47,4 @@ jobs:
           grep -q 'function canFitAnywhere' block-blast.html
           grep -q 'shapes.filter(cells=>canFitAnywhere({cells}))' block-blast.html
           grep -q 'randomPiece(playableShapes)' block-blast.html
-          grep -q 'if(!remaining.some(canFitAnywhere))endGame()' block-blast.html
+          grep -q 'remaining.some(piece=>!canFitAnywhere(piece))' block-blast.html
