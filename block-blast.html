@@ -48,7 +48,7 @@ h1{position:relative;margin:8px 0 5px;color:#fff;font-size:clamp(29px,7vw,43px);
 .piece:disabled{opacity:.23;filter:grayscale(1);cursor:default}
 .piece{touch-action:none;user-select:none;-webkit-user-select:none}
 .piece.dragging{opacity:.35}
-.drag-ghost{position:fixed;z-index:20;pointer-events:none;display:grid;grid-template-columns:repeat(5,var(--drag-cell,17px));grid-template-rows:repeat(5,var(--drag-cell,17px));gap:var(--drag-gap,3px);padding:0;border:0;background:transparent;box-shadow:none;transform:none;opacity:.98;filter:drop-shadow(0 4px 7px #000b)}
+.drag-ghost{position:fixed;left:0;top:0;z-index:20;pointer-events:none;display:grid;grid-template-columns:repeat(5,var(--drag-cell,17px));grid-template-rows:repeat(5,var(--drag-cell,17px));gap:var(--drag-gap,3px);padding:0;border:0;background:transparent;box-shadow:none;transform:translate3d(-200vw,-200vh,0);will-change:transform;opacity:.98;filter:drop-shadow(0 4px 7px #000b)}
 .drag-ghost .piece-cell{width:var(--drag-cell,17px);height:var(--drag-cell,17px);border-radius:var(--drag-radius,5px)}
 
 .piece-grid{display:grid;grid-template-columns:repeat(5,17px);grid-template-rows:repeat(5,17px);gap:3px}
@@ -179,8 +179,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     ghost.style.setProperty('--drag-cell',cellRect.width+'px');
     ghost.style.setProperty('--drag-gap',boardGap+'px');
     ghost.style.setProperty('--drag-radius',getComputedStyle(boardCell).borderRadius);
+    const boardRect=boardEl.getBoundingClientRect();
+    const boardStyle=getComputedStyle(boardEl);
+    const cellSize=cellRect.width;
+    const gap=parseFloat(boardStyle.columnGap)||0;
+    const step=cellSize+gap;
+    activeDrag={index,button,ghost,pointerId:ev.pointerId,
+      metrics:{gridLeft:boardRect.left+(parseFloat(boardStyle.paddingLeft)||0),gridTop:boardRect.top+(parseFloat(boardStyle.paddingTop)||0),cellSize,gap,step},
+      lastPreview:null};
     try{button.setPointerCapture(ev.pointerId)}catch(_){}
-    activeDrag={index,button,ghost,pointerId:ev.pointerId};moveDrag(ev);
+    moveDrag(ev);
   }
   function dragOrigin(piece,cell){
     const maxR=Math.max(...piece.cells.map(([r])=>r)),maxC=Math.max(...piece.cells.map(([,col])=>col));
@@ -188,66 +196,57 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   }
   function moveDrag(ev){
     if(!activeDrag||ev.pointerId!==activeDrag.pointerId)return;
-    const ghost=activeDrag.ghost;
-    const boardRect=boardEl.getBoundingClientRect();
-    const boardStyle=getComputedStyle(boardEl);
-    const cellSize=boardEl.children[0].getBoundingClientRect().width;
-    const gap=parseFloat(boardStyle.columnGap)||0;
-    const step=cellSize+gap;
-    const padLeft=parseFloat(boardStyle.paddingLeft)||0;
-    const padTop=parseFloat(boardStyle.paddingTop)||0;
-    const gridLeft=boardRect.left+padLeft;
-    const gridTop=boardRect.top+padTop;
-    const ghostWidth=5*cellSize+4*gap;
-    // Anchor the visible shape (not the empty 5x5 padding) just above
-    // the fingertip. Do not clamp at the screen edge: that breaks the
-    // relationship between the finger and the floating piece.
-    const piece=hand[activeDrag.index];
-    const minRow=piece?Math.min(...piece.cells.map(([r])=>r)):0;
-    const maxRow=piece?Math.max(...piece.cells.map(([r])=>r)):4;
-    const minCol=piece?Math.min(...piece.cells.map(([,c])=>c)):0;
-    const maxCol=piece?Math.max(...piece.cells.map(([,c])=>c)):4;
+    const drag=activeDrag,ghost=drag.ghost,piece=hand[drag.index],m=drag.metrics;
+    const {gridLeft,gridTop,cellSize,gap,step}=m;
+    const minRow=Math.min(...piece.cells.map(([r])=>r));
+    const maxRow=Math.max(...piece.cells.map(([r])=>r));
+    const minCol=Math.min(...piece.cells.map(([,c])=>c));
+    const maxCol=Math.max(...piece.cells.map(([,c])=>c));
     const desiredLeft=ev.clientX-((minCol+maxCol+1)*step)/2;
     const desiredTop=ev.clientY-(maxRow+1)*step-8;
-    ghost.style.left=desiredLeft+'px';
-    ghost.style.top=desiredTop+'px';
+    ghost.style.transform='translate3d('+desiredLeft+'px,'+desiredTop+'px,0)';
 
     let best=null;
-    if(piece){
-      for(const [dr,dc] of piece.cells){
-        const blockLeft=desiredLeft+dc*step;
-        const blockTop=desiredTop+dr*step;
-        const blockRight=blockLeft+cellSize;
-        const blockBottom=blockTop+cellSize;
-        const baseRow=Math.floor((blockTop-gridTop)/step);
-        const baseCol=Math.floor((blockLeft-gridLeft)/step);
-        for(let r=baseRow-1;r<=baseRow+1;r++)for(let c=baseCol-1;c<=baseCol+1;c++){
-          if(r<0||r>=N||c<0||c>=N)continue;
-          const cell=boardEl.children[key(r,c)];
-          if(!cell)continue;
-          const cellLeft=gridLeft+c*step,cellTop=gridTop+r*step;
-          const overlapW=Math.max(0,Math.min(blockRight,cellLeft+cellSize)-Math.max(blockLeft,cellLeft));
-          const overlapH=Math.max(0,Math.min(blockBottom,cellTop+cellSize)-Math.max(blockTop,cellTop));
-          const area=overlapW*overlapH;
-          if(area>0&&(!best||area>best.area))best={area,r:r-dr,c:c-dc};
-        }
+    for(const [dr,dc] of piece.cells){
+      const blockLeft=desiredLeft+dc*step,blockTop=desiredTop+dr*step;
+      const blockRight=blockLeft+cellSize,blockBottom=blockTop+cellSize;
+      const baseRow=Math.floor((blockTop-gridTop)/step);
+      const baseCol=Math.floor((blockLeft-gridLeft)/step);
+      for(let r=baseRow-1;r<=baseRow+1;r++)for(let c=baseCol-1;c<=baseCol+1;c++){
+        if(r<0||r>=N||c<0||c>=N)continue;
+        const cellLeft=gridLeft+c*step,cellTop=gridTop+r*step;
+        const overlapW=Math.max(0,Math.min(blockRight,cellLeft+cellSize)-Math.max(blockLeft,cellLeft));
+        const overlapH=Math.max(0,Math.min(blockBottom,cellTop+cellSize)-Math.max(blockTop,cellTop));
+        const area=overlapW*overlapH;
+        if(area>0&&(!best||area>best.area))best={area,r:r-dr,c:c-dc};
       }
     }
     if(best){
-      // Snap the exact occupied block square that touched a board cell.
-      const row=best.r,col=best.c;
-      ghost.style.left=(gridLeft+col*step)+'px';
-      ghost.style.top=(gridTop+row*step)+'px';
-      activeDrag.origin={r:row,c:col};
-      showPreview(row,col);
+      const row=best.r,col=best.c,previewKey=row+':'+col;
+      ghost.style.transform='translate3d('+(gridLeft+col*step)+'px,'+(gridTop+row*step)+'px,0)';
+      drag.origin={r:row,c:col};
+      if(drag.lastPreview!==previewKey){showPreview(row,col);drag.lastPreview=previewKey;}
     }else{
-      activeDrag.origin=null;
-      clearPreview();
+      drag.origin=null;
+      if(drag.lastPreview!==null){clearPreview();drag.lastPreview=null;}
     }
+  }
+  let dragFrame=0,pendingDragEvent=null;
+  function queueDragMove(ev){
+    if(!activeDrag||ev.pointerId!==activeDrag.pointerId)return;
+    pendingDragEvent=ev;
+    if(dragFrame)return;
+    dragFrame=requestAnimationFrame(()=>{
+      dragFrame=0;
+      const latest=pendingDragEvent;pendingDragEvent=null;
+      if(latest)moveDrag(latest);
+    });
   }
   function endDrag(ev){
     if(!activeDrag||ev.pointerId!==activeDrag.pointerId)return;
     // Process the final pointer position before ending the drag.
+    if(dragFrame){cancelAnimationFrame(dragFrame);dragFrame=0;}
+    pendingDragEvent=null;
     moveDrag(ev);
     const d=activeDrag;activeDrag=null;d.ghost.remove();d.button.classList.remove('dragging');
     // Commit exactly the origin occupied by the snapped ghost, not the fingertip cell.
@@ -257,10 +256,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     else{clearPreview();selected=-1;renderPieces();hint.textContent='ลากบล็อกไปวางบนกระดาน หรือแตะเลือกแล้วแตะตำแหน่งที่ต้องการ';}
     setTimeout(()=>{suppressPieceClick=false;},0);
   }
-  window.addEventListener('pointermove',moveDrag,{passive:true});
+  window.addEventListener('pointermove',queueDragMove,{passive:true});
   window.addEventListener('pointerup',endDrag);
   window.addEventListener('pointercancel',ev=>{
     if(!activeDrag||ev.pointerId!==activeDrag.pointerId)return;
+    if(dragFrame){cancelAnimationFrame(dragFrame);dragFrame=0;}
+    pendingDragEvent=null;
     activeDrag.ghost.remove();activeDrag.button.classList.remove('dragging');
     activeDrag=null;selected=-1;clearPreview();renderPieces();
     hint.textContent='ยกเลิกการลากแล้ว';
