@@ -129,11 +129,11 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
   <div class="dialog"><div style="font-size:38px">🏆</div><h2 id="overTitle">จบเกมแล้ว!</h2><p>คะแนนของคุณ <b id="finalScore">0</b><br>สถิติสูงสุด <b id="finalBest">0</b></p><button id="playAgain" class="action" type="button">เล่นอีกครั้ง</button></div>
 </div>
 <!-- CC0 audio sources:
-     Music: "Happy Vibes" by Ruskerdax (OpenGameArt), sourced via the fruit-game public asset copy.
-     Clear SFX: Kenney explosionCrunch_001 (Impact Sounds, CC0) layered with the existing jellybounce + reward chime.
+     Music: "Cozy Puzzle In-Game 1" by MintoDog (OpenGameArt, CC0), a loopable flute/mallet puzzle theme.
+     Clear SFX: "Magic Sparkle 08" (SFXMint, CC0) layered with a soft jelly bounce and reward chime.
      Placement SFX: Kenney click_001 (Interface Sounds, CC0). -->
-<audio id="apesBackgroundMusic" preload="none" loop src="https://raw.githubusercontent.com/zxibizz/fruit-game/1c980e4efa27b04cad924b97a73a81daeec60c35/public/music/sunny.mp3"></audio>
-<audio id="apesClearBurst" preload="auto" src="https://raw.githubusercontent.com/euuuuuuan/voidclad-public/main/assets/sfx/kenney/explosionCrunch_001.ogg"></audio>
+<audio id="apesBackgroundMusic" preload="none" loop src="https://opengameart.org/sites/default/files/cozy_puzzle_in-game_1_bpm118.mp3"></audio>
+<audio id="apesClearSparkle" preload="auto" src="https://sfxmint.com/dl/magic-sparkle-08.mp3"></audio>
 <audio id="apesClearPop" preload="auto" src="https://raw.githubusercontent.com/AieatAssam/bonbon-boing/35260065bdb3e7846636f18eea59328d86543f3e/assets-src/audio/freesound/fs463589_jellybounce_Mixtos.mp3"></audio>
 <audio id="apesPlaceClick" preload="auto" src="https://raw.githubusercontent.com/AieatAssam/bonbon-boing/35260065bdb3e7846636f18eea59328d86543f3e/assets-src/audio/kenney/interface-sounds/Audio/click_001.ogg"></audio>
 <audio id="apesClearBoing" preload="auto" src="https://raw.githubusercontent.com/AieatAssam/bonbon-boing/35260065bdb3e7846636f18eea59328d86543f3e/assets-src/audio/freesound/fs161122_cartoon-boing_reelworldstudio.mp3"></audio>
@@ -371,7 +371,7 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
   let musicEnabled=true;
   const musicBtn=root.getElementById('musicToggle');
   const backgroundMusic=root.getElementById('apesBackgroundMusic');
-  const clearBurst=root.getElementById('apesClearBurst');
+  const clearSparkle=root.getElementById('apesClearSparkle');
   const clearPop=root.getElementById('apesClearPop');
   const placeClick=root.getElementById('apesPlaceClick');
   const clearBoing=root.getElementById('apesClearBoing');
@@ -385,7 +385,7 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
   }
   function startMusic(){
     if(!musicEnabled||!backgroundMusic||!backgroundMusic.paused)return;
-    backgroundMusic.volume=.2;
+    backgroundMusic.volume=.16;
     const playback=backgroundMusic.play();
     if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
   }
@@ -411,11 +411,11 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     playClip(placeClick,.48);
   }
   function playClearSound(lineCount){
-    // Arcade-style crunchy block burst layered with a soft cartoon bounce and reward chime.
-    playClip(clearBurst,.72);
-    playClip(clearPop,.48);
-    playClip(clearChime,.34);
-    if(lineCount>=2)playClip(clearBoing,.52);
+    // Cute twinkling clear: magical sparkle + gentle jelly pop + soft reward chime.
+    playClip(clearSparkle,.82);
+    playClip(clearPop,.36);
+    playClip(clearChime,.28);
+    if(lineCount>=2)playClip(clearBoing,.38);
   }
   function burstCenter(color){
     const rect=boardEl.getBoundingClientRect(),ring=document.createElement('i');
