@@ -328,15 +328,31 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
       for(let r=0;r<5;r++)for(let c=0;c<5;c++){const sq=document.createElement('i');sq.className='piece-cell'+(p&&p.cells.some(x=>x[0]===r&&x[1]===c)?'':' empty');if(p&&p.cells.some(x=>x[0]===r&&x[1]===c))sq.style.setProperty('--piece-color',p.color);box.append(sq);}
       btn.append(box);
       btn.addEventListener('pointerdown',ev=>startDrag(ev,i,btn));
-      btn.addEventListener('click',()=>{if(suppressPieceClick){suppressPieceClick=false;return;}if(!p||ended)return;selected=selected===i?-1:i;renderPieces();hint.textContent=selected<0?'ยกเลิกการเลือกแล้ว':'เลือกบล็อกแล้ว แตะตำแหน่งที่ต้องการบนกระดาน';});
+      btn.addEventListener('lostpointercapture',ev=>cancelDrag(ev));
+      btn.addEventListener('click',()=>{if(activeDrag)return;if(suppressPieceClick){suppressPieceClick=false;return;}if(!p||ended)return;selected=selected===i?-1:i;renderPieces();hint.textContent=selected<0?'ยกเลิกการเลือกแล้ว':'เลือกบล็อกแล้ว แตะตำแหน่งที่ต้องการบนกระดาน';});
       piecesEl.append(btn);
     });
   }
-  let activeDrag=null,suppressPieceClick=false;
+  let activeDrag=null,pendingPress=null,suppressPieceClick=false;
+  const DRAG_START_DISTANCE=9;
+  // A press by itself is not a drag. This keeps long clicks/touches visually quiet.
+  piecesEl.addEventListener('contextmenu',ev=>{
+    if(ev.target&&ev.target.closest&&ev.target.closest('.piece'))ev.preventDefault();
+  });
+  piecesEl.addEventListener('dragstart',ev=>ev.preventDefault());
   function startDrag(ev,index,button){
-    if(ended||!hand[index]||ev.button!==0)return;
-    ev.preventDefault();selected=index;
-    const piece=hand[index],boardCell=boardEl.children[0];
+    if(ended||!hand[index]||ev.button!==0||ev.isPrimary===false)return;
+    // Ignore additional pointers until the current press/drag has ended.
+    if(activeDrag||pendingPress)return;
+    cleanupDrag({resetSelection:false});
+    pendingPress={index,button,pointerId:ev.pointerId,startX:ev.clientX,startY:ev.clientY};
+    try{button.setPointerCapture(ev.pointerId)}catch(_){}
+  }
+  function beginDrag(ev,press){
+    const index=press.index,button=press.button,piece=hand[index];
+    if(ended||!piece||!button||!button.isConnected)return;
+    selected=index;
+    const boardCell=boardEl.children[0];
     const cellRect=boardCell.getBoundingClientRect(),boardStyle=getComputedStyle(boardEl);
     const boardGap=parseFloat(boardStyle.columnGap)||0;
     const cellSize=cellRect.width,step=cellSize+boardGap;
@@ -361,7 +377,6 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     activeDrag={index,button,ghost,pointerId:ev.pointerId,bounds:{maxRow,maxCol},
       metrics:{gridLeft:boardRect.left+(parseFloat(boardStyle.paddingLeft)||0),gridTop:boardRect.top+(parseFloat(boardStyle.paddingTop)||0),cellSize,step},
       lastPreview:null};
-    try{button.setPointerCapture(ev.pointerId)}catch(_){}
     moveDrag(ev);
   }
   function dragOrigin(piece,cell){
@@ -401,7 +416,51 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     }
   }
   let dragFrame=0,pendingDragEvent=null;
+  function cleanupDrag({resetSelection=false}={}){
+    // Invalidate gesture state before releasing capture; lostpointercapture is then harmless.
+    const drag=activeDrag,press=pendingPress;
+    activeDrag=null;pendingPress=null;
+    if(dragFrame){cancelAnimationFrame(dragFrame);dragFrame=0;}
+    pendingDragEvent=null;
+    if(drag){
+      if(drag.ghost&&drag.ghost.isConnected)drag.ghost.remove();
+      if(drag.button)drag.button.classList.remove('dragging');
+    }
+    const captureTarget=drag||press;
+    if(captureTarget){
+      try{
+        if(captureTarget.button&&captureTarget.button.hasPointerCapture&&captureTarget.button.hasPointerCapture(captureTarget.pointerId)){
+          captureTarget.button.releasePointerCapture(captureTarget.pointerId);
+        }
+      }catch(_){}
+    }
+    // Defensive sweep: no temporary drag canvas or dimmed piece may survive.
+    document.querySelectorAll('.drag-ghost').forEach(node=>node.remove());
+    piecesEl.querySelectorAll('.piece.dragging').forEach(node=>node.classList.remove('dragging'));
+    clearPreview();
+    if(resetSelection){selected=-1;renderPieces();}
+    return drag||press;
+  }
+  function cancelDrag(ev,message='ยกเลิกการลากแล้ว'){
+    const gesture=activeDrag||pendingPress;
+    if(!gesture)return;
+    if(ev&&typeof ev.pointerId==='number'&&ev.pointerId!==gesture.pointerId)return;
+    const wasDragging=!!activeDrag;
+    cleanupDrag({resetSelection:wasDragging});
+    if(wasDragging){
+      suppressPieceClick=true;
+      window.setTimeout(()=>{suppressPieceClick=false;},0);
+    }
+    if(message&&wasDragging)hint.textContent=message;
+  }
   function queueDragMove(ev){
+    if(!activeDrag){
+      if(!pendingPress||ev.pointerId!==pendingPress.pointerId)return;
+      const distance=Math.hypot(ev.clientX-pendingPress.startX,ev.clientY-pendingPress.startY);
+      if(distance<DRAG_START_DISTANCE)return;
+      const press=pendingPress;pendingPress=null;
+      beginDrag(ev,press);
+    }
     if(!activeDrag||ev.pointerId!==activeDrag.pointerId)return;
     pendingDragEvent=ev;
     if(dragFrame)return;
@@ -412,29 +471,30 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     });
   }
   function endDrag(ev){
-    if(!activeDrag||ev.pointerId!==activeDrag.pointerId)return;
-    // Process the final pointer position before ending the drag.
-    if(dragFrame){cancelAnimationFrame(dragFrame);dragFrame=0;}
-    pendingDragEvent=null;
-    moveDrag(ev);
-    const d=activeDrag;activeDrag=null;d.ghost.remove();d.button.classList.remove('dragging');
-    // Commit exactly the origin occupied by the snapped ghost, not the fingertip cell.
-    const origin=d.origin;
-    suppressPieceClick=true;
-    if(origin){place(origin.r,origin.c);}
-    else{clearPreview();selected=-1;renderPieces();hint.textContent='ลากบล็อกไปวางบนกระดาน หรือแตะเลือกแล้วแตะตำแหน่งที่ต้องการ';}
-    setTimeout(()=>{suppressPieceClick=false;},0);
+    if(activeDrag&&ev.pointerId===activeDrag.pointerId){
+      // Use the final pointer position before the shared cleanup removes the ghost.
+      if(dragFrame){cancelAnimationFrame(dragFrame);dragFrame=0;}
+      pendingDragEvent=null;
+      moveDrag(ev);
+      const origin=activeDrag?activeDrag.origin:null;
+      cleanupDrag({resetSelection:false});
+      suppressPieceClick=true;
+      if(origin){place(origin.r,origin.c);}
+      else{selected=-1;renderPieces();hint.textContent='ลากบล็อกไปวางบนกระดาน หรือแตะเลือกแล้วแตะตำแหน่งที่ต้องการ';}
+      window.setTimeout(()=>{suppressPieceClick=false;},0);
+      return;
+    }
+    // A short press (including a long stationary press) remains a normal click.
+    if(pendingPress&&ev.pointerId===pendingPress.pointerId)pendingPress=null;
   }
   window.addEventListener('pointermove',queueDragMove,{passive:true});
   window.addEventListener('pointerup',endDrag);
-  window.addEventListener('pointercancel',ev=>{
-    if(!activeDrag||ev.pointerId!==activeDrag.pointerId)return;
-    if(dragFrame){cancelAnimationFrame(dragFrame);dragFrame=0;}
-    pendingDragEvent=null;
-    activeDrag.ghost.remove();activeDrag.button.classList.remove('dragging');
-    activeDrag=null;selected=-1;clearPreview();renderPieces();
-    hint.textContent='ยกเลิกการลากแล้ว';
+  window.addEventListener('pointercancel',ev=>cancelDrag(ev));
+  window.addEventListener('blur',()=>cancelDrag(null,'ยกเลิกการลากเมื่อออกจากหน้าต่างเกม'));
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)cancelDrag(null,'ยกเลิกการลากเมื่อสลับหน้าจอ');
   });
+  window.addEventListener('pagehide',()=>cancelDrag(null,'ยกเลิกการลากเมื่อออกจากหน้าเกม'));
   function updateStats(){scoreEl.textContent=score;clearsEl.textContent=clears;bestEl.textContent=best;}
   // Original synthesized APES game audio; starts only after the player's first gesture.
   let musicEnabled=true;
@@ -584,10 +644,10 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
       ended=true;root.getElementById('finalScore').textContent=score;root.getElementById('finalBest').textContent=best;over.classList.add('show');renderPieces();root.getElementById('playAgain').focus();
     }
   }
-  function newGame(){grid=Array.from({length:N},()=>Array(N).fill(0));score=0;clears=0;ended=false;over.classList.remove('show');makeBoard();renderBoard();deal();updateStats();}
+  function newGame(){cleanupDrag({resetSelection:false});grid=Array.from({length:N},()=>Array(N).fill(0));score=0;clears=0;ended=false;over.classList.remove('show');makeBoard();renderBoard();deal();updateStats();}
   root.getElementById('newGame').addEventListener('click',newGame);
   root.getElementById('playAgain').addEventListener('click',newGame);
-  root.getElementById('deselect').addEventListener('click',()=>{selected=-1;clearPreview();renderPieces();hint.textContent='ยกเลิกการเลือกแล้ว';});
+  root.getElementById('deselect').addEventListener('click',()=>{cleanupDrag({resetSelection:false});selected=-1;renderPieces();hint.textContent='ยกเลิกการเลือกแล้ว';});
   newGame();
 })();
 </script>
