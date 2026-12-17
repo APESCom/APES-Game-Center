@@ -377,12 +377,23 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
   const placeClick=root.getElementById('apesPlaceClick');
   const clearBoing=root.getElementById('apesClearBoing');
   const clearChime=root.getElementById('apesClearChime');
-  function playClip(audio,volume){
+  const clipStopTimers=new WeakMap();
+  function playClip(audio,volume,maxDurationMs){
     if(!audio)return;
+    const previousTimer=clipStopTimers.get(audio);
+    if(previousTimer)clearTimeout(previousTimer);
     audio.volume=volume;
     try{if(audio.readyState>0)audio.currentTime=0;}catch(_){}
     const playback=audio.play();
     if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
+    if(maxDurationMs){
+      const timer=setTimeout(()=>{
+        audio.pause();
+        try{if(audio.readyState>0)audio.currentTime=0;}catch(_){}
+        clipStopTimers.delete(audio);
+      },maxDurationMs);
+      clipStopTimers.set(audio,timer);
+    }
   }
   function startMusic(){
     if(!musicEnabled||!backgroundMusic||!backgroundMusic.paused)return;
@@ -411,12 +422,9 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     // Short, crisp UI click when a valid block locks into the board.
     playClip(placeClick,.48);
   }
-  function playClearSound(lineCount){
-    // Cute twinkling clear: magical sparkle + gentle jelly pop + soft reward chime.
-    playClip(clearSparkle,.82);
-    playClip(clearPop,.36);
-    playClip(clearChime,.28);
-    if(lineCount>=2)playClip(clearBoing,.38);
+  function playClearSound(){
+    // One quick sparkle accent only; cut off after 560 ms to avoid a long sound tail.
+    playClip(clearSparkle,.76,560);
   }
   function burstCenter(color){
     const rect=boardEl.getBoundingClientRect(),ring=document.createElement('i');
