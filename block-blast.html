@@ -569,18 +569,18 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
     const boardGap=parseFloat(boardStyle.columnGap)||0;
     const cellSize=cellRect.width,step=cellSize+boardGap;
     const maxRow=Math.max(...piece.cells.map(([r])=>r)),maxCol=Math.max(...piece.cells.map(([,c])=>c));
-    let ghost=null;
-    ghost=document.createElement('canvas');ghost.className='drag-ghost';
-      const ghostCssSize=5*cellSize+4*boardGap,ghostDpr=Math.min(window.devicePixelRatio||1,2);
-      ghost.width=Math.max(1,Math.round(ghostCssSize*ghostDpr));
-      ghost.height=Math.max(1,Math.round(ghostCssSize*ghostDpr));
-      ghost.style.width=ghostCssSize+'px';ghost.style.height=ghostCssSize+'px';
-      const ghostCtx=ghost.getContext('2d',{alpha:true,desynchronized:true})||ghost.getContext('2d');
-      ghostCtx.setTransform(ghostDpr,0,0,ghostDpr,0,0);
-      for(const [r,c] of piece.cells){
-        const x=c*step,y=r*step;
-        drawBlockTile(ghostCtx,x,y,cellSize,cellSize,piece.color,{radius:Math.min(5,cellSize*.14)});
-      }
+    const ghost=document.createElement('canvas');
+    ghost.className='drag-ghost';
+    const ghostCssSize=5*cellSize+4*boardGap,ghostDpr=Math.min(window.devicePixelRatio||1,2);
+    ghost.width=Math.max(1,Math.round(ghostCssSize*ghostDpr));
+    ghost.height=Math.max(1,Math.round(ghostCssSize*ghostDpr));
+    ghost.style.width=ghostCssSize+'px';ghost.style.height=ghostCssSize+'px';
+    const ghostCtx=ghost.getContext('2d',{alpha:true,desynchronized:true})||ghost.getContext('2d');
+    ghostCtx.setTransform(ghostDpr,0,0,ghostDpr,0,0);
+    for(const [r,c] of piece.cells){
+      const x=c*step,y=r*step;
+      drawBlockTile(ghostCtx,x,y,cellSize,cellSize,piece.color,{radius:Math.min(5,cellSize*.14)});
+    }
     document.body.append(ghost);
     button.classList.add('dragging');
     const boardRect=boardEl.getBoundingClientRect();
