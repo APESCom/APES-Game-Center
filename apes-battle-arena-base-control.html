@@ -904,6 +904,7 @@ async function sendArenaInput(){
   arenaDiagCount('sendFail');
   setArenaInputStatus('Realtime ส่งไม่สำเร็จ • กำลังเชื่อมต่อใหม่','error');
   console.warn('APES Arena input Broadcast failed',error);
+  scheduleArenaReconnect();
  }
 }
 async function pollArenaRoom(){
@@ -913,6 +914,7 @@ async function pollArenaRoom(){
   const data=await arenaApi('get_room',{room_id:onlineSession.roomId});
   onlineSession.room=data.room;
   onlineSession.roster=data.players||onlineSession.roster;
+  updateArenaExitAction();
   const wasHost=onlineSession.isHost;
   onlineSession.isHost=!!data.is_host;
   if(wasHost&&!onlineSession.isHost){
@@ -924,14 +926,17 @@ async function pollArenaRoom(){
    $('status').textContent='มีผู้เล่นรับช่วงควบคุมสนามแล้ว กำลังซิงก์ข้อมูล…';
   }
   if(data.room.status==='cancelled'){
+   updateArenaExitAction();
    setArenaWait(true,'ห้องแข่งขันสิ้นสุดแล้ว','การแข่งขันถูกยกเลิกหรือหมดเวลารอเชื่อมต่อ กลับไปเลือกห้องใหม่ได้เลย');
    return;
   }
   if(data.room.status==='completed'){
+   updateArenaExitAction();
    if(!gameOver)setArenaWait(true,'การแข่งขันสิ้นสุดแล้ว','ห้องนี้จบการแข่งขันแล้ว กลับไปเลือกโหมดใหม่ได้เลย');
    return;
   }
   if(data.room.status==='waiting'){
+   updateArenaExitAction();
    if(onlineSession.isHost){
     const code=new URLSearchParams(location.search).get('code')||'';
     setArenaWait(true,'รอผู้ท้าดวลเข้าห้อง','ส่งรหัสห้องนี้ให้เพื่อน เพื่อให้เข้ามาแข่งขันกับคุณ',code);
@@ -951,15 +956,11 @@ async function pollArenaRoom(){
      }else if(lease.status==='claimed'){
       onlineSession.isHost=true;
       onlineSession.needsHostChannelRefresh=true;
-      await refreshArenaChannel();
+      if(!await refreshArenaChannel())scheduleArenaReconnect();
      }else if(lease.status==='host_active'){
       onlineSession.isHost=false;
      }
     }
-   }
-   if(onlineSession.isHost&&onlineSession.needsHostChannelRefresh&&Date.now()-(onlineSession.lastHostChannelRetryAt||0)>5000){
-    onlineSession.lastHostChannelRetryAt=Date.now();
-    await refreshArenaChannel();
    }
    if(!onlineSession.isHost){
     const leaseUntil=Date.parse(data.room.host_lease_until||'');
@@ -987,6 +988,7 @@ async function pollArenaRoom(){
       }else{
        onlineSession.needsHostChannelRefresh=true;
        $('status').textContent='รับช่วงควบคุมห้องแล้ว • กำลังเชื่อมต่อช่องสนามอีกครั้ง…';
+       scheduleArenaReconnect();
       }
       return;
      }
@@ -1013,6 +1015,7 @@ async function pollArenaRoom(){
   const message=String(error.message||'');
   if(message.includes('not_a_player'))setArenaWait(true,'ไม่พบสิทธิ์เข้าห้อง','บัญชีนี้ไม่ได้เป็นสมาชิกห้องดังกล่าว กรุณากลับไปหน้าเลือกห้อง');
   else $('status').textContent='การเชื่อมต่อขัดข้อง กำลังลองใหม่…';
+  if(onlineSession&&onlineSession.diag.channel!=='SUBSCRIBED')scheduleArenaReconnect();
  }finally{onlinePollBusy=false}
 }
 function startArenaMatch(){
