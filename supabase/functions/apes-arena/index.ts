@@ -1,4 +1,6 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+
+type ArenaAdminClient = SupabaseClient<any, "public", "public", any, any>;
 
 const ALLOWED_ORIGINS = new Set([
   "https://apesone.com",
@@ -63,7 +65,7 @@ async function hashRoomCode(code: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
-async function profileName(admin: ReturnType<typeof createClient>, user: { id: string; user_metadata?: Record<string, unknown>; email?: string }) {
+async function profileName(admin: ArenaAdminClient, user: { id: string; user_metadata?: Record<string, unknown>; email?: string }) {
   const { data } = await admin.from("profiles").select("display_name,username").eq("id", user.id).maybeSingle();
   return cleanText(data?.display_name, 80) ||
     cleanText(user.user_metadata?.display_name, 80) ||
@@ -72,7 +74,7 @@ async function profileName(admin: ReturnType<typeof createClient>, user: { id: s
     "สมาชิก APES";
 }
 
-async function activeRoomForUser(admin: ReturnType<typeof createClient>, userId: string) {
+async function activeRoomForUser(admin: ArenaAdminClient, userId: string) {
   const { error: cleanupError } = await admin.rpc("apes_arena_cleanup_expired");
   if (cleanupError) throw cleanupError;
 
