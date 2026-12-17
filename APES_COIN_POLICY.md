@@ -104,3 +104,12 @@
 - Rejected slips do not credit Gold. The payment configuration is disabled by default until the Owner sets bank or PromptPay details and explicitly enables top-ups.
 - The private slip bucket is limited to JPEG/PNG/WEBP images up to 5 MB. Member uploads are restricted to their own user-ID folder; review links are short-lived signed URLs.
 - The Gold top-up flow is separate from Gold buyback into the central Treasury and separate from tournament prize payouts.
+
+## 9. รางวัลเหรียญเงินจาก APES BLOCK BLAST
+
+- ผู้เล่นที่เข้าสู่ระบบ APES ONE และจบเกมด้วยคะแนนที่เซิร์ฟเวอร์ตรวจสอบแล้ว จะได้รับ Silver ตามคะแนน
+- อัตราแลกเปลี่ยน: ทุก 10 คะแนน = 1 Silver (ปัดเศษลง)
+- จำกัดสูงสุด 100 Silver ต่อเกม และ 2,500 Silver ต่อวันตามวันปฏิทินประเทศไทย (Asia/Bangkok)
+- การจ่ายรางวัลเกิดในธุรกรรมฐานข้อมูลเดียวกับการบันทึกคะแนน และบันทึกทั้งกระเป๋า Silver, coin ledger และ coin transactions
+- ผู้เล่นทั่วไปไม่สามารถกำหนดจำนวน Silver เองได้ และการส่งผลเกมซ้ำจะไม่ทำให้ได้รับเหรียญซ้ำ
+- ผู้เล่นที่ยังไม่ได้เข้าสู่ระบบสามารถเล่นได้ แต่ไม่ได้รับ Silver จากคะแนน
