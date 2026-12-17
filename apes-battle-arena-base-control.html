@@ -707,7 +707,7 @@ function updateArenaDiagnostics(){
  const d=onlineSession.diag||{};
  element.hidden=false;
  if(onlineSession.isHost){
-  element.textContent='ตรวจสอบโฮสต์ • รับ '+(d.received||0)+' (ขอสนาม '+(d.stateRequests||0)+') | ผ่าน '+(d.accepted||0)+' | ปฏิเสธ '+(d.rejected||0)+' ('+(d.lastReject||'—')+')';
+  element.textContent='ตรวจสอบโฮสต์ • รับ '+(d.received||0)+' (คำสั่ง '+(d.inputMessages||0)+' / ขอสนาม '+(d.stateRequests||0)+') | ผ่าน '+(d.accepted||0)+' | ปฏิเสธ '+(d.rejected||0)+' ('+(d.lastReject||'—')+')';
  }else{
   element.textContent='ตรวจสอบมือถือ • ลองส่ง '+(d.sent||0)+' | RT OK '+(d.sendOK||0)+' | RT fail '+(d.sendFail||0)+' | ACK '+(d.ack||0)+' | Snap '+(d.snapshots||0)+' | '+(d.channel||'กำลังเชื่อมต่อ');
  }
@@ -800,6 +800,7 @@ function arenaReceiveInput(message){
   if(now-lastRequest>=500){onlineSession.stateRequestTimes.set(index,now);if(onlineSession.started)arenaSendSnapshot(now,true);}
   return;
  }
+ arenaDiagCount('inputMessages');
  const p=arenaPlayerById(index);
  if(!p){reject('ไม่พบตัวผู้เล่น '+index);return}
  const sequence=Number(message.sequence);
@@ -948,7 +949,7 @@ async function initOnlineArena(){
  }
  await arenaClient.realtime.setAuth(sessionData.session.access_token);
  const data=await arenaApi('get_room',{room_id:roomId});
- onlineSession={active:true,roomId,room:data.room,roster:data.players||[],myPlayerIndex:Number(data.my_player_index),isHost:!!data.is_host,userId:sessionData.session.user.id,channel:null,started:false,hasRealtimeSnapshot:false,lastSnapshotAt:0,lastInputAt:0,lastStateRequestAt:0,stateRequestCount:0,nextInputSequence:0,lastInputSequence:0,lastInputAckSequence:0,lastInputSendAt:0,inputTimes:new Map(),stateRequestTimes:new Map(),diag:{received:0,accepted:0,rejected:0,sent:0,sendOK:0,sendFail:0,ack:0,snapshots:0,stateRequests:0,lastSendResult:'—',channel:'กำลังสมัครรับข้อมูล'}};
+ onlineSession={active:true,roomId,room:data.room,roster:data.players||[],myPlayerIndex:Number(data.my_player_index),isHost:!!data.is_host,userId:sessionData.session.user.id,channel:null,started:false,hasRealtimeSnapshot:false,lastSnapshotAt:0,lastInputAt:0,lastStateRequestAt:0,stateRequestCount:0,nextInputSequence:0,lastInputSequence:0,lastInputAckSequence:0,lastInputSendAt:0,inputTimes:new Map(),stateRequestTimes:new Map(),diag:{received:0,inputMessages:0,accepted:0,rejected:0,sent:0,sendOK:0,sendFail:0,ack:0,snapshots:0,stateRequests:0,lastSendResult:'—',channel:'กำลังสมัครรับข้อมูล'}};
  $('mode').style.display='none';
  $('resetGame').hidden=true;
  $('arenaModeTag').hidden=false;
