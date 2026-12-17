@@ -1188,6 +1188,19 @@ async function initOnlineArena(){
  await arenaClient.realtime.setAuth(sessionData.session.access_token);
  const data=await arenaApi('get_room',{room_id:roomId});
  onlineSession={active:true,roomId,room:data.room,roster:data.players||[],myPlayerIndex:Number(data.my_player_index),isHost:!!data.is_host,userId:sessionData.session.user.id,channel:null,started:false,hasRealtimeSnapshot:false,lastSnapshotAt:0,lastPersistAt:0,persistInFlight:false,stateVersion:Number(data.room.state_version)||0,lastHostClaimAt:0,lastHostChannelRetryAt:0,needsHostChannelRefresh:false,channelReadyResolve:null,reconnectAttempts:0,lastRealtimeStatusAt:Date.now(),pageLeaving:false,exitBusy:false,lastInputAt:0,lastStateRequestAt:0,stateRequestCount:0,nextInputSequence:0,lastInputSequence:0,lastInputAckSequence:0,lastInputSendAt:0,inputTimes:new Map(),stateRequestTimes:new Map(),diag:{received:0,inputMessages:0,accepted:0,rejected:0,sent:0,sendOK:0,sendFail:0,ack:0,snapshots:0,stateRequests:0,lastSendResult:'—',channel:'กำลังสมัครรับข้อมูล'}};
+ if(onlineSession.isHost&&data.room.mode==='duel'&&data.room.status==='waiting'&&!params.get('code')){
+  try{
+   const invite=await arenaApi('recover_invite',{room_id:roomId});
+   if(invite.status==='rotated'&&invite.room_code){
+    const recoveredUrl=new URL(location.href);
+    recoveredUrl.searchParams.set('code',invite.room_code);
+    history.replaceState(null,'',recoveredUrl.href);
+   }
+  }catch(error){
+   console.warn('APES Arena waiting-room invite recovery failed',error);
+   $('status').textContent='กลับเข้าห้องเดิมแล้ว แต่กู้รหัสเชิญไม่สำเร็จ • คุณยังยกเลิกห้องหรือกลับมาลองใหม่ได้';
+  }
+ }
  $('mode').style.display='none';
  $('resetGame').hidden=true;
  $('arenaModeTag').hidden=false;
