@@ -547,44 +547,43 @@ function subscribeMemberships(){
 window.addEventListener("beforeunload",()=>{if(state.channel)db.removeChannel(state.channel)});
 
 /* WebRTC voice/video calls. Signaling is restricted to conversation members via private Realtime topics. */
-/* APES signature incoming-call ringtone: 8 synthesized instrument voices, no external audio file. */
+/* APES Messenger incoming-call ringtone from the owner's uploaded audio file. */
 const apesRingtone=(()=>{
- let ctx=null,master=null,loop=null,unlocked=false;
- const phrase=[
-  // Each instrument has its own short melodic line; all resolve into the same warm major chord.
-  {wave:"triangle",gain:.15,filter:2600,notes:[[0,659],[.48,784],[.96,988],[1.44,784]]},       // bell
-  {wave:"sine",gain:.12,filter:1800,notes:[[0,523],[.48,659],[.96,784],[1.44,659]]},          // celesta
-  {wave:"sawtooth",gain:.035,filter:900,notes:[[0,262],[.96,330],[1.44,392]]},                // soft strings
-  {wave:"triangle",gain:.075,filter:1200,notes:[[.24,392],[.72,494],[1.2,587],[1.68,494]]},   // mallet
-  {wave:"sine",gain:.11,filter:1400,notes:[[0,131],[.96,165],[1.44,196]]},                    // bass
-  {wave:"square",gain:.018,filter:2200,notes:[[.12,784],[.6,988],[1.08,1175],[1.56,988]]},   // pluck
-  {wave:"triangle",gain:.055,filter:3200,notes:[[.36,1047],[.84,1175],[1.32,1319]]},         // flute
-  {wave:"sine",gain:.08,filter:3800,notes:[[.18,1568],[.66,1319],[1.14,1568],[1.62,1760]]}  // high chime
- ];
- function unlock(){
-  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-  if(!ctx){ctx=new AC();master=ctx.createGain();master.gain.value=.22;master.connect(ctx.destination)}
-  if(ctx.state==="suspended")ctx.resume().then(()=>{unlocked=true}).catch(()=>{});
-  else unlocked=true;
+ const audio=new Audio("/assets/audio/apes-messenger-ringtone.mp3");
+ audio.preload="auto";
+ audio.loop=true;
+ audio.volume=0.78;
+ let unlocked=false;
+ async function unlock(){
+  if(unlocked)return;
+  const previousMuted=audio.muted;
+  audio.muted=true;
+  try{
+   await audio.play();
+   audio.pause();
+   audio.currentTime=0;
+   audio.muted=previousMuted;
+   unlocked=true;
+  }catch(error){
+   audio.muted=previousMuted;
+  }
  }
- ["pointerdown","touchstart","keydown"].forEach(type=>window.addEventListener(type,unlock,{passive:true,once:true}));
- function note(at,freq,voice){
-  if(!ctx||ctx.state!=="running")return;
-  const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
-  const t=ctx.currentTime+at,dur=.34;
-  osc.type=voice.wave;osc.frequency.setValueAtTime(freq,t);
-  filter.type="lowpass";filter.frequency.value=voice.filter;
-  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(voice.gain,t+.035);
-  gain.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  osc.connect(filter);filter.connect(gain);gain.connect(master);
-  osc.start(t);osc.stop(t+dur+.02);
+ ["pointerdown","touchstart","keydown"].forEach(type=>
+  window.addEventListener(type,unlock,{passive:true,once:true})
+ );
+ function start(){
+  stop();
+  audio.muted=false;
+  audio.currentTime=0;
+  const playback=audio.play();
+  if(playback&&typeof playback.catch==="function"){
+   playback.catch(error=>console.warn("APES ringtone playback was blocked:",error));
+  }
  }
- function playPhrase(){
-  if(!ctx||ctx.state!=="running")return;
-  phrase.forEach(v=>v.notes.forEach(([at,f])=>note(at,f,v)));
+ function stop(){
+  audio.pause();
+  try{audio.currentTime=0}catch(error){}
  }
- function start(){unlock();stop();if(!ctx)return;const run=()=>{if(ctx.state==="running")playPhrase()};run();loop=setInterval(run,2500)}
- function stop(){if(loop){clearInterval(loop);loop=null}}
  return {start,stop,unlock};
 })();
 const callState={channel:null,pc:null,local:null,remote:null,callId:null,role:null,kind:null,conversationId:null,otherId:null,pendingIce:[],muted:false,cameraOff:false,timer:null};
