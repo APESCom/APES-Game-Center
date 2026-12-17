@@ -759,6 +759,12 @@ async function pollArenaRoom(){
   const data=await arenaApi('get_room',{room_id:onlineSession.roomId});
   onlineSession.room=data.room;
   onlineSession.roster=data.players||onlineSession.roster;
+  if(onlineSession.channelStatus!=='SUBSCRIBED'){
+   const failed=['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(onlineSession.channelStatus);
+   setArenaWait(true,failed?'เชื่อมต่อสนามไม่สำเร็จ':'กำลังเชื่อมต่อสนาม',
+    failed?'Realtime ไม่พร้อม ('+onlineSession.channelStatus+') กรุณารีเฟรชหน้าเกมเพื่อลองอีกครั้ง':'กำลังรอการยืนยันช่องสื่อสารจากระบบ…');
+   return;
+  }
   if(data.room.status==='cancelled'){
    setArenaWait(true,'ห้องแข่งขันถูกยกเลิก','ผู้เล่นออกจากห้อง หรือห้องหมดอายุแล้ว กลับไปเริ่มห้องใหม่ได้เลย');
    return;
