@@ -57,6 +57,15 @@ h1 em{font-style:normal;color:var(--mint)}
 .notice.error{color:#ffadb5}
 .footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:20px 2px 0;color:#769b82;font-size:10px}
 @media(max-width:680px){body{padding:13px}.top{margin-bottom:14px}.hero{border-radius:21px;padding:24px 20px}.rooms{grid-template-columns:1fr;gap:10px}.room-card{padding:17px}.room-card p{min-height:0}.section-head{align-items:start;flex-direction:column;gap:4px}.queue-panel.show{align-items:flex-start}.footer{flex-direction:column}}
+
+.resume-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,auto);align-items:center;gap:16px;margin:18px 0;padding:18px 20px;border:1px solid #83e3a977;border-radius:18px;background:linear-gradient(120deg,#123b2b,#0a241b 70%,#182f22);box-shadow:0 12px 28px #0003}
+.resume-panel[hidden]{display:none}
+.resume-kicker{color:#9bf3b8;font-size:9px;font-weight:1000;letter-spacing:1.7px}
+.resume-copy h2{margin:5px 0;color:#effff2;font-size:17px}
+.resume-copy p{margin:0;color:#b9d8c2;font-size:11px;line-height:1.5}
+.resume-action{min-height:44px;border:1px solid #a4efb6;border-radius:12px;padding:10px 15px;background:linear-gradient(135deg,#b5f7c9,#52d58b);color:#07321d;font-size:11px;font-weight:1000;white-space:nowrap}
+.resume-action:disabled{opacity:.55;cursor:wait}
+@media(max-width:680px){.resume-panel{grid-template-columns:1fr;padding:15px}.resume-action{width:100%}}
 </style>
 </head>
 <body>
@@ -70,6 +79,14 @@ h1 em{font-style:normal;color:var(--mint)}
     <h1>เลือกสนามรบ<br><em>แล้วลงสนามเลย</em></h1>
     <p>ฝึกฝีมือกับ AI ท้าดวลเพื่อนแบบ 1 ต่อ 1 หรือเข้าคิวสุ่มทีม 2 ต่อ 2 และ 3 ต่อ 3 แบบเรียลไทม์</p>
     <div class="stats"><span class="stat">🎮 เล่นฟรี</span><span class="stat">⚡ เล่นข้ามอุปกรณ์</span><span class="stat">📱 รองรับมือถือและคอมพิวเตอร์</span></div>
+  </section>
+  <section class="resume-panel" id="resumePanel" hidden aria-live="polite">
+    <div class="resume-copy">
+      <span class="resume-kicker">MATCH RECOVERY</span>
+      <h2>พบการแข่งขันเดิมที่ยังไม่จบ</h2>
+      <p id="resumeDetail">ระบบพบห้องแข่งขันที่บัญชีนี้ยังเป็นสมาชิกอยู่</p>
+    </div>
+    <button class="resume-action" id="resumeRoom" type="button">↻ กลับเข้าสู่การแข่งขันเดิม</button>
   </section>
   <div class="section-head"><h2>เลือกห้องที่ต้องการ</h2><p>เลือกได้หนึ่งโหมดต่อหนึ่งการแข่งขัน</p></div>
   <section class="rooms">
@@ -156,6 +173,26 @@ h1 em{font-style:normal;color:var(--mint)}
     $("queuePanel").classList.add("show");
     $("queueTitle").textContent = title;
     $("queueDetail").textContent = detail;
+  }
+  async function loadResumeRoom() {
+    try {
+      const data = await api("find_active_room");
+      if (data.status !== "active" || !data.room_id) return false;
+      $("resumePanel").hidden = false;
+      const modeLabel = data.mode === "duel" ? "ท้าดวล 1x1" : data.mode === "team2" ? "สุ่มทีม 2x2" : "สุ่มทีม 3x3";
+      const statusLabel = data.room_status === "playing" ? "การแข่งขันกำลังดำเนินอยู่" : "ห้องกำลังรอผู้เล่น";
+      $("resumeDetail").textContent = modeLabel + " · " + statusLabel + " · สมาชิก " + data.player_count + "/" + data.capacity + " คน";
+      $("resumeRoom").onclick = () => {
+        if (busy) return;
+        $("resumeRoom").disabled = true;
+        $("resumeRoom").textContent = "กำลังกลับเข้าสู่ห้อง…";
+        enterRoom(data.room_id);
+      };
+      return true;
+    } catch (error) {
+      console.warn("APES Arena active-room lookup failed", error);
+      return false;
+    }
   }
   async function startQueue(mode) {
     if (busy || queueMode) return;
@@ -253,7 +290,7 @@ h1 em{font-style:normal;color:var(--mint)}
   $("queueTeam2").addEventListener("click", () => startQueue("team2"));
   $("queueTeam3").addEventListener("click", () => startQueue("team3"));
   $("cancelQueue").addEventListener("click", cancelQueue);
-  client.auth.getSession().then(({ data, error }) => {
+  client.auth.getSession().then(async ({ data, error }) => {
     if (error || !data.session) {
       const next = encodeURIComponent(location.pathname + location.search);
       location.replace("login.html?next=" + next);
@@ -261,8 +298,11 @@ h1 em{font-style:normal;color:var(--mint)}
     }
     const user = data.session.user;
     $("memberLabel").textContent = user.user_metadata?.display_name || user.email?.split("@")[0] || "สมาชิก APES";
+    const hasActiveRoom = await loadResumeRoom();
     const inviteCode = new URLSearchParams(location.search).get("join") || "";
-    if (/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/i.test(inviteCode)) {
+    if (hasActiveRoom) {
+      notice("พบการแข่งขันเดิมของบัญชีนี้ กรุณากลับเข้าห้องเดิมก่อนเริ่มการแข่งขันใหม่");
+    } else if (/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/i.test(inviteCode)) {
       $("roomCode").value = inviteCode.toUpperCase();
       notice("ได้รับคำเชิญเข้าห้องท้าดวล กำลังเข้าร่วม…");
       window.setTimeout(() => $("joinDuel").click(), 450);

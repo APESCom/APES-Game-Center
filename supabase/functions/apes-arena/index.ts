@@ -234,6 +234,73 @@ Deno.serve(async (req: Request) => {
       return respond(req, { status: saved ? "published" : "already_published" });
     }
 
+    if (body.action === "save_state") {
+      const roomId = body.room_id;
+      if (!isUuid(roomId)) return respond(req, { error: "invalid_room_id" }, 400);
+      const state = body.state;
+      const stateVersion = Number(body.state_version);
+      if (!state || typeof state !== "object" || !Array.isArray(state.players) ||
+          state.players.length < 1 || state.players.length > 6 ||
+          !Number.isSafeInteger(stateVersion) || stateVersion < 1) {
+        return respond(req, { error: "invalid_state_snapshot" }, 400);
+      }
+      const serializedState = JSON.stringify(state);
+      if (new TextEncoder().encode(serializedState).byteLength > 128 * 1024) {
+        return respond(req, { error: "state_snapshot_too_large" }, 413);
+      }
+      const { data, error } = await admin.rpc("apes_arena_save_state", {
+        p_user_id: user.id,
+        p_room_id: roomId,
+        p_state: state,
+        p_state_version: stateVersion,
+      });
+      if (error) throw error;
+      return respond(req, data);
+    }
+
+    if (body.action === "claim_host") {
+      const roomId = body.room_id;
+      if (!isUuid(roomId)) return respond(req, { error: "invalid_room_id" }, 400);
+      const { data, error } = await admin.rpc("apes_arena_claim_host", {
+        p_user_id: user.id,
+        p_room_id: roomId,
+      });
+      if (error) throw error;
+      return respond(req, data);
+    }
+
+    if (body.action === "find_active_room") {
+      const { error: cleanupError } = await admin.rpc("apes_arena_cleanup_expired");
+      if (cleanupError) throw cleanupError;
+      const { data: lock, error: lockError } = await admin.from("apes_arena_player_locks")
+        .select("room_id").eq("user_id", user.id).maybeSingle();
+      if (lockError) throw lockError;
+      if (!lock?.room_id) return respond(req, { status: "none" });
+      const [{ data: room, error: roomError }, { count: playerCount, error: playerError }] = await Promise.all([
+        admin.from("apes_arena_rooms")
+          .select("id,mode,status,host_user_id,capacity,expires_at,host_lease_until,created_at,started_at")
+          .eq("id", lock.room_id).maybeSingle(),
+        admin.from("apes_arena_room_players")
+          .select("user_id", { count: "exact", head: true })
+          .eq("room_id", lock.room_id),
+      ]);
+      if (roomError) throw roomError;
+      if (playerError) throw playerError;
+      if (!room || !["waiting", "playing"].includes(room.status) || new Date(room.expires_at).getTime() <= Date.now()) {
+        return respond(req, { status: "none" });
+      }
+      return respond(req, {
+        status: "active",
+        room_id: room.id,
+        mode: room.mode,
+        room_status: room.status,
+        player_count: playerCount ?? 0,
+        capacity: room.capacity,
+        is_host: room.host_user_id === user.id,
+        host_lease_until: room.host_lease_until,
+      });
+    }
+
     if (body.action === "get_room") {
       const { error: cleanupError } = await admin.rpc("apes_arena_cleanup_expired");
       if (cleanupError) throw cleanupError;
@@ -247,7 +314,7 @@ Deno.serve(async (req: Request) => {
 
       const [{ data: room, error: roomError }, { data: players, error: playersError }] = await Promise.all([
         admin.from("apes_arena_rooms")
-          .select("id,mode,status,host_user_id,capacity,created_at,started_at,expires_at,initial_state")
+          .select("id,mode,status,host_user_id,capacity,created_at,started_at,expires_at,initial_state,current_state,state_version,state_saved_at,host_lease_until")
           .eq("id", roomId).maybeSingle(),
         admin.from("apes_arena_room_players")
           .select("user_id,display_name,team,team_slot,player_index,last_seen_at")
