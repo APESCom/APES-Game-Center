@@ -1115,6 +1115,7 @@ function createArenaChannel(){
    if(!onlineSession||onlineSession.channel!==channel)return;
    onlineSession.diag.channel=status;
    if(status==='SUBSCRIBED'){
+    if(onlineReconnectTimer){clearTimeout(onlineReconnectTimer);onlineReconnectTimer=0;}
     onlineSession.needsHostChannelRefresh=false;
     onlineSession.lastRealtimeStatusAt=Date.now();
     onlineSession.reconnectAttempts=0;
@@ -1209,6 +1210,7 @@ document.addEventListener('visibilitychange',()=>{
   onlineSession.hasRealtimeSnapshot=false;
   onlineSession.lastStateRequestAt=0;
   requestArenaState();
+  if(!onlineSyncTimer)onlineSyncTimer=window.setInterval(requestArenaState,1200);
  }
  pollArenaRoom();
 });
