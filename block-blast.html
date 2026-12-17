@@ -67,6 +67,41 @@ button.secondary{background:linear-gradient(180deg,#315d49,#1c3b2d);border-color
 button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @media(max-width:420px){main{margin-top:15px}.hero{padding:16px 9px 12px;border-radius:17px}.game-shell{padding:9px;border-radius:18px}.board{gap:3px;padding:6px;border-radius:13px}.cell{border-radius:4px}.pieces{gap:6px;margin-top:12px}.piece{min-height:86px;padding:5px;border-radius:12px}.piece-grid{grid-template-columns:repeat(5,14px);grid-template-rows:repeat(5,14px);gap:2px}.piece-cell{width:14px;height:14px;border-radius:4px}.stats{gap:6px}.stat{padding:10px 5px}.stat b{font-size:21px}.top{padding:11px 14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* APES ONE cream identity — game page surfaces */
+:root{
+ color-scheme:light;
+ --green:#0E7840;--lime:#159653;--gold:#F7CC05;
+ --ink:#183326;--muted:#5B6E61;--line:#E8EEE9;
+ --panel:#fff;--deep:#FFF5D8;
+}
+html,body{background:#FFF5D8!important;background-image:none!important;color:#183326!important;color-scheme:light!important}
+body{font-family:Arial,Tahoma,sans-serif}
+.top{background:#F7CC05!important;border-bottom:1px solid #D4AE00!important;color:#2B2107!important;box-shadow:0 2px 12px rgba(107,82,20,.10)}
+.brand{color:#76550B!important}.brand span,.top a:last-child{color:#0E7840!important}
+.hero{background:linear-gradient(135deg,#FFF9E9,#FFF5D8)!important;border:1px solid #E2C56B!important;box-shadow:0 8px 24px rgba(75,48,6,.09)}
+.eyebrow{color:#147344!important}
+h1{color:#183326!important;text-shadow:none!important}
+.hero p{color:#5B6E61!important}
+.stat{background:#fff!important;border:1px solid #E8EEE9!important;box-shadow:0 3px 14px rgba(20,55,32,.055)}
+.stat small{color:#5B6E61!important}.stat b{color:#0E7840!important;text-shadow:none!important}
+.game-shell{background:#fff!important;border:1px solid #E8EEE9!important;box-shadow:0 8px 26px rgba(20,55,32,.08)!important}
+.board{background:#FFF5D8!important;border:1px solid #E2C56B!important;box-shadow:inset 0 2px 8px rgba(75,48,6,.06),0 3px 12px rgba(20,55,32,.05)!important}
+.cell{background:linear-gradient(145deg,#E7F1E8,#DCEBDD)!important;border:1px solid #C9DCCB!important;box-shadow:inset 0 1px 2px #ffffffb0!important}
+.cell.filled{background:linear-gradient(145deg,color-mix(in srgb,var(--cell-color,#21c477) 82%,white),var(--cell-color,#21c477) 55%,color-mix(in srgb,var(--cell-color,#21c477) 65%,#183326))!important;border:1px solid #ffffffb0!important}
+.cell.preview{background:linear-gradient(145deg,#D9F4C8,#45D989)!important;border:1px solid #fff!important}
+.cell.invalid{background:linear-gradient(145deg,#FFB7A8,#D85C52)!important}
+.piece{background:#FFF9E9!important;border:1px solid #E8EEE9!important;box-shadow:0 2px 8px rgba(20,55,32,.04)!important}
+.piece[aria-pressed=true]{background:#FFF5D8!important;border-color:#D9BC64!important}
+.hint{color:#5B6E61!important}
+button.action{background:linear-gradient(180deg,#FFE58B,#F7CC05)!important;border-color:#D4AE00!important;color:#2B2107!important;box-shadow:0 3px 0 #C7A600,0 5px 12px rgba(107,82,20,.10)!important}
+button.secondary{background:#0E7840!important;border-color:#0E7840!important;color:#fff!important;box-shadow:0 3px 0 #0B6033,0 5px 12px rgba(20,55,32,.10)!important}
+.rules{background:#FFF9E9!important;border:1px solid #E2C56B!important;box-shadow:0 3px 14px rgba(20,55,32,.05)!important}
+.rules b{color:#0E7840!important}.rules p{color:#5B6E61!important}
+.overlay{background:rgba(24,51,38,.55)!important}
+.dialog{background:linear-gradient(145deg,#FFF9E9,#fff)!important;border:1px solid #D9BC64!important;box-shadow:0 18px 60px rgba(43,33,7,.18)!important}
+.dialog h2{color:#183326!important}.dialog p{color:#5B6E61!important}
+
 </style>
 </head>
 <body>
