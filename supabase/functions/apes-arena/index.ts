@@ -324,6 +324,27 @@ Deno.serve(async (req: Request) => {
       return respond(req, await activeRoomForUser(admin, user.id));
     }
 
+    if (body.action === "recover_invite") {
+      const roomId = body.room_id;
+      if (!isUuid(roomId)) return respond(req, { error: "invalid_room_id" }, 400);
+
+      const code = makeRoomCode();
+      const codeHash = await hashRoomCode(code);
+      const { data: updated, error: updateError } = await admin.from("apes_arena_rooms")
+        .update({ room_code_hash: codeHash })
+        .eq("id", roomId)
+        .eq("host_user_id", user.id)
+        .eq("mode", "duel")
+        .eq("status", "waiting")
+        .gt("expires_at", new Date().toISOString())
+        .select("id")
+        .maybeSingle();
+      if (updateError) throw updateError;
+      if (!updated) return respond(req, { error: "room_not_recoverable" }, 409);
+
+      return respond(req, { status: "rotated", room_id: roomId, room_code: code });
+    }
+
     if (body.action === "get_room") {
       const { error: cleanupError } = await admin.rpc("apes_arena_cleanup_expired");
       if (cleanupError) throw cleanupError;
