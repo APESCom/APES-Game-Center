@@ -61,6 +61,17 @@
 .arena-promo-button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 12px;border:1px solid #216744;border-radius:10px;background:linear-gradient(120deg,#1e7044,#12472e);color:#f1fff5!important;text-decoration:none!important;font-size:10px;font-weight:1000;box-shadow:0 5px 13px #14512b25}
 .arena-promo-button:hover{filter:brightness(1.08);transform:translateY(-1px)}
 @media(max-width:900px){.arena-promo-copy{padding:10px}.arena-promo-copy h3{font-size:12px!important}.arena-promo-copy p{font-size:9px!important}.arena-promo-button{padding:8px 9px}}
+
+<style>
+/* APES BLOCK BLAST featured card: first item in the right home rail. */
+.block-blast-promo-card .arena-promo-image-link{aspect-ratio:16/9;max-height:190px}
+.block-blast-promo-card .arena-promo-ribbon{border-color:#ffe08a;background:rgba(4,32,20,.9);color:#ffe9a8}
+.block-blast-promo-card .arena-promo-copy .ad-label{background:#dff5df;color:#0b6839}
+.block-blast-promo-card .arena-promo-modes span{font-size:7px}
+.block-blast-promo-card .arena-promo-button{font-size:11px}
+@media(max-width:1120px){.right-rail .block-blast-promo-card{grid-column:1/-1}}
+@media(max-width:760px){.block-blast-promo-card .arena-promo-image-link{max-height:210px}}
+</style>
 </style>
 </head>
 <body class="apes-one-home" data-apes-crown-zone="apes-one">
@@ -295,6 +306,20 @@
   </main>
 
   <aside class="right-rail">
+    <section class="right-card arena-promo-card block-blast-promo-card" aria-label="โปรโมทเกม APES BLOCK BLAST">
+      <a class="arena-promo-image-link" href="block-blast.html" aria-label="เปิดเล่น APES BLOCK BLAST">
+        <img class="arena-promo-image" src="assets/block-blast-promo.webp?v=1" alt="ภาพโปรโมท APES BLOCK BLAST ตัวละครลิง APES กับกระดานบล็อกหลากสีและเอฟเฟกต์เคลียร์แถวสีทอง" width="360" height="203" loading="eager" decoding="async">
+        <span class="arena-promo-ribbon">FEATURED PUZZLE GAME</span>
+      </a>
+      <div class="arena-promo-copy">
+        <span class="ad-label">APES GAME CENTER</span>
+        <h3>APES BLOCK BLAST</h3>
+        <p>วางบล็อก เคลียร์แถว ทำคอมโบ และไล่ล่าคะแนนสูงสุด</p>
+        <div class="arena-promo-modes"><span>BLOCK PUZZLE</span><span>COMBO</span><span>RANKING</span></div>
+        <a class="arena-promo-button" href="block-blast.html">เล่นเกมเลย <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
     <section class="right-card">
       <div class="right-title"><h3>สำรวจ APES</h3><span>✦</span></div>
       <a class="quick-link" href="games.html"><span class="quick-icon">🎮</span><span><b>Game Hub</b><small>รวมเกมทั้งหมดของ APES</small></span><i>↗</i></a>
