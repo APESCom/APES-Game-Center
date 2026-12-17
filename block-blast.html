@@ -361,6 +361,19 @@ main{
   .stats .stat b{font-size:13px}
 }
 
+
+.silver-reward{
+  margin:10px 0 14px;
+  padding:9px 11px;
+  border:1px solid #D9BC64;
+  border-radius:11px;
+  background:#FFF5D8;
+  color:#0E7840;
+  font-size:12px;
+  font-weight:1000;
+  line-height:1.45;
+  min-height:38px;
+}
 </style>
 </head>
 <body>
@@ -397,7 +410,7 @@ main{
   </section>
 </main>
 <div class="overlay" id="gameOver" role="dialog" aria-modal="true" aria-labelledby="overTitle">
-  <div class="dialog"><div style="font-size:38px">🏆</div><h2 id="overTitle">จบเกมแล้ว!</h2><p>คะแนนของคุณ <b id="finalScore">0</b><br>สถิติสูงสุด <b id="finalBest">0</b></p><button id="playAgain" class="action" type="button">เล่นอีกครั้ง</button></div>
+  <div class="dialog"><div style="font-size:38px">🏆</div><h2 id="overTitle">จบเกมแล้ว!</h2><p>คะแนนของคุณ <b id="finalScore">0</b><br>สถิติสูงสุด <b id="finalBest">0</b></p><p class="silver-reward" id="silverRewardResult" role="status" aria-live="polite">เข้าสู่ระบบ APES ONE เพื่อรับเหรียญเงินจากคะแนน</p><button id="playAgain" class="action" type="button">เล่นอีกครั้ง</button></div>
 </div>
 <!-- CC0 audio sources:
      Music: "duru-roomscene-lofi" by DURU-AI (1:44), warm lo-fi radio-room background track; CC0 1.0.
@@ -440,18 +453,42 @@ main{
     return scoreRunPromise;
   }
   async function submitBlockBlastScore(finalScore){
-    if(!scoreAuthSession?.access_token||scoreSubmitted)return;
+    const rewardMessage=root.getElementById('silverRewardResult');
+    if(!scoreAuthSession?.access_token){
+      if(rewardMessage)rewardMessage.textContent='เข้าสู่ระบบ APES ONE เพื่อรับเหรียญเงินจากคะแนน';
+      return;
+    }
+    if(scoreSubmitted)return;
     scoreSubmitted=true;
     try{
       const runId=scoreRunId||await startScoreRun();
       if(!runId)throw new Error('ไม่พบรอบเกมที่บันทึกได้');
-      await scoreApi({action:'submit',run_id:runId,score:finalScore});
+      const submission=await scoreApi({action:'submit',run_id:runId,score:finalScore});
+      const payout=submission?.result||{};
+      const coins=Math.max(0,Number(payout.coins_awarded)||0);
+      const pointsPerCoin=Math.max(1,Number(payout.points_per_coin)||10);
+      const dailyLimit=Math.max(1,Number(payout.daily_coin_limit)||2500);
+      const dailyBefore=Math.max(0,Number(payout.daily_awarded_before_run)||0);
       scoreRunId=null;
-      leaderboardStatus.textContent='บันทึกคะแนน '+Number(finalScore).toLocaleString('th-TH')+' คะแนนเรียบร้อยแล้ว';
+
+      let rewardText='';
+      if(coins>0){
+        rewardText='🎉 ได้รับ '+coins.toLocaleString('th-TH')+' เหรียญเงิน (Silver)!';
+      }else if(dailyBefore>=dailyLimit){
+        rewardText='วันนี้ได้รับเหรียญเงินครบ '+dailyLimit.toLocaleString('th-TH')+' เหรียญแล้ว';
+      }else if(Number(finalScore)<pointsPerCoin){
+        rewardText='ต้องทำอย่างน้อย '+pointsPerCoin.toLocaleString('th-TH')+' คะแนน จึงจะได้รับ 1 Silver';
+      }else{
+        rewardText='บันทึกคะแนนแล้ว แต่รอบนี้ไม่ได้รับเหรียญเงิน';
+      }
+      if(rewardMessage)rewardMessage.textContent=rewardText;
+      leaderboardStatus.textContent='บันทึก '+Number(finalScore).toLocaleString('th-TH')+' คะแนน · '+rewardText;
       window.setTimeout(refreshLeaderboard,900);
     }catch(error){
       scoreRunId=null;
-      leaderboardStatus.textContent='บันทึกคะแนนไม่สำเร็จ · '+(error.message||'กรุณาลองเล่นใหม่');
+      const message='บันทึกคะแนน/เหรียญเงินไม่สำเร็จ · '+(error.message||'กรุณาลองใหม่');
+      if(rewardMessage)rewardMessage.textContent=message;
+      leaderboardStatus.textContent=message;
     }
   }
   function renderLeaderboard(data){
