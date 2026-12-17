@@ -361,6 +361,15 @@ button.secondary{background:#0E7840!important;border-color:#0E7840!important;col
   document.addEventListener('pointerdown',firstGameGesture,{passive:true});
   function playBlastSound(){
     const ctx=ensureAudio();if(!ctx)return;
+    // Mobile browsers may still be resuming audio when a clear happens.
+    // Retry the effect only after the AudioContext is actually running.
+    if(ctx.state!=='running'){
+      ctx.resume().then(()=>{if(ctx.state==='running')playBlastSoundNow(ctx)}).catch(()=>{});
+      return;
+    }
+    playBlastSoundNow(ctx);
+  }
+  function playBlastSoundNow(ctx){
     if(!noiseBuffer){
       noiseBuffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.2),ctx.sampleRate);
       const samples=noiseBuffer.getChannelData(0);
