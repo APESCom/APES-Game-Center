@@ -203,6 +203,37 @@ Deno.serve(async (req: Request) => {
       return respond(req, { status: "cancelled" });
     }
 
+    if (body.action === "publish_initial_state") {
+      const roomId = body.room_id;
+      if (!isUuid(roomId)) return respond(req, { error: "invalid_room_id" }, 400);
+      const state = body.state;
+      if (!state || typeof state !== "object" || !Array.isArray(state.players) ||
+          state.players.length < 1 || state.players.length > 6) {
+        return respond(req, { error: "invalid_initial_state" }, 400);
+      }
+      const serializedState = JSON.stringify(state);
+      if (new TextEncoder().encode(serializedState).byteLength > 128 * 1024) {
+        return respond(req, { error: "initial_state_too_large" }, 413);
+      }
+
+      const { data: room, error: roomError } = await admin.from("apes_arena_rooms")
+        .select("host_user_id,status,initial_state")
+        .eq("id", roomId).maybeSingle();
+      if (roomError) throw roomError;
+      if (!room) return respond(req, { error: "room_not_found" }, 404);
+      if (room.host_user_id !== user.id) return respond(req, { error: "not_room_host" }, 403);
+      if (room.status !== "playing") return respond(req, { error: "room_not_active" }, 409);
+      if (room.initial_state) return respond(req, { status: "already_published" });
+
+      const { data: saved, error: saveError } = await admin.from("apes_arena_rooms")
+        .update({ initial_state: state, updated_at: new Date().toISOString() })
+        .eq("id", roomId).eq("host_user_id", user.id).eq("status", "playing")
+        .is("initial_state", null)
+        .select("id").maybeSingle();
+      if (saveError) throw saveError;
+      return respond(req, { status: saved ? "published" : "already_published" });
+    }
+
     if (body.action === "get_room") {
       const { error: cleanupError } = await admin.rpc("apes_arena_cleanup_expired");
       if (cleanupError) throw cleanupError;
@@ -216,7 +247,7 @@ Deno.serve(async (req: Request) => {
 
       const [{ data: room, error: roomError }, { data: players, error: playersError }] = await Promise.all([
         admin.from("apes_arena_rooms")
-          .select("id,mode,status,host_user_id,capacity,created_at,started_at,expires_at")
+          .select("id,mode,status,host_user_id,capacity,created_at,started_at,expires_at,initial_state")
           .eq("id", roomId).maybeSingle(),
         admin.from("apes_arena_room_players")
           .select("user_id,display_name,team,team_slot,player_index,last_seen_at")
