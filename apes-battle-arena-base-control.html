@@ -744,7 +744,9 @@ function applyArenaSnapshot(state,source='realtime'){
   }
  }
  bullets=Array.isArray(state.bullets)?state.bullets:[];
+ particles=Array.isArray(state.particles)?state.particles:[];
  pickups=Array.isArray(state.pickups)?state.pickups:[];
+ pickupTimer=Number.isFinite(Number(state.pickupTimer))?Math.max(0,Number(state.pickupTimer)):ITEM_SPAWN_INTERVAL_MS;
  if(Array.isArray(state.bases))for(let i=0;i<Math.min(bases.length,state.bases.length);i++)Object.assign(bases[i],state.bases[i]);
  explosions=Array.isArray(state.explosions)?state.explosions:[];
  muzzleFlashes=Array.isArray(state.muzzleFlashes)?state.muzzleFlashes:[];
@@ -762,7 +764,7 @@ function applyArenaSnapshot(state,source='realtime'){
  if(gameOver)drawMatchResults();
 }
 function buildArenaSnapshot(){
- return {players:players.map(p=>({...p,input:undefined})),bullets,pickups,bases,explosions,muzzleFlashes,elapsed,gameOver,winner,statusText:$('status').textContent};
+ return {players:players.map(p=>({...p,input:undefined})),bullets,particles,pickups,pickupTimer,bases,explosions,muzzleFlashes,elapsed,gameOver,winner,statusText:$('status').textContent};
 }
 function arenaSendSnapshot(now,force=false){
  if(!onlineSession||!onlineSession.isHost||!onlineSession.channel||!onlineSession.started)return;
@@ -898,6 +900,8 @@ async function pollArenaRoom(){
   onlineSession.isHost=!!data.is_host;
   if(wasHost&&!onlineSession.isHost){
    onlineSession.needsHostChannelRefresh=false;
+   onlineSession.hasRealtimeSnapshot=false;
+   onlineSession.stateRequestCount=0;
    if(!onlineSyncTimer){requestArenaState();onlineSyncTimer=window.setInterval(requestArenaState,1200);}
    setArenaInputStatus('เจ้าของสนามเปลี่ยนแล้ว • กำลังรับข้อมูลสนามล่าสุด','waiting');
    $('status').textContent='มีผู้เล่นรับช่วงควบคุมสนามแล้ว กำลังซิงก์ข้อมูล…';
@@ -1076,7 +1080,7 @@ async function initOnlineArena(){
  setArenaWait(true,'กำลังเชื่อมต่อห้อง','ตรวจสอบการเชื่อมต่อผู้เล่น…',data.is_host?(params.get('code')||''):'');
  createArenaChannel();
  onlinePollTimer=window.setInterval(pollArenaRoom,1800);
- onlineHeartbeatTimer=window.setInterval(()=>{if(onlineSession&&onlineSession.roomId)arenaApi('heartbeat',{room_id:onlineSession.roomId}).catch(()=>{});},10000);
+ onlineHeartbeatTimer=window.setInterval(()=>{if(onlineSession&&onlineSession.roomId&&(!onlineSession.isHost||onlineSession.diag.channel==='SUBSCRIBED'))arenaApi('heartbeat',{room_id:onlineSession.roomId}).catch(()=>{});},10000);
  onlineInputTimer=window.setInterval(sendArenaInput,70);
  return true;
 }
