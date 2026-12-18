@@ -545,3 +545,17 @@ html.messenger-dock .messenger-chat .message-composer:not([hidden]){flex:0 0 aut
 .message-reply[role="button"]{cursor:pointer;transition:background .15s ease,outline-color .15s ease}
 .message-reply[role="button"]:hover,.message-reply[role="button"]:focus-visible{background:rgba(244,202,88,.14);outline:1px solid rgba(244,202,88,.45);outline-offset:1px}
 .message-row.message-highlight .message-bubble{outline:2px solid var(--m-gold);outline-offset:3px;box-shadow:0 0 0 5px rgba(244,202,88,.12)}
+
+
+/* Sticker picker send confirmation */
+.composer-sticker-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-height:270px;overflow:auto}
+.composer-sticker-choice{display:grid;gap:4px;min-width:0;padding:5px;border:1px solid var(--m-border,#dce6dd);border-radius:9px;background:var(--m-panel,#fff);color:inherit;cursor:pointer}
+.composer-sticker-choice.is-selected{border:2px solid #d5a900;background:#fff9dc}
+.composer-sticker-choice img{width:100%;height:58px;object-fit:contain}
+.composer-sticker-choice span{font-size:10px;line-height:1.25;text-align:center}
+.composer-sticker-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid var(--m-border,#dce6dd)}
+.composer-sticker-selected{display:flex;align-items:center;gap:7px;flex:1;min-width:110px;font-size:11px}
+.composer-sticker-send,.composer-sticker-cancel{border:0;border-radius:8px;padding:8px 11px;font:inherit;font-size:11px;font-weight:850;cursor:pointer}
+.composer-sticker-send{background:#1f6b3c;color:#fff}
+.composer-sticker-cancel{background:#edf1ed;color:#435449}
+.composer-sticker-send:disabled{opacity:.45;cursor:not-allowed}

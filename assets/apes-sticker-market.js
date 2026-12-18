@@ -118,7 +118,7 @@
       } else {
         const owned = ownedPackIds.has(pack.id);
         const ownPack = Boolean(currentUser && pack.creator_id === currentUser.id);
-        const btn = make("button","",ownPack ? "ผลงานของคุณ" : owned ? "เปิดชุดที่ซื้อแล้ว" : "ซื้อชุด "+Number(pack.price_gold).toLocaleString("th-TH")+" Gold");
+        const btn = make("button","",ownPack ? "ผลงานของคุณ" : owned ? "ซื้อแล้ว · เปิดชุด/ดาวน์โหลด" : "ซื้อชุด "+Number(pack.price_gold).toLocaleString("th-TH")+" Gold");
         btn.type="button";
         if (ownPack) {
           btn.disabled=true;
@@ -145,7 +145,7 @@
             if (!purchase?.ok) {
               btn.textContent="ซื้อไม่สำเร็จ"; btn.disabled=false; return;
             }
-            alert("ซื้อสำเร็จ! ใช้ "+purchase.total_gold+" Gold\nครีเอเตอร์ได้รับ "+purchase.creator_share_gold+" Gold (70%)\nAPES ได้รับ "+purchase.apes_share_gold+" Gold (30%)");
+            alert("ซื้อสำเร็จ! ใช้ "+purchase.total_gold+" Gold\nชุดนี้อยู่ในคลังสติกเกอร์ของคุณแล้ว\nส่งใช้ได้ในแชทส่วนตัว แชทกลุ่ม และคอมเมนต์\nครีเอเตอร์ได้รับ "+purchase.creator_share_gold+" Gold (70%) · APES ได้รับ "+purchase.apes_share_gold+" Gold (30%)");
             await openPack(pack);
             await loadPacks();
           });
@@ -190,7 +190,7 @@
       document.querySelectorAll("[data-market]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
       $("marketEyebrow").textContent=activeMarket==="official"?"FREE COLLECTION":"CREATOR MARKET";
       $("marketHeading").textContent=activeMarket==="official"?"สติกเกอร์ฟรีจาก APES ONE":"สติกเกอร์จากครีเอเตอร์";
-      $("marketDescription").textContent=activeMarket==="official"?"ดาวน์โหลดและใช้งานได้ฟรีตามเงื่อนไขของแต่ละชุด":"สนับสนุนผลงานจากครีเอเตอร์ในชุมชน APES";
+      $("marketDescription").textContent=activeMarket==="official"?"ฟรี 13 แบบ ใช้ส่งในแชทและคอมเมนต์ได้ พร้อมดาวน์โหลด":"ซื้อแล้วเก็บในคลัง ใช้ส่งในแชทและคอมเมนต์ได้ทันที";
       loadPacks();
     });
   });

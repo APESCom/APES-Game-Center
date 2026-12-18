@@ -314,7 +314,7 @@ function reactionMarkup(messageId){
 function messagePreviewText(message){
  if(!message)return "";
  if(message.deleted_at)return "ข้อความนี้ถูกลบแล้ว";
- if(/^\[\[APES_STICKER:[0-9a-f-]{36}\]\]$/i.test(String(message.body||"")))return "สติกเกอร์";
+ if(/^\[\[APES_STICKER:(?:[0-9a-f-]{36}|apes-free-001-\d{2})\]\]$/i.test(String(message.body||"")))return "สติกเกอร์";
  const attachment=parseAttachmentBody(message.body);if(attachment)return "📎 "+attachment.name;
  return String(message.body||"").slice(0,110);
 }
@@ -334,7 +334,7 @@ function renderMessages(){
  const readByOthers=lastMine&&otherMembers.length&&otherMembers.every(m=>new Date(m.last_read_at)>=new Date(lastMine.created_at));
  $("messageList").innerHTML=state.messages.map(m=>{
   const mine=m.sender_id===state.user.id,p=profile(m.sender_id),reply=state.messages.find(x=>x.id===m.reply_to_id),deleted=!!m.deleted_at;
-  const stickerMatch=!deleted&&String(m.body||"").match(/^\[\[APES_STICKER:([0-9a-f-]{36})\]\]$/i);
+  const stickerMatch=!deleted&&String(m.body||"").match(/^\[\[APES_STICKER:([0-9a-f-]{36}|apes-free-001-\d{2})\]\]$/i);
   const attachment=!deleted?parseAttachmentBody(m.body):null;
   const body=deleted?'<span class="message-deleted">ข้อความนี้ถูกลบแล้ว</span>':stickerMatch?'<span class="apes-sticker-message-loading">กำลังโหลดสติกเกอร์…</span>':attachment?'<span class="apes-attachment-loading">กำลังโหลดไฟล์แนบ…</span>':esc(m.body);
   return '<article class="message-row '+(mine?"mine":"")+'" data-message-row="'+m.id+'">'+(mine?"":avatarMarkup(p,"message-avatar"))+'<div class="message-content">'+(mine?"":'<div class="message-sender">'+esc(p.display_name)+'</div>')+'<div class="message-bubble" data-message-bubble="'+m.id+'">'+(!deleted&&reply?'<div class="message-reply" role="button" tabindex="0" data-reply-target="'+reply.id+'" title="ไปยังข้อความต้นฉบับ">↳ '+esc(messagePreviewText(reply))+'</div>':"")+body+'</div>'+(deleted?"":reactionMarkup(m.id))+'<div class="message-meta"><time>'+timeLabel(m.created_at)+'</time>'+(mine&&m.id===lastMine?.id&&readByOthers?" · อ่านแล้ว":"")+'</div></div></article>';
@@ -343,7 +343,7 @@ function renderMessages(){
  state.messages.forEach((message,index)=>{
   const bubble=messageBubbles[index];if(!bubble||message.deleted_at)return;
   const replyNode=bubble.querySelector(".message-reply");
-  const stickerMatch=String(message.body||"").match(/^\[\[APES_STICKER:([0-9a-f-]{36})\]\]$/i);
+  const stickerMatch=String(message.body||"").match(/^\[\[APES_STICKER:([0-9a-f-]{36}|apes-free-001-\d{2})\]\]$/i);
   if(stickerMatch){renderStickerMessage(stickerMatch[1],bubble,replyNode);return;}
   const attachment=parseAttachmentBody(message.body);if(attachment){renderAttachmentMessage(attachment,bubble,replyNode);return;}
   const richText=window.apesCreateRichText?.(message.body,"apes-messenger-rich-text");
@@ -467,26 +467,73 @@ function initComposerTools(){
  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeComposerPopups()});
 }
 async function loadComposerStickers(){
- const root=$("composerStickerGrid");root.replaceChildren();const loading=document.createElement("p");loading.className="composer-picker-loading";loading.textContent="กำลังโหลดชุดสติกเกอร์…";root.append(loading);
- const {data:packs,error}=await db.from("sticker_packs").select("id,title,source,price_gold,creator_id").eq("status","approved").order("created_at",{ascending:false});
- if(error){root.textContent="โหลดชุดสติกเกอร์ไม่สำเร็จ กรุณาลองใหม่";return}
- const {data:purchases}=await db.from("sticker_purchases").select("pack_id").eq("buyer_id",state.user.id).eq("status","paid"),owned=new Set((purchases||[]).map(x=>x.pack_id));
- const available=(packs||[]).filter(p=>(p.source==="apes_official"&&Number(p.price_gold)===0)||(p.source==="creator"&&(owned.has(p.id)||p.creator_id===state.user.id)));
- if(!available.length){const box=document.createElement("div");box.className="composer-picker-empty";const p=document.createElement("p");p.textContent="ตอนนี้ยังไม่มีชุดสติกเกอร์ที่พร้อมส่ง เรากำลังเตรียมชุดใหม่ที่ภาพคมชัด";const a=document.createElement("a");a.href="sticker-shop.html";a.target="_blank";a.rel="noopener";a.textContent="ไปที่ร้านสติกเกอร์";box.append(p,a);root.replaceChildren(box);return}
- const ids=available.map(p=>p.id),{data:items,error:itemError}=await db.from("sticker_pack_items").select("id,pack_id,preview_path,sticker_name,sort_order").in("pack_id",ids).order("sort_order");
- if(itemError){root.textContent="โหลดภาพสติกเกอร์ไม่สำเร็จ";return}
- const packMap=new Map(available.map(p=>[p.id,p]));
- for(const item of items||[]){const pack=packMap.get(item.pack_id);if(!pack||!item.preview_path)continue;const {data:u,error:e}=await db.storage.from("apes-sticker-previews").createSignedUrl(item.preview_path,3600);if(e||!u?.signedUrl)continue;
-  const b=document.createElement("button");b.type="button";b.className="composer-sticker-choice";b.title=(item.sticker_name||pack.title)+" · "+pack.title;const img=document.createElement("img");img.src=u.signedUrl;img.alt=item.sticker_name||pack.title;img.loading="lazy";const label=document.createElement("span");label.textContent=item.sticker_name||pack.title;b.append(img,label);b.addEventListener("click",()=>sendSticker(item.id));root.append(b)}
- if(!root.children.length)root.textContent="ยังไม่มีภาพสติกเกอร์ในชุดที่พร้อมใช้งาน";
+ const root=$("composerStickerGrid");root.replaceChildren();
+ const grid=document.createElement("div");grid.className="composer-sticker-grid";
+ const preview=document.createElement("div");preview.className="composer-sticker-selected";
+ const send=document.createElement("button");send.type="button";send.className="composer-sticker-send";send.textContent="ส่งสติกเกอร์ ➤";send.disabled=true;
+ const cancel=document.createElement("button");cancel.type="button";cancel.className="composer-sticker-cancel";cancel.textContent="ยกเลิก";
+ const actions=document.createElement("div");actions.className="composer-sticker-actions";actions.append(preview,cancel,send);
+ let selected=null;
+ const stage=(value,label,src)=>{
+  selected={value,label,src};preview.replaceChildren();
+  const img=document.createElement("img");img.src=src;img.alt=label;img.style.cssText="width:58px;height:54px;object-fit:contain";
+  const name=document.createElement("span");name.textContent="เลือกแล้ว: "+label;preview.append(img,name);send.disabled=false;
+ };
+ const addChoice=(value,label,src)=>{
+  const b=document.createElement("button");b.type="button";b.className="composer-sticker-choice";b.title=label;
+  const img=document.createElement("img");img.src=src;img.alt=label;img.loading="lazy";
+  const name=document.createElement("span");name.textContent=label;b.append(img,name);
+  b.addEventListener("click",()=>{grid.querySelectorAll(".is-selected").forEach(x=>x.classList.remove("is-selected"));b.classList.add("is-selected");stage(value,label,src)});
+  grid.append(b);
+ };
+ const loading=document.createElement("p");loading.className="composer-picker-loading";loading.textContent="กำลังโหลดคลังสติกเกอร์…";root.append(loading);
+ try{
+  const local=window.apesStickers?.list?.()||[];
+  for(const item of local){
+   try{const src=await window.apesStickers.image(item);addChoice(item.value,item.label,src)}
+   catch(error){console.warn("Official sticker preview failed:",error)}
+  }
+  const {data:packs,error}=await db.from("sticker_packs").select("id,title,source,price_gold,creator_id").eq("status","approved").order("created_at",{ascending:false});
+  if(error)throw error;
+  const {data:purchases,error:purchaseError}=await db.from("sticker_purchases").select("pack_id").eq("buyer_id",state.user.id).eq("status","paid");
+  if(purchaseError)throw purchaseError;
+  const owned=new Set((purchases||[]).map(x=>x.pack_id));
+  const available=(packs||[]).filter(p=>(p.source==="apes_official"&&Number(p.price_gold)===0)||(p.source==="creator"&&(owned.has(p.id)||p.creator_id===state.user.id)));
+  if(available.length){
+   const ids=available.map(p=>p.id),{data:items,error:itemError}=await db.from("sticker_pack_items").select("id,pack_id,preview_path,sticker_name,sort_order").in("pack_id",ids).order("sort_order");
+   if(itemError)throw itemError;
+   const packMap=new Map(available.map(p=>[p.id,p]));
+   for(const item of items||[]){
+    const pack=packMap.get(item.pack_id);if(!pack||!item.preview_path)continue;
+    const {data:u,error:e}=await db.storage.from("apes-sticker-previews").createSignedUrl(item.preview_path,3600);if(e||!u?.signedUrl)continue;
+    addChoice(item.id,item.sticker_name||pack.title,u.signedUrl);
+   }
+  }
+  root.replaceChildren(grid,actions);
+  if(!grid.children.length){const box=document.createElement("div");box.className="composer-picker-empty";box.textContent="ยังไม่มีสติกเกอร์ที่พร้อมใช้งาน";const a=document.createElement("a");a.href="sticker-shop.html";a.textContent="ไปที่ร้านสติกเกอร์";box.append(a);root.prepend(box)}
+ }catch(error){root.textContent=error?.message||"โหลดคลังสติกเกอร์ไม่สำเร็จ"}
+ send.addEventListener("click",async()=>{if(!selected||send.disabled)return;send.disabled=true;await sendSticker(selected.value);send.disabled=false});
+ cancel.addEventListener("click",()=>{selected=null;preview.textContent="เลือกสติกเกอร์เพื่อส่ง";send.disabled=true;grid.querySelectorAll(".is-selected").forEach(x=>x.classList.remove("is-selected"))});
 }
 async function sendSticker(itemId){
- if(!state.selected||$("messageInput").disabled)return;const button=$("composerStickerButton");button.disabled=true;
- const payload={conversation_id:state.selected.id,sender_id:state.user.id,body:"[[APES_STICKER:"+itemId+"]]",reply_to_id:state.replyTo?.id||null};
- const {data,error}=await db.from("apes_messages").insert(payload).select().single();button.disabled=false;if(error){showError(error,"ส่งสติกเกอร์ไม่สำเร็จ");return}
- closeComposerPopups();clearReply();if(data&&!state.messages.some(m=>m.id===data.id)){state.messages.push(data);renderMessages()}await markRead(state.selected.id);await loadConversations();renderMessageRequests();
+ if(!state.selected||$("messageInput").disabled)return;
+ const button=$("composerStickerButton");button.disabled=true;
+ try{
+  const payload={conversation_id:state.selected.id,sender_id:state.user.id,body:"[[APES_STICKER:"+itemId+"]]",reply_to_id:state.replyTo?.id||null};
+  const {data,error}=await db.from("apes_messages").insert(payload).select().single();if(error)throw error;
+  closeComposerPopups();clearReply();if(data&&!state.messages.some(m=>m.id===data.id)){state.messages.push(data);renderMessages()}
+  await markRead(state.selected.id);await loadConversations();renderMessageRequests();
+  if(state.selected.request_status==="pending"){state.requesterHasSent=true;$("messageInput").disabled=true;$("sendMessageButton").disabled=true;$("attachmentButton").disabled=true;$("messageInput").placeholder="ส่งคำขอแล้ว รอผู้รับตอบรับ";}
+ }catch(error){showError(error,"ส่งสติกเกอร์ไม่สำเร็จ")}
+ finally{button.disabled=false}
 }
 async function renderStickerMessage(itemId,bubble,replyNode){
+ if(String(itemId).startsWith("apes-free-001-")){
+  const sticker=window.apesStickers?.parse("[[APES_STICKER:"+itemId+"]]");
+  const rendered=window.apesStickers?.render(sticker);
+  if(rendered){rendered.classList.add("apes-sticker-message-image-wrap");bubble.replaceChildren(...(replyNode?[replyNode]:[]),rendered);return}
+  bubble.replaceChildren(...(replyNode?[replyNode]:[]),document.createTextNode("ไม่สามารถแสดงสติกเกอร์ APES นี้ได้"));return;
+ }
  const {data:item,error}=await db.from("sticker_pack_items").select("preview_path,sticker_name,pack_id").eq("id",itemId).maybeSingle();
  if(error||!item?.preview_path){bubble.replaceChildren(...(replyNode?[replyNode]:[]),document.createTextNode("ไม่สามารถแสดงสติกเกอร์นี้ได้"));return}
  const {data:pack}=await db.from("sticker_packs").select("title,status").eq("id",item.pack_id).maybeSingle();if(!pack||pack.status!=="approved"){bubble.replaceChildren(...(replyNode?[replyNode]:[]),document.createTextNode("สติกเกอร์นี้ไม่พร้อมใช้งาน"));return}
