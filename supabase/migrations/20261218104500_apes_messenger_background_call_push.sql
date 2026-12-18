@@ -54,6 +54,35 @@ alter table public.apes_call_sessions enable row level security;
 revoke all on table public.apes_call_sessions from anon, authenticated;
 grant all on table public.apes_call_sessions to service_role;
 
+-- A callee may see only their own still-ringing call sessions. This narrow
+-- read-only policy allows authenticated Realtime listeners to work even when
+-- Messenger is open on a different conversation; all writes remain server-only.
+grant select on table public.apes_call_sessions to authenticated;
+create policy "Recipients can read their active incoming call sessions"
+  on public.apes_call_sessions
+  for select
+  to authenticated
+  using (
+    callee_id = (select auth.uid())
+    and status = 'ringing'
+    and expires_at > now()
+  );
+
+-- Enable row-level INSERT notifications for the authenticated recipient listener.
+do $
+begin
+  if not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'apes_call_sessions'
+  ) then
+    alter publication supabase_realtime add table public.apes_call_sessions;
+  end if;
+end
+$;
+
 comment on table public.apes_push_subscriptions is
   'Private Web Push endpoints and encryption keys. Only the server-side APES call-push function may access rows.';
 comment on table public.apes_call_sessions is
