@@ -69,19 +69,7 @@ create policy "Recipients can read their active incoming call sessions"
   );
 
 -- Enable row-level INSERT notifications for the authenticated recipient listener.
-do $
-begin
-  if not exists (
-    select 1
-    from pg_publication_tables
-    where pubname = 'supabase_realtime'
-      and schemaname = 'public'
-      and tablename = 'apes_call_sessions'
-  ) then
-    alter publication supabase_realtime add table public.apes_call_sessions;
-  end if;
-end
-$;
+alter publication supabase_realtime add table public.apes_call_sessions;
 
 comment on table public.apes_push_subscriptions is
   'Private Web Push endpoints and encryption keys. Only the server-side APES call-push function may access rows.';
