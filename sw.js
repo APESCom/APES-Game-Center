@@ -44,23 +44,36 @@ self.addEventListener("fetch", event => {
   })());
 });
 
-// Ready for standards-based Web Push once APES server-side subscriptions are enabled.
+// Web Push notifications are always user-visible. Incoming calls only open Messenger;
+// the recipient must tap Accept in the app before microphone/camera access is requested.
 self.addEventListener("push", event => {
   event.waitUntil((async () => {
     let payload = {};
     try { payload = event.data ? event.data.json() : {}; }
     catch (_) { payload = { body: event.data ? event.data.text() : "มีการแจ้งเตือนใหม่" }; }
-    const title = payload.title || "APES";
+
+    const incomingCall = payload.type === "incoming_call";
+    const title = incomingCall ? "สายเรียกเข้า APES" : (payload.title || "APES");
     const target = new URL(payload.url || payload.target_url || "./index.html", APP_SCOPE);
-    if (target.origin !== APP_SCOPE.origin) target.href = new URL("./index.html", APP_SCOPE).href;
-    await self.registration.showNotification(title, {
-      body: payload.body || "มีความเคลื่อนไหวใหม่ใน APES",
+    if (target.origin !== APP_SCOPE.origin || !target.pathname.startsWith(APP_SCOPE.pathname)) {
+      target.href = new URL("./index.html", APP_SCOPE).href;
+    }
+
+    const options = {
+      body: incomingCall
+        ? (payload.body || "มีสายเรียกเข้าจากสมาชิก APES")
+        : (payload.body || "มีความเคลื่อนไหวใหม่ใน APES"),
       icon: new URL("assets/apes-app-icon.svg", APP_SCOPE).href,
       badge: new URL("assets/apes-favicon.svg", APP_SCOPE).href,
-      tag: payload.tag || (payload.id ? "apes-" + payload.id : "apes-notification"),
-      data: { url: target.href },
-      renotify: false
-    });
+      tag: incomingCall ? "apes-call-" + String(payload.callId || "incoming") :
+        (payload.tag || (payload.id ? "apes-" + payload.id : "apes-notification")),
+      data: { url: target.href, type: incomingCall ? "incoming_call" : "notification" },
+      renotify: false,
+      requireInteraction: incomingCall,
+      vibrate: incomingCall ? [300, 120, 300, 120, 600] : [120]
+    };
+    if (incomingCall) options.actions = [{ action: "open", title: "เปิด APES" }];
+    await self.registration.showNotification(title, options);
   })());
 });
 

@@ -1,0 +1,391 @@
+import { createClient } from "npm:@supabase/supabase-js@2.120.1";
+import webpush from "npm:web-push@4.0.0";
+
+const ALLOWED_ORIGINS = new Set([
+  "https://apesone.com",
+  "https://www.apesone.com",
+  "https://apescom.github.io",
+]);
+
+const corsHeaders = (origin: string | null) => ({
+  "Access-Control-Allow-Origin": origin && ALLOWED_ORIGINS.has(origin) ? origin : "https://apesone.com",
+  "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Max-Age": "86400",
+  "Vary": "Origin",
+});
+
+function json(status: number, body: Record<string, unknown>, origin: string | null) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders(origin), "Content-Type": "application/json; charset=utf-8" },
+  });
+}
+
+function envJson(name: string): Record<string, string> {
+  try {
+    const value = Deno.env.get(name);
+    return value ? JSON.parse(value) : {};
+  } catch {
+    return {};
+  }
+}
+
+function getPublishableKey(): string | null {
+  const keys = envJson("SUPABASE_PUBLISHABLE_KEYS");
+  return keys.default || Deno.env.get("SUPABASE_ANON_KEY") || null;
+}
+
+function getSecretKey(): string | null {
+  const keys = envJson("SUPABASE_SECRET_KEYS");
+  return keys.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || null;
+}
+
+function pushConfigured(): boolean {
+  return !!(
+    Deno.env.get("WEB_PUSH_PUBLIC_KEY") &&
+    Deno.env.get("WEB_PUSH_PRIVATE_KEY") &&
+    Deno.env.get("WEB_PUSH_SUBJECT")
+  );
+}
+
+function configurePush() {
+  const publicKey = Deno.env.get("WEB_PUSH_PUBLIC_KEY");
+  const privateKey = Deno.env.get("WEB_PUSH_PRIVATE_KEY");
+  const subject = Deno.env.get("WEB_PUSH_SUBJECT");
+  if (!publicKey || !privateKey || !subject) {
+    throw new Error("web_push_not_configured");
+  }
+  webpush.setVapidDetails(subject, publicKey, privateKey);
+}
+
+function validUuid(value: unknown): value is string {
+  return typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+function isAllowedPushEndpoint(value: string): boolean {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password || url.port) return false;
+    const host = url.hostname.toLowerCase();
+    return host === "fcm.googleapis.com" ||
+      host.endsWith(".fcm.googleapis.com") ||
+      host === "updates.push.services.mozilla.com" ||
+      host.endsWith(".push.services.mozilla.com") ||
+      host === "web.push.apple.com" ||
+      host.endsWith(".push.apple.com") ||
+      host.endsWith(".notify.windows.com");
+  } catch {
+    return false;
+  }
+}
+
+function validSubscription(value: any): boolean {
+  return !!value &&
+    typeof value.endpoint === "string" &&
+    value.endpoint.length <= 4096 &&
+    isAllowedPushEndpoint(value.endpoint) &&
+    typeof value.keys?.p256dh === "string" &&
+    value.keys.p256dh.length >= 16 &&
+    value.keys.p256dh.length <= 512 &&
+    typeof value.keys?.auth === "string" &&
+    value.keys.auth.length >= 8 &&
+    value.keys.auth.length <= 256;
+}
+
+Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("Origin");
+  if (req.method === "OPTIONS") {
+    if (origin && !ALLOWED_ORIGINS.has(origin)) return new Response("origin_not_allowed", { status: 403 });
+    return new Response("ok", { headers: corsHeaders(origin) });
+  }
+  if (req.method !== "POST") return json(405, { error: "method_not_allowed" }, origin);
+  if (origin && !ALLOWED_ORIGINS.has(origin)) return json(403, { error: "origin_not_allowed" }, origin);
+
+  const authorization = req.headers.get("Authorization") || "";
+  if (!authorization.startsWith("Bearer ")) return json(401, { error: "authentication_required" }, origin);
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const publishableKey = getPublishableKey();
+  const secretKey = getSecretKey();
+  if (!supabaseUrl || !publishableKey || !secretKey) {
+    return json(503, { error: "server_environment_not_configured" }, origin);
+  }
+
+  const userClient = createClient(supabaseUrl, publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: authorization } },
+  });
+  const { data: authData, error: authError } = await userClient.auth.getUser(authorization.slice(7));
+  const user = authData?.user;
+  if (authError || !user) return json(401, { error: "invalid_or_expired_session" }, origin);
+
+  const admin = createClient(supabaseUrl, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body.action !== "string") return json(400, { error: "invalid_request" }, origin);
+
+  try {
+    if (body.action === "config") {
+      if (!pushConfigured()) return json(503, { error: "web_push_not_configured" }, origin);
+      return json(200, { publicKey: Deno.env.get("WEB_PUSH_PUBLIC_KEY") }, origin);
+    }
+
+    if (body.action === "subscribe") {
+      if (!pushConfigured()) return json(503, { error: "web_push_not_configured" }, origin);
+      const sub = body.subscription;
+      if (!validSubscription(sub)) return json(400, { error: "invalid_push_subscription" }, origin);
+
+      const { data: existing, error: lookupError } = await admin
+        .from("apes_push_subscriptions")
+        .select("user_id")
+        .eq("endpoint", sub.endpoint)
+        .maybeSingle();
+      if (lookupError) throw lookupError;
+      if (existing && existing.user_id !== user.id) {
+        return json(409, { error: "push_endpoint_already_registered" }, origin);
+      }
+
+      const subscriptionRecord = {
+        user_id: user.id,
+        endpoint: sub.endpoint,
+        p256dh: sub.keys.p256dh,
+        auth_key: sub.keys.auth,
+        expiration_time: Number.isFinite(sub.expirationTime) ? new Date(sub.expirationTime).toISOString() : null,
+        user_agent: String(body.userAgent || "").slice(0, 256) || null,
+        updated_at: new Date().toISOString(),
+      };
+      if (existing) {
+        const { error } = await admin.from("apes_push_subscriptions").update(subscriptionRecord)
+          .eq("endpoint", sub.endpoint).eq("user_id", user.id);
+        if (error) throw error;
+      } else {
+        const { count, error: countError } = await admin.from("apes_push_subscriptions")
+          .select("id", { count: "exact", head: true }).eq("user_id", user.id);
+        if (countError) throw countError;
+        if ((count || 0) >= 10) return json(429, { error: "device_subscription_limit_reached" }, origin);
+        const { error } = await admin.from("apes_push_subscriptions").insert(subscriptionRecord);
+        if (error?.code === "23505") return json(409, { error: "push_endpoint_already_registered" }, origin);
+        if (error) throw error;
+      }
+      return json(200, { ok: true }, origin);
+    }
+
+    if (body.action === "unsubscribe") {
+      const endpoint = typeof body.endpoint === "string" ? body.endpoint : "";
+      let query = admin.from("apes_push_subscriptions").delete().eq("user_id", user.id);
+      if (endpoint) query = query.eq("endpoint", endpoint);
+      const { error } = await query;
+      if (error) throw error;
+      return json(200, { ok: true }, origin);
+    }
+
+    if (body.action === "start") {
+      const conversationId = body.conversationId;
+      const callId = body.callId;
+      const kind = body.kind === "video" ? "video" : "audio";
+      if (!validUuid(conversationId) || !validUuid(callId)) {
+        return json(400, { error: "invalid_call_reference" }, origin);
+      }
+
+      const { data: conversation, error: conversationError } = await admin
+        .from("apes_conversations")
+        .select("id,conversation_type,request_status")
+        .eq("id", conversationId)
+        .maybeSingle();
+      if (conversationError) throw conversationError;
+      if (!conversation || conversation.conversation_type !== "direct" || conversation.request_status !== "accepted") {
+        return json(403, { error: "accepted_direct_conversation_required" }, origin);
+      }
+
+      const { data: members, error: membersError } = await admin
+        .from("apes_conversation_members")
+        .select("user_id")
+        .eq("conversation_id", conversationId);
+      if (membersError) throw membersError;
+      if (!members || members.length !== 2 || !members.some((member) => member.user_id === user.id)) {
+        return json(403, { error: "conversation_membership_required" }, origin);
+      }
+      const calleeId = members.find((member) => member.user_id !== user.id)?.user_id;
+      if (!calleeId) return json(409, { error: "call_recipient_not_found" }, origin);
+
+      const now = new Date();
+      const rateWindow = new Date(now.getTime() - 60_000).toISOString();
+      const { count: recentCalls, error: rateError } = await admin.from("apes_call_sessions")
+        .select("call_id", { count: "exact", head: true })
+        .eq("caller_id", user.id)
+        .gte("created_at", rateWindow);
+      if (rateError) throw rateError;
+      if ((recentCalls || 0) >= 5) return json(429, { error: "call_rate_limit_reached" }, origin);
+
+      const retentionCutoff = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
+      const { error: cleanupError } = await admin.from("apes_call_sessions").delete()
+        .in("status", ["rejected", "ended", "expired"])
+        .lt("created_at", retentionCutoff);
+      if (cleanupError) throw cleanupError;
+
+      const expiresAt = new Date(now.getTime() + 45_000).toISOString();
+      const { error: expireError } = await admin.from("apes_call_sessions")
+        .update({ status: "expired", finished_at: now.toISOString() })
+        .eq("conversation_id", conversationId)
+        .eq("status", "ringing")
+        .lte("expires_at", now.toISOString());
+      if (expireError) throw expireError;
+      const { error: staleAcceptedError } = await admin.from("apes_call_sessions")
+        .update({ status: "ended", finished_at: now.toISOString() })
+        .eq("conversation_id", conversationId)
+        .eq("status", "accepted")
+        .lte("expires_at", now.toISOString());
+      if (staleAcceptedError) throw staleAcceptedError;
+
+      const { error: insertError } = await admin.from("apes_call_sessions").insert({
+        call_id: callId,
+        conversation_id: conversationId,
+        caller_id: user.id,
+        callee_id: calleeId,
+        call_kind: kind,
+        status: "ringing",
+        created_at: now.toISOString(),
+        expires_at: expiresAt,
+      });
+      if (insertError) {
+        if (insertError.code === "23505") return json(409, { error: "call_already_ringing" }, origin);
+        throw insertError;
+      }
+
+      const { data: subscriptions, error: subscriptionsError } = await admin
+        .from("apes_push_subscriptions")
+        .select("endpoint,p256dh,auth_key")
+        .eq("user_id", calleeId);
+      if (subscriptionsError) throw subscriptionsError;
+
+      let delivered = 0;
+      let stale = 0;
+      if (subscriptions?.length && pushConfigured()) {
+        configurePush();
+        const targetUrl = "messenger.html?conversation=" +
+          encodeURIComponent(conversationId) + "&incomingCall=" + encodeURIComponent(callId);
+        const payload = JSON.stringify({
+          type: "incoming_call",
+          title: "สายเรียกเข้า APES",
+          body: kind === "video" ? "มีสายวิดีโอเรียกเข้าจากสมาชิก APES" : "มีสายเสียงเรียกเข้าจากสมาชิก APES",
+          url: targetUrl,
+          callId,
+          tag: "apes-call-" + callId,
+        });
+        const outcomes = await Promise.allSettled(subscriptions.map(async (subscription) => {
+          await webpush.sendNotification({
+            endpoint: subscription.endpoint,
+            keys: { p256dh: subscription.p256dh, auth: subscription.auth_key },
+          }, payload, { TTL: 45, urgency: "high" });
+        }));
+        const staleEndpoints: string[] = [];
+        outcomes.forEach((outcome, index) => {
+          if (outcome.status === "fulfilled") delivered += 1;
+          else {
+            const statusCode = (outcome.reason as any)?.statusCode;
+            if (statusCode === 404 || statusCode === 410) {
+              stale += 1;
+              staleEndpoints.push(subscriptions[index].endpoint);
+            } else {
+              console.warn("APES Web Push delivery failed:", statusCode || "unknown");
+            }
+          }
+        });
+        if (staleEndpoints.length) {
+          await admin.from("apes_push_subscriptions").delete()
+            .eq("user_id", calleeId).in("endpoint", staleEndpoints);
+        }
+      }
+
+      return json(200, { ok: true, callId, expiresAt, devices: subscriptions?.length || 0, delivered, stale }, origin);
+    }
+
+    if (body.action === "incoming") {
+      const conversationId = body.conversationId;
+      if (!validUuid(conversationId)) return json(400, { error: "invalid_conversation_id" }, origin);
+      const now = new Date().toISOString();
+      const { data: session, error } = await admin.from("apes_call_sessions")
+        .select("call_id,conversation_id,caller_id,callee_id,call_kind,status,expires_at")
+        .eq("conversation_id", conversationId)
+        .eq("callee_id", user.id)
+        .eq("status", "ringing")
+        .gt("expires_at", now)
+        .maybeSingle();
+      if (error) throw error;
+      if (!session) return json(200, { incoming: null }, origin);
+      const { data: caller } = await admin.from("profiles")
+        .select("display_name")
+        .eq("id", session.caller_id)
+        .maybeSingle();
+      return json(200, {
+        incoming: {
+          callId: session.call_id,
+          conversationId: session.conversation_id,
+          from: session.caller_id,
+          kind: session.call_kind,
+          displayName: caller?.display_name || "สมาชิก APES",
+          expiresAt: session.expires_at,
+        },
+      }, origin);
+    }
+
+    if (body.action === "finish") {
+      const callId = body.callId;
+      const event = body.event;
+      if (!validUuid(callId) || !["accept", "reject", "end", "expire"].includes(event)) {
+        return json(400, { error: "invalid_call_finish" }, origin);
+      }
+      const { data: session, error: readError } = await admin.from("apes_call_sessions")
+        .select("call_id,caller_id,callee_id,status,expires_at")
+        .eq("call_id", callId)
+        .maybeSingle();
+      if (readError) throw readError;
+      if (!session || ![session.caller_id, session.callee_id].includes(user.id)) {
+        return json(404, { error: "call_session_not_found" }, origin);
+      }
+      if (session.status === "accepted" && event === "accept") return json(200, { ok: true, status: "accepted" }, origin);
+      if (["rejected", "ended", "expired"].includes(session.status)) {
+        return json(200, { ok: true, status: session.status }, origin);
+      }
+      const now = new Date();
+      if (new Date(session.expires_at).getTime() <= now.getTime() && session.status === "ringing") {
+        await admin.from("apes_call_sessions").update({ status: "expired", finished_at: now.toISOString() })
+          .eq("call_id", callId).eq("status", "ringing");
+        return json(410, { error: "call_expired" }, origin);
+      }
+      if ((event === "accept" || event === "reject") && user.id !== session.callee_id) {
+        return json(403, { error: "only_recipient_can_answer" }, origin);
+      }
+      if (event === "expire" && user.id !== session.caller_id) {
+        return json(403, { error: "only_caller_can_expire" }, origin);
+      }
+      if (event === "end" && ![session.caller_id, session.callee_id].includes(user.id)) {
+        return json(403, { error: "call_participant_required" }, origin);
+      }
+
+      const nextStatus = event === "accept" ? "accepted" :
+        event === "reject" ? "rejected" :
+        event === "expire" ? "expired" : "ended";
+      let update = admin.from("apes_call_sessions").update({
+        status: nextStatus,
+        accepted_at: event === "accept" ? now.toISOString() : undefined,
+        expires_at: event === "accept" ? new Date(now.getTime() + 4 * 60 * 60 * 1000).toISOString() : undefined,
+        finished_at: event === "accept" ? null : now.toISOString(),
+      }).eq("call_id", callId).eq("status", session.status);
+      if (session.status === "ringing") update = update.gt("expires_at", now.toISOString());
+      const { data: updated, error: updateError } = await update.select("status").maybeSingle();
+      if (updateError) throw updateError;
+      if (!updated) return json(409, { error: "call_state_changed" }, origin);
+      return json(200, { ok: true, status: updated.status }, origin);
+    }
+
+    return json(400, { error: "unknown_action" }, origin);
+  } catch (error) {
+    console.error("apes-call-push:", error);
+    return json(500, { error: "call_push_internal_error" }, origin);
+  }
+});
