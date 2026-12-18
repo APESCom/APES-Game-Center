@@ -105,6 +105,36 @@
     }
   }
 
+  async function syncButtonState() {
+    const control = button();
+    if (!control) return false;
+    control.disabled = true;
+    try {
+      const enabled = await isEnabled();
+      if (enabled) {
+        control.textContent = "✓ เปิดรับสายเบื้องหลังแล้ว";
+        control.setAttribute("aria-pressed", "true");
+        control.title = "อุปกรณ์นี้สมัครรับสายเบื้องหลังแล้ว";
+      } else if ("Notification" in window && Notification.permission === "denied") {
+        control.textContent = "🔔 เปิดสิทธิ์แจ้งเตือนใน Chrome";
+        control.setAttribute("aria-pressed", "false");
+        control.title = "อนุญาตการแจ้งเตือนสำหรับ apesone.com ในการตั้งค่า Chrome";
+      } else {
+        control.textContent = "🔔 อนุญาตรับสายแม้ไม่ได้เปิด APES";
+        control.setAttribute("aria-pressed", "false");
+        control.title = "เปิดการรับสายเบื้องหลังบนอุปกรณ์นี้";
+      }
+      return enabled;
+    } catch (error) {
+      console.warn("APES push status check:", error);
+      control.textContent = "🔔 ตรวจสอบสถานะรับสายอีกครั้ง";
+      control.setAttribute("aria-pressed", "false");
+      return false;
+    } finally {
+      control.disabled = false;
+    }
+  }
+
   async function toggleNotifications() {
     if (busy) return { enabled: await isEnabled(), busy: true };
     busy = true;
@@ -113,9 +143,12 @@
     try {
       const enabled = await isEnabled();
       const result = enabled ? await disable() : await enable();
-      if (control) control.textContent = result.enabled
-        ? "✓ เปิดรับสายเข้าแม้ไม่ได้เปิด APES"
-        : "🔔 อนุญาตรับสายแม้ไม่ได้เปิด APES";
+      if (control) {
+        control.textContent = result.enabled
+          ? "✓ เปิดรับสายเบื้องหลังแล้ว"
+          : "🔔 อนุญาตรับสายแม้ไม่ได้เปิด APES";
+        control.setAttribute("aria-pressed", String(result.enabled));
+      }
       return result;
     } catch (error) {
       if (control) control.textContent = "🔔 ตั้งค่ารับสายไม่สำเร็จ — แตะเพื่อลองอีกครั้ง";
@@ -151,5 +184,5 @@
     }
   }
 
-  window.apesCallPush = { enable, disable, isEnabled, toggleNotifications, start, incoming, finish };
+  window.apesCallPush = { enable, disable, isEnabled, syncButtonState, toggleNotifications, start, incoming, finish };
 })();
