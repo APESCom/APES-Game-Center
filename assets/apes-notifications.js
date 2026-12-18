@@ -58,7 +58,7 @@
     </header>
     <div class="apes-notification-tools">
       <button type="button" class="apes-notification-markall">อ่านทั้งหมดแล้ว</button>
-      <button type="button" class="apes-notification-permission">🔔 อนุญาตแจ้งเตือนบนเบราว์เซอร์</button>
+      <button type="button" class="apes-notification-permission">🔔 อนุญาตรับสายแม้ไม่ได้เปิด APES</button>
       <button type="button" class="apes-notification-sound">🔇 เปิดเสียงแจ้งเตือน</button>
     </div>
     <div class="apes-notification-list" aria-live="polite"><div class="apes-notification-empty">กำลังโหลด...</div></div>`;
@@ -205,34 +205,11 @@
   });
   panel.querySelector(".apes-notification-permission").addEventListener("click", async event => {
     const control = event.currentTarget;
-    if (!("Notification" in window)) {
-      control.textContent = "อุปกรณ์นี้ไม่รองรับการแจ้งเตือน";
-      control.disabled = true;
+    if (window.apesCallPush?.toggleNotifications) {
+      await window.apesCallPush.toggleNotifications().catch(() => {});
       return;
     }
-    const onIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-    if (onIOS && !standalone) {
-      control.textContent = "iPhone: เพิ่ม APES ลงหน้าจอโฮมก่อน";
-      return;
-    }
-    if (Notification.permission === "granted") {
-      control.textContent = "✓ อนุญาตแจ้งเตือนแล้ว";
-      return;
-    }
-    if (Notification.permission === "denied") {
-      control.textContent = "ถูกปิดไว้ในการตั้งค่าเบราว์เซอร์";
-      return;
-    }
-    try {
-      const result = await Notification.requestPermission();
-      control.textContent = result === "granted" ? "✓ อนุญาตแจ้งเตือนแล้ว" : "ยังไม่ได้อนุญาต";
-      if (result === "granted" && "serviceWorker" in navigator) await navigator.serviceWorker.ready;
-    } catch (error) {
-      console.warn("APES notification permission:", error);
-      control.textContent = "ขออนุญาตไม่สำเร็จ กรุณาลองใหม่";
-    }
+    control.textContent = "ระบบรับสายเบื้องหลังยังโหลดไม่ครบ กรุณารีเฟรชหน้า";
   });
   document.addEventListener("click", event => {
     if (open && !panel.contains(event.target) && !button.contains(event.target)) close();
