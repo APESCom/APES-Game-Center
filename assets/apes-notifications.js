@@ -24,6 +24,78 @@
     soundButton.textContent = soundEnabled ? "🔊 ปิดเสียงแจ้งเตือน" : "🔇 เปิดเสียงแจ้งเตือน";
     soundButton.setAttribute("aria-pressed", String(soundEnabled));
   }
+  const PUSH_ONBOARDING_SNOOZE_KEY = "apesCallPushOnboardingSnoozeUntil";
+  let pushOnboarding = null;
+
+  function createPushOnboarding() {
+    if (pushOnboarding || !document.body) return;
+    const card = document.createElement("aside");
+    card.className = "apes-push-onboarding";
+    card.setAttribute("role", "region");
+    card.setAttribute("aria-label", "ตั้งค่าการรับสายเบื้องหลัง");
+
+    const copy = document.createElement("div");
+    copy.className = "apes-push-onboarding-copy";
+    const title = document.createElement("b");
+    title.textContent = "ไม่พลาดสายจากเพื่อนใน APES";
+    const detail = document.createElement("span");
+    detail.textContent = "เปิดรับการแจ้งเตือนสายเข้าไว้ครั้งเดียว เพื่อให้ Chrome แจ้งเตือนเมื่อคุณไม่ได้เปิดหน้า APES";
+    copy.append(title, detail);
+
+    const actions = document.createElement("div");
+    actions.className = "apes-push-onboarding-actions";
+    const enable = document.createElement("button");
+    enable.type = "button";
+    enable.className = "apes-push-onboarding-enable";
+    enable.textContent = "เปิดรับสาย";
+    const later = document.createElement("button");
+    later.type = "button";
+    later.className = "apes-push-onboarding-later";
+    later.textContent = "ไว้ภายหลัง";
+    actions.append(enable, later);
+    card.append(copy, actions);
+    document.body.append(card);
+    pushOnboarding = card;
+
+    later.addEventListener("click", () => {
+      try { localStorage.setItem(PUSH_ONBOARDING_SNOOZE_KEY, String(Date.now() + 7 * 24 * 60 * 60 * 1000)); } catch (_) {}
+      card.remove();
+      pushOnboarding = null;
+    });
+
+    enable.addEventListener("click", async () => {
+      enable.disabled = true;
+      enable.textContent = "กำลังตั้งค่า...";
+      try {
+        if (!window.apesCallPush?.enable) throw new Error("ระบบรับสายยังโหลดไม่ครบ กรุณารีเฟรชหน้า");
+        await window.apesCallPush.enable();
+        await window.apesCallPush.syncButtonState?.();
+        card.remove();
+        pushOnboarding = null;
+        try { localStorage.removeItem(PUSH_ONBOARDING_SNOOZE_KEY); } catch (_) {}
+        toast({ notification_type: "message", title: "เปิดรับสายเบื้องหลังแล้ว", body: "อุปกรณ์นี้พร้อมรับการแจ้งเตือนสายเข้าเมื่อไม่ได้เปิด APES" });
+      } catch (error) {
+        detail.textContent = error?.message || "ตั้งค่าไม่สำเร็จ กรุณาลองอีกครั้ง";
+        if ("Notification" in window && Notification.permission === "denied") {
+          detail.textContent = "Chrome ปิดสิทธิ์แจ้งเตือนอยู่ ให้เปิดสิทธิ์ของ apesone.com ในการตั้งค่าเว็บไซต์ของ Chrome ก่อน";
+        }
+        enable.textContent = "ลองอีกครั้ง";
+        enable.disabled = false;
+      }
+    });
+  }
+
+  async function maybeShowPushOnboarding() {
+    if (!user || !window.apesCallPush || !("Notification" in window) ||
+        !("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    if (Notification.permission === "granted" && await window.apesCallPush.isEnabled()) return;
+    try {
+      const snoozeUntil = Number(localStorage.getItem(PUSH_ONBOARDING_SNOOZE_KEY) || 0);
+      if (snoozeUntil > Date.now()) return;
+    } catch (_) {}
+    createPushOnboarding();
+  }
+
   function playNotificationSound() {
     if (!soundEnabled) return;
     try {
@@ -210,11 +282,15 @@
   });
   panel.querySelector(".apes-notification-permission").addEventListener("click", async event => {
     const control = event.currentTarget;
-    if (window.apesCallPush?.toggleNotifications) {
-      await window.apesCallPush.toggleNotifications().catch(() => {});
+    if (!window.apesCallPush?.toggleNotifications) {
+      control.textContent = "ระบบรับสายเบื้องหลังยังโหลดไม่ครบ กรุณารีเฟรชหน้า";
       return;
     }
-    control.textContent = "ระบบรับสายเบื้องหลังยังโหลดไม่ครบ กรุณารีเฟรชหน้า";
+    if (await window.apesCallPush.isEnabled()) {
+      if (!window.confirm("ต้องการปิดการรับสายเบื้องหลังบนอุปกรณ์นี้หรือไม่?")) return;
+    }
+    await window.apesCallPush.toggleNotifications().catch(() => {});
+    await window.apesCallPush.syncButtonState?.();
   });
   document.addEventListener("click", event => {
     if (open && !panel.contains(event.target) && !button.contains(event.target)) close();
@@ -231,6 +307,7 @@
   db.auth.getUser().then(async ({ data, error }) => {
     if (error || !data.user) return;
     user = data.user;
+    await maybeShowPushOnboarding();
     await refresh();
     channel = db.channel("apes-notifications-" + user.id)
       .on("postgres_changes", {
