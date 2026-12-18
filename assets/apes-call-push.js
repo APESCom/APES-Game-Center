@@ -32,9 +32,32 @@
   }
 
   function decodeKey(value) {
-    const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
-    const raw = atob(base64 + "=".repeat((4 - base64.length % 4) % 4));
-    return Uint8Array.from(raw, character => character.charCodeAt(0));
+    if (typeof value !== "string") {
+      throw new Error("เซิร์ฟเวอร์ไม่ได้ส่ง VAPID public key มา กรุณาตรวจ WEB_PUSH_PUBLIC_KEY");
+    }
+
+    const encoded = value.trim();
+    const unpadded = encoded.replace(/=+$/, "");
+    if (!/^[A-Za-z0-9_-]+$/.test(unpadded) || unpadded.length !== 87) {
+      throw new Error(
+        "WEB_PUSH_PUBLIC_KEY ไม่ถูกต้อง: ได้รับ " + unpadded.length +
+        " ตัวอักษร แต่ต้องเป็น VAPID publicKey 87 ตัว กรุณาคัดลอก publicKey ให้ครบ ไม่ใช่ privateKey"
+      );
+    }
+
+    const base64 = unpadded.replace(/-/g, "+").replace(/_/g, "/");
+    let raw;
+    try {
+      raw = atob(base64 + "=".repeat((4 - base64.length % 4) % 4));
+    } catch {
+      throw new Error("WEB_PUSH_PUBLIC_KEY ไม่ใช่ Base64URL ที่ถูกต้อง กรุณาตรวจค่า Secret ใน Supabase");
+    }
+
+    const key = Uint8Array.from(raw, character => character.charCodeAt(0));
+    if (key.length !== 65 || key[0] !== 0x04) {
+      throw new Error("VAPID publicKey ต้องถอดรหัสได้ 65 ไบต์และขึ้นต้นด้วย 04 กรุณาสร้างและบันทึกคู่คีย์ใหม่ให้ถูกต้อง");
+    }
+    return key;
   }
 
   async function currentSubscription() {
