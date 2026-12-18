@@ -20,6 +20,30 @@
   let soundEnabled = false, audioContext = null;
   try { soundEnabled = localStorage.getItem("apesNotificationSound") === "on"; } catch (_) {}
   let soundButton = null;
+  let callPushLoadPromise = null;
+
+  function ensureCallPushReady() {
+    if (window.apesCallPush?.toggleNotifications) return Promise.resolve();
+
+    if (!callPushLoadPromise) {
+      callPushLoadPromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = new URL("assets/apes-call-push.js?v=3", document.baseURI).href;
+        script.async = true;
+        script.onload = () => {
+          if (window.apesCallPush?.toggleNotifications) resolve();
+          else reject(new Error("ไฟล์ระบบรับสายโหลดแล้ว แต่เริ่มต้นไม่สำเร็จ กรุณารีเฟรชหน้า"));
+        };
+        script.onerror = () => reject(new Error("โหลดไฟล์ระบบรับสายไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง"));
+        document.head.appendChild(script);
+      }).catch(error => {
+        callPushLoadPromise = null;
+        throw error;
+      });
+    }
+
+    return callPushLoadPromise;
+  }
   function updateSoundButton() {
     soundButton.textContent = soundEnabled ? "🔊 ปิดเสียงแจ้งเตือน" : "🔇 เปิดเสียงแจ้งเตือน";
     soundButton.setAttribute("aria-pressed", String(soundEnabled));
@@ -205,11 +229,20 @@
   });
   panel.querySelector(".apes-notification-permission").addEventListener("click", async event => {
     const control = event.currentTarget;
-    if (window.apesCallPush?.toggleNotifications) {
+    control.disabled = true;
+    try {
+      if (!window.apesCallPush?.toggleNotifications) {
+        control.textContent = "กำลังโหลดระบบรับสาย...";
+        await ensureCallPushReady();
+      }
       await window.apesCallPush.toggleNotifications().catch(() => {});
-      return;
+    } catch (error) {
+      console.error("APES background call loader:", error);
+      control.textContent = "โหลดระบบรับสายไม่สำเร็จ — แตะเพื่อลองอีกครั้ง";
+      alert(error.message || "โหลดระบบรับสายไม่สำเร็จ กรุณารีเฟรชหน้า");
+    } finally {
+      control.disabled = false;
     }
-    control.textContent = "ระบบรับสายเบื้องหลังยังโหลดไม่ครบ กรุณารีเฟรชหน้า";
   });
   document.addEventListener("click", event => {
     if (open && !panel.contains(event.target) && !button.contains(event.target)) close();
