@@ -528,17 +528,24 @@ async function sendSticker(itemId){
  finally{button.disabled=false}
 }
 async function renderStickerMessage(itemId,bubble,replyNode){
+ const reply=replyNode?[replyNode]:[];
  if(String(itemId).startsWith("apes-free-001-")){
   const sticker=window.apesStickers?.parse("[[APES_STICKER:"+itemId+"]]");
-  const rendered=window.apesStickers?.render(sticker);
-  if(rendered){rendered.classList.add("apes-sticker-message-image-wrap");bubble.replaceChildren(...(replyNode?[replyNode]:[]),rendered);return}
-  bubble.replaceChildren(...(replyNode?[replyNode]:[]),document.createTextNode("ไม่สามารถแสดงสติกเกอร์ APES นี้ได้"));return;
+  if(!sticker||!window.apesStickers?.image){bubble.replaceChildren(...reply,document.createTextNode("ไม่สามารถแสดงสติกเกอร์ APES นี้ได้"));return}
+  try{
+   const src=await window.apesStickers.image(sticker);
+   const img=document.createElement("img");img.className="apes-sticker-message-image";img.src=src;img.alt=sticker.label||"สติกเกอร์ APES";img.loading="lazy";img.decoding="async";
+   bubble.replaceChildren(...reply,img);return;
+  }catch(error){
+   console.warn("Could not render APES message sticker:",error);
+   bubble.replaceChildren(...reply,document.createTextNode("ไม่สามารถแสดงสติกเกอร์ APES นี้ได้"));return;
+  }
  }
  const {data:item,error}=await db.from("sticker_pack_items").select("preview_path,sticker_name,pack_id").eq("id",itemId).maybeSingle();
- if(error||!item?.preview_path){bubble.replaceChildren(...(replyNode?[replyNode]:[]),document.createTextNode("ไม่สามารถแสดงสติกเกอร์นี้ได้"));return}
- const {data:pack}=await db.from("sticker_packs").select("title,status").eq("id",item.pack_id).maybeSingle();if(!pack||pack.status!=="approved"){bubble.replaceChildren(...(replyNode?[replyNode]:[]),document.createTextNode("สติกเกอร์นี้ไม่พร้อมใช้งาน"));return}
- const {data:u,error:e}=await db.storage.from("apes-sticker-previews").createSignedUrl(item.preview_path,3600);if(e||!u?.signedUrl){bubble.replaceChildren(...(replyNode?[replyNode]:[]),document.createTextNode("โหลดสติกเกอร์ไม่สำเร็จ"));return}
- const img=document.createElement("img");img.className="apes-sticker-message-image";img.src=u.signedUrl;img.alt=item.sticker_name||pack.title;img.loading="lazy";bubble.replaceChildren(...(replyNode?[replyNode]:[]),img);
+ if(error||!item?.preview_path){bubble.replaceChildren(...reply,document.createTextNode("ไม่สามารถแสดงสติกเกอร์นี้ได้"));return}
+ const {data:pack}=await db.from("sticker_packs").select("title,status").eq("id",item.pack_id).maybeSingle();if(!pack||pack.status!=="approved"){bubble.replaceChildren(...reply,document.createTextNode("สติกเกอร์นี้ไม่พร้อมใช้งาน"));return}
+ const {data:u,error:e}=await db.storage.from("apes-sticker-previews").createSignedUrl(item.preview_path,3600);if(e||!u?.signedUrl){bubble.replaceChildren(...reply,document.createTextNode("โหลดสติกเกอร์ไม่สำเร็จ"));return}
+ const img=document.createElement("img");img.className="apes-sticker-message-image";img.src=u.signedUrl;img.alt=item.sticker_name||pack.title;img.loading="lazy";img.decoding="async";bubble.replaceChildren(...reply,img);
 }
 
 function setReply(id){const m=state.messages.find(x=>x.id===id);if(!m||m.deleted_at)return;state.replyTo=m;$("replyPreview").hidden=false;$("replyPreviewText").textContent="ตอบกลับ: "+messagePreviewText(m).slice(0,140);$("messageInput").focus()}
