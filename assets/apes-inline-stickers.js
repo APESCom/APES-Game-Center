@@ -64,7 +64,7 @@
         const market=await ownedMarketItems(client),entries=[...STICKERS,...market];grid.replaceChildren();
         for(const item of entries){
           const src=await previewFor(item,client),option=make("button","community-sticker-option");option.type="button";option.title=item.label;
-          const img=make("img");img.src=src;img.alt=item.label;img.loading="lazy";img.style.cssText="width:100%;height:58px;object-fit:contain";
+          const img=make("img");img.src=src;img.alt=item.label;img.loading="lazy";img.style.cssText="display:block;width:100%;height:68px;object-fit:contain";
           option.append(img,make("small","",item.label));if(item.kind==="market")option.dataset.packTitle=item.packTitle;
           option.addEventListener("click",()=>{selected={...item,src};grid.querySelectorAll(".is-selected").forEach(n=>n.classList.remove("is-selected"));option.classList.add("is-selected");selectedPreview.replaceChildren();const preview=make("img");preview.src=src;preview.alt=item.label;preview.style.cssText="width:64px;height:56px;object-fit:contain";selectedPreview.append(preview,make("span","",item.label));send.disabled=false});
           grid.append(option);
@@ -87,7 +87,7 @@
   function render(sticker){
     if(!sticker)return null;
     const item=get(sticker.value)||sticker,view=make("div","community-comment-sticker apes-official-comment-sticker");
-    const art=make("span","community-comment-sticker-art"),img=make("img");img.alt=item.label||"สติกเกอร์ APES";img.loading="lazy";img.decoding="async";img.style.cssText="display:block;width:min(180px,42vw);height:auto;object-fit:contain";art.append(img);view.append(art,make("small","",item.label||"สติกเกอร์"));
+    const art=make("span","community-comment-sticker-art"),img=make("img");img.alt=item.label||"สติกเกอร์ APES";img.loading="lazy";img.decoding="async";art.style.cssText="display:block;width:min(210px,58vw);max-width:100%";img.style.cssText="display:block;width:100%;height:auto;max-width:100%;max-height:none;object-fit:contain";art.append(img);view.append(art,make("small","",item.label||"สติกเกอร์"));
     if(item.kind==="official"||get(item.value))stickerImage(item).then(src=>{if(img.isConnected)img.src=src}).catch(()=>{});
     else (async()=>{const client=window.apesSupabaseClient;if(!client)return;const {data:entry,error}=await client.from("sticker_pack_items").select("preview_path,sticker_name,pack_id").eq("id",item.value).maybeSingle();if(error||!entry?.preview_path)return;const {data:pack}=await client.from("sticker_packs").select("title,status").eq("id",entry.pack_id).maybeSingle();if(!pack||pack.status!=="approved")return;const {data:url}=await client.storage.from("apes-sticker-previews").createSignedUrl(entry.preview_path,3600);if(url?.signedUrl&&img.isConnected){img.src=url.signedUrl;img.alt=entry.sticker_name||pack.title}})();
     return view;
