@@ -92,6 +92,6 @@
     else (async()=>{const client=window.apesSupabaseClient;if(!client)return;const {data:entry,error}=await client.from("sticker_pack_items").select("preview_path,sticker_name,pack_id").eq("id",item.value).maybeSingle();if(error||!entry?.preview_path)return;const {data:pack}=await client.from("sticker_packs").select("title,status").eq("id",entry.pack_id).maybeSingle();if(!pack||pack.status!=="approved")return;const {data:url}=await client.storage.from("apes-sticker-previews").createSignedUrl(entry.preview_path,3600);if(url?.signedUrl&&img.isConnected){img.src=url.signedUrl;img.alt=entry.sticker_name||pack.title}})();
     return view;
   }
-  window.apesStickers=Object.freeze({createPicker,parse,get,render,list:()=>STICKERS.map(x=>({...x})),stickerBody:item=>"[[APES_STICKER:"+item.value+"]]"});
+  window.apesStickers=Object.freeze({createPicker,parse,get,render,image:stickerImage,list:()=>STICKERS.map(x=>({...x})),stickerBody:item=>"[[APES_STICKER:"+item.value+"]]"});
   window.addEventListener("pagehide",()=>{if(atlasPromise)atlasPromise.then(({url})=>URL.revokeObjectURL(url)).catch(()=>{})},{once:true});
 })();
