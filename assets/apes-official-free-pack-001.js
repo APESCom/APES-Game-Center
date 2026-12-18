@@ -28,6 +28,7 @@
   };
 
   let atlasPromise = null;
+  let atlasObjectUrl = null;
   const objectUrls = new Set();
   const $ = id => document.getElementById(id);
 
@@ -47,7 +48,7 @@
       }
       const blob = new Blob([bytes], { type: "image/avif" });
       const url = URL.createObjectURL(blob);
-      objectUrls.add(url);
+      atlasObjectUrl = url;
       const image = new Image();
       await new Promise((resolve, reject) => {
         image.onload = resolve;
@@ -111,7 +112,7 @@
     dialog.addEventListener("close", () => {
       objectUrls.forEach(url => URL.revokeObjectURL(url));
       objectUrls.clear();
-      atlasPromise = null;
+      // Keep the atlas object URL alive: the storefront card uses it after the dialog closes.
       dialog.remove();
     });
     dialog.showModal();
@@ -209,6 +210,12 @@
     if (!card) card = buildCard();
     if (card.parentElement !== grid) grid.prepend(card);
   }
+
+  window.addEventListener("pagehide", () => {
+    if (atlasObjectUrl) URL.revokeObjectURL(atlasObjectUrl);
+    objectUrls.forEach(url => URL.revokeObjectURL(url));
+    objectUrls.clear();
+  }, { once: true });
 
   function init() {
     const grid = $("stickerPackGrid");
