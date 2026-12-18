@@ -13,7 +13,7 @@
     "assets/apes-sticker-free-001/atlas-06b.b64",
     "assets/apes-sticker-free-001/atlas-07.b64"
   ],
-  "published_asset_format": "AVIF RGBA atlas split into 8 Base64 text parts for transport. The storefront reconstructs the 900x780 atlas in-browser and crops each sticker into a transparent PNG at 300x260 px.",
+  "published_asset_format": "AVIF RGBA atlas split into 9 Base64 text parts for transport. The storefront reconstructs the 900x780 atlas in-browser and crops each sticker into a transparent PNG at 300x260 px.",
   "items": [
     {"order":1,"name":"สุขสันต์วันเกิด","slug":"happy-birthday","file":"01-happy-birthday.png","download_filename":"01-happy-birthday.png","width":300,"height":260,"format":"PNG","background":"transparent"},
     {"order":2,"name":"สุดยอด","slug":"awesome","file":"02-awesome.png","download_filename":"02-awesome.png","width":300,"height":260,"format":"PNG","background":"transparent"},
