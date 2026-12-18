@@ -11,9 +11,9 @@
 
 Existing foreground Realtime/WebRTC signaling is retained. If the push service is not configured or unavailable, the existing foreground call path continues; background delivery will not work until the server setup below is completed.
 
-## Required production setup
+## Production setup status
 
-This PR contains source code only. It does not apply the migration, deploy the Edge Function, set secrets, or publish the website.
+The database migration `apes_messenger_background_call_push` is applied, the Edge Function `apes-call-push` is deployed and ACTIVE with JWT verification enabled, and the website source is merged into `main`. The remaining required setup for background delivery is configuring the VAPID secrets below. The deployed Edge Function intentionally returns `web_push_not_configured` until all three secrets are present.
 
 1. Generate a VAPID key pair on a trusted workstation with Deno installed:
 
@@ -31,13 +31,9 @@ This PR contains source code only. It does not apply the migration, deploy the E
 
    Supabase automatically injects its publishable/secret API key sets into Edge Functions. The function reads the secret server-side; no service-role key is shipped to the browser.
 
-3. Apply the migration through the approved release process:
+3. Save all three secrets, then reload Messenger and enable “อนุญาตรับสายแม้ไม่ได้เปิด APES” in the notification panel on every device that should receive calls. Do not rerun the migration or redeploy the function; those production steps are already complete.
 
-   supabase/migrations/20261218104500_apes_messenger_background_call_push.sql
-
-4. Deploy the Edge Function apes-call-push with JWT verification enabled.
-
-5. Publish the website files in this PR. Only after steps 2–4 and the website update are complete can real background delivery be tested.
+4. Test the account-wide Realtime incoming-call listener with two signed-in devices, including while the recipient is viewing a different conversation. Then test Web Push after enabling subscriptions.
 
 ## Device setup and platform limits
 
@@ -45,11 +41,10 @@ This PR contains source code only. It does not apply the migration, deploy the E
 - iPhone/iPad: Web Push requires iOS/iPadOS 16.4 or later and APES added to the Home Screen and launched from its Home Screen icon. A normal Safari tab does not receive the same background Web Push capability.
 - The notification wakes the app and opens the conversation. The user must tap “รับสาย” while the app is open; Web Push does not keep a web page's WebRTC audio session alive in the background and does not bypass microphone/camera permission.
 
-## Verification still required before calling this production-ready
+## Verification still required
 
-- Run the migration and deploy the Edge Function in the target Supabase environment.
-- Verify the Deno/Edge Runtime bundle and the pinned web-push@4.0.0 dependency with the target project.
-- Test push registration, renewal/revocation, valid and invalid conversation members, expiry, duplicate calls, multi-device delivery, and stale endpoint cleanup.
+- Configure and verify the VAPID secrets and successful device subscriptions.
+ - Test push registration, renewal/revocation, valid and invalid conversation members, expiry, duplicate calls, multi-device delivery, and stale endpoint cleanup.
 - Test real Android Chrome and iPhone Home Screen installs with foreground, background, screen locked, offline, denied permission, and expired-call scenarios.
 - Verify that existing foreground audio/video calls still connect. STUN is currently configured; TURN remains a separate network-reliability improvement.
 
