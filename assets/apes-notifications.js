@@ -186,7 +186,12 @@
     open = !open;
     panel.hidden = !open;
     button.setAttribute("aria-expanded", String(open));
-    if (open) await refresh();
+    if (open) {
+      if (window.apesCallPush?.syncButtonState) {
+        await window.apesCallPush.syncButtonState();
+      }
+      await refresh();
+    }
   });
   updateSoundButton();
   soundButton.addEventListener("click", () => {
