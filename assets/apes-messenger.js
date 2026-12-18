@@ -523,6 +523,7 @@ async function sendSticker(itemId){
   const {data,error}=await db.from("apes_messages").insert(payload).select().single();if(error)throw error;
   closeComposerPopups();clearReply();if(data&&!state.messages.some(m=>m.id===data.id)){state.messages.push(data);renderMessages()}
   await markRead(state.selected.id);await loadConversations();renderMessageRequests();
+  if(state.selected.request_status==="pending"){state.requesterHasSent=true;$("messageInput").disabled=true;$("sendMessageButton").disabled=true;$("attachmentButton").disabled=true;$("messageInput").placeholder="ส่งคำขอแล้ว รอผู้รับตอบรับ";}
  }catch(error){showError(error,"ส่งสติกเกอร์ไม่สำเร็จ")}
  finally{button.disabled=false}
 }
