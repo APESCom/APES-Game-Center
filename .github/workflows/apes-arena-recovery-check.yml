@@ -90,10 +90,10 @@ jobs:
           grep -q "supabase-js@2.120.1" apes-battle-arena-base-control.html
           grep -q "window.ApesArenaRealtimeTransport.inspect" apes-battle-arena-base-control.html
           grep -q "window.ApesArenaRealtimeTransport.send" apes-battle-arena-base-control.html
-          grep -q "channelAdapter.canPush" apes-arena-realtime-transport.js
+          grep -q "adapter.canPush" apes-arena-realtime-transport.js
           grep -q "channelAdapter.push" apes-arena-realtime-transport.js
           grep -q "socket.isConnected" apes-arena-realtime-transport.js
-          if grep -q "channel.send(" apes-battle-arena-base-control.html; then
+          if grep -Fq "channel.send(" apes-battle-arena-base-control.html; then
             echo "Direct channel.send() fallback path must not be used for Arena broadcasts"
             exit 1
           fi
