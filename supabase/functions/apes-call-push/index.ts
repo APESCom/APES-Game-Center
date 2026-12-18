@@ -212,6 +212,25 @@ Deno.serve(async (req: Request) => {
       const calleeId = members.find((member) => member.user_id !== user.id)?.user_id;
       if (!calleeId) return json(409, { error: "call_recipient_not_found" }, origin);
 
+      const activeWindow = new Date().toISOString();
+      const { data: callerActive, error: callerActiveError } = await admin.from("apes_call_sessions")
+        .select("call_id")
+        .or("caller_id.eq." + user.id + ",callee_id.eq." + user.id)
+        .in("status", ["ringing", "accepted"])
+        .gt("expires_at", activeWindow)
+        .limit(1);
+      if (callerActiveError) throw callerActiveError;
+      const { data: calleeActive, error: calleeActiveError } = await admin.from("apes_call_sessions")
+        .select("call_id")
+        .or("caller_id.eq." + calleeId + ",callee_id.eq." + calleeId)
+        .in("status", ["ringing", "accepted"])
+        .gt("expires_at", activeWindow)
+        .limit(1);
+      if (calleeActiveError) throw calleeActiveError;
+      if (callerActive?.length || calleeActive?.length) {
+        return json(409, { error: "caller_or_recipient_busy" }, origin);
+      }
+
       const now = new Date();
       const rateWindow = new Date(now.getTime() - 60_000).toISOString();
       const { count: recentCalls, error: rateError } = await admin.from("apes_call_sessions")
