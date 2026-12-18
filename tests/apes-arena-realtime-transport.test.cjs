@@ -1,7 +1,11 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const transport = require('../apes-arena-realtime-transport.js');
+
+const arenaHtml = fs.readFileSync(path.join(__dirname, '..', 'apes-battle-arena-base-control.html'), 'utf8');
 
 function makeChannel(options = {}) {
   const callbacks = {};
@@ -72,4 +76,17 @@ test('returns server rejection and timeout distinctly', async () => {
   const timeout=transport.send(t.channel,'input',{sequence:8});
   t.callbacks.timeout();
   assert.equal((await timeout).status,'timed out');
+});
+
+test('host snapshots remain rate-limited while an ACK is in flight', () => {
+  const start = arenaHtml.indexOf('function arenaSendSnapshot(');
+  const end = arenaHtml.indexOf('function arenaPersistSnapshot(', start);
+  assert.ok(start >= 0 && end > start, 'snapshot sender must exist');
+  const sender = arenaHtml.slice(start, end);
+  const throttle = sender.indexOf('if(!force&&now-session.lastSnapshotAt<100)return;');
+  const inFlight = sender.indexOf('if(session.snapshotSendInFlight){session.snapshotSendPending=true;return;}');
+  assert.ok(throttle >= 0 && inFlight > throttle, '100ms throttle must run before marking an in-flight snapshot pending');
+  assert.match(sender, /arenaSendSnapshot\(performance\.now\(\),false\)/);
+  assert.doesNotMatch(sender, /arenaSendSnapshot\(performance\.now\(\),true\)/);
+  assert.match(arenaHtml, /ApesArenaRealtimeTransport\.send\(channel,event,payload,3000\)/);
 });
