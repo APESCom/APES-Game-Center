@@ -27,7 +27,7 @@ This PR contains source code only. It does not apply the migration, deploy the E
 
    - WEB_PUSH_PUBLIC_KEY — the generated publicKey
    - WEB_PUSH_PRIVATE_KEY — the generated privateKey
-   - WEB_PUSH_SUBJECT — mailto:support@apesone.com
+   - WEB_PUSH_SUBJECT — https://apesone.com
 
    Supabase automatically injects its publishable/secret API key sets into Edge Functions. The function reads the secret server-side; no service-role key is shipped to the browser.
 
