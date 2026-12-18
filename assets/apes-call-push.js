@@ -98,9 +98,13 @@
 
   async function isEnabled() {
     try {
+      if (!("Notification" in window) || Notification.permission !== "granted") return false;
       const { subscription } = await currentSubscription();
-      return !!subscription && Notification.permission === "granted";
-    } catch {
+      if (!subscription) return false;
+      const status = await invoke({ action: "status", endpoint: subscription.endpoint });
+      return status?.enabled === true;
+    } catch (error) {
+      console.warn("APES push registration status:", error);
       return false;
     }
   }
