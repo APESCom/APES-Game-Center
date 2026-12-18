@@ -37,6 +37,19 @@
     return Uint8Array.from(raw, character => character.charCodeAt(0));
   }
 
+  function matchesApplicationServerKey(subscription, publicKey) {
+    try {
+      const current = subscription?.options?.applicationServerKey;
+      if (!current) return false;
+      const actual = new Uint8Array(current);
+      const expected = decodeKey(publicKey);
+      return actual.length === expected.length &&
+        actual.every((byte, index) => byte === expected[index]);
+    } catch (_) {
+      return false;
+    }
+  }
+
   async function currentSubscription() {
     const registration = await serviceWorker();
     return { registration, subscription: await registration.pushManager.getSubscription() };
@@ -64,6 +77,16 @@
     if (!config?.publicKey) throw new Error("เซิร์ฟเวอร์ยังไม่ได้ตั้งค่า VAPID Web Push");
 
     let subscription = await registration.pushManager.getSubscription();
+    // A subscription is cryptographically bound to the VAPID public key used when it
+    // was created. If server keys have rotated, remove the old endpoint and subscribe
+    // again; otherwise FCM rejects every delivery with 403 even though the UI says enabled.
+    if (subscription && !matchesApplicationServerKey(subscription, config.publicKey)) {
+      const oldEndpoint = subscription.endpoint;
+      await invoke({ action: "unsubscribe", endpoint: oldEndpoint });
+      const removed = await subscription.unsubscribe();
+      if (!removed) throw new Error("อัปเดตการสมัครรับสายไม่สำเร็จ กรุณาปิดและเปิดรับสายอีกครั้ง");
+      subscription = null;
+    }
     if (!subscription) {
       subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
@@ -99,8 +122,10 @@
   async function isEnabled() {
     try {
       if (!("Notification" in window) || Notification.permission !== "granted") return false;
-      const { subscription } = await currentSubscription();
+      const { registration, subscription } = await currentSubscription();
       if (!subscription) return false;
+      const config = await invoke({ action: "config" });
+      if (!config?.publicKey || !matchesApplicationServerKey(subscription, config.publicKey)) return false;
       const status = await invoke({ action: "status", endpoint: subscription.endpoint });
       return status?.enabled === true;
     } catch (error) {
