@@ -44,7 +44,7 @@ The database migration `apes_messenger_background_call_push` is applied, the Edg
 ## Verification still required
 
 - Configure and verify the VAPID secrets and successful device subscriptions.
- - Test push registration, renewal/revocation, valid and invalid conversation members, expiry, duplicate calls, multi-device delivery, and stale endpoint cleanup.
+- Test push registration, renewal/revocation, valid and invalid conversation members, expiry, duplicate calls, multi-device delivery, and stale endpoint cleanup.
 - Test real Android Chrome and iPhone Home Screen installs with foreground, background, screen locked, offline, denied permission, and expired-call scenarios.
 - Verify that existing foreground audio/video calls still connect. STUN is currently configured; TURN remains a separate network-reliability improvement.
 
