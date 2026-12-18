@@ -799,26 +799,26 @@ function arenaSendSnapshot(now,force=false){
   if(onlineSession!==session||session.channel!==channel)return;
   if(status==='ok'){session.lastSnapshotError='';return;}
   const failedAt=performance.now();
+  session.diag.channelError='Broadcast '+String(status);
+  updateArenaDiagnostics();
   if(failedAt-(session.lastSnapshotErrorAt||0)>3000){
    session.lastSnapshotErrorAt=failedAt;
    session.lastSnapshotError=String(status);
-   session.diag.channelError='Broadcast '+String(status);
-   updateArenaDiagnostics();
    $('status').textContent='ส่งข้อมูลสนามไม่สำเร็จ ('+String(status)+') · กำลังลองใหม่…';
-   scheduleArenaReconnect();
   }
+  scheduleArenaReconnect();
  }).catch(error=>{
   if(onlineSession!==session||session.channel!==channel)return;
   const failedAt=performance.now();
+  session.lastSnapshotError=arenaRealtimeErrorLabel(error);
+  session.diag.channelError=session.lastSnapshotError;
+  updateArenaDiagnostics();
   if(failedAt-(session.lastSnapshotErrorAt||0)>3000){
    session.lastSnapshotErrorAt=failedAt;
-   session.lastSnapshotError=arenaRealtimeErrorLabel(error);
-   session.diag.channelError=session.lastSnapshotError;
-   updateArenaDiagnostics();
    console.warn('APES Arena state broadcast failed',error);
    $('status').textContent='ส่งข้อมูลสนามไม่สำเร็จ · กำลังลองใหม่…';
-   scheduleArenaReconnect();
   }
+  scheduleArenaReconnect();
  }).finally(()=>{
   session.snapshotSendInFlight=false;
   if(session.snapshotSendPending&&onlineSession===session&&arenaChannelReady()){
@@ -935,6 +935,7 @@ async function sendArenaInput(){
  session.lastInputSendAt=Date.now();
  arenaDiagCount('sent');
  try{
+  // With broadcast ack enabled, "ok" confirms Realtime received the message; the host ACK arrives in a later state snapshot.
   const status=await channel.send({type:'broadcast',event:'input',payload:{player_index:session.myPlayerIndex,sequence,...input,sent_at:Date.now()}});
   if(onlineSession!==session||session.channel!==channel)return;
   session.diag.lastSendResult=String(status);
