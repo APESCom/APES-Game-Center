@@ -3,7 +3,7 @@
 ## What is implemented in this branch
 
 - assets/apes-call-push.js registers and revokes browser Push subscriptions through the authenticated Edge Function.
-- assets/apes-messenger.js records a short-lived call invitation before broadcasting the existing Realtime invite. It can recover a still-ringing invitation after the recipient taps a push notification.
+- assets/apes-messenger.js records a short-lived call invitation before broadcasting the existing Realtime invite. A recipient-scoped Realtime listener watches ringing call-session inserts across all accepted direct chats, independently of the selected conversation, and recovers a missed invitation after the app opens or a push is tapped.
 - sw.js renders a privacy-safe incoming-call notification and opens the matching Messenger conversation. It never answers a call or turns on microphone/camera automatically.
 - supabase/functions/apes-call-push/ authenticates the caller, derives the recipient from the accepted direct conversation membership, stores the 45-second call state, and sends Web Push to the recipient's registered devices.
 - supabase/migrations/20261218104500_apes_messenger_background_call_push.sql creates the private subscription and short-lived call-session tables. Both tables have RLS enabled, no client policies, and service-role-only grants.
@@ -59,4 +59,4 @@ This PR contains source code only. It does not apply the migration, deploy the E
 - The Edge Function validates the caller's Supabase session and conversation membership before creating a call session.
 - Subscription endpoints are constrained to HTTPS push-service hostnames and can only be registered to one APES account at a time.
 - Push payloads avoid member names and message content. The conversation deep link contains only the conversation and short-lived call IDs.
-- The migration intentionally denies direct anon and authenticated access to the push-subscription and call-session tables. Only the server-side function uses the service-role key.
+- The migration denies all browser access to push-subscription rows. Call-session writes remain server-only; authenticated users can SELECT only their own unexpired ringing incoming sessions so Supabase Realtime can deliver an INSERT event while another chat is open.
