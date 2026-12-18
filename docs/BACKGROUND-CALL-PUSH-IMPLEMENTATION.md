@@ -15,13 +15,13 @@ Existing foreground Realtime/WebRTC signaling is retained. If the push service i
 
 The database migration `apes_messenger_background_call_push` is applied, the Edge Function `apes-call-push` is deployed and ACTIVE with JWT verification enabled, and the website source is merged into `main`. The remaining required setup for background delivery is configuring the VAPID secrets below. The deployed Edge Function intentionally returns `web_push_not_configured` until all three secrets are present.
 
-1. Generate a VAPID key pair on a trusted workstation with Deno installed:
+1. Generate a VAPID key pair locally on a trusted machine with Node.js 18+ (no npm package install required):
 
    ~~~sh
-   deno run scripts/generate-apes-vapid-keys.ts
+   node scripts/generate-apes-vapid-keys.mjs
    ~~~
 
-   Keep the private key output private. Do not paste it into source code, commit it, or send it in chat.
+   The output contains `publicKey`, `privateKey`, and `subject`. Keep the private key private. Do not paste it into source code, commit it, or send it in chat. The original Deno generator is also retained for environments that already use Deno.
 
 2. In Supabase Dashboard, open the APES project, then Edge Functions → Secrets. Add:
 
