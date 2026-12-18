@@ -181,10 +181,11 @@
     return view;
   }
 
-  function makeStickerComposer(onChoose) {
-    if (!window.apesStickers?.createPicker) return make("span", "community-note", "สติ๊กเกอร์ยังโหลดไม่พร้อม");
+  function makeStickerComposer(onChoose, client) {
+    if (!window.apesStickers?.createPicker) return make("span", "community-note", "สติกเกอร์ยังโหลดไม่พร้อม");
     return window.apesStickers.createPicker({
-      buttonLabel: "🎨 Momo",
+      buttonLabel: "🎨 สติกเกอร์",
+      client,
       onChoose
     });
   }
@@ -206,7 +207,7 @@
     rootInput.placeholder = "เขียนความคิดเห็น...";
     const rootSend = make("button", "community-soft-button", "ส่ง");
     rootSend.type = "submit";
-    rootForm.append(rootInput, rootSend, makeStickerComposer(sticker => submitComment(null, stickerBody(sticker))));
+    rootForm.append(rootInput, rootSend, makeStickerComposer(sticker => submitComment(null, stickerBody(sticker)), client));
     let comments = [...initialComments].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     let reactions = [...initialReactions];
     let expandedOlder = false;
@@ -371,7 +372,7 @@
           input.placeholder = "เขียนคำตอบ...";
           const send = make("button", "community-soft-button", "ตอบ");
           send.type = "submit";
-          form.append(input, send, makeStickerComposer(sticker => submitComment(comment.id, stickerBody(sticker))));
+          form.append(input, send, makeStickerComposer(sticker => submitComment(comment.id, stickerBody(sticker)), client));
           form.addEventListener("submit", event => {
             event.preventDefault();
             submitComment(comment.id);
