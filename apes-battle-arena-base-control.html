@@ -802,7 +802,10 @@ function arenaSendSnapshot(now,force=false){
   if(failedAt-(session.lastSnapshotErrorAt||0)>3000){
    session.lastSnapshotErrorAt=failedAt;
    session.lastSnapshotError=String(status);
+   session.diag.channelError='Broadcast '+String(status);
+   updateArenaDiagnostics();
    $('status').textContent='ส่งข้อมูลสนามไม่สำเร็จ ('+String(status)+') · กำลังลองใหม่…';
+   scheduleArenaReconnect();
   }
  }).catch(error=>{
   if(onlineSession!==session||session.channel!==channel)return;
@@ -810,8 +813,11 @@ function arenaSendSnapshot(now,force=false){
   if(failedAt-(session.lastSnapshotErrorAt||0)>3000){
    session.lastSnapshotErrorAt=failedAt;
    session.lastSnapshotError=arenaRealtimeErrorLabel(error);
+   session.diag.channelError=session.lastSnapshotError;
+   updateArenaDiagnostics();
    console.warn('APES Arena state broadcast failed',error);
    $('status').textContent='ส่งข้อมูลสนามไม่สำเร็จ · กำลังลองใหม่…';
+   scheduleArenaReconnect();
   }
  }).finally(()=>{
   session.snapshotSendInFlight=false;
@@ -938,6 +944,8 @@ async function sendArenaInput(){
     setArenaInputStatus('Realtime รับข้อความแล้ว • รอโฮสต์ตอบรับ','waiting');
    }
   }else{
+   session.diag.channelError='Broadcast '+String(status);
+   updateArenaDiagnostics();
    arenaDiagCount('sendFail');
    setArenaInputStatus('Realtime ไม่ยืนยันการส่ง ('+String(status)+')','error');
    console.warn('APES Arena input Broadcast returned a non-ok status',status);
@@ -946,6 +954,8 @@ async function sendArenaInput(){
  }catch(error){
   if(onlineSession!==session||session.channel!==channel)return;
   session.diag.lastSendResult='exception';
+  session.diag.channelError=arenaRealtimeErrorLabel(error);
+  updateArenaDiagnostics();
   arenaDiagCount('sendFail');
   setArenaInputStatus('Realtime ส่งไม่สำเร็จ • กำลังเชื่อมต่อใหม่','error');
   console.warn('APES Arena input Broadcast failed',error);
@@ -1124,6 +1134,8 @@ function scheduleArenaReconnect(immediate=false){
  if(!onlineSession||!arenaClient||onlineSession.pageLeaving||onlineReconnectTimer)return;
  onlineSession.needsHostChannelRefresh=true;
  onlineSession.hasRealtimeSnapshot=false;
+ if(onlineSession.diag?.channel==='SUBSCRIBED')onlineSession.diag.channel='RECONNECTING';
+ updateArenaDiagnostics();
  if(onlineSyncTimer){clearInterval(onlineSyncTimer);onlineSyncTimer=0;}
  const attempt=Number(onlineSession.reconnectAttempts)||0;
  const baseDelay=Math.min(10000,1200*Math.pow(2,Math.min(attempt,3)));
@@ -1217,7 +1229,6 @@ async function refreshArenaChannel(){
   const previous=onlineSession.channel;
   onlineSession.channel=null;
   onlineSession.diag.channel='RECONNECTING';
-  onlineSession.diag.channelError='';
   updateArenaDiagnostics();
   onlineSession.channelReadyResolve=null;
   if(previous)try{await arenaClient.removeChannel(previous)}catch(_){}
