@@ -6,7 +6,7 @@
 - Price: Free
 - Count: 13 stickers
 - Download format: Transparent PNG, 300 × 260 px
-- Source art: AVIF RGBA atlas, 900 × 780 px, stored as eight Base64 text parts under `assets/apes-sticker-free-001/`
+- Source art: AVIF RGBA atlas, 900 × 780 px, stored as nine Base64 text parts under `assets/apes-sticker-free-001/`
 - Manifest: `assets/apes-sticker-free-001/manifest.json`
 - UI/controller: `assets/apes-official-free-pack-001.js`
 

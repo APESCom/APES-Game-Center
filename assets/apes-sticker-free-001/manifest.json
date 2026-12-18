@@ -10,6 +10,7 @@
     "assets/apes-sticker-free-001/atlas-04.b64",
     "assets/apes-sticker-free-001/atlas-05.b64",
     "assets/apes-sticker-free-001/atlas-06.b64",
+    "assets/apes-sticker-free-001/atlas-06b.b64",
     "assets/apes-sticker-free-001/atlas-07.b64"
   ],
   "published_asset_format": "AVIF RGBA atlas split into 8 Base64 text parts for transport. The storefront reconstructs the 900x780 atlas in-browser and crops each sticker into a transparent PNG at 300x260 px.",

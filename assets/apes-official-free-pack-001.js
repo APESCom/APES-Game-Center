@@ -8,7 +8,7 @@
     basePath: "assets/apes-sticker-free-001/",
     atlasParts: [
       "atlas-00.b64", "atlas-01.b64", "atlas-02.b64", "atlas-03.b64",
-      "atlas-04.b64", "atlas-05.b64", "atlas-06.b64", "atlas-07.b64"
+      "atlas-04.b64", "atlas-05.b64", "atlas-06.b64", "atlas-06b.b64", "atlas-07.b64"
     ],
     stickers: [
       { name: "สุขสันต์วันเกิด", row: 1, col: 0 },
