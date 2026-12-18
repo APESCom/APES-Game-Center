@@ -125,12 +125,8 @@
     return match ? STICKER_TYPES.find(item => item.value === match[1]) || null : null;
   };
   const createStickerComposer = onChoose => {
-    const disabled = el("span", "community-sticker-composer");
-    disabled.hidden = true;
-    disabled.setAttribute("aria-hidden", "true");
-    return disabled;
     if (window.apesStickers) {
-      return window.apesStickers.createPicker({ onChoose, buttonLabel: "🎨 Momo" });
+      return window.apesStickers.createPicker({ onChoose, buttonLabel: "🎨 APES" });
     }
     const wrap = el("div", "community-sticker-composer");
     const toggle = actionButton("🎨 สติกเกอร์", "open-stickers", "community-sticker-toggle");
