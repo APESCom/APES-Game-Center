@@ -126,11 +126,11 @@
   };
   const createStickerComposer = (onChoose, client = window.apesSupabaseClient) => {
     if (window.apesStickers) {
-      return window.apesStickers.createPicker({ onChoose, client, buttonLabel: "🎨 สติกเกอร์" });
+      return window.apesStickers.createPicker({ onChoose, client, buttonLabel: "🎨 สติ๊กเกอร์" });
     }
     const wrap = el("div", "community-sticker-composer");
-    const toggle = actionButton("🎨 สติกเกอร์", "open-stickers", "community-sticker-toggle");
-    toggle.setAttribute("aria-label", "เลือกสติกเกอร์");
+    const toggle = actionButton("🎨 สติ๊กเกอร์", "open-stickers", "community-sticker-toggle");
+    toggle.setAttribute("aria-label", "เลือกสติ๊กเกอร์");
     const picker = el("div", "community-sticker-picker");
     picker.hidden = true;
     STICKER_TYPES.forEach(sticker => {

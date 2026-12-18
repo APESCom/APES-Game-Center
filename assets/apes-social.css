@@ -633,7 +633,7 @@
   overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere
 }
 .apes-feed-comment-thread .apes-shared-latest-comment .community-comment-sticker{
-  max-height:34px;overflow:hidden
+  max-height:none;overflow:visible
 }
 .apes-feed-comment-thread .community-comment-more[hidden],
 .apes-feed-comment-thread .apes-shared-older-comments[hidden]{display:none}

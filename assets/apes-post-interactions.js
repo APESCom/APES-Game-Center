@@ -182,9 +182,9 @@
   }
 
   function makeStickerComposer(onChoose, client) {
-    if (!window.apesStickers?.createPicker) return make("span", "community-note", "สติกเกอร์ยังโหลดไม่พร้อม");
+    if (!window.apesStickers?.createPicker) return make("span", "community-note", "สติ๊กเกอร์ยังโหลดไม่พร้อม");
     return window.apesStickers.createPicker({
-      buttonLabel: "🎨 สติกเกอร์",
+      buttonLabel: "🎨 สติ๊กเกอร์",
       client,
       onChoose
     });
