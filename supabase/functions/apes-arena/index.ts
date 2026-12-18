@@ -1,4 +1,6 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+
+type ArenaAdminClient = SupabaseClient<any, "public", "public", any, any>;
 
 const ALLOWED_ORIGINS = new Set([
   "https://apesone.com",
@@ -63,13 +65,48 @@ async function hashRoomCode(code: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
-async function profileName(admin: ReturnType<typeof createClient>, user: { id: string; user_metadata?: Record<string, unknown>; email?: string }) {
+async function profileName(admin: ArenaAdminClient, user: { id: string; user_metadata?: Record<string, unknown>; email?: string }) {
   const { data } = await admin.from("profiles").select("display_name,username").eq("id", user.id).maybeSingle();
   return cleanText(data?.display_name, 80) ||
     cleanText(user.user_metadata?.display_name, 80) ||
     cleanText(data?.username, 80) ||
     cleanText(user.email?.split("@")[0], 80) ||
     "สมาชิก APES";
+}
+
+async function activeRoomForUser(admin: ArenaAdminClient, userId: string) {
+  const { error: cleanupError } = await admin.rpc("apes_arena_cleanup_expired");
+  if (cleanupError) throw cleanupError;
+
+  const { data: lock, error: lockError } = await admin.from("apes_arena_player_locks")
+    .select("room_id").eq("user_id", userId).maybeSingle();
+  if (lockError) throw lockError;
+  if (!lock?.room_id) return { status: "none" as const };
+
+  const [{ data: room, error: roomError }, { count: playerCount, error: playerError }] = await Promise.all([
+    admin.from("apes_arena_rooms")
+      .select("id,mode,status,host_user_id,capacity,expires_at,host_lease_until,created_at,started_at")
+      .eq("id", lock.room_id).maybeSingle(),
+    admin.from("apes_arena_room_players")
+      .select("user_id", { count: "exact", head: true })
+      .eq("room_id", lock.room_id),
+  ]);
+  if (roomError) throw roomError;
+  if (playerError) throw playerError;
+  if (!room || !["waiting", "playing"].includes(room.status) || new Date(room.expires_at).getTime() <= Date.now()) {
+    return { status: "none" as const };
+  }
+
+  return {
+    status: "active" as const,
+    room_id: room.id,
+    mode: room.mode,
+    room_status: room.status,
+    player_count: playerCount ?? 0,
+    capacity: room.capacity,
+    is_host: room.host_user_id === userId,
+    host_lease_until: room.host_lease_until,
+  };
 }
 function publicError(error: unknown) {
   // Supabase PostgREST errors are plain objects, not necessarily Error instances.
@@ -141,7 +178,14 @@ Deno.serve(async (req: Request) => {
         p_display_name: name,
         p_room_code_hash: codeHash,
       });
-      if (error) throw error;
+      if (error) {
+        const mapped = publicError(error);
+        if (mapped.error === "already_in_room") {
+          const existing = await activeRoomForUser(admin, user.id);
+          if (existing.status === "active") return respond(req, { ...existing, status: "already_in_room" });
+        }
+        throw error;
+      }
       return respond(req, { ...data, room_code: code, host: true });
     }
 
@@ -156,7 +200,14 @@ Deno.serve(async (req: Request) => {
         p_display_name: name,
         p_room_code_hash: await hashRoomCode(code),
       });
-      if (error) throw error;
+      if (error) {
+        const mapped = publicError(error);
+        if (mapped.error === "already_in_room") {
+          const existing = await activeRoomForUser(admin, user.id);
+          if (existing.status === "active") return respond(req, { ...existing, status: "already_in_room" });
+        }
+        throw error;
+      }
       return respond(req, { ...data, host: false });
     }
 
@@ -270,35 +321,40 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "find_active_room") {
-      const { error: cleanupError } = await admin.rpc("apes_arena_cleanup_expired");
-      if (cleanupError) throw cleanupError;
-      const { data: lock, error: lockError } = await admin.from("apes_arena_player_locks")
-        .select("room_id").eq("user_id", user.id).maybeSingle();
-      if (lockError) throw lockError;
-      if (!lock?.room_id) return respond(req, { status: "none" });
-      const [{ data: room, error: roomError }, { count: playerCount, error: playerError }] = await Promise.all([
-        admin.from("apes_arena_rooms")
-          .select("id,mode,status,host_user_id,capacity,expires_at,host_lease_until,created_at,started_at")
-          .eq("id", lock.room_id).maybeSingle(),
-        admin.from("apes_arena_room_players")
-          .select("user_id", { count: "exact", head: true })
-          .eq("room_id", lock.room_id),
-      ]);
+      return respond(req, await activeRoomForUser(admin, user.id));
+    }
+
+    if (body.action === "recover_invite") {
+      const roomId = body.room_id;
+      if (!isUuid(roomId)) return respond(req, { error: "invalid_room_id" }, 400);
+
+      const { data: currentRoom, error: roomError } = await admin.from("apes_arena_rooms")
+        .select("room_code_hash")
+        .eq("id", roomId)
+        .eq("host_user_id", user.id)
+        .eq("mode", "duel")
+        .eq("status", "waiting")
+        .gt("expires_at", new Date().toISOString())
+        .maybeSingle();
       if (roomError) throw roomError;
-      if (playerError) throw playerError;
-      if (!room || !["waiting", "playing"].includes(room.status) || new Date(room.expires_at).getTime() <= Date.now()) {
-        return respond(req, { status: "none" });
-      }
-      return respond(req, {
-        status: "active",
-        room_id: room.id,
-        mode: room.mode,
-        room_status: room.status,
-        player_count: playerCount ?? 0,
-        capacity: room.capacity,
-        is_host: room.host_user_id === user.id,
-        host_lease_until: room.host_lease_until,
-      });
+      if (!currentRoom) return respond(req, { error: "room_not_recoverable" }, 409);
+
+      const code = makeRoomCode();
+      const codeHash = await hashRoomCode(code);
+      const { data: updated, error: updateError } = await admin.from("apes_arena_rooms")
+        .update({ room_code_hash: codeHash })
+        .eq("id", roomId)
+        .eq("host_user_id", user.id)
+        .eq("mode", "duel")
+        .eq("status", "waiting")
+        .eq("room_code_hash", currentRoom.room_code_hash)
+        .gt("expires_at", new Date().toISOString())
+        .select("id")
+        .maybeSingle();
+      if (updateError) throw updateError;
+      if (!updated) return respond(req, { error: "invite_code_already_refreshed" }, 409);
+
+      return respond(req, { status: "rotated", room_id: roomId, room_code: code });
     }
 
     if (body.action === "get_room") {

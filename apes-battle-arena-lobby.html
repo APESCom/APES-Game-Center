@@ -65,6 +65,9 @@ h1 em{font-style:normal;color:var(--mint)}
 .resume-copy p{margin:0;color:#b9d8c2;font-size:11px;line-height:1.5}
 .resume-action{min-height:44px;border:1px solid #a4efb6;border-radius:12px;padding:10px 15px;background:linear-gradient(135deg,#b5f7c9,#52d58b);color:#07321d;font-size:11px;font-weight:1000;white-space:nowrap}
 .resume-action:disabled{opacity:.55;cursor:wait}
+.resume-panel.is-warning{border-color:#d9b66b;background:linear-gradient(120deg,#44371a,#2b2516 75%,#30261a)}
+.resume-panel.is-warning .resume-kicker{color:#f4d58b}
+.resume-panel.is-warning .resume-action{border-color:#f1d184;background:linear-gradient(135deg,#ffe5a0,#d8a83f);color:#35240d}
 @media(max-width:680px){.resume-panel{grid-template-columns:1fr;padding:15px}.resume-action{width:100%}}
 </style>
 </head>
@@ -83,7 +86,7 @@ h1 em{font-style:normal;color:var(--mint)}
   <section class="resume-panel" id="resumePanel" hidden aria-live="polite">
     <div class="resume-copy">
       <span class="resume-kicker">MATCH RECOVERY</span>
-      <h2>พบการแข่งขันเดิมที่ยังไม่จบ</h2>
+      <h2 id="resumeTitle">พบการแข่งขันเดิมที่ยังไม่จบ</h2>
       <p id="resumeDetail">ระบบพบห้องแข่งขันที่บัญชีนี้ยังเป็นสมาชิกอยู่</p>
     </div>
     <button class="resume-action" id="resumeRoom" type="button">↻ กลับเข้าสู่การแข่งขันเดิม</button>
@@ -134,7 +137,7 @@ h1 em{font-style:normal;color:var(--mint)}
     auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
   });
   const $ = id => document.getElementById(id);
-  let queueMode = null, pollTimer = 0, busy = false;
+  let queueMode = null, pollTimer = 0, busy = false, activeRoomFound = false;
   const notice = (message, error = false) => {
     $("notice").textContent = message;
     $("notice").classList.toggle("error", !!error);
@@ -164,9 +167,11 @@ h1 em{font-style:normal;color:var(--mint)}
   }
   function setBusy(value) {
     busy = value;
-    ["playAi","createDuel","joinDuel","queueTeam2","queueTeam3"].forEach(id => {
+    const ai = $("playAi");
+    if (ai) ai.disabled = value;
+    ["createDuel","joinDuel","queueTeam2","queueTeam3"].forEach(id => {
       const button = $(id);
-      if (button) button.disabled = value;
+      if (button) button.disabled = value || activeRoomFound;
     });
   }
   function showQueue(title, detail) {
@@ -174,25 +179,62 @@ h1 em{font-style:normal;color:var(--mint)}
     $("queueTitle").textContent = title;
     $("queueDetail").textContent = detail;
   }
+  function showResumeError() {
+    activeRoomFound = false;
+    $("resumePanel").hidden = false;
+    $("resumePanel").classList.add("is-warning");
+    $("resumeTitle").textContent = "กำลังตรวจสอบการแข่งขันเดิม";
+    $("resumeDetail").textContent = "ยังตรวจสอบห้องเดิมไม่ได้ ระบบจะไม่ลบห้องหรือปลดล็อกบัญชีโดยพลการ กรุณาลองตรวจสอบอีกครั้ง";
+    const button = $("resumeRoom");
+    button.disabled = false;
+    button.textContent = "ตรวจสอบอีกครั้ง";
+    button.onclick = retryResumeRoom;
+    setBusy(false);
+  }
   async function loadResumeRoom() {
     try {
       const data = await api("find_active_room");
-      if (data.status !== "active" || !data.room_id) return false;
+      if (data.status !== "active" || !data.room_id) {
+        activeRoomFound = false;
+        $("resumePanel").hidden = true;
+        $("resumePanel").classList.remove("is-warning");
+        setBusy(false);
+        return "none";
+      }
+      activeRoomFound = true;
+      $("resumePanel").classList.remove("is-warning");
       $("resumePanel").hidden = false;
+      $("resumeTitle").textContent = "พบการแข่งขันเดิมที่ยังไม่จบ";
       const modeLabel = data.mode === "duel" ? "ท้าดวล 1x1" : data.mode === "team2" ? "สุ่มทีม 2x2" : "สุ่มทีม 3x3";
       const statusLabel = data.room_status === "playing" ? "การแข่งขันกำลังดำเนินอยู่" : "ห้องกำลังรอผู้เล่น";
       $("resumeDetail").textContent = modeLabel + " · " + statusLabel + " · สมาชิก " + data.player_count + "/" + data.capacity + " คน";
-      $("resumeRoom").onclick = () => {
+      const button = $("resumeRoom");
+      button.disabled = false;
+      button.textContent = "↻ กลับเข้าสู่การแข่งขันเดิม";
+      button.onclick = () => {
         if (busy) return;
-        $("resumeRoom").disabled = true;
-        $("resumeRoom").textContent = "กำลังกลับเข้าสู่ห้อง…";
+        button.disabled = true;
+        button.textContent = "กำลังกลับเข้าสู่ห้อง…";
         enterRoom(data.room_id);
       };
-      return true;
+      setBusy(false);
+      return "active";
     } catch (error) {
       console.warn("APES Arena active-room lookup failed", error);
-      return false;
+      showResumeError();
+      return "error";
     }
+  }
+  async function retryResumeRoom() {
+    const button = $("resumeRoom");
+    if (busy) return;
+    busy = true;
+    button.disabled = true;
+    button.textContent = "กำลังตรวจสอบ…";
+    const result = await loadResumeRoom();
+    busy = false;
+    if (result === "none") notice("ไม่พบการแข่งขันเดิมแล้ว สามารถเลือกห้องใหม่ได้");
+    setBusy(false);
   }
   async function startQueue(mode) {
     if (busy || queueMode) return;
@@ -256,6 +298,10 @@ h1 em{font-style:normal;color:var(--mint)}
     try {
       notice("กำลังสร้างห้องท้าดวล…");
       const data = await api("create_duel");
+      if (data.status === "already_in_room") {
+        enterRoom(data.room_id);
+        return;
+      }
       enterRoom(data.room_id, data.room_code);
     } catch (error) {
       notice(error.message === "already_in_room"
@@ -277,6 +323,10 @@ h1 em{font-style:normal;color:var(--mint)}
     try {
       notice("กำลังเข้าร่วมห้องท้าดวล…");
       const data = await api("join_duel", { room_code: code });
+      if (data.status === "already_in_room") {
+        enterRoom(data.room_id);
+        return;
+      }
       enterRoom(data.room_id, code);
     } catch (error) {
       notice(error.message === "room_not_found" ? "ไม่พบห้องนี้ หรือรหัสหมดอายุแล้ว" :
@@ -298,9 +348,9 @@ h1 em{font-style:normal;color:var(--mint)}
     }
     const user = data.session.user;
     $("memberLabel").textContent = user.user_metadata?.display_name || user.email?.split("@")[0] || "สมาชิก APES";
-    const hasActiveRoom = await loadResumeRoom();
+    const roomState = await loadResumeRoom();
     const inviteCode = new URLSearchParams(location.search).get("join") || "";
-    if (hasActiveRoom) {
+    if (roomState === "active") {
       notice("พบการแข่งขันเดิมของบัญชีนี้ กรุณากลับเข้าห้องเดิมก่อนเริ่มการแข่งขันใหม่");
     } else if (/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/i.test(inviteCode)) {
       $("roomCode").value = inviteCode.toUpperCase();
