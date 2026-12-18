@@ -561,3 +561,5 @@ html.messenger-dock .messenger-chat .message-composer:not([hidden]){flex:0 0 aut
 .composer-sticker-send{background:#1f6b3c;color:#fff}
 .composer-sticker-cancel{background:#edf1ed;color:#435449}
 .composer-sticker-send:disabled{opacity:.45;cursor:not-allowed}
+
+.composer-picker-warning{grid-column:1/-1;margin:4px 2px;padding:7px 8px;border:1px solid #e8d7a5;border-radius:8px;background:#fff9e8;color:#785a17;font-size:10px;line-height:1.45}
