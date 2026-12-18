@@ -35,7 +35,7 @@
     ]);
     if(packError||purchaseError)throw packError||purchaseError;
     const owned=new Set((purchases||[]).map(x=>x.pack_id));
-    const available=(packs||[]).filter(p=>(p.source==="apes_official")||(p.source==="creator"&&(owned.has(p.id)||p.creator_id===user.id)));
+    const available=(packs||[]).filter(p=>(p.source==="apes_official"&&Number(p.price_gold)===0)||(p.source==="creator"&&(owned.has(p.id)||p.creator_id===user.id)));
     if(!available.length)return [];
     const ids=available.map(p=>p.id),{data:items,error}=await client.from("sticker_pack_items").select("id,pack_id,preview_path,sticker_name,sort_order").in("pack_id",ids).order("sort_order");
     if(error)throw error;
