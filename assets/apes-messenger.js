@@ -818,6 +818,21 @@ const callShowIncoming=(payload,c)=>{
  $("apesCallTitle").textContent=conversationName(c);$("apesCallAvatar").textContent=initials(conversationName(c));
  $("apesCallAccept").disabled=false;$("apesCallAccept").hidden=false;$("apesCallDecline").hidden=false;$("apesCallHangup").hidden=true;$("apesCallMute").hidden=true;$("apesCallCamera").hidden=true;
  callVisible();callStatus(callState.kind==="video"?"สายวิดีโอเข้า":"สายเสียงเข้า");apesRingtone.start();
+
+ // Consume notification actions only after the authenticated Messenger call channel is ready.
+ const callActionParams=new URLSearchParams(location.search);
+ const requestedCallAction=callActionParams.get("callAction");
+ if(requestedCallAction==="accept"||requestedCallAction==="reject"){
+  callActionParams.delete("callAction");
+  const cleanUrl=new URL(location.href);
+  cleanUrl.searchParams.delete("callAction");
+  history.replaceState(history.state,"",cleanUrl.href);
+  setTimeout(()=>{
+   if(callState.callId!==payload.callId)return;
+   if(requestedCallAction==="accept")callAccept();
+   else callDecline();
+  },0);
+ }
  return true;
 };
 const callWatchConversation=async(c,recoveredCall=null)=>{
