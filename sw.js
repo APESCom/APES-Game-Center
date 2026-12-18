@@ -72,16 +72,35 @@ self.addEventListener("push", event => {
       requireInteraction: incomingCall,
       vibrate: incomingCall ? [300, 120, 300, 120, 600] : [120]
     };
-    if (incomingCall) options.actions = [{ action: "open", title: "เปิด APES" }];
+    if (incomingCall) {
+      // Android/Chrome can expose these actions directly on the incoming-call notification.
+      // Accept/reject are completed in the authenticated Messenger page, not in the worker.
+      options.actions = [
+        { action: "accept", title: "รับสาย" },
+        { action: "reject", title: "ปฏิเสธ" }
+      ];
+      options.silent = false;
+    }
     await self.registration.showNotification(title, options);
   })());
 });
 
 self.addEventListener("notificationclick", event => {
+  const notificationData = event.notification.data || {};
+  const action = event.action;
   event.notification.close();
   event.waitUntil((async () => {
-    const target = new URL(event.notification.data?.url || "./index.html", APP_SCOPE);
-    if (target.origin !== APP_SCOPE.origin) target.href = new URL("./index.html", APP_SCOPE).href;
+    const target = new URL(notificationData.url || "./index.html", APP_SCOPE);
+    if (target.origin !== APP_SCOPE.origin || !target.pathname.startsWith(APP_SCOPE.pathname)) {
+      target.href = new URL("./index.html", APP_SCOPE).href;
+    }
+
+    // A notification action opens Messenger with an explicit, one-time call intent.
+    // The authenticated page then performs the normal WebRTC accept/reject flow.
+    if (notificationData.type === "incoming_call" && (action === "accept" || action === "reject")) {
+      target.searchParams.set("callAction", action);
+    }
+
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const client of windows) {
       if (client.url.startsWith(APP_SCOPE.origin) && "focus" in client) {
