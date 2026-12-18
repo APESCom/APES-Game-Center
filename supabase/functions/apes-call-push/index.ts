@@ -134,6 +134,21 @@ Deno.serve(async (req: Request) => {
       return json(200, { publicKey: Deno.env.get("WEB_PUSH_PUBLIC_KEY") }, origin);
     }
 
+    if (body.action === "status") {
+      const endpoint = typeof body.endpoint === "string" ? body.endpoint : "";
+      if (!endpoint || endpoint.length > 4096 || !isAllowedPushEndpoint(endpoint)) {
+        return json(400, { error: "invalid_push_endpoint" }, origin);
+      }
+      const { data: registration, error } = await admin
+        .from("apes_push_subscriptions")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("endpoint", endpoint)
+        .maybeSingle();
+      if (error) throw error;
+      return json(200, { enabled: !!registration }, origin);
+    }
+
     if (body.action === "subscribe") {
       if (!pushConfigured()) return json(503, { error: "web_push_not_configured" }, origin);
       const sub = body.subscription;
