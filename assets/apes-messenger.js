@@ -490,8 +490,8 @@ async function loadComposerStickers(){
  try{
   const local=window.apesStickers?.list?.()||[];
   for(const item of local){
-   const rendered=window.apesStickers.render(item),img=rendered?.querySelector("img");
-   if(img){await new Promise(resolve=>{if(img.complete&&img.naturalWidth)return resolve();img.onload=resolve;img.onerror=resolve});if(img.src)addChoice(item.value,item.label,img.src)}
+   try{const src=await window.apesStickers.image(item);addChoice(item.value,item.label,src)}
+   catch(error){console.warn("Official sticker preview failed:",error)}
   }
   const {data:packs,error}=await db.from("sticker_packs").select("id,title,source,price_gold,creator_id").eq("status","approved").order("created_at",{ascending:false});
   if(error)throw error;
