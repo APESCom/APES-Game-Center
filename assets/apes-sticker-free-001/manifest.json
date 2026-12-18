@@ -1,0 +1,32 @@
+{
+  "pack_id": "apes-official-free-001",
+  "title": "APES Everyday Moments",
+  "description": "ชุดสติกเกอร์ฟรีจาก APES ONE สำหรับคำทักทาย กำลังใจ และการซื้อขาย",
+  "published_asset_parts": [
+    "assets/apes-sticker-free-001/atlas-00.b64",
+    "assets/apes-sticker-free-001/atlas-01.b64",
+    "assets/apes-sticker-free-001/atlas-02.b64",
+    "assets/apes-sticker-free-001/atlas-03.b64",
+    "assets/apes-sticker-free-001/atlas-04.b64",
+    "assets/apes-sticker-free-001/atlas-05.b64",
+    "assets/apes-sticker-free-001/atlas-06.b64",
+    "assets/apes-sticker-free-001/atlas-06b.b64",
+    "assets/apes-sticker-free-001/atlas-07.b64"
+  ],
+  "published_asset_format": "AVIF RGBA atlas split into 9 Base64 text parts for transport. The storefront reconstructs the 900x780 atlas in-browser and crops each sticker into a transparent PNG at 300x260 px.",
+  "items": [
+    {"order":1,"name":"สุขสันต์วันเกิด","slug":"happy-birthday","file":"01-happy-birthday.png","download_filename":"01-happy-birthday.png","width":300,"height":260,"format":"PNG","background":"transparent"},
+    {"order":2,"name":"สุดยอด","slug":"awesome","file":"02-awesome.png","download_filename":"02-awesome.png","width":300,"height":260,"format":"PNG","background":"transparent"},
+    {"order":3,"name":"เยี่ยมเลย","slug":"excellent","file":"03-excellent.png","download_filename":"03-excellent.png","width":300,"height":260,"format":"PNG","background":"transparent"},
+    {"order":4,"name":"ยินดีด้วยน๊าาา","slug":"congratulations","file":"04-congratulations.png","download_filename":"04-congratulations.png","width":300,"height":260,"format":"PNG","background":"transparent"},
+    {"order":5,"name":"น่าโมโห","slug":"angry","file":"05-angry.png","download_filename":"05-angry.png","width":300,"height":260,"format":"PNG","background":"transparent"},
+    {"order":6,"name":"สู้สู้","slug":"keep-fighting","file":"06-keep-fighting.png","download_filename":"06-keep-fighting.png","width":300,"height":260,"format":"PNG","background":"transparent"},
+    {"order":7,"name":"เป็นกำลังใจให้นะ","slug":"cheering-for-you","file":"07-cheering-for-you.png","download_filename":"07-cheering-for-you.png","width":300,"height":260,"format":"PNG","background":"transparent"},
+    {"order":8,"name":"สวัสดีปีใหม่","slug":"happy-new-year","file":"08-happy-new-year.png","download_filename":"08-happy-new-year.png","width":300,"height":260,"format":"PNG","background":"transparent"},
+    {"order":9,"name":"ขอบคุณจร้า","slug":"thank-you","file":"09-thank-you.png","download_filename":"09-thank-you.png","width":300,"height":260,"format":"PNG","background":"transparent"},
+    {"order":10,"name":"เสียใจด้วยนะ","slug":"sorry-for-your-loss","file":"10-sorry-for-your-loss.png","download_filename":"10-sorry-for-your-loss.png","width":300,"height":260,"format":"PNG","background":"transparent"},
+    {"order":11,"name":"ขอราคาด้วย","slug":"please-quote","file":"11-please-quote.png","download_filename":"11-please-quote.png","width":300,"height":260,"format":"PNG","background":"transparent"},
+    {"order":12,"name":"เท่าไร","slug":"how-much","file":"12-how-much.png","download_filename":"12-how-much.png","width":300,"height":260,"format":"PNG","background":"transparent"},
+    {"order":13,"name":"น่าสน","slug":"interested","file":"13-interested.png","download_filename":"13-interested.png","width":300,"height":260,"format":"PNG","background":"transparent"}
+  ]
+}
