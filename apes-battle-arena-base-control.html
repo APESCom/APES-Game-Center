@@ -714,7 +714,7 @@ function arenaChannelTransportInfo(channel=onlineSession?.channel){
 function arenaSendRealtimeBroadcast(channel,event,payload){
  const helper=window.ApesArenaRealtimeTransport;
  if(!helper||typeof helper.send!=='function')return Promise.resolve({status:'not_ready',detail:'transport_guard_not_loaded',transport:arenaChannelTransportInfo(channel)});
- return window.ApesArenaRealtimeTransport.send(channel,event,payload);
+ return window.ApesArenaRealtimeTransport.send(channel,event,payload,3000);
 }
 function arenaChannelReady(){
  const session=onlineSession;
@@ -816,8 +816,8 @@ function buildArenaSnapshot(){
 function arenaSendSnapshot(now,force=false){
  if(!onlineSession||!onlineSession.isHost||!arenaChannelReady()||!onlineSession.started)return;
  const session=onlineSession;
- if(session.snapshotSendInFlight){session.snapshotSendPending=true;return;}
  if(!force&&now-session.lastSnapshotAt<100)return;
+ if(session.snapshotSendInFlight){session.snapshotSendPending=true;return;}
  session.lastSnapshotAt=now;
  session.snapshotSendInFlight=true;
  const channel=session.channel;
@@ -855,7 +855,7 @@ function arenaSendSnapshot(now,force=false){
   session.snapshotSendInFlight=false;
   if(session.snapshotSendPending&&onlineSession===session&&arenaChannelReady()){
    session.snapshotSendPending=false;
-   arenaSendSnapshot(performance.now(),true);
+   arenaSendSnapshot(performance.now(),false);
   }
  });
 }
