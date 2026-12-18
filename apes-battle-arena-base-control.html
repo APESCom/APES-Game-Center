@@ -705,6 +705,14 @@ async function copyArenaInvite(){
  try{await navigator.clipboard.writeText(invite.href);$('arenaShareInvite').textContent='คัดลอกแล้ว';}
  catch(_){$('arenaShareInvite').textContent='คัดลอกรหัส '+code;}
 }
+function arenaChannelReady(){
+ return !!(onlineSession&&onlineSession.channel&&onlineSession.diag?.channel==='SUBSCRIBED'&&!onlineSession.needsHostChannelRefresh);
+}
+function arenaRealtimeErrorLabel(error){
+ if(!error)return '';
+ const detail=error?.message||error?.cause?.message||error?.reason||String(error);
+ return String(detail).replace(/\s+/g,' ').slice(0,100);
+}
 function setArenaInputStatus(message,state='waiting'){
  const element=$('arenaInputStatus');
  if(!element)return;
@@ -719,9 +727,9 @@ function updateArenaDiagnostics(){
  const d=onlineSession.diag||{};
  element.hidden=false;
  if(onlineSession.isHost){
-  element.textContent='ตรวจสอบโฮสต์ • รับ '+(d.received||0)+' (คำสั่ง '+(d.inputMessages||0)+' / ขอสนาม '+(d.stateRequests||0)+') | ผ่าน '+(d.accepted||0)+' | ปฏิเสธ '+(d.rejected||0)+' ('+(d.lastReject||'—')+')';
+  element.textContent='ตรวจสอบโฮสต์ • Realtime '+(d.channel||'กำลังเชื่อมต่อ')+' | รับ '+(d.received||0)+' (คำสั่ง '+(d.inputMessages||0)+' / ขอสนาม '+(d.stateRequests||0)+') | ผ่าน '+(d.accepted||0)+' | ปฏิเสธ '+(d.rejected||0)+' ('+(d.lastReject||'—')+')'+(d.channelError?' • '+d.channelError:'');
  }else{
-  element.textContent='ตรวจสอบมือถือ • ลองส่ง '+(d.sent||0)+' | RT OK '+(d.sendOK||0)+' | RT fail '+(d.sendFail||0)+' | ACK '+(d.ack||0)+' | Snap '+(d.snapshots||0)+' | '+(d.channel||'กำลังเชื่อมต่อ');
+  element.textContent='ตรวจสอบมือถือ • ลองส่ง '+(d.sent||0)+' | RT OK '+(d.sendOK||0)+' | RT fail '+(d.sendFail||0)+' | ACK '+(d.ack||0)+' | Snap '+(d.snapshots||0)+' | '+(d.channel||'กำลังเชื่อมต่อ')+(d.channelError?' ('+d.channelError+')':'')+' | พักส่ง '+(d.sendPaused||0);
  }
 }
 function arenaDiagCount(key,amount=1){
@@ -779,21 +787,48 @@ function buildArenaSnapshot(){
  return {players:players.map(p=>({...p,input:undefined})),bullets,particles,pickups,pickupTimer,bases,explosions,muzzleFlashes,elapsed,gameOver,winner,statusText:$('status').textContent};
 }
 function arenaSendSnapshot(now,force=false){
- if(!onlineSession||!onlineSession.isHost||!onlineSession.channel||!onlineSession.started)return;
- if(!force&&now-onlineSession.lastSnapshotAt<100)return;
- onlineSession.lastSnapshotAt=now;
+ if(!onlineSession||!onlineSession.isHost||!arenaChannelReady()||!onlineSession.started)return;
+ const session=onlineSession;
+ if(session.snapshotSendInFlight){session.snapshotSendPending=true;return;}
+ if(!force&&now-session.lastSnapshotAt<100)return;
+ session.lastSnapshotAt=now;
+ session.snapshotSendInFlight=true;
+ const channel=session.channel;
  const payload=buildArenaSnapshot();
- onlineSession.channel.send({type:'broadcast',event:'state',payload}).then(status=>{
-  if(status==='ok')return;
+ channel.send({type:'broadcast',event:'state',payload}).then(status=>{
+  if(onlineSession!==session||session.channel!==channel)return;
+  if(status==='ok'){session.lastSnapshotError='';return;}
   const failedAt=performance.now();
-  if(failedAt-(onlineSession.lastSnapshotErrorAt||0)>3000){onlineSession.lastSnapshotErrorAt=failedAt;$('status').textContent='ส่งข้อมูลสนามไม่สำเร็จ ('+String(status)+') · กำลังลองใหม่…';}
+  session.diag.channelError='Broadcast '+String(status);
+  updateArenaDiagnostics();
+  if(failedAt-(session.lastSnapshotErrorAt||0)>3000){
+   session.lastSnapshotErrorAt=failedAt;
+   session.lastSnapshotError=String(status);
+   $('status').textContent='ส่งข้อมูลสนามไม่สำเร็จ ('+String(status)+') · กำลังลองใหม่…';
+  }
+  scheduleArenaReconnect();
  }).catch(error=>{
+  if(onlineSession!==session||session.channel!==channel)return;
   const failedAt=performance.now();
-  if(failedAt-(onlineSession.lastSnapshotErrorAt||0)>3000){onlineSession.lastSnapshotErrorAt=failedAt;console.warn('APES Arena state broadcast failed',error);$('status').textContent='ส่งข้อมูลสนามไม่สำเร็จ · กำลังลองใหม่…';}
+  session.lastSnapshotError=arenaRealtimeErrorLabel(error);
+  session.diag.channelError=session.lastSnapshotError;
+  updateArenaDiagnostics();
+  if(failedAt-(session.lastSnapshotErrorAt||0)>3000){
+   session.lastSnapshotErrorAt=failedAt;
+   console.warn('APES Arena state broadcast failed',error);
+   $('status').textContent='ส่งข้อมูลสนามไม่สำเร็จ · กำลังลองใหม่…';
+  }
+  scheduleArenaReconnect();
+ }).finally(()=>{
+  session.snapshotSendInFlight=false;
+  if(session.snapshotSendPending&&onlineSession===session&&arenaChannelReady()){
+   session.snapshotSendPending=false;
+   arenaSendSnapshot(performance.now(),true);
+  }
  });
 }
 function arenaPersistSnapshot(now,force=false){
- if(!onlineSession||!onlineSession.isHost||onlineSession.diag.channel!=='SUBSCRIBED'||!onlineSession.started||!onlineSession.room||onlineSession.room.status!=='playing')return;
+ if(!onlineSession||!onlineSession.isHost||!arenaChannelReady()||!onlineSession.started||!onlineSession.room||onlineSession.room.status!=='playing')return;
  if(onlineSession.persistInFlight)return;
  if(!force&&now-(onlineSession.lastPersistAt||0)<2500)return;
  onlineSession.lastPersistAt=now;
@@ -855,7 +890,7 @@ function arenaReceiveInput(message){
  arenaDiagCount('accepted');
 }
 async function requestArenaState(){
- if(!onlineSession||onlineSession.isHost||onlineSession.hasRealtimeSnapshot||!onlineSession.channel)return;
+ if(!onlineSession||onlineSession.isHost||onlineSession.hasRealtimeSnapshot||!arenaChannelReady())return;
  const now=performance.now();
  if(now-(onlineSession.lastStateRequestAt||0)<1000)return;
  onlineSession.lastStateRequestAt=now;
@@ -873,38 +908,61 @@ async function requestArenaState(){
  }
 }
 async function sendArenaInput(){
- if(!onlineSession||onlineSession.isHost||!onlineSession.channel||!onlineSession.started)return;
+ if(!onlineSession||onlineSession.isHost||!onlineSession.started)return;
+ const session=onlineSession;
+ if(session.inputSendInFlight){session.inputSendPending=true;return;}
+ if(!arenaChannelReady()){
+  session.inputSendPending=true;
+  if(!session.inputPausedNoted){
+   session.inputPausedNoted=true;
+   arenaDiagCount('sendPaused');
+   setArenaInputStatus('รอ Realtime เชื่อมต่อสำเร็จก่อนส่งคำสั่ง…','waiting');
+  }
+  return;
+ }
  const now=performance.now();
- if(now-onlineSession.lastInputAt<90)return;
- onlineSession.lastInputAt=now;
- const p=arenaPlayerById(onlineSession.myPlayerIndex)||{x:200,y:375};
+ if(now-session.lastInputAt<90)return;
+ session.inputSendPending=false;
+ session.inputPausedNoted=false;
+ session.lastInputAt=now;
+ session.inputSendInFlight=true;
+ const channel=session.channel;
+ const p=arenaPlayerById(session.myPlayerIndex)||{x:200,y:375};
  const input=getLocalArenaInput(p);
- const sequence=(onlineSession.nextInputSequence||0)+1;
- onlineSession.nextInputSequence=sequence;
- onlineSession.lastInputSequence=sequence;
+ const sequence=(session.nextInputSequence||0)+1;
+ session.nextInputSequence=sequence;
+ session.lastInputSequence=sequence;
+ session.lastInputSendAt=Date.now();
  arenaDiagCount('sent');
  try{
-  const status=await onlineSession.channel.send({type:'broadcast',event:'input',payload:{player_index:onlineSession.myPlayerIndex,sequence,...input,sent_at:Date.now()}});
-  onlineSession.lastInputSendAt=Date.now();
-  onlineSession.diag.lastSendResult=String(status);
+  // With broadcast ack enabled, "ok" confirms Realtime received the message; the host ACK arrives in a later state snapshot.
+  const status=await channel.send({type:'broadcast',event:'input',payload:{player_index:session.myPlayerIndex,sequence,...input,sent_at:Date.now()}});
+  if(onlineSession!==session||session.channel!==channel)return;
+  session.diag.lastSendResult=String(status);
   if(status==='ok'){
    arenaDiagCount('sendOK');
-   if((onlineSession.lastInputAckSequence||0)<sequence){
-    setArenaInputStatus('Realtime รับข้อความแล้ว • รอโฮสต์ประมวลผล', 'waiting');
+   if((session.lastInputAckSequence||0)<sequence){
+    setArenaInputStatus('Realtime รับข้อความแล้ว • รอโฮสต์ตอบรับ','waiting');
    }
   }else{
+   session.diag.channelError='Broadcast '+String(status);
+   updateArenaDiagnostics();
    arenaDiagCount('sendFail');
    setArenaInputStatus('Realtime ไม่ยืนยันการส่ง ('+String(status)+')','error');
    console.warn('APES Arena input Broadcast returned a non-ok status',status);
    scheduleArenaReconnect();
   }
  }catch(error){
-  onlineSession.lastInputSendAt=Date.now();
-  onlineSession.diag.lastSendResult='exception';
+  if(onlineSession!==session||session.channel!==channel)return;
+  session.diag.lastSendResult='exception';
+  session.diag.channelError=arenaRealtimeErrorLabel(error);
+  updateArenaDiagnostics();
   arenaDiagCount('sendFail');
   setArenaInputStatus('Realtime ส่งไม่สำเร็จ • กำลังเชื่อมต่อใหม่','error');
   console.warn('APES Arena input Broadcast failed',error);
   scheduleArenaReconnect();
+ }finally{
+  session.inputSendInFlight=false;
  }
 }
 async function pollArenaRoom(){
@@ -999,19 +1057,23 @@ async function pollArenaRoom(){
     }
    }
    if(!onlineSession.started){
-    const checkpoint=data.room.current_state||data.room.initial_state;
-    if(checkpoint&&Array.isArray(checkpoint.players)&&checkpoint.players.length){
-     onlineSession.stateVersion=Number(data.room.state_version)||0;
-     applyArenaSnapshot(checkpoint,'database');
-     $('status').textContent=onlineSession.isHost
-      ?'กู้คืนการแข่งขันจากข้อมูลล่าสุดแล้ว • คุณควบคุมสนามต่อได้'
-      :'กลับเข้าสู่การแข่งขันเดิมแล้ว • กำลังซิงก์สนาม';
-     if(onlineSession.isHost)arenaPersistSnapshot(performance.now(),true);
-    }else if(onlineSession.isHost){
-     startArenaMatch();
+    if(!arenaChannelReady()){
+     setArenaWait(true,'กำลังเชื่อมต่อสนาม','รอให้ Realtime ยืนยันช่องสื่อสารก่อนเริ่มหรือกู้คืนการแข่งขัน…');
     }else{
-     const stalled=(onlineSession.stateRequestCount||0)>=6;
-     setArenaWait(true,stalled?'ยังไม่ได้รับข้อมูลสนาม':'กำลังเชื่อมต่อสนาม',stalled?'กำลังขอข้อมูลสนามจากเจ้าของห้องอีกครั้ง…':'รอข้อมูลสนามจากเจ้าของห้อง…');
+     const checkpoint=data.room.current_state||data.room.initial_state;
+     if(checkpoint&&Array.isArray(checkpoint.players)&&checkpoint.players.length){
+      onlineSession.stateVersion=Number(data.room.state_version)||0;
+      applyArenaSnapshot(checkpoint,'database');
+      $('status').textContent=onlineSession.isHost
+       ?'กู้คืนการแข่งขันจากข้อมูลล่าสุดแล้ว • คุณควบคุมสนามต่อได้'
+       :'กลับเข้าสู่การแข่งขันเดิมแล้ว • กำลังซิงก์สนาม';
+      if(onlineSession.isHost)arenaPersistSnapshot(performance.now(),true);
+     }else if(onlineSession.isHost){
+      startArenaMatch();
+     }else{
+      const stalled=(onlineSession.stateRequestCount||0)>=6;
+      setArenaWait(true,stalled?'ยังไม่ได้รับข้อมูลสนาม':'กำลังเชื่อมต่อสนาม',stalled?'กำลังขอข้อมูลสนามจากเจ้าของห้องอีกครั้ง…':'รอข้อมูลสนามจากเจ้าของห้อง…');
+     }
     }
    }
   }
@@ -1023,7 +1085,7 @@ async function pollArenaRoom(){
  }finally{onlinePollBusy=false}
 }
 function startArenaMatch(){
- if(!onlineSession||!onlineSession.isHost||onlineSession.started)return;
+ if(!onlineSession||!onlineSession.isHost||!arenaChannelReady()||onlineSession.started)return;
  onlineSession.started=true;
  reset();
  setArenaWait(false);
@@ -1073,6 +1135,8 @@ function scheduleArenaReconnect(immediate=false){
  if(!onlineSession||!arenaClient||onlineSession.pageLeaving||onlineReconnectTimer)return;
  onlineSession.needsHostChannelRefresh=true;
  onlineSession.hasRealtimeSnapshot=false;
+ if(onlineSession.diag?.channel==='SUBSCRIBED')onlineSession.diag.channel='RECONNECTING';
+ updateArenaDiagnostics();
  if(onlineSyncTimer){clearInterval(onlineSyncTimer);onlineSyncTimer=0;}
  const attempt=Number(onlineSession.reconnectAttempts)||0;
  const baseDelay=Math.min(10000,1200*Math.pow(2,Math.min(attempt,3)));
@@ -1113,36 +1177,50 @@ function scheduleArenaReconnect(immediate=false){
 function createArenaChannel(){
  const channel=arenaClient.channel('apes-arena:'+onlineSession.roomId,{config:{private:true,broadcast:{self:false,ack:true}}});
  onlineSession.channel=channel;
- channel.on('broadcast',{event:'input'},event=>arenaReceiveInput(event.payload))
-  .on('broadcast',{event:'state'},event=>applyArenaSnapshot(event.payload))
-  .subscribe((status,err)=>{
-   if(!onlineSession||onlineSession.channel!==channel)return;
-   onlineSession.diag.channel=status;
-   if(status==='SUBSCRIBED'){
-    if(onlineReconnectTimer){clearTimeout(onlineReconnectTimer);onlineReconnectTimer=0;}
-    onlineSession.needsHostChannelRefresh=false;
-    onlineSession.lastRealtimeStatusAt=Date.now();
-    onlineSession.reconnectAttempts=0;
-    updateArenaDiagnostics();
-    $('status').textContent='เชื่อมต่อห้องออนไลน์แล้ว';
-    if(!onlineSession.isHost&&(!onlineSession.hasRealtimeSnapshot||!onlineSession.started)){
-     requestArenaState();
-     if(!onlineSyncTimer)onlineSyncTimer=window.setInterval(requestArenaState,1200);
-    }
-    if(onlineSession.channelReadyResolve)onlineSession.channelReadyResolve(true);
-    pollArenaRoom();
-   }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
-    onlineSession.needsHostChannelRefresh=true;
-    onlineSession.hasRealtimeSnapshot=false;
-    if(onlineSyncTimer){clearInterval(onlineSyncTimer);onlineSyncTimer=0;}
-    updateArenaDiagnostics();
-    $('status').textContent='Realtime หลุดการเชื่อมต่อ • กำลังเชื่อมต่อใหม่อัตโนมัติ…';
-    if(!onlineSession.isHost)setArenaInputStatus('Realtime หลุดการเชื่อมต่อ • กำลังเชื่อมต่อใหม่…','error');
-    if(onlineSession.channelReadyResolve)onlineSession.channelReadyResolve(false);
-    if(err)console.warn('APES Arena Realtime subscription error',status,err);
-    scheduleArenaReconnect();
+ channel.on('broadcast',{event:'input'},event=>{
+  if(!onlineSession||onlineSession.channel!==channel)return;
+  arenaReceiveInput(event.payload);
+ }).on('broadcast',{event:'state'},event=>{
+  if(!onlineSession||onlineSession.channel!==channel)return;
+  applyArenaSnapshot(event.payload);
+ }).subscribe((status,err)=>{
+  if(!onlineSession||onlineSession.channel!==channel)return;
+  onlineSession.diag.channel=status;
+  if(status==='SUBSCRIBED'){
+   if(onlineReconnectTimer){clearTimeout(onlineReconnectTimer);onlineReconnectTimer=0;}
+   onlineSession.diag.channelError='';
+   onlineSession.needsHostChannelRefresh=false;
+   onlineSession.inputPausedNoted=false;
+   onlineSession.lastRealtimeStatusAt=Date.now();
+   onlineSession.reconnectAttempts=0;
+   updateArenaDiagnostics();
+   $('status').textContent='เชื่อมต่อห้องออนไลน์แล้ว';
+   if(!onlineSession.isHost&&(!onlineSession.hasRealtimeSnapshot||!onlineSession.started)){
+    requestArenaState();
+    if(!onlineSyncTimer)onlineSyncTimer=window.setInterval(requestArenaState,1200);
    }
-  });
+   if(!onlineSession.isHost&&onlineSession.started){
+    onlineSession.inputSendPending=true;
+    sendArenaInput();
+   }
+   if(onlineSession.isHost&&onlineSession.started)arenaSendSnapshot(performance.now(),true);
+   if(onlineSession.channelReadyResolve)onlineSession.channelReadyResolve(true);
+   pollArenaRoom();
+  }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+   onlineSession.needsHostChannelRefresh=true;
+   onlineSession.hasRealtimeSnapshot=false;
+   onlineSession.diag.channelError=arenaRealtimeErrorLabel(err)||status;
+   if(onlineSyncTimer){clearInterval(onlineSyncTimer);onlineSyncTimer=0;}
+   updateArenaDiagnostics();
+   $('status').textContent='Realtime หลุดการเชื่อมต่อ • กำลังเชื่อมต่อใหม่อัตโนมัติ…';
+   if(!onlineSession.isHost)setArenaInputStatus('Realtime หลุดการเชื่อมต่อ • กำลังเชื่อมต่อใหม่…','error');
+   if(onlineSession.channelReadyResolve)onlineSession.channelReadyResolve(false);
+   if(err)console.warn('APES Arena Realtime subscription error',status,err);
+   scheduleArenaReconnect();
+  }else{
+   updateArenaDiagnostics();
+  }
+ });
  return channel;
 }
 async function refreshArenaChannel(){
@@ -1151,6 +1229,8 @@ async function refreshArenaChannel(){
  const refresh=(async()=>{
   const previous=onlineSession.channel;
   onlineSession.channel=null;
+  onlineSession.diag.channel='RECONNECTING';
+  updateArenaDiagnostics();
   onlineSession.channelReadyResolve=null;
   if(previous)try{await arenaClient.removeChannel(previous)}catch(_){}
   return await new Promise(resolve=>{
@@ -1191,7 +1271,7 @@ async function initOnlineArena(){
  }
  await arenaClient.realtime.setAuth(sessionData.session.access_token);
  const data=await arenaApi('get_room',{room_id:roomId});
- onlineSession={active:true,roomId,room:data.room,roster:data.players||[],myPlayerIndex:Number(data.my_player_index),isHost:!!data.is_host,userId:sessionData.session.user.id,channel:null,started:false,hasRealtimeSnapshot:false,lastSnapshotAt:0,lastPersistAt:0,persistInFlight:false,stateVersion:Number(data.room.state_version)||0,lastHostClaimAt:0,lastHostChannelRetryAt:0,needsHostChannelRefresh:false,channelReadyResolve:null,reconnectAttempts:0,lastRealtimeStatusAt:Date.now(),pageLeaving:false,exitBusy:false,lastInputAt:0,lastStateRequestAt:0,stateRequestCount:0,nextInputSequence:0,lastInputSequence:0,lastInputAckSequence:0,lastInputSendAt:0,inputTimes:new Map(),stateRequestTimes:new Map(),diag:{received:0,inputMessages:0,accepted:0,rejected:0,sent:0,sendOK:0,sendFail:0,ack:0,snapshots:0,stateRequests:0,lastSendResult:'—',channel:'กำลังสมัครรับข้อมูล'}};
+ onlineSession={active:true,roomId,room:data.room,roster:data.players||[],myPlayerIndex:Number(data.my_player_index),isHost:!!data.is_host,userId:sessionData.session.user.id,channel:null,started:false,hasRealtimeSnapshot:false,lastSnapshotAt:0,lastPersistAt:0,persistInFlight:false,stateVersion:Number(data.room.state_version)||0,lastHostClaimAt:0,lastHostChannelRetryAt:0,needsHostChannelRefresh:false,channelReadyResolve:null,reconnectAttempts:0,lastRealtimeStatusAt:Date.now(),pageLeaving:false,exitBusy:false,lastInputAt:0,lastStateRequestAt:0,stateRequestCount:0,nextInputSequence:0,lastInputSequence:0,lastInputAckSequence:0,lastInputSendAt:0,inputTimes:new Map(),stateRequestTimes:new Map(),diag:{received:0,inputMessages:0,accepted:0,rejected:0,sent:0,sendOK:0,sendFail:0,sendPaused:0,ack:0,snapshots:0,stateRequests:0,lastSendResult:'—',channel:'กำลังสมัครรับข้อมูล',channelError:''},inputSendInFlight:false,inputSendPending:false,inputPausedNoted:false,snapshotSendInFlight:false,snapshotSendPending:false};
  if(onlineSession.isHost&&data.room.mode==='duel'&&data.room.status==='waiting'&&!params.get('code')){
   try{
    const invite=await arenaApi('recover_invite',{room_id:roomId});
@@ -1231,7 +1311,23 @@ document.addEventListener('visibilitychange',()=>{
  }
  pollArenaRoom();
 });
-function loop(now){const dt=Math.min(100,Math.max(0,now-last));last=now;if(dt>0){if(!onlineModeRequested||onlineSession&&onlineSession.active&&onlineSession.isHost&&onlineSession.started)update(dt);if(onlineSession&&onlineSession.isHost&&onlineSession.started){if(gameOver&&!onlineCompleteSent){arenaSendSnapshot(now,true);arenaPersistSnapshot(now,true);onlineCompleteSent=true;arenaApi('complete_room',{room_id:onlineSession.roomId}).catch(()=>{});}else{arenaSendSnapshot(now);arenaPersistSnapshot(now);}}draw()}requestAnimationFrame(loop)}
+function loop(now){
+ const dt=Math.min(100,Math.max(0,now-last));last=now;
+ const canRunOnline=!!(onlineSession&&onlineSession.active&&onlineSession.isHost&&onlineSession.started&&arenaChannelReady());
+ if(dt>0){
+  if(!onlineModeRequested||canRunOnline)update(dt);
+  if(canRunOnline){
+   if(gameOver&&!onlineCompleteSent){
+    arenaSendSnapshot(now,true);arenaPersistSnapshot(now,true);onlineCompleteSent=true;
+    arenaApi('complete_room',{room_id:onlineSession.roomId}).catch(()=>{});
+   }else{
+    arenaSendSnapshot(now);arenaPersistSnapshot(now);
+   }
+  }
+  draw();
+ }
+ requestAnimationFrame(loop);
+}
 function setupJoy(id,onMove){
  const el=$(id),knob=el.querySelector('.stick');let pointer=null,origin=null;
  const DEAD_ZONE=id==='aimJoy'?.06:.08;
