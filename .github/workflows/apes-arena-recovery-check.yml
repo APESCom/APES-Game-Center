@@ -5,6 +5,8 @@ on:
     paths:
       - "apes-battle-arena-base-control.html"
       - "apes-battle-arena-lobby.html"
+      - "apes-arena-realtime-transport.js"
+      - "tests/apes-arena-realtime-transport.test.cjs"
       - "supabase/functions/apes-arena/**"
       - ".github/workflows/apes-arena-recovery-check.yml"
   push:
@@ -13,6 +15,8 @@ on:
     paths:
       - "apes-battle-arena-base-control.html"
       - "apes-battle-arena-lobby.html"
+      - "apes-arena-realtime-transport.js"
+      - "tests/apes-arena-realtime-transport.test.cjs"
       - "supabase/functions/apes-arena/**"
       - ".github/workflows/apes-arena-recovery-check.yml"
 
@@ -52,6 +56,9 @@ jobs:
           node --check /tmp/arena-game.js
           node --check /tmp/arena-lobby.js
 
+      - name: Test Realtime transport guard
+        run: node --test tests/apes-arena-realtime-transport.test.cjs
+
       - name: Set up Deno
         uses: denoland/setup-deno@v2
         with:
@@ -79,3 +86,14 @@ jobs:
           grep -q "session.snapshotSendInFlight" apes-battle-arena-base-control.html
           grep -q "!arenaChannelReady()" apes-battle-arena-base-control.html
           grep -q "started&&arenaChannelReady()" apes-battle-arena-base-control.html
+
+          grep -q "supabase-js@2.120.1" apes-battle-arena-base-control.html
+          grep -q "window.ApesArenaRealtimeTransport.inspect" apes-battle-arena-base-control.html
+          grep -q "window.ApesArenaRealtimeTransport.send" apes-battle-arena-base-control.html
+          grep -q "adapter.canPush" apes-arena-realtime-transport.js
+          grep -q "channelAdapter.push" apes-arena-realtime-transport.js
+          grep -q "socket.isConnected" apes-arena-realtime-transport.js
+          if grep -Fq "channel.send(" apes-battle-arena-base-control.html; then
+            echo "Direct channel.send() fallback path must not be used for Arena broadcasts"
+            exit 1
+          fi
