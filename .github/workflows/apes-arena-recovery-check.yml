@@ -73,3 +73,9 @@ jobs:
           grep -q "onlineSession.channel!==channel" apes-battle-arena-base-control.html
           grep -q "session.pageLeaving=true" apes-battle-arena-base-control.html
           grep -q "server_did_not_confirm_room_exit" apes-battle-arena-base-control.html
+          grep -q "function arenaChannelReady" apes-battle-arena-base-control.html
+          grep -q "function arenaRealtimeErrorLabel" apes-battle-arena-base-control.html
+          grep -q "session.inputSendInFlight" apes-battle-arena-base-control.html
+          grep -q "session.snapshotSendInFlight" apes-battle-arena-base-control.html
+          grep -q "!arenaChannelReady()" apes-battle-arena-base-control.html
+          grep -q "onlineSession.channel!==channel" apes-battle-arena-base-control.html
