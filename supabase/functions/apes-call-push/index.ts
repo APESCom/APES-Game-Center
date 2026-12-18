@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
-import webpush from "npm:web-push@4.0.0";
+import { sendNotification, setVapidDetails } from "npm:web-push@4.0.0";
 
 const ALLOWED_ORIGINS = new Set([
   "https://apesone.com",
@@ -56,7 +56,7 @@ function configurePush() {
   if (!publicKey || !privateKey || !subject) {
     throw new Error("web_push_not_configured");
   }
-  webpush.setVapidDetails(subject, publicKey, privateKey);
+  setVapidDetails(subject, publicKey, privateKey);
 }
 
 function validUuid(value: unknown): value is string {
@@ -296,7 +296,7 @@ Deno.serve(async (req: Request) => {
           tag: "apes-call-" + callId,
         });
         const outcomes = await Promise.allSettled(subscriptions.map(async (subscription) => {
-          await webpush.sendNotification({
+          await sendNotification({
             endpoint: subscription.endpoint,
             keys: { p256dh: subscription.p256dh, auth: subscription.auth_key },
           }, payload, { TTL: 45, urgency: "high" });
