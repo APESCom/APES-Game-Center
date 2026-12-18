@@ -160,10 +160,6 @@ Deno.serve(async (req: Request) => {
         .eq("endpoint", sub.endpoint)
         .maybeSingle();
       if (lookupError) throw lookupError;
-      if (existing && existing.user_id !== user.id) {
-        return json(409, { error: "push_endpoint_already_registered" }, origin);
-      }
-
       const subscriptionRecord = {
         user_id: user.id,
         endpoint: sub.endpoint,
@@ -173,18 +169,22 @@ Deno.serve(async (req: Request) => {
         user_agent: String(body.userAgent || "").slice(0, 256) || null,
         updated_at: new Date().toISOString(),
       };
-      if (existing) {
-        const { error } = await admin.from("apes_push_subscriptions").update(subscriptionRecord)
-          .eq("endpoint", sub.endpoint).eq("user_id", user.id);
-        if (error) throw error;
-      } else {
+      // A browser PushSubscription belongs to the currently authenticated APES account.
+      // Upsert by the globally unique endpoint atomically transfers ownership when this
+      // browser signs into a different account, preventing stale notifications to the
+      // previous account while never associating one endpoint with multiple accounts.
+      if (!existing || existing.user_id !== user.id) {
         const { count, error: countError } = await admin.from("apes_push_subscriptions")
           .select("id", { count: "exact", head: true }).eq("user_id", user.id);
         if (countError) throw countError;
         if ((count || 0) >= 10) return json(429, { error: "device_subscription_limit_reached" }, origin);
-        const { error } = await admin.from("apes_push_subscriptions").insert(subscriptionRecord);
-        if (error?.code === "23505") return json(409, { error: "push_endpoint_already_registered" }, origin);
-        if (error) throw error;
+      }
+
+      const { error: saveError } = await admin.from("apes_push_subscriptions")
+        .upsert(subscriptionRecord, { onConflict: "endpoint" });
+      if (saveError) {
+        if (saveError.code === "23505") return json(409, { error: "push_subscription_conflict_retry" }, origin);
+        throw saveError;
       }
       return json(200, { ok: true }, origin);
     }
