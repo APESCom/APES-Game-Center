@@ -124,9 +124,9 @@
     const match = String(body || "").match(/^\[\[APES_STICKER:([a-z0-9-]+)\]\]$/);
     return match ? STICKER_TYPES.find(item => item.value === match[1]) || null : null;
   };
-  const createStickerComposer = onChoose => {
+  const createStickerComposer = (onChoose, client = window.apesSupabaseClient) => {
     if (window.apesStickers) {
-      return window.apesStickers.createPicker({ onChoose, buttonLabel: "🎨 APES" });
+      return window.apesStickers.createPicker({ onChoose, client, buttonLabel: "🎨 สติกเกอร์" });
     }
     const wrap = el("div", "community-sticker-composer");
     const toggle = actionButton("🎨 สติกเกอร์", "open-stickers", "community-sticker-toggle");
@@ -2082,7 +2082,7 @@
         send.type = "submit";
         const stickerComposer = createStickerComposer(sticker => {
           createComment(group.id, post.id, stickerBody(sticker.value), send, null, submissionCallbacks(null));
-        });
+        }, client);
         form.append(input, send, stickerComposer);
         form.addEventListener("submit", event => {
           event.preventDefault();
@@ -2263,7 +2263,7 @@
         const submitReply = content => createComment(
           group.id, post.id, content, send, comment.id, threadCallbacks.callbacksFor(comment.id)
         );
-        const stickerComposer = createStickerComposer(sticker => submitReply(stickerBody(sticker.value)));
+        const stickerComposer = createStickerComposer(sticker => submitReply(stickerBody(sticker.value)), client);
         replyForm.append(input, send, stickerComposer);
         replyForm.addEventListener("submit", event => {
           event.preventDefault();
