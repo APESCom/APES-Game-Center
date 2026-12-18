@@ -325,14 +325,19 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "incoming") {
       const conversationId = body.conversationId;
-      if (!validUuid(conversationId)) return json(400, { error: "invalid_conversation_id" }, origin);
+      if (conversationId !== undefined && conversationId !== null && !validUuid(conversationId)) {
+        return json(400, { error: "invalid_conversation_id" }, origin);
+      }
       const now = new Date().toISOString();
-      const { data: session, error } = await admin.from("apes_call_sessions")
+      let incomingQuery = admin.from("apes_call_sessions")
         .select("call_id,conversation_id,caller_id,callee_id,call_kind,status,expires_at")
-        .eq("conversation_id", conversationId)
         .eq("callee_id", user.id)
         .eq("status", "ringing")
-        .gt("expires_at", now)
+        .gt("expires_at", now);
+      if (conversationId) incomingQuery = incomingQuery.eq("conversation_id", conversationId);
+      const { data: session, error } = await incomingQuery
+        .order("created_at", { ascending: false })
+        .limit(1)
         .maybeSingle();
       if (error) throw error;
       if (!session) return json(200, { incoming: null }, origin);
