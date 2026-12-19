@@ -298,7 +298,10 @@ Deno.serve(async (req: Request) => {
 
       let delivered = 0;
       let stale = 0;
-      if (subscriptions?.length && pushConfigured()) {
+      let failed = 0;
+      const failureCodes: Record<string, number> = {};
+      const pushReady = pushConfigured();
+      if (subscriptions?.length && pushReady) {
         configurePush();
         const targetUrl = "messenger.html?conversation=" +
           encodeURIComponent(conversationId) + "&incomingCall=" + encodeURIComponent(callId);
@@ -325,7 +328,10 @@ Deno.serve(async (req: Request) => {
               stale += 1;
               staleEndpoints.push(subscriptions[index].endpoint);
             } else {
-              console.warn("APES Web Push delivery failed:", statusCode || "unknown");
+              failed += 1;
+              const code = String(statusCode || "unknown");
+              failureCodes[code] = (failureCodes[code] || 0) + 1;
+              console.warn("APES Web Push delivery failed:", code);
             }
           }
         });
@@ -335,7 +341,26 @@ Deno.serve(async (req: Request) => {
         }
       }
 
-      return json(200, { ok: true, callId, expiresAt, devices: subscriptions?.length || 0, delivered, stale }, origin);
+      console.info("APES Web Push delivery summary", {
+        callId,
+        devices: subscriptions?.length || 0,
+        pushConfigured: pushReady,
+        delivered,
+        stale,
+        failed,
+        failureCodes,
+      });
+      return json(200, {
+        ok: true,
+        callId,
+        expiresAt,
+        devices: subscriptions?.length || 0,
+        pushConfigured: pushReady,
+        delivered,
+        stale,
+        failed,
+        failureCodes,
+      }, origin);
     }
 
     if (body.action === "incoming") {
