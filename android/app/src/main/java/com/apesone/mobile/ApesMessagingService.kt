@@ -16,8 +16,12 @@ import com.google.firebase.messaging.RemoteMessage
 class ApesMessagingService : FirebaseMessagingService() {
  override fun onMessageReceived(message: RemoteMessage) {
   val data = message.data
-  if (data["type"] != "apes_incoming_call") return
   val callId = data["callId"] ?: return
+  if (data["type"] == "apes_call_ended") {
+   NotificationManagerCompat.from(this).cancel(callId.hashCode())
+   return
+  }
+  if (data["type"] != "apes_incoming_call") return
   val conversationId = data["conversationId"] ?: return
   val callerName = data["callerName"] ?: "สมาชิก APES"
   createChannel()
