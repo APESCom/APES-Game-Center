@@ -154,3 +154,36 @@ html.messenger-dock body.messenger-page .sidebar-heading{
   justify-content:flex-end!important;
 }
 html.messenger-dock body.messenger-page .sidebar-heading>div{display:none!important}
+
+/* Sticker-only override: this Facebook skin is loaded after apes-messenger.css. */
+body.messenger-page .messenger-chat .message-row .message-bubble:has(.apes-sticker-message-image),
+body.messenger-page .messenger-chat .message-row.mine .message-bubble:has(.apes-sticker-message-image){
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  gap:0!important;
+  width:fit-content!important;
+  min-width:0!important;
+  max-width:min(220px,58vw)!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  color:inherit!important;
+  white-space:normal!important;
+  overflow:visible!important;
+}
+body.messenger-page .messenger-chat .message-row .message-bubble:has(.apes-sticker-message-image) .apes-sticker-message-image{
+  display:block!important;
+  width:min(220px,58vw)!important;
+  height:auto!important;
+  max-width:100%!important;
+  max-height:min(260px,48vh)!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
