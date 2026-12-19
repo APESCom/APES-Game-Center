@@ -331,7 +331,15 @@ Deno.serve(async (req: Request) => {
               failed += 1;
               const code = String(statusCode || "unknown");
               failureCodes[code] = (failureCodes[code] || 0) + 1;
-              console.warn("APES Web Push delivery failed:", code);
+              const pushError = outcome.reason as any;
+              const responseBody = typeof pushError?.body === "string"
+                ? pushError.body.slice(0, 500)
+                : "";
+              console.warn("APES Web Push delivery failed:", {
+                statusCode: code,
+                statusText: String(pushError?.statusText || "").slice(0, 120),
+                responseBody,
+              });
             }
           }
         });
