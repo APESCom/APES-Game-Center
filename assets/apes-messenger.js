@@ -709,7 +709,6 @@ const apesRingtone=(()=>{
    const audioContext=ensureContext();
    if(audioContext.state==="suspended")await audioContext.resume();
    await loadBuffer();
-   unlocked=audioContext.state==="running";
   }catch(error){
    console.warn("APES ringtone audio unlock:",error);
   }
@@ -734,9 +733,10 @@ const apesRingtone=(()=>{
    source.loop=true;
    source.connect(gain);
    source.start(0);
-   unlocked=true;
+   return true;
   }catch(error){
    console.warn("APES ringtone playback was blocked:",error);
+   return false;
   }
  }
  function stop(){
@@ -753,6 +753,32 @@ const apesRingtone=(()=>{
  }
  return {start,stop,unlock};
 })();
+const showCallSystemNotification=async(payload,c)=>{
+ if(!("Notification" in window)||Notification.permission!=="granted"||!("serviceWorker" in navigator))return false;
+ try{
+  await navigator.serviceWorker.register(new URL("./sw.js",document.baseURI),{scope:"./"});
+  const registration=await navigator.serviceWorker.ready;
+  const target=new URL("messenger.html",document.baseURI);
+  target.searchParams.set("conversation",c.id);
+  target.searchParams.set("incomingCall",payload.callId);
+  await registration.showNotification("สายเรียกเข้า APES",{
+   body:payload.kind==="video"?"มีสายวิดีโอเรียกเข้าจากสมาชิก APES":"มีสายเสียงเรียกเข้าจากสมาชิก APES",
+   icon:new URL("assets/apes-app-icon.svg",document.baseURI).href,
+   badge:new URL("assets/apes-favicon.svg",document.baseURI).href,
+   tag:"apes-call-"+payload.callId,
+   renotify:false,
+   requireInteraction:true,
+   vibrate:[300,120,300,120,600],
+   actions:[{action:"accept",title:"รับสาย"},{action:"reject",title:"ปฏิเสธ"}],
+   silent:false,
+   data:{url:target.href,type:"incoming_call"}
+  });
+  return true;
+ }catch(error){
+  console.warn("APES system incoming call notification:",error);
+  return false;
+ }
+};
 const callState={channel:null,pc:null,local:null,remote:null,callId:null,role:null,kind:null,conversationId:null,otherId:null,pendingIce:[],muted:false,cameraOff:false,accepted:false,timer:null};
 let callSessionsChannel=null;
 let incomingCallRecoveryBusy=false;
@@ -879,16 +905,24 @@ $("apesCallCamera").addEventListener("click",()=>{
  callState.cameraOff=!callState.cameraOff;callState.local?.getVideoTracks().forEach(t=>t.enabled=!callState.cameraOff);
  $("apesCallCamera").textContent=callState.cameraOff?"เปิดกล้อง":"ปิดกล้อง";
 });
-const callShowIncoming=(payload,c)=>{
+const callShowIncoming=async(payload,c)=>{
  if(!payload?.callId||callState.callId)return false;
  callState.callId=payload.callId;callState.role="callee";callState.kind=payload.kind==="video"?"video":"audio";callState.conversationId=c.id;callState.otherId=payload.from;callState.accepted=false;
  $("apesCallTitle").textContent=conversationName(c);$("apesCallAvatar").textContent=initials(conversationName(c));
  $("apesCallAccept").disabled=false;$("apesCallAccept").hidden=false;$("apesCallDecline").hidden=false;$("apesCallHangup").hidden=true;$("apesCallMute").hidden=true;$("apesCallCamera").hidden=true;
- callVisible();callStatus(callState.kind==="video"?"สายวิดีโอเข้า":"สายเสียงเข้า");apesRingtone.start();
+ callVisible();callStatus(callState.kind==="video"?"สายวิดีโอเข้า":"สายเสียงเข้า");
 
- // Consume notification actions only after the authenticated Messenger call channel is ready.
+ // Web Audio rings only while the page is visible. When backgrounded or autoplay blocks
+ // playback, use the OS notification channel instead of creating Android media controls.
  const callActionParams=new URLSearchParams(location.search);
  const requestedCallAction=callActionParams.get("callAction");
+ if(requestedCallAction!=="accept"&&requestedCallAction!=="reject"){
+  const ringtoneStarted=document.visibilityState==="visible"&&await apesRingtone.start();
+  if(!ringtoneStarted){
+   const notificationShown=await showCallSystemNotification(payload,c);
+   if(!notificationShown)callStatus("มีสายเข้า — เปิด APES และแตะหน้าจอเพื่อเปิดเสียงเรียกเข้า");
+  }
+ }
  if(requestedCallAction==="accept"||requestedCallAction==="reject"){
   callActionParams.delete("callAction");
   const cleanUrl=new URL(location.href);
@@ -909,7 +943,7 @@ const callWatchConversation=async(c,recoveredCall=null)=>{
   callState.channel=await callJoin(c.id,async(event,p)=>{
    if(p.from===state.user.id)return;
    if(event==="invite"&&!callState.callId){
-    callShowIncoming(p,c);
+    await callShowIncoming(p,c);
    }else if(p.callId===callState.callId){
     if(event==="offer"&&callState.role==="callee"){
      callState.pc=callBuildPeer();await callState.pc.setRemoteDescription(p.description);await callFlushIce();
@@ -920,7 +954,7 @@ const callWatchConversation=async(c,recoveredCall=null)=>{
    }
   });
   const pendingCall=recoveredCall||await window.apesCallPush?.incoming?.(c.id);
-  if(pendingCall&&!callState.callId)callShowIncoming(pendingCall,c);
+  if(pendingCall&&!callState.callId)await callShowIncoming(pendingCall,c);
  }catch(error){console.warn("Call listener unavailable:",error)}
 };
 const previousOpenConversation=openConversation;
