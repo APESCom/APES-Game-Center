@@ -423,8 +423,8 @@ html.messenger-dock .messenger-chat .message-composer:not([hidden]){flex:0 0 aut
 .composer-sticker-choice span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .composer-picker-loading,.composer-picker-empty{grid-column:1/-1;margin:8px 2px;color:#718477;font-size:11px;line-height:1.7;text-align:center}
 .composer-picker-empty a{display:inline-block;margin-top:7px;color:#187b43;font-weight:850;text-decoration:underline}
-.message-bubble:has(.apes-sticker-message-image){padding:6px;min-width:90px;max-width:min(260px,64vw)}
-.apes-sticker-message-image{display:block;width:min(220px,58vw);height:auto;max-width:100%;max-height:min(260px,48vh);object-fit:contain;object-position:center;border-radius:8px}
+.message-row .message-bubble:has(.apes-sticker-message-image),.message-row.mine .message-bubble:has(.apes-sticker-message-image){display:flex;flex-direction:column;align-items:flex-start;gap:0;width:fit-content;min-width:0;max-width:min(220px,58vw);padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:inherit!important;white-space:normal;overflow:visible}
+.apes-sticker-message-image{display:block;width:min(220px,58vw);height:auto;max-width:100%;max-height:min(260px,48vh);object-fit:contain;object-position:center;border:0;border-radius:0;background:transparent;box-shadow:none}
 #composerStickerGrid{display:block;width:100%;max-height:none;overflow:visible}
 #composerStickerGrid>.composer-sticker-grid{display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-height:270px;overflow:auto}
 .apes-sticker-message-loading{color:#718477;font-size:10px}
