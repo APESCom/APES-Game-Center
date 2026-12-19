@@ -49,4 +49,4 @@ The APES MP3 is stored as base64 text and materialized into `res/raw/apes_messen
 - Confirm the APES melody plays from the native notification channel and the notification exposes call actions rather than media-player controls.
 - Build/sign a release APK or AAB only after debug build and physical-device tests pass and ART approves distribution.
 
-This branch and Android application remain unreleased. The production website is not replaced by this native APK.
+The native Android APK currently remains a debug/test build and is not a Play Store release. The production APES website now includes the FCM registration bridge; the website itself continues to run independently of this native APK.
