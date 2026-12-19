@@ -472,22 +472,48 @@ async function loadComposerStickers(){
  root.replaceChildren();
  const grid=document.createElement("div");grid.className="composer-sticker-grid";
  const preview=document.createElement("div");preview.className="composer-sticker-selected";
- const send=document.createElement("button");send.type="button";send.className="composer-sticker-send";send.textContent="ส่งสติกเกอร์ ➤";send.disabled=true;
- const cancel=document.createElement("button");cancel.type="button";cancel.className="composer-sticker-cancel";cancel.textContent="ยกเลิก";
- const actions=document.createElement("div");actions.className="composer-sticker-actions";actions.append(preview,cancel,send);
+ preview.textContent="แตะสติ๊กเกอร์เพื่อเลือก · แตะรูปเดิมซ้ำเพื่อส่ง";
+ const cancel=document.createElement("button");cancel.type="button";cancel.className="composer-sticker-cancel";cancel.textContent="ยกเลิก";cancel.hidden=true;
+ const actions=document.createElement("div");actions.className="composer-sticker-actions";actions.append(preview,cancel);
  root.replaceChildren(grid,actions);
  let selected=null,sending=false,choiceCount=0;
  const stage=(value,label,src)=>{
   selected={value,label,src};preview.replaceChildren();
   const img=document.createElement("img");img.src=src;img.alt=label;img.style.cssText="width:58px;height:54px;object-fit:contain";
-  const name=document.createElement("span");name.textContent="เลือกแล้ว: "+label;preview.append(img,name);
-  send.disabled=!state.selected||$("messageForm").hidden||$("messageInput").disabled;
+  const name=document.createElement("span");name.className="composer-sticker-selected-label";name.textContent="เลือกแล้ว · แตะรูปนี้ซ้ำเพื่อส่ง: "+label;preview.append(img,name);
+  cancel.hidden=false;
+ };
+ const sendSelected=async()=>{
+  if(!selected||sending)return;
+  const chosen=selected;
+  sending=true;
+  const status=preview.querySelector(".composer-sticker-selected-label");
+  if(status)status.textContent="กำลังส่งสติ๊กเกอร์…";
+  grid.querySelectorAll(".composer-sticker-choice").forEach(button=>{button.disabled=true});
+  const sent=await sendSticker(chosen.value);
+  sending=false;
+  grid.querySelectorAll(".composer-sticker-choice").forEach(button=>{button.disabled=false});
+  if(sent){
+   selected=null;preview.textContent="ส่งสติ๊กเกอร์แล้ว";
+   cancel.hidden=true;
+   grid.querySelectorAll(".is-selected").forEach(button=>button.classList.remove("is-selected"));
+  }else{
+   const retry=preview.querySelector(".composer-sticker-selected-label");
+   if(retry)retry.textContent="ส่งไม่สำเร็จ · แตะรูปเดิมซ้ำเพื่อลองอีกครั้ง";
+  }
  };
  const addChoice=(value,label,src)=>{
   const b=document.createElement("button");b.type="button";b.className="composer-sticker-choice";b.title=label;
+  b.setAttribute("aria-label","เลือกสติ๊กเกอร์ "+label+" และแตะซ้ำเพื่อส่ง");
   const img=document.createElement("img");img.src=src;img.alt=label;img.loading="lazy";img.decoding="async";
   const name=document.createElement("span");name.textContent=label;b.append(img,name);
-  b.addEventListener("click",()=>{grid.querySelectorAll(".is-selected").forEach(x=>x.classList.remove("is-selected"));b.classList.add("is-selected");stage(value,label,src)});
+  b.addEventListener("click",async()=>{
+   if(sending)return;
+   if(selected?.value===value){await sendSelected();return}
+   grid.querySelectorAll(".is-selected").forEach(button=>button.classList.remove("is-selected"));
+   b.classList.add("is-selected");
+   stage(value,label,src);
+  });
   grid.append(b);choiceCount++;
  };
  const loading=document.createElement("p");loading.className="composer-picker-loading";loading.textContent="กำลังโหลดสติกเกอร์ APES…";grid.append(loading);
@@ -532,15 +558,11 @@ async function loadComposerStickers(){
   const empty=document.createElement("div");empty.className="composer-picker-empty";empty.textContent="ยังไม่มีสติกเกอร์ที่พร้อมใช้งาน";
   const a=document.createElement("a");a.href="sticker-shop.html";a.textContent="ไปที่ร้านสติกเกอร์";empty.append(a);grid.append(empty);
  }
- send.addEventListener("click",async()=>{
-  if(!selected||sending)return;
-  sending=true;send.disabled=true;send.textContent="กำลังส่ง…";
-  const sent=await sendSticker(selected.value);
-  sending=false;send.textContent="ส่งสติกเกอร์ ➤";
-  send.disabled=!selected||!state.selected||$("messageForm").hidden||$("messageInput").disabled;
-  if(sent){selected=null;preview.textContent="ส่งสติกเกอร์แล้ว";grid.querySelectorAll(".is-selected").forEach(x=>x.classList.remove("is-selected"))}
+ cancel.addEventListener("click",()=>{
+  selected=null;preview.textContent="แตะสติ๊กเกอร์เพื่อเลือก · แตะรูปเดิมซ้ำเพื่อส่ง";
+  cancel.hidden=true;
+  grid.querySelectorAll(".is-selected").forEach(button=>button.classList.remove("is-selected"));
  });
- cancel.addEventListener("click",()=>{selected=null;preview.textContent="เลือกสติกเกอร์เพื่อส่ง";send.disabled=true;grid.querySelectorAll(".is-selected").forEach(x=>x.classList.remove("is-selected"))});
 }
 
 async function sendSticker(itemId){
