@@ -14,7 +14,7 @@ dependencies {
  implementation("androidx.appcompat:appcompat:1.7.0")
 }
 val materializeApesRingtone by tasks.registering {
- val encoded = file("src/main/res/raw/apes_messenger_ringtone.mp3.b64")
+ val encoded = file("ringtone-source/apes_messenger_ringtone.mp3.b64")
  val output = file("src/main/res/raw/apes_messenger_ringtone.mp3")
  inputs.file(encoded); outputs.file(output)
  doLast { output.parentFile.mkdirs(); output.writeBytes(Base64.getMimeDecoder().decode(encoded.readText())) }
