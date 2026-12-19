@@ -1,52 +1,46 @@
-# APES Android Native Incoming Calls (work in progress)
+# APES Android Native Incoming Calls
 
-This is a native Android host for APES Messenger. It contains the existing APES ringtone and creates an Android notification channel named **สายเรียกเข้า APES** with `NotificationChannel.setSound()`. It receives high-priority FCM data messages and opens the exact Messenger call route.
+Native Android host for APES Messenger using Firebase Cloud Messaging (FCM) and the APES ringtone in a dedicated Android notification channel.
 
-## Important integration status
+## Integration implemented in this branch
 
-This branch is source code, **not a release-ready APK**. The native notification channel and FCM client are implemented, but the existing production backend currently sends Web Push only. Native FCM token registration and server-side FCM delivery have not yet been connected. Do not distribute this app or claim background native calls work until the checklist below is complete.
+- Firebase app configuration is stored at `android/app/google-services.json` for package `com.apesone.mobile`.
+- Android obtains and locally stores its FCM installation token.
+- The WebView exposes the token only to the APES website through the `ApesNative` JavaScript bridge.
+- After a member signs in, `assets/apes-call-push.js` registers the token through the authenticated `apes-call-push` Edge Function.
+- The new private `apes_fcm_tokens` table is defined in migration `20261219140000_apes_android_fcm_tokens.sql`; RLS is enabled and client roles have no table privileges.
+- The Edge Function signs a short-lived OAuth assertion with the Firebase service-account private key and sends high-priority, data-only FCM messages. The existing Web Push delivery remains available for browser/PWA installs.
+- Native notification Accept / Reject actions open the exact Messenger call and pass the action into the existing authenticated call-session lifecycle.
+- The Firebase service-account JSON is not stored in this repository.
 
-## Firebase setup
+## Required Supabase release order
 
-1. Create/register an Android app in the APES Firebase project with package name `com.apesone.mobile`.
-2. Download `google-services.json` into `android/app/google-services.json`. Never commit this file if it contains project-specific identifiers your organization treats as private.
-3. Enable Firebase Cloud Messaging HTTP v1.
-4. Store the Firebase service-account credentials as Supabase Edge Function secrets; never place service-account JSON or private keys in Git.
-5. Implement an authenticated native-device registration endpoint. The `onNewToken()` callback is intentionally a TODO until the endpoint exists.
-6. Extend `apes-call-push` so it sends high-priority FCM data messages to registered native tokens with:
-   - `type=apes_incoming_call`
-   - `callId=<short-lived APES call session id>`
-   - `conversationId=<authorized direct conversation id>`
-   - `callerName=<privacy-safe display name>`
-   The server must derive the recipient from the authenticated call/conversation membership, never trust a client-supplied recipient ID, and remove invalid tokens.
-7. Ensure the call invitation remains short-lived and that accepting/rejecting is performed through the existing authenticated APES call-session flow.
+1. Confirm the Edge Function secret named `FCM_SERVICE_ACCOUNT_JSON` is configured. Its value must never be copied into GitHub, Android resources, browser code, logs, or chat.
+2. Apply migration `supabase/migrations/20261219140000_apes_android_fcm_tokens.sql`.
+3. Deploy the updated `supabase/functions/apes-call-push` function only after the migration is applied.
+4. Sign in to APES from the Android app. The app should register the FCM token automatically; there is no separate manual token-entry step.
+5. Trigger a test call from a second APES account/device and inspect the sanitized delivery counts in the call response/logs.
+
+The branch is not deployed to production. The updated Edge Function source and migration are committed to the draft PR only.
 
 ## Build
 
-Requires Android Studio / Android SDK 35 and JDK 17.
+Open the `android/` directory in Android Studio with JDK 17 and Android SDK 35 installed, allow Gradle sync to complete, then build the `app` debug variant.
 
-```bash
-cd android
-gradle :app:assembleDebug
-```
+The APES MP3 is stored as base64 text and materialized into `res/raw/apes_messenger_ringtone.mp3` by the Gradle task during resource processing.
 
-The exact APES MP3 is stored as base64 text and materialized into `res/raw` during the Android resource build.
+## Android behavior and limitations
 
-## Device behavior and caveats
-
-- Android 8+ uses a persistent notification channel. Channel sound is immutable after creation; this app uses a new channel ID `apes_incoming_calls_v1`.
-- Android 13+ requires the user to grant notification permission.
-- Android 14+ may restrict full-screen intent access. A high-priority call notification and ringtone can still be shown, but the full-screen activity is subject to Android permission and policy eligibility.
-- DND, silent mode, user channel settings, device vendor battery restrictions, and force-stop can affect delivery or sound.
-- The initial notification action opens Messenger; final Accept/Reject integration must be wired to the current authenticated call-session actions before release.
-- This WebView host does not yet provide native WebRTC audio routing or ongoing-call Telecom integration.
+- Android 8+ uses notification channel `apes_incoming_calls_v1`. Channel sound cannot be changed after the channel is created; reinstalling the app or creating a new channel may be required if a device has already cached a previous channel configuration.
+- Android 13+ requires notification permission.
+- Android 14+ may restrict full-screen intent access. A high-priority notification and channel ringtone can still be delivered, but full-screen presentation depends on OS permission and device policy.
+- DND, silent mode, channel settings, battery restrictions, network availability, and force-stop behavior vary by device manufacturer.
+- This WebView host does not yet provide native WebRTC audio routing or Android Telecom integration for an ongoing call. The actual call media still uses the existing APES web calling implementation.
 
 ## Release gates
 
-- Add Firebase config and FCM HTTP v1 credentials securely.
-- Implement token registration, token refresh, token revocation and server FCM send.
-- Implement native accept/reject actions and call cancellation notification updates.
-- Build debug and release APK/AAB successfully.
-- Test two real Android devices: app foreground, background, screen locked, process swiped away, permissions denied, DND, expired calls, duplicate pushes, and accept/reject.
-- Verify the original APES melody plays from the Android notification channel with no HTML audio/media-player controls.
+- Apply the migration and deploy the updated Edge Function after verifying the secret is configured.
+- Build debug and release APK/AAB successfully in Android Studio.
+- Test with two physical Android devices: foreground, background, locked screen, app process swiped away, permission denied, DND, expired call, duplicate push, and Accept / Reject.
+- Confirm the APES melody plays from the native notification channel and the notification exposes call actions rather than media-player controls.
 - Sign and distribute only after ART review.
