@@ -4,6 +4,8 @@ android {
  namespace = "com.apesone.mobile"
  compileSdk = 35
  defaultConfig { applicationId = "com.apesone.mobile"; minSdk = 26; targetSdk = 35; versionCode = 1; versionName = "1.0.0" }
+ // Keep the encoded source out of Android resources; Gradle decodes it into the MP3 resource.
+ sourceSets.getByName("main").res.exclude("**/*.b64")
 }
 dependencies {
  implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
