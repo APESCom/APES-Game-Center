@@ -17,4 +17,14 @@ val materializeApesRingtone by tasks.registering {
  inputs.file(encoded); outputs.file(output)
  doLast { output.parentFile.mkdirs(); output.writeBytes(Base64.getMimeDecoder().decode(encoded.readText())) }
 }
-tasks.configureEach { if (name.startsWith("merge") || name.startsWith("process")) dependsOn(materializeApesRingtone) }
+// The generated MP3 is placed in the Android resource source set. Ensure it exists
+// before AGP scans/generates resources as well as before merge/process tasks.
+tasks.configureEach {
+    if (
+        (name.startsWith("generate") && name.endsWith("Resources")) ||
+        name.startsWith("merge") ||
+        name.startsWith("process")
+    ) {
+        dependsOn(materializeApesRingtone)
+    }
+}
