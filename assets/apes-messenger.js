@@ -6,7 +6,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSe
 window.apesSupabaseClient=db;
 const APES_OWNER_USER_ID="619d5c69-c170-485b-917e-3fbdab96db39";
 const $=id=>document.getElementById(id);
-const state={user:null,friends:[],conversations:[],selected:null,messages:[],reactions:new Map(),profiles:new Map(),members:new Map(),insignias:{web:new Map(),trophies:new Map()},channel:null,replyTo:null,contextMessageId:null,toastTimer:null,messagePressTimer:null,messagePressPoint:null,longPressOpened:false,composerPopup:null,stickerItems:[],selectedFile:null};
+const state={user:null,friends:[],friendsLoadError:null,conversations:[],selected:null,messages:[],reactions:new Map(),profiles:new Map(),members:new Map(),insignias:{web:new Map(),trophies:new Map()},channel:null,replyTo:null,contextMessageId:null,toastTimer:null,messagePressTimer:null,messagePressPoint:null,longPressOpened:false,composerPopup:null,stickerItems:[],selectedFile:null};
 const toast=message=>{const n=$("messengerToast");n.textContent=message;n.classList.add("show");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>n.classList.remove("show"),2600)};
 const initials=name=>(String(name||"A").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("")||"A").toUpperCase();
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -108,13 +108,25 @@ async function boot(){
  initMessageInteractions();
 }
 async function loadFriends(){
- const {data:rows,error}=await db.from("profile_friendships").select("user_low,user_high").eq("status","accepted").or("user_low.eq."+state.user.id+",user_high.eq."+state.user.id);
- if(error){showError(error,"โหลดรายชื่อเพื่อนไม่สำเร็จ");return}
- const ids=[...new Set((rows||[]).map(r=>r.user_low===state.user.id?r.user_high:r.user_low))];
+ state.friendsLoadError=null;
+ const [lowResult,highResult]=await Promise.all([
+  db.from("profile_friendships").select("user_high").eq("status","accepted").eq("user_low",state.user.id),
+  db.from("profile_friendships").select("user_low").eq("status","accepted").eq("user_high",state.user.id)
+ ]);
+ const friendshipError=lowResult.error||highResult.error;
+ if(friendshipError){
+  state.friends=[];state.friendsLoadError=friendshipError.message||"friendship query failed";
+  showError(friendshipError,"โหลดรายชื่อเพื่อนไม่สำเร็จ");return;
+ }
+ const ids=[...new Set([...(lowResult.data||[]).map(row=>row.user_high),...(highResult.data||[]).map(row=>row.user_low)].filter(Boolean))];
  if(!ids.length){state.friends=[];return}
  const {data:people,error:profileError}=await db.from("profiles").select("id,display_name,username,avatar_url").in("id",ids).order("display_name");
- if(profileError){showError(profileError);return}
- state.friends=people||[];state.friends.forEach(p=>state.profiles.set(p.id,p));
+ if(profileError){
+  state.friends=[];state.friendsLoadError=profileError.message||"profile query failed";
+  showError(profileError,"โหลดข้อมูลโปรไฟล์เพื่อนไม่สำเร็จ");return;
+ }
+ state.friends=people||[];
+ state.friends.forEach(person=>state.profiles.set(person.id,person));
 }
 async function loadConversations(){
  $("conversationList").innerHTML='<div class="messenger-loading">กำลังโหลดบทสนทนา...</div>';
@@ -157,8 +169,21 @@ function renderFriendDirectory(){
  const rows=state.friends.filter(p=>(p.display_name||"").toLowerCase().includes(q)||(p.username||"").toLowerCase().includes(q));
  $("friendDirectoryCount").textContent=String(state.friends.length);
  const box=$("friendDirectory");
- if(!rows.length){box.innerHTML='<div class="messenger-loading">'+(state.friends.length?"ไม่พบเพื่อนที่ค้นหา":"เมื่อคุณยืนยันเป็นเพื่อนกับสมาชิก รายชื่อจะแสดงที่นี่อัตโนมัติ")+'</div>';return}
- box.innerHTML=rows.slice(0,60).map(p=>'<button type="button" class="conversation-item friend-directory-item" data-directory-friend="'+p.id+'">'+avatarMarkup(p,"conversation-avatar")+'<span class="conversation-info"><span class="conversation-info-top"><b>'+esc(p.display_name||"สมาชิก APES")+'</b>'+insigniaHtml(p.id)+'</span><span class="conversation-preview">@'+esc(p.username||"member")+'</span></span><span class="friend-directory-arrow">›</span></button>').join("");
+ if(!rows.length){
+  if(state.friendsLoadError){
+   box.innerHTML='<div class="messenger-loading friend-directory-empty"><b>โหลดรายชื่อเพื่อนไม่สำเร็จ</b><span>ตรวจสอบอินเทอร์เน็ตแล้วลองโหลดรายชื่ออีกครั้ง</span><button type="button" id="friendDirectoryRetry">ลองโหลดอีกครั้ง</button></div>';
+   $("friendDirectoryRetry").addEventListener("click",async event=>{
+    const button=event.currentTarget;button.disabled=true;button.textContent="กำลังโหลด...";
+    await loadFriends();renderFriendDirectory();
+   });
+  }else if(state.friends.length){
+   box.innerHTML='<div class="messenger-loading friend-directory-empty">ไม่พบเพื่อนที่ตรงกับคำค้นหา</div>';
+  }else{
+   box.innerHTML='<div class="messenger-loading friend-directory-empty"><b>ยังไม่มีรายชื่อเพื่อนที่ยืนยันแล้ว</b><span>เมื่ออีกฝ่ายตอบรับคำขอเป็นเพื่อน รายชื่อจะปรากฏที่นี่และเริ่มโทรได้</span><a href="index.html#friends">ไปดูคำขอเป็นเพื่อน</a></div>';
+  }
+  return;
+ }
+ box.innerHTML=rows.slice(0,60).map(p=>'<button type="button" class="conversation-item friend-directory-item" data-directory-friend="'+p.id+'">'+avatarMarkup(p,"conversation-avatar")+'<span class="conversation-info"><span class="conversation-info-top"><b>'+esc(p.display_name||"สมาชิก APES")+'</b>'+insigniaHtml(p.id)+'</span><span class="conversation-preview">@'+esc(p.username||"member")+' · แตะเพื่อเปิดแชทและโทร</span></span><span class="friend-directory-arrow">›</span></button>').join("");
  box.querySelectorAll("[data-directory-friend]").forEach(btn=>btn.addEventListener("click",()=>startDirect(btn.dataset.directoryFriend)));
 }
 function conversationName(c){
