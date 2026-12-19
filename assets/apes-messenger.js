@@ -915,8 +915,8 @@ const callShowIncoming=async(payload,c)=>{
  // playback, use the OS notification channel instead of creating Android media controls.
  const callActionParams=new URLSearchParams(location.search);
  const requestedCallAction=callActionParams.get("callAction");
- if(requestedCallAction!=="accept"&&requestedCallAction!=="reject"){
-  const ringtoneStarted=document.visibilityState==="visible"&&await apesRingtone.start();
+ if(requestedCallAction!=="accept"&&requestedCallAction!=="reject"&&document.visibilityState==="visible"){
+  const ringtoneStarted=await apesRingtone.start();
   if(!ringtoneStarted){
    const notificationShown=await showCallSystemNotification(payload,c);
    if(!notificationShown)callStatus("มีสายเข้า — เปิด APES และแตะหน้าจอเพื่อเปิดเสียงเรียกเข้า");
