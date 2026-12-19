@@ -335,7 +335,7 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "register_fcm") {
       const token = typeof body.token === "string" ? body.token.trim() : "";
-      if (token.length < 100 || token.length > 4096 || !/^[A-Za-z0-9:_-]+$/.test(token)) {
+      if (token.length < 100 || token.length > 4096 || /\\s/.test(token)) {
         return json(400, { error: "invalid_fcm_token" }, origin);
       }
       if (!fcmConfigured()) return json(503, { error: "fcm_service_account_not_configured" }, origin);
@@ -345,7 +345,7 @@ Deno.serve(async (req: Request) => {
       const { data: existing, error: lookupError } = await admin.from("apes_fcm_tokens")
         .select("user_id").eq("token", token).maybeSingle();
       if (lookupError) throw lookupError;
-      if (!existing && (count || 0) >= 10) {
+      if ((!existing || existing.user_id !== user.id) && (count || 0) >= 10) {
         return json(429, { error: "fcm_device_limit_reached" }, origin);
       }
       const { error: saveError } = await admin.from("apes_fcm_tokens").upsert({
