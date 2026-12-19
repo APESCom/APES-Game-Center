@@ -39,7 +39,9 @@
 
   function matchesApplicationServerKey(subscription, publicKey) {
     const currentKey = subscription?.options?.applicationServerKey;
-    if (!currentKey) return true; // Preserve subscriptions on browsers that do not expose this option.
+    // If the browser cannot expose the bound key, do not assume it matches. Recreate the
+    // subscription against the server-verified public key rather than risking a 403.
+    if (!currentKey) return false;
     const actual = new Uint8Array(currentKey);
     const expected = decodeKey(publicKey);
     return actual.length === expected.length &&
