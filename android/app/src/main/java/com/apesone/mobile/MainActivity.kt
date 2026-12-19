@@ -69,6 +69,19 @@ class MainActivity : Activity() {
   }
  }
 
+ override fun onResume() {
+  super.onResume()
+  if (::web.isInitialized) {
+   FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
+    val prefs = getSharedPreferences("apes_native", MODE_PRIVATE)
+    if (prefs.getString("fcm_token", "") != token) {
+     prefs.edit().putString("fcm_token", token).apply()
+     web.post { web.evaluateJavascript("window.dispatchEvent(new Event('apes:native-ready'))", null) }
+    }
+   }
+  }
+ }
+
  override fun onNewIntent(intent: Intent) {
   super.onNewIntent(intent)
   setIntent(intent)
@@ -78,6 +91,7 @@ class MainActivity : Activity() {
  private fun openCall(intent: Intent?) {
   val callId = intent?.getStringExtra("callId") ?: return
   val conversationId = intent.getStringExtra("conversationId") ?: return
+  androidx.core.app.NotificationManagerCompat.from(this).cancel(callId.hashCode())
   val callAction = intent.getStringExtra("callAction")
   val uri = Uri.parse("https://apesone.com/messenger.html")
    .buildUpon()
