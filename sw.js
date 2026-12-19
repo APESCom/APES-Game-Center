@@ -68,7 +68,7 @@ self.addEventListener("push", event => {
       tag: incomingCall ? "apes-call-" + String(payload.callId || "incoming") :
         (payload.tag || (payload.id ? "apes-" + payload.id : "apes-notification")),
       data: { url: target.href, type: incomingCall ? "incoming_call" : "notification" },
-      renotify: false,
+      renotify: incomingCall,
       requireInteraction: incomingCall,
       vibrate: incomingCall ? [300, 120, 300, 120, 600] : [120]
     };
