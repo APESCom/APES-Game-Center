@@ -242,5 +242,28 @@
     }
   }
 
+
+  let lastNativeFcmToken = "";
+  async function syncNativeFcmToken() {
+    try {
+      const token = window.ApesNative?.getFcmToken?.();
+      if (!token || token === lastNativeFcmToken) return false;
+      await invoke({ action: "register_fcm", token, deviceLabel: "APES Android" });
+      lastNativeFcmToken = token;
+      console.info("APES Android call notifications registered.");
+      return true;
+    } catch (error) {
+      console.warn("APES Android FCM registration:", error);
+      return false;
+    }
+  }
+
+  window.addEventListener("apes:native-ready", () => { syncNativeFcmToken(); });
+  window.addEventListener("load", () => { syncNativeFcmToken(); });
+  const nativeClient = db();
+  nativeClient?.auth?.onAuthStateChange((_event, session) => {
+    if (session?.user) setTimeout(syncNativeFcmToken, 0);
+  });
+
   window.apesCallPush = { enable, disable, isEnabled, syncButtonState, toggleNotifications, start, incoming, finish };
 })();
