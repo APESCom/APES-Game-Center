@@ -1,5 +1,65 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 import { sendNotification, setVapidDetails } from "npm:web-push@4.0.0";
+import { createPrivateKey, createPublicKey } from "node:crypto";
+import { Buffer } from "node:buffer";
+
+function derLength(length: number): Buffer {
+  if (length < 0x80) return Buffer.from([length]);
+  if (length <= 0xff) return Buffer.from([0x81, length]);
+  return Buffer.from([0x82, (length >> 8) & 0xff, length & 0xff]);
+}
+
+function derValue(tag: number, value: Uint8Array): Buffer {
+  return Buffer.concat([Buffer.from([tag]), derLength(value.length), Buffer.from(value)]);
+}
+
+function deriveVapidPublicKey(privateKey: string): string {
+  const privateBytes = Buffer.from(privateKey.trim(), "base64url");
+  if (privateBytes.length !== 32) throw new Error("vapid_private_key_invalid_length");
+
+  // Build a SEC1 P-256 private-key structure. Node's crypto derives the matching
+  // public point from the private scalar; the private scalar is never logged or returned.
+  const prime256v1Oid = Buffer.from([0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07]);
+  const curveParameters = derValue(0xa0, derValue(0x06, prime256v1Oid));
+  const sec1 = derValue(0x30, Buffer.concat([
+    derValue(0x02, Buffer.from([0x01])),
+    derValue(0x04, privateBytes),
+    curveParameters,
+  ]));
+  const privateKeyObject = createPrivateKey({ key: sec1, format: "der", type: "sec1" });
+  const publicJwk = createPublicKey(privateKeyObject).export({ format: "jwk" }) as {
+    crv?: string; x?: string; y?: string;
+  };
+  if (publicJwk.crv !== "P-256" || !publicJwk.x || !publicJwk.y) {
+    throw new Error("vapid_public_key_derivation_failed");
+  }
+  const uncompressed = Buffer.concat([
+    Buffer.from([0x04]),
+    Buffer.from(publicJwk.x, "base64url"),
+    Buffer.from(publicJwk.y, "base64url"),
+  ]);
+  if (uncompressed.length !== 65) throw new Error("vapid_public_key_invalid_length");
+  return uncompressed.toString("base64url");
+}
+
+function getVapidKeyMaterial(): { publicKey: string; privateKey: string; subject: string; configuredKeyMatches: boolean } {
+  const configuredPublicKey = Deno.env.get("WEB_PUSH_PUBLIC_KEY");
+  const privateKey = Deno.env.get("WEB_PUSH_PRIVATE_KEY");
+  const subject = Deno.env.get("WEB_PUSH_SUBJECT");
+  if (!configuredPublicKey || !privateKey || !subject) throw new Error("web_push_not_configured");
+
+  const publicKey = deriveVapidPublicKey(privateKey);
+  const configuredBytes = Buffer.from(configuredPublicKey.trim(), "base64url");
+  const derivedBytes = Buffer.from(publicKey, "base64url");
+  const configuredKeyMatches = configuredBytes.length === derivedBytes.length &&
+    configuredBytes.equals(derivedBytes);
+  if (!configuredKeyMatches) {
+    console.warn("APES VAPID public/private key mismatch; using the public key derived from the private key.", {
+      configuredKeyMatches: false,
+    });
+  }
+  return { publicKey, privateKey, subject, configuredKeyMatches };
+}
 
 const ALLOWED_ORIGINS = new Set([
   "https://apesone.com",
@@ -50,13 +110,8 @@ function pushConfigured(): boolean {
 }
 
 function configurePush() {
-  const publicKey = Deno.env.get("WEB_PUSH_PUBLIC_KEY");
-  const privateKey = Deno.env.get("WEB_PUSH_PRIVATE_KEY");
-  const subject = Deno.env.get("WEB_PUSH_SUBJECT");
-  if (!publicKey || !privateKey || !subject) {
-    throw new Error("web_push_not_configured");
-  }
-  setVapidDetails(subject, publicKey, privateKey);
+  const vapid = getVapidKeyMaterial();
+  setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
 }
 
 function validUuid(value: unknown): value is string {
@@ -131,7 +186,13 @@ Deno.serve(async (req: Request) => {
   try {
     if (body.action === "config") {
       if (!pushConfigured()) return json(503, { error: "web_push_not_configured" }, origin);
-      return json(200, { publicKey: Deno.env.get("WEB_PUSH_PUBLIC_KEY") }, origin);
+      try {
+        const vapid = getVapidKeyMaterial();
+        return json(200, { publicKey: vapid.publicKey, keyPairMatches: vapid.configuredKeyMatches }, origin);
+      } catch (error) {
+        console.error("APES VAPID key validation failed:", String((error as Error)?.message || "unknown"));
+        return json(503, { error: "web_push_key_invalid" }, origin);
+      }
     }
 
     if (body.action === "status") {
