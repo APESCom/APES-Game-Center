@@ -322,7 +322,7 @@ Deno.serve(async (req: Request) => {
         .lt("created_at", retentionCutoff);
       if (cleanupError) throw cleanupError;
 
-      const expiresAt = new Date(now.getTime() + 45_000).toISOString();
+      const expiresAt = new Date(now.getTime() + 90_000).toISOString();
       const { error: expireError } = await admin.from("apes_call_sessions")
         .update({ status: "expired", finished_at: now.toISOString() })
         .eq("conversation_id", conversationId)
@@ -378,7 +378,7 @@ Deno.serve(async (req: Request) => {
           await sendNotification({
             endpoint: subscription.endpoint,
             keys: { p256dh: subscription.p256dh, auth: subscription.auth_key },
-          }, payload, { TTL: 45, urgency: "high" });
+          }, payload, { TTL: 90, urgency: "high" });
         }));
         const staleEndpoints: string[] = [];
         outcomes.forEach((outcome, index) => {
