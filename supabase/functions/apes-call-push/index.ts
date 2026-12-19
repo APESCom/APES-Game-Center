@@ -575,9 +575,11 @@ Deno.serve(async (req: Request) => {
 
       console.info("APES Web Push delivery summary", {
         callId,
-        devices: subscriptions?.length || 0,
-        pushConfigured: pushReady,
-        delivered,
+        devices: (subscriptions?.length || 0) + (fcmDevices?.length || 0),
+        pushConfigured: pushReady || fcmReady,
+        webPushDevices: subscriptions?.length || 0,
+        webPushDelivered: delivered,
+        delivered: delivered + fcmDelivered,
         stale,
         failed,
         failureCodes,
