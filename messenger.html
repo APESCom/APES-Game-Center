@@ -24,7 +24,7 @@ html.realm-messenger .messenger-brand img{background:linear-gradient(145deg,#ffe
 </style>
 <link rel="stylesheet" href="assets/apes-insignia.css?v=8">
 <link rel="stylesheet" href="assets/apes-notifications.css?v=2">
-<link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=2">\n<link rel="stylesheet" href="assets/apes-messenger-facebook.css?v=5">
+<link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=2">\n<link rel="stylesheet" href="assets/apes-messenger-facebook.css?v=6">
 </head>
 <body class="messenger-page">
 <header class="messenger-topbar">
@@ -71,17 +71,17 @@ html.realm-messenger .messenger-brand img{background:linear-gradient(145deg,#ffe
       <button type="button" id="createGroupButton" class="create-group-button" disabled>สร้างกลุ่ม</button>
     </section>
     <nav class="messenger-list-tabs" role="tablist" aria-label="รายการใน Messenger">
-      <button type="button" class="messenger-list-tab active" id="showConversationsTab" role="tab" aria-selected="true" aria-controls="conversationPane">ข้อความ <span id="conversationCount">0</span></button>
-      <button type="button" class="messenger-list-tab" id="showFriendsTab" role="tab" aria-selected="false" aria-controls="friendPane">เพื่อน <span id="friendDirectoryCount">0</span></button>
+      <button type="button" class="messenger-list-tab active" id="showFriendsTab" role="tab" aria-selected="true" aria-controls="friendPane">เพื่อน · โทรหา <span id="friendDirectoryCount">0</span></button>
+      <button type="button" class="messenger-list-tab" id="showConversationsTab" role="tab" aria-selected="false" aria-controls="conversationPane">ข้อความ <span id="conversationCount">0</span></button>
     </nav>
-    <section class="messenger-list-pane active" id="conversationPane" role="tabpanel" aria-labelledby="showConversationsTab">
+    <section class="messenger-list-pane" id="conversationPane" role="tabpanel" aria-labelledby="showConversationsTab" hidden>
       <label class="conversation-search"><span>⌕</span><input id="conversationSearch" type="search" placeholder="ค้นหาบทสนทนา..."></label>
       <div class="conversation-list-heading">ข้อความล่าสุด</div>
       <div id="conversationList" class="conversation-list" aria-live="polite"><div class="messenger-loading">กำลังโหลดบทสนทนา...</div></div>
     </section>
-    <section class="messenger-list-pane" id="friendPane" role="tabpanel" aria-labelledby="showFriendsTab" hidden>
-      <label class="friend-directory-search"><span>⌕</span><input id="friendDirectorySearch" type="search" placeholder="ค้นหาเพื่อน..."></label>
-      <div class="conversation-list-heading">รายชื่อเพื่อน</div>
+    <section class="messenger-list-pane active" id="friendPane" role="tabpanel" aria-labelledby="showFriendsTab">
+      <label class="friend-directory-search"><span>⌕</span><input id="friendDirectorySearch" type="search" placeholder="ค้นหาชื่อเพื่อน..."></label>
+      <div class="conversation-list-heading">รายชื่อเพื่อนที่โทรหาได้</div>
       <div id="friendDirectory" class="conversation-list friend-directory"><div class="messenger-loading">กำลังโหลดรายชื่อเพื่อน...</div></div>
     </section>
     <div class="messenger-sidebar-foot"><span class="secure-dot"></span> ข้อความส่วนตัวสำหรับสมาชิกในบทสนทนาเท่านั้น</div>
@@ -120,7 +120,7 @@ html.realm-messenger .messenger-brand img{background:linear-gradient(145deg,#ffe
 <script src="assets/apes-crown-wardrobe.js?v=11"></script>
 <script src="assets/apes-youtube-preview.js?v=1"></script>
 <script src="assets/apes-inline-stickers.js?v=4"></script>
-<script src="assets/apes-messenger.js?v=51"></script>
+<script src="assets/apes-messenger.js?v=52"></script>
 <script src="assets/apes-call-push.js?v=9"></script>
 <script src="assets/apes-notifications.js?v=5"></script>
 <script src="assets/apes-seasonal-theme.js?v=3"></script>
