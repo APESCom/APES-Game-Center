@@ -89,6 +89,7 @@ class ApesMessagingService : FirebaseMessagingService() {
   getSharedPreferences("apes_native", MODE_PRIVATE).edit()
    .putString("fcm_token", token)
    .apply()
+  sendBroadcast(Intent(MainActivity.ACTION_FCM_TOKEN_REFRESHED).setPackage(packageName))
   // The authenticated WebView registers this token with APES after sign-in.
  }
 
