@@ -952,8 +952,24 @@ const callShowIncoming=async(payload,c)=>{
 };
 const callWatchConversation=async(c,recoveredCall=null)=>{
  if(!c||c.conversation_type!=="direct"||c.request_status!=="accepted")return;
- const old=callState.channel;if(old)await db.removeChannel(old);
  try{
+  // Recover the exact push call and show the call UI before waiting for private Realtime.
+  const incomingCallHint=new URLSearchParams(location.search).get("incomingCall");
+  const pendingCall=recoveredCall||await window.apesCallPush?.incoming?.(c.id,incomingCallHint||undefined);
+  if(pendingCall&&(!callState.callId||callState.callId===pendingCall.callId)){
+   await callShowIncoming(pendingCall,c);
+  }else if(incomingCallHint&&!callState.callId){
+   callStatus("ไม่พบสายนี้แล้ว — สายอาจหมดเวลาหรือผู้โทรยกเลิก");
+   $("apesCallAccept").hidden=true;$("apesCallDecline").hidden=true;
+  }
+  if(pendingCall&&incomingCallHint===pendingCall.callId){
+   const cleanUrl=new URL(location.href);
+   cleanUrl.searchParams.delete("incomingCall");
+   history.replaceState(history.state,"",cleanUrl.href);
+  }
+
+  const old=callState.channel;
+  if(old)await db.removeChannel(old);
   callState.channel=await callJoin(c.id,async(event,p)=>{
    if(p.from===state.user.id)return;
    if(event==="invite"&&!callState.callId){
@@ -967,20 +983,20 @@ const callWatchConversation=async(c,recoveredCall=null)=>{
     if(event==="reject"||event==="end"){toast("การโทรสิ้นสุดแล้ว");await callEnd(false)}
    }
   });
-  const incomingCallHint=new URLSearchParams(location.search).get("incomingCall");
-  const pendingCall=recoveredCall||await window.apesCallPush?.incoming?.(c.id,incomingCallHint||undefined);
-  if(pendingCall&&(!callState.callId||callState.callId===pendingCall.callId))await callShowIncoming(pendingCall,c);
-  else if(incomingCallHint&&!callState.callId){
-   callStatus("ไม่พบสายนี้แล้ว — สายอาจหมดเวลาหรือผู้โทรยกเลิก");
-   $("apesCallAccept").hidden=true;$("apesCallDecline").hidden=true;
+  if(callState.role==="callee"&&callState.callId){
+   $("apesCallAccept").disabled=false;
+   $("apesCallDecline").disabled=false;
+   callStatus(callState.kind==="video"?"สายวิดีโอเข้า":"สายเสียงเข้า");
   }
-  if(pendingCall&&incomingCallHint===pendingCall.callId){
-   const cleanUrl=new URL(location.href);
-   cleanUrl.searchParams.delete("incomingCall");
-   history.replaceState(history.state,"",cleanUrl.href);
+ }catch(error){
+  console.warn("Call listener unavailable:",error);
+  if(callState.role==="callee"&&callState.callId){
+   $("apesCallAccept").disabled=true;
+   $("apesCallDecline").disabled=false;
+   callStatus("มีสายเข้า แต่เชื่อมช่องรับสายไม่ได้ — กดปฏิเสธหรือรอให้ผู้โทรลองใหม่");
   }
- }catch(error){console.warn("Call listener unavailable:",error)}
-};
+ }
+}
 const previousOpenConversation=openConversation;
 openConversation=async id=>{
  await previousOpenConversation(id);
