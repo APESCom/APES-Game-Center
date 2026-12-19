@@ -45,11 +45,13 @@
   }
   async function stickerBlob(index){
     const source=await loadAtlas(),canvas=document.createElement("canvas");
-    canvas.width=300;canvas.height=260;
+    canvas.width=600;canvas.height=520;
     const context=canvas.getContext("2d",{alpha:true});
     if(!context)throw new Error("Canvas ไม่พร้อมใช้งาน");
-    context.clearRect(0,0,300,260);
-    context.drawImage(source,(index%4)*225,Math.floor(index/4)*195,225,195,0,0,300,260);
+    context.clearRect(0,0,600,520);
+    context.imageSmoothingEnabled=true;
+    context.imageSmoothingQuality="high";
+    context.drawImage(source,(index%4)*225,Math.floor(index/4)*195,225,195,0,0,600,520);
     return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("สร้างไฟล์ PNG ไม่สำเร็จ")),"image/png"));
   }
   async function openPack(){
@@ -60,7 +62,7 @@
     close.style.cssText="float:right;padding:8px 14px;border-radius:9px;border:1px solid #47634c;background:#1a3824;color:white;cursor:pointer";
     close.addEventListener("click",()=>dialog.close());
     const heading=make("h2","",PACK.title);heading.style.cssText="margin:4px 0 6px;color:#f2d27a";
-    const intro=make("p","","เลือกดาวน์โหลดภาพที่ต้องการได้ฟรี · PNG พื้นหลังโปร่งใส · 300 × 260 px");
+    const intro=make("p","","เลือกดาวน์โหลดภาพที่ต้องการได้ฟรี · PNG พื้นหลังโปร่งใส · 600 × 520 px");
     intro.style.cssText="color:#bdd2c1;font-size:13px;line-height:1.6;margin:0 0 16px";
     const grid=make("div","");
     grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;clear:both";
