@@ -235,7 +235,7 @@
         ? panel.querySelector('[data-reply-form="' + parentId + '"] button[type="submit"]')
         : rootSend;
       const body = String(forcedBody !== undefined ? forcedBody : input?.value || "").trim();
-      if (!user?.id || !body || !button || button.disabled) return;
+      if (!user?.id || !body || !button || button.disabled) return false;
       button.disabled = true;
       try {
         const { data, error } = await client.from(tableName)
@@ -249,8 +249,10 @@
         else expandedOlder = false;
         render();
         notify(notifyUser, parentId ? "ส่งคำตอบแล้ว" : "ส่งความคิดเห็นแล้ว");
+        return true;
       } catch (error) {
         notify(notifyUser, "ส่งความคิดเห็นไม่สำเร็จ: " + (error?.message || "เกิดข้อผิดพลาด"));
+        return false;
       } finally {
         button.disabled = false;
       }
