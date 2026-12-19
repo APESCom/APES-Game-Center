@@ -678,42 +678,78 @@ function subscribeMemberships(){
 window.addEventListener("beforeunload",()=>{if(state.channel)db.removeChannel(state.channel)});
 
 /* WebRTC voice/video calls. Signaling is restricted to conversation members via private Realtime topics. */
-/* APES Messenger incoming-call ringtone from the owner's uploaded audio file. */
+/* APES incoming-call ringtone uses Web Audio, not an HTML media element.
+   This avoids Android presenting the ringtone as music with media transport controls. */
 const apesRingtone=(()=>{
- const audio=new Audio("/assets/audio/apes-messenger-ringtone.mp3");
- audio.preload="auto";
- audio.loop=true;
- audio.volume=0.78;
+ const AUDIO_URL="/assets/audio/apes-messenger-ringtone.mp3";
+ let context=null;
+ let bufferPromise=null;
+ let source=null;
+ let gain=null;
  let unlocked=false;
+ let sequence=0;
+ function ensureContext(){
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)throw new Error("เบราว์เซอร์นี้ไม่รองรับ Web Audio");
+  if(!context)context=new AudioContextClass();
+  return context;
+ }
+ async function loadBuffer(){
+  if(!bufferPromise){
+   bufferPromise=(async()=>{
+    const response=await fetch(AUDIO_URL,{cache:"force-cache"});
+    if(!response.ok)throw new Error("โหลดเสียงเรียกเข้า APES ไม่สำเร็จ");
+    return await ensureContext().decodeAudioData(await response.arrayBuffer());
+   })().catch(error=>{bufferPromise=null;throw error});
+  }
+  return await bufferPromise;
+ }
  async function unlock(){
-  if(unlocked)return;
-  const previousMuted=audio.muted;
-  audio.muted=true;
   try{
-   await audio.play();
-   audio.pause();
-   audio.currentTime=0;
-   audio.muted=previousMuted;
-   unlocked=true;
+   const audioContext=ensureContext();
+   if(audioContext.state==="suspended")await audioContext.resume();
+   await loadBuffer();
+   unlocked=audioContext.state==="running";
   }catch(error){
-   audio.muted=previousMuted;
+   console.warn("APES ringtone audio unlock:",error);
   }
  }
  ["pointerdown","touchstart","keydown"].forEach(type=>
   window.addEventListener(type,unlock,{passive:true,once:true})
  );
- function start(){
+ async function start(){
   stop();
-  audio.muted=false;
-  audio.currentTime=0;
-  const playback=audio.play();
-  if(playback&&typeof playback.catch==="function"){
-   playback.catch(error=>console.warn("APES ringtone playback was blocked:",error));
+  const request=sequence;
+  try{
+   const audioContext=ensureContext();
+   if(audioContext.state==="suspended")await audioContext.resume();
+   const audioBuffer=await loadBuffer();
+   if(request!==sequence)return;
+   if(audioContext.state!=="running")return;
+   gain=audioContext.createGain();
+   gain.gain.value=0.78;
+   gain.connect(audioContext.destination);
+   source=audioContext.createBufferSource();
+   source.buffer=audioBuffer;
+   source.loop=true;
+   source.connect(gain);
+   source.start(0);
+   unlocked=true;
+  }catch(error){
+   console.warn("APES ringtone playback was blocked:",error);
   }
  }
  function stop(){
-  audio.pause();
-  try{audio.currentTime=0}catch(error){}
+  sequence++;
+  if(source){
+   try{source.stop()}catch(error){}
+   try{source.disconnect()}catch(error){}
+   source=null;
+  }
+  if(gain){
+   try{gain.disconnect()}catch(error){}
+   gain=null;
+  }
  }
  return {start,stop,unlock};
 })();
