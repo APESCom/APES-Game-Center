@@ -154,7 +154,7 @@ async function getFcmAccessToken(): Promise<string> {
   return cachedFcmToken;
 }
 
-async function sendFcmIncomingCall(token: string, data: Record<string, string>, accessToken: string) {
+async function sendFcmDataMessage(token: string, data: Record<string, string>, accessToken: string) {
   const account = readFcmServiceAccount();
   const response = await fetch("https://fcm.googleapis.com/v1/projects/" +
     encodeURIComponent(account.project_id) + "/messages:send", {
@@ -546,7 +546,7 @@ Deno.serve(async (req: Request) => {
           };
           const results = await Promise.all(fcmDevices.map(async (device) => {
             try {
-              const result = await sendFcmIncomingCall(device.token, data, accessToken);
+              const result = await sendFcmDataMessage(device.token, data, accessToken);
               if (result.ok) return { token: device.token, status: "delivered" };
               if (result.errorCode === "UNREGISTERED" || result.status === 404) {
                 return { token: device.token, status: "stale" };
@@ -695,6 +695,29 @@ Deno.serve(async (req: Request) => {
       const { data: updated, error: updateError } = await update.select("status").maybeSingle();
       if (updateError) throw updateError;
       if (!updated) return json(409, { error: "call_state_changed" }, origin);
+      // Tell the other participant's Android installs to dismiss a stale ringing notification.
+      if (fcmConfigured()) {
+        const otherUserId = session.caller_id === user.id ? session.callee_id : session.caller_id;
+        try {
+          const { data: otherDevices, error: deviceError } = await admin.from("apes_fcm_tokens")
+            .select("token").eq("user_id", otherUserId);
+          if (deviceError) throw deviceError;
+          if (otherDevices?.length) {
+            const accessToken = await getFcmAccessToken();
+            await Promise.all(otherDevices.map((device) =>
+              sendFcmDataMessage(device.token, {
+                type: "apes_call_ended",
+                callId,
+                conversationId: session.conversation_id || "",
+              }, accessToken).catch((error) => {
+                console.warn("APES FCM call-dismiss delivery failed:", String((error as Error)?.message || "unknown"));
+              })
+            ));
+          }
+        } catch (error) {
+          console.warn("APES FCM call-dismiss setup failed:", String((error as Error)?.message || "unknown"));
+        }
+      }
       return json(200, { ok: true, status: updated.status }, origin);
     }
 
