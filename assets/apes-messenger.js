@@ -780,8 +780,17 @@ const callStart=async(kind)=>{
    if(event==="answer"&&callState.role==="caller"&&callState.pc){await callState.pc.setRemoteDescription(p.description);await callFlushIce();callStatus("กำลังเชื่อมต่อ...")}
    if(event==="ice"&&callState.pc&&p.candidate){const candidate=new RTCIceCandidate(p.candidate);if(callState.pc.remoteDescription)await callState.pc.addIceCandidate(candidate);else callState.pendingIce.push(candidate)}
   });
-  try{await window.apesCallPush?.start?.({conversationId:c.id,callId:callState.callId,kind})}
-  catch(pushError){console.warn("APES background call notification unavailable:",pushError)}
+  try{
+   const pushResult=await window.apesCallPush?.start?.({conversationId:c.id,callId:callState.callId,kind});
+   if(pushResult&&Number.isFinite(Number(pushResult.devices))){
+    const devices=Number(pushResult.devices)||0,delivered=Number(pushResult.delivered)||0;
+    if(!pushResult.pushConfigured){callStatus("กำลังเรียก — ระบบแจ้งเตือนยังไม่พร้อม");}
+    else if(devices===0){callStatus("กำลังเรียก — ปลายทางยังไม่มีอุปกรณ์ลงทะเบียนรับแจ้งเตือน");}
+    else if(delivered===0){callStatus("กำลังเรียก — ส่งแจ้งเตือนไปยังอุปกรณ์ไม่สำเร็จ");}
+    else if(delivered<devices){callStatus("กำลังเรียก — ส่งคำขอแจ้งเตือนแล้ว "+delivered+"/"+devices+" อุปกรณ์");}
+    else{callStatus("กำลังเรียก — ส่งคำขอแจ้งเตือนไปยัง "+delivered+" อุปกรณ์แล้ว");}
+   }
+  }catch(pushError){console.warn("APES background call notification unavailable:",pushError);callStatus("กำลังเรียก — แจ้งเตือนเบื้องหลังขัดข้อง");}
   await callSend("invite",{kind,displayName:profile(state.user.id).display_name});
   callState.timer=setTimeout(()=>{if(callState.role==="caller"&&!callState.accepted){toast("ไม่มีผู้รับสาย");callEnd(true,"expire")}},45000);
  }catch(error){await callEnd(false);showError(error,"เริ่มโทรไม่สำเร็จ ตรวจสอบสิทธิ์ไมโครโฟน/กล้อง")}
