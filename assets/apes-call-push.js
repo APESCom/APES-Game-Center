@@ -37,6 +37,18 @@
     return Uint8Array.from(raw, character => character.charCodeAt(0));
   }
 
+  function matchesApplicationServerKey(subscription, expectedKey) {
+    const currentKey = subscription?.options?.applicationServerKey;
+    if (!currentKey) return false;
+    try {
+      const actual = new Uint8Array(currentKey);
+      if (actual.length !== expectedKey.length) return false;
+      return actual.every((byte, index) => byte === expectedKey[index]);
+    } catch (_) {
+      return false;
+    }
+  }
+
   async function currentSubscription() {
     const registration = await serviceWorker();
     return { registration, subscription: await registration.pushManager.getSubscription() };
@@ -62,12 +74,22 @@
     const { registration } = await currentSubscription();
     const config = await invoke({ action: "config" });
     if (!config?.publicKey) throw new Error("เซิร์ฟเวอร์ยังไม่ได้ตั้งค่า VAPID Web Push");
+    const applicationServerKey = decodeKey(config.publicKey);
 
     let subscription = await registration.pushManager.getSubscription();
+    // Push subscriptions are bound to the VAPID public key used at creation.
+    // Recreate an old subscription when the server key has been rotated.
+    if (subscription && !matchesApplicationServerKey(subscription, applicationServerKey)) {
+      await invoke({ action: "unsubscribe", endpoint: subscription.endpoint });
+      await subscription.unsubscribe();
+      subscription = await registration.pushManager.getSubscription();
+      if (subscription) throw new Error("อุปกรณ์ยังยกเลิกการสมัครรับแจ้งเตือนเดิมไม่สำเร็จ กรุณาปิดและเปิดแอป APES ใหม่");
+    }
+
     if (!subscription) {
       subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: decodeKey(config.publicKey),
+        applicationServerKey,
       });
     }
 
@@ -101,6 +123,14 @@
       if (!("Notification" in window) || Notification.permission !== "granted") return false;
       const { subscription } = await currentSubscription();
       if (!subscription) return false;
+
+      // Treat a subscription made with a different VAPID key as disabled so
+      // the existing Enable button can renew it instead of incorrectly toggling it off.
+      const config = await invoke({ action: "config" });
+      if (!config?.publicKey || !matchesApplicationServerKey(subscription, decodeKey(config.publicKey))) {
+        return false;
+      }
+
       const status = await invoke({ action: "status", endpoint: subscription.endpoint });
       return status?.enabled === true;
     } catch (error) {
