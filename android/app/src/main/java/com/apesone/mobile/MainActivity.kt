@@ -65,16 +65,24 @@ class MainActivity : Activity() {
       return@runOnUiThread
      }
 
+     val allowedResources = request.resources.filter { resource ->
+      resource == PermissionRequest.RESOURCE_AUDIO_CAPTURE || resource == PermissionRequest.RESOURCE_VIDEO_CAPTURE
+     }.toTypedArray()
+     if (allowedResources.isEmpty()) {
+      request.deny()
+      return@runOnUiThread
+     }
+
      val required = mutableListOf<String>()
-     if (PermissionRequest.RESOURCE_AUDIO_CAPTURE in request.resources &&
+     if (PermissionRequest.RESOURCE_AUDIO_CAPTURE in allowedResources &&
       ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
      ) required.add(Manifest.permission.RECORD_AUDIO)
-     if (PermissionRequest.RESOURCE_VIDEO_CAPTURE in request.resources &&
+     if (PermissionRequest.RESOURCE_VIDEO_CAPTURE in allowedResources &&
       ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED
      ) required.add(Manifest.permission.CAMERA)
 
      if (required.isEmpty()) {
-      request.grant(request.resources)
+      request.grant(allowedResources)
      } else {
       pendingWebPermissionRequest?.deny()
       pendingWebPermissionRequest = request
