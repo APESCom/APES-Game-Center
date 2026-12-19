@@ -655,7 +655,7 @@ Deno.serve(async (req: Request) => {
         return json(400, { error: "invalid_call_finish" }, origin);
       }
       const { data: session, error: readError } = await admin.from("apes_call_sessions")
-        .select("call_id,caller_id,callee_id,status,expires_at")
+        .select("call_id,conversation_id,caller_id,callee_id,status,expires_at")
         .eq("call_id", callId)
         .maybeSingle();
       if (readError) throw readError;
