@@ -892,7 +892,7 @@ const callEnd=async(notify=true,finishEvent="end")=>{
  if(callState.channel)await db.removeChannel(callState.channel);
  Object.assign(callState,{channel:null,pc:null,local:null,remote:null,callId:null,role:null,kind:null,conversationId:null,otherId:null,pendingIce:[],muted:false,cameraOff:false,accepted:false,timer:null});
  $("apesRemoteVideo").srcObject=null;$("apesLocalVideo").srcObject=null;$("apesCallDialog").hidden=true;
- $("apesCallAccept").hidden=true;$("apesCallDecline").hidden=true;$("apesCallMute").hidden=false;$("apesCallCamera").hidden=false;
+ $("apesCallAccept").hidden=true;$("apesCallDecline").hidden=true;$("apesCallSound").hidden=true;$("apesCallSound").disabled=false;$("apesCallMute").hidden=false;$("apesCallCamera").hidden=false;
  $("apesCallMute").textContent="ปิดไมค์";$("apesCallCamera").textContent="ปิดกล้อง";
  $("voiceCallButton").disabled=false;$("videoCallButton").disabled=false;
  const selected=state.selected;
@@ -944,6 +944,7 @@ const callStart=async(kind)=>{
 };
 const callAccept=async()=>{
  apesRingtone.stop();
+ $("apesCallSound").hidden=true;$("apesCallSound").disabled=false;
  try{
   $("apesCallAccept").disabled=true;callState.local=await callSetupMedia(callState.kind);callAttachLocal(callState.local);
   $("apesCallAccept").hidden=true;$("apesCallDecline").hidden=true;$("apesCallMute").hidden=false;$("apesCallHangup").hidden=false;
