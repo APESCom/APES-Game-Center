@@ -197,9 +197,9 @@
     return await invoke({ action: "start", conversationId, callId, kind });
   }
 
-  async function incoming(conversationId) {
+  async function incoming(conversationId, callId) {
     try {
-      const result = await invoke({ action: "incoming", conversationId });
+      const result = await invoke({ action: "incoming", conversationId, callId });
       return result?.incoming || null;
     } catch (error) {
       console.warn("APES incoming call recovery:", error);
