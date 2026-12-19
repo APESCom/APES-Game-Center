@@ -67,7 +67,13 @@ self.addEventListener("push", event => {
       badge: new URL("assets/apes-favicon.svg", APP_SCOPE).href,
       tag: incomingCall ? "apes-call-" + String(payload.callId || "incoming") :
         (payload.tag || (payload.id ? "apes-" + payload.id : "apes-notification")),
-      data: { url: target.href, type: incomingCall ? "incoming_call" : "notification" },
+      data: {
+        url: target.href,
+        type: incomingCall ? "incoming_call" : "notification",
+        callId: incomingCall ? String(payload.callId || "") : "",
+        conversationId: incomingCall ? String(payload.conversationId || new URL(target.href).searchParams.get("conversation") || "") : "",
+        kind: incomingCall ? (payload.kind === "video" ? "video" : "audio") : ""
+      },
       renotify: incomingCall,
       requireInteraction: incomingCall,
       vibrate: incomingCall ? [300, 120, 300, 120, 600] : [120]
@@ -90,24 +96,54 @@ self.addEventListener("notificationclick", event => {
   const action = event.action;
   event.notification.close();
   event.waitUntil((async () => {
+    const incomingCall = notificationData.type === "incoming_call";
     const target = new URL(notificationData.url || "./index.html", APP_SCOPE);
     if (target.origin !== APP_SCOPE.origin || !target.pathname.startsWith(APP_SCOPE.pathname)) {
       target.href = new URL("./index.html", APP_SCOPE).href;
     }
 
-    // A notification action opens Messenger with an explicit, one-time call intent.
-    // The authenticated page then performs the normal WebRTC accept/reject flow.
-    if (notificationData.type === "incoming_call" && (action === "accept" || action === "reject")) {
+    // Carry the exact ringing session into Messenger even when the notification body,
+    // rather than one of its action buttons, is tapped.
+    if (incomingCall) {
+      target.pathname = new URL("messenger.html", APP_SCOPE).pathname;
+      if (notificationData.conversationId) {
+        target.searchParams.set("conversation", String(notificationData.conversationId));
+      }
+      if (notificationData.callId) {
+        target.searchParams.set("incomingCall", String(notificationData.callId));
+      }
+      target.searchParams.set("fromCallNotification", "1");
+    }
+
+    // Notification action clicks preserve the explicit answer/reject intent.
+    if (incomingCall && (action === "accept" || action === "reject")) {
       target.searchParams.set("callAction", action);
     }
 
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    for (const client of windows) {
-      if (client.url.startsWith(APP_SCOPE.origin) && "focus" in client) {
-        if ("navigate" in client) await client.navigate(target.href);
-        return client.focus();
+    const eligible = windows.filter(client => {
+      try {
+        const url = new URL(client.url);
+        return url.origin === APP_SCOPE.origin && url.pathname.startsWith(APP_SCOPE.pathname);
+      } catch (_) {
+        return false;
+      }
+    });
+    // Prefer an existing Messenger window; otherwise reuse another APES window.
+    eligible.sort((a, b) => {
+      const aMessenger = new URL(a.url).pathname.endsWith("/messenger.html") ? 1 : 0;
+      const bMessenger = new URL(b.url).pathname.endsWith("/messenger.html") ? 1 : 0;
+      return bMessenger - aMessenger;
+    });
+    for (const client of eligible) {
+      try {
+        const navigated = "navigate" in client ? await client.navigate(target.href) : null;
+        const targetClient = navigated || client;
+        if ("focus" in targetClient) return await targetClient.focus();
+      } catch (error) {
+        console.warn("APES notification navigation failed; trying another window:", error);
       }
     }
-    if (self.clients.openWindow) return self.clients.openWindow(target.href);
+    if (self.clients.openWindow) return await self.clients.openWindow(target.href);
   })());
 });
