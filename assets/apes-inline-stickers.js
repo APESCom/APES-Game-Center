@@ -1,30 +1,67 @@
 (() => {
   "use strict";
-  const BASE = "assets/apes-sticker-free-001/";
-  const PARTS = ["atlas-00.b64","atlas-01.b64","atlas-02.b64","atlas-03.b64","atlas-04.b64","atlas-05.b64","atlas-06.b64","atlas-06b.b64","atlas-07.b64"];
-  const STICKERS = [
+  const PACKS = {
+    "001": {
+      base: "assets/apes-sticker-free-001/",
+      parts: ["atlas-00.b64","atlas-01.b64","atlas-02.b64","atlas-03.b64","atlas-04.b64","atlas-05.b64","atlas-06.b64","atlas-06b.b64","atlas-07.b64"]
+    },
+    "002": {
+      base: "assets/apes-sticker-free-002/",
+      parts: ["atlas-00.b64","atlas-01.b64","atlas-02.b64","atlas-03.b64","atlas-04.b64","atlas-05.b64","atlas-06.b64","atlas-07-00.b64","atlas-07-01.b64","atlas-07-02.b64","atlas-07-03.b64","atlas-07-04.b64","atlas-07-05.b64"]
+    }
+  };
+  const STICKERS_001 = [
     ["สุขสันต์วันเกิด",1,0],["สุดยอด",1,1],["เยี่ยมเลย",1,2],["ยินดีด้วยน๊าาา",1,3],
     ["น่าโมโห",2,0],["สู้สู้",2,1],["เป็นกำลังใจให้นะ",2,2],["สวัสดีปีใหม่",2,3],
     ["ขอบคุณจร้า",3,0],["เสียใจด้วยนะ",3,1],["ขอราคาด้วย",3,2],["เท่าไร",3,3],["น่าสน",4,0]
-  ].map(([label,row,col],index)=>({value:"apes-free-001-"+String(index+1).padStart(2,"0"),label,row,col,kind:"official"}));
-  let atlasPromise=null;
+  ].map(([label,row,col],index)=>({value:"apes-free-001-"+String(index+1).padStart(2,"0"),label,row,col,kind:"official",packId:"001"}));
+  const STICKERS_002 = [
+    ["เยี่ยมเลย!",1,0],["ขอบคุณนะ",1,1],["555+",1,2],["รับทราบครับ!",1,3],
+    ["ฝันดีนะ",2,0],["เศร้าเลย",2,1],["โกรธแล้วนะ!",2,2],["สู้ๆ นะ!",2,3],
+    ["พักก่อนนะ",3,0],["จุ๊บๆ",3,1],["หืม?",3,2],["โอเคเลย",3,3],
+    ["ไปก่อนนะ!",4,0],["รอแป๊บนะ",4,1],["รักนะ",4,2],["เท่เลย!",4,3]
+  ].map(([label,row,col],index)=>({value:"apes-free-002-"+String(index+1).padStart(2,"0"),label,row,col,kind:"official",packId:"002"}));
+  const STICKERS = [...STICKERS_001,...STICKERS_002];
+  const atlasPromises=new Map();
   const imageCache=new Map();
+  const atlasObjectUrls=new Set();
   const make=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=String(value);return n};
-  async function loadAtlas(){
-    if(!atlasPromise)atlasPromise=Promise.all(PARTS.map(async name=>{const r=await fetch(BASE+name,{cache:"force-cache"});if(!r.ok)throw new Error("โหลดสติกเกอร์ APES ไม่สำเร็จ");return (await r.text()).trim()})).then(parts=>{
-      const binary=atob(parts.join("")),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-      const url=URL.createObjectURL(new Blob([bytes],{type:"image/avif"})),image=new Image();
-      return new Promise((resolve,reject)=>{image.onload=()=>resolve({image,url});image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("เปิดภาพสติกเกอร์ APES ไม่ได้"))};image.src=url});
-    }).catch(e=>{atlasPromise=null;throw e});
-    return atlasPromise;
+  async function loadAtlas(packId="001"){
+    if(!PACKS[packId])throw new Error("ไม่พบชุดสติกเกอร์ APES");
+    if(!atlasPromises.has(packId)){
+      const pack=PACKS[packId];
+      const promise=Promise.all(pack.parts.map(async name=>{
+        const response=await fetch(pack.base+name,{cache:"force-cache"});
+        if(!response.ok)throw new Error("โหลดสติกเกอร์ APES ไม่สำเร็จ: "+name);
+        return (await response.text()).trim();
+      })).then(parts=>{
+        const binary=atob(parts.join("")),bytes=new Uint8Array(binary.length);
+        for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+        const url=URL.createObjectURL(new Blob([bytes],{type:"image/avif"}));
+        atlasObjectUrls.add(url);
+        const image=new Image();
+        return new Promise((resolve,reject)=>{
+          image.onload=()=>resolve({image,url});
+          image.onerror=()=>{URL.revokeObjectURL(url);atlasObjectUrls.delete(url);reject(new Error("เปิดภาพสติกเกอร์ APES ไม่ได้"))};
+          image.src=url;
+        });
+      }).catch(error=>{atlasPromises.delete(packId);throw error});
+      atlasPromises.set(packId,promise);
+    }
+    return atlasPromises.get(packId);
   }
   function stickerImage(item){
-    if(!imageCache.has(item.value))imageCache.set(item.value,loadAtlas().then(({image})=>{
+    const packId=item.packId||String(item.value||"").match(/^apes-free-(001|002)-/)?.[1]||"001";
+    const cacheKey=String(item.value);
+    if(!imageCache.has(cacheKey))imageCache.set(cacheKey,loadAtlas(packId).then(({image})=>{
       const canvas=document.createElement("canvas");canvas.width=300;canvas.height=260;
-      const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Canvas ไม่พร้อมใช้งาน");
-      ctx.drawImage(image,item.col*225,(item.row-1)*195,225,195,0,0,300,260);return canvas.toDataURL("image/png");
+      const ctx=canvas.getContext("2d",{alpha:true});
+      if(!ctx)throw new Error("Canvas ไม่พร้อมใช้งาน");
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(image,item.col*225,(item.row-1)*195,225,195,0,0,300,260);
+      return canvas.toDataURL("image/png");
     }));
-    return imageCache.get(item.value);
+    return imageCache.get(cacheKey);
   }
   async function ownedMarketItems(client){
     if(!client)return [];
@@ -51,115 +88,69 @@
   function createPicker({onChoose,buttonLabel="🎨 APES",client=window.apesSupabaseClient}={}){
     const wrap=make("span","community-sticker-composer apes-sticker-picker-wrap");
     const toggle=make("button","community-sticker-toggle",buttonLabel);
-    toggle.type="button";
-    toggle.setAttribute("aria-label","เลือกสติกเกอร์ APES");
-    toggle.setAttribute("aria-expanded","false");
+    toggle.type="button";toggle.setAttribute("aria-label","เลือกสติกเกอร์ APES");toggle.setAttribute("aria-expanded","false");
     const picker=make("div","community-sticker-picker apes-sticker-picker-panel");
-    picker.hidden=true;
-    picker.setAttribute("role","group");
-    picker.setAttribute("aria-label","คลังสติกเกอร์ของฉัน");
-    const grid=make("div","apes-sticker-choice-grid");
-    const footer=make("div","apes-sticker-send-footer");
+    picker.hidden=true;picker.setAttribute("role","group");picker.setAttribute("aria-label","คลังสติกเกอร์ของฉัน");
+    const grid=make("div","apes-sticker-choice-grid"),footer=make("div","apes-sticker-send-footer");
     const selectedPreview=make("div","apes-sticker-selected-preview","แตะสติกเกอร์เพื่อเลือก · แตะรูปเดิมซ้ำเพื่อส่ง");
-    const cancel=make("button","apes-sticker-cancel-button","ยกเลิก");
-    cancel.type="button";
-    cancel.hidden=true;
-    footer.append(selectedPreview,cancel);
-    picker.append(grid,footer);
+    const cancel=make("button","apes-sticker-cancel-button","ยกเลิก");cancel.type="button";cancel.hidden=true;
+    footer.append(selectedPreview,cancel);picker.append(grid,footer);
     let selected=null,loading=false,sending=false;
-
     const clear=()=>{
-      selected=null;
-      selectedPreview.textContent="แตะสติกเกอร์เพื่อเลือก · แตะรูปเดิมซ้ำเพื่อส่ง";
-      cancel.hidden=true;
+      selected=null;selectedPreview.textContent="แตะสติกเกอร์เพื่อเลือก · แตะรูปเดิมซ้ำเพื่อส่ง";cancel.hidden=true;
       grid.querySelectorAll(".is-selected").forEach(node=>node.classList.remove("is-selected"));
     };
-    const close=()=>{
-      picker.hidden=true;
-      toggle.setAttribute("aria-expanded","false");
-      clear();
-    };
+    const close=()=>{picker.hidden=true;toggle.setAttribute("aria-expanded","false");clear()};
     const sendSelected=async()=>{
       if(!selected||sending)return;
-      const chosen={...selected};
-      sending=true;
-      cancel.disabled=true;
-      selectedPreview.replaceChildren(
-        make("span","","กำลังส่งสติกเกอร์ "+chosen.label+"…")
-      );
+      const chosen={...selected};sending=true;cancel.disabled=true;
+      selectedPreview.replaceChildren(make("span","","กำลังส่งสติกเกอร์ "+chosen.label+"…"));
       grid.querySelectorAll(".community-sticker-option").forEach(node=>{node.disabled=true});
       try{
         const result=typeof onChoose==="function"?await onChoose(chosen):false;
-        if(result===false){
-          selectedPreview.textContent="ส่งไม่สำเร็จ · แตะรูปเดิมซ้ำเพื่อลองอีกครั้ง";
-          return;
-        }
+        if(result===false){selectedPreview.textContent="ส่งไม่สำเร็จ · แตะรูปเดิมซ้ำเพื่อลองอีกครั้ง";return}
         close();
       }catch(error){
         console.error("APES sticker comment send failed:",error);
         selectedPreview.textContent="ส่งไม่สำเร็จ · แตะรูปเดิมซ้ำเพื่อลองอีกครั้ง";
       }finally{
-        sending=false;
-        cancel.disabled=false;
+        sending=false;cancel.disabled=false;
         grid.querySelectorAll(".community-sticker-option").forEach(node=>{node.disabled=false});
       }
     };
-
     toggle.addEventListener("click",async()=>{
-      picker.hidden=!picker.hidden;
-      toggle.setAttribute("aria-expanded",String(!picker.hidden));
+      picker.hidden=!picker.hidden;toggle.setAttribute("aria-expanded",String(!picker.hidden));
       if(picker.hidden||picker.dataset.loaded==="true"||loading)return;
-      loading=true;
-      grid.textContent="กำลังโหลดคลังสติกเกอร์…";
+      loading=true;grid.textContent="กำลังโหลดคลังสติกเกอร์…";
       try{
-        const market=await ownedMarketItems(client),entries=[...STICKERS,...market];
-        grid.replaceChildren();
+        const market=await ownedMarketItems(client),entries=[...STICKERS,...market];grid.replaceChildren();
         for(const item of entries){
           const src=await previewFor(item,client),option=make("button","community-sticker-option");
-          option.type="button";
-          option.title=item.label;
+          option.type="button";option.title=item.label;
           option.setAttribute("aria-label","เลือกสติกเกอร์ "+item.label+" และแตะซ้ำเพื่อส่ง");
-          const img=make("img");
-          img.src=src;
-          img.alt=item.label;
-          img.loading="lazy";
-          img.style.cssText="display:block;width:100%;height:68px;object-fit:contain";
+          const img=make("img");img.src=src;img.alt=item.label;img.loading="lazy";img.style.cssText="display:block;width:100%;height:68px;object-fit:contain";
           option.append(img,make("small","",item.label));
           if(item.kind==="market")option.dataset.packTitle=item.packTitle;
           option.addEventListener("click",async()=>{
             if(sending)return;
-            if(selected?.value===item.value){
-              await sendSelected();
-              return;
-            }
-            selected={...item,src};
-            grid.querySelectorAll(".is-selected").forEach(node=>node.classList.remove("is-selected"));
-            option.classList.add("is-selected");
-            selectedPreview.replaceChildren();
-            const preview=make("img");
-            preview.src=src;
-            preview.alt=item.label;
-            preview.style.cssText="width:56px;height:50px;object-fit:contain";
-            selectedPreview.append(preview,make("span","","เลือกแล้ว · แตะรูปเดิมซ้ำเพื่อส่ง: "+item.label));
-            cancel.hidden=false;
+            if(selected?.value===item.value){await sendSelected();return}
+            selected={...item,src};grid.querySelectorAll(".is-selected").forEach(node=>node.classList.remove("is-selected"));
+            option.classList.add("is-selected");selectedPreview.replaceChildren();
+            const preview=make("img");preview.src=src;preview.alt=item.label;preview.style.cssText="width:56px;height:50px;object-fit:contain";
+            selectedPreview.append(preview,make("span","","เลือกแล้ว · แตะรูปเดิมซ้ำเพื่อส่ง: "+item.label));cancel.hidden=false;
           });
           grid.append(option);
         }
         if(!entries.length)grid.textContent="ยังไม่มีสติกเกอร์ที่ใช้ได้";
         picker.dataset.loaded="true";
-      }catch(error){
-        grid.textContent=error?.message||"โหลดคลังสติกเกอร์ไม่สำเร็จ";
-      }finally{
-        loading=false;
-      }
+      }catch(error){grid.textContent=error?.message||"โหลดคลังสติกเกอร์ไม่สำเร็จ"}
+      finally{loading=false}
     });
     cancel.addEventListener("click",clear);
-    wrap.append(toggle,picker);
-    return wrap;
+    wrap.append(toggle,picker);return wrap;
   }
-
   function parse(body){
-    const m=String(body||"").trim().match(/^\[\[APES_STICKER:(apes-free-001-\d{2}|[0-9a-f-]{36})\]\]$/i);
+    const m=String(body||"").trim().match(/^\[\[APES_STICKER:(apes-free-(?:001-(?:0[1-9]|1[0-3])|002-(?:0[1-9]|1[0-6]))|[0-9a-f-]{36})\]\]$/i);
     if(!m)return null;
     const local=STICKERS.find(x=>x.value===m[1]);return local||{value:m[1],label:"สติกเกอร์",kind:"market"};
   }
@@ -167,11 +158,30 @@
   function render(sticker){
     if(!sticker)return null;
     const item=get(sticker.value)||sticker,view=make("div","community-comment-sticker apes-official-comment-sticker");
-    const art=make("span","community-comment-sticker-art"),img=make("img");img.alt=item.label||"สติกเกอร์ APES";img.loading="lazy";img.decoding="async";art.style.cssText="display:block;width:min(210px,58vw);max-width:100%";img.style.cssText="display:block;width:100%;height:auto;max-width:100%;max-height:none;object-fit:contain";art.append(img);view.append(art,make("small","",item.label||"สติกเกอร์"));
-    if(item.kind==="official"||get(item.value))stickerImage(item).then(src=>{if(img.isConnected)img.src=src}).catch(()=>{});
-    else (async()=>{const client=window.apesSupabaseClient;if(!client)return;const {data:entry,error}=await client.from("sticker_pack_items").select("preview_path,sticker_name,pack_id").eq("id",item.value).maybeSingle();if(error||!entry?.preview_path)return;const {data:pack}=await client.from("sticker_packs").select("title,status").eq("id",entry.pack_id).maybeSingle();if(!pack||pack.status!=="approved")return;const {data:url}=await client.storage.from("apes-sticker-previews").createSignedUrl(entry.preview_path,3600);if(url?.signedUrl&&img.isConnected){img.src=url.signedUrl;img.alt=entry.sticker_name||pack.title}})();
+    const art=make("span","community-comment-sticker-art"),img=make("img");
+    img.alt=item.label||"สติกเกอร์ APES";img.loading="lazy";img.decoding="async";
+    art.style.cssText="display:block;width:min(210px,58vw);max-width:100%";
+    img.style.cssText="display:block;width:100%;height:auto;max-width:100%;max-height:none;object-fit:contain";
+    art.append(img);view.append(art,make("small","",item.label||"สติกเกอร์ APES"));
+    if(item.kind==="official"||get(item.value))stickerImage(item).then(src=>{if(img.isConnected)img.src=src}).catch(error=>console.warn("Sticker render failed:",error));
+    else (async()=>{
+      const client=window.apesSupabaseClient;if(!client)return;
+      const {data:entry,error}=await client.from("sticker_pack_items").select("preview_path,sticker_name,pack_id").eq("id",item.value).maybeSingle();
+      if(error||!entry?.preview_path)return;
+      const {data:pack}=await client.from("sticker_packs").select("title,status").eq("id",entry.pack_id).maybeSingle();
+      if(!pack||pack.status!=="approved")return;
+      const {data:url}=await client.storage.from("apes-sticker-previews").createSignedUrl(entry.preview_path,3600);
+      if(url?.signedUrl&&img.isConnected){img.src=url.signedUrl;img.alt=entry.sticker_name||pack.title}
+    })();
     return view;
   }
-  window.apesStickers=Object.freeze({createPicker,parse,get,render,image:stickerImage,list:()=>STICKERS.map(x=>({...x})),stickerBody:item=>"[[APES_STICKER:"+item.value+"]]"});
-  window.addEventListener("pagehide",()=>{if(atlasPromise)atlasPromise.then(({url})=>URL.revokeObjectURL(url)).catch(()=>{})},{once:true});
+  window.apesStickers=Object.freeze({
+    createPicker,parse,get,render,image:stickerImage,
+    list:()=>STICKERS.map(x=>({...x})),
+    stickerBody:item=>"[[APES_STICKER:"+item.value+"]]"
+  });
+  window.addEventListener("pagehide",()=>{
+    for(const url of atlasObjectUrls)URL.revokeObjectURL(url);
+    atlasObjectUrls.clear();
+  },{once:true});
 })();
