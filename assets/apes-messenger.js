@@ -957,15 +957,22 @@ const callShowIncoming=async(payload,c)=>{
  $("apesCallHangup").hidden=true;$("apesCallMute").hidden=true;$("apesCallCamera").hidden=true;
  callVisible();callStatus(callState.kind==="video"?"สายวิดีโอเข้า":"สายเสียงเข้า");
 
- // APES melody can play only while the page is visible and browser audio policy permits it.
- // If Chrome blocks autoplay, expose a clear in-app sound button for a real user gesture.
+ // Do not block call-channel setup on MP3 download/decode. Start the APES melody
+ // in parallel, then expose the explicit sound button only if autoplay is blocked.
  const action=new URLSearchParams(location.search).get("callAction");
+ $("apesCallSound").hidden=true;
  if(action!=="accept"&&action!=="reject"&&document.visibilityState==="visible"){
-  const ringtoneStarted=await apesRingtone.start();
-  $("apesCallSound").hidden=ringtoneStarted;
-  if(!ringtoneStarted)callStatus("มีสายเข้า — แตะปุ่มเปิดเสียงเมโลดี APES");
- }else{
-  $("apesCallSound").hidden=true;
+  apesRingtone.start().then(ringtoneStarted=>{
+   if(callState.callId!==payload.callId||callState.accepted)return;
+   $("apesCallSound").hidden=ringtoneStarted;
+   if(!ringtoneStarted)callStatus("มีสายเข้า — แตะปุ่มเปิดเสียงเมโลดี APES");
+  }).catch(error=>{
+   if(callState.callId===payload.callId&&!callState.accepted){
+    $("apesCallSound").hidden=false;
+    callStatus("มีสายเข้า — แตะปุ่มเปิดเสียงเมโลดี APES");
+    console.warn("APES ringtone startup:",error);
+   }
+  });
  }
  return true;
 };
