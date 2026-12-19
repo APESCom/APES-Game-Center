@@ -2,6 +2,7 @@
   "use strict";
 
   const FUNCTION_NAME = "apes-call-push";
+  const VAPID_KEY_STORAGE = "apesPushVapidPublicKey";
   const db = () => window.apesSupabaseClient || null;
   const button = () => document.querySelector("#apesNotificationPanel .apes-notification-permission");
   let busy = false;
@@ -37,13 +38,22 @@
     return Uint8Array.from(raw, character => character.charCodeAt(0));
   }
 
-  function matchesApplicationServerKey(subscription, expectedKey) {
+  function matchesApplicationServerKey(subscription, expectedKey, publicKey) {
     const currentKey = subscription?.options?.applicationServerKey;
-    if (!currentKey) return false;
+    if (currentKey) {
+      try {
+        const actual = new Uint8Array(currentKey);
+        if (actual.length !== expectedKey.length) return false;
+        return actual.every((byte, index) => byte === expectedKey[index]);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    // Some browser versions do not expose applicationServerKey on an existing
+    // PushSubscription. Fall back to the last public key successfully registered.
     try {
-      const actual = new Uint8Array(currentKey);
-      if (actual.length !== expectedKey.length) return false;
-      return actual.every((byte, index) => byte === expectedKey[index]);
+      return localStorage.getItem(VAPID_KEY_STORAGE) === publicKey;
     } catch (_) {
       return false;
     }
@@ -79,7 +89,7 @@
     let subscription = await registration.pushManager.getSubscription();
     // Push subscriptions are bound to the VAPID public key used at creation.
     // Recreate an old subscription when the server key has been rotated.
-    if (subscription && !matchesApplicationServerKey(subscription, applicationServerKey)) {
+    if (subscription && !matchesApplicationServerKey(subscription, applicationServerKey, config.publicKey)) {
       await invoke({ action: "unsubscribe", endpoint: subscription.endpoint });
       await subscription.unsubscribe();
       subscription = await registration.pushManager.getSubscription();
@@ -101,6 +111,7 @@
       },
     });
     if (error) throw new Error(error.message || "บันทึกอุปกรณ์สำหรับรับสายไม่สำเร็จ");
+    try { localStorage.setItem(VAPID_KEY_STORAGE, config.publicKey); } catch (_) {}
     return { enabled: true };
   }
 
@@ -127,7 +138,7 @@
       // Treat a subscription made with a different VAPID key as disabled so
       // the existing Enable button can renew it instead of incorrectly toggling it off.
       const config = await invoke({ action: "config" });
-      if (!config?.publicKey || !matchesApplicationServerKey(subscription, decodeKey(config.publicKey))) {
+      if (!config?.publicKey || !matchesApplicationServerKey(subscription, decodeKey(config.publicKey), config.publicKey)) {
         return false;
       }
 
