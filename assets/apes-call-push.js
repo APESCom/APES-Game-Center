@@ -2,7 +2,29 @@
   "use strict";
 
   const FUNCTION_NAME = "apes-call-push";
-  const db = () => window.apesSupabaseClient || null;
+  const SUPABASE_URL = "https://kjnhcsyknsmaxvhylzup.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
+  let fallbackClient = null;
+
+  // Prefer APES ONE's shared client. Some pages can load the push helper before
+  // the social/Messenger bootstrap has exposed it, so create a compatible fallback
+  // instead of failing with a misleading "APES is not connected" message.
+  const db = () => {
+    if (window.apesSupabaseClient) return window.apesSupabaseClient;
+    if (fallbackClient) return fallbackClient;
+    if (window.supabase?.createClient) {
+      fallbackClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: {
+          autoRefreshToken: true,
+          persistSession: true,
+          detectSessionInUrl: true,
+        },
+      });
+      window.apesSupabaseClient = fallbackClient;
+      return fallbackClient;
+    }
+    return null;
+  };
   const button = () => document.querySelector("#apesNotificationPanel .apes-notification-permission");
   let busy = false;
 
@@ -13,7 +35,11 @@
 
   async function invoke(body) {
     const client = db();
-    if (!client) throw new Error("ยังเชื่อมต่อ APES ไม่เสร็จ กรุณาลองใหม่");
+    if (!client) {
+      throw new Error(window.supabase?.createClient
+        ? "ระบบเชื่อมต่อ APES ยังเริ่มไม่สำเร็จ กรุณารีเฟรชหน้าแล้วลองใหม่"
+        : "ส่วนเชื่อมต่อ APES ยังโหลดไม่ครบ กรุณาตรวจอินเทอร์เน็ตแล้วรีเฟรชหน้า");
+    }
     const { data, error } = await client.functions.invoke(FUNCTION_NAME, { body });
     if (error) throw new Error(error.message || "เชื่อมต่อระบบแจ้งเตือนสายไม่สำเร็จ");
     if (data?.error) throw new Error(data.error);
