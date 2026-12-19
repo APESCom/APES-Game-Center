@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 import { sendNotification, setVapidDetails } from "npm:web-push@4.0.0";
 import { createPrivateKey, createPublicKey } from "node:crypto";
 import { Buffer } from "node:buffer";
-import { SignJWT, importPKCS8 } from "npm:jose@5.9.6";
+import { SignJWT, importPKCS8 } from "jose";
 
 function derLength(length: number): Buffer {
   if (length < 0x80) return Buffer.from([length]);
