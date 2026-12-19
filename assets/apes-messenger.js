@@ -1001,7 +1001,7 @@ const callShowIncoming=async(payload,c)=>{
  }
  return true;
 };
-const callWatchConversation=(c,recoveredCall=null)=>{
+const callWatchConversation=async(c,recoveredCall=null)=>{
  if(callWatchPromise)return callWatchPromise;
  const run=(async()=>{
   if(!c||c.conversation_type!=="direct"||c.request_status!=="accepted")return;
