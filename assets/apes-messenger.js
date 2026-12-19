@@ -830,6 +830,7 @@ const callBuildPeer=()=>{
 const callFlushIce=async()=>{if(!callState.pc?.remoteDescription)return;for(const candidate of callState.pendingIce.splice(0)){try{await callState.pc.addIceCandidate(candidate)}catch(error){console.warn("ICE candidate:",error)}}};
 const callEnd=async(notify=true,finishEvent="end")=>{
  apesRingtone.stop();
+ callChannelReady=false;
  if(callState.timer)clearTimeout(callState.timer);
  if(notify&&callState.callId)window.apesCallPush?.finish?.(callState.callId,finishEvent);
  if(notify&&callState.channel&&callState.callId){try{await callSend("end")}catch(error){}}
@@ -919,84 +920,104 @@ $("apesCallCamera").addEventListener("click",()=>{
  callState.cameraOff=!callState.cameraOff;callState.local?.getVideoTracks().forEach(t=>t.enabled=!callState.cameraOff);
  $("apesCallCamera").textContent=callState.cameraOff?"เปิดกล้อง":"ปิดกล้อง";
 });
+let callWatchPromise=null;
+let callChannelReady=false;
+let callActionConsumed=false;
+const consumeCallAction=()=>{
+ if(callActionConsumed||!callChannelReady||callState.role!=="callee"||!callState.callId)return;
+ const params=new URLSearchParams(location.search);
+ const action=params.get("callAction");
+ if(action!=="accept"&&action!=="reject")return;
+ callActionConsumed=true;
+ const cleanUrl=new URL(location.href);
+ cleanUrl.searchParams.delete("callAction");
+ history.replaceState(history.state,"",cleanUrl.href);
+ Promise.resolve().then(()=>{
+  if(!callState.callId)return;
+  return action==="accept"?callAccept():callDecline();
+ }).catch(error=>console.warn("APES notification call action:",error));
+};
 const callShowIncoming=async(payload,c)=>{
- if(!payload?.callId||callState.callId)return false;
- callState.callId=payload.callId;callState.role="callee";callState.kind=payload.kind==="video"?"video":"audio";callState.conversationId=c.id;callState.otherId=payload.from;callState.accepted=false;
+ if(!payload?.callId)return false;
+ if(callState.callId&&callState.callId!==payload.callId)return false;
+ if(!callState.callId){
+  callState.callId=payload.callId;callState.role="callee";callState.kind=payload.kind==="video"?"video":"audio";callState.conversationId=c.id;callState.otherId=payload.from;callState.accepted=false;
+  callActionConsumed=false;
+ }
  $("apesCallTitle").textContent=conversationName(c);$("apesCallAvatar").textContent=initials(conversationName(c));
- $("apesCallAccept").disabled=false;$("apesCallAccept").hidden=false;$("apesCallDecline").disabled=false;$("apesCallDecline").hidden=false;$("apesCallHangup").hidden=true;$("apesCallMute").hidden=true;$("apesCallCamera").hidden=true;
+ $("apesCallAccept").disabled=!callChannelReady;$("apesCallAccept").hidden=false;
+ $("apesCallDecline").disabled=false;$("apesCallDecline").hidden=false;
+ $("apesCallHangup").hidden=true;$("apesCallMute").hidden=true;$("apesCallCamera").hidden=true;
  callVisible();callStatus(callState.kind==="video"?"สายวิดีโอเข้า":"สายเสียงเข้า");
 
- // Web Audio rings only while the page is visible. When backgrounded or autoplay blocks
- // playback, use the OS notification channel instead of creating Android media controls.
- const callActionParams=new URLSearchParams(location.search);
- const requestedCallAction=callActionParams.get("callAction");
- if(requestedCallAction!=="accept"&&requestedCallAction!=="reject"&&document.visibilityState==="visible"){
+ // APES melody can play only while the page is visible and browser audio policy permits it.
+ // If Chrome blocks autoplay, expose a clear in-app sound button for a real user gesture.
+ const action=new URLSearchParams(location.search).get("callAction");
+ if(action!=="accept"&&action!=="reject"&&document.visibilityState==="visible"){
   const ringtoneStarted=await apesRingtone.start();
   $("apesCallSound").hidden=ringtoneStarted;
   if(!ringtoneStarted)callStatus("มีสายเข้า — แตะปุ่มเปิดเสียงเมโลดี APES");
  }else{
   $("apesCallSound").hidden=true;
  }
- if(requestedCallAction==="accept"||requestedCallAction==="reject"){
-  callActionParams.delete("callAction");
-  const cleanUrl=new URL(location.href);
-  cleanUrl.searchParams.delete("callAction");
-  history.replaceState(history.state,"",cleanUrl.href);
-  setTimeout(()=>{
-   if(callState.callId!==payload.callId)return;
-   if(requestedCallAction==="accept")callAccept();
-   else callDecline();
-  },0);
- }
  return true;
 };
-const callWatchConversation=async(c,recoveredCall=null)=>{
- if(!c||c.conversation_type!=="direct"||c.request_status!=="accepted")return;
- try{
-  // Recover the exact push call and show the call UI before waiting for private Realtime.
-  const incomingCallHint=new URLSearchParams(location.search).get("incomingCall");
-  const pendingCall=recoveredCall||await window.apesCallPush?.incoming?.(c.id,incomingCallHint||undefined);
-  if(pendingCall&&(!callState.callId||callState.callId===pendingCall.callId)){
-   await callShowIncoming(pendingCall,c);
-  }else if(incomingCallHint&&!callState.callId){
-   callStatus("ไม่พบสายนี้แล้ว — สายอาจหมดเวลาหรือผู้โทรยกเลิก");
-   $("apesCallAccept").hidden=true;$("apesCallDecline").hidden=true;
-  }
-  if(pendingCall&&incomingCallHint===pendingCall.callId){
-   const cleanUrl=new URL(location.href);
-   cleanUrl.searchParams.delete("incomingCall");
-   history.replaceState(history.state,"",cleanUrl.href);
-  }
-
-  const old=callState.channel;
-  if(old)await db.removeChannel(old);
-  callState.channel=await callJoin(c.id,async(event,p)=>{
-   if(p.from===state.user.id)return;
-   if(event==="invite"&&!callState.callId){
-    await callShowIncoming(p,c);
-   }else if(p.callId===callState.callId){
-    if(event==="offer"&&callState.role==="callee"){
-     callState.pc=callBuildPeer();await callState.pc.setRemoteDescription(p.description);await callFlushIce();
-     const answer=await callState.pc.createAnswer();await callState.pc.setLocalDescription(answer);await callSend("answer",{description:callState.pc.localDescription.toJSON()});
-    }
-    if(event==="ice"&&callState.pc&&p.candidate){const candidate=new RTCIceCandidate(p.candidate);if(callState.pc.remoteDescription)await callState.pc.addIceCandidate(candidate);else callState.pendingIce.push(candidate)}
-    if(event==="reject"||event==="end"){toast("การโทรสิ้นสุดแล้ว");await callEnd(false)}
+const callWatchConversation=(c,recoveredCall=null)=>{
+ if(callWatchPromise)return callWatchPromise;
+ const run=(async()=>{
+  if(!c||c.conversation_type!=="direct"||c.request_status!=="accepted")return;
+  try{
+   // Recover the exact push call and show the dialog before waiting for Realtime.
+   const incomingCallHint=new URLSearchParams(location.search).get("incomingCall");
+   const pendingCall=recoveredCall||await window.apesCallPush?.incoming?.(c.id,incomingCallHint||undefined);
+   if(pendingCall&&(!callState.callId||callState.callId===pendingCall.callId)){
+    await callShowIncoming(pendingCall,c);
+   }else if(incomingCallHint&&!callState.callId){
+    callStatus("ไม่พบสายนี้แล้ว — สายอาจหมดเวลาหรือผู้โทรยกเลิก");
+    $("apesCallAccept").hidden=true;$("apesCallDecline").hidden=true;
    }
-  });
-  if(callState.role==="callee"&&callState.callId){
-   $("apesCallAccept").disabled=false;
-   $("apesCallDecline").disabled=false;
-   callStatus(callState.kind==="video"?"สายวิดีโอเข้า":"สายเสียงเข้า");
+   if(pendingCall&&incomingCallHint===pendingCall.callId){
+    const cleanUrl=new URL(location.href);
+    cleanUrl.searchParams.delete("incomingCall");
+    history.replaceState(history.state,"",cleanUrl.href);
+   }
+
+   const old=callState.channel;
+   callChannelReady=false;
+   if(old)await db.removeChannel(old);
+   callState.channel=await callJoin(c.id,async(event,p)=>{
+    if(p.from===state.user.id)return;
+    if(event==="invite"&&!callState.callId){
+     await callShowIncoming(p,c);
+    }else if(p.callId===callState.callId){
+     if(event==="offer"&&callState.role==="callee"){
+      callState.pc=callBuildPeer();await callState.pc.setRemoteDescription(p.description);await callFlushIce();
+      const answer=await callState.pc.createAnswer();await callState.pc.setLocalDescription(answer);await callSend("answer",{description:callState.pc.localDescription.toJSON()});
+     }
+     if(event==="ice"&&callState.pc&&p.candidate){const candidate=new RTCIceCandidate(p.candidate);if(callState.pc.remoteDescription)await callState.pc.addIceCandidate(candidate);else callState.pendingIce.push(candidate)}
+     if(event==="reject"||event==="end"){toast("การโทรสิ้นสุดแล้ว");await callEnd(false)}
+    }
+   });
+   callChannelReady=true;
+   if(callState.role==="callee"&&callState.callId){
+    $("apesCallAccept").disabled=false;
+    $("apesCallDecline").disabled=false;
+    callStatus(callState.kind==="video"?"สายวิดีโอเข้า":"สายเสียงเข้า");
+    consumeCallAction();
+   }
+  }catch(error){
+   console.warn("Call listener unavailable:",error);
+   if(callState.role==="callee"&&callState.callId){
+    $("apesCallAccept").disabled=true;
+    $("apesCallDecline").disabled=false;
+    callStatus("มีสายเข้า แต่เชื่อมช่องรับสายไม่ได้ — กดปฏิเสธหรือรอให้ผู้โทรลองใหม่");
+   }
   }
- }catch(error){
-  console.warn("Call listener unavailable:",error);
-  if(callState.role==="callee"&&callState.callId){
-   $("apesCallAccept").disabled=true;
-   $("apesCallDecline").disabled=false;
-   callStatus("มีสายเข้า แต่เชื่อมช่องรับสายไม่ได้ — กดปฏิเสธหรือรอให้ผู้โทรลองใหม่");
-  }
- }
-}
+ })();
+ callWatchPromise=run;
+ try{return await run}
+ finally{if(callWatchPromise===run)callWatchPromise=null}
+};
 const previousOpenConversation=openConversation;
 openConversation=async id=>{
  await previousOpenConversation(id);
