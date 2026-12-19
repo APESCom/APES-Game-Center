@@ -2,7 +2,10 @@ package com.apesone.mobile
 
 import android.Manifest
 import android.app.Activity
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -18,8 +21,15 @@ import androidx.core.content.ContextCompat
 import com.google.firebase.messaging.FirebaseMessaging
 
 class MainActivity : Activity() {
+ companion object {
+  const val ACTION_FCM_TOKEN_REFRESHED = "com.apesone.mobile.FCM_TOKEN_REFRESHED"
+ }
  private lateinit var web: WebView
  private var pendingWebPermissionRequest: PermissionRequest? = null
+ private var tokenReceiverRegistered = false
+ private val tokenRefreshReceiver = object : BroadcastReceiver() {
+  override fun onReceive(context: Context?, intent: Intent?) { syncFcmToken() }
+ }
 
  inner class ApesBridge {
   @JavascriptInterface
@@ -97,12 +107,7 @@ class MainActivity : Activity() {
   }
   setContentView(web)
 
-  FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
-   getSharedPreferences("apes_native", MODE_PRIVATE).edit().putString("fcm_token", token).apply()
-   if (::web.isInitialized) web.post {
-    web.evaluateJavascript("window.dispatchEvent(new Event('apes:native-ready'))", null)
-   }
-  }
+  syncFcmToken()
 
   openCall(intent)
   if (savedInstanceState == null && intent?.hasExtra("callId") != true) {
@@ -127,16 +132,35 @@ class MainActivity : Activity() {
   if (granted.isNotEmpty()) request.grant(granted) else request.deny()
  }
 
+ override fun onStart() {
+  super.onStart()
+  if (!tokenReceiverRegistered) {
+   ContextCompat.registerReceiver(
+    this, tokenRefreshReceiver, IntentFilter(ACTION_FCM_TOKEN_REFRESHED),
+    ContextCompat.RECEIVER_NOT_EXPORTED
+   )
+   tokenReceiverRegistered = true
+  }
+ }
+
+ override fun onStop() {
+  if (tokenReceiverRegistered) {
+   unregisterReceiver(tokenRefreshReceiver)
+   tokenReceiverRegistered = false
+  }
+  super.onStop()
+ }
+
  override fun onResume() {
   super.onResume()
-  if (::web.isInitialized) {
-   FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
-    val prefs = getSharedPreferences("apes_native", MODE_PRIVATE)
-    if (prefs.getString("fcm_token", "") != token) {
-     prefs.edit().putString("fcm_token", token).apply()
-     web.post { web.evaluateJavascript("window.dispatchEvent(new Event('apes:native-ready'))", null) }
-    }
-   }
+  syncFcmToken()
+ }
+
+ private fun syncFcmToken() {
+  if (!::web.isInitialized) return
+  FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
+   getSharedPreferences("apes_native", MODE_PRIVATE).edit().putString("fcm_token", token).apply()
+   web.post { web.evaluateJavascript("window.dispatchEvent(new Event('apes:native-ready'))", null) }
   }
  }
 
