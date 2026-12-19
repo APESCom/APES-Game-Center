@@ -54,11 +54,17 @@
     const packId=item.packId||String(item.value||"").match(/^apes-free-(001|002)-/)?.[1]||"001";
     const cacheKey=String(item.value);
     if(!imageCache.has(cacheKey))imageCache.set(cacheKey,loadAtlas(packId).then(({image})=>{
-      const canvas=document.createElement("canvas");canvas.width=300;canvas.height=260;
+      const isDuckPack=packId==="002";
+      const outputWidth=isDuckPack?600:300,outputHeight=isDuckPack?520:260;
+      const canvas=document.createElement("canvas");canvas.width=outputWidth;canvas.height=outputHeight;
       const ctx=canvas.getContext("2d",{alpha:true});
       if(!ctx)throw new Error("Canvas ไม่พร้อมใช้งาน");
       ctx.clearRect(0,0,canvas.width,canvas.height);
-      ctx.drawImage(image,item.col*225,(item.row-1)*195,225,195,0,0,300,260);
+      if(isDuckPack){
+        ctx.imageSmoothingEnabled=true;
+        ctx.imageSmoothingQuality="high";
+      }
+      ctx.drawImage(image,item.col*225,(item.row-1)*195,225,195,0,0,outputWidth,outputHeight);
       return canvas.toDataURL("image/png");
     }));
     return imageCache.get(cacheKey);
