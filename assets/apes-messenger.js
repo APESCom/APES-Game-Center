@@ -686,7 +686,6 @@ const apesRingtone=(()=>{
  let bufferPromise=null;
  let source=null;
  let gain=null;
- let unlocked=false;
  let sequence=0;
  function ensureContext(){
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
@@ -723,8 +722,8 @@ const apesRingtone=(()=>{
    const audioContext=ensureContext();
    if(audioContext.state==="suspended")await audioContext.resume();
    const audioBuffer=await loadBuffer();
-   if(request!==sequence)return;
-   if(audioContext.state!=="running")return;
+   if(request!==sequence)return false;
+   if(audioContext.state!=="running")return false;
    gain=audioContext.createGain();
    gain.gain.value=0.78;
    gain.connect(audioContext.destination);
