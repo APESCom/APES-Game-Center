@@ -46,6 +46,13 @@ async function boot(){
   $("apesCallSound").hidden=true;
   callVisible();callStatus("กำลังเชื่อมต่อสายเรียกเข้า...");
  }
+ // Prompt an immediate service-worker update check so notification-click routing
+ // is not left on an older worker version on installed Android PWAs.
+ if("serviceWorker" in navigator){
+  navigator.serviceWorker.register(new URL("./sw.js",document.baseURI),{scope:"./"})
+   .then(registration=>registration.update())
+   .catch(error=>console.warn("APES service worker update:",error));
+ }
  const {data,error}=await db.auth.getUser();
  if(error||!data.user){location.href="login.html?next=messenger.html";return}
  state.user=data.user;
