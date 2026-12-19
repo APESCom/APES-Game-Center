@@ -187,3 +187,21 @@ body.messenger-page .messenger-chat .message-row .message-bubble:has(.apes-stick
   background:transparent!important;
   box-shadow:none!important;
 }
+
+
+/* Friend-first calling directory */
+body.messenger-page .friend-directory-empty{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
+ margin:14px;padding:22px 16px;border:1px dashed rgba(14,120,64,.25);
+ border-radius:14px;background:#f7fbf8;color:#52675a;text-align:center;
+}
+body.messenger-page .friend-directory-empty>b{color:#183326;font-size:14px}
+body.messenger-page .friend-directory-empty>span{max-width:330px;font-size:12px;line-height:1.6}
+body.messenger-page .friend-directory-empty>a,
+body.messenger-page .friend-directory-empty>button{
+ display:inline-flex;align-items:center;justify-content:center;min-height:36px;
+ padding:0 15px;border:0;border-radius:18px;background:#0e7840;color:#fff;
+ font-size:12px;font-weight:800;text-decoration:none;cursor:pointer;
+}
+body.messenger-page .friend-directory-empty>button:disabled{opacity:.6}
+body.messenger-page .friend-directory-item .conversation-preview{line-height:1.4}
