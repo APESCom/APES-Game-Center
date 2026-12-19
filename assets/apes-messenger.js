@@ -570,7 +570,7 @@ async function sendSticker(itemId){
  if(!state.user){toast("กรุณาเข้าสู่ระบบก่อนส่งสติกเกอร์");return false}
  if(!conversation||$("messageForm").hidden){toast("กรุณาเปิดบทสนทนาที่ต้องการส่งก่อน");return false}
  if($("messageInput").disabled){toast("คำขอข้อความนี้ยังรอการตอบรับ จึงยังส่งสติกเกอร์ไม่ได้");return false}
- const isFree=/^apes-free-001-(0[1-9]|1[0-3])$/.test(String(itemId));
+ const isFree=/^apes-free-(?:001-(?:0[1-9]|1[0-3])|002-(?:0[1-9]|1[0-6]))$/.test(String(itemId));
  const isCreator=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(itemId));
  if(!isFree&&!isCreator){toast("รหัสสติกเกอร์ไม่ถูกต้อง กรุณาเลือกใหม่");return false}
  const opener=$("composerStickerButton");opener.disabled=true;
@@ -606,7 +606,7 @@ async function sendSticker(itemId){
 }
 async function renderStickerMessage(itemId,bubble,replyNode){
  const reply=replyNode?[replyNode]:[];
- if(String(itemId).startsWith("apes-free-001-")){
+ if(String(itemId).startsWith("apes-free-")){
   const sticker=window.apesStickers?.parse("[[APES_STICKER:"+itemId+"]]");
   if(!sticker||!window.apesStickers?.image){bubble.replaceChildren(...reply,document.createTextNode("ไม่สามารถแสดงสติกเกอร์ APES นี้ได้"));return}
   try{
