@@ -723,59 +723,80 @@ window.addEventListener("beforeunload",()=>{if(state.channel)db.removeChannel(st
 /* APES incoming-call ringtone uses Web Audio, not an HTML media element.
    This avoids Android presenting the ringtone as music with media transport controls. */
 const apesRingtone=(()=>{
- const AUDIO_URL="/assets/audio/apes-messenger-ringtone.mp3";
+ const scriptUrl=document.currentScript?.src||new URL("assets/apes-messenger.js",document.baseURI).href;
+ const AUDIO_URL=new URL("./audio/apes-messenger-ringtone.mp3",scriptUrl).href;
  let context=null;
  let bufferPromise=null;
  let source=null;
  let gain=null;
  let sequence=0;
+ let lastError=null;
  function ensureContext(){
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
   if(!AudioContextClass)throw new Error("เบราว์เซอร์นี้ไม่รองรับ Web Audio");
-  if(!context)context=new AudioContextClass();
+  if(!context){
+   context=new AudioContextClass();
+   context.addEventListener?.("statechange",()=>console.info("APES ringtone audio state:",context.state));
+  }
   return context;
  }
  async function loadBuffer(){
   if(!bufferPromise){
    bufferPromise=(async()=>{
     const response=await fetch(AUDIO_URL,{cache:"force-cache"});
-    if(!response.ok)throw new Error("โหลดเสียงเรียกเข้า APES ไม่สำเร็จ");
-    return await ensureContext().decodeAudioData(await response.arrayBuffer());
-   })().catch(error=>{bufferPromise=null;throw error});
+    if(!response.ok)throw new Error("โหลดเสียงเรียกเข้า APES ไม่สำเร็จ ("+response.status+")");
+    const audioData=await response.arrayBuffer();
+    if(audioData.byteLength<1024)throw new Error("ไฟล์เสียงเรียกเข้า APES ไม่สมบูรณ์");
+    return await ensureContext().decodeAudioData(audioData);
+   })().catch(error=>{bufferPromise=null;lastError=error?.message||String(error);throw error});
   }
   return await bufferPromise;
  }
- async function unlock(){
+ // Resume the AudioContext directly from real user gestures, then preload the MP3.
+ // Do not use once:true: the browser may suspend audio again after a tab/app transition.
+ function unlock(){
   try{
    const audioContext=ensureContext();
-   if(audioContext.state==="suspended")await audioContext.resume();
-   await loadBuffer();
+   if(audioContext.state==="suspended"){
+    audioContext.resume().then(()=>{lastError=null}).catch(error=>{
+     lastError=error?.message||String(error);
+     console.warn("APES ringtone audio resume:",error);
+    });
+   }
+   loadBuffer().catch(error=>console.warn("APES ringtone preload:",error));
   }catch(error){
-   console.warn("APES ringtone audio unlock:",error);
+   lastError=error?.message||String(error);
+   console.warn("APES ringtone unlock:",error);
   }
  }
  ["pointerdown","touchstart","keydown"].forEach(type=>
-  window.addEventListener(type,unlock,{passive:true,once:true})
+  window.addEventListener(type,unlock,{passive:true})
  );
  async function start(){
   stop();
   const request=sequence;
   try{
    const audioContext=ensureContext();
-   if(audioContext.state==="suspended")await audioContext.resume();
+   if(audioContext.state!=="running")await audioContext.resume();
    const audioBuffer=await loadBuffer();
    if(request!==sequence)return false;
-   if(audioContext.state!=="running")return false;
+   if(audioContext.state!=="running")await audioContext.resume();
+   if(audioContext.state!=="running"){
+    lastError="เบราว์เซอร์ยังไม่อนุญาตให้เล่นเสียง ต้องแตะปุ่มเปิดเสียงบนหน้าสายเข้า";
+    return false;
+   }
    gain=audioContext.createGain();
-   gain.gain.value=0.78;
+   gain.gain.value=0.92;
    gain.connect(audioContext.destination);
    source=audioContext.createBufferSource();
    source.buffer=audioBuffer;
    source.loop=true;
    source.connect(gain);
    source.start(0);
+   lastError=null;
    return true;
   }catch(error){
+   lastError=error?.message||String(error);
    console.warn("APES ringtone playback was blocked:",error);
    return false;
   }
@@ -792,7 +813,7 @@ const apesRingtone=(()=>{
    gain=null;
   }
  }
- return {start,stop,unlock};
+ return {start,stop,unlock,getStatus:()=>({audioContextState:context?.state||"not-created",playing:!!source,lastError})};
 })();
 const showCallSystemNotification=async(payload,c)=>{
  if(!("Notification" in window)||Notification.permission!=="granted"||!("serviceWorker" in navigator))return false;
@@ -936,9 +957,13 @@ const callDecline=async()=>{apesRingtone.stop();try{await callSend("reject")}cat
 $("voiceCallButton").addEventListener("click",()=>callStart("audio"));
 $("videoCallButton").addEventListener("click",()=>callStart("video"));
 $("apesCallSound").addEventListener("click",async()=>{
- const started=await apesRingtone.start();
- if(started){$("apesCallSound").hidden=true;callStatus(callState.kind==="video"?"สายวิดีโอเข้า":"สายเสียงเข้า");}
- else callStatus("ยังเปิดเสียงไม่ได้ ตรวจสอบระดับเสียงและโหมดเงียบของอุปกรณ์");
+ const button=$("apesCallSound");
+ button.disabled=true;button.textContent="กำลังเปิดเสียง...";
+ try{
+  const started=await apesRingtone.start();
+  if(started){button.hidden=true;callStatus(callState.kind==="video"?"สายวิดีโอเข้า":"สายเสียงเข้า");}
+  else{button.hidden=false;button.textContent="🔊 เปิดเสียงเมโลดี APES";callStatus("ยังเปิดเสียงไม่ได้ กรุณาตรวจระดับเสียงหรือโหมดเงียบ");}
+ }finally{button.disabled=false}
 });
 $("apesCallAccept").addEventListener("click",callAccept);
 $("apesCallDecline").addEventListener("click",callDecline);
@@ -982,25 +1007,64 @@ const callShowIncoming=async(payload,c)=>{
  $("apesCallHangup").hidden=true;$("apesCallMute").hidden=true;$("apesCallCamera").hidden=true;
  callVisible();callStatus(callState.kind==="video"?"สายวิดีโอเข้า":"สายเสียงเข้า");
 
- // Do not block call-channel setup on MP3 download/decode. Start the APES melody
- // in parallel, then expose the explicit sound button only if autoplay is blocked.
+ // Always expose a direct user-gesture fallback. Previously this button stayed hidden
+ // when the page was backgrounded at the instant the incoming call was recovered.
  const action=new URLSearchParams(location.search).get("callAction");
- $("apesCallSound").hidden=true;
- if(action!=="accept"&&action!=="reject"&&document.visibilityState==="visible"){
-  apesRingtone.start().then(ringtoneStarted=>{
-   if(callState.callId!==payload.callId||callState.accepted)return;
-   $("apesCallSound").hidden=ringtoneStarted;
-   if(!ringtoneStarted)callStatus("มีสายเข้า — แตะปุ่มเปิดเสียงเมโลดี APES");
-  }).catch(error=>{
-   if(callState.callId===payload.callId&&!callState.accepted){
-    $("apesCallSound").hidden=false;
-    callStatus("มีสายเข้า — แตะปุ่มเปิดเสียงเมโลดี APES");
-    console.warn("APES ringtone startup:",error);
-   }
-  });
+ const soundButton=$("apesCallSound");
+ if(action==="accept"||action==="reject"){
+  soundButton.hidden=true;
+ }else{
+  soundButton.hidden=false;
+  soundButton.disabled=false;
+  soundButton.textContent="🔊 เปิดเสียงเมโลดี APES";
+  if(document.visibilityState==="visible"){
+   retryIncomingRingtone().catch(error=>console.warn("APES ringtone retry:",error));
+  }else{
+   callStatus("มีสายเข้า — เปิดหน้า APES เพื่อให้เล่นเสียงเรียกเข้า");
+  }
  }
  return true;
 };
+let incomingRingtonePromise=null;
+const retryIncomingRingtone=async()=>{
+ const callId=callState.callId;
+ if(!callId||callState.role!=="callee"||callState.accepted)return false;
+ if(incomingRingtonePromise)return incomingRingtonePromise;
+ const button=$("apesCallSound");
+ button.hidden=false;
+ if(document.visibilityState!=="visible"){
+  button.disabled=false;button.textContent="🔊 เปิดเสียงเมโลดี APES";
+  return false;
+ }
+ button.disabled=true;button.textContent="กำลังเปิดเสียง...";
+ const run=(async()=>{
+  const started=await apesRingtone.start();
+  if(callState.callId!==callId||callState.accepted)return started;
+  button.disabled=false;
+  if(started){
+   button.hidden=true;
+   callStatus(callState.kind==="video"?"สายวิดีโอเข้า":"สายเสียงเข้า");
+  }else{
+   button.hidden=false;
+   button.textContent="🔊 เปิดเสียงเมโลดี APES";
+   callStatus("มีสายเข้า — แตะปุ่มเปิดเสียงเมโลดี APES");
+  }
+  return started;
+ })();
+ incomingRingtonePromise=run;
+ try{return await run}
+ finally{if(incomingRingtonePromise===run)incomingRingtonePromise=null}
+};
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="visible"&&callState.role==="callee"&&callState.callId&&!callState.accepted){
+  retryIncomingRingtone().catch(error=>console.warn("APES ringtone visibility retry:",error));
+ }
+});
+window.addEventListener("pageshow",()=>{
+ if(callState.role==="callee"&&callState.callId&&!callState.accepted){
+  retryIncomingRingtone().catch(error=>console.warn("APES ringtone pageshow retry:",error));
+ }
+});
 const callWatchConversation=async(c,recoveredCall=null)=>{
  if(callWatchPromise)return callWatchPromise;
  const run=(async()=>{
