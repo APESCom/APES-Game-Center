@@ -339,6 +339,14 @@ Deno.serve(async (req: Request) => {
         return json(400, { error: "invalid_fcm_token" }, origin);
       }
       if (!fcmConfigured()) return json(503, { error: "fcm_service_account_not_configured" }, origin);
+      // Validate the private key and Firebase OAuth exchange before storing a token.
+      // This makes a broken secret visible during device registration, not only on the first call.
+      try {
+        await getFcmAccessToken();
+      } catch (error) {
+        console.error("APES FCM credential validation failed:", String((error as Error)?.message || "unknown"));
+        return json(503, { error: "fcm_service_account_invalid" }, origin);
+      }
       const { count, error: countError } = await admin.from("apes_fcm_tokens")
         .select("id", { count: "exact", head: true }).eq("user_id", user.id);
       if (countError) throw countError;
