@@ -34,8 +34,8 @@ The APES MP3 is stored as base64 text and materialized into `res/raw/apes_messen
 
 ## Android behavior and limitations
 
-- Android 8+ uses notification channel `apes_incoming_calls_v1`. Android does not allow an existing channel's sound to be changed programmatically after creation; a new channel ID or app reinstall may be needed if an earlier channel configuration was cached.
-- Android 13+ requires notification permission.
+- Android 8+ uses notification channel `apes_incoming_calls_v2` (a fresh channel ID ensures the APES ringtone is configured on upgrades). Android does not allow an existing channel's sound to be changed programmatically after creation; a new channel ID or app reinstall may be needed if an earlier channel configuration was cached.
+- Android 13+ requires notification permission. The native WebView requests microphone/camera runtime permissions only for the trusted APES HTTPS origin before granting WebRTC capture access.
 - Android 14+ may restrict full-screen intent access. High-priority notification and channel ringtone delivery can still work, but full-screen presentation depends on OS permission and device policy.
 - Do Not Disturb, silent mode, channel settings, battery restrictions, network availability, and force-stop behavior vary by device manufacturer.
 - This WebView host does not yet provide native WebRTC audio routing or Android Telecom integration for an ongoing call. Call media still uses the existing APES web calling implementation.
