@@ -13,28 +13,14 @@ Existing foreground Realtime/WebRTC signaling is retained. If the push service i
 
 ## Production setup status
 
-The database migration `apes_messenger_background_call_push` is applied, the Edge Function `apes-call-push` is deployed and ACTIVE with JWT verification enabled, and the website source is merged into `main`. The remaining required setup for background delivery is configuring the VAPID secrets below. The deployed Edge Function intentionally returns `web_push_not_configured` until all three secrets are present.
+- The database migration is applied.
+- The `apes-call-push` Edge Function is ACTIVE at version 14 with JWT verification enabled.
+- The VAPID public/private environment values do not match. The function derives the public key from the configured private key at runtime, never logs or returns the private key, and uses the derived public key for both subscription configuration and push signing.
+- Web Push delivery has been observed successfully at 1/1 registered device in production logs on version 13. A new end-to-end test of the latest version 14 call flow is still required.
+- Existing devices should check the notification panel. If an older subscription is reported as not enabled, the user must tap “อนุญาตรับสายแม้ไม่ได้เปิด APES” again on that device so it can subscribe using the derived key.
+- The website source is committed to `main`. GitHub Pages is enabled for the repository, but the live custom-domain deployment could not be independently verified from the current environment.
 
-1. Generate a VAPID key pair locally on a trusted machine with Node.js 18+ (no npm package install required):
-
-   ~~~sh
-   node scripts/generate-apes-vapid-keys.mjs
-   ~~~
-
-   The output contains `publicKey`, `privateKey`, and `subject`. Keep the private key private. Do not paste it into source code, commit it, or send it in chat. The original Deno generator is also retained for environments that already use Deno.
-
-2. In Supabase Dashboard, open the APES project, then Edge Functions → Secrets. Add:
-
-   - WEB_PUSH_PUBLIC_KEY — the generated publicKey
-   - WEB_PUSH_PRIVATE_KEY — the generated privateKey
-   - WEB_PUSH_SUBJECT — https://apesone.com
-
-   Supabase automatically injects its publishable/secret API key sets into Edge Functions. The function reads the secret server-side; no service-role key is shipped to the browser.
-
-3. Save all three secrets, then reload Messenger and enable “อนุญาตรับสายแม้ไม่ได้เปิด APES” in the notification panel on every device that should receive calls. Do not rerun the migration or redeploy the function; those production steps are already complete.
-
-4. Test the account-wide Realtime incoming-call listener with two signed-in devices, including while the recipient is viewing a different conversation. Then test Web Push after enabling subscriptions.
-
+Never place the VAPID private key in the repository, browser code, or logs. Do not rotate the key pair unless a controlled migration and re-subscription plan is prepared.
 ## Device setup and platform limits
 
 - Android: use a supported HTTPS browser, grant notification permission, then tap “อนุญาตรับสายแม้ไม่ได้เปิด APES” inside the notification panel. Both an installed PWA and supported browser-only usage can use Web Push.
@@ -43,10 +29,11 @@ The database migration `apes_messenger_background_call_push` is applied, the Edg
 
 ## Verification still required
 
-- Configure and verify the VAPID secrets and successful device subscriptions.
-- Test push registration, renewal/revocation, valid and invalid conversation members, expiry, duplicate calls, multi-device delivery, and stale endpoint cleanup.
-- Test real Android Chrome and iPhone Home Screen installs with foreground, background, screen locked, offline, denied permission, and expired-call scenarios.
-- Verify that existing foreground audio/video calls still connect. STUN is currently configured; TURN remains a separate network-reliability improvement.
+- Run a new two-device call test against Edge Function v14 and confirm the notification click opens the exact active call in Messenger.
+- Verify the call dialog appears immediately, the answer button remains disabled until Realtime is connected, and answer/reject actions finish the correct call session.
+- Test push renewal/revocation, valid and invalid conversation members, expiry, duplicate calls, multi-device delivery, and stale endpoint cleanup.
+- Test real Android Chrome/PWA installs with the page foregrounded, backgrounded, screen locked, offline, permission denied, and expired-call scenarios.
+- Verify foreground audio/video calls across mobile networks. STUN is configured; TURN remains a separate network-reliability improvement.
 
 ## Security notes
 
