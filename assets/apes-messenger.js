@@ -930,12 +930,15 @@ const callStart=async(kind)=>{
   try{
    const pushResult=await window.apesCallPush?.start?.({conversationId:c.id,callId:callState.callId,kind});
    if(pushResult&&Number.isFinite(Number(pushResult.devices))){
-    const devices=Number(pushResult.devices)||0,delivered=Number(pushResult.delivered)||0;
+    const webDevices=Number(pushResult.webPushDevices)||0;
+    const nativeDevices=Number(pushResult.fcmDevices)||0;
+    const totalDevices=webDevices+nativeDevices;
+    const totalDelivered=(Number(pushResult.webPushDelivered)||0)+(Number(pushResult.fcmDelivered)||0);
     if(!pushResult.pushConfigured){callStatus("กำลังเรียก — ระบบแจ้งเตือนยังไม่พร้อม");}
-    else if(devices===0){callStatus("กำลังเรียก — ปลายทางยังไม่มีอุปกรณ์ลงทะเบียนรับแจ้งเตือน");}
-    else if(delivered===0){callStatus("กำลังเรียก — ส่งแจ้งเตือนไปยังอุปกรณ์ไม่สำเร็จ");}
-    else if(delivered<devices){callStatus("กำลังเรียก — ส่งคำขอแจ้งเตือนแล้ว "+delivered+"/"+devices+" อุปกรณ์");}
-    else{callStatus("กำลังเรียก — ส่งคำขอแจ้งเตือนไปยัง "+delivered+" อุปกรณ์แล้ว");}
+    else if(totalDevices===0){callStatus("กำลังเรียก — ปลายทางยังไม่มีอุปกรณ์ลงทะเบียนรับแจ้งเตือน");}
+    else if(totalDelivered===0){callStatus("กำลังเรียก — ส่งแจ้งเตือนไปยังอุปกรณ์ไม่สำเร็จ");}
+    else if(totalDelivered<totalDevices){callStatus("กำลังเรียก — ส่งคำขอแจ้งเตือนแล้ว "+totalDelivered+"/"+totalDevices+" อุปกรณ์");}
+    else{callStatus("กำลังเรียก — ส่งคำขอแจ้งเตือนไปยัง "+totalDelivered+" อุปกรณ์แล้ว");}
    }
   }catch(pushError){console.warn("APES background call notification unavailable:",pushError);callStatus("กำลังเรียก — แจ้งเตือนเบื้องหลังขัดข้อง");}
   await callSend("invite",{kind,displayName:profile(state.user.id).display_name});

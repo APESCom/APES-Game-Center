@@ -242,5 +242,63 @@
     }
   }
 
+
+  let lastNativeFcmToken = "";
+  let lastNativeRegistrationKey = "";
+  let lastNativeAccessToken = "";
+  async function syncNativeFcmToken() {
+    try {
+      const client = db();
+      if (!client || !window.ApesNative?.getFcmToken) return false;
+      const token = window.ApesNative.getFcmToken();
+      if (!token) return false;
+      const { data } = await client.auth.getSession();
+      const session = data?.session;
+      if (!session?.user || !session.access_token) return false;
+      const registrationKey = session.user.id + ":" + token;
+      if (registrationKey === lastNativeRegistrationKey) return false;
+      await invoke({ action: "register_fcm", token, deviceLabel: "APES Android" });
+      lastNativeFcmToken = token;
+      lastNativeRegistrationKey = registrationKey;
+      lastNativeAccessToken = session.access_token;
+      console.info("APES Android call notifications registered.");
+      return true;
+    } catch (error) {
+      console.warn("APES Android FCM registration:", error);
+      return false;
+    }
+  }
+
+  async function unregisterNativeFcmToken() {
+    if (!lastNativeFcmToken || !lastNativeAccessToken) return;
+    const token = lastNativeFcmToken;
+    const accessToken = lastNativeAccessToken;
+    lastNativeFcmToken = "";
+    lastNativeRegistrationKey = "";
+    lastNativeAccessToken = "";
+    try {
+      await fetch(SUPABASE_URL + "/functions/v1/" + FUNCTION_NAME, {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + accessToken,
+          "apikey": SUPABASE_KEY,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ action: "unregister_fcm", token }),
+        keepalive: true,
+      });
+    } catch (error) {
+      console.warn("APES Android FCM unregister:", error);
+    }
+  }
+
+  window.addEventListener("apes:native-ready", () => { syncNativeFcmToken(); });
+  window.addEventListener("load", () => { syncNativeFcmToken(); });
+  const nativeClient = db();
+  nativeClient?.auth?.onAuthStateChange((event, session) => {
+    if (session?.user) setTimeout(syncNativeFcmToken, 0);
+    else if (event === "SIGNED_OUT") unregisterNativeFcmToken();
+  });
+
   window.apesCallPush = { enable, disable, isEnabled, syncButtonState, toggleNotifications, start, incoming, finish };
 })();

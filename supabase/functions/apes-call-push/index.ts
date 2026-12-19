@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 import { sendNotification, setVapidDetails } from "npm:web-push@4.0.0";
 import { createPrivateKey, createPublicKey } from "node:crypto";
 import { Buffer } from "node:buffer";
+import { SignJWT, importPKCS8 } from "jose";
 
 function derLength(length: number): Buffer {
   if (length < 0x80) return Buffer.from([length]);
@@ -99,6 +100,78 @@ function getPublishableKey(): string | null {
 function getSecretKey(): string | null {
   const keys = envJson("SUPABASE_SECRET_KEYS");
   return keys.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || null;
+}
+
+
+let cachedFcmToken: string | null = null;
+let cachedFcmTokenExpiresAt = 0;
+
+function fcmConfigured(): boolean {
+  return !!Deno.env.get("FCM_SERVICE_ACCOUNT_JSON");
+}
+
+function readFcmServiceAccount(): { project_id: string; client_email: string; private_key: string } {
+  const raw = Deno.env.get("FCM_SERVICE_ACCOUNT_JSON");
+  if (!raw) throw new Error("fcm_service_account_not_configured");
+  let account: any;
+  try { account = JSON.parse(raw); } catch { throw new Error("fcm_service_account_invalid_json"); }
+  if (account.project_id !== "apes-one" || typeof account.client_email !== "string" ||
+      typeof account.private_key !== "string" || !account.private_key.includes("PRIVATE KEY")) {
+    throw new Error("fcm_service_account_invalid_fields");
+  }
+  return account;
+}
+
+async function getFcmAccessToken(): Promise<string> {
+  if (cachedFcmToken && Date.now() < cachedFcmTokenExpiresAt - 60_000) return cachedFcmToken;
+  const account = readFcmServiceAccount();
+  const key = await importPKCS8(account.private_key, "RS256");
+  const now = Math.floor(Date.now() / 1000);
+  const assertion = await new SignJWT({
+    scope: "https://www.googleapis.com/auth/firebase.messaging",
+  }).setProtectedHeader({ alg: "RS256", typ: "JWT" })
+    .setIssuer(account.client_email)
+    .setSubject(account.client_email)
+    .setAudience("https://oauth2.googleapis.com/token")
+    .setIssuedAt(now)
+    .setExpirationTime(now + 3600)
+    .sign(key);
+  const response = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion,
+    }),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok || typeof payload.access_token !== "string") {
+    console.error("APES FCM OAuth failed:", { status: response.status, error: String(payload.error || "oauth_failed") });
+    throw new Error("fcm_oauth_failed");
+  }
+  cachedFcmToken = payload.access_token;
+  cachedFcmTokenExpiresAt = Date.now() + Math.max(60, Number(payload.expires_in) || 3600) * 1000;
+  return cachedFcmToken;
+}
+
+async function sendFcmDataMessage(token: string, data: Record<string, string>, accessToken: string) {
+  const account = readFcmServiceAccount();
+  const response = await fetch("https://fcm.googleapis.com/v1/projects/" +
+    encodeURIComponent(account.project_id) + "/messages:send", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: {
+        token,
+        data,
+        android: { priority: "HIGH", ttl: "90s" },
+      },
+    }),
+  });
+  const payload = await response.json().catch(() => ({}));
+  const errorCode = String(payload?.error?.details?.find?.((item: any) =>
+    item?.["@type"]?.includes("FcmError"))?.errorCode || payload?.error?.status || "");
+  return { ok: response.ok, status: response.status, errorCode };
 }
 
 function pushConfigured(): boolean {
@@ -259,6 +332,54 @@ Deno.serve(async (req: Request) => {
       return json(200, { ok: true }, origin);
     }
 
+
+    if (body.action === "register_fcm") {
+      const token = typeof body.token === "string" ? body.token.trim() : "";
+      if (token.length < 100 || token.length > 4096 || /\s/.test(token)) {
+        return json(400, { error: "invalid_fcm_token" }, origin);
+      }
+      if (!fcmConfigured()) return json(503, { error: "fcm_service_account_not_configured" }, origin);
+      // Validate the private key and Firebase OAuth exchange before storing a token.
+      // This makes a broken secret visible during device registration, not only on the first call.
+      try {
+        await getFcmAccessToken();
+      } catch (error) {
+        console.error("APES FCM credential validation failed:", String((error as Error)?.message || "unknown"));
+        return json(503, { error: "fcm_service_account_invalid" }, origin);
+      }
+      const { count, error: countError } = await admin.from("apes_fcm_tokens")
+        .select("id", { count: "exact", head: true }).eq("user_id", user.id);
+      if (countError) throw countError;
+      const { data: existing, error: lookupError } = await admin.from("apes_fcm_tokens")
+        .select("user_id").eq("token", token).maybeSingle();
+      if (lookupError) throw lookupError;
+      if ((!existing || existing.user_id !== user.id) && (count || 0) >= 10) {
+        return json(429, { error: "fcm_device_limit_reached" }, origin);
+      }
+      const { error: saveError } = await admin.from("apes_fcm_tokens").upsert({
+        user_id: user.id,
+        token,
+        platform: "android",
+        device_label: String(body.deviceLabel || "APES Android").slice(0, 80),
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "token" });
+      if (saveError) throw saveError;
+      return json(200, { ok: true, registered: true }, origin);
+    }
+
+    if (body.action === "unregister_fcm") {
+      const token = typeof body.token === "string" ? body.token.trim() : "";
+      if (token) {
+        const { error } = await admin.from("apes_fcm_tokens").delete()
+          .eq("user_id", user.id).eq("token", token);
+        if (error) throw error;
+      } else {
+        const { error } = await admin.from("apes_fcm_tokens").delete().eq("user_id", user.id);
+        if (error) throw error;
+      }
+      return json(200, { ok: true }, origin);
+    }
+
     if (body.action === "start") {
       const conversationId = body.conversationId;
       const callId = body.callId;
@@ -410,25 +531,89 @@ Deno.serve(async (req: Request) => {
         }
       }
 
+
+      const { data: fcmDevices, error: fcmLookupError } = await admin
+        .from("apes_fcm_tokens").select("token").eq("user_id", calleeId);
+      if (fcmLookupError) throw fcmLookupError;
+      let fcmDelivered = 0;
+      let fcmFailed = 0;
+      let fcmStale = 0;
+      const fcmReady = fcmConfigured();
+      if (fcmReady && fcmDevices?.length) {
+        try {
+          const accessToken = await getFcmAccessToken();
+          const { data: callerProfile } = await admin.from("profiles")
+            .select("display_name").eq("id", user.id).maybeSingle();
+          const data = {
+            type: "apes_incoming_call",
+            callId,
+            conversationId,
+            callerName: String(callerProfile?.display_name || "สมาชิก APES").slice(0, 80),
+            callKind: kind,
+            expiresAt,
+          };
+          const results = await Promise.all(fcmDevices.map(async (device) => {
+            try {
+              const result = await sendFcmDataMessage(device.token, data, accessToken);
+              if (result.ok) return { token: device.token, status: "delivered" };
+              if (result.errorCode === "UNREGISTERED" || result.status === 404) {
+                return { token: device.token, status: "stale" };
+              }
+              console.warn("APES FCM delivery failed:", { status: result.status, errorCode: result.errorCode });
+              return { token: device.token, status: "failed" };
+            } catch (error) {
+              console.warn("APES FCM delivery exception:", String((error as Error)?.message || "unknown"));
+              return { token: device.token, status: "failed" };
+            }
+          }));
+          const staleTokens: string[] = [];
+          for (const result of results) {
+            if (result.status === "delivered") fcmDelivered++;
+            else if (result.status === "stale") { fcmStale++; staleTokens.push(result.token); }
+            else fcmFailed++;
+          }
+          if (staleTokens.length) {
+            await admin.from("apes_fcm_tokens").delete().eq("user_id", calleeId).in("token", staleTokens);
+          }
+        } catch (error) {
+          fcmFailed = fcmDevices.length;
+          console.error("APES FCM setup failed:", String((error as Error)?.message || "unknown"));
+        }
+      }
+
       console.info("APES Web Push delivery summary", {
         callId,
-        devices: subscriptions?.length || 0,
-        pushConfigured: pushReady,
-        delivered,
+        devices: (subscriptions?.length || 0) + (fcmDevices?.length || 0),
+        pushConfigured: pushReady || fcmReady,
+        webPushDevices: subscriptions?.length || 0,
+        webPushDelivered: delivered,
+        delivered: delivered + fcmDelivered,
         stale,
         failed,
         failureCodes,
+        fcmDevices: fcmDevices?.length || 0,
+        fcmConfigured: fcmReady,
+        fcmDelivered,
+        fcmStale,
+        fcmFailed,
       });
       return json(200, {
         ok: true,
         callId,
         expiresAt,
-        devices: subscriptions?.length || 0,
-        pushConfigured: pushReady,
-        delivered,
-        stale,
-        failed,
+        devices: (subscriptions?.length || 0) + (fcmDevices?.length || 0),
+        pushConfigured: pushReady || fcmReady,
+        webPushDevices: subscriptions?.length || 0,
+        webPushDelivered: delivered,
+        delivered: delivered + fcmDelivered,
+        stale: stale + fcmStale,
+        failed: failed + fcmFailed,
         failureCodes,
+        fcmDevices: fcmDevices?.length || 0,
+        fcmConfigured: fcmReady,
+        fcmDelivered,
+        fcmStale,
+        fcmFailed,
       }, origin);
     }
 
@@ -478,7 +663,7 @@ Deno.serve(async (req: Request) => {
         return json(400, { error: "invalid_call_finish" }, origin);
       }
       const { data: session, error: readError } = await admin.from("apes_call_sessions")
-        .select("call_id,caller_id,callee_id,status,expires_at")
+        .select("call_id,conversation_id,caller_id,callee_id,status,expires_at")
         .eq("call_id", callId)
         .maybeSingle();
       if (readError) throw readError;
@@ -518,6 +703,29 @@ Deno.serve(async (req: Request) => {
       const { data: updated, error: updateError } = await update.select("status").maybeSingle();
       if (updateError) throw updateError;
       if (!updated) return json(409, { error: "call_state_changed" }, origin);
+      // Tell the other participant's Android installs to dismiss a stale ringing notification.
+      if (fcmConfigured()) {
+        const otherUserId = session.caller_id === user.id ? session.callee_id : session.caller_id;
+        try {
+          const { data: otherDevices, error: deviceError } = await admin.from("apes_fcm_tokens")
+            .select("token").eq("user_id", otherUserId);
+          if (deviceError) throw deviceError;
+          if (otherDevices?.length) {
+            const accessToken = await getFcmAccessToken();
+            await Promise.all(otherDevices.map((device) =>
+              sendFcmDataMessage(device.token, {
+                type: "apes_call_ended",
+                callId,
+                conversationId: session.conversation_id || "",
+              }, accessToken).catch((error) => {
+                console.warn("APES FCM call-dismiss delivery failed:", String((error as Error)?.message || "unknown"));
+              })
+            ));
+          }
+        } catch (error) {
+          console.warn("APES FCM call-dismiss setup failed:", String((error as Error)?.message || "unknown"));
+        }
+      }
       return json(200, { ok: true, status: updated.status }, origin);
     }
 

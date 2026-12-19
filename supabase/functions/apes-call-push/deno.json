@@ -1,6 +1,7 @@
 {
   "imports": {
     "@supabase/supabase-js": "npm:@supabase/supabase-js@2.120.1",
-    "web-push": "npm:web-push@4.0.0"
+    "web-push": "npm:web-push@4.0.0",
+    "jose": "npm:jose@5.9.6"
   }
 }
