@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -18,6 +19,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 
 class MainActivity : Activity() {
  private lateinit var web: WebView
+ private var pendingWebPermissionRequest: PermissionRequest? = null
 
  inner class ApesBridge {
   @JavascriptInterface
@@ -38,6 +40,7 @@ class MainActivity : Activity() {
   web.settings.domStorageEnabled = true
   web.settings.allowFileAccess = false
   web.settings.allowContentAccess = false
+  web.settings.mediaPlaybackRequiresUserGesture = false
   web.addJavascriptInterface(ApesBridge(), "ApesNative")
   web.webViewClient = object : WebViewClient() {
    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -53,7 +56,37 @@ class MainActivity : Activity() {
     view.evaluateJavascript("window.dispatchEvent(new Event('apes:native-ready'))", null)
    }
   }
-  web.webChromeClient = WebChromeClient()
+  web.webChromeClient = object : WebChromeClient() {
+   override fun onPermissionRequest(request: PermissionRequest) {
+    runOnUiThread {
+     val origin = request.origin
+     if (origin.scheme != "https" || origin.host !in setOf("apesone.com", "www.apesone.com")) {
+      request.deny()
+      return@runOnUiThread
+     }
+
+     val required = mutableListOf<String>()
+     if (PermissionRequest.RESOURCE_AUDIO_CAPTURE in request.resources &&
+      ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
+     ) required.add(Manifest.permission.RECORD_AUDIO)
+     if (PermissionRequest.RESOURCE_VIDEO_CAPTURE in request.resources &&
+      ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED
+     ) required.add(Manifest.permission.CAMERA)
+
+     if (required.isEmpty()) {
+      request.grant(request.resources)
+     } else {
+      pendingWebPermissionRequest?.deny()
+      pendingWebPermissionRequest = request
+      ActivityCompat.requestPermissions(this@MainActivity, required.distinct().toTypedArray(), 702)
+     }
+    }
+   }
+
+   override fun onPermissionRequestCanceled(request: PermissionRequest) {
+    if (pendingWebPermissionRequest === request) pendingWebPermissionRequest = null
+   }
+  }
   setContentView(web)
 
   FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
@@ -67,6 +100,23 @@ class MainActivity : Activity() {
   if (savedInstanceState == null && intent?.hasExtra("callId") != true) {
    web.loadUrl("https://apesone.com/index.html?source=android-native")
   }
+ }
+
+ override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+  super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+  if (requestCode != 702) return
+  val request = pendingWebPermissionRequest ?: return
+  pendingWebPermissionRequest = null
+  val granted = request.resources.filter { resource ->
+   when (resource) {
+    PermissionRequest.RESOURCE_AUDIO_CAPTURE ->
+     ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+    PermissionRequest.RESOURCE_VIDEO_CAPTURE ->
+     ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+    else -> false
+   }
+  }.toTypedArray()
+  if (granted.isNotEmpty()) request.grant(granted) else request.deny()
  }
 
  override fun onResume() {
