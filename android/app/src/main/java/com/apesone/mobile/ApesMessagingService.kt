@@ -93,6 +93,6 @@ class ApesMessagingService : FirebaseMessagingService() {
  }
 
  companion object {
-  const val CHANNEL_ID = "apes_incoming_calls_v1"
+  const val CHANNEL_ID = "apes_incoming_calls_v2"
  }
 }
