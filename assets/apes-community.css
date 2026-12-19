@@ -1645,9 +1645,8 @@ body.apes-special-group-standalone .apes-announcement-readonly{
 .apes-sticker-choice-grid .community-sticker-option img{display:block;width:100%;height:68px;max-width:100%;object-fit:contain}
 .apes-sticker-choice-grid .community-sticker-option small{font-size:10px;line-height:1.3;text-align:center}
 .apes-sticker-send-footer{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid #e7eee8}
-.apes-sticker-selected-preview{display:flex;align-items:center;gap:7px;flex:1;min-width:110px;color:#435449;font-size:11px}
-.apes-sticker-send-button,.apes-sticker-cancel-button{border:0;border-radius:8px;padding:8px 11px;font:inherit;font-size:11px;font-weight:850;cursor:pointer}
-.apes-sticker-send-button{background:#1f6b3c;color:#fff}
-.apes-sticker-cancel-button{background:#edf1ed;color:#435449}
-.apes-sticker-send-button:disabled{opacity:.45;cursor:not-allowed}
+.apes-sticker-selected-preview{display:flex;align-items:center;gap:7px;flex:1;min-width:110px;color:#435449;font-size:11px;line-height:1.45}
+.apes-sticker-cancel-button{border:0;border-radius:8px;padding:8px 11px;background:#edf1ed;color:#435449;font:inherit;font-size:11px;font-weight:850;cursor:pointer}
+.apes-sticker-cancel-button[hidden]{display:none!important}
+.apes-sticker-choice-grid .community-sticker-option:disabled{opacity:.6;cursor:wait}
 .community-comment-sticker-art img{display:block;width:100%!important;height:auto!important;max-width:100%!important;max-height:none!important;object-fit:contain}
