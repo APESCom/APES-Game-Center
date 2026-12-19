@@ -952,8 +952,14 @@ const callWatchConversation=async(c,recoveredCall=null)=>{
     if(event==="reject"||event==="end"){toast("การโทรสิ้นสุดแล้ว");await callEnd(false)}
    }
   });
-  const pendingCall=recoveredCall||await window.apesCallPush?.incoming?.(c.id);
+  const incomingCallHint=new URLSearchParams(location.search).get("incomingCall");
+  const pendingCall=recoveredCall||await window.apesCallPush?.incoming?.(c.id,incomingCallHint||undefined);
   if(pendingCall&&!callState.callId)await callShowIncoming(pendingCall,c);
+  if(pendingCall&&incomingCallHint===pendingCall.callId){
+   const cleanUrl=new URL(location.href);
+   cleanUrl.searchParams.delete("incomingCall");
+   history.replaceState(history.state,"",cleanUrl.href);
+  }
  }catch(error){console.warn("Call listener unavailable:",error)}
 };
 const previousOpenConversation=openConversation;
