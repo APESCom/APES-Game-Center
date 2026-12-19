@@ -133,19 +133,48 @@
     toggle.setAttribute("aria-label", "เลือกสติ๊กเกอร์");
     const picker = el("div", "community-sticker-picker");
     picker.hidden = true;
+    let selectedValue = null, sending = false;
+    const hint = el("small", "community-sticker-selection-hint", "แตะสติ๊กเกอร์เพื่อเลือก · แตะรูปเดิมซ้ำเพื่อส่ง");
+    picker.append(hint);
     STICKER_TYPES.forEach(sticker => {
-      const option = actionButton("", "send-sticker", "community-sticker-option");
+      const option = actionButton("", "select-sticker", "community-sticker-option");
       option.append(
         el("span", "community-sticker-option-art", sticker.emoji),
         el("small", "", sticker.label)
       );
-      option.addEventListener("click", () => {
-        picker.hidden = true;
-        onChoose(sticker);
+      option.addEventListener("click", async () => {
+        if (sending) return;
+        if (selectedValue === sticker.value) {
+          sending = true;
+          option.disabled = true;
+          try {
+            const result = await onChoose(sticker);
+            if (result !== false) picker.hidden = true;
+            else hint.textContent = "ส่งไม่สำเร็จ · แตะรูปเดิมซ้ำเพื่อลองอีกครั้ง";
+          } catch (error) {
+            console.error("Legacy APES sticker comment send failed:", error);
+            hint.textContent = "ส่งไม่สำเร็จ · แตะรูปเดิมซ้ำเพื่อลองอีกครั้ง";
+          } finally {
+            sending = false;
+            option.disabled = false;
+          }
+          return;
+        }
+        selectedValue = sticker.value;
+        picker.querySelectorAll(".is-selected").forEach(node => node.classList.remove("is-selected"));
+        option.classList.add("is-selected");
+        hint.textContent = "เลือกแล้ว: " + sticker.label + " · แตะรูปเดิมซ้ำเพื่อส่ง";
       });
       picker.append(option);
     });
-    toggle.addEventListener("click", () => { picker.hidden = !picker.hidden; });
+    toggle.addEventListener("click", () => {
+      picker.hidden = !picker.hidden;
+      if (!picker.hidden) {
+        selectedValue = null;
+        picker.querySelectorAll(".is-selected").forEach(node => node.classList.remove("is-selected"));
+        hint.textContent = "แตะสติ๊กเกอร์เพื่อเลือก · แตะรูปเดิมซ้ำเพื่อส่ง";
+      }
+    });
     wrap.append(toggle, picker);
     return wrap;
   };
@@ -2081,7 +2110,7 @@
         const send = el("button", "community-soft-button", "ส่ง");
         send.type = "submit";
         const stickerComposer = createStickerComposer(sticker => {
-          createComment(group.id, post.id, stickerBody(sticker.value), send, null, submissionCallbacks(null));
+          return createComment(group.id, post.id, stickerBody(sticker.value), send, null, submissionCallbacks(null));
         }, client);
         form.append(input, send, stickerComposer);
         form.addEventListener("submit", event => {
@@ -2562,7 +2591,7 @@
 
   async function createComment(groupId, postId, body, button, parentId = null, callbacks = null) {
     const content = String(body || "").trim();
-    if (!user || !content || button.disabled) return;
+    if (!user || !content || button.disabled) return false;
     const pendingComment = {
       id: "pending-" + crypto.randomUUID(),
       post_id: postId,
@@ -2582,11 +2611,12 @@
       notify("ส่งความคิดเห็นไม่สำเร็จ: " + failure.message);
       callbacks?.onError?.(pendingComment, content);
       button.disabled = false;
-      return;
+      return false;
     }
     callbacks?.onSuccess?.(data, pendingComment);
     notify(parentId ? "ส่งคำตอบแล้ว" : "ส่งความคิดเห็นแล้ว");
     button.disabled = false;
+    return true;
   }
 
   async function toggleCommentReaction(commentId, currentReaction, nextReaction, button, onChange) {
