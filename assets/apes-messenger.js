@@ -314,7 +314,7 @@ function reactionMarkup(messageId){
 function messagePreviewText(message){
  if(!message)return "";
  if(message.deleted_at)return "ข้อความนี้ถูกลบแล้ว";
- if(/^\[\[APES_STICKER:(?:[0-9a-f-]{36}|apes-free-001-\d{2})\]\]$/i.test(String(message.body||"")))return "สติกเกอร์";
+ if(/^\[\[APES_STICKER:(?:[0-9a-f-]{36}|apes-free-(?:001-(?:0[1-9]|1[0-3])|002-(?:0[1-9]|1[0-6])))\]\]$/i.test(String(message.body||"")))return "สติกเกอร์";
  const attachment=parseAttachmentBody(message.body);if(attachment)return "📎 "+attachment.name;
  return String(message.body||"").slice(0,110);
 }
@@ -334,7 +334,7 @@ function renderMessages(){
  const readByOthers=lastMine&&otherMembers.length&&otherMembers.every(m=>new Date(m.last_read_at)>=new Date(lastMine.created_at));
  $("messageList").innerHTML=state.messages.map(m=>{
   const mine=m.sender_id===state.user.id,p=profile(m.sender_id),reply=state.messages.find(x=>x.id===m.reply_to_id),deleted=!!m.deleted_at;
-  const stickerMatch=!deleted&&String(m.body||"").match(/^\[\[APES_STICKER:([0-9a-f-]{36}|apes-free-001-\d{2})\]\]$/i);
+  const stickerMatch=!deleted&&String(m.body||"").match(/^\[\[APES_STICKER:([0-9a-f-]{36}|apes-free-(?:001-(?:0[1-9]|1[0-3])|002-(?:0[1-9]|1[0-6])))\]\]$/i);
   const attachment=!deleted?parseAttachmentBody(m.body):null;
   const body=deleted?'<span class="message-deleted">ข้อความนี้ถูกลบแล้ว</span>':stickerMatch?'<span class="apes-sticker-message-loading">กำลังโหลดสติกเกอร์…</span>':attachment?'<span class="apes-attachment-loading">กำลังโหลดไฟล์แนบ…</span>':esc(m.body);
   return '<article class="message-row '+(mine?"mine":"")+'" data-message-row="'+m.id+'">'+(mine?"":avatarMarkup(p,"message-avatar"))+'<div class="message-content">'+(mine?"":'<div class="message-sender">'+esc(p.display_name)+'</div>')+'<div class="message-bubble" data-message-bubble="'+m.id+'">'+(!deleted&&reply?'<div class="message-reply" role="button" tabindex="0" data-reply-target="'+reply.id+'" title="ไปยังข้อความต้นฉบับ">↳ '+esc(messagePreviewText(reply))+'</div>':"")+body+'</div>'+(deleted?"":reactionMarkup(m.id))+'<div class="message-meta"><time>'+timeLabel(m.created_at)+'</time>'+(mine&&m.id===lastMine?.id&&readByOthers?" · อ่านแล้ว":"")+'</div></div></article>';
@@ -343,7 +343,7 @@ function renderMessages(){
  state.messages.forEach((message,index)=>{
   const bubble=messageBubbles[index];if(!bubble||message.deleted_at)return;
   const replyNode=bubble.querySelector(".message-reply");
-  const stickerMatch=String(message.body||"").match(/^\[\[APES_STICKER:([0-9a-f-]{36}|apes-free-001-\d{2})\]\]$/i);
+  const stickerMatch=String(message.body||"").match(/^\[\[APES_STICKER:([0-9a-f-]{36}|apes-free-(?:001-(?:0[1-9]|1[0-3])|002-(?:0[1-9]|1[0-6])))\]\]$/i);
   if(stickerMatch){renderStickerMessage(stickerMatch[1],bubble,replyNode);return;}
   const attachment=parseAttachmentBody(message.body);if(attachment){renderAttachmentMessage(attachment,bubble,replyNode);return;}
   const richText=window.apesCreateRichText?.(message.body,"apes-messenger-rich-text");
