@@ -5,7 +5,7 @@
 - assets/apes-call-push.js registers and revokes browser Push subscriptions through the authenticated Edge Function.
 - assets/apes-messenger.js records a short-lived call invitation before broadcasting the existing Realtime invite. A recipient-scoped Realtime listener watches ringing call-session inserts across all accepted direct chats, independently of the selected conversation, and recovers a missed invitation after the app opens or a push is tapped.
 - sw.js renders a privacy-safe incoming-call notification and opens the matching Messenger conversation. It never answers a call or turns on microphone/camera automatically.
-- supabase/functions/apes-call-push/ authenticates the caller, derives the recipient from the accepted direct conversation membership, stores the 45-second call state, and sends Web Push to the recipient's registered devices.
+- supabase/functions/apes-call-push/ authenticates the caller, derives the recipient from the accepted direct conversation membership, stores the 90-second call state, and sends Web Push to the recipient's registered devices.
 - supabase/migrations/20261218104500_apes_messenger_background_call_push.sql creates the private subscription and short-lived call-session tables. Both tables have RLS enabled, no client policies, and service-role-only grants.
 - scripts/generate-apes-vapid-keys.ts creates a VAPID key pair locally without writing the private key into the repository.
 
@@ -55,3 +55,10 @@ The database migration `apes_messenger_background_call_push` is applied, the Edg
 - Subscription endpoints are constrained to HTTPS push-service hostnames and can only be registered to one APES account at a time.
 - Push payloads avoid member names and message content. The conversation deep link contains only the conversation and short-lived call IDs.
 - The migration denies all browser access to push-subscription rows. Call-session writes remain server-only; authenticated users can SELECT only their own unexpired ringing incoming sessions so Supabase Realtime can deliver an INSERT event while another chat is open.
+
+
+## Native Android incoming-call experience
+
+The web/PWA implementation can show a Web Push notification with notification actions and can show the HTML call dialog after Messenger opens. The Web Notifications API does not expose a custom notification-sound URI, Android CallStyle notification, or Android full-screen intent. Therefore it cannot guarantee the APES MP3 melody or a full-screen incoming-call UI while the website is backgrounded or closed.
+
+For that requirement, APES needs a native Android client (or an Android host with native notification code) using an Android notification channel configured with the APES ringtone, `Notification.CallStyle.forIncomingCall`, and a full-screen intent where Android grants it. It also needs a native-capable background push transport such as Firebase Cloud Messaging with server credentials. These native credentials and a signed Android app are not present in this repository, so the PWA must not be described as providing the native call experience.
