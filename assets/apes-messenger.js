@@ -36,6 +36,16 @@ window.visualViewport?.addEventListener("scroll",syncVisibleViewport,{passive:tr
 function avatarMarkup(p,cls="mini-avatar"){const label=esc(initials(p.display_name));return p.avatar_url?'<span class="'+cls+'"><img src="'+esc(p.avatar_url)+'" alt=""></span>':'<span class="'+cls+'">'+label+'</span>'}
 function showError(error,fallback){console.error("APES Messenger:",error);toast(error?.message||fallback||"เกิดข้อผิดพลาด กรุณาลองอีกครั้ง")}
 async function boot(){
+ const bootCallId=new URLSearchParams(location.search).get("incomingCall");
+ if(bootCallId){
+  $("apesCallTitle").textContent="สายเรียกเข้า APES";
+  $("apesCallAvatar").textContent="APES";
+  $("apesCallAccept").hidden=false;$("apesCallAccept").disabled=true;
+  $("apesCallDecline").hidden=false;$("apesCallDecline").disabled=true;
+  $("apesCallHangup").hidden=true;$("apesCallMute").hidden=true;$("apesCallCamera").hidden=true;
+  $("apesCallSound").hidden=true;
+  callVisible();callStatus("กำลังเชื่อมต่อสายเรียกเข้า...");
+ }
  const {data,error}=await db.auth.getUser();
  if(error||!data.user){location.href="login.html?next=messenger.html";return}
  state.user=data.user;
@@ -875,7 +885,7 @@ const callStart=async(kind)=>{
    }
   }catch(pushError){console.warn("APES background call notification unavailable:",pushError);callStatus("กำลังเรียก — แจ้งเตือนเบื้องหลังขัดข้อง");}
   await callSend("invite",{kind,displayName:profile(state.user.id).display_name});
-  callState.timer=setTimeout(()=>{if(callState.role==="caller"&&!callState.accepted){toast("ไม่มีผู้รับสาย");callEnd(true,"expire")}},45000);
+  callState.timer=setTimeout(()=>{if(callState.role==="caller"&&!callState.accepted){toast("ไม่มีผู้รับสาย");callEnd(true,"expire")}},90000);
  }catch(error){await callEnd(false);showError(error,"เริ่มโทรไม่สำเร็จ ตรวจสอบสิทธิ์ไมโครโฟน/กล้อง")}
 };
 const callAccept=async()=>{
@@ -892,6 +902,11 @@ const callAccept=async()=>{
 const callDecline=async()=>{apesRingtone.stop();try{await callSend("reject")}catch(error){}await window.apesCallPush?.finish?.(callState.callId,"reject");await callEnd(false)};
 $("voiceCallButton").addEventListener("click",()=>callStart("audio"));
 $("videoCallButton").addEventListener("click",()=>callStart("video"));
+$("apesCallSound").addEventListener("click",async()=>{
+ const started=await apesRingtone.start();
+ if(started){$("apesCallSound").hidden=true;callStatus(callState.kind==="video"?"สายวิดีโอเข้า":"สายเสียงเข้า");}
+ else callStatus("ยังเปิดเสียงไม่ได้ ตรวจสอบระดับเสียงและโหมดเงียบของอุปกรณ์");
+});
 $("apesCallAccept").addEventListener("click",callAccept);
 $("apesCallDecline").addEventListener("click",callDecline);
 $("apesCallHangup").addEventListener("click",()=>callEnd(true));
@@ -908,7 +923,7 @@ const callShowIncoming=async(payload,c)=>{
  if(!payload?.callId||callState.callId)return false;
  callState.callId=payload.callId;callState.role="callee";callState.kind=payload.kind==="video"?"video":"audio";callState.conversationId=c.id;callState.otherId=payload.from;callState.accepted=false;
  $("apesCallTitle").textContent=conversationName(c);$("apesCallAvatar").textContent=initials(conversationName(c));
- $("apesCallAccept").disabled=false;$("apesCallAccept").hidden=false;$("apesCallDecline").hidden=false;$("apesCallHangup").hidden=true;$("apesCallMute").hidden=true;$("apesCallCamera").hidden=true;
+ $("apesCallAccept").disabled=false;$("apesCallAccept").hidden=false;$("apesCallDecline").disabled=false;$("apesCallDecline").hidden=false;$("apesCallHangup").hidden=true;$("apesCallMute").hidden=true;$("apesCallCamera").hidden=true;
  callVisible();callStatus(callState.kind==="video"?"สายวิดีโอเข้า":"สายเสียงเข้า");
 
  // Web Audio rings only while the page is visible. When backgrounded or autoplay blocks
@@ -917,10 +932,10 @@ const callShowIncoming=async(payload,c)=>{
  const requestedCallAction=callActionParams.get("callAction");
  if(requestedCallAction!=="accept"&&requestedCallAction!=="reject"&&document.visibilityState==="visible"){
   const ringtoneStarted=await apesRingtone.start();
-  if(!ringtoneStarted){
-   const notificationShown=await showCallSystemNotification(payload,c);
-   if(!notificationShown)callStatus("มีสายเข้า — เปิด APES และแตะหน้าจอเพื่อเปิดเสียงเรียกเข้า");
-  }
+  $("apesCallSound").hidden=ringtoneStarted;
+  if(!ringtoneStarted)callStatus("มีสายเข้า — แตะปุ่มเปิดเสียงเมโลดี APES");
+ }else{
+  $("apesCallSound").hidden=true;
  }
  if(requestedCallAction==="accept"||requestedCallAction==="reject"){
   callActionParams.delete("callAction");
@@ -954,7 +969,11 @@ const callWatchConversation=async(c,recoveredCall=null)=>{
   });
   const incomingCallHint=new URLSearchParams(location.search).get("incomingCall");
   const pendingCall=recoveredCall||await window.apesCallPush?.incoming?.(c.id,incomingCallHint||undefined);
-  if(pendingCall&&!callState.callId)await callShowIncoming(pendingCall,c);
+  if(pendingCall&&(!callState.callId||callState.callId===pendingCall.callId))await callShowIncoming(pendingCall,c);
+  else if(incomingCallHint&&!callState.callId){
+   callStatus("ไม่พบสายนี้แล้ว — สายอาจหมดเวลาหรือผู้โทรยกเลิก");
+   $("apesCallAccept").hidden=true;$("apesCallDecline").hidden=true;
+  }
   if(pendingCall&&incomingCallHint===pendingCall.callId){
    const cleanUrl=new URL(location.href);
    cleanUrl.searchParams.delete("incomingCall");
