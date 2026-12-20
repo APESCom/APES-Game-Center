@@ -2,6 +2,7 @@ package com.apesone.mobile
 
 import android.Manifest
 import android.app.Activity
+import android.app.DownloadManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -10,6 +11,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
@@ -27,11 +29,22 @@ class MainActivity : Activity() {
  private lateinit var web: WebView
  private var pendingWebPermissionRequest: PermissionRequest? = null
  private var tokenReceiverRegistered = false
+ private var pendingInstallDownloadId = -1L
+ private var installReceiverRegistered = false
+ private val installDownloadReceiver = object : BroadcastReceiver() {
+  override fun onReceive(context: Context?, intent: Intent?) {
+   val id = intent?.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L) ?: -1L
+   if (id == pendingInstallDownloadId) openDownloadedApk(id)
+  }
+ }
  private val tokenRefreshReceiver = object : BroadcastReceiver() {
   override fun onReceive(context: Context?, intent: Intent?) { syncFcmToken() }
  }
 
  inner class ApesBridge {
+  @JavascriptInterface
+  fun installApk(url: String) { runOnUiThread { downloadAndInstallApk(url) } }
+
   @JavascriptInterface
   fun getFcmToken(): String =
    getSharedPreferences("apes_native", MODE_PRIVATE).getString("fcm_token", "") ?: ""
@@ -149,6 +162,10 @@ class MainActivity : Activity() {
 
  override fun onStart() {
   super.onStart()
+  if (!installReceiverRegistered) {
+   ContextCompat.registerReceiver(this, installDownloadReceiver, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), ContextCompat.RECEIVER_EXPORTED)
+   installReceiverRegistered = true
+  }
   if (!tokenReceiverRegistered) {
    ContextCompat.registerReceiver(
     this, tokenRefreshReceiver, IntentFilter(ACTION_FCM_TOKEN_REFRESHED),
@@ -159,6 +176,7 @@ class MainActivity : Activity() {
  }
 
  override fun onStop() {
+  if (installReceiverRegistered) { unregisterReceiver(installDownloadReceiver); installReceiverRegistered = false }
   if (tokenReceiverRegistered) {
    unregisterReceiver(tokenRefreshReceiver)
    tokenReceiverRegistered = false
@@ -169,6 +187,38 @@ class MainActivity : Activity() {
  override fun onResume() {
   super.onResume()
   syncFcmToken()
+  if (pendingInstallDownloadId > 0 && Build.VERSION.SDK_INT >= 26 && packageManager.canRequestPackageInstalls()) openDownloadedApk(pendingInstallDownloadId)
+ }
+
+
+ private fun downloadAndInstallApk(url: String) {
+  if (!url.startsWith("https://github.com/APESCom/APES-Game-Center/releases/download/android-latest/")) return
+  try {
+   val request = DownloadManager.Request(Uri.parse(url))
+    .setTitle("APES ONE Android")
+    .setDescription("ดาวน์โหลดเสร็จแล้วจะเปิดหน้าติดตั้งให้อัตโนมัติ")
+    .setMimeType("application/vnd.android.package-archive")
+    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+    .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "APES-ONE-Android.apk")
+    .setAllowedOverMetered(true)
+    .setAllowedOverRoaming(false)
+   pendingInstallDownloadId = (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+  } catch (_: Exception) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+ }
+
+ private fun openDownloadedApk(id: Long) {
+  val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+  val uri = manager.getUriForDownloadedFile(id) ?: return
+  if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+   startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+   return
+  }
+  val install = Intent(Intent.ACTION_VIEW).apply {
+   setDataAndType(uri, "application/vnd.android.package-archive")
+   addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+   addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+  }
+  try { startActivity(install) } catch (_: Exception) { startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)) }
  }
 
  private fun syncFcmToken() {
