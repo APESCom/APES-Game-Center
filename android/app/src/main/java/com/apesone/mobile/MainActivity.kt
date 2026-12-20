@@ -35,6 +35,21 @@ class MainActivity : Activity() {
   @JavascriptInterface
   fun getFcmToken(): String =
    getSharedPreferences("apes_native", MODE_PRIVATE).getString("fcm_token", "") ?: ""
+
+  @JavascriptInterface
+  fun areNotificationsEnabled(): Boolean =
+   androidx.core.app.NotificationManagerCompat.from(this@MainActivity).areNotificationsEnabled()
+
+  @JavascriptInterface
+  fun requestNotificationPermission() {
+   if (Build.VERSION.SDK_INT >= 33 &&
+    ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+   ) {
+    runOnUiThread {
+     ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 701)
+    }
+   }
+  }
  }
 
  override fun onCreate(savedInstanceState: Bundle?) {

@@ -79,7 +79,30 @@
     return { registration, subscription: await registration.pushManager.getSubscription() };
   }
 
+  const isNativeAndroid = () => !!(window.ApesNative && typeof window.ApesNative.getFcmToken === "function");
+
+  async function enableNative() {
+    if (!isNativeAndroid()) return false;
+    if (typeof window.ApesNative.areNotificationsEnabled === "function" &&
+        !window.ApesNative.areNotificationsEnabled()) {
+      if (typeof window.ApesNative.requestNotificationPermission === "function") {
+        window.ApesNative.requestNotificationPermission();
+        await new Promise(resolve => setTimeout(resolve, 1200));
+      }
+      if (!window.ApesNative.areNotificationsEnabled()) {
+        throw new Error("APES ยังไม่ได้รับสิทธิ์แจ้งเตือน กรุณาอนุญาตการแจ้งเตือนในการตั้งค่า Android แล้วกลับมาเปิด APES อีกครั้ง");
+      }
+    }
+    await syncNativeFcmToken();
+    const token = window.ApesNative.getFcmToken();
+    if (!token) throw new Error("กำลังเชื่อมต่อ Firebase กรุณาปิดแล้วเปิด APES ใหม่");
+    const status = await invoke({ action: "fcm_status" });
+    if (!status?.enabled) throw new Error("ลงทะเบียนรับสายกับ Firebase ไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง");
+    return { enabled: true, native: true };
+  }
+
   async function enable() {
+    if (isNativeAndroid()) return await enableNative();
     if (!("Notification" in window)) throw new Error("อุปกรณ์นี้ไม่รองรับการแจ้งเตือน");
     if (isIOS() && !isStandalone()) {
       throw new Error("บน iPhone/iPad ต้องเพิ่ม APES ไปยังหน้าจอโฮมก่อน แล้วเปิด APES จากไอคอนนั้น");
@@ -134,6 +157,14 @@
   }
 
   async function disable() {
+    if (isNativeAndroid()) {
+      const token = window.ApesNative.getFcmToken();
+      if (token) await invoke({ action: "unregister_fcm", token });
+      lastNativeFcmToken = "";
+      lastNativeRegistrationKey = "";
+      lastNativeAccessToken = "";
+      return { enabled: false, native: true };
+    }
     const { subscription } = await currentSubscription();
     if (subscription) {
       try {
@@ -149,6 +180,14 @@
 
   async function isEnabled() {
     try {
+      if (isNativeAndroid()) {
+        if (typeof window.ApesNative.areNotificationsEnabled === "function" &&
+            !window.ApesNative.areNotificationsEnabled()) return false;
+        const token = window.ApesNative.getFcmToken();
+        if (!token) return false;
+        const status = await invoke({ action: "fcm_status" });
+        return status?.enabled === true;
+      }
       if (!("Notification" in window) || Notification.permission !== "granted") return false;
       const { subscription } = await currentSubscription();
       if (!subscription) return false;
@@ -173,6 +212,11 @@
         control.textContent = "✓ เปิดรับสายเบื้องหลังแล้ว";
         control.setAttribute("aria-pressed", "true");
         control.title = "อุปกรณ์นี้สมัครรับสายเบื้องหลังแล้ว";
+      } else if (isNativeAndroid() && typeof window.ApesNative.areNotificationsEnabled === "function" &&
+                 !window.ApesNative.areNotificationsEnabled()) {
+        control.textContent = "🔔 อนุญาตการแจ้งเตือนใน Android";
+        control.setAttribute("aria-pressed", "false");
+        control.title = "เปิดสิทธิ์การแจ้งเตือนของ APES ONE ในการตั้งค่า Android";
       } else if ("Notification" in window && Notification.permission === "denied") {
         control.textContent = "🔔 เปิดสิทธิ์แจ้งเตือนใน Chrome";
         control.setAttribute("aria-pressed", "false");
@@ -200,7 +244,9 @@
     if (control) control.disabled = true;
     try {
       const enabled = await isEnabled();
-      const result = enabled ? await disable() : await enable();
+      const result = enabled
+        ? (isNativeAndroid() ? { enabled: true, native: true } : await disable())
+        : await enable();
       if (control) {
         control.textContent = result.enabled
           ? "✓ เปิดรับสายเบื้องหลังแล้ว"
