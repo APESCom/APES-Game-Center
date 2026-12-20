@@ -6,6 +6,13 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSe
 window.apesSupabaseClient=db;
 const APES_OWNER_USER_ID="619d5c69-c170-485b-917e-3fbdab96db39";
 const $=id=>document.getElementById(id);
+const setCallButtonLabel=(id,label)=>{
+ const button=$(id);if(!button)return;
+ const text=button.querySelector(".apes-call-button-label");
+ if(text)text.textContent=label;
+ button.setAttribute("aria-label",label);
+ button.title=label;
+};
 const state={user:null,friends:[],friendsLoadError:null,conversations:[],selected:null,messages:[],reactions:new Map(),profiles:new Map(),members:new Map(),insignias:{web:new Map(),trophies:new Map()},channel:null,replyTo:null,contextMessageId:null,toastTimer:null,messagePressTimer:null,messagePressPoint:null,longPressOpened:false,composerPopup:null,stickerItems:[],selectedFile:null};
 const toast=message=>{const n=$("messengerToast");n.textContent=message;n.classList.add("show");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>n.classList.remove("show"),2600)};
 const initials=name=>(String(name||"A").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("")||"A").toUpperCase();
@@ -893,7 +900,7 @@ const callEnd=async(notify=true,finishEvent="end")=>{
  Object.assign(callState,{channel:null,pc:null,local:null,remote:null,callId:null,role:null,kind:null,conversationId:null,otherId:null,pendingIce:[],muted:false,cameraOff:false,accepted:false,timer:null});
  $("apesRemoteVideo").srcObject=null;$("apesLocalVideo").srcObject=null;$("apesCallDialog").hidden=true;
  $("apesCallAccept").hidden=true;$("apesCallDecline").hidden=true;$("apesCallSound").hidden=true;$("apesCallSound").disabled=false;$("apesCallMute").hidden=false;$("apesCallCamera").hidden=false;
- $("apesCallMute").textContent="ปิดไมค์";$("apesCallCamera").textContent="ปิดกล้อง";
+ setCallButtonLabel("apesCallMute","ปิดไมค์");setCallButtonLabel("apesCallCamera","ปิดกล้อง");$("apesCallMute").setAttribute("aria-pressed","false");$("apesCallCamera").setAttribute("aria-pressed","false");
  $("voiceCallButton").disabled=false;$("videoCallButton").disabled=false;
  const selected=state.selected;
  if(selected?.conversation_type==="direct"&&selected.request_status==="accepted")setTimeout(()=>callWatchConversation(selected),250);
@@ -975,11 +982,11 @@ $("apesCallHangup").addEventListener("click",()=>callEnd(true));
 $("apesCallClose").addEventListener("click",()=>callEnd(true));
 $("apesCallMute").addEventListener("click",()=>{
  callState.muted=!callState.muted;callState.local?.getAudioTracks().forEach(t=>t.enabled=!callState.muted);
- $("apesCallMute").textContent=callState.muted?"เปิดไมค์":"ปิดไมค์";
+ setCallButtonLabel("apesCallMute",callState.muted?"เปิดไมค์":"ปิดไมค์");$("apesCallMute").setAttribute("aria-pressed",String(callState.muted));
 });
 $("apesCallCamera").addEventListener("click",()=>{
  callState.cameraOff=!callState.cameraOff;callState.local?.getVideoTracks().forEach(t=>t.enabled=!callState.cameraOff);
- $("apesCallCamera").textContent=callState.cameraOff?"เปิดกล้อง":"ปิดกล้อง";
+ setCallButtonLabel("apesCallCamera",callState.cameraOff?"เปิดกล้อง":"ปิดกล้อง");$("apesCallCamera").setAttribute("aria-pressed",String(callState.cameraOff));
 });
 let callWatchPromise=null;
 let callChannelReady=false;

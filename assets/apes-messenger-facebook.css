@@ -205,3 +205,153 @@ body.messenger-page .friend-directory-empty>button{
 }
 body.messenger-page .friend-directory-empty>button:disabled{opacity:.6}
 body.messenger-page .friend-directory-item .conversation-preview{line-height:1.4}
+
+
+/* APES call dialog — align the call surface with the gold/emerald homepage theme.
+   Keep Messenger's established gold header and green primary action colors intact. */
+body.messenger-page .apes-call-dialog{
+  padding:14px!important;
+  background:rgba(25,31,27,.58)!important;
+  -webkit-backdrop-filter:blur(8px)!important;
+  backdrop-filter:blur(8px)!important;
+}
+body.messenger-page .apes-call-card{
+  display:flex!important;
+  flex-direction:column!important;
+  width:min(440px,100%)!important;
+  max-height:calc(100dvh - 28px)!important;
+  overflow:hidden!important;
+  border:1px solid #D4AE00!important;
+  border-radius:22px!important;
+  background:#FFFFFF!important;
+  color:#183326!important;
+  box-shadow:0 22px 64px rgba(43,33,7,.22)!important;
+}
+body.messenger-page .apes-call-card>header{
+  flex:0 0 auto!important;
+  min-height:62px!important;
+  padding:12px 16px!important;
+  border-bottom:1px solid #D4AE00!important;
+  background:#F7CC05!important;
+}
+body.messenger-page .apes-call-card>header b{
+  color:#2B2107!important;
+  font-size:15px!important;
+  font-weight:900!important;
+}
+body.messenger-page .apes-call-card>header small{color:#5B4A16!important}
+body.messenger-page .apes-call-card>header button{
+  width:34px!important;height:34px!important;
+  border:1px solid rgba(43,33,7,.16)!important;
+  border-radius:50%!important;
+  background:rgba(255,255,255,.58)!important;
+  color:#2B2107!important;
+}
+body.messenger-page .apes-call-video-stage{
+  flex:1 1 auto!important;
+  min-height:150px!important;
+  max-height:min(42dvh,300px)!important;
+  background:linear-gradient(145deg,#FFF9E9 0%,#EEF7F0 100%)!important;
+}
+body.messenger-page .apes-call-avatar{
+  display:grid!important;
+  place-items:center!important;
+  width:92px!important;height:92px!important;
+  border:1px solid #DCE8DF!important;
+  border-radius:50%!important;
+  background:linear-gradient(145deg,#FFFFFF,#EEF7F0)!important;
+  color:#0E7840!important;
+  box-shadow:0 8px 24px rgba(20,55,32,.12)!important;
+}
+body.messenger-page .apes-call-actions{
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex-wrap:wrap!important;
+  gap:12px!important;
+  padding:15px 12px 17px!important;
+  background:#FFFFFF!important;
+  border-top:1px solid #E8EEE9!important;
+}
+body.messenger-page .apes-call-actions button{
+  display:flex!important;
+  flex:0 1 78px!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:6px!important;
+  min-width:72px!important;
+  min-height:82px!important;
+  padding:0 3px!important;
+  border:0!important;
+  border-radius:13px!important;
+  background:transparent!important;
+  color:#183326!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  white-space:normal!important;
+  box-shadow:none!important;
+}
+body.messenger-page .apes-call-button-icon{
+  display:grid!important;
+  place-items:center!important;
+  width:54px!important;height:54px!important;
+  border:1px solid #E8EEE9!important;
+  border-radius:50%!important;
+  background:#EEF7F0!important;
+  color:#0E7840!important;
+  box-shadow:0 3px 11px rgba(20,55,32,.08)!important;
+  transition:transform .16s ease,box-shadow .16s ease!important;
+}
+body.messenger-page .apes-call-button-icon svg{display:block!important;width:23px!important;height:23px!important}
+body.messenger-page .apes-call-actions button:hover .apes-call-button-icon{
+  transform:translateY(-2px)!important;
+  box-shadow:0 7px 16px rgba(20,55,32,.13)!important;
+}
+body.messenger-page #apesCallAccept .apes-call-button-icon{
+  border-color:#0E7840!important;
+  background:linear-gradient(135deg,#159653,#0E7840)!important;
+  color:#FFFFFF!important;
+  box-shadow:0 6px 16px rgba(14,120,64,.22)!important;
+}
+body.messenger-page #apesCallHangup .apes-call-button-icon,
+body.messenger-page #apesCallDecline .apes-call-button-icon{
+  border-color:#C53D43!important;
+  background:linear-gradient(135deg,#E45A5F,#C53D43)!important;
+  color:#FFFFFF!important;
+  box-shadow:0 6px 16px rgba(197,61,67,.18)!important;
+}
+body.messenger-page #apesCallHangup .apes-call-button-icon svg,
+body.messenger-page #apesCallDecline .apes-call-button-icon svg{transform:rotate(135deg)!important}
+body.messenger-page #apesCallMute .apes-call-button-icon,
+body.messenger-page #apesCallCamera .apes-call-button-icon{
+  border-color:#E2C56B!important;
+  background:#FFF5D8!important;
+  color:#0E7840!important;
+}
+body.messenger-page #apesCallSound{
+  flex:0 0 auto!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;min-width:0!important;
+  min-height:42px!important;
+  padding:9px 13px!important;
+  border:1px solid #D4AE00!important;
+  border-radius:12px!important;
+  background:#F7CC05!important;
+  color:#2B2107!important;
+  font-size:11px!important;
+  font-weight:850!important;
+}
+body.messenger-page .apes-call-actions button[hidden]{display:none!important}
+body.messenger-page .apes-call-actions button:disabled{opacity:.48!important;cursor:not-allowed!important}
+@media(max-width:620px){
+  body.messenger-page .apes-call-dialog{padding:9px!important}
+  body.messenger-page .apes-call-card{width:min(440px,100%)!important;border-radius:19px!important}
+  body.messenger-page .apes-call-video-stage{min-height:128px!important;max-height:32dvh!important}
+  body.messenger-page .apes-call-actions{gap:6px!important;padding:12px 6px 14px!important}
+  body.messenger-page .apes-call-actions button{flex-basis:70px!important;min-width:66px!important;min-height:78px!important;font-size:10px!important}
+  body.messenger-page .apes-call-button-icon{width:50px!important;height:50px!important}
+}
