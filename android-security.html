@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101820">
+<title>ความปลอดภัยและการตรวจสอบแอป APES ONE</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101820;color:#eef4f7;font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:820px;margin:0 auto;padding:32px 20px 64px}h1,h2{line-height:1.25}h1{font-size:clamp(1.8rem,5vw,2.6rem)}h2{margin-top:32px;color:#9de5bd}.card{background:#1b2933;border:1px solid #354955;border-radius:16px;padding:20px;margin:18px 0}
+a{color:#9de5bd}code{overflow-wrap:anywhere;background:#0b1217;padding:3px 6px;border-radius:5px}.button{display:inline-block;background:#16834d;color:white;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:700}
+.notice{border-left:4px solid #e4b34d;padding-left:14px}.muted{color:#bdcbd2}
+</style>
+</head>
+<body><main>
+<p class="muted">APES ONE · ช่องทางดาวน์โหลดอย่างเป็นทางการ</p>
+<h1>ความปลอดภัยและการตรวจสอบแอป APES ONE</h1>
+<p>หน้านี้อธิบายวิธีตรวจสอบไฟล์ติดตั้ง Android ที่เผยแพร่โดย APES ONE โปรดดาวน์โหลดจากโดเมน <strong>apesone.com</strong> หรือหน้า Release ของ GitHub ที่เชื่อมโยงจากเว็บไซต์นี้เท่านั้น</p>
+<div class="card">
+<h2>ดาวน์โหลด APES ONE Android</h2>
+<p>ใช้เฉพาะไฟล์ APK รุ่นล่าสุดจากช่องทางทางการ และตรวจสอบค่าแฮชกับลายเซ็นก่อนติดตั้งเมื่อมีไฟล์ตรวจสอบแนบมาด้วย</p>
+<a class="button" href="https://github.com/APESCom/APES-Game-Center/releases/download/android-latest/APES-ONE-Android.apk" rel="noopener">ดาวน์โหลด APK จาก APES Release</a>
+<p class="muted">หน้ารายการไฟล์และค่า SHA-256: <a href="https://github.com/APESCom/APES-Game-Center/releases/tag/android-latest" rel="noopener">GitHub Release: android-latest</a></p>
+</div>
+<h2>ตรวจสอบไฟล์ก่อนติดตั้ง</h2>
+<ol>
+<li>ดาวน์โหลด APK จากลิงก์ทางการด้านบนเท่านั้น</li>
+<li>เปิดหน้า Release เดียวกัน แล้วดาวน์โหลด <code>APES-ONE-Android-SHA256.txt</code> และ <code>APES-ONE-Android-Signer-SHA256.txt</code></li>
+<li>เปรียบเทียบ SHA-256 ของไฟล์ APK ที่ดาวน์โหลดกับค่าในไฟล์ตรวจสอบ หากไม่ตรงกัน ห้ามติดตั้ง</li>
+<li>ผู้ใช้หรือผู้ตรวจสอบทางเทคนิคสามารถตรวจสอบใบรับรองผู้ลงนามด้วย Android SDK Build Tools: <code>apksigner verify --print-certs APES-ONE-Android.apk</code> แล้วเทียบ SHA-256 certificate fingerprint กับไฟล์ Signer-SHA256</li>
+<li>ตรวจสอบว่าแพ็กเกจเป็น <code>com.apesone.mobile</code> และติดตั้งอัปเดตจากผู้ลงนามเดิมเท่านั้น</li>
+</ol>
+<div class="card notice">
+<strong>ข้อสำคัญ:</strong> ค่า SHA-256 ใช้ตรวจว่าไฟล์ตรงกับไฟล์ที่ APES เผยแพร่หรือไม่ ส่วน certificate fingerprint ใช้ตรวจว่าผู้ลงนามเป็นรายเดิมหรือไม่ ทั้งสองอย่างไม่ใช่การรับรองว่าแอปปลอดภัยสมบูรณ์ และไม่แทนการตรวจสอบตัวตนผู้พัฒนากับ Android Developer Console
+</div>
+<h2>การแจ้งเตือนจาก Android</h2>
+<p>Android อาจแสดงคำเตือนจาก Play Protect หรือระบบติดตั้งตามรุ่นอุปกรณ์และสถานะการยืนยันผู้พัฒนา อย่าปิด Play Protect อย่าข้ามคำเตือนเพื่อเร่งติดตั้ง และอย่าติดตั้งหากแหล่งที่มา ลายเซ็น หรือค่าแฮชตรวจสอบไม่ได้</p>
+<p>APES จะไม่ขอให้สมาชิกส่งรหัสผ่าน รหัส OTP หรือกุญแจส่วนตัวสำหรับติดตั้งแอป</p>
+<h2>สถานะการยืนยันผู้พัฒนา</h2>
+<p>การยืนยันตัวตนและลงทะเบียนแพ็กเกจ <code>com.apesone.mobile</code> กับ Android Developer Console เป็นขั้นตอนแยกต่างหากที่ผู้ดูแลบัญชีนิติบุคคล/เจ้าของบัญชีต้องดำเนินการโดยตรง หน้านี้จะไม่อ้างว่า APES ผ่านการยืนยันแล้วจนกว่าจะมีหลักฐานจาก Console</p>
+<p class="muted">หากพบไฟล์ติดตั้งหรือหน้าเว็บที่แอบอ้างเป็น APES ONE โปรดอย่าติดตั้งและแจ้งผู้ดูแลผ่านช่องทางติดต่อบนเว็บไซต์หลัก</p>
+<p><a href="/">กลับสู่ APES ONE</a></p>
+</main></body></html>

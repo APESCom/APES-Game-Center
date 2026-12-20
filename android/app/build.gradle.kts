@@ -6,6 +6,11 @@ plugins {
     id("com.google.gms.google-services")
 }
 
+val releaseStoreFile = providers.environmentVariable("APES_ANDROID_KEYSTORE_PATH").orNull
+val releaseStorePassword = providers.environmentVariable("APES_ANDROID_KEYSTORE_PASSWORD").orNull
+val releaseKeyAlias = providers.environmentVariable("APES_ANDROID_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.environmentVariable("APES_ANDROID_KEY_PASSWORD").orNull
+
 android {
     namespace = "com.apesone.mobile"
     compileSdk = 35
@@ -14,11 +19,34 @@ android {
         applicationId = "com.apesone.mobile"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
     }
 
-    // Compile Java and Kotlin to the same bytecode level.
+    signingConfigs {
+        create("release") {
+            if (
+                !releaseStoreFile.isNullOrBlank() &&
+                !releaseStorePassword.isNullOrBlank() &&
+                !releaseKeyAlias.isNullOrBlank() &&
+                !releaseKeyPassword.isNullOrBlank()
+            ) {
+                storeFile = file(releaseStoreFile)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        getByName("debug")
+        getByName("release") {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -27,7 +55,6 @@ android {
         jvmTarget = "17"
     }
 
-    // Keep the encoded source out of Android resources; Gradle decodes it into the MP3 resource.
     sourceSets.getByName("main").res.exclude("**/*.b64")
 }
 
@@ -49,8 +76,6 @@ val materializeApesRingtone by tasks.registering {
     }
 }
 
-// The generated MP3 is placed in the Android resource source set. Ensure it exists
-// before AGP scans/generates resources as well as before merge/process tasks.
 tasks.configureEach {
     if (
         (name.startsWith("generate") && name.endsWith("Resources")) ||

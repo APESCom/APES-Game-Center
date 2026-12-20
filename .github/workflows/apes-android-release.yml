@@ -2,12 +2,12 @@ name: Publish APES Android installer
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
       - "android/**"
       - "assets/apes-pwa.js"
       - "index.html"
+      - "android-security.html"
       - ".github/workflows/apes-android-release.yml"
   workflow_dispatch:
 
@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   build-and-publish:
-    name: Build and publish APES Android APK
+    name: Build and publish signed APES Android APK
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -28,18 +28,34 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
-
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "8.9"
-
+      - name: Require persistent release-signing secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.APES_ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.APES_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.APES_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.APES_ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64" || (echo "::error::Missing APES_ANDROID_KEYSTORE_BASE64"; exit 1)
+          test -n "$KEYSTORE_PASSWORD" || (echo "::error::Missing APES_ANDROID_KEYSTORE_PASSWORD"; exit 1)
+          test -n "$KEY_ALIAS" || (echo "::error::Missing APES_ANDROID_KEY_ALIAS"; exit 1)
+          test -n "$KEY_PASSWORD" || (echo "::error::Missing APES_ANDROID_KEY_PASSWORD"; exit 1)
+      - name: Restore private signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.APES_ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/apes-signing"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/apes-signing/apes-release.jks"
+          chmod 600 "$RUNNER_TEMP/apes-signing/apes-release.jks"
+          test -s "$RUNNER_TEMP/apes-signing/apes-release.jks"
       - name: Verify Firebase Android configuration
         working-directory: android
         shell: bash
@@ -57,24 +73,48 @@ jobs:
           ), "Firebase config does not contain com.apesone.mobile"
           print("Firebase project/package configuration verified.")
           PY
-
-      - name: Build Android APK
-        run: gradle -p android --no-daemon assembleDebug
-
-      - name: Prepare public installer
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk APES-ONE-Android.apk
-
-      - name: Publish stable Android download
+      - name: Build signed release APK
+        env:
+          APES_ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/apes-signing/apes-release.jks
+          APES_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.APES_ANDROID_KEYSTORE_PASSWORD }}
+          APES_ANDROID_KEY_ALIAS: ${{ secrets.APES_ANDROID_KEY_ALIAS }}
+          APES_ANDROID_KEY_PASSWORD: ${{ secrets.APES_ANDROID_KEY_PASSWORD }}
+        run: gradle -p android --no-daemon assembleRelease
+      - name: Verify APK signature and generate public verification files
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.APES_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.APES_ANDROID_KEY_ALIAS }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk APES-ONE-Android.apk
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose APES-ONE-Android.apk
+          keytool -list -v -keystore "$RUNNER_TEMP/apes-signing/apes-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > "$RUNNER_TEMP/cert.txt"
+          FINGERPRINT="$(awk -F': ' '/SHA256:/{print $2; exit}' "$RUNNER_TEMP/cert.txt")"
+          test -n "$FINGERPRINT"
+          printf '%s\n' "$FINGERPRINT" > APES-ONE-Android-Signer-SHA256.txt
+          sha256sum APES-ONE-Android.apk | awk '{print $1}' > APES-ONE-Android-SHA256.txt
+          {
+            echo "Package: com.apesone.mobile"
+            echo "Version: 1.0.3 (4)"
+            echo "Signer certificate SHA-256: $FINGERPRINT"
+            echo "APK file SHA-256: $(cat APES-ONE-Android-SHA256.txt)"
+          } > APES-ONE-Android-Verification.txt
+      - name: Publish stable signed Android download
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
           name: APES ONE Android Installer
           target_commitish: main
           body: |
-            APES ONE Android installer.
-
-            This is a debug-signed APK for direct testing. Android may require allowing installs from the browser used to download it. Future APK updates signed with a different CI debug key may require uninstalling the previous test build first.
-          files: APES-ONE-Android.apk
+            Official APES ONE Android release.
+            This APK is a release build signed with the persistent APES release key. Verify its APK SHA-256 and signer certificate fingerprint using the attached files and https://apesone.com/android-security.html.
+            Never install an APK if its source, signature, or verification values do not match the official APES release.
+          files: |
+            APES-ONE-Android.apk
+            APES-ONE-Android-SHA256.txt
+            APES-ONE-Android-Signer-SHA256.txt
+            APES-ONE-Android-Verification.txt
           overwrite_files: true
           make_latest: true
           fail_on_unmatched_files: true
