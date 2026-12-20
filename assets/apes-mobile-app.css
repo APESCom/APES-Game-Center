@@ -1,0 +1,384 @@
+/* APES ONE — dedicated phone layout.
+   Desktop remains unchanged; this file only applies to narrow touch screens. */
+@media (max-width: 760px) {
+  :root {
+    --apes-mobile-nav-space: calc(68px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-top: calc(60px + env(safe-area-inset-top, 0px));
+  }
+
+  html,
+  body.apes-one-home {
+    min-width: 320px;
+    width: 100%;
+    overflow-x: clip;
+  }
+
+  body.apes-one-home {
+    padding-bottom: var(--apes-mobile-nav-space);
+    background:
+      radial-gradient(ellipse at 50% -12%, rgba(48,154,95,.16), transparent 42%),
+      #081a10;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Compact app header: keep the most-used actions visible. */
+  body.apes-one-home > .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 110;
+    height: calc(58px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) 10px 0;
+    gap: 7px;
+    border-bottom: 1px solid #b49300;
+  }
+
+  body.apes-one-home .brand {
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  body.apes-one-home .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  body.apes-one-home .brand-word {
+    font-size: 19px;
+    letter-spacing: 1px;
+  }
+
+  body.apes-one-home .global-search,
+  body.apes-one-home #topFriendsButton,
+  body.apes-one-home #topFollowersButton,
+  body.apes-one-home .coin-chip.silver {
+    display: none !important;
+  }
+
+  body.apes-one-home .top-actions {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 4px;
+  }
+
+  body.apes-one-home .coin-chip.gold {
+    min-width: 42px;
+    width: 42px;
+    height: 36px;
+    justify-content: center;
+    gap: 0;
+    padding: 0 5px;
+  }
+
+  body.apes-one-home .coin-chip.gold small {
+    display: none;
+  }
+
+  body.apes-one-home .coin-chip.gold b {
+    margin-left: 3px;
+    font-size: 11px;
+  }
+
+  body.apes-one-home .apes-notifications-button,
+  body.apes-one-home .messenger-top-link,
+  body.apes-one-home .profile-pill,
+  body.apes-one-home .icon-button {
+    min-width: 36px;
+    min-height: 36px;
+    justify-content: center;
+  }
+
+  body.apes-one-home .profile-pill {
+    padding: 3px;
+  }
+
+  body.apes-one-home .profile-name,
+  body.apes-one-home .profile-pill .chevron {
+    display: none;
+  }
+
+  body.apes-one-home .avatar {
+    width: 29px;
+    height: 29px;
+  }
+
+  /* Use one full-width content column. Side rails become desktop-only;
+     their primary destinations remain in the app's existing Games/Market,
+     profile and top-up entry points. */
+  body.apes-one-home .page-grid {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 10px 11px 18px;
+  }
+
+  body.apes-one-home .left-rail,
+  body.apes-one-home .right-rail {
+    display: none !important;
+  }
+
+  body.apes-one-home .main-column {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* The existing section router becomes a native-feeling bottom tab bar.
+     Existing .section-tab handlers remain the single source of navigation. */
+  body.apes-one-home .section-tabs {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 105;
+    display: flex;
+    width: 100%;
+    max-width: none;
+    gap: 3px;
+    margin: 0;
+    padding: 6px 7px calc(7px + env(safe-area-inset-bottom, 0px));
+    border: 0;
+    border-top: 1px solid rgba(194,235,208,.18);
+    border-radius: 16px 16px 0 0;
+    background: rgba(7, 25, 15, .96);
+    box-shadow: 0 -8px 28px rgba(0,0,0,.28);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    overflow: visible;
+  }
+
+  body.apes-one-home .section-tab {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 48px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 5px 2px;
+    border-radius: 10px;
+    font-size: 10px;
+    line-height: 1.2;
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+
+  body.apes-one-home .section-tab span {
+    display: block;
+    margin: 0;
+    font-size: 17px;
+    line-height: 1;
+  }
+
+  body.apes-one-home .section-tab.active {
+    background: rgba(99,255,145,.14);
+    color: #a8ffc0;
+    box-shadow: inset 0 0 0 1px rgba(99,255,145,.18);
+  }
+
+  /* Comfortable feed and forms on narrow screens. */
+  body.apes-one-home .creator-recruit-banner {
+    margin: 0 0 12px !important;
+    border-radius: 15px;
+    overflow: hidden;
+  }
+
+  body.apes-one-home .creator-recruit-copy {
+    padding: 14px !important;
+  }
+
+  body.apes-one-home .creator-recruit-copy h1 {
+    font-size: clamp(18px, 5.4vw, 23px) !important;
+    line-height: 1.3;
+  }
+
+  body.apes-one-home .creator-recruit-copy p {
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  body.apes-one-home .creator-recruit-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  body.apes-one-home .apes-install-card {
+    width: 100%;
+    margin: 0;
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  body.apes-one-home .apes-install-actions {
+    width: 100%;
+  }
+
+  body.apes-one-home #apesInstallButton {
+    min-height: 42px;
+    width: 100%;
+  }
+
+  body.apes-one-home .composer,
+  body.apes-one-home .post-card {
+    padding: 13px;
+    margin-bottom: 12px;
+    border-radius: 15px;
+  }
+
+  body.apes-one-home .composer textarea,
+  body.apes-one-home input,
+  body.apes-one-home select,
+  body.apes-one-home textarea {
+    font-size: 16px;
+  }
+
+  body.apes-one-home .composer-bottom,
+  body.apes-one-home .apes-feed-composer-bottom {
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  body.apes-one-home .composer-hint {
+    width: 100%;
+    font-size: 10px;
+  }
+
+  body.apes-one-home .apes-feed-composer-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  body.apes-one-home .post-actions {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+
+  body.apes-one-home .post-actions button {
+    min-height: 36px;
+    font-size: 11px;
+  }
+
+  body.apes-one-home .community-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.apes-one-home .community-card:last-child {
+    display: block;
+  }
+
+  body.apes-one-home .feature-game {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  body.apes-one-home .game-visual {
+    min-height: 150px;
+    max-height: 190px;
+  }
+
+  body.apes-one-home .mini-game-grid,
+  body.apes-one-home .market-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  body.apes-one-home .market-card {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 11px;
+  }
+
+  body.apes-one-home .market-art {
+    height: 84px;
+  }
+
+  body.apes-one-home .primary-button,
+  body.apes-one-home .soft-button {
+    min-height: 40px;
+    font-size: 12px;
+  }
+
+  /* Keep the NEO companion clear of the bottom navigation and home gesture. */
+  body.apes-one-home .neo-floating-layer {
+    right: 8px;
+    bottom: calc(var(--apes-mobile-nav-space) + 8px);
+    width: min(86px, 23vw);
+    min-width: 68px;
+    z-index: 90;
+  }
+
+  body.apes-one-home .neo-floating-layer .neo-character-art,
+  body.apes-one-home .neo-floating-layer .neo-character-image {
+    max-height: 17vh;
+  }
+
+  body.apes-one-home .neo-chat-panel {
+    position: fixed;
+    right: 10px;
+    bottom: calc(var(--apes-mobile-nav-space) + 10px);
+    width: min(360px, calc(100vw - 20px));
+    height: min(68dvh, 560px);
+    max-height: calc(100dvh - 90px - var(--apes-mobile-nav-space));
+  }
+
+  body.apes-one-home .central-frame {
+    min-height: calc(100dvh - 140px);
+    border-radius: 13px;
+  }
+
+  body.apes-one-home .central-frame iframe {
+    height: calc(100dvh - 190px - var(--apes-mobile-nav-space));
+    min-height: 420px;
+  }
+
+  body.apes-one-home .toast {
+    bottom: calc(var(--apes-mobile-nav-space) + 10px);
+    max-width: calc(100vw - 28px);
+  }
+
+  body.apes-one-home dialog {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+  }
+
+  body.apes-one-home button,
+  body.apes-one-home a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body.apes-one-home button:focus-visible,
+  body.apes-one-home a:focus-visible,
+  body.apes-one-home input:focus-visible,
+  body.apes-one-home textarea:focus-visible,
+  body.apes-one-home select:focus-visible {
+    outline: 2px solid #9cffba;
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 390px) {
+  body.apes-one-home > .topbar {
+    gap: 5px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  body.apes-one-home .brand-word {
+    font-size: 17px;
+  }
+
+  body.apes-one-home .coin-chip.gold {
+    min-width: 38px;
+    width: 38px;
+  }
+
+  body.apes-one-home .top-actions {
+    gap: 3px;
+  }
+
+  body.apes-one-home .section-tab {
+    font-size: 9px;
+  }
+}
