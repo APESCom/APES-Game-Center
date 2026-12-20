@@ -333,6 +333,15 @@ Deno.serve(async (req: Request) => {
     }
 
 
+    if (body.action === "fcm_status") {
+      const { count, error } = await admin.from("apes_fcm_tokens")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .eq("platform", "android");
+      if (error) throw error;
+      return json(200, { enabled: (count || 0) > 0, registeredDevices: count || 0 }, origin);
+    }
+
     if (body.action === "register_fcm") {
       const token = typeof body.token === "string" ? body.token.trim() : "";
       if (token.length < 100 || token.length > 4096 || /\s/.test(token)) {
