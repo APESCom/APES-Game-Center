@@ -32,7 +32,10 @@
     else helpDialog.setAttribute("open", "");
   }
 
-  if (isAndroid) {\n    installButton.textContent = "ดาวน์โหลด APES Android";\n    showCard();\n  } else if (isStandalone()) hideCard(); else showCard();
+  if (isAndroid) {
+    installButton.textContent = "ดาวน์โหลด APES Android";
+    showCard();
+  } else if (isStandalone()) hideCard(); else showCard();
 
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
