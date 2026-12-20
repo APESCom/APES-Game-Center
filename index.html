@@ -71,6 +71,7 @@
 @media(max-width:1120px){.right-rail .block-blast-promo-card{grid-column:1/-1}}
 @media(max-width:760px){.block-blast-promo-card .arena-promo-image-link{max-height:210px}}
 </style>
+  <link rel="stylesheet" href="assets/apes-mobile-app.css?v=2">
 </head>
 <body class="apes-one-home" data-apes-crown-zone="apes-one">
 <header class="topbar">
@@ -85,7 +86,7 @@
     <button class="social-count-chip" id="topFriendsButton" type="button" title="ดูรายชื่อเพื่อน"><b id="topFriendCount">0</b><small>เพื่อน</small></button>
     <button class="social-count-chip" id="topFollowersButton" type="button" title="ดูรายชื่อผู้ติดตาม"><b id="topFollowerCount">0</b><small>ผู้ติดตาม</small></button>
     <button class="apes-notifications-button" id="apesNotificationsButton" type="button" title="การแจ้งเตือน" aria-label="การแจ้งเตือน" aria-expanded="false">🔔<span class="apes-notification-count" hidden>0</span></button>
-    <a class="messenger-top-link" id="messengerTopButton" href="messenger.html" title="เปิด APES Messenger" aria-label="เปิด APES Messenger">✉<span id="messengerUnreadBadge" hidden>0</span></a>
+    <a class="messenger-top-link" id="messengerTopButton" href="messenger.html" title="เปิด APES Messenger" aria-label="เปิด APES Messenger"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5 3.5 21v-5.2A8.5 8.5 0 1 1 7 18.5Z"></path><path d="M8 10h8M8 13.5h5"></path></svg><span id="messengerUnreadBadge" hidden>0</span></a>
     <button class="profile-pill" id="profileButton" type="button"><span class="avatar" id="topAvatar">A</span><span class="profile-name" id="topName">สมาชิก APES</span><span class="chevron">⌄</span></button>
     
     <button class="icon-button logout" id="logoutButton" type="button" title="ออกจากระบบ" aria-label="ออกจากระบบ">↪</button>
@@ -333,6 +334,50 @@
     <div class="right-footer">เกี่ยวกับ · กติกาชุมชน · ความเป็นส่วนตัว<br>APES © 2026</div>
   </aside>
 </div>
+<nav class="apes-mobile-app-nav" id="apesMobileAppNav" aria-label="เมนูหลัก APES">
+  <button type="button" class="is-active" data-mobile-view="feed" aria-current="page">
+    <span class="apes-mobile-nav-icon" aria-hidden="true">⌂</span><b>หน้าหลัก</b>
+  </button>
+  <button type="button" data-mobile-action="messenger" aria-label="เปิด APES Messenger">
+    <span class="apes-mobile-nav-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5 3.5 21v-5.2A8.5 8.5 0 1 1 7 18.5Z"></path><path d="M8 10h8M8 13.5h5"></path></svg></span><b>แชต</b>
+    <span class="apes-mobile-nav-badge" id="apesMobileMessengerBadge" hidden></span>
+  </button>
+  <button type="button" data-mobile-view="groups">
+    <span class="apes-mobile-nav-icon" aria-hidden="true">♧</span><b>กลุ่ม</b>
+  </button>
+  <button type="button" data-mobile-view="games">
+    <span class="apes-mobile-nav-icon" aria-hidden="true">🎮</span><b>เกม</b>
+  </button>
+  <button type="button" data-mobile-action="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="apesMobileMoreMenu">
+    <span class="apes-mobile-nav-icon" aria-hidden="true">☰</span><b>เพิ่มเติม</b>
+  </button>
+</nav>
+
+<dialog class="apes-mobile-more-dialog" id="apesMobileMoreMenu" aria-labelledby="apesMobileMoreTitle">
+  <header class="apes-mobile-more-header">
+    <div><span>APES ONE</span><h2 id="apesMobileMoreTitle">เพิ่มเติม</h2></div>
+    <button type="button" data-mobile-close aria-label="ปิดเมนู">×</button>
+  </header>
+  <section class="apes-mobile-more-section" aria-label="บัญชีของฉัน">
+    <details class="apes-mobile-profile-details">
+      <summary><span>👤</span><span><b>บัญชีของฉัน</b><small>โปรไฟล์ ข้อมูลติดต่อ เพื่อน และความปลอดภัย</small></span><i>⌄</i></summary>
+      <div id="apesMobileProfileMount"></div>
+    </details>
+  </section>
+  <section class="apes-mobile-more-section" aria-label="สำรวจ APES">
+    <h3>สำรวจ APES</h3>
+    <div class="apes-mobile-more-grid">
+      <button type="button" data-mobile-view="pages"><span>▣</span>เพจ</button>
+      <button type="button" data-mobile-view="market"><span>✦</span>ตลาด</button>
+      <a href="sticker-shop.html"><span>✿</span>ร้านสติกเกอร์</a>
+      <a href="games.html"><span>🎮</span>Game Center</a>
+      <a href="apes-battle-arena-lobby.html"><span>⚔</span>Battle Arena</a>
+      <a href="block-blast.html"><span>🧩</span>Block Blast</a>
+    </div>
+  </section>
+  <button type="button" class="apes-mobile-logout-button" data-mobile-action="logout"><span>↪</span>ออกจากระบบ</button>
+</dialog>
+
 <div class="neo-floating-layer" id="neoCharacterDisplay" hidden aria-label="นีโออยู่บนหน้า APES">
   <button type="button" class="neo-floating-close" id="neoCloseButton" aria-label="ปิดนีโอ">×</button>
   <section class="neo-chat-panel" id="neoChatPanel" hidden aria-label="สนทนากับ NEO">
@@ -383,7 +428,8 @@
 <script src="assets/apes-notifications.js?v=4"></script>
 <script src="assets/age_scan.js?v=3"></script>
 <script src="assets/apes-seasonal-theme.js?v=14"></script>
-<script src="assets/apes-pwa.js?v=6"></script>
+<script src="assets/apes-pwa.js?v=7"></script>
 <script src="assets/apes-gold-topup-modal.js?v=1"></script>
+<script src="assets/apes-mobile-app.js?v=1"></script>
 </body>
 </html>

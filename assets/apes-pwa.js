@@ -10,6 +10,7 @@
 
   let deferredPrompt = null;
   const isAndroid = /Android/i.test(navigator.userAgent);
+  const isNativeApes = !!(window.ApesNative && typeof window.ApesNative.getFcmToken === "function");
   const androidApkUrl = "https://github.com/APESCom/APES-Game-Center/releases/download/android-latest/APES-ONE-Android.apk";
   const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -17,7 +18,7 @@
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
   const hideCard = () => { card.hidden = true; };
-  const showCard = () => { if (!isStandalone()) card.hidden = false; };
+  const showCard = () => { if (!isStandalone() && !isNativeApes) card.hidden = false; };
 
   function showHelp() {
     if (!helpDialog || !helpTitle || !helpSteps) return;
@@ -32,10 +33,14 @@
     else helpDialog.setAttribute("open", "");
   }
 
-  if (isAndroid) {
+  if (isNativeApes || isStandalone()) {
+    hideCard();
+  } else if (isAndroid) {
     installButton.textContent = "ติดตั้ง APES Android";
     showCard();
-  } else if (isStandalone()) hideCard(); else showCard();
+  } else {
+    showCard();
+  }
 
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
