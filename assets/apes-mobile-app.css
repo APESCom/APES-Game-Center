@@ -1,8 +1,10 @@
+.apes-mobile-app-nav { display: none; }
+
 /* APES ONE — dedicated phone layout.
    Desktop remains unchanged; this file only applies to narrow touch screens. */
 @media (max-width: 760px) {
   :root {
-    --apes-mobile-nav-space: calc(68px + env(safe-area-inset-bottom, 0px));
+    --apes-mobile-nav-space: calc(76px + env(safe-area-inset-bottom, 0px));
     scroll-padding-top: calc(60px + env(safe-area-inset-top, 0px));
   }
 
@@ -49,15 +51,39 @@
     letter-spacing: 1px;
   }
 
-  body.apes-one-home .global-search,
+  body.apes-one-home .global-search {
+    display: flex;
+    flex: 1 1 86px;
+    width: auto;
+    min-width: 58px;
+    max-width: none;
+    height: 36px;
+    gap: 5px;
+    padding: 0 8px;
+    border-radius: 10px;
+  }
+
+  body.apes-one-home .global-search span {
+    flex: 0 0 auto;
+    font-size: 18px;
+  }
+
+  body.apes-one-home .global-search input {
+    min-width: 0;
+    width: 100%;
+    font-size: 12px;
+  }
+
   body.apes-one-home #topFriendsButton,
   body.apes-one-home #topFollowersButton,
-  body.apes-one-home .coin-chip.silver {
+  body.apes-one-home .coin-chip.silver,
+  body.apes-one-home .messenger-top-link,
+  body.apes-one-home .icon-button.logout {
     display: none !important;
   }
 
   body.apes-one-home .top-actions {
-    flex: 0 1 auto;
+    flex: 0 0 auto;
     min-width: 0;
     gap: 4px;
   }
@@ -129,56 +155,216 @@
     min-width: 0;
   }
 
-  /* The existing section router becomes a native-feeling bottom tab bar.
-     Existing .section-tab handlers remain the single source of navigation. */
+  /* The desktop section tabs are replaced by a purpose-built mobile app bar. */
   body.apes-one-home .section-tabs {
+    display: none !important;
+  }
+
+  body.apes-one-home .apes-mobile-app-nav {
     position: fixed;
     inset: auto 0 0;
     z-index: 105;
     display: flex;
-    width: 100%;
-    max-width: none;
+    align-items: stretch;
+    justify-content: space-around;
     gap: 3px;
-    margin: 0;
-    padding: 6px 7px calc(7px + env(safe-area-inset-bottom, 0px));
-    border: 0;
+    width: 100%;
+    min-height: var(--apes-mobile-nav-space);
+    padding: 6px 7px calc(6px + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid rgba(194,235,208,.18);
     border-radius: 16px 16px 0 0;
-    background: rgba(7, 25, 15, .96);
+    background: rgba(7,25,15,.97);
     box-shadow: 0 -8px 28px rgba(0,0,0,.28);
     -webkit-backdrop-filter: blur(18px);
     backdrop-filter: blur(18px);
-    overflow: visible;
   }
 
-  body.apes-one-home .section-tab {
+  body.apes-one-home .apes-mobile-app-nav button {
+    position: relative;
     display: flex;
     flex: 1 1 0;
     min-width: 0;
-    min-height: 48px;
+    min-height: 52px;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 4px;
     padding: 5px 2px;
-    border-radius: 10px;
-    font-size: 10px;
-    line-height: 1.2;
-    white-space: nowrap;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: #a9c4b4;
+    font: inherit;
     touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  body.apes-one-home .section-tab span {
+  body.apes-one-home .apes-mobile-app-nav button b {
+    font-size: 10px;
+    font-weight: 750;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  body.apes-one-home .apes-mobile-app-nav .apes-mobile-nav-icon {
     display: block;
-    margin: 0;
-    font-size: 17px;
+    font-size: 19px;
     line-height: 1;
   }
 
-  body.apes-one-home .section-tab.active {
-    background: rgba(99,255,145,.14);
+  body.apes-one-home .apes-mobile-app-nav button.is-active {
+    background: rgba(99,255,145,.13);
     color: #a8ffc0;
     box-shadow: inset 0 0 0 1px rgba(99,255,145,.18);
+  }
+
+  body.apes-one-home .apes-mobile-nav-badge {
+    position: absolute;
+    top: 3px;
+    left: calc(50% + 5px);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border: 1px solid #081a10;
+    border-radius: 999px;
+    background: #ef5350;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 900;
+    line-height: 14px;
+    text-align: center;
+  }
+
+  body.apes-one-home .apes-mobile-nav-badge[hidden] {
+    display: none !important;
+  }
+
+  body.apes-one-home .apes-mobile-more-dialog {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: min(78dvh, 680px);
+    margin: 0;
+    padding: 16px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid rgba(99,255,145,.23);
+    border-bottom: 0;
+    border-radius: 20px 20px 0 0;
+    background: #0c2417;
+    color: #effff4;
+    box-shadow: 0 -18px 55px rgba(0,0,0,.42);
+  }
+
+  body.apes-one-home .apes-mobile-more-dialog[open] {
+    display: block;
+    animation: apesMobileSheetIn .18s ease-out;
+  }
+
+  body.apes-one-home .apes-mobile-more-dialog::backdrop {
+    background: rgba(0,0,0,.58);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+
+  @keyframes apesMobileSheetIn {
+    from { opacity: .7; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  body.apes-one-home .apes-mobile-more-header {
+    position: sticky;
+    top: -16px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: -16px -14px 12px;
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid rgba(194,235,208,.12);
+    background: #0c2417;
+  }
+
+  body.apes-one-home .apes-mobile-more-header span {
+    color: #b4d4bf;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+  }
+
+  body.apes-one-home .apes-mobile-more-header h2 {
+    margin: 2px 0 0;
+    color: #fff;
+    font-size: 19px;
+  }
+
+  body.apes-one-home .apes-mobile-more-header button {
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(194,235,208,.2);
+    border-radius: 50%;
+    background: #173a27;
+    color: #fff;
+    font-size: 24px;
+    line-height: 1;
+  }
+
+  body.apes-one-home .apes-mobile-more-section {
+    margin: 14px 0 18px;
+  }
+
+  body.apes-one-home .apes-mobile-more-section h3 {
+    margin: 0 0 9px;
+    color: #a9efc1;
+    font-size: 12px;
+    font-weight: 850;
+  }
+
+  body.apes-one-home .apes-mobile-more-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 8px;
+  }
+
+  body.apes-one-home .apes-mobile-more-grid button,
+  body.apes-one-home .apes-mobile-more-grid a {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    min-height: 46px;
+    padding: 10px;
+    border: 1px solid rgba(194,235,208,.13);
+    border-radius: 11px;
+    background: #143522;
+    color: #eafff0;
+    font-size: 12px;
+    font-weight: 750;
+    text-align: left;
+    text-decoration: none;
+  }
+
+  body.apes-one-home .apes-mobile-more-grid button:active,
+  body.apes-one-home .apes-mobile-more-grid a:active {
+    background: #1e4b31;
+  }
+
+  body.apes-one-home .apes-mobile-more-grid span {
+    display: grid;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border-radius: 8px;
+    background: rgba(99,255,145,.1);
+    color: #baffc9;
+    font-size: 15px;
+  }
+
+  body.apes-one-home .apes-mobile-more-grid button[data-mobile-action="logout"] {
+    border-color: rgba(255,130,130,.25);
+    color: #ffd0d0;
   }
 
   /* Comfortable feed and forms on narrow screens. */
