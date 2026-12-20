@@ -157,6 +157,14 @@
   }
 
   async function disable() {
+    if (isNativeAndroid()) {
+      const token = window.ApesNative.getFcmToken();
+      if (token) await invoke({ action: "unregister_fcm", token });
+      lastNativeFcmToken = "";
+      lastNativeRegistrationKey = "";
+      lastNativeAccessToken = "";
+      return { enabled: false, native: true };
+    }
     const { subscription } = await currentSubscription();
     if (subscription) {
       try {
