@@ -359,19 +359,10 @@
     <button type="button" data-mobile-close aria-label="ปิดเมนู">×</button>
   </header>
   <section class="apes-mobile-more-section" aria-label="บัญชีของฉัน">
-    <h3>บัญชีของฉัน</h3>
-    <div class="apes-mobile-more-grid">
-      <button type="button" data-mobile-action="profile"><span>👤</span>โปรไฟล์ของฉัน</button>
-      <button type="button" data-mobile-action="friends"><span>👥</span>รายชื่อเพื่อน</button>
-      <button type="button" data-mobile-action="friendRequests"><span>🤝</span>คำขอเป็นเพื่อน</button>
-      <button type="button" data-mobile-action="followers"><span>♡</span>ผู้ติดตาม</button>
-      <button type="button" data-mobile-action="editName"><span>✏️</span>แก้ไขชื่อ</button>
-      <button type="button" data-mobile-action="changeAvatar"><span>🖼️</span>เปลี่ยนรูปโปรไฟล์</button>
-      <button type="button" data-mobile-action="contacts"><span>☎</span>ข้อมูลติดต่อ</button>
-      <button type="button" data-mobile-action="security"><span>🔐</span>ความปลอดภัย</button>
-      <button type="button" data-mobile-action="topup"><span>✦</span>เติม Gold</button>
-      <button type="button" data-mobile-action="logout"><span>↪</span>ออกจากระบบ</button>
-    </div>
+    <details class="apes-mobile-profile-details">
+      <summary><span>👤</span><span><b>บัญชีของฉัน</b><small>โปรไฟล์ ข้อมูลติดต่อ เพื่อน และความปลอดภัย</small></span><i>⌄</i></summary>
+      <div id="apesMobileProfileMount"></div>
+    </details>
   </section>
   <section class="apes-mobile-more-section" aria-label="สำรวจ APES">
     <h3>สำรวจ APES</h3>
