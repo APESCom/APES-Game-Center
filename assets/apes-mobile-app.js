@@ -61,9 +61,12 @@
       if (active) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");
     });
-    if (!activeTab && document.querySelector(".main-column.frame-active")) {
-      nav.querySelector('[data-mobile-action="more"]')?.classList.add("is-active");
-    }
+    const moreButton = nav.querySelector('[data-mobile-action="more"]');
+    const moreActive = selected === "more" ||
+      (!activeTab && Boolean(document.querySelector(".main-column.frame-active")));
+    moreButton?.classList.toggle("is-active", moreActive);
+    if (moreActive) moreButton?.setAttribute("aria-current", "page");
+    else moreButton?.removeAttribute("aria-current");
   }
 
   function activateView(view) {
