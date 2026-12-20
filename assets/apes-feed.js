@@ -353,7 +353,14 @@
       del.addEventListener("click",()=>deletePost(post,card));head.append(del);
     }
     card.append(head);
-    if(post.body)card.append(window.apesCreateRichText?.(post.body,"apes-feed-post-body") || node("p","apes-feed-post-body",post.body));
+    if(post.body){
+      const sticker=window.apesStickers?.parse(post.body);
+      if(sticker){
+        const rendered=window.apesStickers?.render(sticker);
+        if(rendered){rendered.classList.add("apes-feed-post-sticker");card.append(rendered);}
+        else card.append(node("p","apes-feed-post-body",post.body));
+      }else card.append(window.apesCreateRichText?.(post.body,"apes-feed-post-body") || node("p","apes-feed-post-body",post.body));
+    }
     if(media.length)card.append(renderMedia(media));
     if(post.post_type==="live"&&post.live_status==="live") {
       const isHost = post.author_id === user?.id;
@@ -456,6 +463,30 @@
       mediaMap.get(post.id)||[]
     )));
   }
+  async function publishStickerPost(sticker) {
+    if(!user||!sticker?.value){toast("กรุณาเข้าสู่ระบบก่อนโพสต์สติ๊กเกอร์");return false;}
+    const button=byId("publishFeedPost");
+    button.disabled=true;
+    try{
+      const scheduledAt=scheduledAtFromInput(byId("feedScheduleAt"));
+      const body=window.apesStickers.stickerBody(sticker);
+      const {error}=await client.from("community_feed_posts").insert({
+        author_id:user.id,body,audience:"public",post_type:"post",
+        source_realm:(document.body?.dataset?.apesTheme==="realm-gold" || /hidden-realm-world\.html$/i.test(location.pathname))?"hidden_realm":"apes_one",
+        scheduled_at:scheduledAt,publish_ready:true
+      });
+      if(error)throw error;
+      if(byId("feedScheduleAt")){byId("feedScheduleAt").value="";setupScheduleInput(byId("feedScheduleAt"));}
+      toast(scheduledAt?"ตั้งเวลาโพสต์สติ๊กเกอร์แล้ว":"เผยแพร่สติ๊กเกอร์ลง APES Feed แล้ว");
+      await loadFeed();
+      return true;
+    }catch(error){
+      console.error("APES feed sticker post failed:",error);
+      toast("โพสต์สติ๊กเกอร์ไม่สำเร็จ: "+(error?.message||"เกิดข้อผิดพลาด"));
+      return false;
+    }finally{button.disabled=false;}
+  }
+
   async function publishPost() {
     if(!user){toast("กรุณาเข้าสู่ระบบก่อนโพสต์");return;}
     const body=byId("postText").value.trim();
@@ -522,6 +553,10 @@
     });
     setupScheduleInput(byId("feedScheduleAt"));
     byId("publishFeedPost").addEventListener("click",publishPost);
+    const stickerComposer=window.apesStickers?.createPicker({
+      client,buttonLabel:"🎨 สติ๊กเกอร์",onChoose:publishStickerPost
+    });
+    if(stickerComposer)byId("publishFeedPost").parentElement.insertBefore(stickerComposer,byId("publishFeedPost"));
     byId("feedGoLive").addEventListener("click",startLive);
     await loadFeed();
     let reloadTimer = null;

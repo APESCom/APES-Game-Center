@@ -842,6 +842,11 @@
       attachButton.title = "JPG, PNG หรือ WebP ไม่เกิน 5 MB ต่อรูป";
       attachVideoButton.title = "MP4 / WebM ไม่เกิน 50 MB และ 60 วินาที";
       composerTools.append(attachmentActions, attachmentHint);
+      const postStickerComposer=window.apesStickers?.createPicker({
+        client,buttonLabel:"🎨 สติ๊กเกอร์",
+        onChoose:sticker=>createGroupPost(group.id,window.apesStickers.stickerBody(sticker),[],submit,announcementToggle)
+      });
+      if(postStickerComposer)composerTools.append(postStickerComposer);
       let announcementToggle = null;
       if (canPublishSpecialAnnouncement) {
         const announcementRow = el("div", "community-composer-announcement-row");
@@ -1818,7 +1823,14 @@
       review.append(approve, reject);
       card.append(review);
     }
-    if (post.body) contentPanel.append(window.apesCreateRichText?.(post.body, "community-post-body") || el("p", "community-post-body", post.body));
+    if(post.body){
+      const sticker=window.apesStickers?.parse(post.body);
+      if(sticker){
+        const rendered=window.apesStickers?.render(sticker);
+        if(rendered){rendered.classList.add("community-post-sticker");contentPanel.append(rendered);}
+        else contentPanel.append(el("p","community-post-body",post.body));
+      }else contentPanel.append(window.apesCreateRichText?.(post.body,"community-post-body") || el("p","community-post-body",post.body));
+    }
     if (media.length) {
       const imageGrid = el("div", "community-post-image-grid");
       media.forEach((item, index) => {
@@ -2485,22 +2497,22 @@
     const attachments = Array.isArray(mediaItems) ? mediaItems : [];
     if (!user || (!content && !attachments.length)) {
       notify("กรุณาเข้าสู่ระบบและเขียนข้อความหรือแนบไฟล์ก่อน");
-      return;
+      return false;
     }
     if (attachments.length > MAX_GROUP_POST_ATTACHMENTS) {
       notify("แนบได้สูงสุด 5 ไฟล์ต่อโพสต์");
-      return;
+      return false;
     }
     if (attachments.filter(item => item.kind === "video").length > 1) {
       notify("หนึ่งโพสต์แนบวิดีโอได้ 1 คลิป");
-      return;
+      return false;
     }
     let scheduledAt;
     try { scheduledAt = scheduledAtFromInput(detail.querySelector(".apes-schedule-input")); }
-    catch (error) { notify(error.message); return; }
+    catch (error) { notify(error.message); return false; }
     if (announcementInput?.checked && scheduledAt) {
       notify("ประกาศจากเหล่าผู้นำต้องเผยแพร่ทันที ไม่สามารถตั้งเวลาได้ในรุ่นนี้");
-      return;
+      return false;
     }
     button.disabled = true;
     button.textContent = scheduledAt ? "กำลังตั้งเวลา..." : "กำลังเผยแพร่...";
@@ -2572,6 +2584,7 @@
       if (scheduleInput) { scheduleInput.value = ""; setupScheduleInput(scheduleInput); }
       if (announcementInput) announcementInput.checked = false;
       await loadGroup(groupId);
+      return true;
     } catch (error) {
       console.error("Create APES group post failed:", error);
       if (uploadedPaths.length) {
@@ -2583,6 +2596,7 @@
         if (cleanupPostError) console.error("Could not clean up failed group post:", cleanupPostError);
       }
       notify(error?.message || "เผยแพร่โพสต์ไม่สำเร็จ");
+      return false;
     } finally {
       button.disabled = false;
       button.textContent = "เผยแพร่โพสต์";
