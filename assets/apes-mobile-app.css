@@ -64,7 +64,8 @@
 
   body.apes-one-home .coin-chip.gold {
     min-width: 42px;
-    width: 42px;
+    width: auto;
+    max-width: 76px;
     height: 36px;
     justify-content: center;
     gap: 0;
@@ -76,7 +77,11 @@
   }
 
   body.apes-one-home .coin-chip.gold b {
+    max-width: 42px;
     margin-left: 3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 11px;
   }
 
@@ -371,7 +376,7 @@
 
   body.apes-one-home .coin-chip.gold {
     min-width: 38px;
-    width: 38px;
+    width: auto;
   }
 
   body.apes-one-home .top-actions {
