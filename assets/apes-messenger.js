@@ -749,10 +749,14 @@ window.addEventListener("beforeunload",()=>{if(state.channel)db.removeChannel(st
 const apesRingtone=(()=>{
  const scriptUrl=document.currentScript?.src||new URL("assets/apes-messenger.js",document.baseURI).href;
  const AUDIO_URL=new URL("./audio/apes-messenger-ringtone.mp3",scriptUrl).href;
+ const MAX_ROUNDS=8;
+ const ROUND_GAP_MS=250;
  let context=null;
  let bufferPromise=null;
  let source=null;
  let gain=null;
+ let repeatTimer=null;
+ let roundsPlayed=0;
  let sequence=0;
  let lastError=null;
  function ensureContext(){
@@ -777,7 +781,6 @@ const apesRingtone=(()=>{
   return await bufferPromise;
  }
  // Resume the AudioContext directly from real user gestures, then preload the MP3.
- // Do not use once:true: the browser may suspend audio again after a tab/app transition.
  function unlock(){
   try{
    const audioContext=ensureContext();
@@ -812,11 +815,35 @@ const apesRingtone=(()=>{
    gain=audioContext.createGain();
    gain.gain.value=0.92;
    gain.connect(audioContext.destination);
-   source=audioContext.createBufferSource();
-   source.buffer=audioBuffer;
-   source.loop=true;
-   source.connect(gain);
-   source.start(0);
+   roundsPlayed=0;
+   const playRound=()=>{
+    if(request!==sequence||!gain)return;
+    if(roundsPlayed>=MAX_ROUNDS){
+     source=null;
+     try{gain.disconnect()}catch(error){}
+     gain=null;
+     return;
+    }
+    const nextSource=audioContext.createBufferSource();
+    source=nextSource;
+    nextSource.buffer=audioBuffer;
+    nextSource.loop=false;
+    nextSource.connect(gain);
+    roundsPlayed++;
+    nextSource.onended=()=>{
+     try{nextSource.disconnect()}catch(error){}
+     if(request!==sequence||source!==nextSource)return;
+     source=null;
+     if(roundsPlayed<MAX_ROUNDS){
+      repeatTimer=setTimeout(()=>{repeatTimer=null;playRound()},ROUND_GAP_MS);
+     }else{
+      try{gain?.disconnect()}catch(error){}
+      gain=null;
+     }
+    };
+    nextSource.start(0);
+   };
+   playRound();
    lastError=null;
    return true;
   }catch(error){
@@ -827,6 +854,8 @@ const apesRingtone=(()=>{
  }
  function stop(){
   sequence++;
+  if(repeatTimer){clearTimeout(repeatTimer);repeatTimer=null;}
+  roundsPlayed=0;
   if(source){
    try{source.stop()}catch(error){}
    try{source.disconnect()}catch(error){}
@@ -837,7 +866,7 @@ const apesRingtone=(()=>{
    gain=null;
   }
  }
- return {start,stop,unlock,getStatus:()=>({audioContextState:context?.state||"not-created",playing:!!source,lastError})};
+ return {start,stop,unlock,getStatus:()=>({audioContextState:context?.state||"not-created",playing:!!source,roundsPlayed,maxRounds:MAX_ROUNDS,lastError})};
 })();
 const showCallSystemNotification=async(payload,c)=>{
  if(!("Notification" in window)||Notification.permission!=="granted"||!("serviceWorker" in navigator))return false;
