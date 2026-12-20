@@ -379,14 +379,16 @@ function jumpToMessage(messageId){
 function renderMessages(){
  if(!state.messages.length){$("messageList").innerHTML='<div class="messenger-loading">ส่งข้อความแรกเพื่อเริ่มต้นบทสนทนา ✨</div>';return}
  const lastMine=[...state.messages].reverse().find(m=>m.sender_id===state.user.id);
- const otherMembers=(state.selected?.members||[]).filter(m=>m.user_id!==state.user.id);
- const readByOthers=lastMine&&otherMembers.length&&otherMembers.every(m=>new Date(m.last_read_at)>=new Date(lastMine.created_at));
+ const readers=lastMine?(state.selected?.members||[])
+  .filter(member=>member.user_id!==state.user.id&&member.last_read_at&&new Date(member.last_read_at).getTime()>=new Date(lastMine.created_at).getTime())
+  .map(member=>({member,person:profile(member.user_id)}))
+  .filter(item=>!!item.person.avatar_url):[];
  $("messageList").innerHTML=state.messages.map(m=>{
   const mine=m.sender_id===state.user.id,p=profile(m.sender_id),reply=state.messages.find(x=>x.id===m.reply_to_id),deleted=!!m.deleted_at;
   const stickerMatch=!deleted&&String(m.body||"").match(/^\[\[APES_STICKER:([0-9a-f-]{36}|apes-free-(?:001-(?:0[1-9]|1[0-3])|002-(?:0[1-9]|1[0-6])))\]\]$/i);
   const attachment=!deleted?parseAttachmentBody(m.body):null;
   const body=deleted?'<span class="message-deleted">ข้อความนี้ถูกลบแล้ว</span>':stickerMatch?'<span class="apes-sticker-message-loading">กำลังโหลดสติกเกอร์…</span>':attachment?'<span class="apes-attachment-loading">กำลังโหลดไฟล์แนบ…</span>':esc(m.body);
-  return '<article class="message-row '+(mine?"mine":"")+'" data-message-row="'+m.id+'">'+(mine?"":avatarMarkup(p,"message-avatar"))+'<div class="message-content">'+(mine?"":'<div class="message-sender">'+esc(p.display_name)+'</div>')+'<div class="message-bubble" data-message-bubble="'+m.id+'">'+(!deleted&&reply?'<div class="message-reply" role="button" tabindex="0" data-reply-target="'+reply.id+'" title="ไปยังข้อความต้นฉบับ">↳ '+esc(messagePreviewText(reply))+'</div>':"")+body+'</div>'+(deleted?"":reactionMarkup(m.id))+'<div class="message-meta"><time>'+timeLabel(m.created_at)+'</time>'+(mine&&m.id===lastMine?.id&&readByOthers?" · อ่านแล้ว":"")+'</div></div></article>';
+  return '<article class="message-row '+(mine?"mine":"")+'" data-message-row="'+m.id+'">'+(mine?"":avatarMarkup(p,"message-avatar"))+'<div class="message-content">'+(mine?"":'<div class="message-sender">'+esc(p.display_name)+'</div>')+'<div class="message-bubble" data-message-bubble="'+m.id+'">'+(!deleted&&reply?'<div class="message-reply" role="button" tabindex="0" data-reply-target="'+reply.id+'" title="ไปยังข้อความต้นฉบับ">↳ '+esc(messagePreviewText(reply))+'</div>':"")+body+'</div>'+(deleted?"":reactionMarkup(m.id))+'<div class="message-meta"><time>'+timeLabel(m.created_at)+'</time></div>'+(mine&&m.id===lastMine?.id&&readers.length?'<div class="message-read-receipts" aria-label="สมาชิกที่อ่านข้อความแล้ว">'+readers.map(({person})=>avatarMarkup(person,"message-read-avatar")).join("")+'</div>':"")+'</div></article>';
  }).join("");
  const messageBubbles=$("messageList").querySelectorAll(".message-bubble");
  state.messages.forEach((message,index)=>{
@@ -715,6 +717,21 @@ function subscribeMessages(id){
   .on("postgres_changes",{event:"*",schema:"public",table:"apes_messages",filter:"conversation_id=eq."+id},async payload=>{
    if(["INSERT","UPDATE","DELETE"].includes(payload.eventType)){await loadMessages(id);if(payload.new?.sender_id!==state.user.id)await markRead(id)}
    await loadConversations();
+  })
+  .on("postgres_changes",{event:"*",schema:"public",table:"apes_conversation_members",filter:"conversation_id=eq."+id},payload=>{
+   const changed=payload.new;
+   if(!changed?.user_id)return;
+   const mergeMember=members=>{
+    if(!members)return;
+    const index=members.findIndex(member=>member.user_id===changed.user_id);
+    if(index>=0)members[index]={...members[index],...changed};
+    else if(payload.eventType==="INSERT")members.push(changed);
+   };
+   mergeMember(state.selected?.id===id?state.selected.members:null);
+   mergeMember(state.members.get(id));
+   const conversation=state.conversations.find(item=>item.id===id);
+   if(conversation){mergeMember(conversation.members);renderConversations()}
+   if(state.selected?.id===id)renderMessages();
   })
   .on("postgres_changes",{event:"*",schema:"public",table:"apes_message_reactions"},async payload=>{
    const messageId=payload.new?.message_id||payload.old?.message_id;

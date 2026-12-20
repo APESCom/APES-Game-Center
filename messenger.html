@@ -4,10 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7CC05">
+<link rel="manifest" href="messenger.webmanifest">
 <meta name="description" content="APES MESSENGER — พูดคุยกับเพื่อนในชุมชน APES">
 <title>APES MESSENGER</title>
 <link rel="icon" href="assets/apes-favicon.svg?v=1" type="image/svg+xml">
-<link rel="stylesheet" href="assets/apes-messenger.css?v=40">
+<link rel="stylesheet" href="assets/apes-messenger.css?v=41">
 <script>
 const messengerParams=new URLSearchParams(location.search);
 if(messengerParams.get("realm")==="hidden")document.documentElement.classList.add("realm-messenger");
@@ -24,7 +25,7 @@ html.realm-messenger .messenger-brand img{background:linear-gradient(145deg,#ffe
 </style>
 <link rel="stylesheet" href="assets/apes-insignia.css?v=8">
 <link rel="stylesheet" href="assets/apes-notifications.css?v=2">
-<link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=2">\n<link rel="stylesheet" href="assets/apes-messenger-facebook.css?v=7">
+<link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=2">\n<link rel="stylesheet" href="assets/apes-messenger-facebook.css?v=8">
 </head>
 <body class="messenger-page">
 <header class="messenger-topbar">
@@ -47,6 +48,7 @@ html.realm-messenger .messenger-brand img{background:linear-gradient(145deg,#ffe
       </div>
     </div>
   </div>
+  <button class="messenger-install-button" id="messengerInstallButton" type="button" hidden>ติดตั้งแอป</button>
   <button class="apes-notifications-button" id="apesNotificationsButton" type="button" title="การแจ้งเตือน" aria-label="การแจ้งเตือน" aria-expanded="false">🔔<span class="apes-notification-count" hidden>0</span></button>
 </header>
 <main class="messenger-layout">
@@ -71,15 +73,15 @@ html.realm-messenger .messenger-brand img{background:linear-gradient(145deg,#ffe
       <button type="button" id="createGroupButton" class="create-group-button" disabled>สร้างกลุ่ม</button>
     </section>
     <nav class="messenger-list-tabs" role="tablist" aria-label="รายการใน Messenger">
-      <button type="button" class="messenger-list-tab active" id="showFriendsTab" role="tab" aria-selected="true" aria-controls="friendPane">เพื่อน · โทรหา <span id="friendDirectoryCount">0</span></button>
-      <button type="button" class="messenger-list-tab" id="showConversationsTab" role="tab" aria-selected="false" aria-controls="conversationPane">ข้อความ <span id="conversationCount">0</span></button>
+      <button type="button" class="messenger-list-tab" id="showFriendsTab" role="tab" aria-selected="false" aria-controls="friendPane">เพื่อน · โทรหา <span id="friendDirectoryCount">0</span></button>
+      <button type="button" class="messenger-list-tab active" id="showConversationsTab" role="tab" aria-selected="true" aria-controls="conversationPane">ข้อความ <span id="conversationCount">0</span></button>
     </nav>
-    <section class="messenger-list-pane" id="conversationPane" role="tabpanel" aria-labelledby="showConversationsTab" hidden>
+    <section class="messenger-list-pane" id="conversationPane" role="tabpanel" aria-labelledby="showConversationsTab">
       <label class="conversation-search"><span>⌕</span><input id="conversationSearch" type="search" placeholder="ค้นหาบทสนทนา..."></label>
       <div class="conversation-list-heading">ข้อความล่าสุด</div>
       <div id="conversationList" class="conversation-list" aria-live="polite"><div class="messenger-loading">กำลังโหลดบทสนทนา...</div></div>
     </section>
-    <section class="messenger-list-pane active" id="friendPane" role="tabpanel" aria-labelledby="showFriendsTab">
+    <section class="messenger-list-pane" id="friendPane" role="tabpanel" aria-labelledby="showFriendsTab" hidden>
       <label class="friend-directory-search"><span>⌕</span><input id="friendDirectorySearch" type="search" placeholder="ค้นหาชื่อเพื่อน..."></label>
       <div class="conversation-list-heading">รายชื่อเพื่อนที่โทรหาได้</div>
       <div id="friendDirectory" class="conversation-list friend-directory"><div class="messenger-loading">กำลังโหลดรายชื่อเพื่อน...</div></div>
@@ -120,9 +122,34 @@ html.realm-messenger .messenger-brand img{background:linear-gradient(145deg,#ffe
 <script src="assets/apes-crown-wardrobe.js?v=11"></script>
 <script src="assets/apes-youtube-preview.js?v=1"></script>
 <script src="assets/apes-inline-stickers.js?v=9"></script>
-<script src="assets/apes-messenger.js?v=56"></script>
+<script src="assets/apes-messenger.js?v=57"></script>
 <script src="assets/apes-call-push.js?v=12"></script>
 <script src="assets/apes-notifications.js?v=5"></script>
 <script src="assets/apes-seasonal-theme.js?v=3"></script>
+<script>
+(() => {
+  let installPrompt = null;
+  const button = document.getElementById("messengerInstallButton");
+  if (!button) return;
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (isStandalone) return;
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    button.hidden = false;
+  });
+  button.addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    button.hidden = true;
+  });
+  window.addEventListener("appinstalled", () => {
+    installPrompt = null;
+    button.hidden = true;
+  });
+})();
+</script>
 </body>
 </html>
