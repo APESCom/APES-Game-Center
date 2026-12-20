@@ -1,3 +1,5 @@
 <resources>
     <color name="apes_icon_background">#B9F4D2</color>
+    <color name="apes_app_background">#FFF9E9</color>
+    <color name="apes_splash_background">#FFF9E9</color>
 </resources>
