@@ -6,11 +6,12 @@
 - Price: Free
 - Count: 16 stickers
 - Sticker IDs: `apes-free-002-01` through `apes-free-002-16`
-- Cleaned source images: transparent PNG, 512 × 384 px each
-- Runtime atlas: AVIF RGBA, 900 × 780 px, single binary asset
-- Runtime stickers: individual transparent PNG, 300 × 260 px
+- Published runtime asset: `assets/apes-sticker-free-002/atlas.avif`
+- Runtime atlas: AVIF RGBA, 900 × 780 px, transparent background
+- Atlas cells: 16 stickers, each 225 × 195 px
+- Runtime output: individual transparent PNG, 300 × 260 px
 
-The shared `assets/apes-inline-stickers.js` loader exposes this pack in Messenger, feed comments, and community group comments. The Sticker Shop shows a dedicated APES FREE card and lets members preview each sticker and download individual PNG images.
+The shared `assets/apes-inline-stickers.js` loader exposes this pack in Messenger, feed comments, and community group comments. The Sticker Shop shows a dedicated APES FREE card and lets members preview and download each sticker as a PNG.
 
 ## Captions
 
