@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7CC05">
+<link rel="manifest" href="messenger.webmanifest">
 <meta name="description" content="APES MESSENGER — พูดคุยกับเพื่อนในชุมชน APES">
 <title>APES MESSENGER</title>
 <link rel="icon" href="assets/apes-favicon.svg?v=1" type="image/svg+xml">
@@ -47,6 +48,7 @@ html.realm-messenger .messenger-brand img{background:linear-gradient(145deg,#ffe
       </div>
     </div>
   </div>
+  <button class="messenger-install-button" id="messengerInstallButton" type="button" hidden>ติดตั้งแอป</button>
   <button class="apes-notifications-button" id="apesNotificationsButton" type="button" title="การแจ้งเตือน" aria-label="การแจ้งเตือน" aria-expanded="false">🔔<span class="apes-notification-count" hidden>0</span></button>
 </header>
 <main class="messenger-layout">
@@ -124,5 +126,30 @@ html.realm-messenger .messenger-brand img{background:linear-gradient(145deg,#ffe
 <script src="assets/apes-call-push.js?v=12"></script>
 <script src="assets/apes-notifications.js?v=5"></script>
 <script src="assets/apes-seasonal-theme.js?v=3"></script>
+<script>
+(() => {
+  let installPrompt = null;
+  const button = document.getElementById("messengerInstallButton");
+  if (!button) return;
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (isStandalone) return;
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    button.hidden = false;
+  });
+  button.addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    button.hidden = true;
+  });
+  window.addEventListener("appinstalled", () => {
+    installPrompt = null;
+    button.hidden = true;
+  });
+})();
+</script>
 </body>
 </html>
