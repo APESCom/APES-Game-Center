@@ -576,3 +576,10 @@ body.messenger-page .apes-call-actions #apesCallSound{
 body.messenger-page .apes-call-actions #apesCallSound:disabled{
  opacity:.72!important;
 }
+
+
+/* Facebook-style read receipts: profile photos only, no "read" label. */
+body.messenger-page .message-read-receipts{display:flex;align-items:center;justify-content:flex-end;gap:0;min-height:18px;margin:3px 2px 0;padding-right:2px}
+body.messenger-page .message-read-avatar{display:block;flex:0 0 18px;width:18px;height:18px;overflow:hidden;border:1.5px solid #fff;border-radius:50%;background:#edf3ee;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+body.messenger-page .message-read-avatar+.message-read-avatar{margin-left:-5px}
+body.messenger-page .message-read-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
