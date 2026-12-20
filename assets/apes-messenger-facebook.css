@@ -419,6 +419,9 @@ body.messenger-page #apesCallSound{
   font-size:11px!important;
 }
 body.messenger-page .apes-call-actions button:disabled{opacity:.48!important;cursor:not-allowed!important}
+body.messenger-page .apes-call-actions button[hidden]{display:none!important}
+body.messenger-page #apesCallHangup .apes-call-button-icon svg,
+body.messenger-page #apesCallDecline .apes-call-button-icon svg{transform:rotate(135deg)!important}
 @media(max-width:620px){
   body.messenger-page .apes-call-dialog{padding:10px!important}
   body.messenger-page .apes-call-card{width:min(440px,100%)!important;border-radius:22px!important}
