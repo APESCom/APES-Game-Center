@@ -73,7 +73,7 @@
     if(!client)return [];
     const {data:{user}}=await client.auth.getUser();if(!user)return [];
     const [{data:packs,error:packError},{data:purchases,error:purchaseError}]=await Promise.all([
-      client.from("sticker_packs").select("id,title,source,creator_id").eq("status","approved"),
+      client.from("sticker_packs").select("id,title,source,creator_id,price_gold").eq("status","approved"),
       client.from("sticker_purchases").select("pack_id").eq("buyer_id",user.id).eq("status","paid")
     ]);
     if(packError||purchaseError)throw packError||purchaseError;
@@ -83,7 +83,7 @@
     const ids=available.map(p=>p.id),{data:items,error}=await client.from("sticker_pack_items").select("id,pack_id,preview_path,sticker_name,sort_order").in("pack_id",ids).order("sort_order");
     if(error)throw error;
     const byId=new Map(available.map(p=>[p.id,p]));
-    return (items||[]).filter(i=>i.preview_path&&byId.has(i.pack_id)).map(i=>({...i,kind:"market",label:i.sticker_name||byId.get(i.pack_id).title,packTitle:byId.get(i.pack_id).title}));
+    return (items||[]).filter(i=>i.preview_path&&byId.has(i.pack_id)).map(i=>({...i,value:i.id,kind:"market",label:i.sticker_name||byId.get(i.pack_id).title,packTitle:byId.get(i.pack_id).title}));
   }
   async function previewFor(item,client){
     if(item.kind==="official")return stickerImage(item);
@@ -106,7 +106,7 @@
       selected=null;selectedPreview.textContent="แตะสติกเกอร์เพื่อเลือก · แตะรูปเดิมซ้ำเพื่อส่ง";cancel.hidden=true;
       grid.querySelectorAll(".is-selected").forEach(node=>node.classList.remove("is-selected"));
     };
-    const close=()=>{picker.hidden=true;toggle.setAttribute("aria-expanded","false");clear()};
+    const close=()=>{picker.hidden=true;toggle.setAttribute("aria-expanded","false");picker.dataset.loaded="";clear()};
     const sendSelected=async()=>{
       if(!selected||sending)return;
       const chosen={...selected};sending=true;cancel.disabled=true;
@@ -126,7 +126,8 @@
     };
     toggle.addEventListener("click",async()=>{
       picker.hidden=!picker.hidden;toggle.setAttribute("aria-expanded",String(!picker.hidden));
-      if(picker.hidden||picker.dataset.loaded==="true"||loading)return;
+      if(picker.hidden){picker.dataset.loaded="";return;}
+      if(picker.dataset.loaded==="true"||loading)return;
       loading=true;grid.textContent="กำลังโหลดคลังสติกเกอร์…";
       try{
         const market=await ownedMarketItems(client),entries=[...STICKERS,...market];grid.replaceChildren();
