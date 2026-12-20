@@ -25,15 +25,15 @@
       helpTitle.textContent = "เพิ่ม APES ไปยังหน้าจอโฮม";
       helpSteps.innerHTML = "<li>เปิด APES ด้วย <b>Safari</b> (หากเปิดจากแอปอื่น ให้เลือกเปิดใน Safari)</li><li>แตะปุ่ม <b>แชร์</b> รูปลูกศรออกจากกรอบ</li><li>เลื่อนเมนูแล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</b></li><li>แตะ <b>เพิ่ม (Add)</b> มุมขวาบน</li>";
     } else {
-      helpTitle.textContent = "ติดตั้ง APES บนมือถือ";
-      helpSteps.innerHTML = "<li>เปิด APES ด้วย <b>Chrome</b> หรือเบราว์เซอร์ที่รองรับ</li><li>แตะเมนู <b>⋮</b> มุมขวาบน</li><li>เลือก <b>ติดตั้งแอป (Install app)</b> หรือ <b>เพิ่มไปยังหน้าจอหลัก (Add to Home screen)</b></li><li>ยืนยันการติดตั้ง แล้วไอคอน APES จะอยู่บนหน้าจอมือถือ</li>";
+      helpTitle.textContent = "ติดตั้ง APES Android";
+      helpSteps.innerHTML = "<li>แตะดาวน์โหลด แล้วรอให้ Chrome ดาวน์โหลด APK เสร็จ</li><li>แตะแถบแจ้งเตือน <b>ดาวน์โหลดเสร็จแล้ว</b> เพื่อเปิดตัวติดตั้งทันที</li><li>หาก Android ขออนุญาต ให้เปิด <b>อนุญาตจากแหล่งที่มานี้</b> แล้วกลับมาติดตั้ง</li><li>แตะ <b>ติดตั้ง</b> เพื่อเสร็จสิ้น ไม่ต้องค้นหาไฟล์ในโฟลเดอร์</li>";
     }
     if (typeof helpDialog.showModal === "function") helpDialog.showModal();
     else helpDialog.setAttribute("open", "");
   }
 
   if (isAndroid) {
-    installButton.textContent = "ดาวน์โหลด APES Android";
+    installButton.textContent = "ติดตั้ง APES Android";
     showCard();
   } else if (isStandalone()) hideCard(); else showCard();
 
@@ -47,11 +47,16 @@
   installButton.addEventListener("click", async () => {
     if (isAndroid) {
       installButton.disabled = true;
-      installButton.textContent = "กำลังเปิดดาวน์โหลด APES Android…";
-      window.location.assign(androidApkUrl);
+      installButton.textContent = "กำลังเตรียมติดตั้ง APES…";
+      if (window.ApesNative && typeof window.ApesNative.installApk === "function") {
+        window.ApesNative.installApk(androidApkUrl);
+      } else {
+        window.location.assign(androidApkUrl);
+        window.setTimeout(showHelp, 1800);
+      }
       window.setTimeout(() => {
         installButton.disabled = false;
-        installButton.textContent = "ดาวน์โหลด APES Android";
+        installButton.textContent = "ติดตั้ง APES Android";
       }, 2500);
       return;
     }
