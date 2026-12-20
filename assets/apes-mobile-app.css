@@ -76,9 +76,38 @@
 
   body.apes-one-home #topFriendsButton,
   body.apes-one-home #topFollowersButton,
-  body.apes-one-home .coin-chip.silver,
   body.apes-one-home .icon-button.logout {
     display: none !important;
+  }
+
+  /* Show both coin balances in the compact mobile header. */
+  body.apes-one-home .coin-chip.silver,
+  body.apes-one-home .coin-chip.gold {
+    display: inline-flex !important;
+    flex: 0 0 auto;
+    min-width: 0;
+    width: auto;
+    max-width: 74px;
+    height: 36px;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 5px;
+    border-radius: 9px;
+  }
+
+  body.apes-one-home .coin-chip.silver small,
+  body.apes-one-home .coin-chip.gold small {
+    display: none;
+  }
+
+  body.apes-one-home .coin-chip.silver b,
+  body.apes-one-home .coin-chip.gold b {
+    max-width: 42px;
+    margin-left: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
   }
 
   body.apes-one-home .top-actions {
