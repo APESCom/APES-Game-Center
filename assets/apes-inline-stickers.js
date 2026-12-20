@@ -5,23 +5,13 @@
       base: "assets/apes-sticker-free-001/",
       parts: ["atlas-00.b64","atlas-01.b64","atlas-02.b64","atlas-03.b64","atlas-04.b64","atlas-05.b64","atlas-06.b64","atlas-06b.b64","atlas-07.b64"]
     },
-    "002": {
-      base: "assets/apes-sticker-free-002/",
-      parts: ["atlas-00.b64","atlas-01.b64","atlas-02.b64","atlas-03.b64","atlas-04.b64","atlas-05.b64","atlas-06.b64","atlas-07-00.b64","atlas-07-01.b64","atlas-07-02.b64","atlas-07-03.b64","atlas-07-04.b64","atlas-07-05.b64"]
-    }
   };
   const STICKERS_001 = [
     ["สุขสันต์วันเกิด",1,0],["สุดยอด",1,1],["เยี่ยมเลย",1,2],["ยินดีด้วยน๊าาา",1,3],
     ["น่าโมโห",2,0],["สู้สู้",2,1],["เป็นกำลังใจให้นะ",2,2],["สวัสดีปีใหม่",2,3],
     ["ขอบคุณจร้า",3,0],["เสียใจด้วยนะ",3,1],["ขอราคาด้วย",3,2],["เท่าไร",3,3],["น่าสน",4,0]
   ].map(([label,row,col],index)=>({value:"apes-free-001-"+String(index+1).padStart(2,"0"),label,row,col,kind:"official",packId:"001"}));
-  const STICKERS_002 = [
-    ["เยี่ยมเลย!",1,0],["ขอบคุณนะ",1,1],["555+",1,2],["รับทราบครับ!",1,3],
-    ["ฝันดีนะ",2,0],["เศร้าเลย",2,1],["โกรธแล้วนะ!",2,2],["สู้ๆ นะ!",2,3],
-    ["พักก่อนนะ",3,0],["จุ๊บๆ",3,1],["หืม?",3,2],["โอเคเลย",3,3],
-    ["ไปก่อนนะ!",4,0],["รอแป๊บนะ",4,1],["รักนะ",4,2],["เท่เลย!",4,3]
-  ].map(([label,row,col],index)=>({value:"apes-free-002-"+String(index+1).padStart(2,"0"),label,row,col,kind:"official",packId:"002"}));
-  const STICKERS = [...STICKERS_001,...STICKERS_002];
+  const STICKERS = STICKERS_001;
   const atlasPromises=new Map();
   const imageCache=new Map();
   const atlasObjectUrls=new Set();
@@ -51,19 +41,14 @@
     return atlasPromises.get(packId);
   }
   function stickerImage(item){
-    const packId=item.packId||String(item.value||"").match(/^apes-free-(001|002)-/)?.[1]||"001";
+    const packId=item.packId||"001";
     const cacheKey=String(item.value);
     if(!imageCache.has(cacheKey))imageCache.set(cacheKey,loadAtlas(packId).then(({image})=>{
-      const isDuckPack=packId==="002";
-      const outputWidth=isDuckPack?600:300,outputHeight=isDuckPack?520:260;
+      const outputWidth=300,outputHeight=260;
       const canvas=document.createElement("canvas");canvas.width=outputWidth;canvas.height=outputHeight;
       const ctx=canvas.getContext("2d",{alpha:true});
       if(!ctx)throw new Error("Canvas ไม่พร้อมใช้งาน");
       ctx.clearRect(0,0,canvas.width,canvas.height);
-      if(isDuckPack){
-        ctx.imageSmoothingEnabled=true;
-        ctx.imageSmoothingQuality="high";
-      }
       ctx.drawImage(image,item.col*225,(item.row-1)*195,225,195,0,0,outputWidth,outputHeight);
       return canvas.toDataURL("image/png");
     }));
