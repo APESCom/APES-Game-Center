@@ -1,0 +1,148 @@
+(() => {
+  "use strict";
+
+  const nav = document.getElementById("apesMobileAppNav");
+  const moreMenu = document.getElementById("apesMobileMoreMenu");
+  if (!nav || !moreMenu) return;
+
+  const byId = id => document.getElementById(id);
+  const closeMoreMenu = () => {
+    if (moreMenu.open) moreMenu.close();
+    nav.querySelector('[data-mobile-action="more"]')?.setAttribute("aria-expanded", "false");
+  };
+
+  function openMoreMenu() {
+    if (typeof moreMenu.showModal === "function") moreMenu.showModal();
+    else moreMenu.setAttribute("open", "");
+    nav.querySelector('[data-mobile-action="more"]')?.setAttribute("aria-expanded", "true");
+  }
+
+  function updateActiveNav() {
+    const activeTab = document.querySelector(".section-tab.active");
+    const currentView = activeTab?.dataset.view || "";
+    const selected = ["pages", "market"].includes(currentView) ? "more" : currentView;
+    nav.querySelectorAll("[data-mobile-view]").forEach(button => {
+      const active = button.dataset.mobileView === selected;
+      button.classList.toggle("is-active", active);
+      if (active) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
+    if (!activeTab && document.querySelector(".main-column.frame-active")) {
+      nav.querySelector('[data-mobile-action="more"]')?.classList.add("is-active");
+    }
+  }
+
+  function activateView(view) {
+    closeMoreMenu();
+
+    // Return from an in-page routed view before changing the home section.
+    const centralFrame = byId("centralFrame");
+    if (centralFrame && !centralFrame.hidden) byId("frameHomeButton")?.click();
+
+    const tab = document.querySelector('.section-tab[data-view="' + view + '"]');
+    if (!tab) return;
+    tab.click();
+    updateActiveNav();
+  }
+
+  function triggerExistingControl(id) {
+    closeMoreMenu();
+    const control = byId(id);
+    if (control) control.click();
+  }
+
+  nav.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button || !nav.contains(button)) return;
+
+    const view = button.dataset.mobileView;
+    const action = button.dataset.mobileAction;
+    if (view) {
+      activateView(view);
+      return;
+    }
+
+    if (action === "messenger") {
+      window.location.assign(new URL("messenger.html", window.location.href).href);
+    } else if (action === "more") {
+      openMoreMenu();
+    }
+  });
+
+  moreMenu.addEventListener("click", event => {
+    const closeButton = event.target.closest("[data-mobile-close]");
+    if (closeButton || event.target === moreMenu) {
+      closeMoreMenu();
+      return;
+    }
+
+    const viewButton = event.target.closest("[data-mobile-view]");
+    if (viewButton && moreMenu.contains(viewButton)) {
+      activateView(viewButton.dataset.mobileView);
+      return;
+    }
+
+    const actionButton = event.target.closest("[data-mobile-action]");
+    if (!actionButton || !moreMenu.contains(actionButton)) {
+      if (event.target.closest("a[href]")) closeMoreMenu();
+      return;
+    }
+
+    const actions = {
+      profile: "profileButton",
+      friends: "topFriendsButton",
+      followers: "topFollowersButton",
+      friendRequests: "profileFriendRequestsButton",
+      editName: "editDisplayNameButton",
+      changeAvatar: "changeAvatarButton",
+      contacts: "editProfileContactsButton",
+      security: "profileSecurityButton",
+      topup: "goldTopupButton",
+      logout: "logoutButton"
+    };
+    const targetId = actions[actionButton.dataset.mobileAction];
+    if (targetId) triggerExistingControl(targetId);
+  });
+
+  // Keep the new tab bar synchronized with the existing, single navigation
+  // implementation so we do not create a second page-router state machine.
+  document.querySelectorAll(".section-tab").forEach(tab => {
+    tab.addEventListener("click", () => window.setTimeout(updateActiveNav, 0));
+  });
+
+  const mainColumn = document.querySelector(".main-column");
+  if (mainColumn && "MutationObserver" in window) {
+    new MutationObserver(updateActiveNav).observe(mainColumn, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+  }
+
+  // Mirror the unread count from the existing Messenger badge.
+  const sourceBadge = byId("messengerUnreadBadge");
+  const mobileBadge = byId("apesMobileMessengerBadge");
+  if (sourceBadge && mobileBadge) {
+    const syncBadge = () => {
+      mobileBadge.textContent = sourceBadge.textContent;
+      mobileBadge.hidden = sourceBadge.hidden || !sourceBadge.textContent.trim();
+    };
+    syncBadge();
+    if ("MutationObserver" in window) {
+      new MutationObserver(syncBadge).observe(sourceBadge, {
+        attributes: true,
+        childList: true,
+        characterData: true,
+        subtree: true
+      });
+    }
+  }
+
+  // Keep the established APES search behavior, but expose it in the mobile app bar.
+  const globalSearch = byId("globalSearch");
+  if (globalSearch && window.matchMedia("(max-width: 760px)").matches) {
+    globalSearch.placeholder = "ค้นหา APES";
+    globalSearch.setAttribute("aria-label", "ค้นหา APES");
+  }
+
+  updateActiveNav();
+})();
