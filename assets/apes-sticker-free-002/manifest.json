@@ -1,0 +1,175 @@
+{
+  "pack_id": "apes-official-free-002",
+  "title": "APES Sticker Moments",
+  "description": "16 สติกเกอร์ใหม่จาก APES ONE สำหรับแชตและคอมเมนต์",
+  "visibility": "public",
+  "price": "free",
+  "count": 16,
+  "sticker_id_pattern": "apes-free-002-01 through apes-free-002-16",
+  "published_asset_parts": [
+    "assets/apes-sticker-free-002/atlas.avif"
+  ],
+  "published_asset_format": "AVIF RGBA atlas 900x780, transparent background, stored as one binary image. Browser crops each sticker into an individual transparent PNG 300x260.",
+  "items": [
+    {
+      "order": 1,
+      "id": "apes-free-002-01",
+      "name": "เยี่ยมเลย!",
+      "source_file": "01.png",
+      "width": 512,
+      "height": 384,
+      "format": "PNG",
+      "background": "transparent"
+    },
+    {
+      "order": 2,
+      "id": "apes-free-002-02",
+      "name": "ขอบคุณนะ",
+      "source_file": "02.png",
+      "width": 512,
+      "height": 384,
+      "format": "PNG",
+      "background": "transparent"
+    },
+    {
+      "order": 3,
+      "id": "apes-free-002-03",
+      "name": "555+",
+      "source_file": "03.png",
+      "width": 512,
+      "height": 384,
+      "format": "PNG",
+      "background": "transparent"
+    },
+    {
+      "order": 4,
+      "id": "apes-free-002-04",
+      "name": "รับทราบครับ!",
+      "source_file": "04.png",
+      "width": 512,
+      "height": 384,
+      "format": "PNG",
+      "background": "transparent"
+    },
+    {
+      "order": 5,
+      "id": "apes-free-002-05",
+      "name": "ฝันดีนะ",
+      "source_file": "05.png",
+      "width": 512,
+      "height": 384,
+      "format": "PNG",
+      "background": "transparent"
+    },
+    {
+      "order": 6,
+      "id": "apes-free-002-06",
+      "name": "เศร้าเลย",
+      "source_file": "06.png",
+      "width": 512,
+      "height": 384,
+      "format": "PNG",
+      "background": "transparent"
+    },
+    {
+      "order": 7,
+      "id": "apes-free-002-07",
+      "name": "โกรธแล้วนะ!",
+      "source_file": "07.png",
+      "width": 512,
+      "height": 384,
+      "format": "PNG",
+      "background": "transparent"
+    },
+    {
+      "order": 8,
+      "id": "apes-free-002-08",
+      "name": "สู้ๆ นะ!",
+      "source_file": "08.png",
+      "width": 512,
+      "height": 384,
+      "format": "PNG",
+      "background": "transparent"
+    },
+    {
+      "order": 9,
+      "id": "apes-free-002-09",
+      "name": "พักก่อนนะ",
+      "source_file": "09.png",
+      "width": 512,
+      "height": 384,
+      "format": "PNG",
+      "background": "transparent"
+    },
+    {
+      "order": 10,
+      "id": "apes-free-002-10",
+      "name": "จุ๊บๆ",
+      "source_file": "10.png",
+      "width": 512,
+      "height": 384,
+      "format": "PNG",
+      "background": "transparent"
+    },
+    {
+      "order": 11,
+      "id": "apes-free-002-11",
+      "name": "หืม?",
+      "source_file": "11.png",
+      "width": 512,
+      "height": 384,
+      "format": "PNG",
+      "background": "transparent"
+    },
+    {
+      "order": 12,
+      "id": "apes-free-002-12",
+      "name": "โอเคเลย",
+      "source_file": "12.png",
+      "width": 512,
+      "height": 384,
+      "format": "PNG",
+      "background": "transparent"
+    },
+    {
+      "order": 13,
+      "id": "apes-free-002-13",
+      "name": "ไปก่อนนะ!",
+      "source_file": "13.png",
+      "width": 512,
+      "height": 384,
+      "format": "PNG",
+      "background": "transparent"
+    },
+    {
+      "order": 14,
+      "id": "apes-free-002-14",
+      "name": "รอแป๊บนะ",
+      "source_file": "14.png",
+      "width": 512,
+      "height": 384,
+      "format": "PNG",
+      "background": "transparent"
+    },
+    {
+      "order": 15,
+      "id": "apes-free-002-15",
+      "name": "รักนะ",
+      "source_file": "15.png",
+      "width": 512,
+      "height": 384,
+      "format": "PNG",
+      "background": "transparent"
+    },
+    {
+      "order": 16,
+      "id": "apes-free-002-16",
+      "name": "เท่เลย!",
+      "source_file": "16.png",
+      "width": 512,
+      "height": 384,
+      "format": "PNG",
+      "background": "transparent"
+    }
+  ]
+}

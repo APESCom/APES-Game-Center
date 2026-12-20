@@ -5,13 +5,24 @@
       base: "assets/apes-sticker-free-001/",
       parts: ["atlas-00.b64","atlas-01.b64","atlas-02.b64","atlas-03.b64","atlas-04.b64","atlas-05.b64","atlas-06.b64","atlas-06b.b64","atlas-07.b64"]
     },
+    "002": {
+      base: "assets/apes-sticker-free-002/",
+      parts: ["atlas.avif"]
+    },
   };
   const STICKERS_001 = [
     ["สุขสันต์วันเกิด",1,0],["สุดยอด",1,1],["เยี่ยมเลย",1,2],["ยินดีด้วยน๊าาา",1,3],
     ["น่าโมโห",2,0],["สู้สู้",2,1],["เป็นกำลังใจให้นะ",2,2],["สวัสดีปีใหม่",2,3],
     ["ขอบคุณจร้า",3,0],["เสียใจด้วยนะ",3,1],["ขอราคาด้วย",3,2],["เท่าไร",3,3],["น่าสน",4,0]
   ].map(([label,row,col],index)=>({value:"apes-free-001-"+String(index+1).padStart(2,"0"),label,row,col,kind:"official",packId:"001"}));
-  const STICKERS = STICKERS_001;
+
+  const STICKERS_002 = [
+    ["เยี่ยมเลย!",1,0],["ขอบคุณนะ",1,1],["555+",1,2],["รับทราบครับ!",1,3],
+    ["ฝันดีนะ",2,0],["เศร้าเลย",2,1],["โกรธแล้วนะ!",2,2],["สู้ๆ นะ!",2,3],
+    ["พักก่อนนะ",3,0],["จุ๊บๆ",3,1],["หืม?",3,2],["โอเคเลย",3,3],
+    ["ไปก่อนนะ!",4,0],["รอแป๊บนะ",4,1],["รักนะ",4,2],["เท่เลย!",4,3]
+  ].map(([label,row,col],index)=>({value:"apes-free-002-"+String(index+1).padStart(2,"0"),label,row,col,kind:"official",packId:"002"}));
+  const STICKERS = [...STICKERS_001,...STICKERS_002];
   const atlasPromises=new Map();
   const imageCache=new Map();
   const atlasObjectUrls=new Set();
@@ -23,11 +34,17 @@
       const promise=Promise.all(pack.parts.map(async name=>{
         const response=await fetch(pack.base+name,{cache:"force-cache"});
         if(!response.ok)throw new Error("โหลดสติกเกอร์ APES ไม่สำเร็จ: "+name);
-        return (await response.text()).trim();
+        return name.endsWith(".avif") ? await response.blob() : (await response.text()).trim();
       })).then(parts=>{
-        const binary=atob(parts.join("")),bytes=new Uint8Array(binary.length);
-        for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-        const url=URL.createObjectURL(new Blob([bytes],{type:"image/avif"}));
+        let atlasBlob;
+        if(parts.length===1 && parts[0] instanceof Blob){
+          atlasBlob=parts[0];
+        }else{
+          const binary=atob(parts.join("")),bytes=new Uint8Array(binary.length);
+          for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+          atlasBlob=new Blob([bytes],{type:"image/avif"});
+        }
+        const url=URL.createObjectURL(atlasBlob);
         atlasObjectUrls.add(url);
         const image=new Image();
         return new Promise((resolve,reject)=>{
