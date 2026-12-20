@@ -77,14 +77,25 @@
 
   async function init() {
     const menu = document.getElementById("apesHiddenRealmMenu");
-    if (menu && !document.body.dataset.apesAgeGate) {
+    const mobileMenu = document.getElementById("apesMobileHiddenRealmMenu");
+    if ((menu || mobileMenu) && !document.body.dataset.apesAgeGate) {
+      if (menu) menu.hidden = true;
+      if (mobileMenu) mobileMenu.hidden = true;
       menu.hidden = true;
       try {
         const result = await check();
-        menu.hidden = !result.age_eligible;
-        menu.title = result.pass_granted
-          ? "เข้าแดนลับแล"
-          : "อายุผ่านเกณฑ์แล้ว — ต้องขอบัตรผ่านจากแอดมิน";
+        if (menu) {
+          menu.hidden = !result.age_eligible;
+          menu.title = result.pass_granted
+            ? "เข้าแดนลับแล"
+            : "อายุผ่านเกณฑ์แล้ว — ต้องขอบัตรผ่านจากแอดมิน";
+        }
+        if (mobileMenu) {
+          mobileMenu.hidden = !result.age_eligible;
+          mobileMenu.setAttribute("aria-label", result.pass_granted
+            ? "เข้าแดนลับแล"
+            : "แดนลับแล — ดูเงื่อนไขและขอบัตรผ่าน");
+        }
       } catch (error) {
         console.error("APES age scan:", error);
         menu.hidden = true;
