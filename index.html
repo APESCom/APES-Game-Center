@@ -334,6 +334,58 @@
     <div class="right-footer">เกี่ยวกับ · กติกาชุมชน · ความเป็นส่วนตัว<br>APES © 2026</div>
   </aside>
 </div>
+<nav class="apes-mobile-app-nav" id="apesMobileAppNav" aria-label="เมนูหลัก APES">
+  <button type="button" class="is-active" data-mobile-view="feed" aria-current="page">
+    <span class="apes-mobile-nav-icon" aria-hidden="true">⌂</span><b>หน้าหลัก</b>
+  </button>
+  <button type="button" data-mobile-action="messenger" aria-label="เปิด APES Messenger">
+    <span class="apes-mobile-nav-icon" aria-hidden="true">✉</span><b>แชต</b>
+    <span class="apes-mobile-nav-badge" id="apesMobileMessengerBadge" hidden></span>
+  </button>
+  <button type="button" data-mobile-view="groups">
+    <span class="apes-mobile-nav-icon" aria-hidden="true">♧</span><b>กลุ่ม</b>
+  </button>
+  <button type="button" data-mobile-view="games">
+    <span class="apes-mobile-nav-icon" aria-hidden="true">🎮</span><b>เกม</b>
+  </button>
+  <button type="button" data-mobile-action="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="apesMobileMoreMenu">
+    <span class="apes-mobile-nav-icon" aria-hidden="true">☰</span><b>เพิ่มเติม</b>
+  </button>
+</nav>
+
+<dialog class="apes-mobile-more-dialog" id="apesMobileMoreMenu" aria-labelledby="apesMobileMoreTitle">
+  <header class="apes-mobile-more-header">
+    <div><span>APES ONE</span><h2 id="apesMobileMoreTitle">เพิ่มเติม</h2></div>
+    <button type="button" data-mobile-close aria-label="ปิดเมนู">×</button>
+  </header>
+  <section class="apes-mobile-more-section" aria-label="บัญชีของฉัน">
+    <h3>บัญชีของฉัน</h3>
+    <div class="apes-mobile-more-grid">
+      <button type="button" data-mobile-action="profile"><span>👤</span>โปรไฟล์ของฉัน</button>
+      <button type="button" data-mobile-action="friends"><span>👥</span>รายชื่อเพื่อน</button>
+      <button type="button" data-mobile-action="friendRequests"><span>🤝</span>คำขอเป็นเพื่อน</button>
+      <button type="button" data-mobile-action="followers"><span>♡</span>ผู้ติดตาม</button>
+      <button type="button" data-mobile-action="editName"><span>✏️</span>แก้ไขชื่อ</button>
+      <button type="button" data-mobile-action="changeAvatar"><span>🖼️</span>เปลี่ยนรูปโปรไฟล์</button>
+      <button type="button" data-mobile-action="contacts"><span>☎</span>ข้อมูลติดต่อ</button>
+      <button type="button" data-mobile-action="security"><span>🔐</span>ความปลอดภัย</button>
+      <button type="button" data-mobile-action="topup"><span>✦</span>เติม Gold</button>
+      <button type="button" data-mobile-action="logout"><span>↪</span>ออกจากระบบ</button>
+    </div>
+  </section>
+  <section class="apes-mobile-more-section" aria-label="สำรวจ APES">
+    <h3>สำรวจ APES</h3>
+    <div class="apes-mobile-more-grid">
+      <button type="button" data-mobile-view="pages"><span>▣</span>เพจ</button>
+      <button type="button" data-mobile-view="market"><span>✦</span>ตลาด</button>
+      <a href="sticker-shop.html"><span>✿</span>ร้านสติกเกอร์</a>
+      <a href="games.html"><span>🎮</span>Game Center</a>
+      <a href="apes-battle-arena-lobby.html"><span>⚔</span>Battle Arena</a>
+      <a href="block-blast.html"><span>🧩</span>Block Blast</a>
+    </div>
+  </section>
+</dialog>
+
 <div class="neo-floating-layer" id="neoCharacterDisplay" hidden aria-label="นีโออยู่บนหน้า APES">
   <button type="button" class="neo-floating-close" id="neoCloseButton" aria-label="ปิดนีโอ">×</button>
   <section class="neo-chat-panel" id="neoChatPanel" hidden aria-label="สนทนากับ NEO">
@@ -386,5 +438,6 @@
 <script src="assets/apes-seasonal-theme.js?v=14"></script>
 <script src="assets/apes-pwa.js?v=6"></script>
 <script src="assets/apes-gold-topup-modal.js?v=1"></script>
+<script src="assets/apes-mobile-app.js?v=1"></script>
 </body>
 </html>
