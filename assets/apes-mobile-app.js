@@ -7,14 +7,20 @@
 
   const byId = id => document.getElementById(id);
   const closeMoreMenu = () => {
-    if (moreMenu.open) moreMenu.close();
+    if (moreMenu.open) {
+      if (typeof moreMenu.close === "function") moreMenu.close();
+      else moreMenu.removeAttribute("open");
+    }
     nav.querySelector('[data-mobile-action="more"]')?.setAttribute("aria-expanded", "false");
+    updateActiveNav();
   };
 
   function openMoreMenu() {
     if (typeof moreMenu.showModal === "function") moreMenu.showModal();
     else moreMenu.setAttribute("open", "");
-    nav.querySelector('[data-mobile-action="more"]')?.setAttribute("aria-expanded", "true");
+    const moreButton = nav.querySelector('[data-mobile-action="more"]');
+    moreButton?.setAttribute("aria-expanded", "true");
+    moreButton?.classList.add("is-active");
   }
 
   function updateActiveNav() {
