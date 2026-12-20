@@ -9,6 +9,8 @@
   if (!card || !installButton) return;
 
   let deferredPrompt = null;
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const androidApkUrl = "https://github.com/APESCom/APES-Game-Center/releases/download/android-latest/APES-ONE-Android.apk";
   const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const isStandalone = () =>
@@ -30,7 +32,7 @@
     else helpDialog.setAttribute("open", "");
   }
 
-  if (isStandalone()) hideCard(); else showCard();
+  if (isAndroid) {\n    installButton.textContent = "ดาวน์โหลด APES Android";\n    showCard();\n  } else if (isStandalone()) hideCard(); else showCard();
 
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
@@ -40,6 +42,16 @@
   });
 
   installButton.addEventListener("click", async () => {
+    if (isAndroid) {
+      installButton.disabled = true;
+      installButton.textContent = "กำลังเปิดดาวน์โหลด APES Android…";
+      window.location.assign(androidApkUrl);
+      window.setTimeout(() => {
+        installButton.disabled = false;
+        installButton.textContent = "ดาวน์โหลด APES Android";
+      }, 2500);
+      return;
+    }
     installButton.disabled = true;
     try {
       if (deferredPrompt) {
