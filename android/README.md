@@ -1,52 +1,62 @@
-# APES Android Native Incoming Calls
+# APES ONE Android app
 
-Native Android host for APES Messenger using Firebase Cloud Messaging (FCM) and the APES ringtone in a dedicated Android notification channel.
+## Distribution and security
 
-## Integration
+The Android installer is distributed directly from the official APES website and the linked GitHub Release. The release workflow is designed to publish **release-signed APKs only**. It deliberately fails closed if the persistent signing-key secrets are missing; it must never silently fall back to a debug key.
 
-- Firebase app configuration: `android/app/google-services.json`, package `com.apesone.mobile`, Firebase project `apes-one`.
-- Android obtains and locally stores its FCM installation token.
-- The WebView exposes the token to the APES website through the `ApesNative` JavaScript bridge.
-- After sign-in, `assets/apes-call-push.js` registers the token through the authenticated `apes-call-push` Edge Function.
-- The private `apes_fcm_tokens` table is defined by migration `20261219131729_apes_android_fcm_tokens.sql`; RLS is enabled and client roles have no table privileges.
-- The Edge Function signs a short-lived OAuth assertion with the Firebase service-account private key and sends high-priority, data-only FCM messages. Existing Web Push delivery remains available for browser/PWA installs.
-- Native Accept / Reject notification actions open the corresponding Messenger call and pass the action into the existing call-session lifecycle.
-- The Firebase service-account JSON is never stored in this repository. Keep `FCM_SERVICE_ACCOUNT_JSON` in Supabase Secrets only.
+Public verification instructions: https://apesone.com/android-security.html
 
-## Supabase production status
+### One-time release signing setup (ART / account owner)
 
-- Migration `20261219131729_apes_android_fcm_tokens` has been applied to Supabase production.
-- `apes-call-push` Edge Function version 16 has been deployed with JWT verification enabled.
-- Table RLS was checked: `anon` and `authenticated` have no direct table access; server-side `service_role` access is allowed.
-- The secret value cannot be read back through the management API. Confirm it is configured in Supabase Dashboard → Edge Functions → Secrets, using the exact name `FCM_SERVICE_ACCOUNT_JSON`. Never paste its value into GitHub, browser code, logs, or chat.
+1. Create a long-lived production keystore on a trusted, encrypted computer. Keep at least two offline backups in separate secure locations. Never commit the keystore, passwords, or private key to this repository, chat, issue, or build log.
+
+   Example (run locally with JDK 17; choose a strong unique password and keep it safe):
+   ```bash
+   keytool -genkeypair -v -keystore apes-release.jks -alias apes-release -keyalg RSA -keysize 4096 -validity 10000
+   ```
+
+2. Record the SHA-256 certificate fingerprint:
+   ```bash
+   keytool -list -v -keystore apes-release.jks -alias apes-release
+   ```
+   This signing identity must remain unchanged for every future APK update. Losing it means existing installations cannot receive normal in-place updates.
+
+3. In GitHub repository Settings → Secrets and variables → Actions, add these **repository Actions secrets**:
+   - `APES_ANDROID_KEYSTORE_BASE64`: Base64-encoded bytes of `apes-release.jks` (PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes(".\\apes-release.jks"))`; copy the output directly into the secret field).
+   - `APES_ANDROID_KEYSTORE_PASSWORD`: keystore password.
+   - `APES_ANDROID_KEY_ALIAS`: `apes-release` (or the alias chosen during key generation).
+   - `APES_ANDROID_KEY_PASSWORD`: private-key password.
+
+4. Do not upload the keystore as a repository file or GitHub Release asset. Restrict repository administration and Actions-secret access to trusted maintainers.
+
+5. Before public distribution, use the same production key to register package `com.apesone.mobile` in Android Developer Console and complete the required developer identity verification. Follow Google's current official process. The APK signing key and Android developer identity registration are related but separate controls.
+
+6. Only after secrets are configured, trigger the `Publish APES Android installer` workflow from the main branch. It builds `assembleRelease`, verifies the APK signature, and publishes the APK, file SHA-256, signer certificate SHA-256, and a verification summary. It does not publish a debug APK.
+
+### Important release rules
+
+- Never generate a new signing key for a routine update.
+- Never ask users to disable Play Protect or bypass Android security warnings.
+- If the signing key is lost or compromised, stop releases and follow a deliberate key-rotation/recovery plan; do not overwrite the existing signing identity casually.
+- A matching file hash proves file integrity relative to the published checksum. A matching signer fingerprint proves continuity of the signing certificate. Neither alone guarantees that software is vulnerability-free.
+- Android developer verification confirms developer identity and package ownership; it is not a malware review or a guarantee of safety.
 
 ## Build
 
-A GitHub Actions workflow builds the debug APK using JDK 17 and Gradle 8.9 whenever Android source changes are pushed to this branch, and on pull requests. It also supports manual `workflow_dispatch`.
+CI uses JDK 17 and Gradle 8.9. The Android release build requires the four signing secrets above. For local development, use:
 
-The workflow verifies that `google-services.json` belongs to Firebase project `apes-one` and package `com.apesone.mobile`, builds `assembleDebug`, and uploads `app-debug.apk` as the artifact `apes-android-debug-apk` for 14 days.
-
-For a local build, use JDK 17, Android SDK 35, and Gradle 8.9:
 ```bash
 gradle -p android assembleDebug
 ```
+
 The APES MP3 is stored as base64 text and materialized into `res/raw/apes_messenger_ringtone.mp3` by a Gradle task before Android resource processing.
 
 ## Android behavior and limitations
 
-- Android 8+ uses notification channel `apes_incoming_calls_v2` (a fresh channel ID ensures the APES ringtone is configured on upgrades). Android does not allow an existing channel's sound to be changed programmatically after creation; a new channel ID or app reinstall may be needed if an earlier channel configuration was cached.
-- Android 13+ requires notification permission. The native WebView requests microphone/camera runtime permissions only for the trusted APES HTTPS origin before granting WebRTC capture access.
-- Android 14+ may restrict full-screen intent access. High-priority notification and channel ringtone delivery can still work, but full-screen presentation depends on OS permission and device policy.
+- Package: `com.apesone.mobile`.
+- Android 8+ uses notification channel `apes_incoming_calls_v2`.
+- Android 13+ requires notification permission.
+- Android 14+ may restrict full-screen intent access. Full-screen presentation depends on OS permission and device policy.
 - Do Not Disturb, silent mode, channel settings, battery restrictions, network availability, and force-stop behavior vary by device manufacturer.
-- This WebView host does not yet provide native WebRTC audio routing or Android Telecom integration for an ongoing call. Call media still uses the existing APES web calling implementation.
-
-## Release gates
-
-- Confirm `FCM_SERVICE_ACCOUNT_JSON` is configured in Supabase Secrets without exposing its value.
-- Build debug APK successfully in CI.
-- Install on physical Android devices and confirm automatic FCM token registration after sign-in.
-- Test incoming calls from a second APES account/device: foreground, background, locked screen, app process swiped away, denied notification permission, DND, expired call, duplicate push, Accept, and Reject.
-- Confirm the APES melody plays from the native notification channel and the notification exposes call actions rather than media-player controls.
-- Build/sign a release APK or AAB only after debug build and physical-device tests pass and ART approves distribution.
-
-The native Android APK currently remains a debug/test build and is not a Play Store release. The production APES website now includes the FCM registration bridge; the website itself continues to run independently of this native APK.
+- Call media still uses the existing APES WebView/WebRTC implementation; this is not a full native Telecom replacement.
+- Physical-device testing is required before claiming incoming-call behavior works in every foreground/background/locked-screen state.
