@@ -145,7 +145,7 @@
             if (!purchase?.ok) {
               btn.textContent="ซื้อไม่สำเร็จ"; btn.disabled=false; return;
             }
-            alert("ซื้อสำเร็จ! ใช้ "+purchase.total_gold+" Gold\nชุดนี้อยู่ในคลังสติกเกอร์ของคุณแล้ว\nส่งใช้ได้ในแชทส่วนตัว แชทกลุ่ม และคอมเมนต์\nครีเอเตอร์ได้รับ "+purchase.creator_share_gold+" Gold (70%) · APES ได้รับ "+purchase.apes_share_gold+" Gold (30%)");
+            alert("ซื้อสำเร็จ! ใช้ "+purchase.total_gold+" Gold\nชุดนี้ถูกเพิ่มในคลังสติกเกอร์ของคุณแล้ว\nพร้อมใช้ในโพสต์ คอมเมนต์ และ Messenger ได้ทันที โดยไม่ต้องดาวน์โหลดไฟล์\nครีเอเตอร์ได้รับ "+purchase.creator_share_gold+" Gold (70%) · APES ได้รับ "+purchase.apes_share_gold+" Gold (30%)");
             await openPack(pack);
             await loadPacks();
           });
