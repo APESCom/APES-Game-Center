@@ -51,8 +51,8 @@
       if (window.ApesNative && typeof window.ApesNative.installApk === "function") {
         window.ApesNative.installApk(androidApkUrl);
       } else {
-        window.location.assign(androidApkUrl);
-        window.setTimeout(showHelp, 1800);
+        window.open(androidApkUrl, "_blank", "noopener");
+        window.setTimeout(showHelp, 900);
       }
       window.setTimeout(() => {
         installButton.disabled = false;
