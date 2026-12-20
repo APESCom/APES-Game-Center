@@ -6,6 +6,34 @@
   if (!nav || !moreMenu) return;
 
   const byId = id => document.getElementById(id);
+
+  // Move the existing profile card into the mobile account sheet instead of
+  // duplicating profile, contact, security, and member-search logic.
+  const profileMount = byId("apesMobileProfileMount");
+  const profileCard = document.querySelector(".left-rail .profile-card");
+  if (profileMount && profileCard && profileCard.parentElement) {
+    const originalRail = profileCard.parentElement;
+    const marker = document.createComment("APES profile card desktop position");
+    originalRail.insertBefore(marker, profileCard);
+    const mobileProfileQuery = window.matchMedia("(max-width: 760px)");
+    const placeProfileCard = mediaEvent => {
+      const isMobile = typeof mediaEvent?.matches === "boolean"
+        ? mediaEvent.matches
+        : mobileProfileQuery.matches;
+      if (isMobile && !profileMount.contains(profileCard)) {
+        profileMount.append(profileCard);
+      } else if (!isMobile && !originalRail.contains(profileCard) && marker.parentNode) {
+        marker.parentNode.insertBefore(profileCard, marker.nextSibling);
+      }
+    };
+    placeProfileCard();
+    if (typeof mobileProfileQuery.addEventListener === "function") {
+      mobileProfileQuery.addEventListener("change", placeProfileCard);
+    } else if (typeof mobileProfileQuery.addListener === "function") {
+      mobileProfileQuery.addListener(placeProfileCard);
+    }
+  }
+
   const closeMoreMenu = () => {
     if (moreMenu.open) {
       if (typeof moreMenu.close === "function") moreMenu.close();
@@ -88,26 +116,12 @@
       return;
     }
 
-    const actionButton = event.target.closest("[data-mobile-action]");
-    if (!actionButton || !moreMenu.contains(actionButton)) {
-      if (event.target.closest("a[href]")) closeMoreMenu();
+    const actionButton = event.target.closest('[data-mobile-action="logout"]');
+    if (actionButton && moreMenu.contains(actionButton)) {
+      triggerExistingControl("logoutButton");
       return;
     }
-
-    const actions = {
-      profile: "profileButton",
-      friends: "topFriendsButton",
-      followers: "topFollowersButton",
-      friendRequests: "profileFriendRequestsButton",
-      editName: "editDisplayNameButton",
-      changeAvatar: "changeAvatarButton",
-      contacts: "editProfileContactsButton",
-      security: "profileSecurityButton",
-      topup: "goldTopupButton",
-      logout: "logoutButton"
-    };
-    const targetId = actions[actionButton.dataset.mobileAction];
-    if (targetId) triggerExistingControl(targetId);
+    if (event.target.closest("a[href]")) closeMoreMenu();
   });
 
   // Keep the new tab bar synchronized with the existing, single navigation
