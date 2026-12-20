@@ -8,7 +8,7 @@
 <meta name="description" content="APES MESSENGER — พูดคุยกับเพื่อนในชุมชน APES">
 <title>APES MESSENGER</title>
 <link rel="icon" href="assets/apes-favicon.svg?v=1" type="image/svg+xml">
-<link rel="stylesheet" href="assets/apes-messenger.css?v=41">
+<link rel="stylesheet" href="assets/apes-messenger.css?v=42">
 <script>
 const messengerParams=new URLSearchParams(location.search);
 if(messengerParams.get("realm")==="hidden")document.documentElement.classList.add("realm-messenger");
@@ -25,7 +25,8 @@ html.realm-messenger .messenger-brand img{background:linear-gradient(145deg,#ffe
 </style>
 <link rel="stylesheet" href="assets/apes-insignia.css?v=8">
 <link rel="stylesheet" href="assets/apes-notifications.css?v=2">
-<link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=2">\n<link rel="stylesheet" href="assets/apes-messenger-facebook.css?v=8">
+<link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=2">
+<link rel="stylesheet" href="assets/apes-messenger-facebook.css?v=9">
 </head>
 <body class="messenger-page">
 <header class="messenger-topbar">
@@ -128,6 +129,14 @@ html.realm-messenger .messenger-brand img{background:linear-gradient(145deg,#ffe
 <script src="assets/apes-seasonal-theme.js?v=3"></script>
 <script>
 (() => {
+  // Messenger can be opened directly from its own home-screen icon. Register
+  // the shared APES worker here as well as on the main app entry point.
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register(new URL("./sw.js", document.baseURI), { scope: "./" })
+      .then(registration => registration.update().catch(() => {}))
+      .catch(error => console.warn("APES Messenger background support could not be registered:", error));
+  }
+
   let installPrompt = null;
   const button = document.getElementById("messengerInstallButton");
   if (!button) return;
