@@ -2,7 +2,6 @@
   "use strict";
   const card = document.getElementById("apesInstallCard");
   const installButton = document.getElementById("apesInstallButton");
-  const messengerInstallLink = document.getElementById("apesMessengerInstallLink");
   const helpDialog = document.getElementById("apesInstallHelp");
   const helpTitle = document.getElementById("apesInstallHelpTitle");
   const helpSteps = document.getElementById("apesInstallHelpSteps");
