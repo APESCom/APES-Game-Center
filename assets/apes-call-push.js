@@ -53,7 +53,10 @@
     if (location.protocol !== "https:" && location.hostname !== "localhost") {
       throw new Error("การแจ้งเตือนสายต้องเปิดผ่าน HTTPS");
     }
-    await navigator.serviceWorker.register(new URL("./sw.js", document.baseURI), { scope: "./" });
+    const chatApp = location.pathname.startsWith("/chat/");
+    const workerUrl = chatApp ? "/chat/sw.js" : "/sw.js";
+    const workerScope = chatApp ? "/chat/" : "/";
+    await navigator.serviceWorker.register(workerUrl, { scope: workerScope });
     return await navigator.serviceWorker.ready;
   }
 
