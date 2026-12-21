@@ -19,12 +19,12 @@
 .apes-install-text b{display:block;color:#e9fff0;font-size:14px}.apes-install-text p{margin:4px 0 0;color:#b4cbbb;font-size:12px;line-height:1.5}
 .apes-install-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 #apesInstallButton{border:0;border-radius:10px;padding:10px 14px;background:#8cffad;color:#052d17;font-weight:900;cursor:pointer}
-#apesInstallButton:disabled{opacity:.6;cursor:wait}.apes-messenger-install-link{display:inline-flex;align-items:center;justify-content:center;border:1px solid #8cffad;border-radius:10px;padding:10px 14px;background:transparent;color:#caffd8;font-weight:900;text-decoration:none;white-space:nowrap}.apes-messenger-install-link:hover{background:#173d29}
+#apesInstallButton:disabled{opacity:.6;cursor:wait}.apes-install-messenger-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;border:0;border-radius:10px;padding:10px 14px;background:#f7cc05;color:#302400;font-weight:900;text-decoration:none;text-align:center;cursor:pointer}
 #apesInstallHelp{width:min(92vw,440px);border:1px solid #4c9e68;border-radius:18px;padding:22px;background:#10251a;color:#f4fff7;box-shadow:0 24px 80px #0008}
 #apesInstallHelp::backdrop{background:#020805b8;backdrop-filter:blur(3px)}#apesInstallHelp h2{margin:0 0 12px;font-size:19px;color:#a9efc1}
 #apesInstallHelp ol{padding-left:22px;margin:0;line-height:1.75;color:#e1eee5}#apesInstallHelp li{padding:4px 0}
 #apesInstallHelpClose{margin-top:16px;padding:10px 16px;border:0;border-radius:9px;background:#8cffad;color:#052d17;font-weight:800}
-@media(max-width:560px){.apes-install-card{align-items:flex-start;flex-direction:column}.apes-install-actions{width:100%;flex-wrap:wrap}#apesInstallButton,.apes-messenger-install-link{flex:1}.apes-install-icon{width:42px;height:42px;flex-basis:42px}}
+@media(max-width:560px){.apes-install-card{align-items:flex-start;flex-direction:column}.apes-install-actions{width:100%;flex-wrap:wrap}.apes-install-actions>*{flex:1;min-width:0}#apesInstallButton,.apes-install-messenger-link{flex:1}.apes-install-icon{width:42px;height:42px;flex-basis:42px}}
 </style>
 <link rel="stylesheet" href="assets/apes-social.css?v=211">
 <link rel="stylesheet" href="assets/apes-insignia.css?v=18">
@@ -164,7 +164,7 @@
             </div>
             <div class="apes-install-actions">
               <button type="button" id="apesInstallButton">ติดตั้ง APES</button>
-              <a class="apes-messenger-install-link" href="messenger.html" aria-label="ไปติดตั้ง APES Messenger">ติดตั้ง APES Messenger</a>
+              <a class="apes-install-messenger-link" id="apesMessengerInstallLink" href="messenger.html" aria-label="ไปยังหน้าติดตั้ง APES Messenger">ติดตั้ง APES Messenger</a>
             </div>
           </aside>
         </div>
