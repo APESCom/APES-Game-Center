@@ -404,7 +404,7 @@ function renderMessages(){
 }
 function ensureMessagePopups(){
  if(!$("messageContextMenu")){
-  document.body.insertAdjacentHTML("beforeend",'<div id="messageContextMenu" class="message-context-menu" role="menu" hidden><button type="button" data-message-action="reply">↩ ตอบกลับ</button><button type="button" data-message-action="copy">▢ คัดลอก</button><button type="button" data-message-action="delete" class="danger" hidden>⌫ ลบ</button></div><div id="messageReactionPicker" class="message-reaction-picker" role="group" aria-label="เลือกความรู้สึก" hidden>'+["❤️","😂","😮","😢","😡","👍","🎉"].map(emoji=>'<button type="button" data-picker-reaction="'+emoji+'" aria-label="'+emoji+'">'+emoji+'</button>').join("")+'</div>');
+  document.body.insertAdjacentHTML("beforeend",'<div id="messageContextMenu" class="message-context-menu" role="menu" hidden><button type="button" data-message-action="reply">↩ ตอบกลับ</button><button type="button" data-message-action="copy">▢ คัดลอก</button><button type="button" data-message-action="edit" hidden>✏️ แก้ไข</button><button type="button" data-message-action="delete" class="danger" hidden>⌫ ลบ</button></div><div id="messageReactionPicker" class="message-reaction-picker" role="group" aria-label="เลือกความรู้สึก" hidden>'+["❤️","😂","😮","😢","😡","👍","🎉"].map(emoji=>'<button type="button" data-picker-reaction="'+emoji+'" aria-label="'+emoji+'">'+emoji+'</button>').join("")+'</div>');
  }
 }
 function placeMessagePopup(popup,anchor){
@@ -422,6 +422,8 @@ function openMessageContextMenu(messageId,anchor){
  const message=state.messages.find(item=>item.id===messageId);if(!message||message.deleted_at)return;
  ensureMessagePopups();closeMessagePopups();state.contextMessageId=messageId;
  $("messageContextMenu").querySelector('[data-message-action="delete"]').hidden=message.sender_id!==state.user.id;
+ const isPlainText=!parseAttachmentBody(message.body)&&!/^\[\[APES_STICKER:/.test(String(message.body||""));
+ $("messageContextMenu").querySelector('[data-message-action="edit"]').hidden=message.sender_id!==state.user.id||!isPlainText||!!message.deleted_at;
  placeMessagePopup($("messageContextMenu"),anchor);
 }
 function openMessageReactionPicker(messageId,anchor){
@@ -479,6 +481,17 @@ function initMessageInteractions(){
   const button=event.target.closest("[data-message-action]");if(!button||!state.contextMessageId)return;
   const id=state.contextMessageId,action=button.dataset.messageAction,message=state.messages.find(item=>item.id===id);
   closeMessagePopups();if(!message)return;
+  if(action==="edit"&&message.sender_id===state.user.id&&!message.deleted_at&&!parseAttachmentBody(message.body)&&!/^\[\[APES_STICKER:/.test(String(message.body||""))){
+   const next=window.prompt("แก้ไขข้อความแชท",String(message.body||""));
+   if(next===null)return;
+   const body=next.trim();
+   if(!body){toast("ข้อความแชทห้ามว่าง");return}
+   if(body.length>4000){toast("ข้อความแชทยาวเกิน 4,000 ตัวอักษร");return}
+   const {data,error}=await db.from("apes_messages").update({body}).eq("id",id).eq("sender_id",state.user.id).is("deleted_at",null).select("id").maybeSingle();
+   if(error){showError(error,"แก้ไขข้อความไม่สำเร็จ");return}
+   if(!data){toast("ไม่สามารถแก้ไขข้อความนี้ได้");return}
+   await loadMessages(state.selected.id);await loadConversations();toast("แก้ไขข้อความแล้ว");return;
+  }
   if(action==="reply"){setReply(id);return}
   if(action==="copy"){
    try{await navigator.clipboard.writeText(message.body);toast("คัดลอกข้อความแล้ว")}
