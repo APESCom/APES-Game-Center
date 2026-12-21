@@ -51,7 +51,7 @@ class MainActivity : Activity() {
    if (
     uri.scheme != "https" ||
     uri.host !in setOf("apesone.com", "www.apesone.com") ||
-    uri.path != "/messenger-install.html"
+    uri.path != "/messenger.html"
    ) return
 
    runOnUiThread {
