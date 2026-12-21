@@ -19,10 +19,10 @@
   ],
   "icons": [
     {
-      "src": "./assets/apes-messenger-app-icon.svg",
+      "src": "./assets/apes-messenger-app-icon.svg?v=3",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
