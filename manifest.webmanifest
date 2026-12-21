@@ -20,7 +20,7 @@
   ],
   "icons": [
     {
-      "src": "./assets/apes-app-icon.svg?v=3",
+      "src": "./assets/apes-app-icon.svg?v=4",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
