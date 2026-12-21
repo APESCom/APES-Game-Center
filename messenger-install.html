@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7CC05">
+  <meta name="description" content="ติดตั้ง APES CHAT สำหรับแชท โทร และรับสายกับเพื่อนใน APES">
+  <title>ติดตั้ง APES CHAT</title>
+  <link rel="manifest" href="messenger.webmanifest?v=3">
+  <link rel="icon" href="assets/apes-messenger-app-icon.svg?v=3" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apes-messenger-app-icon.svg?v=3">
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(ellipse at 50% -20%,#4d3818 0,transparent 55%),#11100d;color:#fff8e7}
+    main{width:min(100%,420px);padding:28px 22px 24px;text-align:center;border:1px solid rgba(247,204,5,.36);border-radius:24px;background:linear-gradient(155deg,#242016,#17150f 70%);box-shadow:0 24px 70px #0008}
+    .app-icon{display:block;width:112px;height:112px;object-fit:contain;margin:0 auto 16px;border-radius:25px;filter:drop-shadow(0 10px 18px #0007)}
+    h1{margin:0;color:#ffe18a;font-size:26px;line-height:1.2;font-weight:900}
+    .tagline{margin:10px 0 22px;color:#f6e8c3;font-size:14px;line-height:1.5}
+    button{width:100%;min-height:50px;border:0;border-radius:13px;background:linear-gradient(135deg,#ffe98a,#e5b92e);color:#38230b;font:900 16px/1.2 inherit;cursor:pointer;box-shadow:0 8px 22px #b27a2433}
+    button:disabled{opacity:.65;cursor:wait}
+    #installStatus{min-height:22px;margin:14px 0 0;color:#e6d5ab;font-size:12px;line-height:1.55}
+    #installHelp{display:none;margin:14px 0 0;padding:12px 13px;border:1px solid rgba(247,204,5,.3);border-radius:12px;background:#11100c;color:#f5e8c9;text-align:left;font-size:13px;line-height:1.65}
+    #installHelp.visible{display:block}
+    @media(max-width:360px){main{padding:24px 17px 20px}.app-icon{width:96px;height:96px}h1{font-size:23px}}
+  </style>
+</head>
+<body>
+  <main>
+    <img class="app-icon" src="assets/apes-messenger-app-icon.svg?v=3" alt="โลโก้ APES CHAT">
+    <h1>ติดตั้ง APES CHAT</h1>
+    <p class="tagline">แชท โทร และรับสายกับเพื่อนใน APES</p>
+    <button id="installMessengerButton" type="button">ติดตั้ง APES CHAT</button>
+    <p id="installStatus" role="status" aria-live="polite">กดปุ่มเพื่อติดตั้ง APES CHAT ลงบนหน้าจอมือถือ</p>
+    <div id="installHelp" aria-live="polite"></div>
+  </main>
+  <script>
+  (() => {
+    "use strict";
+    const button = document.getElementById("installMessengerButton");
+    const status = document.getElementById("installStatus");
+    const help = document.getElementById("installHelp");
+    let deferredPrompt = null;
+    let promptInProgress = false;
+
+    const isStandalone = () =>
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+
+    function showManualInstructions() {
+      help.classList.add("visible");
+      if (/Android/i.test(navigator.userAgent)) {
+        help.textContent = "ใน Chrome ให้แตะเมนู ⋮ มุมขวาบน แล้วเลือก “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก” จากนั้นยืนยันการติดตั้ง";
+        status.textContent = "เบราว์เซอร์ยังไม่แสดงหน้าต่างติดตั้งอัตโนมัติ";
+      } else if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        help.textContent = "เปิดหน้านี้ด้วย Safari แตะปุ่มแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม” จากนั้นแตะ “เพิ่ม”";
+        status.textContent = "ติดตั้ง APES CHAT ผ่านเมนูแชร์ของ Safari";
+      } else {
+        help.textContent = "เปิดเมนูของเบราว์เซอร์ แล้วเลือก “ติดตั้ง APES CHAT” หรือ “Install app”";
+        status.textContent = "เลือกติดตั้ง APES CHAT จากเมนูเบราว์เซอร์";
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      deferredPrompt = event;
+      status.textContent = "พร้อมติดตั้ง APES CHAT";
+      help.classList.remove("visible");
+    });
+
+    button.addEventListener("click", async () => {
+      if (promptInProgress) return;
+      const installEvent = deferredPrompt;
+      if (!installEvent) {
+        showManualInstructions();
+        return;
+      }
+
+      deferredPrompt = null;
+      promptInProgress = true;
+      button.disabled = true;
+      button.textContent = "กำลังเปิดหน้าติดตั้ง…";
+      try {
+        await installEvent.prompt();
+        const choice = await installEvent.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          status.textContent = "กำลังติดตั้ง APES CHAT";
+          help.classList.remove("visible");
+          button.textContent = "กำลังติดตั้ง…";
+        } else {
+          status.textContent = "ยังไม่ได้ติดตั้ง APES CHAT";
+          button.textContent = "ติดตั้ง APES CHAT";
+        }
+      } catch (error) {
+        console.warn("APES CHAT install prompt failed:", error);
+        button.textContent = "ติดตั้ง APES CHAT";
+        showManualInstructions();
+      } finally {
+        promptInProgress = false;
+        button.disabled = false;
+      }
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      button.disabled = true;
+      button.textContent = "ติดตั้งแล้ว";
+      status.textContent = "ติดตั้ง APES CHAT เรียบร้อยแล้ว เปิดจากไอค่อนบนหน้าจอได้เลย";
+      help.classList.remove("visible");
+    });
+
+    if (isStandalone()) {
+      status.textContent = "กำลังใช้งานแอป APES CHAT";
+      button.hidden = true;
+    }
+
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" })
+        .then(registration => registration.update().catch(() => {}))
+        .catch(error => {
+          console.warn("APES CHAT service worker registration failed:", error);
+          status.textContent = "เตรียมระบบติดตั้งไม่สำเร็จ กรุณารีเฟรชหน้าแล้วลองใหม่";
+        });
+    }
+  })();
+  </script>
+</body>
+</html>
