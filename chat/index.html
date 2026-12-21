@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base href="/">
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7CC05">
+<link rel="manifest" href="/chat/manifest.webmanifest?v=1">
+<link rel="apple-touch-icon" href="assets/apes-messenger-app-icon.svg?v=3">
+<meta name="description" content="APES MESSENGER — พูดคุยกับเพื่อนในชุมชน APES">
+<title>APES MESSENGER</title>
+<link rel="icon" href="assets/apes-messenger-app-icon.svg?v=3" type="image/svg+xml">
+<link rel="stylesheet" href="assets/apes-messenger.css?v=43">
+<script>
+const messengerParams=new URLSearchParams(location.search);
+if(messengerParams.get("realm")==="hidden")document.documentElement.classList.add("realm-messenger");
+if(messengerParams.get("dock")==="single")document.documentElement.classList.add("messenger-dock");
+</script>
+<style>
+html.realm-messenger{--m-bg:#100d08;--m-panel:#21190d;--m-panel2:#2b210f;--m-green:#e7bd62;--m-gold:#f7d889;--m-text:#fff8e8;--m-muted:#c2ad82;--m-line:rgba(226,190,111,.18)}
+html.realm-messenger body.messenger-page{background:radial-gradient(ellipse at 55% -15%,rgba(174,119,28,.24),transparent 42%),var(--m-bg)}
+html.realm-messenger .messenger-topbar{background:rgba(17,13,7,.96)}
+html.realm-messenger .messenger-layout{background:rgba(24,18,9,.96)}
+html.realm-messenger .messenger-back{display:inline-flex;background:#241a0b;border-color:rgba(226,190,111,.35);color:#f5d98e}
+.messenger-back{display:none}
+html.realm-messenger .messenger-brand img{padding:0;background:transparent;object-fit:contain}
+</style>
+<link rel="stylesheet" href="assets/apes-insignia.css?v=8">
+<link rel="stylesheet" href="assets/apes-notifications.css?v=2">
+<link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=2">
+<link rel="stylesheet" href="assets/apes-messenger-facebook.css?v=9">
+</head>
+<body class="messenger-page">
+<header class="messenger-topbar">
+  <div class="messenger-brand"><span class="messenger-brand-icon"><img src="assets/apes-messenger-app-icon.svg?v=2" alt=""></span> <span>APES<span>.</span></span></div>
+  <div class="messenger-top-title"><b>MESSENGER</b><small>คุยกับเพื่อนในชุมชน APES</small></div>
+  <a class="messenger-back" href="hidden-realm-world.html">↩ กลับแดนลับแล</a>
+  <div class="messenger-request-tools" aria-label="คำขอข้อความ">
+    <div class="messenger-request-tool">
+      <button type="button" class="messenger-request-toggle" id="incomingRequestToggle" aria-expanded="false" aria-controls="incomingRequestMenu">คำขอส่งข้อความ <b id="requestCount">0</b></button>
+      <div class="messenger-request-menu" id="incomingRequestMenu" hidden>
+        <div class="messenger-request-menu-title">คำขอส่งข้อความ</div>
+        <div id="messageRequestList" class="conversation-list request-list"><div class="messenger-loading">ไม่มีคำขอข้อความใหม่</div></div>
+      </div>
+    </div>
+    <div class="messenger-request-tool">
+      <button type="button" class="messenger-request-toggle" id="sentRequestToggle" aria-expanded="false" aria-controls="sentRequestMenu">คำขอที่ส่ง <b id="sentRequestCount">0</b></button>
+      <div class="messenger-request-menu" id="sentRequestMenu" hidden>
+        <div class="messenger-request-menu-title">คำขอที่ส่ง</div>
+        <div id="sentRequestList" class="conversation-list request-list"><div class="messenger-loading">ไม่มีคำขอที่รอตอบรับ</div></div>
+      </div>
+    </div>
+  </div>
+  <button class="messenger-install-button" id="messengerInstallButton" type="button" hidden>ติดตั้ง APES CHAT</button>
+  <button class="apes-notifications-button" id="apesNotificationsButton" type="button" title="การแจ้งเตือน" aria-label="การแจ้งเตือน" aria-expanded="false">🔔<span class="apes-notification-count" hidden>0</span></button>
+</header>
+<main class="messenger-layout">
+  <aside class="messenger-sidebar">
+    <div class="sidebar-heading"><div><span class="messenger-eyebrow">YOUR COMMUNITY</span><h1>ข้อความ</h1></div><span class="sidebar-live"><i></i> LIVE</span></div>
+    <div class="sidebar-actions">
+      <button type="button" id="newChatToggle" class="new-chat-button">＋ แชทใหม่</button>
+      <button type="button" id="newGroupToggle" class="new-group-button" title="สร้างกลุ่ม">＋ กลุ่ม</button>
+    </div>
+    <section class="new-chat-panel" id="newChatPanel" hidden>
+      <label for="friendSearch">ค้นหาเพื่อน</label>
+      <input id="friendSearch" type="search" maxlength="60" placeholder="พิมพ์ชื่อเพื่อน...">
+      <div id="friendSearchResults" class="friend-search-results"><p>ค้นหาจากรายชื่อเพื่อนของคุณ</p></div>
+    </section>
+    <section class="new-group-panel" id="newGroupPanel" hidden>
+      <label for="groupTitle">ชื่อกลุ่ม</label>
+      <input id="groupTitle" type="text" maxlength="80" placeholder="ตั้งชื่อกลุ่ม">
+      <label for="groupFriendSearch">เพิ่มเพื่อนเข้ากลุ่ม</label>
+      <input id="groupFriendSearch" type="search" maxlength="60" placeholder="ค้นหาเพื่อน...">
+      <div id="groupFriendResults" class="friend-search-results"></div>
+      <div id="groupSelectedFriends" class="group-selected"></div>
+      <button type="button" id="createGroupButton" class="create-group-button" disabled>สร้างกลุ่ม</button>
+    </section>
+    <nav class="messenger-list-tabs" role="tablist" aria-label="รายการใน Messenger">
+      <button type="button" class="messenger-list-tab" id="showFriendsTab" role="tab" aria-selected="false" aria-controls="friendPane">เพื่อน · โทรหา <span id="friendDirectoryCount">0</span></button>
+      <button type="button" class="messenger-list-tab active" id="showConversationsTab" role="tab" aria-selected="true" aria-controls="conversationPane">ข้อความ <span id="conversationCount">0</span></button>
+    </nav>
+    <section class="messenger-list-pane" id="conversationPane" role="tabpanel" aria-labelledby="showConversationsTab">
+      <label class="conversation-search"><span>⌕</span><input id="conversationSearch" type="search" placeholder="ค้นหาบทสนทนา..."></label>
+      <div class="conversation-list-heading">ข้อความล่าสุด</div>
+      <div id="conversationList" class="conversation-list" aria-live="polite"><div class="messenger-loading">กำลังโหลดบทสนทนา...</div></div>
+    </section>
+    <section class="messenger-list-pane" id="friendPane" role="tabpanel" aria-labelledby="showFriendsTab" hidden>
+      <label class="friend-directory-search"><span>⌕</span><input id="friendDirectorySearch" type="search" placeholder="ค้นหาชื่อเพื่อน..."></label>
+      <div class="conversation-list-heading">รายชื่อเพื่อนที่โทรหาได้</div>
+      <div id="friendDirectory" class="conversation-list friend-directory"><div class="messenger-loading">กำลังโหลดรายชื่อเพื่อน...</div></div>
+    </section>
+    <div class="messenger-sidebar-foot"><span class="secure-dot"></span> ข้อความส่วนตัวสำหรับสมาชิกในบทสนทนาเท่านั้น</div>
+  </aside>
+</main>
+<section class="messenger-chat" id="messengerChat">
+    <div class="chat-empty" id="chatEmpty"><div class="empty-orbit" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5 3.5 21v-5.2A8.5 8.5 0 1 1 7 18.5Z"/><path d="M8 10h8M8 13.5h5"/></svg></div><h2>ทุกบทสนทนาเริ่มต้นที่นี่</h2><p>เลือกเพื่อนจากรายการ หรือกด “แชทใหม่” เพื่อเริ่มพูดคุย</p><button type="button" id="emptyNewChat">＋ เริ่มแชทใหม่</button></div>
+    <div class="chat-active" id="chatActive" hidden>
+      <header class="chat-header">
+        <button type="button" class="mobile-back" id="mobileBack" aria-label="กลับรายการข้อความ">←</button>
+        <div class="chat-avatar" id="chatAvatar">A</div>
+        <div class="chat-heading"><b id="chatTitle">สมาชิก APES</b><small id="chatSubtitle">บทสนทนาส่วนตัว</small></div>
+        <div class="chat-call-actions"><button type="button" id="voiceCallButton" title="โทรด้วยเสียง" aria-label="โทรด้วยเสียง"><span class="call-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.74a16 16 0 0 0 6 6l1.28-1.28a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62a2 2 0 0 1 1.98 2.29Z"/></svg></span><span class="call-label">โทร</span></button><button type="button" id="videoCallButton" title="วิดีโอคอล" aria-label="วิดีโอคอล"><span class="call-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></svg></span><span class="call-label">วิดีโอ</span></button></div><span class="chat-secure-label">🔒 ส่วนตัว</span><button type="button" class="chat-window-close" id="closeChatWindow" aria-label="ปิดหน้าต่างแชท" title="ปิดแชท">×</button>
+      </header>
+      <div class="message-request-banner" id="messageRequestBanner" hidden></div>
+      <div class="message-request-actions" id="messageRequestActions" hidden>
+        <button type="button" id="acceptMessageRequest" class="accept-request-button">✓ ยอมรับคำขอ</button>
+        <button type="button" id="declineMessageRequest" class="decline-request-button">ปฏิเสธ</button>
+      </div>
+      <div class="chat-message-area">
+        <div class="chat-date-label"><span>เริ่มบทสนทนา</span></div>
+        <div id="messageList" class="message-list" aria-live="polite"><div class="messenger-loading">กำลังโหลดข้อความ...</div></div>
+      </div>
+      <div class="reply-preview" id="replyPreview" hidden><span id="replyPreviewText"></span><button type="button" id="cancelReply" aria-label="ยกเลิกการตอบกลับ">×</button></div>
+      <form class="message-composer" id="messageForm">
+        <div id="attachmentPreview" class="messenger-attachment-preview" hidden></div>
+        <input id="messageFileInput" type="file" hidden accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,application/pdf,text/plain,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip">
+        <textarea id="messageInput" rows="1" maxlength="4000" placeholder="พิมพ์ข้อความ..." aria-label="พิมพ์ข้อความ"></textarea>
+        <div class="composer-bottom"><span>แนบรูป วิดีโอ หรือเอกสาร · ไม่เกิน 25 MB</span><div class="composer-tool-actions"><button type="button" id="attachmentButton" class="composer-tool-button" aria-label="แนบไฟล์" title="แนบไฟล์">📎</button><button type="button" id="composerEmojiButton" class="composer-tool-button" aria-label="เลือกอีโมจิ" aria-expanded="false" title="อีโมจิ">😊</button><button type="button" id="composerStickerButton" class="composer-tool-button" aria-label="เลือกสติ๊กเกอร์" aria-expanded="false" title="สติ๊กเกอร์">▧</button><button type="submit" id="sendMessageButton">ส่ง <b>➤</b></button></div></div><section id="emojiPickerPanel" class="composer-picker" hidden aria-label="เลือกอีโมจิ"><div class="composer-picker-heading">เลือกอีโมจิ</div><div id="composerEmojiGrid" class="composer-emoji-grid"></div></section><section id="stickerPickerPanel" class="composer-picker" hidden aria-label="เลือกสติ๊กเกอร์"><div class="composer-picker-heading">สติ๊กเกอร์ของฉัน</div><div id="composerStickerGrid" class="composer-sticker-grid"></div></section>
+      </form>
+    </div>
+</section>
+<section id="apesCallDialog" class="apes-call-dialog" hidden aria-label="หน้าต่างการโทร"><div class="apes-call-card"><header><div><b id="apesCallTitle">กำลังโทร</b><small id="apesCallStatus">กำลังเชื่อมต่อ...</small></div><button type="button" id="apesCallClose" aria-label="ปิดหน้าต่าง" title="ปิดหน้าต่าง">×</button></header><div class="apes-call-video-stage"><video id="apesRemoteVideo" autoplay playsinline></video><video id="apesLocalVideo" autoplay muted playsinline></video><div id="apesCallAvatar" class="apes-call-avatar">APES</div></div><div class="apes-call-actions"><button type="button" id="apesCallAccept" aria-label="รับสาย" title="รับสาย" hidden><span class="apes-call-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.74a16 16 0 0 0 6 6l1.28-1.28a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62a2 2 0 0 1 1.98 2.29Z"/></svg></span><span class="apes-call-button-label">รับสาย</span></button><button type="button" id="apesCallSound" hidden>เปิดเสียงเมโลดี APES</button><button type="button" id="apesCallMute" aria-label="ปิดไมค์" title="ปิดไมค์" aria-pressed="false"><span class="apes-call-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3M8 22h8"/></svg></span><span class="apes-call-button-label">ปิดไมค์</span></button><button type="button" id="apesCallCamera" aria-label="ปิดกล้อง" title="ปิดกล้อง" aria-pressed="false"><span class="apes-call-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span><span class="apes-call-button-label">ปิดกล้อง</span></button><button type="button" id="apesCallHangup" class="hangup" aria-label="วางสาย" title="วางสาย"><span class="apes-call-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.74a16 16 0 0 0 6 6l1.28-1.28a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62a2 2 0 0 1 1.98 2.29Z"/></svg></span><span class="apes-call-button-label">วางสาย</span></button><button type="button" id="apesCallDecline" class="hangup" aria-label="ปฏิเสธสาย" title="ปฏิเสธสาย" hidden><span class="apes-call-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.74a16 16 0 0 0 6 6l1.28-1.28a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62a2 2 0 0 1 1.98 2.29Z"/></svg></span><span class="apes-call-button-label">ปฏิเสธ</span></button></div></div></section><div id="messengerToast" class="messenger-toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/apes-insignia.js?v=10"></script>
+<script src="assets/apes-crown-wardrobe.js?v=11"></script>
+<script src="assets/apes-youtube-preview.js?v=1"></script>
+<script src="assets/apes-inline-stickers.js?v=9"></script>
+<script src="assets/apes-messenger.js?v=57"></script>
+<script src="assets/apes-call-push.js?v=12"></script>
+<script src="assets/apes-notifications.js?v=5"></script>
+<script src="assets/apes-seasonal-theme.js?v=3"></script>
+<script>
+(() => {
+  // APES CHAT owns a dedicated service worker and isolated /chat/ scope.
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("/chat/sw.js", { scope: "/chat/" })
+      .then(registration => registration.update().catch(() => {}))
+      .catch(error => console.warn("APES Messenger background support could not be registered:", error));
+  }
+
+  let installPrompt = null;
+  const button = document.getElementById("messengerInstallButton");
+  if (!button) return;
+  const params = new URLSearchParams(location.search);
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const isInstalledMessenger = isStandalone && params.get("source") === "installed-messenger";
+  if (isInstalledMessenger) return;
+
+  // Do not hide this control merely because the page is inside another app shell.
+  // The APES ONE Android APK opens this URL in Chrome through its native bridge.
+  button.hidden = false;
+
+  function showInstallHelp() {
+    if (/Android/i.test(navigator.userAgent)) {
+      window.alert("ติดตั้ง APES CHAT ผ่าน Google Chrome: แตะเมนู ⋮ แล้วเลือก “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก” จากนั้นยืนยันการติดตั้ง");
+    } else if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      window.alert("ติดตั้ง APES CHAT: เปิดหน้านี้ใน Safari แตะปุ่มแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”");
+    } else {
+      window.alert("เปิดเมนูของเบราว์เซอร์ แล้วเลือก “ติดตั้ง APES CHAT” หรือ “Install app”");
+    }
+  }
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    button.hidden = false;
+  });
+  button.addEventListener("click", async () => {
+    const promptEvent = installPrompt;
+    if (!promptEvent) {
+      showInstallHelp();
+      return;
+    }
+    installPrompt = null;
+    button.disabled = true;
+    button.textContent = "กำลังติดตั้ง…";
+    try {
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice?.outcome === "accepted") {
+        button.hidden = true;
+      } else {
+        button.textContent = "ติดตั้ง APES CHAT";
+      }
+    } catch (error) {
+      console.warn("APES CHAT install prompt failed:", error);
+      button.textContent = "ติดตั้ง APES CHAT";
+      showInstallHelp();
+    } finally {
+      button.disabled = false;
+    }
+  });
+  window.addEventListener("appinstalled", () => {
+    installPrompt = null;
+    button.hidden = true;
+  });
+})();
+</script>
+</body>
+</html>
