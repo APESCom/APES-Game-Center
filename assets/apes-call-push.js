@@ -53,8 +53,39 @@
     if (location.protocol !== "https:" && location.hostname !== "localhost") {
       throw new Error("การแจ้งเตือนสายต้องเปิดผ่าน HTTPS");
     }
-    await navigator.serviceWorker.register(new URL("./sw.js", document.baseURI), { scope: "./" });
-    return await navigator.serviceWorker.ready;
+    const chatApp = location.pathname.startsWith("/chat/");
+    const workerUrl = chatApp ? "/chat/sw.js" : "/sw.js";
+    const workerScope = chatApp ? "/chat/" : "/";
+    const expectedScope = new URL(workerScope, location.origin).href;
+    const registration = await navigator.serviceWorker.register(workerUrl, { scope: workerScope });
+
+    // Use the registration we explicitly selected. navigator.serviceWorker.ready can
+    // resolve to a different controlling registration when APES ONE and APES CHAT
+    // share the same origin; returning that registration can attach CHAT push to ONE.
+    if (registration.scope !== expectedScope) {
+      throw new Error("ลงทะเบียนระบบแจ้งเตือน APES ไม่ตรงกับแอปที่เปิดอยู่");
+    }
+    if (!registration.active) {
+      const worker = registration.installing || registration.waiting;
+      if (!worker) throw new Error("Service Worker ของ APES ยังไม่พร้อมใช้งาน");
+      await new Promise((resolve, reject) => {
+        const onStateChange = () => {
+          if (worker.state === "activated") {
+            worker.removeEventListener("statechange", onStateChange);
+            resolve();
+          } else if (worker.state === "redundant") {
+            worker.removeEventListener("statechange", onStateChange);
+            reject(new Error("Service Worker ของ APES เปิดใช้งานไม่สำเร็จ"));
+          }
+        };
+        worker.addEventListener("statechange", onStateChange);
+        onStateChange();
+      });
+    }
+    if (!registration.active) {
+      throw new Error("Service Worker ของ APES ยังไม่พร้อมรับการแจ้งเตือน");
+    }
+    return registration;
   }
 
   function decodeKey(value) {

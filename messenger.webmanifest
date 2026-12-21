@@ -1,10 +1,10 @@
 {
-  "id": "./messenger-app",
+  "id": "/messenger-app",
   "name": "APES Messenger",
   "short_name": "APES Chat",
   "description": "แชตและโทรหาเพื่อนในชุมชน APES ได้โดยตรง",
-  "start_url": "./messenger.html?source=installed-messenger",
-  "scope": "./",
+  "start_url": "/chat/index.html?source=installed-messenger",
+  "scope": "/chat/",
   "display": "standalone",
   "display_override": [
     "standalone",
@@ -19,7 +19,7 @@
   ],
   "icons": [
     {
-      "src": "./assets/apes-messenger-app-icon.svg?v=3",
+      "src": "/assets/apes-messenger-app-icon.svg?v=5",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
