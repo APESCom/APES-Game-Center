@@ -93,7 +93,7 @@
 
     event.preventDefault();
     if (typeof bridge.openExternalBrowser !== "function") {
-      window.alert("กรุณาอัปเดต APES ONE Android เป็นเวอร์ชัน 1.0.5 ก่อนติดตั้ง APES CHAT");
+      window.alert("กรุณาใช้ APES ONE Android เวอร์ชัน 1.0.5 ขึ้นไปก่อนติดตั้ง APES CHAT");
       return;
     }
 
