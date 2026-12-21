@@ -17,8 +17,8 @@
   const isStandalone = () =>
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
-  const hideCard = () => { card.hidden = true; };
-  const showCard = () => { if (!isStandalone() && !isNativeApes) card.hidden = false; };
+  const hideApesInstall = () => { installButton.hidden = true; };
+  const showCard = () => { card.hidden = false; };
 
   function showHelp() {
     if (!helpDialog || !helpTitle || !helpSteps) return;
@@ -33,14 +33,14 @@
     else helpDialog.setAttribute("open", "");
   }
 
+  // Keep the shared install card available so members can install Messenger
+  // even when the main APES app is already installed.
   if (isNativeApes || isStandalone()) {
-    hideCard();
+    hideApesInstall();
   } else if (isAndroid) {
     installButton.textContent = "ติดตั้ง APES Android";
-    showCard();
-  } else {
-    showCard();
   }
+  showCard();
 
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
@@ -71,7 +71,7 @@
         deferredPrompt.prompt();
         const choice = await deferredPrompt.userChoice;
         deferredPrompt = null;
-        if (choice && choice.outcome === "accepted") hideCard();
+        if (choice && choice.outcome === "accepted") hideApesInstall();
         else installButton.textContent = "ลองติดตั้งอีกครั้ง";
       } else {
         showHelp();
@@ -84,7 +84,7 @@
 
   closeHelp?.addEventListener("click", () => helpDialog.close());
   helpDialog?.addEventListener("click", event => { if (event.target === helpDialog) helpDialog.close(); });
-  window.addEventListener("appinstalled", () => { hideCard(); deferredPrompt = null; });
+  window.addEventListener("appinstalled", () => { hideApesInstall(); deferredPrompt = null; });
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", () => {
