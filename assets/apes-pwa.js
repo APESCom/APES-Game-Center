@@ -82,6 +82,30 @@
     } finally { installButton.disabled = false; }
   });
 
+  const messengerInstallLink = document.getElementById("apesMessengerInstallLink");
+  messengerInstallLink?.addEventListener("click", event => {
+    const bridge = window.ApesNative;
+    if (!bridge) return;
+
+    event.preventDefault();
+    if (typeof bridge.openExternalBrowser !== "function") {
+      window.alert("กรุณาอัปเดต APES ONE Android เป็นเวอร์ชัน 1.0.5 ก่อนติดตั้ง APES CHAT");
+      return;
+    }
+
+    try {
+      const target = new URL(messengerInstallLink.href, document.baseURI);
+      if (target.origin !== window.location.origin || target.pathname !== "/messenger.html") {
+        window.alert("ไม่สามารถเปิดหน้าติดตั้ง APES CHAT ได้");
+        return;
+      }
+      bridge.openExternalBrowser(target.href);
+    } catch (error) {
+      console.warn("Could not open APES CHAT in the Android browser.", error);
+      window.alert("เปิดเบราว์เซอร์เพื่อติดตั้ง APES CHAT ไม่สำเร็จ กรุณาลองอีกครั้ง");
+    }
+  });
+
   closeHelp?.addEventListener("click", () => helpDialog.close());
   helpDialog?.addEventListener("click", event => { if (event.target === helpDialog) helpDialog.close(); });
   window.addEventListener("appinstalled", () => { hideApesInstall(); deferredPrompt = null; });
