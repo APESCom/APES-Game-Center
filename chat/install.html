@@ -43,6 +43,39 @@
     const help = document.getElementById("installHelp");
     let deferredPrompt = null;
     let promptInProgress = false;
+    let automaticAttempted = false;
+
+    async function runInstallPrompt(installEvent, automatic = false) {
+      if (!installEvent || promptInProgress) return;
+      deferredPrompt = null;
+      promptInProgress = true;
+      button.disabled = true;
+      button.textContent = "กำลังเปิดหน้าติดตั้ง…";
+      status.textContent = "กำลังเปิดหน้าต่างติดตั้ง APES CHAT";
+      try {
+        await installEvent.prompt();
+        const choice = await installEvent.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          status.textContent = "กำลังติดตั้ง APES CHAT";
+          help.classList.remove("visible");
+          button.textContent = "กำลังติดตั้ง…";
+          button.hidden = true;
+        } else {
+          status.textContent = "ยังไม่ได้ยืนยันการติดตั้ง APES CHAT";
+          button.textContent = "ลองติดตั้งอีกครั้ง";
+          button.hidden = false;
+          if (automatic) showManualInstructions();
+        }
+      } catch (error) {
+        console.warn("APES CHAT install prompt failed:", error);
+        button.textContent = "ติดตั้ง APES CHAT";
+        button.hidden = false;
+        showManualInstructions();
+      } finally {
+        promptInProgress = false;
+        button.disabled = false;
+      }
+    }
 
     function showManualInstructions() {
       help.classList.add("visible");
@@ -61,41 +94,21 @@
     window.addEventListener("beforeinstallprompt", event => {
       event.preventDefault();
       deferredPrompt = event;
-      status.textContent = "พร้อมติดตั้ง APES CHAT";
+      status.textContent = "พร้อมติดตั้ง APES CHAT — กำลังเปิดหน้าต่างติดตั้ง";
       help.classList.remove("visible");
+      if (!automaticAttempted) {
+        automaticAttempted = true;
+        runInstallPrompt(event, true);
+      }
     });
 
     button.addEventListener("click", async () => {
       if (promptInProgress) return;
-      const installEvent = deferredPrompt;
-      if (!installEvent) {
+      if (!deferredPrompt) {
         showManualInstructions();
         return;
       }
-
-      deferredPrompt = null;
-      promptInProgress = true;
-      button.disabled = true;
-      button.textContent = "กำลังเปิดหน้าติดตั้ง…";
-      try {
-        await installEvent.prompt();
-        const choice = await installEvent.userChoice;
-        if (choice && choice.outcome === "accepted") {
-          status.textContent = "กำลังติดตั้ง APES CHAT";
-          help.classList.remove("visible");
-          button.textContent = "กำลังติดตั้ง…";
-        } else {
-          status.textContent = "ยังไม่ได้ติดตั้ง APES CHAT";
-          button.textContent = "ติดตั้ง APES CHAT";
-        }
-      } catch (error) {
-        console.warn("APES CHAT install prompt failed:", error);
-        button.textContent = "ติดตั้ง APES CHAT";
-        showManualInstructions();
-      } finally {
-        promptInProgress = false;
-        button.disabled = false;
-      }
+      await runInstallPrompt(deferredPrompt, false);
     });
 
     window.addEventListener("appinstalled", () => {
