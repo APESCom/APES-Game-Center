@@ -349,6 +349,8 @@
       head.append(liveBadge);
     }
     if(post.author_id===user?.id) {
+      const edit=node("button","apes-feed-edit","แก้ไข");edit.type="button";
+      edit.addEventListener("click",()=>editPost(post,card));head.append(edit);
       const del=node("button","apes-feed-delete","ลบ");del.type="button";
       del.addEventListener("click",()=>deletePost(post,card));head.append(del);
     }
@@ -394,6 +396,31 @@
     actions.append(commentsButton);
     card.append(actions);
     return card;
+  }
+  async function editPost(post,card) {
+    const nextBody=window.prompt("แก้ไขข้อความโพสต์",String(post.body||""));
+    if(nextBody===null)return;
+    const body=nextBody.trim();
+    if(!body){toast("ข้อความโพสต์ห้ามว่าง");return;}
+    if(body.length>5000){toast("ข้อความโพสต์ยาวเกินกำหนด");return;}
+    const {data,error}=await client.from("community_feed_posts")
+      .update({body,updated_at:new Date().toISOString()})
+      .eq("id",post.id).eq("author_id",user.id)
+      .select("id,body,updated_at").maybeSingle();
+    if(error||!data){toast("แก้ไขโพสต์ไม่สำเร็จ"+(error?.message?": "+error.message:""));return;}
+    post.body=data.body;
+    const oldBody=card.querySelector(".apes-feed-post-body");
+    if(oldBody)oldBody.remove();
+    const sticker=window.apesStickers?.parse(data.body);
+    const rendered=sticker?window.apesStickers?.render(sticker):null;
+    if(rendered){rendered.classList.add("apes-feed-post-sticker");card.insertBefore(rendered,card.querySelector(".apes-feed-post-actions"));}
+    else {
+      const bodyNode=window.apesCreateRichText?.(data.body,"apes-feed-post-body")||node("p","apes-feed-post-body",data.body);
+      card.insertBefore(bodyNode,card.querySelector(".apes-feed-post-actions"));
+    }
+    const stamp=card.querySelector(".apes-feed-author small");
+    if(stamp)stamp.textContent=new Intl.DateTimeFormat("th-TH",{dateStyle:"medium",timeStyle:"short"}).format(new Date(post.created_at))+" · แก้ไขแล้ว";
+    toast("แก้ไขโพสต์แล้ว");
   }
   async function deletePost(post,card) {
     if(!window.confirm("ต้องการลบโพสต์นี้และไฟล์แนบหรือไม่?"))return;
