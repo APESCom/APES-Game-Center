@@ -49,7 +49,7 @@ html.realm-messenger .messenger-brand img{background:linear-gradient(145deg,#ffe
       </div>
     </div>
   </div>
-  <button class="messenger-install-button" id="messengerInstallButton" type="button" hidden>ติดตั้งแอป</button>
+  <button class="messenger-install-button" id="messengerInstallButton" type="button" hidden>ติดตั้ง APES CHAT</button>
   <button class="apes-notifications-button" id="apesNotificationsButton" type="button" title="การแจ้งเตือน" aria-label="การแจ้งเตือน" aria-expanded="false">🔔<span class="apes-notification-count" hidden>0</span></button>
 </header>
 <main class="messenger-layout">
@@ -140,19 +140,54 @@ html.realm-messenger .messenger-brand img{background:linear-gradient(145deg,#ffe
   let installPrompt = null;
   const button = document.getElementById("messengerInstallButton");
   if (!button) return;
+  const params = new URLSearchParams(location.search);
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  if (isStandalone) return;
+  const isInstalledMessenger = isStandalone && params.get("source") === "installed-messenger";
+  if (isInstalledMessenger) return;
+
+  // Do not hide this control merely because the page is inside another app shell.
+  // The APES ONE Android APK opens this URL in Chrome through its native bridge.
+  button.hidden = false;
+
+  function showInstallHelp() {
+    if (/Android/i.test(navigator.userAgent)) {
+      window.alert("ติดตั้ง APES CHAT ผ่าน Google Chrome: แตะเมนู ⋮ แล้วเลือก “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก” จากนั้นยืนยันการติดตั้ง");
+    } else if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      window.alert("ติดตั้ง APES CHAT: เปิดหน้านี้ใน Safari แตะปุ่มแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”");
+    } else {
+      window.alert("เปิดเมนูของเบราว์เซอร์ แล้วเลือก “ติดตั้ง APES CHAT” หรือ “Install app”");
+    }
+  }
+
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
     installPrompt = event;
     button.hidden = false;
   });
   button.addEventListener("click", async () => {
-    if (!installPrompt) return;
-    installPrompt.prompt();
-    await installPrompt.userChoice;
+    const promptEvent = installPrompt;
+    if (!promptEvent) {
+      showInstallHelp();
+      return;
+    }
     installPrompt = null;
-    button.hidden = true;
+    button.disabled = true;
+    button.textContent = "กำลังติดตั้ง…";
+    try {
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice?.outcome === "accepted") {
+        button.hidden = true;
+      } else {
+        button.textContent = "ติดตั้ง APES CHAT";
+      }
+    } catch (error) {
+      console.warn("APES CHAT install prompt failed:", error);
+      button.textContent = "ติดตั้ง APES CHAT";
+      showInstallHelp();
+    } finally {
+      button.disabled = false;
+    }
   });
   window.addEventListener("appinstalled", () => {
     installPrompt = null;
