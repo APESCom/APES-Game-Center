@@ -17,7 +17,11 @@
   const isStandalone = () =>
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
-  const hideApesInstall = () => { installButton.hidden = true; };
+  const installActions = installButton.closest(".apes-install-actions");
+  const hideApesInstall = () => {
+    installButton.hidden = true;
+    installActions?.classList.add("single-action");
+  };
   const showCard = () => { card.hidden = false; };
 
   function showHelp() {
@@ -38,21 +42,21 @@
   if (isNativeApes || isStandalone()) {
     hideApesInstall();
   } else if (isAndroid) {
-    installButton.textContent = "ติดตั้ง APES Android";
+    installButton.textContent = "APES ONE";
   }
   showCard();
 
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
     deferredPrompt = event;
-    installButton.textContent = "ติดตั้ง APES";
+    installButton.textContent = "APES ONE";
     showCard();
   });
 
   installButton.addEventListener("click", async () => {
     if (isAndroid) {
       installButton.disabled = true;
-      installButton.textContent = "กำลังเตรียมติดตั้ง APES…";
+      installButton.textContent = "กำลังดาวน์โหลด…";
       if (window.ApesNative && typeof window.ApesNative.installApk === "function") {
         window.ApesNative.installApk(androidApkUrl);
       } else {
