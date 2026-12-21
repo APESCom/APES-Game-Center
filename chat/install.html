@@ -44,10 +44,6 @@
     let deferredPrompt = null;
     let promptInProgress = false;
 
-    const isStandalone = () =>
-      window.matchMedia("(display-mode: standalone)").matches ||
-      window.navigator.standalone === true;
-
     function showManualInstructions() {
       help.classList.add("visible");
       if (/Android/i.test(navigator.userAgent)) {
@@ -110,10 +106,6 @@
       help.classList.remove("visible");
     });
 
-    if (isStandalone()) {
-      status.textContent = "กำลังใช้งานแอป APES CHAT";
-      button.hidden = true;
-    }
 
     if ("serviceWorker" in navigator && location.protocol === "https:") {
       navigator.serviceWorker.register("/chat/sw.js", { scope: "/chat/" })
