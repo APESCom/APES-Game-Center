@@ -96,7 +96,11 @@ jobs:
           sha256sum APES-ONE-Android.apk | awk '{print $1}' > APES-ONE-Android-SHA256.txt
           {
             echo "Package: com.apesone.mobile"
-            echo "Version: 1.0.4 (5)"
+            VERSION_NAME="$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' android/app/build.gradle.kts | head -n 1)"
+            VERSION_CODE="$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+).*/\1/p' android/app/build.gradle.kts | head -n 1)"
+            test -n "$VERSION_NAME"
+            test -n "$VERSION_CODE"
+            echo "Version: $VERSION_NAME ($VERSION_CODE)"
             echo "Signer certificate SHA-256: $FINGERPRINT"
             echo "APK file SHA-256: $(cat APES-ONE-Android-SHA256.txt)"
           } > APES-ONE-Android-Verification.txt
