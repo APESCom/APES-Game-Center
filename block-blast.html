@@ -374,6 +374,202 @@ main{
   line-height:1.45;
   min-height:38px;
 }
+
+/* Mobile viewport fit: keep the board and every key metric inside the device width. */
+@media(max-width:899px){
+  html,body{
+    width:100%;
+    max-width:100%;
+    overflow-x:clip;
+  }
+  body{min-width:0}
+  .top{
+    width:100%;
+    min-width:0;
+    padding:calc(9px + env(safe-area-inset-top,0px)) 12px 9px;
+    gap:8px;
+  }
+  .brand{font-size:12px;letter-spacing:.4px}
+  .top a:last-child{font-size:11px;white-space:nowrap}
+  main{
+    width:min(calc(100% - 16px),620px);
+    max-width:100%;
+    min-width:0;
+    margin:10px auto 24px;
+    padding:0;
+    gap:8px;
+    grid-template-columns:minmax(0,1fr);
+    overflow:visible;
+  }
+  main>*,
+  .game-info,
+  .game-shell{min-width:0;max-width:100%}
+  .hero{margin:0;padding:11px 9px 9px;border-radius:14px}
+  .eyebrow{font-size:8px;letter-spacing:2px}
+  h1{font-size:clamp(23px,6.8vw,34px);margin:5px 0 3px}
+  .hero p{font-size:11px;line-height:1.4}
+  .stats{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:5px;
+    padding:5px;
+    margin:0;
+    border-radius:11px;
+  }
+  .stats .stat{
+    min-width:0;
+    min-height:43px;
+    padding:6px 5px;
+    border-radius:8px;
+  }
+  .stats .stat small{
+    display:block;
+    overflow:visible;
+    white-space:normal;
+    font-size:9px;
+    line-height:1.2;
+  }
+  .stats .stat b{font-size:17px;line-height:1.1}
+  .leaderboard{
+    width:100%;
+    min-width:0;
+    margin:0;
+    padding:7px;
+    border-radius:11px;
+  }
+  .leaderboard-head{align-items:flex-start;flex-wrap:wrap;margin-bottom:6px}
+  .leaderboard-head h2{font-size:11px}
+  .leaderboard-head small{font-size:8px}
+  .leaderboard-top{
+    width:100%;
+    min-width:0;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:4px;
+  }
+  .leaderboard-player{
+    min-width:0;
+    display:grid;
+    grid-template-columns:13px 21px minmax(0,1fr);
+    grid-template-rows:auto auto;
+    align-items:center;
+    justify-items:center;
+    gap:3px;
+    padding:5px 3px;
+    text-align:center;
+  }
+  .leaderboard-player .rank-medal{font-size:12px}
+  .leaderboard-player .rank-avatar{width:21px;height:21px;margin:0}
+  .leaderboard-player .rank-name{
+    width:100%;
+    min-width:0;
+    font-size:9px;
+    text-align:left;
+  }
+  .leaderboard-player .rank-score{
+    grid-column:1/-1;
+    min-width:0;
+    width:100%;
+    margin:0;
+    font-size:9px;
+    text-align:center;
+    white-space:nowrap;
+  }
+  .leaderboard-player .rank-empty{grid-column:1/-1;padding:5px 1px;font-size:8px}
+  .my-rank{min-width:0;gap:6px;margin-top:6px;padding:6px 8px}
+  .my-rank-label{flex:1 1 auto;min-width:0}
+  .my-rank-label b{font-size:10px}
+  .my-rank-label small{
+    min-width:0;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    font-size:9px;
+    line-height:1.25;
+  }
+  .my-rank-value{font-size:17px}
+  .leaderboard-status{font-size:8px;line-height:1.3;overflow-wrap:anywhere}
+  .rules{min-width:0;margin:0;padding:8px 10px}
+  .rules b{font-size:11px}
+  .rules p{font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+  .game-shell{
+    width:100%;
+    padding:7px;
+    border-radius:14px;
+  }
+  .board{
+    width:min(100%,calc(100vw - 36px),62vh,720px);
+    max-width:100%;
+    min-width:0;
+    height:auto;
+    aspect-ratio:1/1;
+    grid-template-columns:repeat(10,minmax(0,1fr));
+    grid-template-rows:repeat(10,minmax(0,1fr));
+    gap:clamp(2px,.65vw,4px);
+    padding:6px;
+    border-radius:12px;
+  }
+  .board-canvas{
+    left:6px;
+    top:6px;
+    width:calc(100% - 12px);
+    height:calc(100% - 12px);
+  }
+  .pieces{
+    width:min(100%,calc(100vw - 36px),720px);
+    max-width:100%;
+    min-width:0;
+    gap:4px;
+    margin:7px auto 0;
+  }
+  .piece{min-width:0;min-height:68px;padding:4px;border-radius:9px}
+  .piece-grid{
+    grid-template-columns:repeat(5,clamp(10px,3.6vw,14px));
+    grid-template-rows:repeat(5,clamp(10px,3.6vw,14px));
+    gap:2px;
+  }
+  .piece-cell{width:clamp(10px,3.6vw,14px);height:clamp(10px,3.6vw,14px)}
+  .hint{min-height:0;margin:7px 2px 0;font-size:10px;line-height:1.35}
+  .controls{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:7px;
+    margin-top:8px;
+  }
+  .controls button.action{
+    width:100%;
+    min-width:0;
+    min-height:39px;
+    padding:8px 5px;
+    font-size:11px;
+    white-space:normal;
+  }
+  .controls #musicToggle{grid-column:1/-1}
+}
+@media(max-width:360px){
+  .top{padding-left:9px;padding-right:9px}
+  .brand{font-size:11px}
+  .top a:last-child{font-size:10px}
+  main{width:calc(100% - 12px);gap:6px}
+  .stats{gap:4px;padding:4px}
+  .stats .stat{min-height:40px;padding:5px 3px}
+  .stats .stat small{font-size:8px}
+  .stats .stat b{font-size:15px}
+  .leaderboard-top{gap:3px}
+  .leaderboard-player{grid-template-columns:11px 19px minmax(0,1fr);gap:2px;padding:4px 2px}
+  .leaderboard-player .rank-avatar{width:19px;height:19px}
+  .leaderboard-player .rank-name,.leaderboard-player .rank-score{font-size:8px}
+  .game-shell{padding:5px}
+  .board{width:min(100%,calc(100vw - 26px),62vh);gap:2px;padding:5px}
+  .board-canvas{left:5px;top:5px;width:calc(100% - 10px);height:calc(100% - 10px)}
+  .pieces{width:min(100%,calc(100vw - 26px));gap:2px}
+  .piece{min-height:62px}
+  .controls{gap:5px}
+}
+@media(max-height:520px) and (max-width:899px){
+  .hero{padding-top:6px;padding-bottom:5px}
+  .hero p{display:none}
+  .board{width:min(100%,calc(100vw - 36px),55vh,720px)}
+  .pieces{margin-top:4px}
+}
+
 </style>
 </head>
 <body>
