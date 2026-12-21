@@ -63,8 +63,8 @@ self.addEventListener("push", event => {
       body: incomingCall
         ? (payload.body || "มีสายเรียกเข้าจากสมาชิก APES")
         : (payload.body || "มีความเคลื่อนไหวใหม่ใน APES"),
-      icon: new URL("../assets/apes-messenger-app-icon.svg?v=4", APP_SCOPE).href,
-      badge: new URL("../assets/apes-messenger-app-icon.svg?v=4", APP_SCOPE).href,
+      icon: new URL("../assets/apes-messenger-app-icon.svg?v=5", APP_SCOPE).href,
+      badge: new URL("../assets/apes-messenger-app-icon.svg?v=5", APP_SCOPE).href,
       tag: incomingCall ? "apes-call-" + String(payload.callId || "incoming") :
         (payload.tag || (payload.id ? "apes-" + payload.id : "apes-notification")),
       data: {
