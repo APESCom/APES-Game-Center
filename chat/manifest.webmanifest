@@ -12,14 +12,14 @@
   ],
   "orientation": "any",
   "background_color": "#FFFFFF",
-  "theme_color": "#F7CC05",
+  "theme_color": "#13B8B0",
   "categories": [
     "social",
     "communication"
   ],
   "icons": [
     {
-      "src": "/assets/apes-messenger-app-icon.svg?v=3",
+      "src": "/assets/apes-messenger-app-icon.svg?v=4",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
