@@ -93,13 +93,13 @@
 
     event.preventDefault();
     if (typeof bridge.openExternalBrowser !== "function") {
-      window.alert("กรุณาอัปเดต APES ONE Android เป็นเวอร์ชัน 1.0.5 ก่อนติดตั้ง APES CHAT");
+      window.alert("กรุณาอัปเดต APES ONE Android เป็นเวอร์ชัน 1.0.7 ก่อนติดตั้ง APES CHAT");
       return;
     }
 
     try {
       const target = new URL(messengerInstallLink.href, document.baseURI);
-      if (target.origin !== window.location.origin || target.pathname !== "/messenger.html") {
+      if (target.origin !== window.location.origin || target.pathname !== "/messenger-install.html") {
         window.alert("ไม่สามารถเปิดหน้าติดตั้ง APES CHAT ได้");
         return;
       }
