@@ -17,7 +17,11 @@
   const isStandalone = () =>
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
-  const hideApesInstall = () => { installButton.hidden = true; };
+  const installActions = installButton.closest(".apes-install-actions");
+  const hideApesInstall = () => {
+    installButton.hidden = true;
+    installActions?.classList.add("single-action");
+  };
   const showCard = () => { card.hidden = false; };
 
   function showHelp() {
@@ -38,21 +42,21 @@
   if (isNativeApes || isStandalone()) {
     hideApesInstall();
   } else if (isAndroid) {
-    installButton.textContent = "ติดตั้ง APES Android";
+    installButton.textContent = "APES ONE";
   }
   showCard();
 
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
     deferredPrompt = event;
-    installButton.textContent = "ติดตั้ง APES";
+    installButton.textContent = "APES ONE";
     showCard();
   });
 
   installButton.addEventListener("click", async () => {
     if (isAndroid) {
       installButton.disabled = true;
-      installButton.textContent = "กำลังเตรียมติดตั้ง APES…";
+      installButton.textContent = "กำลังดาวน์โหลด…";
       if (window.ApesNative && typeof window.ApesNative.installApk === "function") {
         window.ApesNative.installApk(androidApkUrl);
       } else {
@@ -80,6 +84,30 @@
       console.info("APES install prompt unavailable; showing browser instructions.", error);
       showHelp();
     } finally { installButton.disabled = false; }
+  });
+
+  const messengerInstallLink = document.getElementById("apesMessengerInstallLink");
+  messengerInstallLink?.addEventListener("click", event => {
+    const bridge = window.ApesNative;
+    if (!bridge) return;
+
+    event.preventDefault();
+    if (typeof bridge.openExternalBrowser !== "function") {
+      window.alert("กรุณาอัปเดต APES ONE Android เป็นเวอร์ชัน 1.0.5 ก่อนติดตั้ง APES CHAT");
+      return;
+    }
+
+    try {
+      const target = new URL(messengerInstallLink.href, document.baseURI);
+      if (target.origin !== window.location.origin || target.pathname !== "/messenger.html") {
+        window.alert("ไม่สามารถเปิดหน้าติดตั้ง APES CHAT ได้");
+        return;
+      }
+      bridge.openExternalBrowser(target.href);
+    } catch (error) {
+      console.warn("Could not open APES CHAT in the Android browser.", error);
+      window.alert("เปิดเบราว์เซอร์เพื่อติดตั้ง APES CHAT ไม่สำเร็จ กรุณาลองอีกครั้ง");
+    }
   });
 
   closeHelp?.addEventListener("click", () => helpDialog.close());

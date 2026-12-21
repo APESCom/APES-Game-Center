@@ -46,6 +46,24 @@ class MainActivity : Activity() {
   fun installApk(url: String) { runOnUiThread { downloadAndInstallApk(url) } }
 
   @JavascriptInterface
+  fun openExternalBrowser(url: String) {
+   val uri = try { Uri.parse(url) } catch (_: Exception) { return }
+   if (
+    uri.scheme != "https" ||
+    uri.host !in setOf("apesone.com", "www.apesone.com") ||
+    uri.path != "/messenger.html"
+   ) return
+
+   runOnUiThread {
+    try {
+     startActivity(Intent(Intent.ACTION_VIEW, uri))
+    } catch (error: Exception) {
+     android.util.Log.e("APES_INSTALL", "Could not open APES CHAT in the external browser", error)
+    }
+   }
+  }
+
+  @JavascriptInterface
   fun getFcmToken(): String =
    getSharedPreferences("apes_native", MODE_PRIVATE).getString("fcm_token", "") ?: ""
 
