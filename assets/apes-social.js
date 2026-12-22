@@ -1214,6 +1214,8 @@
     // Messenger has its own floating dock; do not route it into the central iframe.
     if (link?.id === "messengerTopButton") return;
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.hasAttribute("download")) return;
+    // Explicit new-tab links must bypass the APES central iframe router.
+    if (link.target === "_blank" || link.target === "_top" || link.hasAttribute("data-no-central-frame")) return;
     const href = link.getAttribute("href");
     if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:") || href.startsWith("javascript:")) return;
     const parsed = new URL(href, window.location.href);
@@ -1233,6 +1235,7 @@
       doc.addEventListener("click", event => {
         const link = event.target.closest("a[href]");
         if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.hasAttribute("download")) return;
+        if (link.target === "_blank" || link.target === "_top" || link.hasAttribute("data-no-central-frame")) return;
         const parsed = new URL(link.href, contentFrame.contentWindow.location.href);
         if (parsed.origin !== window.location.origin || !/\.html?$/i.test(parsed.pathname)) return;
         event.preventDefault();
