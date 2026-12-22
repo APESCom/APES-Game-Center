@@ -168,6 +168,10 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
  .live-seat-burst-title.pok8{color:#e8f7ff;text-shadow:0 3px 0 #12456b,0 0 13px #65d4ff,0 0 30px #168ce8}
  .live-seat-burst-title.triple{color:#fff0db;text-shadow:0 3px 0 #70230a,0 0 13px #ff9b35,0 0 30px #f34b16}
  .live-seat-burst-title.straightFlush{color:#ffeaff;text-shadow:0 3px 0 #4d1768,0 0 13px #e9a0ff,0 0 30px #b04bff}
+ .live-seat-victory-text{position:absolute;inset:0;z-index:14;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:8px 3px;pointer-events:none;text-align:center;white-space:normal;overflow-wrap:anywhere;font-size:clamp(25px,6.8vw,58px);font-weight:1000;line-height:1.02;letter-spacing:-1.5px;color:#fff;background:linear-gradient(135deg,#ffef75 0%,#ff4b73 22%,#b56bff 43%,#46d9ff 63%,#7cff9b 82%,#ffe56c 100%);background-size:300% 300%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:1.4px #fff;text-shadow:0 3px 0 #47235e,0 0 12px #ffdf57,0 0 25px #ff4b9b,0 0 42px #42dfff;filter:drop-shadow(0 5px 5px #000e);animation:liveVictoryRainbow 2.8s linear infinite,liveSeatTitlePop .65s cubic-bezier(.15,.85,.25,1) both}
+ @keyframes liveVictoryRainbow{0%{background-position:0% 50%;filter:hue-rotate(0deg) drop-shadow(0 5px 5px #000e)}100%{background-position:100% 50%;filter:hue-rotate(360deg) drop-shadow(0 5px 5px #000e)}}
+ @media(prefers-reduced-motion:reduce){.live-seat-victory-text{animation:none;background-position:50% 50%}}
+
  @keyframes liveSeatTitlePop{0%{opacity:0;transform:translate(-50%,-50%) scale(.12) rotate(-12deg)}18%{opacity:1;transform:translate(-50%,-58%) scale(1.22) rotate(3deg)}38%{transform:translate(-50%,-54%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-115%) scale(.88)}}
  .live-seat-fireworks .knock-spark{font-size:clamp(20px,4vw,34px)}
  @media(prefers-reduced-motion:reduce){.live-seat-burst-title{animation:none;opacity:1;transform:translate(-50%,-50%)}}
@@ -2169,7 +2173,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   const label=document.createElement("div");label.className="live-seat-result-label"+(special?" "+special:"");
   label.textContent=(isWinner?"🏆 ":"")+liveHandTitle(info);seat.append(label);
   const bigText=type==="pok"?(rank===9?"ป๊อก 9":"ป๊อก 8"):type==="triple"?"ตอง":type==="straightFlush"?"เรียงสี":type==="straight"?"ไพ่เรียง":type==="face"?"ไพ่เซียน":type==="double"?"สองเด้ง":type==="flush"?"สามเด้ง":"";
-  if(bigText){const title=document.createElement("div");title.className="live-seat-burst-title"+(special?" "+special:"");title.textContent=bigText;title.setAttribute("aria-hidden","true");seat.append(title);setTimeout(()=>title.remove(),1900);}
+  if(bigText||isWinner){const title=document.createElement("div");title.className=isWinner?"live-seat-victory-text":"live-seat-burst-title"+(special?" "+special:"");title.textContent=isWinner?"🏆 ผู้ชนะ! 🏆":bigText;title.setAttribute("aria-hidden","true");seat.append(title);setTimeout(()=>title.remove(),isWinner?3600:1900);}
   if(["pok","triple","straightFlush"].includes(type)){
    const burst=document.createElement("div");burst.className="live-seat-fireworks";burst.setAttribute("aria-hidden","true");
    const sparks=type==="pok"?["💥","✨","🔥","🌟","💫","🎆"]:type==="triple"?["💥","🔥","⚡","🌟","🎇","✨"]:["💜","✨","💎","🌟","🎆","💫"];
