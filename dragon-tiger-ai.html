@@ -59,20 +59,20 @@ h1{margin:7px 0;color:#ffe5a1;font-size:clamp(27px,5vw,42px)}p{color:var(--muted
 <body>
 <header><div class="brand">APES • DRAGON TIGER</div><nav><a href="dragon-tiger.html">โต๊ะออนไลน์</a>　<a href="hidden-realm-games.html">กลับหน้ารวมเกม</a></nav></header>
 <main>
-<section class="hero"><div class="kicker">APES LAB • FREE PRACTICE WITH NEO AI</div><h1>🐉 เสือมังกร 🐅</h1><p>โต๊ะทดลอง 6 ที่นั่ง • เล่นกับ NEO AI • เจ้ามือหมุนเวียนทุกตา<br>ผู้คุมเกมแยกจากที่นั่งผู้เล่น • ไม่มีเดิมพันและไม่ใช้ Gold / Silver</p></section>
+<section class="hero"><div class="kicker">APES LAB • FREE PRACTICE WITH NEO AI</div><h1>🐉 เสือมังกร 🐅</h1><p>โต๊ะทดลอง 6 ที่นั่ง • เล่นกับ NEO AI • เจ้ามือหมุนเวียนทุกตา<br>ผู้สังเกตการณ์ไม่แจกไพ่ • ผู้เล่นทั้ง 6 สลับกันเป็นเจ้ามือ • ไม่มีเดิมพันและไม่ใช้ Gold / Silver</p></section>
 <div class="toolbar"><span class="mode-chip">🧪 โหมดฝึกกับ AI • เล่นฟรี</span><button class="btn" id="resetBtn" type="button">เริ่มโต๊ะใหม่</button></div>
 <section class="table-wrap" aria-label="โต๊ะเสือมังกร 6 ที่นั่ง">
  <div class="seat-grid" id="seatGrid">
   <article class="seat s1" data-seat="0"></article><article class="seat s2" data-seat="1"></article><article class="seat s3" data-seat="2"></article>
   <article class="seat s4" data-seat="3"></article><article class="seat s5 user" data-seat="4"></article><article class="seat s6" data-seat="5"></article>
  </div>
- <section class="table-center" aria-label="ตำแหน่งผู้คุมเกมและไพ่">
-  <div class="dealer-row dealer-seat"><div class="dealer-avatar" aria-hidden="true">👩🏻‍💼</div><div class="dealer-copy"><strong>APES SYSTEM DEALER • ผู้คุมเกม</strong><span id="dealerStatus">พร้อมให้บริการ • รอเริ่มเกม</span><small>ที่นั่งผู้คุมเกม • แยกจากผู้เล่นทั้ง 6 ที่นั่ง</small></div></div>
+ <section class="table-center" aria-label="ตำแหน่งผู้สังเกตการณ์และไพ่">
+  <div class="dealer-row dealer-seat"><div class="dealer-avatar" aria-hidden="true">👩🏻‍💼</div><div class="dealer-copy"><strong>APES SYSTEM OBSERVER • ผู้สังเกตการณ์</strong><span id="dealerStatus">พร้อมให้บริการ • รอเริ่มเกม</span><small>ตำแหน่งสังเกตการณ์ • ไม่แจกไพ่และไม่เป็นเจ้ามือ</small></div></div>
   <div class="cards">
    <div class="side"><h2>🐉 มังกร</h2><div id="dragonCard" class="card back">APES</div></div>
    <div class="side"><h2>🐅 เสือ</h2><div id="tigerCard" class="card back">APES</div></div>
   </div>
-  <div class="status" id="roundStatus" role="status" aria-live="polite">กด “เริ่มรอบ” เพื่อให้ผู้คุมแจกไพ่</div>
+  <div class="status" id="roundStatus" role="status" aria-live="polite">กด “เริ่มรอบ” เพื่อให้เจ้ามือประจำตาแจกไพ่</div>
   <div class="actions" id="choiceActions" hidden><button class="btn gold choice" id="chooseDragon" type="button">เลือก 🐉 มังกร</button><button class="btn gold choice" id="chooseTiger" type="button">เลือก 🐅 เสือ</button></div>
   <div class="actions"><button class="btn gold" id="mainAction" type="button">เริ่มรอบแรก</button><button class="btn" id="nextRound" type="button" hidden>เริ่มรอบถัดไป</button></div>
   <div class="result" id="resultBox" aria-live="polite"></div>
@@ -100,8 +100,8 @@ function renderSeats(){
  const boxes=[...document.querySelectorAll("[data-seat]")];
  boxes.forEach((box,i)=>{const p=people[i];box.className="seat s"+(i+1)+(p.human?" user":"")+(banker===i?" banker":"");
  const head=document.createElement("div");head.className="seat-head";const av=document.createElement("span");av.className="avatar";av.textContent=p.avatar;const name=document.createElement("b");name.textContent=p.name;head.append(av,name);
- const tag=document.createElement("span");tag.className="badge"+(banker===i?" banker-tag":p.human?" you-tag":"");tag.textContent=banker===i?"👑 เจ้ามือ":p.human?"ผู้เล่น":"ผู้เล่น AI";
- const choice=document.createElement("div");choice.className="seat-choice";const c=choices[i];choice.textContent=phase==="result"?(c==="dragon"?"🐉 เลือกมังกร":c==="tiger"?"🐅 เลือกเสือ":banker===i?"รับหน้าที่เจ้ามือ":"—"):phase==="choose"&&c?(c==="dragon"?"🐉 เลือกมังกร":"🐅 เลือกเสือ"):banker===i?"ควบคุมรอบนี้":"พร้อมเล่น";
+ const tag=document.createElement("span");tag.className="badge"+(banker===i?" banker-tag":p.human?" you-tag":"");tag.textContent=banker===i?"👑 เจ้ามือ • แจกไพ่":p.human?"ผู้เล่น":"ผู้เล่น AI";
+ const choice=document.createElement("div");choice.className="seat-choice";const c=choices[i];choice.textContent=phase==="result"?(c==="dragon"?"🐉 เลือกมังกร":c==="tiger"?"🐅 เลือกเสือ":banker===i?"รับหน้าที่เจ้ามือ":"—"):phase==="choose"&&c?(c==="dragon"?"🐉 เลือกมังกร":"🐅 เลือกเสือ"):banker===i?"รับหน้าที่เจ้ามือ":"พร้อมเล่น";
  box.replaceChildren(head,tag,choice);
  });
 }
@@ -110,10 +110,9 @@ function setPhase(next){phase=next;$("choiceActions").hidden=next!=="choose";$("
 function startRound(){
  round++;shuffle();userChoice=null;choices=people.map((p,i)=>i===banker?null:(p.human?null:(Math.random()<.5?"dragon":"tiger")));
  lastResult=null;renderCard($("dragonCard"),null);renderCard($("tigerCard"),null);$("resultBox").className="result";$("resultBox").textContent="";
- $("dealerStatus").textContent="กำลังแจกไพ่ • รอบที่ "+round;
- if(banker===4){setPhase("dealing");setStatus("คุณเป็นเจ้ามือรอบนี้ • ผู้คุมแจกไพ่และ AI เลือกฝั่งแล้ว");finishRound();}
- else{setPhase("choose");setStatus("เลือกฝั่งที่คุณต้องการ • ผู้คุมกำลังรอคำตอบ");}
- $("mainAction").hidden=true;
+ $("dealerStatus").textContent="กำลังสังเกตการณ์ • รอบที่ "+round;
+ if(banker===4){setPhase("dealing");setStatus("ถึงตาคุณเป็นเจ้ามือ • กดปุ่ม “แจกไพ่” เมื่อพร้อม");$("mainAction").hidden=false;$("mainAction").textContent="แจกไพ่";}
+ else{setPhase("choose");setStatus("เลือกมังกรหรือเสือ • เมื่อเลือกแล้วเจ้ามือประจำตาจะเป็นผู้แจกไพ่");$("mainAction").hidden=true;}
 }
 function finishRound(){
  if(phase!=="choose"&&phase!=="dealing")return;
@@ -127,7 +126,7 @@ function finishRound(){
  lastResult={dragon,tiger,winner};
  const winnerText=winner==="tie"?"เสมอ":winner==="dragon"?"มังกรชนะ":"เสือชนะ";
  setStatus("ผลรอบที่ "+round+" • "+winnerText+" • "+(dragon.rank+" "+dragon.suit)+" เทียบกับ "+(tiger.rank+" "+tiger.suit));
- $("dealerStatus").textContent="แจกไพ่ครบแล้ว • รอเริ่มรอบถัดไป";
+ $("dealerStatus").textContent="บันทึกผลรอบที่ "+round+" แล้ว • ผู้สังเกตการณ์ไม่ได้แจกไพ่";
  const box=$("resultBox");box.className="result show";box.replaceChildren();
  const strong=document.createElement("div");strong.textContent=winner==="tie"?"🤝 ผลเสมอ":winner==="dragon"?"🐉 มังกรชนะ":"🐅 เสือชนะ";
  const small=document.createElement("small");small.textContent="ไพ่ "+dragon.rank+dragon.suit+" ("+dragon.value+") เทียบกับ "+tiger.rank+tiger.suit+" ("+tiger.value+") • AI เลือกถูก "+correct+"/"+total+" คน";
@@ -136,10 +135,10 @@ function finishRound(){
  setPhase("result");
 }
 function renderHistory(){const box=$("history");box.replaceChildren();if(!history.length){box.textContent="ยังไม่มีผลการแข่งขัน";return;}history.forEach(h=>{const chip=document.createElement("span");chip.textContent="#"+h.round+" "+(h.winner==="tie"?"เสมอ":h.winner==="dragon"?"🐉 มังกร":"🐅 เสือ");box.append(chip);});}
-function choose(side){if(phase!=="choose"||banker===4)return;userChoice=side;choices[4]=side;$("chooseDragon").disabled=side==="dragon";$("chooseTiger").disabled=side==="tiger";$("mainAction").hidden=false;setStatus("คุณเลือก"+(side==="dragon"?"มังกร":"เสือ")+"แล้ว • กด “เปิดไพ่” เพื่อดูผล");$("mainAction").textContent="เปิดไพ่";}
-function action(){if(phase==="ready"){startRound();return;}if(phase==="choose"){if(banker!==4&&userChoice===null){setStatus("เลือกมังกรหรือเสือก่อนครับ");return;}finishRound();}}
-function next(){banker=(banker+1)%people.length;setPhase("ready");$("mainAction").hidden=false;$("mainAction").textContent=banker===4?"เริ่มรอบ (คุณเป็นเจ้ามือ)":"เริ่มรอบถัดไป";$("chooseDragon").disabled=false;$("chooseTiger").disabled=false;setStatus("เจ้ามือรอบถัดไป: "+people[banker].name+" • กดเริ่มรอบเมื่อพร้อม");$("dealerStatus").textContent="พร้อมให้บริการ • รอเริ่มรอบที่ "+(round+1);renderSeats();}
-function reset(){banker=0;round=0;phase="ready";userChoice=null;choices=[];history=[];shuffle();renderCard($("dragonCard"),null);renderCard($("tigerCard"),null);$("resultBox").className="result";$("resultBox").textContent="";$("chooseDragon").disabled=false;$("chooseTiger").disabled=false;$("mainAction").hidden=false;$("mainAction").textContent="เริ่มรอบแรก";$("nextRound").hidden=true;$("dealerStatus").textContent="พร้อมให้บริการ • รอเริ่มเกม";setStatus("กด “เริ่มรอบแรก” เพื่อให้ผู้คุมแจกไพ่");renderHistory();renderSeats();}
+function choose(side){if(phase!=="choose"||banker===4)return;userChoice=side;choices[4]=side;$("chooseDragon").disabled=side==="dragon";$("chooseTiger").disabled=side==="tiger";$("mainAction").hidden=false;setStatus("คุณเลือก"+(side==="dragon"?"มังกร":"เสือ")+"แล้ว • เจ้ามือประจำตาจะเป็นผู้แจกไพ่");$("mainAction").textContent="เจ้ามือแจกไพ่";}
+function action(){if(phase==="ready"){startRound();return;}if(phase==="dealing"&&banker===4){finishRound();return;}if(phase==="choose"){if(banker!==4&&userChoice===null){setStatus("เลือกมังกรหรือเสือก่อนครับ");return;}finishRound();}}
+function next(){banker=(banker+1)%people.length;setPhase("ready");$("mainAction").hidden=false;$("mainAction").textContent=banker===4?"เริ่มรอบ (คุณเป็นเจ้ามือ)":"เริ่มรอบถัดไป";$("chooseDragon").disabled=false;$("chooseTiger").disabled=false;setStatus("เจ้ามือรอบถัดไป: "+people[banker].name+" • ผู้เล่นคนนี้จะแจกไพ่ในรอบถัดไป");$("dealerStatus").textContent="กำลังสังเกตการณ์ • รอรอบที่ "+(round+1);renderSeats();}
+function reset(){banker=0;round=0;phase="ready";userChoice=null;choices=[];history=[];shuffle();renderCard($("dragonCard"),null);renderCard($("tigerCard"),null);$("resultBox").className="result";$("resultBox").textContent="";$("chooseDragon").disabled=false;$("chooseTiger").disabled=false;$("mainAction").hidden=false;$("mainAction").textContent="เริ่มรอบแรก";$("nextRound").hidden=true;$("dealerStatus").textContent="พร้อมสังเกตการณ์ • ไม่แจกไพ่";setStatus("กด “เริ่มรอบแรก” เพื่อเริ่มเล่น • ผู้เล่นจะผลัดกันเป็นเจ้ามือ");renderHistory();renderSeats();}
 $("mainAction").addEventListener("click",action);$("nextRound").addEventListener("click",next);$("chooseDragon").addEventListener("click",()=>choose("dragon"));$("chooseTiger").addEventListener("click",()=>choose("tiger"));$("resetBtn").addEventListener("click",reset);
 shuffle();reset();
 })();
