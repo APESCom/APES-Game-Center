@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e7840"><meta name="description" content="ร้านค้า APES ONE เลือกซื้อสินค้าและดาวน์โหลดดิจิทัล พร้อมติดตามคำสั่งซื้อได้ในบัญชีของคุณ">
+<title>APES STORE | APES ONE</title>
+<link rel="icon" href="assets/apes-favicon.svg?v=1" type="image/svg+xml">
+<link rel="stylesheet" href="assets/apes-store.css?v=1">
+<link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=3">
+</head>
+<body class="apes-store-page">
+<header class="store-header"><div class="store-shell store-header-inner">
+<a class="store-brand" href="index.html"><span class="store-brand-mark">A</span><span>APES ONE<small>OFFICIAL STORE</small></span></a>
+<nav class="store-nav" aria-label="เมนูร้านค้า">
+<a href="index.html">หน้า APES ONE</a><a href="sticker-shop.html">ร้านสติกเกอร์</a><a id="storeAdminLink" class="store-hidden" href="store-admin.html">จัดการร้านค้า</a>
+<a id="storeLoginLink" href="login.html?next=store.html">เข้าสู่ระบบ</a>
+<button id="openCart" class="store-cart-trigger" type="button">ตะกร้า <span id="cartCount">0</span></button>
+</nav></div></header>
+<main class="store-shell">
+<section class="store-hero">
+<div class="store-eyebrow">APES ONE · OFFICIAL COMMERCE</div>
+<h1>เลือกสิ่งที่ใช่<br>แล้วให้ APES จัดการต่อ</h1>
+<p>ร้านค้ากลางของ APES ONE สำหรับสินค้าและผลงานดิจิทัล เลือกชมสินค้า ใส่ตะกร้า ชำระเงินผ่านช่องทางที่ร้านกำหนด และติดตามสถานะคำสั่งซื้อได้ในบัญชีเดียว</p>
+<div class="store-hero-foot"><span class="store-pill">✓ ตะกร้าสินค้า</span><span class="store-pill">✓ ติดตามคำสั่งซื้อ</span><span class="store-pill">✓ คลังดาวน์โหลดหลังชำระเงิน</span><span class="store-pill">✿ สติกเกอร์มีร้านแยก</span></div>
+<div id="storeStatus" class="store-status" role="status">กำลังโหลดรายการสินค้า…</div>
+</section>
+<div class="store-toolbar">
+<label class="store-search"><span aria-hidden="true">⌕</span><input id="storeSearch" type="search" placeholder="ค้นหาสินค้า ชื่อ หรือรหัสสินค้า" autocomplete="off"></label>
+<select id="storeSort" class="store-sort" aria-label="เรียงลำดับสินค้า"><option value="featured">แนะนำ</option><option value="price-asc">ราคาต่ำไปสูง</option><option value="price-desc">ราคาสูงไปต่ำ</option><option value="newest">มาใหม่</option></select>
+</div>
+<div id="storeCategories" class="store-categories" aria-label="หมวดหมู่สินค้า"></div>
+<section>
+<div class="store-section-title"><div><h2>สินค้าในร้าน</h2><p id="storeCatalogNote">สินค้าและดิจิทัลโปรดักต์จาก APES ONE</p></div></div>
+<div id="storeProductGrid" class="store-grid" aria-live="polite"><div class="store-empty">กำลังโหลดร้านค้า…</div></div>
+</section>
+<section class="store-orders">
+<div class="store-section-title"><div><div class="store-eyebrow" style="color:#0e7840">YOUR APES ORDERS</div><h2>คำสั่งซื้อของฉัน</h2><p>ดูสถานะ แนบหลักฐานการชำระเงิน และดาวน์โหลดสินค้าดิจิทัลที่ชำระแล้ว</p></div></div>
+<div id="storeOrders" class="store-order-list"><div class="store-empty">เข้าสู่ระบบเพื่อดูคำสั่งซื้อของคุณ</div></div>
+</section>
+</main>
+<footer class="store-footer"><div class="store-shell">APES ONE STORE · การตรวจสอบการชำระเงินดำเนินการโดยทีมงาน APES ก่อนยืนยันคำสั่งซื้อ</div></footer>
+
+<dialog id="cartDialog" class="store-dialog">
+<div class="store-dialog-head"><h2>ตะกร้าสินค้า</h2><button class="store-dialog-close" type="button" data-close="cartDialog" aria-label="ปิด">×</button></div>
+<div class="store-dialog-body">
+<div id="cartLines" class="store-cart-lines"></div>
+<div id="cartSummary" class="store-summary"></div>
+<form id="checkoutForm">
+<div class="store-section-title"><div><h2>ข้อมูลผู้สั่งซื้อ</h2><p>ใช้สำหรับยืนยันคำสั่งซื้อและจัดส่งสินค้า</p></div></div>
+<div class="store-form-grid">
+<div class="store-field"><label for="buyerName">ชื่อผู้รับ / ชื่อผู้สั่ง *</label><input id="buyerName" name="full_name" maxlength="120" autocomplete="name" required></div>
+<div class="store-field"><label for="buyerPhone">เบอร์โทรศัพท์ *</label><input id="buyerPhone" name="phone" maxlength="30" autocomplete="tel" required></div>
+<div class="store-field full"><label for="buyerEmail">อีเมล *</label><input id="buyerEmail" name="email" type="email" maxlength="254" autocomplete="email" required></div>
+<div id="shippingFields" class="store-form-grid full store-hidden">
+<div class="store-field full"><label for="shippingAddress">ที่อยู่ / บ้านเลขที่ / หมู่ / ถนน *</label><textarea id="shippingAddress" maxlength="500"></textarea></div>
+<div class="store-field"><label for="shippingDistrict">อำเภอ / เขต *</label><input id="shippingDistrict" maxlength="100"></div>
+<div class="store-field"><label for="shippingProvince">จังหวัด *</label><input id="shippingProvince" maxlength="100"></div>
+<div class="store-field"><label for="shippingPostal">รหัสไปรษณีย์ *</label><input id="shippingPostal" maxlength="5" inputmode="numeric"></div>
+</div>
+<div class="store-field full"><label for="customerNote">หมายเหตุถึงร้าน (ถ้ามี)</label><textarea id="customerNote" maxlength="1000" placeholder="เช่น เวลาที่สะดวกรับสินค้า"></textarea></div>
+</div>
+<p id="checkoutHint" class="store-form-hint">คำสั่งซื้อจะถูกสร้างเมื่อกดยืนยัน ระบบจะคำนวณราคาและตรวจสต็อกอีกครั้งบนเซิร์ฟเวอร์</p>
+<button id="checkoutSubmit" class="store-checkout-submit" type="submit">ยืนยันคำสั่งซื้อ</button>
+<div id="checkoutMessage" class="store-admin-notice" role="status"></div>
+</form>
+</div>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/apes-storefront.js?v=1"></script>
+<script src="assets/apes-seasonal-theme.js?v=1"></script>
+</body></html>
