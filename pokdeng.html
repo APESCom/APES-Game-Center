@@ -192,6 +192,25 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 
 @media(prefers-reduced-motion:reduce){.real-card.live-dealing,.real-card.live-reveal,.live-seat-result-label,.live-result-banner,.casino-table-shell .real-seat.live-seat-winner,.casino-table-shell.live-result-celebrating{animation:none!important}.real-card.live-dealing::after{display:none}.live-seat-fireworks .knock-spark{animation:none!important;opacity:1!important;transform:translate(-50%,-50%) translate(var(--kx),var(--ky)) scale(.8)!important}}
 
+/* Realistic APES playing-card faces and branded card backs */
+.real-card.real-playing-card{position:relative;isolation:isolate;overflow:hidden;display:block;width:clamp(42px,5.5vw,54px);height:clamp(62px,8vw,78px);padding:3px;border:1px solid #d7d0bd;border-radius:6px;background:linear-gradient(135deg,#fffefa,#f0ede4 72%,#e2dfd5);color:#171717;font-family:Georgia,"Times New Roman",serif;box-shadow:0 3px 8px #0007,inset 0 0 0 1px #fff;}
+.real-card.real-playing-card.red{color:#c51f32}.real-card.real-playing-card.black{color:#171717}
+.real-card-corner{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;gap:0;font-size:clamp(10px,1.5vw,14px);line-height:.92;font-weight:900}
+.real-card-corner i{font-style:normal;font-size:clamp(9px,1.3vw,12px)}
+.real-card-corner.top{top:3px;left:4px}.real-card-corner.bottom{right:4px;bottom:3px;transform:rotate(180deg)}
+.real-card-pips{position:absolute;inset:15px 7px;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(5,1fr);align-items:center;justify-items:center;font-family:Arial,sans-serif}
+.real-card-pip{font-style:normal;font-size:clamp(9px,1.5vw,15px);line-height:1}
+.real-card-pip:nth-child(odd){transform:rotate(180deg)}
+.real-card-pip:nth-child(1){grid-area:1/1}.real-card-pip:nth-child(2){grid-area:1/2}.real-card-pip:nth-child(3){grid-area:2/1}.real-card-pip:nth-child(4){grid-area:2/2}.real-card-pip:nth-child(5){grid-area:3/1}.real-card-pip:nth-child(6){grid-area:3/2}.real-card-pip:nth-child(7){grid-area:4/1}.real-card-pip:nth-child(8){grid-area:4/2}.real-card-pip:nth-child(9){grid-area:5/1}.real-card-pip:nth-child(10){grid-area:5/2}
+.real-card-ace{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(30px,4.4vw,43px);font-family:Arial,sans-serif}
+.real-card-portrait{position:absolute;inset:15px 7px;display:flex;align-items:center;justify-content:center;flex-direction:column;border:2px double currentColor;border-radius:3px;background:repeating-linear-gradient(45deg,#d8c9a3 0 3px,#f8f1df 3px 6px);box-shadow:inset 0 0 0 2px #fff9}
+.real-card-portrait b{font-family:Georgia,serif;font-size:clamp(20px,3vw,28px);text-shadow:1px 1px #fff}
+.real-card-portrait small{font:700 6px Arial,sans-serif;letter-spacing:1px}
+.real-card.back{position:relative;overflow:hidden;background-color:#123b30;background-image:repeating-linear-gradient(45deg,#174a3b 0 5px,#1d5946 5px 7px);background-size:12px 12px;background-position:center;border:3px solid #e7c875;box-shadow:inset 0 0 0 2px #f8e7b455,0 3px 8px #0007}
+.real-card.back::before{content:"";position:absolute;inset:18% 22%;background:url("assets/apes-monkey.svg") center/contain no-repeat;filter:drop-shadow(0 1px 2px #0008)}
+.real-card.back::after{content:"APES";position:absolute;left:0;right:0;bottom:5px;text-align:center;color:#f8e5a8;font:900 7px Arial,sans-serif;letter-spacing:1.5px;text-shadow:0 1px 3px #000}
+@media(max-width:420px){.real-card.real-playing-card{width:39px;height:58px}.real-card-pips{inset:14px 5px}.real-card-portrait{inset:14px 6px}}
+
 .real-card.red{color:#c62b3a}.real-card.back{background-color:#123b30;background-image:url("assets/apes-monkey.svg"),repeating-linear-gradient(45deg,#174a3b 0 5px,#1d5946 5px 7px);background-size:58% 58%,10px 10px;background-position:center;background-repeat:no-repeat,repeat;border:2px solid #e7c875;box-shadow:inset 0 0 0 2px #f8e7b455}
 .real-card small{font-size:12px}.real-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .real-results{margin-top:12px;line-height:1.8}
@@ -2168,8 +2187,19 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   }
   function cardHTML(card){
   if(!card)return "";
-  const red=["♥","♦"].includes(card.suit);
-  return '<div class="real-card '+(red?"red":"")+'"><span>'+esc(card.rank)+'</span><small>'+esc(card.suit)+'</small></div>';
+  const rawSuit=String(card.suit??"").trim().toLowerCase();
+  const suitMap={"♥":"hearts","heart":"hearts","hearts":"hearts","h":"hearts","โพแดง":"hearts","♦":"diamonds","diamond":"diamonds","diamonds":"diamonds","d":"diamonds","ข้าวหลามตัด":"diamonds","♠":"spades","spade":"spades","spades":"spades","s":"spades","โพดำ":"spades","♣":"clubs","club":"clubs","clubs":"clubs","c":"clubs","ดอกจิก":"clubs"};
+  const suit=suitMap[rawSuit]||"spades";
+  const symbol={hearts:"♥",diamonds:"♦",spades:"♠",clubs:"♣"}[suit];
+  const red=suit==="hearts"||suit==="diamonds";
+  const rawRank=String(card.rank??"");
+  const rankMap={"1":"A","11":"J","12":"Q","13":"K","ace":"A","jack":"J","queen":"Q","king":"K"};
+  const rank=rankMap[rawRank.toLowerCase()]||rawRank.toUpperCase();
+  const face=["J","Q","K"].includes(rank);
+  const pipCount=Number(rank);
+  const pips=Number.isInteger(pipCount)&&pipCount>=2&&pipCount<=10?Array.from({length:pipCount},(_,i)=>'<i class="real-card-pip pip-'+(i+1)+'">'+symbol+'</i>').join(""):'';
+  const center=face?'<span class="real-card-portrait portrait-'+rank+'"><b>'+rank+'</b><small>APES</small></span>':rank==="A"?'<span class="real-card-ace">'+symbol+'</span>':'<span class="real-card-pips">'+pips+'</span>';
+  return '<div class="real-card real-playing-card '+(red?"red":"black")+' suit-'+suit+(face?" face-card":"")+'" aria-label="'+esc(rank+" "+symbol)+'"><span class="real-card-corner top"><b>'+esc(rank)+'</b><i>'+symbol+'</i></span>'+center+'<span class="real-card-corner bottom"><b>'+esc(rank)+'</b><i>'+symbol+'</i></span></div>';
  }
 
  const liveTableFx={matchId:null,status:"",counts:new Map(),resultKey:""};
