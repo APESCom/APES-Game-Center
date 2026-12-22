@@ -9,10 +9,10 @@
 <link rel="icon" href="assets/apes-favicon.svg?v=1" type="image/svg+xml">
 <link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=4">
 <style>
-:root{color-scheme:dark;--green:#21c477;--lime:#a7f36b;--gold:#ffd45a;--ink:#f3fff7;--muted:#9bb7a8;--line:#ffffff19;--panel:#102b23;--deep:#071a16}
+:root{color-scheme:dark;--green:#f0c35b;--lime:#63d7f2;--gold:#ffd45a;--ink:#f3fff7;--muted:#9bb7a8;--line:#ffffff19;--panel:#102b23;--deep:#071a16}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--ink);font:15px Arial,Tahoma,sans-serif;background:radial-gradient(ellipse at 50% -12%,#246b48 0,#102f25 42%,#071a16 82%);background-attachment:fixed}
-.top{position:sticky;top:0;z-index:3;background:#081d17eF;border-bottom:1px solid #ffffff18;backdrop-filter:blur(14px);padding:13px max(16px,calc((100% - 900px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px Arial,Tahoma,sans-serif;background:radial-gradient(ellipse at 50% -12%,#3b3158 0,#172238 45%,#080f1d 84%);background-attachment:fixed}
+.top{position:sticky;top:0;z-index:3;background:#10182beF;border-bottom:1px solid #d7b45a55;backdrop-filter:blur(14px);padding:13px max(16px,calc((100% - 900px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{font-weight:1000;color:var(--gold);text-decoration:none;letter-spacing:1px;font-size:14px}.brand span{color:#d9f7e4}
 .top a:last-child{color:#c5e8d3;font-weight:800;text-decoration:none;font-size:13px}
 main{width:min(100% - 24px,650px);margin:24px auto 44px}
@@ -106,9 +106,9 @@ h1{position:relative;margin:8px 0 5px;color:#fff;font-size:clamp(29px,7vw,43px);
 @keyframes comboSpark{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--spark-angle)) translateY(0) rotate(45deg) scale(.2)}18%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--spark-angle)) translateY(calc(-1 * var(--spark-distance))) rotate(405deg) scale(.05)}}
 @media(max-width:420px){.combo-copy{min-width:76%;padding:10px 12px;border-radius:14px}.combo-value{font-size:clamp(58px,19vw,82px)}}
 @media(prefers-reduced-motion:reduce){.combo-overlay.show,.combo-overlay.show:before,.combo-overlay.show:after,.combo-overlay.show .combo-ring,.combo-overlay.show .combo-copy,.combo-overlay.show .combo-spark{animation:none!important}.combo-overlay.show{opacity:1}.combo-overlay.show:before{opacity:.8;transform:none}.combo-overlay.show .combo-ring{opacity:.8;transform:translate(-50%,-50%) scale(1)}.combo-overlay.show .combo-copy{opacity:1;transform:none}.combo-overlay.show .combo-spark{opacity:.9;transform:translate(-50%,-50%) rotate(var(--spark-angle)) translateY(calc(-1 * var(--spark-distance)))}}
-.game-shell{position:relative;isolation:isolate;padding:15px;background:linear-gradient(145deg,#17382d,#0b211b);border:1px solid #b7f4cd24;border-radius:23px;box-shadow:0 20px 55px #0005,inset 0 1px #ffffff12}
-.board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;width:min(100%,500px);margin:auto;aspect-ratio:1;background:linear-gradient(145deg,#061713,#0b211a);padding:9px;border:1px solid #8de5aa28;border-radius:17px;box-shadow:inset 0 5px 18px #0008,0 5px 18px #0003;touch-action:manipulation}
-.cell{min-width:0;aspect-ratio:1;border-radius:6px;background:linear-gradient(145deg,#1b3a30,#142c24);border:1px solid #8fc6a21a;box-shadow:inset 0 1px 2px #ffffff08;transition:none}
+.game-shell{position:relative;isolation:isolate;padding:15px;background:linear-gradient(145deg,#26334f,#111b30);border:1px solid #b7f4cd24;border-radius:23px;box-shadow:0 20px 55px #0005,inset 0 1px #ffffff12}
+.board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;width:min(100%,500px);margin:auto;aspect-ratio:1;background:linear-gradient(145deg,#091324,#15223a);padding:9px;border:1px solid #8de5aa28;border-radius:17px;box-shadow:inset 0 5px 18px #0008,0 5px 18px #0003;touch-action:manipulation}
+.cell{min-width:0;aspect-ratio:1;border-radius:6px;background:linear-gradient(145deg,#1b2a43,#142036);border:1px solid #8fc6a21a;box-shadow:inset 0 1px 2px #ffffff08;transition:none}
 .cell:active{transform:none}
 .cell.filled{background:linear-gradient(145deg,color-mix(in srgb,var(--cell-color,#21c477) 82%,white),var(--cell-color,#21c477) 55%,color-mix(in srgb,var(--cell-color,#21c477) 65%,#071a16));border:1px solid #ffffff70;box-shadow:inset 0 1px 2px #ffffff55,0 1px 2px #0003}
 .cell.preview{background:linear-gradient(145deg,#c5ffad,#45d989);border:1px solid #eaffdc;box-shadow:inset 0 0 0 2px #eaffdc}
