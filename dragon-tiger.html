@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7cc05">
+<title>APES DRAGON TIGER | APES GAME CENTER</title>
+<link rel="icon" href="assets/apes-favicon.svg?v=1" type="image/svg+xml">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=2">
+<style>
+:root{color-scheme:dark;--bg:#071a16;--panel:#102b24;--line:#426b56;--gold:#f7d477;--text:#f5f6ed;--muted:#b5c9bc}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#28664a,#071a16 58%);color:var(--text);font:15px system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px max(4%,calc((100% - 1050px)/2));background:#08130f;border-bottom:1px solid #b9914a66}
+.brand{font-weight:1000;letter-spacing:1px;color:var(--gold)}header a,.btn{border:1px solid #9c8955;border-radius:10px;padding:10px 14px;background:#253b2e;color:#fff;text-decoration:none;font-weight:800;cursor:pointer}
+main{max-width:1050px;margin:auto;padding:22px 14px 48px}.hero{text-align:center;margin:4px auto 20px}.kicker{font-size:11px;letter-spacing:3px;color:var(--gold);font-weight:900}h1{margin:8px 0;color:#ffe5a1;font-size:clamp(27px,5vw,42px)}p{color:var(--muted);line-height:1.65}
+.panel{background:linear-gradient(145deg,#163b2e,#0d241d);border:1px solid var(--line);border-radius:17px;padding:16px;margin:14px 0;box-shadow:0 15px 35px #0005}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}.room{padding:13px;border:1px solid #52735c;border-radius:12px;background:#0a2019}.room strong{display:block;color:var(--gold);margin-bottom:5px}.room button{width:100%;margin-top:9px}
+.table{border:8px solid #5d422b;border-radius:28px;background:radial-gradient(ellipse at center,#26724d,#0d4932 65%,#09291e);padding:clamp(14px,3vw,25px);box-shadow:inset 0 0 0 2px #d1ac68,0 20px 45px #0007}
+.seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.seat{min-height:76px;padding:10px 7px;border:1px solid #d4c18a55;border-radius:12px;background:#062a20a8;text-align:center}.seat.banker{border:2px solid var(--gold);box-shadow:0 0 18px #f7d47755}.seat small{display:block;color:#c5d9ca}.seat b{display:block;overflow-wrap:anywhere}.seat .tag{color:var(--gold);font-size:10px;font-weight:900}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px auto;max-width:560px}.side{text-align:center;padding:12px;border:1px solid #e6d08b55;border-radius:14px;background:#05251c88}.side h2{margin:0 0 9px;color:var(--gold);font-size:18px}.card{width:clamp(82px,18vw,115px);height:clamp(118px,25vw,160px);margin:auto;border-radius:11px;background:#fff;color:#17212b;box-shadow:0 8px 18px #0008;display:flex;flex-direction:column;justify-content:space-between;padding:10px;font-weight:1000;border:3px solid #e7d49e}.card.red{color:#c92338}.card .rank{font-size:clamp(24px,5vw,36px);line-height:1}.card .suit{font-size:clamp(28px,6vw,42px);align-self:flex-end}.card.hidden-card{background:repeating-linear-gradient(45deg,#174b38 0 7px,#28694a 7px 10px);color:#f7d477;justify-content:center;align-items:center;font-size:30px}
+.choices{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:15px 0}.btn.gold{background:linear-gradient(110deg,#f6d477,#d69c36);color:#2b1d08;border:0}.btn:disabled{opacity:.45;cursor:not-allowed}
+.status{text-align:center;min-height:25px;font-weight:800;color:#e5d39a}.history{display:flex;gap:7px;flex-wrap:wrap}.history span{padding:7px 10px;border-radius:20px;background:#09271d;border:1px solid #41634d;font-size:12px}
+[hidden]{display:none!important}
+@media(max-width:560px){main{padding:16px 10px 35px}.seats{grid-template-columns:repeat(2,minmax(0,1fr))}.table{border-width:5px;padding:11px}.panel{padding:12px}.cards{gap:8px}}
+</style>
+</head>
+<body>
+<header><div class="brand">APES • DRAGON TIGER</div><a href="hidden-realm-games.html">กลับหน้ารวมเกม</a></header>
+<main>
+<section class="hero"><div class="kicker">HIDDEN REALM • PRACTICE MODE</div><h1>🐉 เสือมังกร 🐅</h1><p>โต๊ะทดลอง 6 ที่นั่ง • ผู้เล่นอย่างน้อย 2 คน • เจ้ามือหมุนเวียนทุกตา<br>ใช้ไพ่จากเซิร์ฟเวอร์ • ไม่มีการเดิมพันและไม่มีการหัก Gold / Silver</p></section>
+<section class="panel" id="lobby">
+ <div class="toolbar"><strong>โต๊ะที่เปิดอยู่</strong><button class="btn gold" id="createRoom">＋ สร้างโต๊ะทดลอง</button></div>
+ <div class="rooms" id="roomList"></div>
+</section>
+<section class="panel" id="game" hidden>
+ <div class="toolbar"><strong id="roomTitle">โต๊ะเสือมังกร</strong><button class="btn" id="leaveRoom">ออกจากโต๊ะ</button></div>
+ <div class="table">
+  <div class="seats" id="seats"></div>
+  <div class="cards">
+   <div class="side"><h2>🐉 มังกร</h2><div id="dragonCard" class="card hidden-card">APES</div></div>
+   <div class="side"><h2>🐅 เสือ</h2><div id="tigerCard" class="card hidden-card">APES</div></div>
+  </div>
+  <div class="status" id="roundStatus" aria-live="polite">รอเจ้ามือเริ่มเกม</div>
+  <div class="choices">
+   <button class="btn gold" id="chooseDragon">เลือกมังกร</button>
+   <button class="btn gold" id="chooseTiger">เลือกเสือ</button>
+   <button class="btn" id="startRound" hidden>เริ่มตาถัดไป</button>
+  </div>
+ </div>
+ <div class="panel"><strong>ประวัติผล 20 ตาล่าสุด</strong><div class="history" id="history"></div></div>
+</section>
+<div class="status" id="status" role="status" aria-live="polite">กำลังตรวจสอบสิทธิ์สมาชิก…</div>
+</main>
+<script>
+(() => {
+"use strict";
+const URL="https://kjnhcsyknsmaxvhylzup.supabase.co";
+const KEY="sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
+const db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+let user=null,roomId=null,poll=null,roomState=null;
+const say=(m)=>{$("status").textContent=m;};
+const friendly=(e)=>({authentication_required:"กรุณาเข้าสู่ระบบ APES",hidden_realm_pass_required:"ต้องได้รับบัตรผ่านแดนลับแลก่อน",room_not_available:"โต๊ะนี้ปิดหรือไม่พร้อมแล้ว",room_full:"โต๊ะเต็ม 6 ที่นั่ง",banker_only:"เฉพาะเจ้ามือเท่านั้นที่เริ่มตาได้",need_two_players:"ต้องมีผู้เล่นอย่างน้อย 2 คน",round_already_running:"ตานี้กำลังเล่นอยู่",no_active_round:"ยังไม่มีตาที่กำลังเล่น",player_not_allowed_to_choose:"เจ้ามือเลือกฝั่งไม่ได้ หรือคุณไม่ได้อยู่ในโต๊ะ",choice_already_submitted:"คุณเลือกฝั่งไปแล้ว",room_access_denied:"คุณไม่มีสิทธิ์เข้าถึงโต๊ะนี้"})[e.message]||e.message||"เกิดข้อผิดพลาด";
+async function rpc(name,args={}){const {data,error}=await db.rpc(name,args);if(error)throw error;return data;}
+async function checkAccess(){
+ const {data,error}=await db.auth.getSession();if(error||!data.session){location.href="login.html?next="+encodeURIComponent("dragon-tiger.html");return false;}
+ user=data.session.user;
+ try{await rpc("apes_dragon_tiger_list_rooms");return true;}catch(e){say(friendly(e));$("createRoom").disabled=true;return false;}
+}
+async function loadRooms(){
+ try{const rows=await rpc("apes_dragon_tiger_list_rooms");const box=$("roomList");box.replaceChildren();
+ if(!rows.length){box.textContent="ยังไม่มีโต๊ะเปิดอยู่ • กดสร้างโต๊ะเพื่อเริ่มเล่น";return;}
+ rows.forEach(r=>{const card=document.createElement("div");card.className="room";const title=document.createElement("strong");title.textContent="โต๊ะทดลอง • "+r.players+"/6 คน";
+ const meta=document.createElement("small");meta.textContent="สถานะ: "+(r.status==="waiting"?"รอผู้เล่น":"กำลังเล่น")+" • รอบ "+r.round_no;
+ const b=document.createElement("button");b.className="btn gold";b.textContent="เข้าร่วมโต๊ะ";b.addEventListener("click",()=>joinRoom(r.id));card.append(title,meta,b);box.append(card);});
+ }catch(e){say(friendly(e));}
+}
+async function createRoom(){try{const r=await rpc("apes_dragon_tiger_create_room");await openRoom(r.room_id);}catch(e){say(friendly(e));}}
+async function joinRoom(id){try{await rpc("apes_dragon_tiger_join_room",{p_room_id:id});await openRoom(id);}catch(e){say(friendly(e));}}
+async function openRoom(id){roomId=id;$("lobby").hidden=true;$("game").hidden=false;await refresh();clearInterval(poll);poll=setInterval(refresh,1800);}
+function renderCard(node,card){
+ node.className="card"+(card&&["♥","♦"].includes(card.suit)?" red":"");
+ if(!card){node.className="card hidden-card";node.textContent="APES";return;}
+ node.replaceChildren();const rank=document.createElement("span");rank.className="rank";rank.textContent=card.rank;
+ const suit=document.createElement("span");suit.className="suit";suit.textContent=card.suit;node.append(rank,suit);
+}
+function render(){
+ const s=roomState;if(!s)return;
+ $("roomTitle").textContent="โต๊ะทดลอง • รอบที่ "+s.round_no;
+ const seats=$("seats");seats.replaceChildren();
+ s.players.forEach(p=>{const box=document.createElement("div");box.className="seat"+(p.is_banker?" banker":"");
+ const name=document.createElement("b");name.textContent="ที่นั่ง "+p.seat_no+" • "+p.display_name;
+ const tag=document.createElement("small");tag.className="tag";tag.textContent=p.is_banker?"👑 เจ้ามือ":(p.choice?"เลือกแล้ว":"รอเลือก");
+ box.append(name,tag);seats.append(box);});
+ const c=s.current_round;
+ if(!c){renderCard($("dragonCard"),null);renderCard($("tigerCard"),null);$("roundStatus").textContent=s.players.length<2?"รอผู้เล่นอย่างน้อย 2 คน":(s.banker_user_id===user.id?"คุณเป็นเจ้ามือ กดเริ่มตาได้":"รอเจ้ามือเริ่มตา");}
+ else if(c.status==="betting"){
+ renderCard($("dragonCard"),null);renderCard($("tigerCard"),null);
+ const me=s.players.find(p=>p.user_id===user.id);const waiting=s.players.filter(p=>!p.is_banker&&!p.choice).length;
+ $("roundStatus").textContent=me?.is_banker?"คุณเป็นเจ้ามือ • รอผู้เล่นเลือกฝั่ง ("+waiting+" คน)":(me?.choice?"คุณเลือกแล้ว • รอผู้เล่นคนอื่น":"เลือกมังกรหรือเสือ • รออีก "+waiting+" คน");
+ }else{
+ renderCard($("dragonCard"),c.dragon_card);renderCard($("tigerCard"),c.tiger_card);
+ $("roundStatus").textContent=c.winner==="tie"?"ผลเสมอ":c.winner==="dragon"?"มังกรชนะ":"เสือชนะ";
+ }
+ const me=s.players.find(p=>p.user_id===user.id);const canChoose=c?.status==="betting"&&me&&!me.is_banker&&!me.choice;
+ $("chooseDragon").hidden=!canChoose;$("chooseTiger").hidden=!canChoose;
+ $("startRound").hidden=!(me?.is_banker&&(!c||c.status==="complete")&&s.players.length>=2);
+ $("startRound").textContent=c?"เริ่มตาถัดไป":"เริ่มเกม";
+ const history=$("history");history.replaceChildren();
+ s.history.forEach(h=>{const item=document.createElement("span");item.textContent="#"+h.round_no+" "+(h.winner==="tie"?"เสมอ":h.winner==="dragon"?"🐉 มังกร":"🐅 เสือ");history.append(item);});
+ if(!s.history.length)history.textContent="ยังไม่มีผลการแข่งขัน";
+}
+async function refresh(){if(!roomId)return;try{roomState=await rpc("apes_dragon_tiger_get_room",{p_room_id:roomId});render();}catch(e){say(friendly(e));}}
+async function choose(side){try{await rpc("apes_dragon_tiger_choose",{p_room_id:roomId,p_side:side});await refresh();}catch(e){say(friendly(e));}}
+async function start(){try{await rpc("apes_dragon_tiger_start_round",{p_room_id:roomId});await refresh();}catch(e){say(friendly(e));}}
+async function leave(){try{await rpc("apes_dragon_tiger_leave_room",{p_room_id:roomId});}catch(e){}clearInterval(poll);roomId=null;roomState=null;$("game").hidden=true;$("lobby").hidden=false;await loadRooms();}
+$("createRoom").addEventListener("click",createRoom);$("chooseDragon").addEventListener("click",()=>choose("dragon"));
+$("chooseTiger").addEventListener("click",()=>choose("tiger"));$("startRound").addEventListener("click",start);
+$("leaveRoom").addEventListener("click",leave);
+(async()=>{if(await checkAccess()){say("เข้าใช้งานได้ • โหมดทดลองไม่ใช้เหรียญ");await loadRooms();setInterval(()=>{if(!roomId)loadRooms();},5000);}})();
+})();
+</script>
+</body>
+</html>
