@@ -645,9 +645,26 @@
     });
   };
   const readAsBase64=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error("อ่านไฟล์ "+file.name+" ไม่สำเร็จ"));reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.readAsDataURL(file);});
+  let mammothLoader;
+  const ensureMammoth=()=>{
+    if(window.mammoth?.extractRawText)return Promise.resolve(window.mammoth);
+    if(mammothLoader)return mammothLoader;
+    mammothLoader=new Promise((resolve,reject)=>{
+      const script=document.createElement("script");
+      script.src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js";
+      script.async=true;
+      script.onload=()=>{
+        if(window.mammoth?.extractRawText)resolve(window.mammoth);
+        else reject(new Error("โหลดตัวอ่านไฟล์ Word ไม่สำเร็จ กรุณาลองใหม่หรือบันทึกเป็น PDF"));
+      };
+      script.onerror=()=>reject(new Error("เชื่อมต่อตัวอ่านไฟล์ Word ไม่สำเร็จ กรุณาลองใหม่หรือบันทึกเป็น PDF"));
+      document.head.append(script);
+    }).catch(error=>{mammothLoader=null;throw error;});
+    return mammothLoader;
+  };
   const extractDocxText=async file=>{
-    if(!window.mammoth?.extractRawText)throw new Error("ตัวอ่านไฟล์ Word ยังโหลดไม่สำเร็จ กรุณาลองใหม่หรือบันทึกเป็น PDF");
-    return String((await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value||"").trim();
+    const mammoth=await ensureMammoth();
+    return String((await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value||"").trim();
   };
   neoAttachButton.addEventListener("click",()=>neoChatFiles.click());
   neoChatFiles.addEventListener("change",async event=>{
