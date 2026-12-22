@@ -148,6 +148,27 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .real-seat.mine{border-color:#ffd16e;box-shadow:0 0 0 1px #ffd16e44}
 .real-cards{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
 .real-card{width:42px;height:60px;border-radius:6px;background:#f8f4e9;color:#182334;display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:900;font-size:17px;box-shadow:0 3px 8px #0005}
+
+/* Shared live-table card and result effects */
+.real-card.live-dealing{position:relative;animation:apesLiveCardDeal .72s cubic-bezier(.18,.72,.2,1) both;animation-delay:var(--live-deal-delay,0ms);transform-origin:50% 50%;will-change:transform,opacity;box-shadow:0 10px 22px #0009,0 0 16px #9beaff88}
+.real-card.live-dealing::after{content:"";position:absolute;inset:-3px;border-radius:8px;pointer-events:none;background:linear-gradient(115deg,transparent 20%,#fff 47%,#9deaff99 54%,transparent 76%);animation:apesLiveCardGlint .58s ease-out both;animation-delay:var(--live-deal-delay,0ms)}
+@keyframes apesLiveCardDeal{0%{opacity:0;transform:translate3d(var(--live-from-x,0px),var(--live-from-y,-80px),0) rotate(-13deg) scale(.72)}58%{opacity:1;transform:translate3d(calc(var(--live-from-x,0px)*.24),calc(var(--live-from-y,-80px)*.24 - 12px),0) rotate(4deg) scale(1.04)}100%{opacity:1;transform:translate3d(0,0,0) rotate(0) scale(1)}}
+@keyframes apesLiveCardGlint{0%{opacity:0;transform:translateX(-70%)}35%{opacity:.85}100%{opacity:0;transform:translateX(70%)}}
+.real-card.live-reveal{animation:apesLiveCardReveal .52s ease-out both;transform-style:preserve-3d}
+@keyframes apesLiveCardReveal{0%{transform:perspective(650px) rotateY(88deg) scale(.92);filter:brightness(1.7)}100%{transform:perspective(650px) rotateY(0) scale(1);filter:brightness(1)}}
+.casino-table-shell .real-seat.live-seat-winner{z-index:6;border-color:#ffdc79!important;background:linear-gradient(145deg,#f5c45135,#0a251deF)!important;box-shadow:0 0 0 2px #ffd66b55,0 0 28px #ffd66baa,0 8px 18px #000b!important;animation:seatWinnerPulse 1s ease-in-out 3}
+.live-seat-result-label{display:inline-flex;align-items:center;justify-content:center;gap:4px;margin:5px auto 0;padding:4px 9px;border:1px solid #ffe08a;border-radius:999px;background:linear-gradient(110deg,#593b0d,#a66c16);color:#fff5ce;font-size:10px;font-weight:1000;box-shadow:0 3px 12px #0008;animation:bannerIn .5s cubic-bezier(.2,1.5,.4,1)}
+.live-seat-result-label.pok9{background:linear-gradient(110deg,#7c4b05,#e6ae28)}
+.live-seat-result-label.pok8{background:linear-gradient(110deg,#124c77,#258bc2)}
+.live-seat-result-label.triple{background:linear-gradient(110deg,#782b0d,#d45a1b)}
+.live-seat-result-label.straightFlush{background:linear-gradient(110deg,#55206f,#a34fc0)}
+.live-seat-fireworks{position:absolute;left:50%;top:48%;width:1px;height:1px;z-index:8;pointer-events:none}
+.live-seat-fireworks .knock-spark{position:absolute;left:0;top:0;font-size:clamp(16px,3.4vw,27px);line-height:1;transform:translate(-50%,-50%);animation:seatKnockBurst 1.45s cubic-bezier(.12,.72,.25,1) forwards;filter:drop-shadow(0 0 7px #ffd66b);will-change:transform,opacity}
+.live-result-banner{position:relative;z-index:9;margin:12px auto 0;padding:14px 16px;max-width:680px;text-align:center;border:1px solid #ffe08a;border-radius:15px;background:linear-gradient(110deg,#13253cef,#29435aee);box-shadow:0 0 28px #ffd45c66;animation:bannerIn .55s cubic-bezier(.2,1.5,.4,1)}
+.live-result-banner strong{display:block;color:#ffe08a;font-size:clamp(18px,3vw,27px);font-weight:1000}
+.live-result-banner small{display:block;margin-top:4px;color:#d8e8f5;font-size:12px}
+@media(prefers-reduced-motion:reduce){.real-card.live-dealing,.real-card.live-reveal,.live-seat-result-label,.live-result-banner,.casino-table-shell .real-seat.live-seat-winner{animation:none!important}.real-card.live-dealing::after{display:none}}
+
 .real-card.red{color:#c62b3a}.real-card.back{background-color:#123b30;background-image:url("assets/apes-monkey.svg"),repeating-linear-gradient(45deg,#174a3b 0 5px,#1d5946 5px 7px);background-size:58% 58%,10px 10px;background-position:center;background-repeat:no-repeat,repeat;border:2px solid #e7c875;box-shadow:inset 0 0 0 2px #f8e7b455}
 .real-card small{font-size:12px}.real-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .real-results{margin-top:12px;line-height:1.8}
@@ -2123,6 +2144,63 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   const red=["♥","♦"].includes(card.suit);
   return '<div class="real-card '+(red?"red":"")+'"><span>'+esc(card.rank)+'</span><small>'+esc(card.suit)+'</small></div>';
  }
+
+ const liveTableFx={matchId:null,status:"",counts:new Map(),resultKey:""};
+ function clearLiveTableFx(){liveTableFx.matchId=null;liveTableFx.status="";liveTableFx.counts.clear();liveTableFx.resultKey="";}
+ function liveHandTitle(info){
+  if(!info)return "ผลการแข่งขัน";
+  const names={pok:"ป๊อก "+(info.rank||info.points||""),triple:"ไพ่ตอง",straightFlush:"เรียงสี",double:"สองเด้ง",flush:"สามเด้ง",straight:"ไพ่เรียง",face:"ไพ่เซียน",normal:"แต้มธรรมดา"};
+  return info.name||names[info.type]||"แต้ม "+(info.points??"");
+ }
+ function playLiveWinnerFx(seat,info){
+  seat.classList.add("live-seat-winner");
+  const type=info?.type||"normal",rank=Number(info?.rank||info?.points||0);
+  const special=type==="pok"?(rank===9?"pok9":"pok8"):type==="triple"?"triple":type==="straightFlush"?"straightFlush":type==="straight"?"straight":type==="face"?"face":"";
+  const label=document.createElement("div");label.className="live-seat-result-label"+(special?" "+special:"");
+  label.textContent="🏆 ผู้ชนะ • "+liveHandTitle(info);seat.append(label);
+  if(["pok","triple"].includes(type)){
+   const burst=document.createElement("div");burst.className="live-seat-fireworks";burst.setAttribute("aria-hidden","true");
+   const sparks=["🎆","✨","💥","🌟","🎇","💫"];
+   for(let i=0;i<22;i++){const p=document.createElement("span");p.className="knock-spark";p.textContent=sparks[i%sparks.length];const angle=Math.PI*2*i/22+(Math.random()-.5)*.28,dist=58+Math.random()*58;p.style.setProperty("--kx",(Math.cos(angle)*dist)+"px");p.style.setProperty("--ky",(Math.sin(angle)*dist)+"px");p.style.setProperty("--kr",(Math.random()*300-150)+"deg");p.style.animationDelay=(Math.random()*.18)+"s";burst.append(p);}
+   seat.append(burst);setTimeout(()=>burst.remove(),1900);
+  }
+ }
+ function applyLiveTableEffects(m,players,isObserver){
+  const root=$("realCurrentMatch"),matchId=String(m.id||currentMatchId||"");
+  if(liveTableFx.matchId!==matchId){liveTableFx.matchId=matchId;liveTableFx.status="";liveTableFx.counts.clear();liveTableFx.resultKey="";}
+  const status=m.status||"",active=status==="active",completed=status==="completed";
+  if(active){
+   let dealt=0,drawn=0;
+   (players||[]).forEach(p=>{
+    const seat=root.querySelector(".real-seat.seat-pos-"+Number(p.seat_no));if(!seat)return;
+    const cards=Array.from(seat.querySelectorAll(".real-card")),key=String(p.seat_no),count=cards.length,previous=liveTableFx.counts.get(key)||0;
+    if(count>previous){
+     const delta=count-previous,isFirst=liveTableFx.status!=="active"&&previous===0,fresh=cards.slice(Math.max(0,count-delta));
+     const table=root.querySelector(".casino-table-shell"),tr=table?.getBoundingClientRect(),centerX=tr?tr.left+tr.width/2:window.innerWidth/2,centerY=tr?tr.top+tr.height*.48:window.innerHeight*.42;
+     fresh.forEach((card,index)=>{const rect=card.getBoundingClientRect();card.style.setProperty("--live-from-x",(centerX-(rect.left+rect.width/2))+"px");card.style.setProperty("--live-from-y",(centerY-(rect.top+rect.height/2))+"px");card.style.setProperty("--live-deal-delay",(index*95)+"ms");card.classList.add("live-dealing");setTimeout(()=>card.classList.remove("live-dealing"),1100);});
+     if(isFirst)dealt+=delta;else drawn+=delta;
+    }
+    liveTableFx.counts.set(key,count);
+   });
+   if(dealt){AudioFX.init();AudioFX.deal();}else if(drawn){AudioFX.init();AudioFX.draw();}
+  }
+  if(completed&&liveTableFx.status!=="completed"){
+   const ranked=(players||[]).filter(p=>Number(p.place_no)===1);
+   (players||[]).forEach(p=>{
+    const seat=root.querySelector(".real-seat.seat-pos-"+Number(p.seat_no));if(!seat)return;
+    seat.querySelectorAll(".real-card").forEach((card,index)=>{card.style.animationDelay=(index*85)+"ms";card.classList.add("live-reveal");});
+    if(Number(p.place_no)===1)playLiveWinnerFx(seat,p.hand_info);
+   });
+   const banner=document.createElement("div");banner.className="live-result-banner";banner.setAttribute("role","status");banner.setAttribute("aria-live","polite");
+   const heading=document.createElement("strong"),detail=document.createElement("small");
+   heading.textContent=ranked.length?"🏆 "+ranked.map(p=>p.display_name||"ผู้เล่น").join(" / ")+" ชนะการแข่งขัน":"🏁 จบการแข่งขันแล้ว";
+   detail.textContent=ranked.map(p=>(p.display_name||"ผู้เล่น")+" • "+liveHandTitle(p.hand_info)).join("  |  ")||"ตรวจสอบอันดับและผลการแข่งขันที่โต๊ะ";
+   banner.append(heading,detail);root.querySelector(".real-match")?.append(banner);
+   if(!isObserver){const me=(players||[]).find(p=>p.is_me);AudioFX.init();AudioFX.reveal();if(me)AudioFX.result(me.hand_info?.type||"normal",Number(me.place_no)===1);}
+  }
+  liveTableFx.status=status;
+ }
+
  async function renderState(d){
   lastState=d;const m=d.match;
    if(m.currency_type==="silver"||m.currency_type==="gold")$("realCurrencyType").value=m.currency_type;
@@ -2171,6 +2249,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   const chatMarkup='<section class="real-chat-panel"><div class="real-chat-head"><b>💬 แชทประจำโต๊ะ</b><small>'+(isObserver?"โหมดผู้สังเกตการณ์ • อ่านได้อย่างเดียว":"เฉพาะสมาชิกที่นั่งอยู่โต๊ะนี้ • ข้อความไม่เกิน 400 ตัวอักษร")+'</small></div><div id="realChatMessages" class="real-chat-messages" aria-live="polite"><div class="real-chat-empty">กำลังโหลดข้อความ...</div></div>'+(isObserver?'<div class="real-chat-empty" style="padding:10px">ผู้สังเกตการณ์อ่านบทสนทนาได้ แต่ส่งข้อความไม่ได้</div>':m.status==="waiting"||m.status==="active"?'<div class="real-chat-compose"><input id="realChatInput" type="text" maxlength="400" autocomplete="off" placeholder="พิมพ์ข้อความถึงเพื่อนร่วมโต๊ะ..."><button type="button" id="realChatSend">ส่ง</button></div>':'<div class="real-chat-empty" style="padding:10px">โต๊ะจบการแข่งขันแล้ว • อ่านประวัติแชทได้</div>')+'</section>';
   const roomCurrency=m.currency_type==="silver"?"silver":"gold";
    $("realCurrentMatch").innerHTML='<div class="real-match casino-table-shell '+(isObserver?"real-observer-view":"")+'"><div class="casino-oval" aria-hidden="true"></div><div class="real-info"><b>APES POK DENG • '+esc(m.room_key==="friends"?"ห้องนัดเพื่อน":m.room_key==="custom"?"ห้องกำหนดเดิมพัน":m.room_key.toUpperCase())+'</b><span>'+esc(status)+' • '+m.player_count+'/6 คน • '+currencyName(roomCurrency)+'</span></div>'+observerStrip+'<div class="casino-seats real-seats">'+seats+'</div><div class="casino-center-hud real-center-hud"><div class="casino-pot"><span>กองกลาง</span><strong>'+formatStake(m.gross_pool,roomCurrency)+'</strong><small>สุทธิ '+formatStake(m.net_pool,roomCurrency)+'</small></div><div class="casino-dealer-caption"><span class="dealer-mini-avatar">👩🏻‍💼</span><span><b>APES SYSTEM DEALER</b><small>แจกไพ่ตามลำดับที่นั่ง</small></span></div></div><div class="note real-turn-note">'+(m.status==="active"?(isTurn?(isPok?"คุณได้ป๊อก 8/9 • ยืนยันเพื่อหยุดรอบนี้":"ถึงตาคุณเลือกจั่วหรือพอ"):"รอผู้เล่นที่ถึงตาเลือก"):"")+'</div>'+controls+chatMarkup+'</div>';
+  applyLiveTableEffects(m,d.players,isObserver);
   if($("realChatInput"))$("realChatInput").value=previousChatDraft;
   if($("realChatMessages")&&!previousChatAtBottom)$("realChatMessages").scrollTop=previousChatScroll;
   if($("realChatSend"))$("realChatSend").onclick=sendRoomChat;
