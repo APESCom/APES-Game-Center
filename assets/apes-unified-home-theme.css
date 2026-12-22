@@ -44,7 +44,7 @@ body :where(.brand span,.market-brand span){color:#0E7840!important}
 body :where(main,.page-wrap,.page-container,.content-wrap,.content-container,.market-wrap,.messenger-shell,.messenger-layout,.wallet-wrap,.auth-wrap,.creator-wrap,.studio-wrap,.admin-wrap,.game-wrap,.realm-wrap,.rules-wrap,.catalogue-wrap,.social-wrap){
  color:var(--apes-home-text)!important;
 }
-body :where(.card,.panel,.profile-card,.rail-card,.right-card,.ad-card,.market-form-card,.application-status,.sticker-card,.creator-invite,.wallet-panel,.settings-panel,.auth-card,.login-card,.form-card,.game-card,.game-panel,.realm-card,.realm-panel,.rules-card,.catalogue-card,.admin-card,.dashboard-card,.messenger-sidebar,.messenger-chat,.messenger-conversation,.conversation-list,.chat-panel,.message-panel,.section-tabs,.toolbar,.content-panel,.page-panel,.stat-card,.feature-card){
+body :where(.panel,.profile-card,.rail-card,.right-card,.ad-card,.market-form-card,.application-status,.sticker-card,.creator-invite,.wallet-panel,.settings-panel,.auth-card,.login-card,.form-card,.game-card,.game-panel,.realm-card,.realm-panel,.rules-card,.catalogue-card,.admin-card,.dashboard-card,.messenger-sidebar,.messenger-chat,.messenger-conversation,.conversation-list,.chat-panel,.message-panel,.section-tabs,.toolbar,.content-panel,.page-panel,.stat-card,.feature-card){
  background:#fff!important;background-image:none!important;
  color:var(--apes-home-text)!important;
  border-color:#E8EEE9!important;
