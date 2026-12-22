@@ -481,18 +481,29 @@ Deno.serve(async (req: Request) => {
         throw insertError;
       }
 
+      // Native Android installs receive call alerts through FCM. Do not also send
+      // browser Web Push to Android subscriptions for the same account: the duplicate
+      // notification can interrupt the native APES ringtone. Keep desktop/iOS Web Push.
+      const { data: fcmDevices, error: fcmLookupError } = await admin
+        .from("apes_fcm_tokens").select("token").eq("user_id", calleeId);
+      if (fcmLookupError) throw fcmLookupError;
+      const hasNativeAndroid = !!fcmDevices?.length;
+
       const { data: subscriptions, error: subscriptionsError } = await admin
         .from("apes_push_subscriptions")
-        .select("endpoint,p256dh,auth_key")
+        .select("endpoint,p256dh,auth_key,user_agent")
         .eq("user_id", calleeId);
       if (subscriptionsError) throw subscriptionsError;
+      const webPushTargets = (subscriptions || []).filter((subscription) =>
+        !(hasNativeAndroid && /Android/i.test(String(subscription.user_agent || "")))
+      );
 
       let delivered = 0;
       let stale = 0;
       let failed = 0;
       const failureCodes: Record<string, number> = {};
       const pushReady = pushConfigured();
-      if (subscriptions?.length && pushReady) {
+      if (webPushTargets.length && pushReady) {
         configurePush();
         const targetUrl = "messenger.html?conversation=" +
           encodeURIComponent(conversationId) + "&incomingCall=" + encodeURIComponent(callId);
@@ -504,7 +515,7 @@ Deno.serve(async (req: Request) => {
           callId,
           tag: "apes-call-" + callId,
         });
-        const outcomes = await Promise.allSettled(subscriptions.map(async (subscription) => {
+        const outcomes = await Promise.allSettled(webPushTargets.map(async (subscription) => {
           await sendNotification({
             endpoint: subscription.endpoint,
             keys: { p256dh: subscription.p256dh, auth: subscription.auth_key },
@@ -517,7 +528,7 @@ Deno.serve(async (req: Request) => {
             const statusCode = (outcome.reason as any)?.statusCode;
             if (statusCode === 404 || statusCode === 410) {
               stale += 1;
-              staleEndpoints.push(subscriptions[index].endpoint);
+              staleEndpoints.push(webPushTargets[index].endpoint);
             } else {
               failed += 1;
               const code = String(statusCode || "unknown");
@@ -541,9 +552,6 @@ Deno.serve(async (req: Request) => {
       }
 
 
-      const { data: fcmDevices, error: fcmLookupError } = await admin
-        .from("apes_fcm_tokens").select("token").eq("user_id", calleeId);
-      if (fcmLookupError) throw fcmLookupError;
       let fcmDelivered = 0;
       let fcmFailed = 0;
       let fcmStale = 0;
@@ -592,9 +600,9 @@ Deno.serve(async (req: Request) => {
 
       console.info("APES Web Push delivery summary", {
         callId,
-        devices: (subscriptions?.length || 0) + (fcmDevices?.length || 0),
+        devices: webPushTargets.length + (fcmDevices?.length || 0),
         pushConfigured: pushReady || fcmReady,
-        webPushDevices: subscriptions?.length || 0,
+        webPushDevices: webPushTargets.length,
         webPushDelivered: delivered,
         delivered: delivered + fcmDelivered,
         stale,
