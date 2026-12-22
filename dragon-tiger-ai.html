@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7cc05">
+<title>APES DRAGON TIGER • NEO AI PRACTICE</title>
+<link rel="icon" href="assets/apes-favicon.svg?v=1" type="image/svg+xml">
+<link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=2">
+<style>
+:root{color-scheme:dark;--gold:#f7d477;--felt:#0c5138;--felt-dark:#073323;--line:#b99a5a;--ink:#f4f7ee;--muted:#bdd2c5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#28664a,#071a16 60%);color:var(--ink);font:15px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px max(4%,calc((100% - 1100px)/2));background:#08130f;border-bottom:1px solid #b9914a66}
+.brand{font-weight:1000;letter-spacing:1px;color:var(--gold)}a{color:#ffe5a1;text-decoration:none}
+header a,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #a98a4b;border-radius:11px;padding:10px 15px;background:#253b2e;color:#fff;font:inherit;font-weight:850;cursor:pointer}
+main{width:min(1100px,100%);margin:auto;padding:18px 12px 42px}
+.hero{text-align:center;margin:4px auto 16px}.kicker{font-size:11px;letter-spacing:2.5px;font-weight:900;color:var(--gold)}
+h1{margin:7px 0;color:#ffe5a1;font-size:clamp(27px,5vw,42px)}p{color:var(--muted);line-height:1.65;margin:8px 0}
+.note{font-size:12px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 2px}
+.mode-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #c5a45c88;border-radius:999px;background:#172c21;color:#ffe5a1;font-size:12px;font-weight:900}
+.table-wrap{position:relative;padding:clamp(10px,2.5vw,24px);border:8px solid #5d422b;border-radius:34px;background:radial-gradient(ellipse at center,#26724d 0,#14563b 52%,#092b20 100%);box-shadow:inset 0 0 0 2px #d1ac68,0 20px 45px #0007;overflow:hidden}
+.table-wrap:before{content:"";position:absolute;inset:12px;border:1px solid #d7c18b66;border-radius:26px;pointer-events:none}
+.seat-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"s1 s2 s3" "s4 s5 s6";gap:12px}
+.seat{min-width:0;min-height:132px;padding:10px 8px;border:1px solid #d4c18a66;border-radius:15px;background:linear-gradient(145deg,#062a20eF,#08261deF);text-align:center;box-shadow:0 5px 14px #0004;position:relative}
+.seat.user{border:2px solid #f7d477;background:linear-gradient(145deg,#3a321b,#0a2d20)}
+.seat.banker{box-shadow:0 0 0 2px #ffd66b77,0 0 22px #f7d47788}
+.seat .seat-head{display:flex;align-items:center;justify-content:center;gap:6px;min-height:27px;flex-wrap:wrap}
+.avatar{width:32px;height:32px;display:inline-grid;place-items:center;border-radius:50%;background:#183e2d;border:1px solid #d2b76d;font-size:19px;flex:0 0 32px}
+.seat b{font-size:13px;overflow-wrap:anywhere}.seat small{display:block;color:#c5d9ca;font-size:11px;margin-top:4px}
+.badge{display:inline-block;margin-top:6px;padding:4px 8px;border-radius:999px;background:#173e2c;color:#b8f2cb;font-size:10px;font-weight:900}
+.badge.banker-tag{background:#5a4216;color:#ffe5a1}.badge.you-tag{background:#214b70;color:#d7efff}
+.seat-choice{font-size:12px;color:#ffe5a1;font-weight:900;margin-top:5px;min-height:18px}
+.seat.s1{grid-area:s1}.seat.s2{grid-area:s2}.seat.s3{grid-area:s3}.seat.s4{grid-area:s4}.seat.s5{grid-area:s5}.seat.s6{grid-area:s6}
+.table-center{position:relative;z-index:1;margin:14px auto;padding:13px;border:1px solid #e4ce91aa;border-radius:18px;background:linear-gradient(135deg,#071a18ed,#153c2dF2 55%,#091a19ed);box-shadow:inset 0 0 18px #c49b421a,0 8px 20px #0005;max-width:760px;text-align:center}
+.dealer-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.dealer-avatar{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#e9cf9b,#8d6938 68%,#382819);border:2px solid #efcf88;font-size:29px;flex:0 0 54px}
+.dealer-copy{text-align:left;display:grid;gap:3px}.dealer-copy strong{font-size:12px;letter-spacing:1px;color:#ffe1a0}.dealer-copy span{font-size:11px;color:#e3eee7}.dealer-copy small{font-size:10px;color:#8fe9b5}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:490px;margin:14px auto 8px}
+.side{padding:10px;border:1px solid #e6d08b66;border-radius:14px;background:#05251c99}
+.side h2{font-size:16px;color:var(--gold);margin:0 0 8px}
+.card{width:clamp(75px,15vw,102px);height:clamp(108px,21vw,144px);margin:auto;border-radius:11px;background:#fff;color:#17212b;box-shadow:0 8px 18px #0008;display:flex;flex-direction:column;justify-content:space-between;padding:9px;font-weight:1000;border:3px solid #e7d49e}
+.card.red{color:#c92338}.card .rank{font-size:clamp(23px,4vw,34px);line-height:1}.card .suit{font-size:clamp(27px,5vw,39px);align-self:flex-end}
+.card.back{background-color:#123b30;background-image:url("assets/apes-monkey.svg"),repeating-linear-gradient(45deg,#174a3b 0 5px,#1d5946 5px 7px);background-size:58% 58%,12px 12px;background-position:center;background-repeat:no-repeat,repeat;border:3px solid #e7c875;color:#f7d477;justify-content:center;align-items:center;font-size:12px}
+.status{min-height:25px;margin:8px auto;text-align:center;color:#ffe5a1;font-weight:850}
+.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:12px}
+.btn.gold{background:linear-gradient(110deg,#f6d477,#d69c36);color:#2b1d08;border:0}.btn.choice{min-width:135px}.btn:disabled{opacity:.42;cursor:not-allowed}
+.result{display:none;margin:12px auto 0;max-width:620px;padding:12px 15px;border:1px solid #ffe08a;border-radius:14px;background:linear-gradient(110deg,#4b390f,#17291e);font-weight:900;color:#fff0b9}
+.result.show{display:block}.result small{display:block;margin-top:4px;color:#e1d6b4;font-weight:600}
+.history-panel{margin-top:14px;padding:14px;border:1px solid #426b56;border-radius:16px;background:#102b24}
+.history{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.history span{padding:7px 10px;border-radius:20px;background:#09271d;border:1px solid #41634d;font-size:12px}
+.footer-note{text-align:center;color:#a9c8b4;font-size:11px;margin:14px 0 0}
+@media(max-width:620px){main{padding:14px 8px 30px}.table-wrap{border-width:5px;border-radius:24px;padding:8px}.table-wrap:before{inset:7px}.seat-grid{gap:7px}.seat{min-height:115px;padding:8px 4px;border-radius:11px}.seat b{font-size:11px}.seat small{font-size:10px}.avatar{width:27px;height:27px;flex-basis:27px;font-size:16px}.badge{font-size:9px;padding:3px 6px}.table-center{margin:9px auto;padding:10px 7px}.dealer-avatar{width:44px;height:44px;flex-basis:44px;font-size:24px}.dealer-copy strong{font-size:10px}.dealer-copy span{font-size:10px}.dealer-copy small{font-size:9px}.cards{gap:7px;margin:10px auto 6px}.side{padding:8px 4px}.side h2{font-size:14px}.card{width:clamp(65px,20vw,86px);height:clamp(94px,29vw,122px);padding:7px}.actions .btn{flex:1 1 130px}.seat-choice{font-size:10px}}
+@media(max-width:360px){.seat-grid{gap:5px}.seat{padding:7px 3px;min-height:108px}.seat .seat-head{gap:3px}.seat b{font-size:10px}.badge{font-size:8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="brand">APES • DRAGON TIGER</div><nav><a href="dragon-tiger.html">โต๊ะออนไลน์</a>　<a href="hidden-realm-games.html">กลับหน้ารวมเกม</a></nav></header>
+<main>
+<section class="hero"><div class="kicker">APES LAB • FREE PRACTICE WITH NEO AI</div><h1>🐉 เสือมังกร 🐅</h1><p>โต๊ะทดลอง 6 ที่นั่ง • เล่นกับ NEO AI • เจ้ามือหมุนเวียนทุกตา<br>ผู้คุมเกมแยกจากที่นั่งผู้เล่น • ไม่มีเดิมพันและไม่ใช้ Gold / Silver</p></section>
+<div class="toolbar"><span class="mode-chip">🧪 โหมดฝึกกับ AI • เล่นฟรี</span><button class="btn" id="resetBtn" type="button">เริ่มโต๊ะใหม่</button></div>
+<section class="table-wrap" aria-label="โต๊ะเสือมังกร 6 ที่นั่ง">
+ <div class="seat-grid" id="seatGrid">
+  <article class="seat s1" data-seat="0"></article><article class="seat s2" data-seat="1"></article><article class="seat s3" data-seat="2"></article>
+  <article class="seat s4" data-seat="3"></article><article class="seat s5 user" data-seat="4"></article><article class="seat s6" data-seat="5"></article>
+ </div>
+ <section class="table-center" aria-label="ตำแหน่งผู้คุมเกมและไพ่">
+  <div class="dealer-row"><div class="dealer-avatar" aria-hidden="true">👩🏻‍💼</div><div class="dealer-copy"><strong>APES SYSTEM DEALER • ผู้คุมเกม</strong><span id="dealerStatus">พร้อมให้บริการ • รอเริ่มเกม</span><small>ผู้คุมแยกจากผู้เล่นทั้ง 6 ที่นั่ง</small></div></div>
+  <div class="cards">
+   <div class="side"><h2>🐉 มังกร</h2><div id="dragonCard" class="card back">APES</div></div>
+   <div class="side"><h2>🐅 เสือ</h2><div id="tigerCard" class="card back">APES</div></div>
+  </div>
+  <div class="status" id="roundStatus" role="status" aria-live="polite">กด “เริ่มรอบ” เพื่อให้ผู้คุมแจกไพ่</div>
+  <div class="actions" id="choiceActions" hidden><button class="btn gold choice" id="chooseDragon" type="button">เลือก 🐉 มังกร</button><button class="btn gold choice" id="chooseTiger" type="button">เลือก 🐅 เสือ</button></div>
+  <div class="actions"><button class="btn gold" id="mainAction" type="button">เริ่มรอบแรก</button><button class="btn" id="nextRound" type="button" hidden>เริ่มรอบถัดไป</button></div>
+  <div class="result" id="resultBox" aria-live="polite"></div>
+ </section>
+</section>
+<section class="history-panel"><strong>ประวัติผล 20 ตาล่าสุด</strong><div class="history" id="history"><span>ยังไม่มีผลการแข่งขัน</span></div></section>
+<p class="footer-note">โหมดทดลองนี้ใช้การจำลองในเบราว์เซอร์เท่านั้น • ไม่มีการส่งเดิมพัน ไม่มีการตัดเหรียญ และไม่กระทบกระเป๋าสมาชิก</p>
+</main>
+<script>
+(() => {
+"use strict";
+const $=id=>document.getElementById(id);
+const suits=["♠","♥","♦","♣"];
+const ranks=[["A",1],["2",2],["3",3],["4",4],["5",5],["6",6],["7",7],["8",8],["9",9],["10",10],["J",11],["Q",12],["K",13]];
+const people=[
+ {name:"NEO AI • 01",avatar:"🤖"},{name:"MALI AI",avatar:"👩🏻"},{name:"KAI AI",avatar:"🦊"},
+ {name:"TON AI",avatar:"🐼"},{name:"คุณ",avatar:"🐒",human:true},{name:"NANA AI",avatar:"🐯"}
+];
+let banker=0,round=0,phase="ready",userChoice=null,choices=[],lastResult=null,history=[];
+let deck=[];
+function shuffle(){deck=[];for(const [rank,value] of ranks)for(const suit of suits)deck.push({rank,value,suit});for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}}
+function draw(){if(!deck.length)shuffle();return deck.pop();}
+function renderCard(node,card){node.className="card"+(card&&["♥","♦"].includes(card.suit)?" red":"");node.replaceChildren();if(!card){node.className="card back";node.textContent="APES";return;}const r=document.createElement("span");r.className="rank";r.textContent=card.rank;const s=document.createElement("span");s.className="suit";s.textContent=card.suit;node.append(r,s);}
+function renderSeats(){
+ const boxes=[...document.querySelectorAll("[data-seat]")];
+ boxes.forEach((box,i)=>{const p=people[i];box.className="seat s"+(i+1)+(p.human?" user":"")+(banker===i?" banker":"");
+ const head=document.createElement("div");head.className="seat-head";const av=document.createElement("span");av.className="avatar";av.textContent=p.avatar;const name=document.createElement("b");name.textContent=p.name;head.append(av,name);
+ const tag=document.createElement("span");tag.className="badge"+(banker===i?" banker-tag":p.human?" you-tag":"");tag.textContent=banker===i?"👑 เจ้ามือ":p.human?"ผู้เล่น":"ผู้เล่น AI";
+ const choice=document.createElement("div");choice.className="seat-choice";const c=choices[i];choice.textContent=phase==="result"?(c==="dragon"?"🐉 เลือกมังกร":c==="tiger"?"🐅 เลือกเสือ":banker===i?"รับหน้าที่เจ้ามือ":"—"):phase==="choose"&&c?(c==="dragon"?"🐉 เลือกมังกร":"🐅 เลือกเสือ"):banker===i?"ควบคุมรอบนี้":"พร้อมเล่น";
+ box.replaceChildren(head,tag,choice);
+ });
+}
+function setStatus(text){$("roundStatus").textContent=text;}
+function setPhase(next){phase=next;$("choiceActions").hidden=next!=="choose";$("mainAction").hidden=next==="result";$("nextRound").hidden=next!=="result";renderSeats();}
+function startRound(){
+ round++;shuffle();userChoice=null;choices=people.map((p,i)=>i===banker?null:(p.human?null:(Math.random()<.5?"dragon":"tiger")));
+ lastResult=null;renderCard($("dragonCard"),null);renderCard($("tigerCard"),null);$("resultBox").className="result";$("resultBox").textContent="";
+ $("dealerStatus").textContent="กำลังแจกไพ่ • รอบที่ "+round;
+ if(banker===4){setPhase("dealing");setStatus("คุณเป็นเจ้ามือรอบนี้ • ผู้คุมแจกไพ่และ AI เลือกฝั่งแล้ว");finishRound();}
+ else{setPhase("choose");setStatus("เลือกฝั่งที่คุณต้องการ • ผู้คุมกำลังรอคำตอบ");}
+ $("mainAction").hidden=true;
+}
+function finishRound(){
+ if(phase!=="choose"&&phase!=="dealing")return;
+ if(banker!==4&&userChoice===null){setStatus("กรุณาเลือกมังกรหรือเสือก่อนเปิดไพ่");return;}
+ if(banker!==4)choices[4]=userChoice;
+ const dragon=draw(),tiger=draw();
+ renderCard($("dragonCard"),dragon);renderCard($("tigerCard"),tiger);
+ const winner=dragon.value===tiger.value?"tie":dragon.value>tiger.value?"dragon":"tiger";
+ const correct=choices.filter((c,i)=>i!==banker&&c===winner).length;
+ const total=5;
+ lastResult={dragon,tiger,winner};
+ const winnerText=winner==="tie"?"เสมอ":winner==="dragon"?"มังกรชนะ":"เสือชนะ";
+ setStatus("ผลรอบที่ "+round+" • "+winnerText+" • "+(dragon.rank+" "+dragon.suit)+" เทียบกับ "+(tiger.rank+" "+tiger.suit));
+ $("dealerStatus").textContent="แจกไพ่ครบแล้ว • รอเริ่มรอบถัดไป";
+ const box=$("resultBox");box.className="result show";box.replaceChildren();
+ const strong=document.createElement("div");strong.textContent=winner==="tie"?"🤝 ผลเสมอ":winner==="dragon"?"🐉 มังกรชนะ":"🐅 เสือชนะ";
+ const small=document.createElement("small");small.textContent="ไพ่ "+dragon.rank+dragon.suit+" ("+dragon.value+") เทียบกับ "+tiger.rank+tiger.suit+" ("+tiger.value+") • AI เลือกถูก "+correct+"/"+total+" คน";
+ box.append(strong,small);
+ history.unshift({round,winner});history=history.slice(0,20);renderHistory();
+ setPhase("result");
+ banker=(banker+1)%people.length;
+}
+function renderHistory(){const box=$("history");box.replaceChildren();if(!history.length){box.textContent="ยังไม่มีผลการแข่งขัน";return;}history.forEach(h=>{const chip=document.createElement("span");chip.textContent="#"+h.round+" "+(h.winner==="tie"?"เสมอ":h.winner==="dragon"?"🐉 มังกร":"🐅 เสือ");box.append(chip);});}
+function choose(side){if(phase!=="choose"||banker===4)return;userChoice=side;choices[4]=side;$("chooseDragon").disabled=side==="dragon";$("chooseTiger").disabled=side==="tiger";setStatus("คุณเลือก"+(side==="dragon"?"มังกร":"เสือ")+"แล้ว • กด “เปิดไพ่” เพื่อดูผล");$("mainAction").textContent="เปิดไพ่";}
+function action(){if(phase==="ready"){startRound();return;}if(phase==="choose"){if(banker!==4&&userChoice===null){setStatus("เลือกมังกรหรือเสือก่อนครับ");return;}finishRound();}}
+function next(){setPhase("ready");$("mainAction").hidden=false;$("mainAction").textContent=banker===4?"เริ่มรอบ (คุณเป็นเจ้ามือ)":"เริ่มรอบถัดไป";$("chooseDragon").disabled=false;$("chooseTiger").disabled=false;setStatus("เจ้ามือรอบถัดไป: "+people[banker].name+" • กดเริ่มรอบเมื่อพร้อม");$("dealerStatus").textContent="พร้อมให้บริการ • รอเริ่มรอบที่ "+(round+1);renderSeats();}
+function reset(){banker=0;round=0;phase="ready";userChoice=null;choices=[];history=[];shuffle();renderCard($("dragonCard"),null);renderCard($("tigerCard"),null);$("resultBox").className="result";$("resultBox").textContent="";$("chooseDragon").disabled=false;$("chooseTiger").disabled=false;$("mainAction").hidden=false;$("mainAction").textContent="เริ่มรอบแรก";$("nextRound").hidden=true;$("dealerStatus").textContent="พร้อมให้บริการ • รอเริ่มเกม";setStatus("กด “เริ่มรอบแรก” เพื่อให้ผู้คุมแจกไพ่");renderHistory();renderSeats();}
+$("mainAction").addEventListener("click",action);$("nextRound").addEventListener("click",next);$("chooseDragon").addEventListener("click",()=>choose("dragon"));$("chooseTiger").addEventListener("click",()=>choose("tiger"));$("resetBtn").addEventListener("click",reset);
+shuffle();reset();
+})();
+</script>
+</body>
+</html>
