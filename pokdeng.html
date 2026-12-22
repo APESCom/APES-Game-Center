@@ -163,6 +163,14 @@ h1{font-size:clamp(27px,5vw,44px);margin:8px 0}h1 span{color:var(--gold)}p{color
 .live-seat-result-label.triple{background:linear-gradient(110deg,#782b0d,#d45a1b)}
 .live-seat-result-label.straightFlush{background:linear-gradient(110deg,#55206f,#a34fc0)}
 .live-seat-fireworks{position:absolute;left:50%;top:48%;width:1px;height:1px;z-index:8;pointer-events:none}
+ .real-seat.live-seat-fx{position:relative;isolation:isolate;overflow:visible}
+ .live-seat-burst-title{position:absolute;left:50%;top:42%;z-index:12;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%);font-size:clamp(27px,6vw,52px);font-weight:1000;letter-spacing:-1px;color:#fff8d6;text-shadow:0 3px 0 #743500,0 0 12px #ffdf57,0 0 28px #ff9d24;animation:liveSeatTitlePop 1.65s cubic-bezier(.15,.85,.25,1) both}
+ .live-seat-burst-title.pok8{color:#e8f7ff;text-shadow:0 3px 0 #12456b,0 0 13px #65d4ff,0 0 30px #168ce8}
+ .live-seat-burst-title.triple{color:#fff0db;text-shadow:0 3px 0 #70230a,0 0 13px #ff9b35,0 0 30px #f34b16}
+ .live-seat-burst-title.straightFlush{color:#ffeaff;text-shadow:0 3px 0 #4d1768,0 0 13px #e9a0ff,0 0 30px #b04bff}
+ @keyframes liveSeatTitlePop{0%{opacity:0;transform:translate(-50%,-50%) scale(.12) rotate(-12deg)}18%{opacity:1;transform:translate(-50%,-58%) scale(1.22) rotate(3deg)}38%{transform:translate(-50%,-54%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-115%) scale(.88)}}
+ .live-seat-fireworks .knock-spark{font-size:clamp(20px,4vw,34px)}
+ @media(prefers-reduced-motion:reduce){.live-seat-burst-title{animation:none;opacity:1;transform:translate(-50%,-50%)}}
 .live-seat-fireworks .knock-spark{position:absolute;left:0;top:0;font-size:clamp(16px,3.4vw,27px);line-height:1;transform:translate(-50%,-50%);animation:seatKnockBurst 1.45s cubic-bezier(.12,.72,.25,1) forwards;filter:drop-shadow(0 0 7px #ffd66b);will-change:transform,opacity}
 .live-result-banner{position:relative;z-index:9;margin:12px auto 0;padding:14px 16px;max-width:680px;text-align:center;border:1px solid #ffe08a;border-radius:15px;background:linear-gradient(110deg,#13253cef,#29435aee);box-shadow:0 0 28px #ffd45c66;animation:bannerIn .55s cubic-bezier(.2,1.5,.4,1)}
 .live-result-banner strong{display:block;color:#ffe08a;font-size:clamp(18px,3vw,27px);font-weight:1000}
@@ -2152,17 +2160,22 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   const names={pok:"ป๊อก "+(info.rank||info.points||""),triple:"ไพ่ตอง",straightFlush:"เรียงสี",double:"สองเด้ง",flush:"สามเด้ง",straight:"ไพ่เรียง",face:"ไพ่เซียน",normal:"แต้มธรรมดา"};
   return info.name||names[info.type]||"แต้ม "+(info.points??"");
  }
- function playLiveWinnerFx(seat,info){
-  seat.classList.add("live-seat-winner");
-  const type=info?.type||"normal",rank=Number(info?.rank||info?.points||0);
+ function playLiveSeatFx(seat,info,isWinner){
+  if(!info)return;
+  const type=info.type||"normal",rank=Number(info.rank||info.points||0);
   const special=type==="pok"?(rank===9?"pok9":"pok8"):type==="triple"?"triple":type==="straightFlush"?"straightFlush":type==="straight"?"straight":type==="face"?"face":"";
+  seat.classList.add("live-seat-fx");
+  if(isWinner)seat.classList.add("live-seat-winner");
   const label=document.createElement("div");label.className="live-seat-result-label"+(special?" "+special:"");
-  label.textContent="🏆 ผู้ชนะ • "+liveHandTitle(info);seat.append(label);
-  if(["pok","triple"].includes(type)){
+  label.textContent=(isWinner?"🏆 ":"")+liveHandTitle(info);seat.append(label);
+  const bigText=type==="pok"?(rank===9?"ป๊อก 9":"ป๊อก 8"):type==="triple"?"ตอง":type==="straightFlush"?"เรียงสี":type==="straight"?"ไพ่เรียง":type==="face"?"ไพ่เซียน":type==="double"?"สองเด้ง":type==="flush"?"สามเด้ง":"";
+  if(bigText){const title=document.createElement("div");title.className="live-seat-burst-title"+(special?" "+special:"");title.textContent=bigText;title.setAttribute("aria-hidden","true");seat.append(title);setTimeout(()=>title.remove(),1900);}
+  if(["pok","triple","straightFlush"].includes(type)){
    const burst=document.createElement("div");burst.className="live-seat-fireworks";burst.setAttribute("aria-hidden","true");
-   const sparks=["🎆","✨","💥","🌟","🎇","💫"];
-   for(let i=0;i<22;i++){const p=document.createElement("span");p.className="knock-spark";p.textContent=sparks[i%sparks.length];const angle=Math.PI*2*i/22+(Math.random()-.5)*.28,dist=58+Math.random()*58;p.style.setProperty("--kx",(Math.cos(angle)*dist)+"px");p.style.setProperty("--ky",(Math.sin(angle)*dist)+"px");p.style.setProperty("--kr",(Math.random()*300-150)+"deg");p.style.animationDelay=(Math.random()*.18)+"s";burst.append(p);}
-   seat.append(burst);setTimeout(()=>burst.remove(),1900);
+   const sparks=type==="pok"?["💥","✨","🔥","🌟","💫","🎆"]:type==="triple"?["💥","🔥","⚡","🌟","🎇","✨"]:["💜","✨","💎","🌟","🎆","💫"];
+   const count=type==="pok"?30:26;
+   for(let i=0;i<count;i++){const p=document.createElement("span");p.className="knock-spark";p.textContent=sparks[i%sparks.length];const angle=Math.PI*2*i/count+(Math.random()-.5)*.3,dist=64+Math.random()*88;p.style.setProperty("--kx",(Math.cos(angle)*dist)+"px");p.style.setProperty("--ky",(Math.sin(angle)*dist)+"px");p.style.setProperty("--kr",(Math.random()*360-180)+"deg");p.style.animationDelay=(Math.random()*.2)+"s";burst.append(p);}
+   seat.append(burst);setTimeout(()=>burst.remove(),1950);
   }
  }
  function applyLiveTableEffects(m,players,isObserver){
@@ -2189,7 +2202,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
    (players||[]).forEach(p=>{
     const seat=root.querySelector(".real-seat.seat-pos-"+Number(p.seat_no));if(!seat)return;
     seat.querySelectorAll(".real-card").forEach((card,index)=>{card.style.animationDelay=(index*85)+"ms";card.classList.add("live-reveal");});
-    if(Number(p.place_no)===1)playLiveWinnerFx(seat,p.hand_info);
+    if(p.hand_info)playLiveSeatFx(seat,p.hand_info,Number(p.place_no)===1);
    });
    const banner=document.createElement("div");banner.className="live-result-banner";banner.setAttribute("role","status");banner.setAttribute("aria-live","polite");
    const heading=document.createElement("strong"),detail=document.createElement("small");
