@@ -2346,6 +2346,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   }
   async function startMatch(){
   try{
+   AudioFX.init();
    await call("start",{match_id:currentMatchId});
    msg("เริ่มการแข่งขันแล้ว! ตรวจสอบลำดับที่นั่งและรอถึงตาของคุณ");
    await loadState();
@@ -2353,7 +2354,7 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
   }catch(e){msg(translate(e.message),true);await loadState();}
  }
  async function play(action){
-  try{await call("play",{match_id:currentMatchId,game_action:action});await loadState();}
+  try{AudioFX.init();if(action==="stand")AudioFX.stand();await call("play",{match_id:currentMatchId,game_action:action});await loadState();}
   catch(e){msg(translate(e.message),true);await loadState();}
  }
  function startPolling(){stopPolling();poller=setInterval(async()=>{
