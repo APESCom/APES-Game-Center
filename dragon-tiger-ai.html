@@ -134,12 +134,11 @@ function finishRound(){
  box.append(strong,small);
  history.unshift({round,winner});history=history.slice(0,20);renderHistory();
  setPhase("result");
- banker=(banker+1)%people.length;
 }
 function renderHistory(){const box=$("history");box.replaceChildren();if(!history.length){box.textContent="ยังไม่มีผลการแข่งขัน";return;}history.forEach(h=>{const chip=document.createElement("span");chip.textContent="#"+h.round+" "+(h.winner==="tie"?"เสมอ":h.winner==="dragon"?"🐉 มังกร":"🐅 เสือ");box.append(chip);});}
-function choose(side){if(phase!=="choose"||banker===4)return;userChoice=side;choices[4]=side;$("chooseDragon").disabled=side==="dragon";$("chooseTiger").disabled=side==="tiger";setStatus("คุณเลือก"+(side==="dragon"?"มังกร":"เสือ")+"แล้ว • กด “เปิดไพ่” เพื่อดูผล");$("mainAction").textContent="เปิดไพ่";}
+function choose(side){if(phase!=="choose"||banker===4)return;userChoice=side;choices[4]=side;$("chooseDragon").disabled=side==="dragon";$("chooseTiger").disabled=side==="tiger";$("mainAction").hidden=false;setStatus("คุณเลือก"+(side==="dragon"?"มังกร":"เสือ")+"แล้ว • กด “เปิดไพ่” เพื่อดูผล");$("mainAction").textContent="เปิดไพ่";}
 function action(){if(phase==="ready"){startRound();return;}if(phase==="choose"){if(banker!==4&&userChoice===null){setStatus("เลือกมังกรหรือเสือก่อนครับ");return;}finishRound();}}
-function next(){setPhase("ready");$("mainAction").hidden=false;$("mainAction").textContent=banker===4?"เริ่มรอบ (คุณเป็นเจ้ามือ)":"เริ่มรอบถัดไป";$("chooseDragon").disabled=false;$("chooseTiger").disabled=false;setStatus("เจ้ามือรอบถัดไป: "+people[banker].name+" • กดเริ่มรอบเมื่อพร้อม");$("dealerStatus").textContent="พร้อมให้บริการ • รอเริ่มรอบที่ "+(round+1);renderSeats();}
+function next(){banker=(banker+1)%people.length;setPhase("ready");$("mainAction").hidden=false;$("mainAction").textContent=banker===4?"เริ่มรอบ (คุณเป็นเจ้ามือ)":"เริ่มรอบถัดไป";$("chooseDragon").disabled=false;$("chooseTiger").disabled=false;setStatus("เจ้ามือรอบถัดไป: "+people[banker].name+" • กดเริ่มรอบเมื่อพร้อม");$("dealerStatus").textContent="พร้อมให้บริการ • รอเริ่มรอบที่ "+(round+1);renderSeats();}
 function reset(){banker=0;round=0;phase="ready";userChoice=null;choices=[];history=[];shuffle();renderCard($("dragonCard"),null);renderCard($("tigerCard"),null);$("resultBox").className="result";$("resultBox").textContent="";$("chooseDragon").disabled=false;$("chooseTiger").disabled=false;$("mainAction").hidden=false;$("mainAction").textContent="เริ่มรอบแรก";$("nextRound").hidden=true;$("dealerStatus").textContent="พร้อมให้บริการ • รอเริ่มเกม";setStatus("กด “เริ่มรอบแรก” เพื่อให้ผู้คุมแจกไพ่");renderHistory();renderSeats();}
 $("mainAction").addEventListener("click",action);$("nextRound").addEventListener("click",next);$("chooseDragon").addEventListener("click",()=>choose("dragon"));$("chooseTiger").addEventListener("click",()=>choose("tiger"));$("resetBtn").addEventListener("click",reset);
 shuffle();reset();
