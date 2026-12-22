@@ -34,7 +34,7 @@ h1{margin:7px 0;color:#ffe5a1;font-size:clamp(27px,5vw,42px)}p{color:var(--muted
 .seat-choice{font-size:12px;color:#ffe5a1;font-weight:900;margin-top:5px;min-height:18px}
 .seat.s1{grid-area:s1}.seat.s2{grid-area:s2}.seat.s3{grid-area:s3}.seat.s4{grid-area:s4}.seat.s5{grid-area:s5}.seat.s6{grid-area:s6}
 .table-center{position:relative;z-index:1;margin:14px auto;padding:13px;border:1px solid #e4ce91aa;border-radius:18px;background:linear-gradient(135deg,#071a18ed,#153c2dF2 55%,#091a19ed);box-shadow:inset 0 0 18px #c49b421a,0 8px 20px #0005;max-width:760px;text-align:center}
-.dealer-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.dealer-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}.dealer-seat{max-width:560px;margin:0 auto 12px;padding:9px 13px;border:1px solid #d7bd7b88;border-radius:15px;background:linear-gradient(110deg,#0a211b,#1b4935 55%,#0a211b);box-shadow:inset 0 0 14px #c49b4218,0 5px 14px #0004}
 .dealer-avatar{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#e9cf9b,#8d6938 68%,#382819);border:2px solid #efcf88;font-size:29px;flex:0 0 54px}
 .dealer-copy{text-align:left;display:grid;gap:3px}.dealer-copy strong{font-size:12px;letter-spacing:1px;color:#ffe1a0}.dealer-copy span{font-size:11px;color:#e3eee7}.dealer-copy small{font-size:10px;color:#8fe9b5}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:490px;margin:14px auto 8px}
@@ -67,7 +67,7 @@ h1{margin:7px 0;color:#ffe5a1;font-size:clamp(27px,5vw,42px)}p{color:var(--muted
   <article class="seat s4" data-seat="3"></article><article class="seat s5 user" data-seat="4"></article><article class="seat s6" data-seat="5"></article>
  </div>
  <section class="table-center" aria-label="ตำแหน่งผู้คุมเกมและไพ่">
-  <div class="dealer-row"><div class="dealer-avatar" aria-hidden="true">👩🏻‍💼</div><div class="dealer-copy"><strong>APES SYSTEM DEALER • ผู้คุมเกม</strong><span id="dealerStatus">พร้อมให้บริการ • รอเริ่มเกม</span><small>ผู้คุมแยกจากผู้เล่นทั้ง 6 ที่นั่ง</small></div></div>
+  <div class="dealer-row dealer-seat"><div class="dealer-avatar" aria-hidden="true">👩🏻‍💼</div><div class="dealer-copy"><strong>APES SYSTEM DEALER • ผู้คุมเกม</strong><span id="dealerStatus">พร้อมให้บริการ • รอเริ่มเกม</span><small>ที่นั่งผู้คุมเกม • แยกจากผู้เล่นทั้ง 6 ที่นั่ง</small></div></div>
   <div class="cards">
    <div class="side"><h2>🐉 มังกร</h2><div id="dragonCard" class="card back">APES</div></div>
    <div class="side"><h2>🐅 เสือ</h2><div id="tigerCard" class="card back">APES</div></div>
