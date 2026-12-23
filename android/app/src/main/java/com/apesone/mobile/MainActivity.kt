@@ -15,6 +15,7 @@ import android.os.Environment
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
+import android.webkit.ValueCallback
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -28,6 +29,8 @@ class MainActivity : Activity() {
  }
  private lateinit var web: WebView
  private var pendingWebPermissionRequest: PermissionRequest? = null
+ private var pendingFileChooser: ValueCallback<Array<Uri>>? = null
+ private val FILE_CHOOSER_REQUEST_CODE = 703
  private var tokenReceiverRegistered = false
  private var pendingInstallDownloadId = -1L
  private var installReceiverRegistered = false
@@ -118,6 +121,26 @@ class MainActivity : Activity() {
    }
   }
   web.webChromeClient = object : WebChromeClient() {
+   override fun onShowFileChooser(
+    view: WebView,
+    filePathCallback: ValueCallback<Array<Uri>>,
+    fileChooserParams: FileChooserParams
+   ): Boolean {
+    // Android WebView does not open the system picker unless the host Activity
+    // implements this callback. Complete any older request before replacing it.
+    pendingFileChooser?.onReceiveValue(null)
+    pendingFileChooser = filePathCallback
+    return try {
+     val intent = fileChooserParams.createIntent()
+     startActivityForResult(intent, FILE_CHOOSER_REQUEST_CODE)
+     true
+    } catch (error: Exception) {
+     pendingFileChooser?.onReceiveValue(null)
+     pendingFileChooser = null
+     android.util.Log.e("APES_FILE_PICKER", "Could not open the system file picker", error)
+     false
+    }
+   }
    override fun onPermissionRequest(request: PermissionRequest) {
     runOnUiThread {
      val origin = request.origin
@@ -164,6 +187,17 @@ class MainActivity : Activity() {
   if (savedInstanceState == null && intent?.hasExtra("callId") != true) {
    web.loadUrl("https://apesone.com/index.html?source=android-native")
   }
+ }
+
+ override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+  super.onActivityResult(requestCode, resultCode, data)
+  if (requestCode != FILE_CHOOSER_REQUEST_CODE) return
+  val callback = pendingFileChooser ?: return
+  pendingFileChooser = null
+  val results = if (resultCode == RESULT_OK) {
+   WebChromeClient.FileChooserParams.parseResult(resultCode, data)
+  } else null
+  callback.onReceiveValue(results)
  }
 
  override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
