@@ -21,7 +21,7 @@ async function loadProducts(){
  if(!data?.length){box.innerHTML='<div class="empty-state">ยังไม่มีสินค้า เพิ่มรายการแรกได้จากแบบฟอร์ม</div>';return;}
  data.forEach(p=>{
   const row=document.createElement("article");row.className="admin-product-row";const img=document.createElement("img");img.src=p.image_url||"assets/apes-favicon.svg";img.alt="";
-  const info=document.createElement("div");info.className="admin-product-info";info.innerHTML='<strong>'+esc(p.title)+'</strong><small>'+fmt(p.price_gold)+' Gold · '+(p.stock===null?"ไม่จำกัด":"คงเหลือ "+p.stock)+' · '+(p.is_active?"เปิดขาย":"ปิดขาย")+'</small>';
+  const info=document.createElement("div");info.className="admin-product-info";info.innerHTML='<strong>'+esc(p.title)+'</strong><small>'+esc(({pc:"คอมพิวเตอร์ PC",laptop:"โน้ตบุ๊ก",clothing:"เสื้อผ้า",accessories:"เครื่องประดับ",food:"อาหาร",household:"ของใช้",it:"ไอที",other:"อื่น ๆ"})[p.category]||"อื่น ๆ")+' · '+fmt(p.price_gold)+' Gold · '+(p.stock===null?"ไม่จำกัด":"คงเหลือ "+p.stock)+' · '+(p.is_active?"เปิดขาย":"ปิดขาย")+'</small>';
   const actions=document.createElement("div");actions.className="admin-actions";const edit=document.createElement("button");edit.className="btn-light";edit.textContent="แก้ไข";edit.onclick=()=>editProduct(p);
   const toggle=document.createElement("button");toggle.className="btn-light";toggle.textContent=p.is_active?"ปิดขาย":"เปิดขาย";toggle.onclick=()=>toggleProduct(p);
   actions.append(edit,toggle);row.append(img,info,actions);box.append(row);
