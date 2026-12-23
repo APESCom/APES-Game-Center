@@ -66,4 +66,4 @@ create policy "APES store admins upload product images" on storage.objects for i
 drop policy if exists "APES store admins update product images" on storage.objects;
 create policy "APES store admins update product images" on storage.objects for update to authenticated using(bucket_id='apes-store-products' and public.is_sticker_admin()) with check(bucket_id='apes-store-products' and public.is_sticker_admin());
 drop policy if exists "APES store admins delete product images" on storage.objects;
-create policy "APES store admins delete product images" on storage.objects for delete to authenticated using(bucket_id='apes-store-products');
+create policy "APES store admins delete product images" on storage.objects for delete to authenticated using(bucket_id='apes-store-products' and public.is_sticker_admin());
