@@ -15,6 +15,7 @@ import android.os.Environment
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
+import android.webkit.ValueCallback
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -28,6 +29,8 @@ class MainActivity : Activity() {
  }
  private lateinit var web: WebView
  private var pendingWebPermissionRequest: PermissionRequest? = null
+ private var pendingFileChooser: ValueCallback<Array<Uri>>? = null
+ private val FILE_CHOOSER_REQUEST_CODE = 703
  private var tokenReceiverRegistered = false
  private var pendingInstallDownloadId = -1L
  private var installReceiverRegistered = false
@@ -61,6 +64,11 @@ class MainActivity : Activity() {
      android.util.Log.e("APES_INSTALL", "Could not open APES CHAT in the external browser", error)
     }
    }
+  }
+
+  @JavascriptInterface
+  fun stopIncomingRingtone(callId: String) {
+   if (callId.isNotBlank()) ApesRingtoneService.stop(this@MainActivity, callId)
   }
 
   @JavascriptInterface
@@ -113,6 +121,26 @@ class MainActivity : Activity() {
    }
   }
   web.webChromeClient = object : WebChromeClient() {
+   override fun onShowFileChooser(
+    view: WebView,
+    filePathCallback: ValueCallback<Array<Uri>>,
+    fileChooserParams: WebChromeClient.FileChooserParams
+   ): Boolean {
+    // Android WebView does not open the system picker unless the host Activity
+    // implements this callback. Complete any older request before replacing it.
+    pendingFileChooser?.onReceiveValue(null)
+    pendingFileChooser = filePathCallback
+    return try {
+     val intent = fileChooserParams.createIntent()
+     startActivityForResult(intent, FILE_CHOOSER_REQUEST_CODE)
+     true
+    } catch (error: Exception) {
+     pendingFileChooser?.onReceiveValue(null)
+     pendingFileChooser = null
+     android.util.Log.e("APES_FILE_PICKER", "Could not open the system file picker", error)
+     false
+    }
+   }
    override fun onPermissionRequest(request: PermissionRequest) {
     runOnUiThread {
      val origin = request.origin
@@ -159,6 +187,17 @@ class MainActivity : Activity() {
   if (savedInstanceState == null && intent?.hasExtra("callId") != true) {
    web.loadUrl("https://apesone.com/index.html?source=android-native")
   }
+ }
+
+ override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+  super.onActivityResult(requestCode, resultCode, data)
+  if (requestCode != FILE_CHOOSER_REQUEST_CODE) return
+  val callback = pendingFileChooser ?: return
+  pendingFileChooser = null
+  val results = if (resultCode == RESULT_OK) {
+   WebChromeClient.FileChooserParams.parseResult(resultCode, data)
+  } else null
+  callback.onReceiveValue(results)
  }
 
  override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -256,8 +295,12 @@ class MainActivity : Activity() {
  private fun openCall(intent: Intent?) {
   val callId = intent?.getStringExtra("callId") ?: return
   val conversationId = intent.getStringExtra("conversationId") ?: return
-  androidx.core.app.NotificationManagerCompat.from(this).cancel(callId.hashCode())
   val callAction = intent.getStringExtra("callAction")
+  // Tapping the notification body only opens the call screen. Stop the ringtone
+  // immediately only when the user explicitly accepts or rejects the call.
+  if (callAction == "accept" || callAction == "reject") {
+   ApesRingtoneService.stop(this, callId)
+  }
   val uri = Uri.parse("https://apesone.com/messenger.html")
    .buildUpon()
    .appendQueryParameter("incomingCall", callId)
