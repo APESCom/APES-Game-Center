@@ -124,7 +124,7 @@ class MainActivity : Activity() {
    override fun onShowFileChooser(
     view: WebView,
     filePathCallback: ValueCallback<Array<Uri>>,
-    fileChooserParams: FileChooserParams
+    fileChooserParams: WebChromeClient.FileChooserParams
    ): Boolean {
     // Android WebView does not open the system picker unless the host Activity
     // implements this callback. Complete any older request before replacing it.
