@@ -3,6 +3,7 @@
 const client=window.supabase.createClient("https://kjnhcsyknsmaxvhylzup.supabase.co","sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq",{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);let user=null,blueCrown=false,products=[],pendingCheckout=null;
 const fmt=n=>Number(n||0).toLocaleString("th-TH");
+const categoryNames={pc:"คอมพิวเตอร์ PC",laptop:"โน้ตบุ๊ก",clothing:"เสื้อผ้า",accessories:"เครื่องประดับ",food:"อาหาร",household:"ของใช้",it:"ไอที",other:"อื่น ๆ"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function init(){
  const {data:{user:u}}=await client.auth.getUser();user=u||null;
@@ -37,7 +38,7 @@ function renderProducts(){
   const img=document.createElement("div");img.className="product-image";
   if(p.image_url){const image=document.createElement("img");image.src=p.image_url;image.alt=p.title;image.loading="lazy";img.append(image);}else img.textContent="🐵";
   const body=document.createElement("div");body.className="product-body";
-  body.innerHTML='<h3>'+esc(p.title)+'</h3><p class="product-description">'+esc(p.description||"สินค้า APES ONE")+'</p><div class="price-row"><strong class="price-current">'+fmt(price)+' Gold</strong>'+(blueCrown?'<span class="price-old">'+fmt(p.price_gold)+' Gold</span><span class="discount-tag">มงกุฎฟ้า −20%</span>':"")+'</div><span class="stock-note">'+(p.stock===null?"พร้อมจำหน่าย":p.stock>0?"คงเหลือ "+fmt(p.stock)+" ชิ้น":"สินค้าหมด")+'</span>';
+  body.innerHTML='<span class="eyebrow">'+esc(categoryNames[p.category]||"สินค้า APES ONE")+'</span><h3>'+esc(p.title)+'</h3><p class="product-description">'+esc(p.description||"สินค้า APES ONE")+'</p><div class="price-row"><strong class="price-current">'+fmt(price)+' Gold</strong>'+(blueCrown?'<span class="price-old">'+fmt(p.price_gold)+' Gold</span><span class="discount-tag">มงกุฎฟ้า −20%</span>':"")+'</div><span class="stock-note">'+(p.stock===null?"พร้อมจำหน่าย":p.stock>0?"คงเหลือ "+fmt(p.stock)+" ชิ้น":"สินค้าหมด")+'</span>';
   const row=document.createElement("div");row.className="buy-row";
   const qty=document.createElement("input");qty.className="qty";qty.type="number";qty.min="1";qty.max=String(Math.min(10,p.stock??10));qty.value="1";qty.setAttribute("aria-label","จำนวนสินค้า");
   const btn=document.createElement("button");btn.className="buy-button";btn.textContent=user?"ซื้อสินค้า":"เข้าสู่ระบบเพื่อซื้อ";btn.disabled=p.stock===0;
