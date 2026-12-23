@@ -1220,6 +1220,9 @@
     if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:") || href.startsWith("javascript:")) return;
     const parsed = new URL(href, window.location.href);
     if (parsed.origin !== window.location.origin || !/\.html?$/i.test(parsed.pathname)) return;
+    // Store checkout/admin pages must open as top-level pages, not inside the
+    // central iframe (wallet auth, dialogs and checkout navigation need full-page context).
+    if (/\/store(?:-admin)?\.html$/i.test(parsed.pathname)) return;
     // Hidden Realm is a separate destination, not an APES central-frame page.
     if (/\/hidden-realm-(world|games)\.html$/i.test(parsed.pathname)) return;
     event.preventDefault();
@@ -1652,6 +1655,13 @@
   });
 
   document.querySelectorAll(".section-tab").forEach(button => button.addEventListener("click", () => {
+    // Switching home sections must close any previously opened central-frame page.
+    if (centralFrame && !centralFrame.hidden) {
+      centralFrame.hidden = true;
+      mainColumn.classList.remove("frame-active");
+      contentFrame.src = "about:blank";
+      currentFrameUrl = "";
+    }
     document.querySelectorAll(".section-tab").forEach(x=>x.classList.toggle("active",x===button));
     document.querySelectorAll(".view-panel").forEach(panel=>panel.classList.toggle("active",panel.id==="view-"+button.dataset.view));
     window.scrollTo({top:0,behavior:"smooth"});
