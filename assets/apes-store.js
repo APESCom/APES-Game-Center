@@ -1,7 +1,7 @@
 (() => {
 "use strict";
 const client=window.supabase.createClient("https://kjnhcsyknsmaxvhylzup.supabase.co","sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq",{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
-const $=id=>document.getElementById(id);let user=null,blueCrown=false,products=[];
+const $=id=>document.getElementById(id);let user=null,blueCrown=false,products=[],pendingCheckout=null;
 const fmt=n=>Number(n||0).toLocaleString("th-TH");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function init(){
@@ -18,6 +18,7 @@ async function init(){
  }
  await loadProducts();
  $("searchProducts").addEventListener("input",renderProducts);$("categoryFilter").addEventListener("change",renderProducts);
+ $("checkoutForm").addEventListener("submit",submitCheckout);$("checkoutCancel").addEventListener("click",()=> $("checkoutDialog").close());
 }
 async function loadProducts(){
  $("storeStatus").textContent="กำลังโหลดสินค้า…";
@@ -44,14 +45,27 @@ function renderProducts(){
   row.append(qty,btn);body.append(row);card.append(img,body);grid.append(card);
  });
 }
-async function buy(p,qty,btn){
+function buy(p,qty,btn){
  const count=Math.max(1,Math.min(10,Number(qty.value)||1));qty.value=String(count);
  const price=blueCrown?Math.max(1,Math.round(Number(p.price_gold)*.8)):Number(p.price_gold);
- if(!confirm("ยืนยันซื้อ "+p.title+" จำนวน "+count+" ชิ้น รวม "+fmt(price*count)+" Gold"+(blueCrown?" (ลด 20% สมาชิกมงกุฎสีฟ้า)":"")+"?"))return;
- btn.disabled=true;btn.textContent="กำลังดำเนินการ…";
- const {data,error}=await client.rpc("purchase_store_product",{p_user_id:user.id,p_product_id:p.id,p_quantity:count,p_idempotency_key:"store-"+crypto.randomUUID()});
- if(error||!data?.ok){const msg=error?.message||data?.error||"purchase_failed";alert(msg.includes("insufficient_gold")?"Gold ไม่เพียงพอ กรุณาเติม Gold ก่อน":msg.includes("product_out_of_stock")?"สินค้าเหลือไม่พอ":msg.includes("product_unavailable")?"สินค้านี้ปิดขายแล้ว":"ซื้อสินค้าไม่สำเร็จ กรุณาลองใหม่");btn.disabled=false;btn.textContent="ซื้อสินค้า";return;}
- alert("ซื้อสำเร็จ! "+data.product_title+"\nจำนวน "+data.quantity+"\nราคาต่อชิ้น "+fmt(data.unit_price_gold)+" Gold\nยอดชำระ "+fmt(data.total_gold)+" Gold"+(data.discount_percent?"\nได้รับส่วนลดมงกุฎสีฟ้า 20%":""));
+ pendingCheckout={product:p,quantity:count,button:btn};
+ $("checkoutSummary").textContent=p.title+" × "+count+" · รวม "+fmt(price*count)+" Gold"+(blueCrown?" · ราคาสมาชิกมงกุฎฟ้าลด 20%":"");
+ $("checkoutForm").reset();$("checkoutDialog").showModal();
+}
+async function submitCheckout(event){
+ event.preventDefault();if(!pendingCheckout)return;
+ const p=pendingCheckout.product,count=pendingCheckout.quantity,btn=pendingCheckout.button,submit=$("checkoutSubmit");
+ const shipping={p_shipping_name:$("shippingName").value.trim(),p_shipping_phone:$("shippingPhone").value.trim(),p_shipping_address:$("shippingAddress").value.trim(),p_shipping_note:$("shippingNote").value.trim()||null};
+ submit.disabled=true;btn.disabled=true;submit.textContent="กำลังชำระ…";
+ const {data,error}=await client.rpc("purchase_store_product",{p_user_id:user.id,p_product_id:p.id,p_quantity:count,p_idempotency_key:"store-"+crypto.randomUUID(),...shipping});
+ submit.disabled=false;submit.textContent="ยืนยันและชำระ Gold";
+ if(error||!data?.ok){
+  const msg=error?.message||data?.error||"purchase_failed";
+  alert(msg.includes("insufficient_gold")?"Gold ไม่เพียงพอ กรุณาเติม Gold ก่อน":msg.includes("product_out_of_stock")?"สินค้าเหลือไม่พอ":msg.includes("product_unavailable")?"สินค้านี้ปิดขายแล้ว":"ซื้อสินค้าไม่สำเร็จ กรุณาตรวจสอบข้อมูลแล้วลองใหม่");
+  btn.disabled=false;return;
+ }
+ $("checkoutDialog").close();pendingCheckout=null;
+ alert("ซื้อสำเร็จ! "+data.product_title+"\\nจำนวน "+data.quantity+"\\nราคาต่อชิ้น "+fmt(data.unit_price_gold)+" Gold\\nยอดชำระ "+fmt(data.total_gold)+" Gold"+(data.discount_percent?"\\nได้รับส่วนลดมงกุฎสีฟ้า 20%":""));
  const {data:wallet}=await client.from("wallets").select("paid_balance").eq("user_id",user.id).maybeSingle();$("goldBalance").textContent=fmt(wallet?.paid_balance)+" Gold";
  await loadProducts();await loadOrders();
 }
