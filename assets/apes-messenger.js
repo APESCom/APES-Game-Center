@@ -908,6 +908,7 @@ const showCallSystemNotification=async(payload,c)=>{
  }
 };
 const callState={channel:null,pc:null,local:null,remote:null,callId:null,role:null,kind:null,conversationId:null,otherId:null,pendingIce:[],muted:false,cameraOff:false,accepted:false,timer:null};
+const stopNativeRingtone=()=>{const id=callState.callId;if(!id||!window.ApesNative?.stopIncomingRingtone)return;try{window.ApesNative.stopIncomingRingtone(id)}catch(error){console.warn("APES native ringtone stop:",error)}};
 let callSessionsChannel=null;
 let incomingCallRecoveryBusy=false;
 const callTopic=id=>"apes-call:"+id;
@@ -948,7 +949,7 @@ const callBuildPeer=()=>{
 };
 const callFlushIce=async()=>{if(!callState.pc?.remoteDescription)return;for(const candidate of callState.pendingIce.splice(0)){try{await callState.pc.addIceCandidate(candidate)}catch(error){console.warn("ICE candidate:",error)}}};
 const callEnd=async(notify=true,finishEvent="end")=>{
- apesRingtone.stop();
+ apesRingtone.stop();stopNativeRingtone();
  callChannelReady=false;
  if(callState.timer)clearTimeout(callState.timer);
  if(notify&&callState.callId)window.apesCallPush?.finish?.(callState.callId,finishEvent);
@@ -1012,7 +1013,7 @@ const callStart=async(kind)=>{
  }catch(error){await callEnd(false);showError(error,"เริ่มโทรไม่สำเร็จ ตรวจสอบสิทธิ์ไมโครโฟน/กล้อง")}
 };
 const callAccept=async()=>{
- apesRingtone.stop();
+ apesRingtone.stop();stopNativeRingtone();
  $("apesCallSound").hidden=true;$("apesCallSound").disabled=false;
  try{
   $("apesCallAccept").disabled=true;callState.local=await callSetupMedia(callState.kind);callAttachLocal(callState.local);
@@ -1023,7 +1024,7 @@ const callAccept=async()=>{
  }catch(error){showError(error,"ไม่สามารถเปิดไมโครโฟนหรือกล้องได้");await callEnd(true)}
  finally{$("apesCallAccept").disabled=false}
 };
-const callDecline=async()=>{apesRingtone.stop();try{await callSend("reject")}catch(error){}await window.apesCallPush?.finish?.(callState.callId,"reject");await callEnd(false)};
+const callDecline=async()=>{apesRingtone.stop();stopNativeRingtone();try{await callSend("reject")}catch(error){}await window.apesCallPush?.finish?.(callState.callId,"reject");await callEnd(false)};
 $("voiceCallButton").addEventListener("click",()=>callStart("audio"));
 $("videoCallButton").addEventListener("click",()=>callStart("video"));
 $("apesCallSound").addEventListener("click",async()=>{
