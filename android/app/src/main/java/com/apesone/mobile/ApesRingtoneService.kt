@@ -41,6 +41,13 @@ class ApesRingtoneService : Service() {
             return START_NOT_STICKY
         }
 
+        if (hasRecentStop(this, callId)) {
+            NotificationManagerCompat.from(this)
+                .cancel(ApesCallNotification.notificationId(callId))
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+
         if (activeCallId == callId && ringtonePlayer != null) {
             return START_NOT_STICKY
         }
@@ -175,6 +182,7 @@ class ApesRingtoneService : Service() {
 
     private fun finishRinging(keepNotification: Boolean) {
         val finishedCallId = activeCallId
+        if (finishedCallId != null) markCallStopped(this, finishedCallId)
         releasePlayer()
 
         if (isForeground) {
@@ -219,6 +227,9 @@ class ApesRingtoneService : Service() {
         private const val EXTRA_CALLER_NAME = "callerName"
         private const val EXTRA_CALL_KIND = "callKind"
         private const val MAX_RING_ROUNDS = 8
+        private const val STOPPED_CALLS_PREFS = "apes_ringtone_service"
+        private const val STOPPED_CALL_PREFIX = "stopped_call_"
+        private const val STOPPED_CALL_TTL_MS = 120_000L
 
         @Volatile
         private var runningInstance: ApesRingtoneService? = null
@@ -242,13 +253,41 @@ class ApesRingtoneService : Service() {
 
         fun stop(context: Context, callId: String) {
             if (callId.isBlank()) return
-            val notificationId = ApesCallNotification.notificationId(callId)
+            markCallStopped(context, callId)
+            NotificationManagerCompat.from(context)
+                .cancel(ApesCallNotification.notificationId(callId))
             val instance = runningInstance
             if (instance != null) {
                 instance.mainHandler.post { instance.stopForCall(callId) }
-            } else {
-                NotificationManagerCompat.from(context).cancel(notificationId)
             }
+        }
+
+        private fun stoppedCallKey(callId: String): String = STOPPED_CALL_PREFIX + callId
+
+        private fun hasRecentStop(context: Context, callId: String): Boolean {
+            val preferences = context.getSharedPreferences(STOPPED_CALLS_PREFS, Context.MODE_PRIVATE)
+            val key = stoppedCallKey(callId)
+            val stoppedUntil = preferences.getLong(key, 0L)
+            if (stoppedUntil > System.currentTimeMillis()) return true
+            if (stoppedUntil != 0L) preferences.edit().remove(key).apply()
+            return false
+        }
+
+        private fun markCallStopped(context: Context, callId: String) {
+            val preferences = context.getSharedPreferences(STOPPED_CALLS_PREFS, Context.MODE_PRIVATE)
+            val now = System.currentTimeMillis()
+            val editor = preferences.edit()
+                .putLong(stoppedCallKey(callId), now + STOPPED_CALL_TTL_MS)
+
+            preferences.all.forEach { (key, value) ->
+                if (
+                    key.startsWith(STOPPED_CALL_PREFIX) &&
+                    (value as? Long ?: 0L) <= now
+                ) {
+                    editor.remove(key)
+                }
+            }
+            editor.apply()
         }
     }
 }
