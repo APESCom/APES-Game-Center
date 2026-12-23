@@ -50,11 +50,11 @@ async function saveProduct(e){
 }
 async function toggleProduct(p){const {error}=await client.from("store_products").update({is_active:!p.is_active,updated_at:new Date().toISOString()}).eq("id",p.id);if(error){alert("เปลี่ยนสถานะสินค้าไม่สำเร็จ");return;}await loadProducts();}
 async function loadOrders(){
- const {data,error}=await client.from("store_purchases").select("id,user_id,product_title,unit_price_gold,original_unit_price_gold,discount_percent,quantity,total_gold,status,created_at").order("created_at",{ascending:false}).limit(100);
+ const {data,error}=await client.from("store_purchases").select("id,user_id,product_title,unit_price_gold,original_unit_price_gold,discount_percent,quantity,total_gold,status,created_at,shipping_name,shipping_phone,shipping_address,shipping_note").order("created_at",{ascending:false}).limit(100);
  const box=$("adminOrders");if(error){box.textContent="โหลดคำสั่งซื้อไม่สำเร็จ";return;}box.replaceChildren();if(!data?.length){box.innerHTML='<div class="empty-state">ยังไม่มีคำสั่งซื้อ</div>';return;}
  data.forEach(o=>{
   const row=document.createElement("div");row.className="order-row";const info=document.createElement("div");
-  info.innerHTML='<strong>'+esc(o.product_title)+' × '+o.quantity+' · '+fmt(o.total_gold)+' Gold</strong><div class="order-meta">สมาชิก '+esc(o.user_id)+' · '+new Date(o.created_at).toLocaleString("th-TH")+' · '+esc(o.status)+(o.discount_percent?" · มงกุฎฟ้า −20%":"")+'</div>';
+  info.innerHTML='<strong>'+esc(o.product_title)+' × '+o.quantity+' · '+fmt(o.total_gold)+' Gold</strong><div class="order-meta">สมาชิก '+esc(o.user_id)+' · '+new Date(o.created_at).toLocaleString("th-TH")+' · '+esc(o.status)+(o.discount_percent?" · มงกุฎฟ้า −20%":"")+'</div><div class="order-meta">ผู้รับ: '+esc(o.shipping_name||"-")+' · โทร: '+esc(o.shipping_phone||"-")+'<br>ที่อยู่: '+esc(o.shipping_address||"-")+(o.shipping_note?'<br>หมายเหตุ: '+esc(o.shipping_note):"")+'</div>';
   const actions=document.createElement("div");actions.className="order-admin-actions";
   if(o.status==="paid"){const done=document.createElement("button");done.className="btn-primary";done.textContent="ทำเครื่องหมายจัดส่งแล้ว";done.onclick=()=>fulfill(o.id);actions.append(done);}
   row.append(info,actions);box.append(row);
