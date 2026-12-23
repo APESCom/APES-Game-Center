@@ -64,6 +64,11 @@ class MainActivity : Activity() {
   }
 
   @JavascriptInterface
+  fun stopIncomingRingtone(callId: String) {
+   if (callId.isNotBlank()) ApesRingtoneService.stop(this@MainActivity, callId)
+  }
+
+  @JavascriptInterface
   fun getFcmToken(): String =
    getSharedPreferences("apes_native", MODE_PRIVATE).getString("fcm_token", "") ?: ""
 
@@ -256,8 +261,12 @@ class MainActivity : Activity() {
  private fun openCall(intent: Intent?) {
   val callId = intent?.getStringExtra("callId") ?: return
   val conversationId = intent.getStringExtra("conversationId") ?: return
-  androidx.core.app.NotificationManagerCompat.from(this).cancel(callId.hashCode())
   val callAction = intent.getStringExtra("callAction")
+  // Tapping the notification body only opens the call screen. Stop the ringtone
+  // immediately only when the user explicitly accepts or rejects the call.
+  if (callAction == "accept" || callAction == "reject") {
+   ApesRingtoneService.stop(this, callId)
+  }
   val uri = Uri.parse("https://apesone.com/messenger.html")
    .buildUpon()
    .appendQueryParameter("incomingCall", callId)
