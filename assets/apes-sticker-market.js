@@ -363,7 +363,7 @@
             for(const item of existingItems||[]){
               const itemCard=make("article","sticker-card"),itemBody=make("div","sticker-card-body");
               const preview=await previewUrl(item.preview_path);
-              if(preview){const img=document.createElement("img");img.src=preview;img.alt=item.sticker_name||"Sticker";img.style.cssText="width:100%;aspect-ratio:1;object-fit:contain;background:#10251a;border-radius:10px";itemBody.append(img);}
+              if(preview){const img=document.createElement("img");img.src=preview;img.alt=item.sticker_name||"Sticker";img.style.cssText="width:100%;aspect-ratio:1;object-fit:contain;background:#fff9e9;border:1px solid #e8eee9;border-radius:10px";itemBody.append(img);}
               itemBody.append(make("p","","ภาพ: "+(item.sticker_name||"ไม่ระบุชื่อ")));
               const remove=make("button","","ลบภาพนี้");remove.type="button";remove.className="creator-submit";
               remove.addEventListener("click",async()=>{
@@ -407,9 +407,9 @@
         stats.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:10px";
         const metric=(label,value)=>{
           const box=make("div","");
-          box.style.cssText="padding:12px;border:1px solid #365541;border-radius:12px;background:#0c2115";
-          const small=make("div","",label);small.style.cssText="font-size:11px;color:#a9c5b0";
-          const strong=make("strong","",value);strong.style.cssText="display:block;margin-top:5px;font-size:20px;color:#f2d27a";
+          box.style.cssText="padding:12px;border:1px solid #e2c56b;border-radius:12px;background:#fff9e9";
+          const small=make("div","",label);small.style.cssText="font-size:11px;color:#5b6e61";
+          const strong=make("strong","",value);strong.style.cssText="display:block;margin-top:5px;font-size:20px;color:#b68a00";
           box.append(small,strong);stats.append(box);
         };
         metric("จำนวนยอดขาย",Number(row?.sales_count||0).toLocaleString("th-TH")+" ชุด");
@@ -419,7 +419,7 @@
         earnings.replaceChildren(make("strong","","สรุปผลงานและรายได้"),stats);
         if(row?.latest_sale_at) {
           const latest=make("p","","ยอดขายล่าสุด: "+new Date(row.latest_sale_at).toLocaleString("th-TH"));
-          latest.style.cssText="margin:10px 0 0;color:#a9c5b0;font-size:12px";
+          latest.style.cssText="margin:10px 0 0;color:#5b6e61;font-size:12px";
           earnings.append(latest);
         }
       }
