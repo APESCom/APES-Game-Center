@@ -103,7 +103,7 @@
 
     const heading = make("h2", "", PACK.title);
     heading.style.cssText = "margin:4px 0 6px;color:#f2d27a";
-    const intro = make("p", "", "เลือกดาวน์โหลดสติกเกอร์แต่ละภาพได้ฟรี · PNG พื้นหลังโปร่งใส · 300 × 260 px");
+    const intro = make("p", "", "ชุดนี้ใช้ฟรีใน APES ONE เลือกใช้ในโพสต์ คอมเมนต์ และแชตได้ทันที ไม่ต้องดาวน์โหลดไฟล์");
     intro.style.cssText = "color:#bdd2c1;font-size:13px;line-height:1.6;margin:0 0 16px";
     const grid = make("div", "");
     grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;clear:both";
@@ -126,29 +126,9 @@
         preview.style.cssText = "aspect-ratio:300/260;display:grid;place-items:center;background:#0b1b12;border-radius:8px;overflow:hidden";
         const label = make("div", "", item.name);
         label.style.cssText = "font-size:12px;font-weight:900;color:#f2d27a;margin:8px 0;min-height:20px";
-        const button = make("button", "", "ดาวน์โหลด PNG");
-        button.type = "button";
-        button.style.cssText = "width:100%;padding:9px 6px;border:0;border-radius:8px;background:#24462f;color:#f2d27a;font-size:12px;font-weight:900;cursor:pointer";
-        button.addEventListener("click", async () => {
-          button.disabled = true;
-          button.textContent = "กำลังเตรียมไฟล์…";
-          try {
-            const blob = await makeStickerBlob(item);
-            const url = URL.createObjectURL(blob);
-            objectUrls.add(url);
-            const anchor = document.createElement("a");
-            anchor.href = url;
-            anchor.download = String(PACK.stickers.indexOf(item) + 1).padStart(2, "0") + "-" +
-              item.name.replace(/[^\u0E00-\u0E7F\w-]+/g, "-") + ".png";
-            document.body.append(anchor);
-            anchor.click();
-            anchor.remove();
-            button.textContent = "ดาวน์โหลดแล้ว";
-          } catch (error) {
-            button.textContent = error.message || "ดาวน์โหลดไม่สำเร็จ";
-            button.disabled = false;
-          }
-        });
+        const button = make("div", "apes-sticker-ready-badge", "✓ พร้อมใช้ใน APES");
+        button.setAttribute("role", "status");
+        button.style.cssText = "width:100%;box-sizing:border-box;padding:9px 6px;border-radius:8px;background:#f7cc05;color:#382b08;font-size:12px;font-weight:900";
         const previewBlob = await makeStickerBlob(item);
         const previewUrl = URL.createObjectURL(previewBlob);
         objectUrls.add(previewUrl);
@@ -187,7 +167,7 @@
     meta.append(make("span", "", "APES ONE · OFFICIAL"));
     meta.append(make("strong", "sticker-price", "ฟรี"));
     const actions = make("div", "sticker-actions");
-    const button = make("button", "", "ดูและดาวน์โหลด");
+    const button = make("button", "", "ดูสติกเกอร์ในชุด");
     button.type = "button";
     button.addEventListener("click", openPack);
     actions.append(button);
