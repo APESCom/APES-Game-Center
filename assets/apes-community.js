@@ -987,7 +987,20 @@
     membersPanel.dataset.groupPanel = "members";
     membersPanel.hidden = true;
     if (member) {
-      membersPanel.append(renderMembers(group, members, profiles, membership, owner, specialRoles));
+      membersPanel.append(renderMembers(
+        group, members, profiles, membership, owner, specialRoles,
+        Boolean(owner || mySpecialRole?.crown_tier === "silver" || membership?.role === "moderator"),
+        userId => {
+          selectGroupTab("admin");
+          const manager = detail.querySelector(".apes-special-role-manager");
+          const memberSelect = manager?.querySelector(".apes-special-role-form select");
+          if (memberSelect) {
+            memberSelect.value = userId;
+            memberSelect.dispatchEvent(new Event("change", { bubbles: true }));
+            manager.scrollIntoView({ behavior: "smooth", block: "center" });
+          } else notify("ไม่พบแบบฟอร์มแต่งตั้งตำแหน่ง กรุณารีเฟรชหน้า");
+        }
+      ));
     } else {
       membersPanel.append(el("div", "community-private-lock",
         "เข้าร่วมกลุ่มก่อนเพื่อดูรายชื่อสมาชิก"));
@@ -1282,11 +1295,11 @@
   function renderSpecialGroupRoles(group, members, profiles, roles, isOwner, roleAudit = []) {
     const box = el("section", "community-management-panel apes-special-role-manager");
     const heading = el("div", "community-management-heading");
-    heading.append(el("h3", "", "👑 จัดการตำแหน่งกลุ่ม"));
+    heading.append(el("h3", "", "👑 จัดการมงกุฎและตำแหน่งกลุ่ม"));
     box.append(heading);
     box.append(el("p", "community-note", isOwner
       ? "ผู้นำกลุ่มแต่งตั้งผู้ช่วยและตำแหน่งอื่นได้ แต่ไม่สามารถสร้างผู้นำกลุ่มคนที่สอง ต้องใช้การถ่ายโอนอำนาจเท่านั้น"
-      : "ผู้ช่วยแต่งตั้งผู้ช่วยระดับเดียวกันหรือแอดมินและตำแหน่งที่ได้รับมอบหมายได้"));
+      : "ผู้ช่วยมงกุฎเงินแต่งตั้งหรือปลดได้เฉพาะมงกุฎแดงและตำแหน่งย่อยระดับแดงเท่านั้น"));
     if (isOwner) {
       const transfer = el("form", "apes-special-transfer-form");
       transfer.append(el("h4", "", "ถ่ายโอนอำนาจผู้นำกลุ่ม"));
@@ -1338,8 +1351,10 @@
       memberSelect.append(option);
     });
     const badgeOptions = [
-      ["group_silver","silver","มงกุฎเงิน — ผู้ช่วยผู้นำกลุ่ม","ผู้ช่วยผู้นำกลุ่ม"],
-      ["group_silver_manager","silver","มงกุฎเงินฟ้า — ผู้ดูแลกลุ่ม","ผู้ดูแลกลุ่ม"],
+      ...(isOwner ? [
+        ["group_silver","silver","มงกุฎเงิน — ผู้ช่วยผู้นำกลุ่ม","ผู้ช่วยผู้นำกลุ่ม"],
+        ["group_silver_manager","silver","มงกุฎเงินฟ้า — ผู้ดูแลกลุ่ม","ผู้ดูแลกลุ่ม"]
+      ] : []),
       ["group_red","red","มงกุฎแดง — ประธานชมรม","ประธานชมรม"],
       ["group_finance","red","เหรียญทองติดปีก — การเงิน","การเงิน"],
       ["group_secretary","red","สมุดที่เปิดไว้ — เลขานุการ","เลขานุการ"],
@@ -1725,7 +1740,7 @@
     return wrap;
   }
 
-  function renderMembers(group, members, profiles, ownMembership, isOwner, specialRoles = []) {
+  function renderMembers(group, members, profiles, ownMembership, isOwner, specialRoles = [], canAppointCrown = false, onAppointCrown = null) {
     const box = el("section", "community-management-panel");
     const head = el("div", "community-management-heading");
     head.append(el("h3", "", "สมาชิกในกลุ่ม"), el("span", "community-count-chip", members.length + " คน"));
@@ -1763,6 +1778,11 @@
         const remove = actionButton("นำออก", "remove", "community-danger-button");
         remove.addEventListener("click", () => removeMember(group.id, member.user_id, remove));
         actions.append(remove);
+      }
+      if (canAppointCrown && member.user_id !== user?.id && member.user_id !== group.created_by) {
+        const appoint = actionButton("👑 แต่งตั้งมงกุฎ", "appoint-group-crown", "community-primary-button");
+        appoint.addEventListener("click", () => onAppointCrown?.(member.user_id));
+        actions.append(appoint);
       }
       if (actions.childNodes.length) row.append(actions);
       box.append(row);
