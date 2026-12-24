@@ -22,7 +22,7 @@ h1{font-size:clamp(30px,5vw,48px);margin:8px 0}.intro{max-width:700px;color:var(
 footer{text-align:center;padding:25px;color:var(--muted);background:#081a10;font-size:13px}.footer-brand{color:var(--green);font-weight:900}
 @media(max-width:520px){main{padding-top:28px}.card{min-height:210px}}
 </style>
-<link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=5">
+<link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=6">
 <style>
 /* GAME HUB — align page-specific elements with the APES ONE homepage palette. */
 :root{--bg:#fff;--panel:#fff;--panel2:#fff;--green:#0E7840;--text:#183326;--muted:#5B6E61;--line:#E8EEE9}
@@ -34,6 +34,42 @@ header{background:#F7CC05!important;border-bottom:1px solid #D4AE00!important;co
 .card{background:#fff!important;border:1px solid #E8EEE9!important;box-shadow:0 3px 14px rgba(20,55,32,.055)!important}
 .card:hover{border-color:#D4AE00!important;box-shadow:0 7px 20px rgba(107,82,20,.10)!important}
 .status{color:#0E7840!important}.status.soon{color:#9A6C0B!important}
+.action,
+.action:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 10px 16px;
+  border: 1px solid #D4AE00;
+  border-radius: 9px;
+  background: #F7CC05 !important;
+  background-color: #F7CC05 !important;
+  background-image: none !important;
+  color: #2B2107 !important;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.25;
+  text-decoration: none !important;
+  box-shadow: 0 2px 5px rgba(107,82,20,.12);
+}
+.action:hover,
+.action:focus-visible {
+  background: #E7BD05 !important;
+  background-color: #E7BD05 !important;
+  border-color: #C7A600;
+  color: #2B2107 !important;
+}
+.action:focus-visible { outline: 3px solid rgba(212,174,0,.35); outline-offset: 2px; }
+.action.disabled {
+  background: #F3F7F4 !important;
+  background-color: #F3F7F4 !important;
+  border-color: #DCE8DF;
+  color: #75877B !important;
+  cursor: default;
+  box-shadow: none;
+}
 
 footer{background:#FFF5D8!important;border-top:1px solid #E2C56B!important;color:#5B6E61!important}
 .footer-brand{color:#76550B!important}
