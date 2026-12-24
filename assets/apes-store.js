@@ -15,14 +15,23 @@ function readCart(key){
   return new Map(Object.entries(raw).map(([id,q])=>[id,Math.max(1,Math.min(10,Number.parseInt(q,10)||1))]));
  }catch{return new Map();}
 }
+function clearCheckoutIntent(){
+ pendingCheckoutKey=null;pendingCheckoutItems=null;
+ try{localStorage.removeItem(cartKey()+":checkout");}catch{}
+}
 function loadCart(){
  const own=readCart(cartKey());
+ let mergedGuest=false;
  if(user){
   const guest=readCart("apes-store-cart-v1:guest");
   for(const [id,q] of guest)own.set(id,Math.min(10,(own.get(id)||0)+q));
-  try{localStorage.removeItem("apes-store-cart-v1:guest");}catch{}
+  mergedGuest=guest.size>0;
+  try{localStorage.removeItem("apes-store-cart-v1:guest");localStorage.removeItem("apes-store-cart-v1:guest:checkout");}catch{}
  }
- cart=own;saveCart();
+ cart=own;
+ try{pendingCheckoutKey=mergedGuest?null:(localStorage.getItem(cartKey()+":checkout")||null);}catch{pendingCheckoutKey=null;}
+ if(mergedGuest)clearCheckoutIntent();
+ saveCart();
 }
 function saveCart(){
  try{localStorage.setItem(cartKey(),JSON.stringify(Object.fromEntries(cart)));}catch{}
@@ -99,14 +108,14 @@ function addToCart(p,qtyInput){
  window.setTimeout(()=>{if(btn.isConnected)btn.textContent=old;},900);
 }
 function removeCartItem(id){
- cart.delete(id);pendingCheckoutKey=null;pendingCheckoutItems=null;saveCart();renderCart();
+ cart.delete(id);clearCheckoutIntent();saveCart();renderCart();
 }
 function changeCartQuantity(id,value){
  const p=products.find(item=>item.id===id);
  if(!p)return;
  const max=Math.min(10,p.stock??10);
  const quantity=Math.max(1,Math.min(max,Number.parseInt(value,10)||1));
- cart.set(id,quantity);pendingCheckoutKey=null;pendingCheckoutItems=null;saveCart();renderCart();
+ cart.set(id,quantity);clearCheckoutIntent();saveCart();renderCart();
 }
 function renderCart(){
  const box=$("cartItems");box.replaceChildren();
@@ -156,7 +165,7 @@ function startCheckout(){
   alert("มีสินค้าบางรายการไม่พร้อมจำหน่ายหรือจำนวนเกินสต็อก กรุณาตรวจตะกร้าอีกครั้ง");renderCart();return;
  }
  pendingCheckoutItems=lines;
- if(!pendingCheckoutKey)pendingCheckoutKey=crypto.randomUUID();
+ if(!pendingCheckoutKey){pendingCheckoutKey=crypto.randomUUID();try{localStorage.setItem(cartKey()+":checkout",pendingCheckoutKey);}catch{}}
  const subtotal=lines.reduce((sum,line)=>{const p=products.find(item=>item.id===line.product_id);return sum+Number(p.price_gold)*line.quantity;},0);
  const total=lines.reduce((sum,line)=>{const p=products.find(item=>item.id===line.product_id);return sum+discountedPrice(p)*line.quantity;},0);
  const qty=lines.reduce((sum,line)=>sum+line.quantity,0);
@@ -186,7 +195,7 @@ async function submitCheckout(event){
    return;
   }
   $("checkoutDialog").close();
-  cart.clear();pendingCheckoutItems=null;pendingCheckoutKey=null;saveCart();renderCart();
+  cart.clear();clearCheckoutIntent();saveCart();renderCart();
   const lines=(data.items||[]).map(item=>item.product_title+" × "+item.quantity).join("\n");
   alert("สั่งซื้อสำเร็จ!\n"+lines+"\nรวม "+fmt(data.total_gold)+" Gold"+(data.discount_gold?" (ประหยัด "+fmt(data.discount_gold)+" Gold)":"")+(data.reused?"\nยืนยันคำสั่งซื้อเดิมแล้ว":""));
   const {data:wallet}=await client.from("wallets").select("paid_balance").eq("user_id",user.id).maybeSingle();
