@@ -291,37 +291,7 @@ async function changeWebRole(userId,roleKey,assign,control){
     control.disabled=false;
   }
 }
-function ensureAdminButton(){
-  const slot=document.getElementById("apesWebAdminButtonSlot");
-  if(!slot)return;
-  if(!adminButton){
-    adminButton=el("button","outline-link apes-web-admin-button","👑 จัดการผู้ดูแลเว็บไซต์");
-    adminButton.type="button";
-    adminButton.append(el("span","","↗"));
-    adminButton.addEventListener("click",openWebAdminManager);
-  }
-  // Match the original APES profile link button exactly. Inline !important
-  // prevents other page-level button themes from overriding this control.
-  const buttonStyles={
-    display:"flex", width:"100%", "box-sizing":"border-box",
-    "align-items":"center", "justify-content":"space-between",
-    margin:"13px 0 0", padding:"10px 12px",
-    border:"1px solid #D4AE00", "border-radius":"10px",
-    background:"#F7CC05", color:"#2B2107",
-    "font-size":"11px", "font-weight":"800",
-    "font-family":"inherit", cursor:"pointer",
-    "line-height":"normal", "text-align":"left"
-  };
-  Object.entries(buttonStyles).forEach(([property,value])=>
-    adminButton.style.setProperty(property,value,"important")
-  );
-  const arrow=adminButton.querySelector("span");
-  if(arrow){
-    arrow.style.setProperty("margin-left","auto","important");
-    arrow.style.setProperty("padding-left","10px","important");
-  }
-  if(adminButton.parentElement!==slot)slot.append(adminButton);
-}
+function ensureAdminButton(){ /* Executive management is handled inside OWNER CENTER. */ }
 
 function ensureOwnerCenterLink(){
   // The Owner Center shortcut belongs only to the APES ONE profile card.
