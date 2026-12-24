@@ -463,22 +463,33 @@
     min-height: 46px;
     margin: 0 0 5px;
     padding: 10px 12px;
-    border: 1px solid rgba(255,130,130,.25);
+    border: 1px solid #D4AE00;
     border-radius: 11px;
-    background: rgba(150,36,36,.13);
-    color: #ffd0d0;
+    background: #F7CC05;
+    color: #2B2107;
     font-size: 12px;
-    font-weight: 800;
+    font-weight: 900;
     text-align: left;
+    box-shadow: 0 3px 8px rgba(107,82,20,.12);
+    transition: background .16s ease, border-color .16s ease, transform .16s ease;
+  }
+
+  body.apes-one-home .apes-mobile-logout-button:hover,
+  body.apes-one-home .apes-mobile-logout-button:active {
+    border-color: #B49300;
+    background: #E7BD05;
+    color: #2B2107;
   }
 
   body.apes-one-home .apes-mobile-logout-button span {
     display: grid;
+    flex: 0 0 28px;
     width: 28px;
     height: 28px;
     place-items: center;
     border-radius: 8px;
-    background: rgba(255,130,130,.12);
+    background: rgba(255,255,255,.5);
+    color: #2B2107;
     font-size: 16px;
   }
 
