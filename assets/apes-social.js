@@ -1189,6 +1189,11 @@
   const homeView = () => {
     centralFrame.hidden = true;
     mainColumn.classList.remove("frame-active");
+    document.body.classList.remove("apes-central-frame-open");
+    const mobileMoreMenu = $("apesMobileMoreMenu");
+    if (mobileMoreMenu?.open) mobileMoreMenu.close();
+    const mobileProfileDetails = document.querySelector(".apes-mobile-profile-details");
+    if (mobileProfileDetails) mobileProfileDetails.open = false;
     contentFrame.src = "about:blank";
     currentFrameUrl = "";
     document.querySelectorAll(".section-tab").forEach(x => x.classList.toggle("active", x.dataset.view === "feed"));
@@ -1201,10 +1206,18 @@
     if (parsed.pathname.endsWith("/social.html") || parsed.pathname.endsWith("/index.html") || parsed.pathname.endsWith("/")) { homeView(); return true; }
     centralFrame.hidden = false;
     mainColumn.classList.add("frame-active");
+    document.body.classList.add("apes-central-frame-open");
+    const mobileMoreMenu = $("apesMobileMoreMenu");
+    if (mobileMoreMenu?.open) mobileMoreMenu.close();
+    const mobileProfileDetails = document.querySelector(".apes-mobile-profile-details");
+    if (mobileProfileDetails) mobileProfileDetails.open = false;
     frameTitle.textContent = title || parsed.pathname.split("/").pop().replace(/[-_]/g," ").replace(/\.html?$/i,"");
     currentFrameUrl = parsed.href;
     contentFrame.src = parsed.href;
     document.querySelectorAll(".section-tab").forEach(x => x.classList.remove("active"));
+    if (/\/(?:games|meteor-dodge|block-blast|othello|amath|crossword|apes-battle-arena(?:-lobby|-base-control)?|pokdeng|rummy|dragon-tiger(?:-ai)?)\.html$/i.test(parsed.pathname)) {
+      document.querySelector('.section-tab[data-view="games"]')?.classList.add("active");
+    }
     if (push) history.pushState({apesFrame:parsed.href,title:frameTitle.textContent},"", "#page=" + encodeURIComponent(parsed.pathname.split("/").pop()));
     mainColumn.scrollIntoView({behavior:"smooth",block:"start"});
     return true;
@@ -1659,6 +1672,7 @@
     if (centralFrame && !centralFrame.hidden) {
       centralFrame.hidden = true;
       mainColumn.classList.remove("frame-active");
+      document.body.classList.remove("apes-central-frame-open");
       contentFrame.src = "about:blank";
       currentFrameUrl = "";
     }
