@@ -92,19 +92,19 @@
     dialog.setAttribute("aria-label", PACK.title);
     dialog.style.cssText = [
       "max-width:min(920px,96vw)", "width:96vw", "max-height:90vh",
-      "overflow:auto", "background:#0d2016", "color:#eef8ef",
-      "border:1px solid #49674f", "border-radius:18px", "padding:18px"
+      "overflow:auto", "background:#fffdf7", "color:#2b2107",
+      "border:1px solid #e2c56b", "border-radius:18px", "padding:18px"
     ].join(";");
 
     const close = make("button", "", "ปิด");
     close.type = "button";
-    close.style.cssText = "float:right;padding:8px 14px;border-radius:9px;border:1px solid #47634c;background:#1a3824;color:white;cursor:pointer";
+    close.style.cssText = "float:right;padding:8px 14px;border-radius:9px;border:1px solid #d4ae00;background:#f7cc05;color:#2b2107;cursor:pointer";
     close.addEventListener("click", () => dialog.close());
 
     const heading = make("h2", "", PACK.title);
-    heading.style.cssText = "margin:4px 0 6px;color:#f2d27a";
+    heading.style.cssText = "margin:4px 0 6px;color:#2b2107";
     const intro = make("p", "", "ชุดนี้ใช้ฟรีใน APES ONE เลือกใช้ในโพสต์ คอมเมนต์ และแชตได้ทันที ไม่ต้องดาวน์โหลดไฟล์");
-    intro.style.cssText = "color:#bdd2c1;font-size:13px;line-height:1.6;margin:0 0 16px";
+    intro.style.cssText = "color:#5b6e61;font-size:13px;line-height:1.6;margin:0 0 16px";
     const grid = make("div", "");
     grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;clear:both";
     dialog.append(close, heading, intro, grid);
@@ -121,11 +121,11 @@
       await loadAtlas();
       for (const item of PACK.stickers) {
         const card = make("article", "");
-        card.style.cssText = "background:#132b1c;border:1px solid #35533d;border-radius:12px;padding:9px;text-align:center;min-width:0";
+        card.style.cssText = "background:#fff9e9;border:1px solid #e8eee9;border-radius:12px;padding:9px;text-align:center;min-width:0";
         const preview = make("div", "");
-        preview.style.cssText = "aspect-ratio:300/260;display:grid;place-items:center;background:#0b1b12;border-radius:8px;overflow:hidden";
+        preview.style.cssText = "aspect-ratio:300/260;display:grid;place-items:center;background:#ffffff;border-radius:8px;overflow:hidden";
         const label = make("div", "", item.name);
-        label.style.cssText = "font-size:12px;font-weight:900;color:#f2d27a;margin:8px 0;min-height:20px";
+        label.style.cssText = "font-size:12px;font-weight:900;color:#2b2107;margin:8px 0;min-height:20px";
         const button = make("div", "apes-sticker-ready-badge", "✓ พร้อมใช้ใน APES");
         button.setAttribute("role", "status");
         button.style.cssText = "width:100%;box-sizing:border-box;padding:9px 6px;border-radius:8px;background:#f7cc05;color:#382b08;font-size:12px;font-weight:900";
