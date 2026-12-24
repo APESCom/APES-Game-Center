@@ -78,6 +78,38 @@ body :where(.section-tab,.market-tab,.tab-button,.nav-tab,.toolbar-tab){
 body :where(.section-tab.active,.market-tab[aria-pressed="true"],.tab-button.active,.nav-tab.active,.toolbar-tab.active){
  background:#F7CC05!important;border-color:#D4AE00!important;color:#2B2107!important;
 }
+/* Game Hub action links use the same visible gold button treatment as APES navigation. */
+body.apes-games-page .action,
+body.apes-games-page .action:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  padding: 10px 15px;
+  border: 1px solid #D4AE00;
+  border-radius: 9px;
+  background: #F7CC05 !important;
+  background-image: none !important;
+  color: #2B2107 !important;
+  font-size: 13px;
+  font-weight: 900;
+  text-decoration: none !important;
+  box-shadow: 0 2px 5px rgba(107,82,20,.12);
+}
+body.apes-games-page .action:hover,
+body.apes-games-page .action:focus-visible {
+  background: #E7BD05 !important;
+  border-color: #C7A600;
+  color: #2B2107 !important;
+}
+body.apes-games-page .action.disabled {
+  background: #F3F7F4 !important;
+  border-color: #DCE8DF;
+  color: #75877B !important;
+  cursor: default;
+  box-shadow: none;
+}
+
 /* Inputs and form controls use the same white/green treatment as the homepage. */
 body :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select){
  background:#fff!important;color:#183326!important;border-color:#DCE8DF!important;color-scheme:light!important;
