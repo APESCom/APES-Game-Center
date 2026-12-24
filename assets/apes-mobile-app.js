@@ -54,7 +54,7 @@
   function updateActiveNav() {
     const activeTab = document.querySelector(".section-tab.active");
     const currentView = activeTab?.dataset.view || "";
-    const selected = ["pages", "market"].includes(currentView) ? "more" : currentView;
+    const selected = currentView === "pages" ? "more" : currentView;
     nav.querySelectorAll("[data-mobile-view]").forEach(button => {
       const active = button.dataset.mobileView === selected;
       button.classList.toggle("is-active", active);
