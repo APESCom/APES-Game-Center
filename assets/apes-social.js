@@ -1189,7 +1189,7 @@
   const homeView = () => {
     centralFrame.hidden = true;
     mainColumn.classList.remove("frame-active");
-    document.body.classList.remove("apes-central-frame-open");
+    document.body.classList.remove("apes-central-frame-open", "apes-realm-frame-open");
     const mobileMoreMenu = $("apesMobileMoreMenu");
     if (mobileMoreMenu?.open) mobileMoreMenu.close();
     const mobileProfileDetails = document.querySelector(".apes-mobile-profile-details");
@@ -1207,6 +1207,7 @@
     centralFrame.hidden = false;
     mainColumn.classList.add("frame-active");
     document.body.classList.add("apes-central-frame-open");
+    if (document.body.dataset.apesAgeGate === "realm-world") document.body.classList.add("apes-realm-frame-open");
     const mobileMoreMenu = $("apesMobileMoreMenu");
     if (mobileMoreMenu?.open) mobileMoreMenu.close();
     const mobileProfileDetails = document.querySelector(".apes-mobile-profile-details");
@@ -1672,7 +1673,7 @@
     if (centralFrame && !centralFrame.hidden) {
       centralFrame.hidden = true;
       mainColumn.classList.remove("frame-active");
-      document.body.classList.remove("apes-central-frame-open");
+      document.body.classList.remove("apes-central-frame-open", "apes-realm-frame-open");
       contentFrame.src = "about:blank";
       currentFrameUrl = "";
     }
