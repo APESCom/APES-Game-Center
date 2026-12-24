@@ -199,9 +199,45 @@
     }
     const hint=make("p","",owned
       ?"กลับไปที่โพสต์หรือเปิด Messenger แล้วแตะปุ่มสติ๊กเกอร์เพื่อส่งได้เลย"
-      :"นี่คือตัวอย่างก่อนซื้อ · ซื้อชุดจากหน้าร้านเพื่อปลดล็อกใช้งานใน APES ONE");
-    hint.style.cssText="color:#a9c5b0;font-size:12px;line-height:1.6;margin:14px 0 0";
-    modal.append(close,heading,intro,grid,hint);
+      :"ดูตัวอย่างได้ครบทั้งชุด · ซื้อครั้งเดียวแล้วใช้ได้ใน APES CHAT โพสต์ และคอมเมนต์");
+    hint.style.cssText="color:#756a50;font-size:12px;line-height:1.6;margin:14px 0 0";
+    const actions=make("div","sticker-actions");
+    actions.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px";
+    if(pack.source==="creator" && !owned && (!viewer || pack.creator_id!==viewer.id)){
+      const buy=make("button","","ซื้อชุดสติกเกอร์ · "+Number(pack.price_gold).toLocaleString("th-TH")+" Gold");
+      buy.type="button";
+      buy.style.cssText="flex:1;min-height:46px;border:1px solid #d4ae00;border-radius:11px;background:#f7cc05;color:#2b2107;font-weight:900;padding:10px 14px";
+      buy.addEventListener("click",async()=>{
+        if(!viewer){
+          modal.close();
+          window.location.href="login.html?next=sticker-shop.html";
+          return;
+        }
+        buy.disabled=true;buy.textContent="กำลังซื้อชุดสติกเกอร์…";
+        const {data:purchase,error:purchaseError}=await client.rpc("purchase_creator_sticker_pack",{
+          p_pack_id:pack.id,
+          p_idempotency_key:"sticker-"+crypto.randomUUID()
+        });
+        if(purchaseError || !purchase?.ok){
+          const reason=purchaseError?.message||"";
+          buy.textContent=reason.includes("insufficient_gold")?"Gold ไม่เพียงพอ":"ซื้อไม่สำเร็จ · ลองอีกครั้ง";
+          buy.disabled=false;
+          return;
+        }
+        modal.close();
+        alert("ซื้อสำเร็จ! ชุดสติกเกอร์ถูกเพิ่มในคลังของคุณแล้ว ใช้ได้ทันทีใน APES CHAT โพสต์ และคอมเมนต์");
+        await loadPacks();
+        await openPack(pack);
+      });
+      actions.append(buy);
+    }else{
+      const state=make("div","",owned
+        ?(pack.creator_id===viewer?.id?"ผลงานของคุณ · พร้อมใช้งาน":"ซื้อแล้ว · อยู่ในคลังสติ๊กเกอร์ของคุณ")
+        :(pack.source==="apes_official"?"สติกเกอร์ฟรีจาก APES · พร้อมใช้งาน":"ชุดสติกเกอร์"));
+      state.style.cssText="flex:1;padding:12px;border:1px solid #e5d7b1;border-radius:11px;background:#fff8e8;color:#5a4714;font-weight:850;text-align:center";
+      actions.append(state);
+    }
+    modal.append(close,heading,intro,grid,hint,actions);
     document.body.append(modal);modal.addEventListener("close",()=>modal.remove());modal.showModal();
   }
 
