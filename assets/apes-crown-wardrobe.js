@@ -191,7 +191,7 @@ function ensureSwitcher(){
 }
 
 const WEB_ADMIN_ROLES=[
-  {key:"executive",label:"ผู้บริหารเว็บเดิม (ตำแหน่งเก่า)",badge:"web_executive",assignable:false},
+  {key:"executive",label:"ผู้บริหาร APES ONE",badge:"web_executive",assignable:true},
   {key:"web_auditor",label:"ผู้ควบคุม / ตรวจสอบ APES",badge:"web_auditor",assignable:true},
   {key:"web_marketing",label:"ฝ่ายขายและการตลาด APES",badge:"web_marketing",assignable:true},
   {key:"web_accounting",label:"ฝ่ายบัญชี APES · อ่านรายงานเท่านั้น",badge:"web_accounting",assignable:true},
@@ -207,8 +207,8 @@ function ensureAdminDialog(){
   if(adminDialog)return;
   adminDialog=el("dialog","apes-web-admin-dialog");
   const inner=el("div","apes-web-admin-inner");
-  inner.append(el("h2","","👑 จัดการมงกุฎผู้ดูแลเว็บไซต์"));
-  inner.append(el("p","","เลือกแต่งตั้งจากรายชื่อเพื่อนที่ยืนยันเป็นเพื่อนแล้วเท่านั้น การแต่งตั้งและถอดถอนถูกควบคุมซ้ำด้วยนโยบายสิทธิ์ในฐานข้อมูล"));
+  inner.append(el("h2","","👑 แต่งตั้งมงกุฎผู้บริหาร APES ONE"));
+  inner.append(el("p","","เลือกรายชื่อเพื่อนที่ยืนยันแล้ว จากนั้นเลือกมงกุฎและตำแหน่งผู้บริหาร APES ONE การแต่งตั้งและถอดถอนถูกตรวจสอบสิทธิ์ซ้ำในฐานข้อมูล"));
   adminStatus=el("small","apes-web-admin-status","กำลังโหลดรายชื่อเพื่อน…");
   inner.append(adminStatus);
   inner.append(el("div","apes-web-admin-list"));
@@ -261,10 +261,10 @@ async function openWebAdminManager(){
         remove.addEventListener("click",()=>changeWebRole(id,roleKey,false,chip));
         chip.append(remove);chips.append(chip);
       });
-      if(!assigned.some(key=>WEB_ADMIN_ROLES.some(item=>item.key===key)))chips.append(el("small","","ยังไม่มีมงกุฎผู้ดูแลเว็บไซต์"));
+      if(!assigned.some(key=>WEB_ADMIN_ROLES.some(item=>item.key===key)))chips.append(el("small","","ยังไม่มีมงกุฎผู้บริหาร"));
       details.append(chips);row.append(details);
       const actions=el("div","apes-web-admin-actions");
-      const select=el("select","");select.setAttribute("aria-label","เลือกตำแหน่งผู้ดูแล");
+      const select=el("select","");select.setAttribute("aria-label","เลือกมงกุฎและตำแหน่งผู้บริหาร");
       WEB_ADMIN_ROLES.filter(item=>item.assignable).forEach(item=>{const option=el("option","",item.label);option.value=item.key;select.append(option);});
       const assign=el("button","","แต่งตั้ง");assign.type="button";
       assign.addEventListener("click",()=>changeWebRole(id,select.value,true,assign));
