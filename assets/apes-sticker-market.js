@@ -171,22 +171,22 @@
     if(pack.source==="apes_official"&&Number(pack.price_gold)===0)owned=true;
     const modal=document.createElement("dialog");
     modal.setAttribute("aria-label",pack.title);
-    modal.style.cssText="max-width:min(820px,96vw);width:96vw;max-height:90vh;overflow:auto;background:#0d2016;color:#eef8ef;border:1px solid #49674f;border-radius:18px;padding:18px";
+    modal.style.cssText="max-width:min(820px,96vw);width:96vw;max-height:90vh;overflow:auto;background:#fffdf7;color:#34280b;border:1px solid #e8d59a;border-radius:18px;padding:18px;box-shadow:0 18px 60px #24190033";
     const close=make("button","","ปิด");
-    close.style.cssText="float:right;padding:8px 14px;border-radius:9px;border:1px solid #47634c;background:#1a3824;color:white";
+    close.style.cssText="float:right;padding:8px 14px;border-radius:9px;border:1px solid #d7c58f;background:#fff5d8;color:#34280b;font-weight:800";
     close.addEventListener("click",()=>modal.close());
     const heading=make("h2","",pack.title);
     const intro=make("p","",owned
       ?"ชุดนี้อยู่ในคลังของคุณแล้ว · ใช้ได้ทันทีจากช่องสติ๊กเกอร์ในโพสต์ คอมเมนต์ และ Messenger"
       :"ดูตัวอย่างชุดสติกเกอร์ได้ที่นี่ · เมื่อซื้อแล้วจะเพิ่มสิทธิ์ใช้งานในคลัง APES ONE ทันที");
-    intro.style.cssText="color:#bdd2c1;font-size:13px;line-height:1.7;margin:8px 0 16px";
+    intro.style.cssText="color:#756a50;font-size:13px;line-height:1.7;margin:8px 0 16px";
     const grid=make("div","");
     grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:12px;clear:both";
     for(const item of data){
       const card=make("article","");
-      card.style.cssText="background:#132b1c;border:1px solid #35533d;border-radius:12px;padding:9px;text-align:center;min-width:0";
+      card.style.cssText="background:#fff9e9;border:1px solid #eadfbd;border-radius:12px;padding:9px;text-align:center;min-width:0";
       const preview=make("div","");
-      preview.style.cssText="aspect-ratio:1;display:grid;place-items:center;background:#0b1b12;border-radius:8px;overflow:hidden";
+      preview.style.cssText="aspect-ratio:1;display:grid;place-items:center;background:#fff;border-radius:8px;overflow:hidden";
       const url=await previewUrl(item.preview_path);
       if(url){
         const img=document.createElement("img");img.src=url;img.alt=item.sticker_name||pack.title;
@@ -194,14 +194,50 @@
         preview.append(img);
       }else preview.textContent="ภาพตัวอย่างไม่พร้อม";
       const name=make("div","",item.sticker_name||pack.title);
-      name.style.cssText="font-size:12px;font-weight:800;color:#f2d27a;margin:8px 0 2px;min-height:20px";
+      name.style.cssText="font-size:12px;font-weight:800;color:#5a4714;margin:8px 0 2px;min-height:20px";
       card.append(preview,name);grid.append(card);
     }
     const hint=make("p","",owned
       ?"กลับไปที่โพสต์หรือเปิด Messenger แล้วแตะปุ่มสติ๊กเกอร์เพื่อส่งได้เลย"
-      :"นี่คือตัวอย่างก่อนซื้อ · ซื้อชุดจากหน้าร้านเพื่อปลดล็อกใช้งานใน APES ONE");
-    hint.style.cssText="color:#a9c5b0;font-size:12px;line-height:1.6;margin:14px 0 0";
-    modal.append(close,heading,intro,grid,hint);
+      :"ดูตัวอย่างได้ครบทั้งชุด · ซื้อครั้งเดียวแล้วใช้ได้ใน APES CHAT โพสต์ และคอมเมนต์");
+    hint.style.cssText="color:#756a50;font-size:12px;line-height:1.6;margin:14px 0 0";
+    const actions=make("div","sticker-actions");
+    actions.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px";
+    if(pack.source==="creator" && !owned && (!viewer || pack.creator_id!==viewer.id)){
+      const buy=make("button","","ซื้อชุดสติกเกอร์ · "+Number(pack.price_gold).toLocaleString("th-TH")+" Gold");
+      buy.type="button";
+      buy.style.cssText="flex:1;min-height:46px;border:1px solid #d4ae00;border-radius:11px;background:#f7cc05;color:#2b2107;font-weight:900;padding:10px 14px";
+      buy.addEventListener("click",async()=>{
+        if(!viewer){
+          modal.close();
+          window.location.href="login.html?next=sticker-shop.html";
+          return;
+        }
+        buy.disabled=true;buy.textContent="กำลังซื้อชุดสติกเกอร์…";
+        const {data:purchase,error:purchaseError}=await client.rpc("purchase_creator_sticker_pack",{
+          p_pack_id:pack.id,
+          p_idempotency_key:"sticker-"+crypto.randomUUID()
+        });
+        if(purchaseError || !purchase?.ok){
+          const reason=purchaseError?.message||"";
+          buy.textContent=reason.includes("insufficient_gold")?"Gold ไม่เพียงพอ":"ซื้อไม่สำเร็จ · ลองอีกครั้ง";
+          buy.disabled=false;
+          return;
+        }
+        modal.close();
+        alert("ซื้อสำเร็จ! ชุดสติกเกอร์ถูกเพิ่มในคลังของคุณแล้ว ใช้ได้ทันทีใน APES CHAT โพสต์ และคอมเมนต์");
+        await loadPacks();
+        await openPack(pack);
+      });
+      actions.append(buy);
+    }else{
+      const state=make("div","",owned
+        ?(pack.creator_id===viewer?.id?"ผลงานของคุณ · พร้อมใช้งาน":"ซื้อแล้ว · อยู่ในคลังสติ๊กเกอร์ของคุณ")
+        :(pack.source==="apes_official"?"สติกเกอร์ฟรีจาก APES · พร้อมใช้งาน":"ชุดสติกเกอร์"));
+      state.style.cssText="flex:1;padding:12px;border:1px solid #e5d7b1;border-radius:11px;background:#fff8e8;color:#5a4714;font-weight:850;text-align:center";
+      actions.append(state);
+    }
+    modal.append(close,heading,intro,grid,hint,actions);
     document.body.append(modal);modal.addEventListener("close",()=>modal.remove());modal.showModal();
   }
 
