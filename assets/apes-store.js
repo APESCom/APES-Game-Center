@@ -101,7 +101,7 @@ function addToCart(p,qtyInput){
  if(p.stock===0){alert("สินค้านี้หมดแล้ว");return;}
  if(current+quantity>limit){alert("จำนวนสินค้าเกินสต็อกที่มีอยู่ หรือเกิน 10 ชิ้นต่อรายการ");return;}
  cart.set(p.id,current+quantity);
- pendingCheckoutKey=null;pendingCheckoutItems=null;
+ clearCheckoutIntent();
  saveCart();renderCart();
  const btn=qtyInput.parentElement.querySelector("button");
  const old=btn.textContent;btn.textContent="เพิ่มแล้ว ✓";
