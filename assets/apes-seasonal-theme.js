@@ -42,7 +42,7 @@
     const link = document.createElement("link");
     link.id = STYLE_ID;
     link.rel = "stylesheet";
-    link.href = "assets/apes-seasonal-theme.css?v=15";
+    link.href = "assets/apes-seasonal-theme.css?v=16";
     document.head.appendChild(link);
   }
 

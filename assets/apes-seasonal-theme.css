@@ -619,18 +619,6 @@ body.apes-games-page .card:hover{
 }
 body.apes-games-page .status{color:#0E7840!important}
 body.apes-games-page .status.soon{color:#9A6C0B!important}
-body.apes-games-page .action,
-body.apes-games-page .action:visited{
-  background:#F7CC05!important;background-image:none!important;
-  border:1px solid #D4AE00!important;color:#2B2107!important;
-}
-body.apes-games-page .action:hover{
-  background:#E7BD05!important;border-color:#C7A600!important;color:#2B2107!important;
-}
-body.apes-games-page .action.disabled{
-  background:#F3F7F4!important;border:1px solid #DCE8DF!important;
-  color:#75877B!important;
-}
 body.apes-games-page footer{
   background:#FFF5D8!important;border-top:1px solid #E2C56B!important;
   color:#5B6E61!important;
