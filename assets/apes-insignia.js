@@ -322,7 +322,7 @@
       document.querySelectorAll(".apes-tooltip-open").forEach(item => item.classList.remove("apes-tooltip-open"));
     }
   });
-  function createBadge(roleKey, titleSuffix, profile) {
+  function createBadge(roleKey, titleSuffix, profile, options = {}) {
     const requestedRoleKey = normalizeRoleKey(roleKey);
     const normalizedRoleKey = requestedRoleKey === "executive" ? "web_executive" : requestedRoleKey;
     const def = DEFINITIONS[normalizedRoleKey];
@@ -346,7 +346,7 @@
     } else {
       tooltipMessage = (occupation ? "อาชีพ: " + occupation + "\n" : "") + roleText;
     }
-    bindTooltip(badge, tooltipMessage);
+    if (options.bindTooltip !== false) bindTooltip(badge, tooltipMessage);
     const icon = svgFor(normalizedRoleKey);
     if (iconColor) {
       icon.style.setProperty("color", iconColor, "important");
@@ -451,71 +451,56 @@
     if (!target) return;
     decorateAvatar(target, "promo_blue", profile);
   }
-  function decorateZodiacAvatar(target, cosmeticKey, profile) {
+  function birthdayMemberId(target, profile) {
+    const owner = target?.closest?.("[data-apes-profile-id], [data-user-id]");
+    return String(target?.dataset?.apesProfileId || target?.dataset?.userId ||
+      target?.dataset?.profileId || profile?.id || owner?.dataset?.apesProfileId ||
+      owner?.dataset?.userId || "");
+  }
+  function decorateBirthdayAvatar(target, cosmeticKey, profile) {
     const key = String(cosmeticKey || "").trim().toLowerCase();
-    if (!target || !DEFINITIONS[key] || !["zodiac", "animal"].includes(DEFINITIONS[key].art)) return;
-    // The animal crown is an independent cosmetic marker. Never call decorateAvatar()
-    // here because that renderer replaces the member's existing role/group crown.
+    if (!target || !DEFINITIONS[key] ||
+        !["zodiac", "animal", "western_zodiac"].includes(DEFINITIONS[key].art)) return;
     target.classList.add("apes-zodiac-avatar-host");
-    target.querySelectorAll(":scope > .apes-zodiac-avatar-badge").forEach(node => node.remove());
-    const badge = createBadge(key, "", profile);
+    target.querySelectorAll(":scope > .apes-zodiac-avatar-badge, :scope > .apes-western-zodiac-avatar-badge")
+      .forEach(node => node.remove());
+    const badge = createBadge(key, "", profile, { bindTooltip: false });
     if (!badge) return;
     badge.classList.add("apes-zodiac-avatar-badge");
     badge.dataset.apesCosmeticKey = key;
     badge.dataset.apesTooltip = "แตะเพื่อดูจำนวนวันที่เหลือก่อนวันเกิด";
     badge.title = "แตะเพื่อดูจำนวนวันที่เหลือก่อนวันเกิด";
     badge.setAttribute("aria-label", badge.title);
-    badge.addEventListener("click", event => {
-      event.preventDefault();
-      event.stopPropagation();
-      const userId = target.dataset.apesProfileId || target.dataset.userId || target.dataset.profileId || "";
-      if (badge.classList.contains("apes-tooltip-open")) { badge.classList.remove("apes-tooltip-open"); return; }
-      if (userId) window.dispatchEvent(new CustomEvent("apes:birthday-crown-tap", { detail: { userId, badge } }));
-    });
+    const openCountdown = event => {
+      event.preventDefault(); event.stopPropagation();
+      if (badge.classList.contains("apes-tooltip-open")) {
+        badge.classList.remove("apes-tooltip-open"); return;
+      }
+      const userId = birthdayMemberId(target, profile);
+      if (!userId) {
+        badge.dataset.apesTooltip = "ไม่พบข้อมูลสมาชิก กรุณาเปิดโปรไฟล์แล้วลองอีกครั้ง";
+        badge.title = badge.dataset.apesTooltip;
+        badge.classList.add("apes-tooltip-open"); return;
+      }
+      window.dispatchEvent(new CustomEvent("apes:birthday-crown-tap", { detail: { userId, badge } }));
+    };
+    badge.addEventListener("click", openCountdown);
     badge.addEventListener("keydown", event => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      event.stopPropagation();
-      const userId = target.dataset.apesProfileId || target.dataset.userId || target.dataset.profileId || "";
-      if (badge.classList.contains("apes-tooltip-open")) { badge.classList.remove("apes-tooltip-open"); return; }
-      if (userId) window.dispatchEvent(new CustomEvent("apes:birthday-crown-tap", { detail: { userId, badge } }));
+      if (event.key === "Enter" || event.key === " ") openCountdown(event);
+      else if (event.key === "Escape") badge.classList.remove("apes-tooltip-open");
     });
     badge.querySelector(".apes-insignia-label")?.remove();
     target.append(badge);
   }
+  function decorateZodiacAvatar(target, cosmeticKey, profile) {
+    decorateBirthdayAvatar(target, cosmeticKey, profile);
+  }
   function decorateWesternZodiacAvatar(target, cosmeticKey, profile) {
-    const key = String(cosmeticKey || "").trim().toLowerCase();
-    if (!target || !DEFINITIONS[key] || DEFINITIONS[key].art !== "western_zodiac") return;
-    target.classList.add("apes-zodiac-avatar-host");
-    target.querySelectorAll(":scope > .apes-western-zodiac-avatar-badge").forEach(node => node.remove());
-    const badge = createBadge(key, "", profile);
-    if (!badge) return;
-    badge.classList.add("apes-western-zodiac-avatar-badge");
-    badge.dataset.apesCosmeticKey = key;
-    badge.dataset.apesTooltip = "แตะเพื่อดูจำนวนวันที่เหลือก่อนวันเกิด";
-    badge.title = "แตะเพื่อดูจำนวนวันที่เหลือก่อนวันเกิด";
-    badge.setAttribute("aria-label", badge.title);
-    badge.addEventListener("click", event => {
-      event.preventDefault();
-      event.stopPropagation();
-      if (badge.classList.contains("apes-tooltip-open")) { badge.classList.remove("apes-tooltip-open"); return; }
-      const userId = target.dataset.apesProfileId || target.dataset.userId || target.dataset.profileId || "";
-      if (userId) window.dispatchEvent(new CustomEvent("apes:birthday-crown-tap", { detail: { userId, badge } }));
-    });
-    badge.addEventListener("keydown", event => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      event.stopPropagation();
-      const userId = target.dataset.apesProfileId || target.dataset.userId || target.dataset.profileId || "";
-      if (badge.classList.contains("apes-tooltip-open")) { badge.classList.remove("apes-tooltip-open"); return; }
-      if (userId) window.dispatchEvent(new CustomEvent("apes:birthday-crown-tap", { detail: { userId, badge } }));
-    });
-    badge.querySelector(".apes-insignia-label")?.remove();
-    target.append(badge);
+    decorateBirthdayAvatar(target, cosmeticKey, profile);
   }
   window.apesInsignia = {
     createBadge, appendBadges, decorateAvatar, decoratePromoAvatar,
-    decorateZodiacAvatar, decorateWesternZodiacAvatar, bindTooltip,
+    decorateZodiacAvatar, decorateWesternZodiacAvatar, decorateBirthdayAvatar, bindTooltip,
     htmlBadges, loadForUsers, definitions: DEFINITIONS
   };
 })();
