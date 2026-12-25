@@ -178,3 +178,21 @@
   .apes-insignia-avatar-zodiac-monkey,.apes-insignia-avatar-zodiac-rooster,
   .apes-insignia-avatar-zodiac-dog,.apes-insignia-avatar-zodiac-pig
 ){outline:2px solid rgba(235,199,105,.72);outline-offset:2px}
+
+
+/* Birth-year animal crowns are a second, independent avatar marker.
+   Keep them separate from the main APES/group crown and the profession marker. */
+.apes-zodiac-avatar-host{position:relative!important;overflow:visible!important}
+.apes-zodiac-avatar-badge{
+  position:absolute!important;left:-9px!important;right:auto!important;bottom:-6px!important;top:auto!important;
+  z-index:16!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  width:25px!important;height:22px!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  overflow:visible!important;pointer-events:auto!important;
+}
+.apes-zodiac-avatar-badge svg{
+  display:block!important;width:29px!important;height:22px!important;max-width:none!important;
+  overflow:visible!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.72));
+}
+.apes-zodiac-avatar-badge .apes-insignia-label{display:none!important}
+.apes-zodiac-avatar-badge::after{z-index:1250!important}
