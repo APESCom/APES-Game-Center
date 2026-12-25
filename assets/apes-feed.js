@@ -327,8 +327,8 @@
     const authorWebRole = insigniaMap.web.get(post.author_id);
     if (authorWebRole && !isWardrobeOwner) window.apesInsignia?.decorateAvatar(avatar, authorWebRole, { ...(p || {}), vip: insigniaMap.vip?.has(post.author_id) });
     else if (insigniaMap.promo?.has(post.author_id) && !isWardrobeOwner) window.apesInsignia?.decoratePromoAvatar(avatar, p);
-    if (insigniaMap.zodiac?.has(post.author_id)) window.apesInsignia?.decorateZodiacAvatar(avatar, insigniaMap.zodiac.get(post.author_id), p);
-    if (insigniaMap.westernZodiac?.has(post.author_id)) window.apesInsignia?.decorateWesternZodiacAvatar(avatar, insigniaMap.westernZodiac.get(post.author_id), p);
+    const birthdayKey = insigniaMap.westernZodiac?.get(post.author_id) || insigniaMap.zodiac?.get(post.author_id);
+     if (birthdayKey) window.apesInsignia?.decorateBirthdayAvatar(avatar, birthdayKey, p);
     const copy=node("div","apes-feed-author");
     const authorName=node("b","apes-profile-clickable",profileName(post.author_id));
     authorName.dataset.apesProfileId=post.author_id;
