@@ -1489,3 +1489,14 @@ body[data-apes-age-gate="realm-world"] .apes-career-label{color:#ffb5e6}
 .apes-search-member-info small{color:#51400A;font-size:9px;overflow-wrap:anywhere}
 .apes-search-member-action{margin-left:auto;white-space:nowrap;font-size:9px;font-weight:900}
 .apes-profile-search-hint{display:block;margin:5px 0 0;font-size:9px;line-height:1.45;color:#594B1B}
+
+
+/* Private birth-date section: only rendered inside the member's own profile. */
+.apes-profile-birth{
+  margin:12px 0;padding:12px;border:1px solid rgba(204,159,43,.35);
+  border-radius:12px;background:linear-gradient(135deg,#fff9e8,#fff);
+  color:#2b2107;box-shadow:0 2px 10px rgba(66,48,12,.06)
+}
+.apes-profile-birth>h3{margin:0 0 7px;color:#76520a;font-size:12px;font-weight:900}
+.apes-profile-birth>b{display:block;color:#2b2107;font-size:14px;font-weight:900}
+.apes-profile-birth>small{display:block;margin-top:6px;color:#806b3e;font-size:10px;line-height:1.5}
