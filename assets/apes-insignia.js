@@ -79,7 +79,7 @@
   function svgFor(kind) {
     const symbolId = VECTOR_SYMBOLS[kind];
     const svg = document.createElementNS(SVG_NS, "svg");
-    svg.setAttribute("viewBox", symbolId ? "0 0 128 96" : (kind === "promo_crown" || kind.startsWith("web_") || kind.startsWith("zodiac_")) ? "0 0 96 64" : "0 0 32 28");
+    svg.setAttribute("viewBox", symbolId ? "0 0 128 96" : kind.startsWith("zodiac_") ? "0 0 64 64" : (kind === "promo_crown" || kind.startsWith("web_")) ? "0 0 96 64" : "0 0 32 28");
     if (symbolId) {
       const use = document.createElementNS(SVG_NS, "use");
       const href = "assets/special-group-insignia.svg?v=2#" + symbolId;
@@ -138,6 +138,7 @@
       add("circle", { cx: "63", cy: "5", r: "3.3", fill: p.bead, stroke: p.edge, "stroke-width": "1.5" });
       add("circle", { cx: "88", cy: "13", r: "3.3", fill: p.bead, stroke: p.edge, "stroke-width": "1.5" });
     } else if (kind.startsWith("zodiac_")) {
+      // Birth-year markers are animal portraits, not crown silhouettes.
       const art = {
         zodiac_rat: ["🐭", "#9bc9f2", "#416b91", "#e7f5ff"],
         zodiac_ox: ["🐂", "#c58c52", "#73451f", "#ffe2bd"],
@@ -152,19 +153,18 @@
         zodiac_dog: ["🐶", "#83a9d2", "#395a83", "#eaf4ff"],
         zodiac_pig: ["🐷", "#e79ca9", "#914e5a", "#fff0f3"]
       }[kind] || ["✦", "#e0bd62", "#805c20", "#fff1bc"];
-      const [animal, metal, edge, jewel] = art;
-      add("path", { d: "M8 16 25 30 33 8 48 25 63 8 71 30 88 16 81 49Q48 58 15 49Z", fill: "#1d1a16", opacity: ".42", transform: "translate(0 3)" });
-      add("path", { d: "M8 13 25 27 33 5 48 23 63 5 71 27 88 13 80 46Q48 55 16 46Z", fill: metal, stroke: edge, "stroke-width": "2.8", "stroke-linejoin": "round" });
-      add("path", { d: "M13 18 25 28 32 10M83 18 71 28 64 10M48 25V43", fill: "none", stroke: jewel, "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", opacity: ".95" });
-      add("path", { d: "M16 39Q48 47 80 39L78 51Q48 59 18 51Z", fill: edge, stroke: metal, "stroke-width": "1.6", "stroke-linejoin": "round" });
-      add("path", { d: "M20 42Q48 49 76 42", fill: "none", stroke: jewel, "stroke-width": "1.6", "stroke-linecap": "round" });
-      add("path", { d: "M48 27 57 36 48 45 39 36Z", fill: jewel, stroke: edge, "stroke-width": "1.7", "stroke-linejoin": "round" });
+      const [animal, background, edge, highlight] = art;
+      add("circle", { cx: "32", cy: "32", r: "29", fill: edge, opacity: ".4" });
+      add("circle", { cx: "32", cy: "30", r: "28", fill: background, stroke: edge, "stroke-width": "3" });
+      add("circle", { cx: "32", cy: "30", r: "23.5", fill: "none", stroke: highlight, "stroke-width": "1.5", opacity: ".95" });
       const animalGlyph = document.createElementNS(SVG_NS, "text");
-      Object.entries({ x: "48", y: "37", "font-size": "20", "text-anchor": "middle", "dominant-baseline": "central", "font-family": "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif" })
-        .forEach(([name, value]) => animalGlyph.setAttribute(name, value));
+      Object.entries({
+        x: "32", y: "33", "font-size": "39", "text-anchor": "middle",
+        "dominant-baseline": "central",
+        "font-family": "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"
+      }).forEach(([name, value]) => animalGlyph.setAttribute(name, value));
       animalGlyph.textContent = animal;
       svg.append(animalGlyph);
-      [[8,13],[33,5],[48,23],[63,5],[88,13]].forEach(([cx,cy]) => add("circle", { cx, cy, r: "3.2", fill: jewel, stroke: edge, "stroke-width": "1.2" }));
     } else if (kind === "trophy") {
       add("path", { d: "M9 3h14v5c0 5-3 8-7 8s-7-3-7-8V3Z", fill: "currentColor", stroke: "currentColor", "stroke-width": "1.2" });
       add("path", { d: "M9 5H4v3c0 4 2 6 6 6M23 5h5v3c0 4-2 6-6 6", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" });
