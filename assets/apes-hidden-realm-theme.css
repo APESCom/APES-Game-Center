@@ -484,6 +484,21 @@ body[data-apes-theme="realm-gold"] .post-card{
   background:#fff!important;background-color:#fff!important;background-image:none!important;
   border:1px solid #e5e5e5!important;color:#171717!important;box-shadow:0 7px 24px rgba(0,0,0,.2)!important;
 }
+/* White feed cards use deep-brown metadata and action text for reliable contrast. */
+body[data-apes-theme="realm-gold"] .apes-feed-post-card .post-author span,
+body[data-apes-theme="realm-gold"] .post-card .post-author span{color:#6B5125!important}
+body[data-apes-theme="realm-gold"] .apes-feed-post-card .post-menu,
+body[data-apes-theme="realm-gold"] .post-card .post-menu,
+body[data-apes-theme="realm-gold"] .apes-feed-post-card .post-reach,
+body[data-apes-theme="realm-gold"] .post-card .post-reach{color:#6B5125!important}
+body[data-apes-theme="realm-gold"] .apes-feed-post-card .post-actions button,
+body[data-apes-theme="realm-gold"] .post-card .post-actions button{color:#5B4630!important}
+body[data-apes-theme="realm-gold"] .apes-feed-post-card .post-actions button:hover,
+body[data-apes-theme="realm-gold"] .apes-feed-post-card .post-actions button.liked,
+body[data-apes-theme="realm-gold"] .post-card .post-actions button:hover,
+body[data-apes-theme="realm-gold"] .post-card .post-actions button.liked{color:#8A6118!important}
+body[data-apes-theme="realm-gold"] .apes-feed-post-card .post-tags span,
+body[data-apes-theme="realm-gold"] .post-card .post-tags span{color:#795817!important;background:#FFF1C9!important}
 body[data-apes-theme="realm-gold"] .apes-feed-post-card .apes-feed-post-body,
 body[data-apes-theme="realm-gold"] .apes-feed-post-card .community-post-body,
 body[data-apes-theme="realm-gold"] .community-post-card .community-post-body,
