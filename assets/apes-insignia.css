@@ -167,3 +167,14 @@
   overflow:visible!important;
   filter:drop-shadow(0 2px 2px rgba(0,0,0,.65));
 }
+
+
+/* Zodiac-animal crowns are member cosmetics, not group or website permissions. */
+.apes-insignia-avatar:is(
+  .apes-insignia-avatar-zodiac-rat,.apes-insignia-avatar-zodiac-ox,
+  .apes-insignia-avatar-zodiac-tiger,.apes-insignia-avatar-zodiac-rabbit,
+  .apes-insignia-avatar-zodiac-dragon,.apes-insignia-avatar-zodiac-snake,
+  .apes-insignia-avatar-zodiac-horse,.apes-insignia-avatar-zodiac-goat,
+  .apes-insignia-avatar-zodiac-monkey,.apes-insignia-avatar-zodiac-rooster,
+  .apes-insignia-avatar-zodiac-dog,.apes-insignia-avatar-zodiac-pig
+){outline:2px solid rgba(235,199,105,.72);outline-offset:2px}
