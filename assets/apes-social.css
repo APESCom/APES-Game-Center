@@ -1517,3 +1517,9 @@ body[data-apes-age-gate="realm-world"] .apes-career-label{color:#ffb5e6}
 .apes-animal-choice-label{display:block;max-width:100%;overflow-wrap:anywhere;text-align:center}
 .apes-animal-wardrobe-status{display:block;margin-top:11px;color:#806b3e;font-size:10px;line-height:1.5}
 @media(max-width:480px){.apes-animal-wardrobe-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.apes-animal-choice{min-height:72px}.apes-animal-choice-art{width:39px;height:39px}.apes-animal-choice-art svg{width:33px;height:33px}}
+
+/* Optional Western zodiac wardrobe inside the member's own profile. */
+.apes-member-western-zodiac-wardrobe{margin:12px 0;padding:13px;border:1px solid rgba(164,125,20,.24);border-radius:13px;background:#fffdf6;color:#2b2107}
+.apes-member-western-zodiac-wardrobe>h3{margin:0 0 5px;color:#76520a;font-size:13px;font-weight:900}
+.apes-member-western-zodiac-wardrobe>p{margin:0 0 12px;color:#806b3e;font-size:10px;line-height:1.6}
+.apes-western-zodiac-wardrobe-status{display:block;margin-top:11px;color:#806b3e;font-size:10px;line-height:1.5}
