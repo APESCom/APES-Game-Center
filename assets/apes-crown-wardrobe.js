@@ -70,7 +70,7 @@ async function savePreference(zone,presetId){
   const {data,error:authError}=await client.auth.getUser();
   if(authError||data?.user?.id!==OWNER_ID)throw new Error("ต้องเข้าสู่ระบบบัญชีเจ้าของ APES เพื่อเปลี่ยนมงกุฎ");
   const {error}=await client.from("apes_owner_crown_display_preferences").upsert({
-    user_id:OWNER_ID,zone:normalizeZone(zone),preset_id,updated_at:new Date().toISOString()
+    user_id:OWNER_ID,zone:normalizeZone(zone),preset_id:presetId,updated_at:new Date().toISOString()
   },{onConflict:"user_id,zone"});
   if(error)throw error;
   remoteSelections.set(normalizeZone(zone),presetId);
