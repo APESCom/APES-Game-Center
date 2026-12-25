@@ -234,30 +234,6 @@
         add("ellipse", { cx: "32", cy: "39", rx: "13", ry: "9", fill: "#d8c2a7", stroke: "#59412f", "stroke-width": "1.8" });
         add("ellipse", { cx: "27", cy: "39", rx: "1.8", ry: "2.3", fill: "#59412f" });
         add("ellipse", { cx: "37", cy: "39", rx: "1.8", ry: "2.3", fill: "#59412f" });
-      } else if (kind === "animal_wolf") {
-        // Wolf head portrait: pointed ears, angular cheek fur, alert amber eyes, and pale muzzle.
-        add("path", { d: "M18 25 L8 5 L25 14 L32 10 L39 14 L56 5 L46 25 L48 39 Q45 51 32 54 Q19 51 16 39 Z", fill: "#718398", stroke: "#303d4b", "stroke-width": "2.2", "stroke-linejoin": "round" });
-        add("path", { d: "M13 12 L22 18 L18 24 Z M51 12 L42 18 L46 24 Z", fill: "#d9e1e9", stroke: "#465667", "stroke-width": "1.2", "stroke-linejoin": "round" });
-        add("path", { d: "M18 31 Q23 24 29 29 L32 34 L35 29 Q41 24 46 31 L44 40 Q41 47 32 49 Q23 47 20 40 Z", fill: "#8799aa", stroke: "#303d4b", "stroke-width": "1.5", "stroke-linejoin": "round" });
-        add("path", { d: "M20 33 L28 31 L30 35 L22 37 Z M44 33 L36 31 L34 35 L42 37 Z", fill: "#d5a64a", stroke: "#60451e", "stroke-width": "1" });
-        add("circle", { cx: "25", cy: "34", r: "1.8", fill: "#17212b" });
-        add("circle", { cx: "39", cy: "34", r: "1.8", fill: "#17212b" });
-        add("path", { d: "M22 42 Q32 37 42 42 Q40 51 32 52 Q24 51 22 42 Z", fill: "#edf1f4", stroke: "#647384", "stroke-width": "1.4" });
-        add("path", { d: "M28 42 Q32 39 36 42 L32 46 Z", fill: "#202a34", stroke: "#101820", "stroke-width": ".8" });
-        add("path", { d: "M32 46 L32 49 M27 48 Q32 51 37 48", fill: "none", stroke: "#526171", "stroke-width": "1.2", "stroke-linecap": "round" });
-        add("path", { d: "M20 27 L27 24 L32 28 L37 24 L44 27", fill: "none", stroke: "#dce4eb", "stroke-width": "2", "stroke-linecap": "round" });
-      } else if (kind === "animal_fox") {
-        // Fox head portrait: tall pointed ears, warm russet fur, cream cheeks and muzzle.
-        add("path", { d: "M18 27 L8 4 L28 16 Q32 13 36 16 L56 4 L46 27 Q50 39 43 48 Q38 54 32 55 Q26 54 21 48 Q14 39 18 27 Z", fill: "#df843d", stroke: "#82401e", "stroke-width": "2.2", "stroke-linejoin": "round" });
-        add("path", { d: "M12 10 L23 19 L18 26 Z M52 10 L41 19 L46 26 Z", fill: "#f5c7a0", stroke: "#9b5128", "stroke-width": "1.2", "stroke-linejoin": "round" });
-        add("path", { d: "M19 31 Q24 25 29 30 L32 35 L35 30 Q40 25 45 31 L43 40 Q40 47 32 49 Q24 47 21 40 Z", fill: "#f2b16f", stroke: "#a65a2d", "stroke-width": "1.3", "stroke-linejoin": "round" });
-        add("path", { d: "M20 33 L28 31 L30 35 L22 37 Z M44 33 L36 31 L34 35 L42 37 Z", fill: "#f7e5c9", stroke: "#9a5a36", "stroke-width": "1" });
-        add("circle", { cx: "25", cy: "34", r: "1.7", fill: "#34231b" });
-        add("circle", { cx: "39", cy: "34", r: "1.7", fill: "#34231b" });
-        add("path", { d: "M22 41 Q32 36 42 41 Q40 51 32 52 Q24 51 22 41 Z", fill: "#fff0d8", stroke: "#b87548", "stroke-width": "1.3" });
-        add("path", { d: "M28 42 Q32 39 36 42 L32 46 Z", fill: "#38231b", stroke: "#241710", "stroke-width": ".8" });
-        add("path", { d: "M32 46 L32 49 M27 48 Q32 51 37 48", fill: "none", stroke: "#875333", "stroke-width": "1.1", "stroke-linecap": "round" });
-        add("path", { d: "M20 27 L27 24 L32 28 L37 24 L44 27", fill: "none", stroke: "#ffe2bd", "stroke-width": "1.8", "stroke-linecap": "round" });
       } else if (kind === "animal_naga") {
         add("path", { d: "M15 39 C7 29 12 14 25 12 C24 19 29 21 33 15 C37 21 42 20 47 13 C57 24 54 39 43 44 C34 48 22 46 15 39 Z", fill: "#2ca47b", stroke: "#145943", "stroke-width": "2.2", "stroke-linejoin": "round" });
         add("path", { d: "M19 41 C17 51 28 57 41 53 C52 49 52 40 45 36", fill: "none", stroke: "#218b68", "stroke-width": "7", "stroke-linecap": "round" });
