@@ -159,7 +159,11 @@
       add("path", { d: "M16 39Q48 47 80 39L78 51Q48 59 18 51Z", fill: edge, stroke: metal, "stroke-width": "1.6", "stroke-linejoin": "round" });
       add("path", { d: "M20 42Q48 49 76 42", fill: "none", stroke: jewel, "stroke-width": "1.6", "stroke-linecap": "round" });
       add("path", { d: "M48 27 57 36 48 45 39 36Z", fill: jewel, stroke: edge, "stroke-width": "1.7", "stroke-linejoin": "round" });
-      add("text", { x: "48", y: "37", "font-size": "20", "text-anchor": "middle", "dominant-baseline": "central", "font-family": "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif" }).textContent = animal;
+      const animalGlyph = document.createElementNS(SVG_NS, "text");
+      Object.entries({ x: "48", y: "37", "font-size": "20", "text-anchor": "middle", "dominant-baseline": "central", "font-family": "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif" })
+        .forEach(([name, value]) => animalGlyph.setAttribute(name, value));
+      animalGlyph.textContent = animal;
+      svg.append(animalGlyph);
       [[8,13],[33,5],[48,23],[63,5],[88,13]].forEach(([cx,cy]) => add("circle", { cx, cy, r: "3.2", fill: jewel, stroke: edge, "stroke-width": "1.2" }));
     } else if (kind === "trophy") {
       add("path", { d: "M9 3h14v5c0 5-3 8-7 8s-7-3-7-8V3Z", fill: "currentColor", stroke: "currentColor", "stroke-width": "1.2" });
