@@ -458,6 +458,23 @@
     if (!badge) return;
     badge.classList.add("apes-zodiac-avatar-badge");
     badge.dataset.apesCosmeticKey = key;
+    badge.dataset.apesTooltip = "แตะเพื่อดูจำนวนวันที่เหลือก่อนวันเกิด";
+    badge.title = "แตะเพื่อดูจำนวนวันที่เหลือก่อนวันเกิด";
+    badge.setAttribute("aria-label", badge.title);
+    badge.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      badge.classList.remove("apes-tooltip-open");
+      const userId = target.dataset.apesProfileId || target.dataset.userId || target.dataset.profileId || "";
+      if (userId) window.dispatchEvent(new CustomEvent("apes:birthday-crown-tap", { detail: { userId } }));
+    });
+    badge.addEventListener("keydown", event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      event.stopPropagation();
+      const userId = target.dataset.apesProfileId || target.dataset.userId || target.dataset.profileId || "";
+      if (userId) window.dispatchEvent(new CustomEvent("apes:birthday-crown-tap", { detail: { userId } }));
+    });
     badge.querySelector(".apes-insignia-label")?.remove();
     target.append(badge);
   }
@@ -470,6 +487,23 @@
     if (!badge) return;
     badge.classList.add("apes-western-zodiac-avatar-badge");
     badge.dataset.apesCosmeticKey = key;
+    badge.dataset.apesTooltip = "แตะเพื่อดูจำนวนวันที่เหลือก่อนวันเกิด";
+    badge.title = "แตะเพื่อดูจำนวนวันที่เหลือก่อนวันเกิด";
+    badge.setAttribute("aria-label", badge.title);
+    badge.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      badge.classList.remove("apes-tooltip-open");
+      const userId = target.dataset.apesProfileId || target.dataset.userId || target.dataset.profileId || "";
+      if (userId) window.dispatchEvent(new CustomEvent("apes:birthday-crown-tap", { detail: { userId } }));
+    });
+    badge.addEventListener("keydown", event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      event.stopPropagation();
+      const userId = target.dataset.apesProfileId || target.dataset.userId || target.dataset.profileId || "";
+      if (userId) window.dispatchEvent(new CustomEvent("apes:birthday-crown-tap", { detail: { userId } }));
+    });
     badge.querySelector(".apes-insignia-label")?.remove();
     target.append(badge);
   }
