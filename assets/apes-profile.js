@@ -387,44 +387,39 @@
     return section;
   }
 
-  async function memberAnimalWardrobeSection(selectedKey) {
+  async function memberBirthdayCrownWardrobeSection(selectedAnimalKey, selectedWesternKey) {
     const section = el("section", "apes-member-animal-wardrobe");
     section.append(
-      el("h3", "", "สัญลักษณ์สัตว์ประจำตัว"),
-      el("p", "", "เลือกใช้สัตว์ตามความชอบได้ ไม่จำเป็นต้องตรงกับปีเกิด และเปลี่ยนหรือซ่อนได้ทุกเมื่อ")
+      el("h3", "", "มงกุฏวันเกิด"),
+      el("p", "", "เลือกได้เพียง 1 สัญลักษณ์ จะเป็นสัตว์หรือราศีที่ชอบก็ได้ ไม่จำเป็นต้องตรงกับปีหรือวันเกิด และเปลี่ยนหรือถอดออกได้ทุกเมื่อ")
     );
-    const status = el("small", "apes-animal-wardrobe-status", "กำลังโหลดสัญลักษณ์...");
+    const status = el("small", "apes-animal-wardrobe-status", "กำลังโหลดคลังมงกุฏวันเกิด...");
     section.append(status);
     const { data, error } = await client.from("apes_zodiac_crown_catalog")
       .select("cosmetic_key,animal_label,symbol_group,is_free")
       .eq("is_active", true)
       .order("sort_order", { ascending: true });
     if (error) {
-      status.textContent = "โหลดคลังสัญลักษณ์ไม่สำเร็จ: " + (error.message || "กรุณาลองใหม่");
+      status.textContent = "โหลดคลังมงกุฏไม่สำเร็จ: " + (error.message || "กรุณาลองใหม่");
       return section;
     }
-
-    const groups = [
-      { key: "zodiac", title: "12 นักษัตร" },
-      { key: "animal", title: "สัตว์และสิ่งมีชีวิตเพิ่มเติม" }
-    ];
-    const choose = async (cosmeticKey, button) => {
+    const selectedKey = selectedWesternKey || selectedAnimalKey || null;
+    const choose = async cosmeticKey => {
       const buttons = Array.from(section.querySelectorAll("button"));
       buttons.forEach(item => { item.disabled = true; });
-      status.textContent = "กำลังบันทึกตัวเลือก...";
+      status.textContent = "กำลังบันทึกมงกุฏวันเกิด...";
       try {
-        const { error: saveError } = await client.rpc("apes_set_member_crown_preference", {
+        const { error: saveError } = await client.rpc("apes_set_member_birthday_crown_preference", {
           p_cosmetic_key: cosmeticKey
         });
         if (saveError) throw saveError;
-        notify(cosmeticKey ? "บันทึกสัญลักษณ์ประจำตัวแล้ว" : "ตั้งค่าไม่แสดงสัญลักษณ์แล้ว");
+        notify(cosmeticKey ? "บันทึกมงกุฏวันเกิดแล้ว" : "ถอดมงกุฏวันเกิดแล้ว");
         await openProfile(currentUser.id, { skipRoute: true });
       } catch (saveError) {
         status.textContent = "บันทึกไม่สำเร็จ: " + (saveError.message || "กรุณาลองใหม่");
         buttons.forEach(item => { item.disabled = false; });
       }
     };
-
     const displayGroup = el("div", "apes-animal-wardrobe-group");
     displayGroup.append(el("h4", "", "การแสดงผล"));
     const displayGrid = el("div", "apes-animal-wardrobe-grid");
@@ -433,11 +428,15 @@
     noneButton.setAttribute("aria-pressed", String(!selectedKey));
     noneButton.append(el("span", "apes-animal-choice-art apes-animal-choice-no-art", "×"));
     noneButton.append(el("span", "apes-animal-choice-label", "ไม่แสดง"));
-    noneButton.addEventListener("click", () => choose(null, noneButton));
+    noneButton.addEventListener("click", () => choose(null));
     displayGrid.append(noneButton);
     displayGroup.append(displayGrid);
     section.append(displayGroup);
-
+    const groups = [
+      { key: "zodiac", title: "สัตว์ 12 นักษัตร" },
+      { key: "animal", title: "สัตว์และสิ่งมีชีวิตเพิ่มเติม" },
+      { key: "western_zodiac", title: "12 ราศี" }
+    ];
     groups.forEach(group => {
       const items = (data || []).filter(item => item.symbol_group === group.key && item.is_free);
       if (!items.length) return;
@@ -454,106 +453,16 @@
         if (icon) art.append(icon.cloneNode(true));
         else art.textContent = "✦";
         button.append(art, el("span", "apes-animal-choice-label", item.animal_label));
-        button.addEventListener("click", () => choose(item.cosmetic_key, button));
+        button.addEventListener("click", () => choose(item.cosmetic_key));
         grid.append(button);
       });
       groupNode.append(grid);
       section.append(groupNode);
     });
-    status.textContent = selectedKey
-      ? "เลือกอยู่: " + ((data || []).find(item => item.cosmetic_key === selectedKey)?.animal_label || "สัญลักษณ์ที่เลือก")
-      : "ขณะนี้เลือกไม่แสดงสัญลักษณ์";
-    return section;
-  }
-
-  async function memberWesternZodiacWardrobeSection(selectedKey, preferenceSource, hasBirthDate) {
-    const section = el("section", "apes-member-western-zodiac-wardrobe");
-    section.append(
-      el("h3", "", "ราศีประจำวันและเดือนเกิด"),
-      el("p", "", "ระบบแนะนำราศีจากวันและเดือนเกิดของคุณ สมาชิกเลือกเปลี่ยนเป็นราศีอื่นหรือซ่อนได้อย่างอิสระ")
-    );
-    const status = el("small", "apes-western-zodiac-wardrobe-status", "กำลังโหลดราศี...");
-    section.append(status);
-    const { data, error } = await client.from("apes_zodiac_crown_catalog")
-      .select("cosmetic_key,animal_label,symbol_group,is_free")
-      .eq("symbol_group", "western_zodiac")
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true });
-    if (error) {
-      status.textContent = "โหลดราศีไม่สำเร็จ: " + (error.message || "กรุณาลองใหม่");
-      return section;
-    }
-
-    const setPreference = async zodiacKey => {
-      const buttons = Array.from(section.querySelectorAll("button"));
-      buttons.forEach(item => { item.disabled = true; });
-      status.textContent = "กำลังบันทึกตัวเลือกราศี...";
-      try {
-        const { error: saveError } = await client.rpc("apes_set_member_western_zodiac_preference", {
-          p_zodiac_key: zodiacKey
-        });
-        if (saveError) throw saveError;
-        notify(zodiacKey === "__auto__"
-          ? "กลับมาใช้ราศีที่คำนวณจากวันเกิดแล้ว"
-          : zodiacKey ? "บันทึกราศีที่เลือกแล้ว" : "ตั้งค่าไม่แสดงราศีแล้ว");
-        await openProfile(currentUser.id, { skipRoute: true });
-      } catch (saveError) {
-        status.textContent = "บันทึกราศีไม่สำเร็จ: " + (saveError.message || "กรุณาลองใหม่");
-        buttons.forEach(item => { item.disabled = false; });
-      }
-    };
-
-    const controls = el("div", "apes-animal-wardrobe-group");
-    controls.append(el("h4", "", "การแสดงผล"));
-    const controlGrid = el("div", "apes-animal-wardrobe-grid");
-    if (hasBirthDate) {
-      const autoButton = el("button", "apes-animal-choice");
-      autoButton.type = "button";
-      autoButton.setAttribute("aria-pressed", String(preferenceSource !== "user_choice"));
-      const autoArt = el("span", "apes-animal-choice-art");
-      const autoBadge = selectedKey && window.apesInsignia?.createBadge(selectedKey);
-      const autoIcon = autoBadge?.querySelector("svg");
-      if (autoIcon) autoArt.append(autoIcon.cloneNode(true));
-      else autoArt.textContent = "✦";
-      autoButton.append(autoArt, el("span", "apes-animal-choice-label", "ตามวันเกิด"));
-      autoButton.addEventListener("click", () => setPreference("__auto__"));
-      controlGrid.append(autoButton);
-    }
-    const noneButton = el("button", "apes-animal-choice apes-animal-choice-none");
-    noneButton.type = "button";
-    noneButton.setAttribute("aria-pressed", String(preferenceSource === "user_choice" && !selectedKey));
-    noneButton.append(el("span", "apes-animal-choice-art apes-animal-choice-no-art", "×"));
-    noneButton.append(el("span", "apes-animal-choice-label", "ไม่แสดง"));
-    noneButton.addEventListener("click", () => setPreference(null));
-    controlGrid.append(noneButton);
-    controls.append(controlGrid);
-    section.append(controls);
-
-    const group = el("div", "apes-animal-wardrobe-group");
-    group.append(el("h4", "", "เลือกจาก 12 ราศี"));
-    const grid = el("div", "apes-animal-wardrobe-grid");
-    (data || []).filter(item => item.is_free).forEach(item => {
-      const button = el("button", "apes-animal-choice");
-      button.type = "button";
-      button.setAttribute("aria-pressed", String(item.cosmetic_key === selectedKey && preferenceSource === "user_choice"));
-      const art = el("span", "apes-animal-choice-art");
-      const badge = window.apesInsignia?.createBadge(item.cosmetic_key);
-      const icon = badge?.querySelector("svg");
-      if (icon) art.append(icon.cloneNode(true));
-      else art.textContent = "✦";
-      button.append(art, el("span", "apes-animal-choice-label", item.animal_label));
-      button.addEventListener("click", () => setPreference(item.cosmetic_key));
-      grid.append(button);
-    });
-    group.append(grid);
-    section.append(group);
-
     const selectedLabel = (data || []).find(item => item.cosmetic_key === selectedKey)?.animal_label;
-    status.textContent = !selectedKey
-      ? "ขณะนี้เลือกไม่แสดงราศี"
-      : preferenceSource === "user_choice"
-        ? "คุณเลือกราศีเอง: " + (selectedLabel || "ราศีที่เลือก")
-        : "ราศีที่แนะนำจากวันเกิด: " + (selectedLabel || "ราศีที่คำนวณได้");
+    status.textContent = selectedKey
+      ? "กำลังสวม: " + (selectedLabel || "สัญลักษณ์ที่เลือก") + " · เลือกได้ครั้งละ 1 แบบ"
+      : "ยังไม่ได้เลือกมงกุฏวันเกิด";
     return section;
   }
 
@@ -754,11 +663,9 @@
       body.replaceChildren(cover, info, stats);
       body.append(careerSection(profile, own));
       if (own) {
-        body.append(await memberAnimalWardrobeSection(insignias.zodiac?.get(userId) || null));
-        body.append(await memberWesternZodiacWardrobeSection(
-          insignias.westernZodiac?.get(userId) || null,
-          insignias.westernZodiacSource?.get(userId) || "birth_date",
-          Boolean(privateDetails?.data?.birth_date)
+        body.append(await memberBirthdayCrownWardrobeSection(
+          insignias.zodiac?.get(userId) || null,
+          insignias.westernZodiac?.get(userId) || null
         ));
       }
       if (own) {
