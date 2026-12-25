@@ -301,6 +301,10 @@
     element.tabIndex = 0;
     const toggle = event => {
       event?.stopPropagation?.();
+      // Birthday crowns have their own async click handler (countdown RPC).
+      // Do not let the generic tooltip handler consume the first tap on touch devices.
+      if (element.classList.contains("apes-zodiac-avatar-badge") ||
+          element.classList.contains("apes-western-zodiac-avatar-badge")) return;
       const opening = !element.classList.contains("apes-tooltip-open");
       document.querySelectorAll(".apes-tooltip-open").forEach(item => item.classList.remove("apes-tooltip-open"));
       if (opening && window.matchMedia?.("(hover: none)").matches) element.classList.add("apes-tooltip-open");
@@ -494,9 +498,8 @@
     badge.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
-      badge.classList.remove("apes-tooltip-open");
-      const userId = target.dataset.apesProfileId || target.dataset.userId || target.dataset.profileId || "";
       if (badge.classList.contains("apes-tooltip-open")) { badge.classList.remove("apes-tooltip-open"); return; }
+      const userId = target.dataset.apesProfileId || target.dataset.userId || target.dataset.profileId || "";
       if (userId) window.dispatchEvent(new CustomEvent("apes:birthday-crown-tap", { detail: { userId, badge } }));
     });
     badge.addEventListener("keydown", event => {
