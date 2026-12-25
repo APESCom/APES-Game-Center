@@ -565,7 +565,8 @@
       window.apesInsignia?.appendBadges(profileHeading, profileBadges);
       if (profileWebRole && !isCrownWardrobeOwner) window.apesInsignia?.decorateAvatar(avatarNode, profileWebRole, { ...profile, vip: insignias.vip?.has(userId) });
       else if (insignias.promo?.has(userId) && !isCrownWardrobeOwner) window.apesInsignia?.decoratePromoAvatar(avatarNode, profile);
-      else if (!isCrownWardrobeOwner && insignias.zodiac?.has(userId)) window.apesInsignia?.decorateZodiacAvatar(avatarNode, insignias.zodiac.get(userId), profile);
+      // The zodiac marker is additive: members with a web/group crown can display both.
+      if (insignias.zodiac?.has(userId)) window.apesInsignia?.decorateZodiacAvatar(avatarNode, insignias.zodiac.get(userId), profile);
       title.append(profileHeading, el("small", "", profile.username ? "@" + profile.username : "สมาชิก APES"));
       info.append(avatarNode, title);
       const stats = el("div", "apes-view-stats");
@@ -712,7 +713,7 @@
         const webRole = insignias.web.get(id);
         if (webRole && !isWardrobeOwner) window.apesInsignia?.decorateAvatar(memberAvatar, webRole, { ...p, vip: insignias.vip?.has(id) });
         else if (insignias.promo?.has(id) && !isWardrobeOwner) window.apesInsignia?.decoratePromoAvatar(memberAvatar, p);
-        else if (insignias.zodiac?.has(id) && !isWardrobeOwner) window.apesInsignia?.decorateZodiacAvatar(memberAvatar, insignias.zodiac.get(id), p);
+        if (insignias.zodiac?.has(id)) window.apesInsignia?.decorateZodiacAvatar(memberAvatar, insignias.zodiac.get(id), p);
         row.append(memberAvatar);
         const label = el("span", "", p.display_name || "สมาชิก APES");
         const arrow = el("span", "apes-member-arrow", "›");
@@ -994,7 +995,7 @@
       const webRole = searchInsignias.web.get(member.id);
       if (webRole && !isWardrobeOwner) window.apesInsignia?.decorateAvatar(memberAvatar, webRole, { ...member, vip: searchInsignias.vip?.has(member.id) });
       else if (searchInsignias.promo?.has(member.id) && !isWardrobeOwner) window.apesInsignia?.decoratePromoAvatar(memberAvatar,member);
-      else if (searchInsignias.zodiac?.has(member.id) && !isWardrobeOwner) window.apesInsignia?.decorateZodiacAvatar(memberAvatar, searchInsignias.zodiac.get(member.id), member);
+      if (searchInsignias.zodiac?.has(member.id)) window.apesInsignia?.decorateZodiacAvatar(memberAvatar, searchInsignias.zodiac.get(member.id), member);
       const info = el("span","apes-search-member-info");
       info.append(
         el("strong","",member.display_name || "สมาชิก APES"),

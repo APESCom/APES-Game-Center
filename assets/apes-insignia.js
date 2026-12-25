@@ -364,7 +364,16 @@
   function decorateZodiacAvatar(target, cosmeticKey, profile) {
     const key = String(cosmeticKey || "").trim().toLowerCase();
     if (!target || !key.startsWith("zodiac_") || !DEFINITIONS[key]) return;
-    decorateAvatar(target, key, profile);
+    // The animal crown is an independent cosmetic marker. Never call decorateAvatar()
+    // here because that renderer replaces the member's existing role/group crown.
+    target.classList.add("apes-zodiac-avatar-host");
+    target.querySelectorAll(":scope > .apes-zodiac-avatar-badge").forEach(node => node.remove());
+    const badge = createBadge(key, "", profile);
+    if (!badge) return;
+    badge.classList.add("apes-zodiac-avatar-badge");
+    badge.dataset.apesCosmeticKey = key;
+    badge.querySelector(".apes-insignia-label")?.remove();
+    target.append(badge);
   }
   window.apesInsignia = { createBadge, appendBadges, decorateAvatar, decoratePromoAvatar, decorateZodiacAvatar, bindTooltip, htmlBadges, loadForUsers, definitions: DEFINITIONS };
 })();
