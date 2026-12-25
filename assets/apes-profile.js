@@ -696,6 +696,9 @@
         .select("id,display_name,avatar_url,occupation_key,occupation_label").in("id", ids);
       if (error) throw error;
       const map = new Map((profiles || []).map(row => [row.id,row]));
+      const insignias = window.apesInsignia
+        ? await window.apesInsignia.loadForUsers(client, ids)
+        : { web: new Map(), promo: new Set(), zodiac: new Map() };
       content.replaceChildren();
       ids.forEach(id => {
         const p = map.get(id);
@@ -704,6 +707,12 @@
         row.type = "button"; row.dataset.userId = id;
         const memberAvatar = avatar(p.avatar_url,p.display_name);
         window.apesDecorateCareerAvatar?.(memberAvatar, p);
+        const isWardrobeOwner = Boolean(window.apesIsOwnerIdentity?.(id) || window.apesCrownWardrobe?.isOwner?.(id));
+        window.apesDecorateOwnerAvatar?.(memberAvatar, id, p);
+        const webRole = insignias.web.get(id);
+        if (webRole && !isWardrobeOwner) window.apesInsignia?.decorateAvatar(memberAvatar, webRole, { ...p, vip: insignias.vip?.has(id) });
+        else if (insignias.promo?.has(id) && !isWardrobeOwner) window.apesInsignia?.decoratePromoAvatar(memberAvatar, p);
+        else if (insignias.zodiac?.has(id) && !isWardrobeOwner) window.apesInsignia?.decorateZodiacAvatar(memberAvatar, insignias.zodiac.get(id), p);
         row.append(memberAvatar);
         const label = el("span", "", p.display_name || "สมาชิก APES");
         const arrow = el("span", "apes-member-arrow", "›");
@@ -970,6 +979,9 @@
       return;
     }
 
+    const searchInsignias = window.apesInsignia
+      ? await window.apesInsignia.loadForUsers(client, matches.map(member => member.id))
+      : { web: new Map(), promo: new Set(), zodiac: new Map() };
     matches.forEach(member => {
       const row = el("button","apes-search-member");
       row.type = "button";
@@ -977,6 +989,12 @@
       row.setAttribute("aria-label","เปิดโปรไฟล์ " + (member.display_name || "สมาชิก APES"));
       const memberAvatar = avatar(member.avatar_url,member.display_name);
       window.apesDecorateCareerAvatar?.(memberAvatar,member);
+      const isWardrobeOwner = Boolean(window.apesIsOwnerIdentity?.(member.id) || window.apesCrownWardrobe?.isOwner?.(member.id));
+      window.apesDecorateOwnerAvatar?.(memberAvatar, member.id, member);
+      const webRole = searchInsignias.web.get(member.id);
+      if (webRole && !isWardrobeOwner) window.apesInsignia?.decorateAvatar(memberAvatar, webRole, { ...member, vip: searchInsignias.vip?.has(member.id) });
+      else if (searchInsignias.promo?.has(member.id) && !isWardrobeOwner) window.apesInsignia?.decoratePromoAvatar(memberAvatar,member);
+      else if (searchInsignias.zodiac?.has(member.id) && !isWardrobeOwner) window.apesInsignia?.decorateZodiacAvatar(memberAvatar, searchInsignias.zodiac.get(member.id), member);
       const info = el("span","apes-search-member-info");
       info.append(
         el("strong","",member.display_name || "สมาชิก APES"),
