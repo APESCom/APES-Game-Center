@@ -13,7 +13,7 @@
     zodiac_rat: "#9bc9f2", zodiac_ox: "#c58c52", zodiac_tiger: "#e7a12d", zodiac_rabbit: "#e8a9bd",
     zodiac_dragon: "#55c7ba", zodiac_snake: "#78bc85", zodiac_horse: "#e57e45", zodiac_goat: "#b9a2d7",
     zodiac_monkey: "#d6a63e", zodiac_rooster: "#d96b70", zodiac_dog: "#83a9d2", zodiac_pig: "#e79ca9",
-    animal_bear: "#b88b5b", animal_panda: "#48505a", animal_raccoon: "#8195a7", animal_wolf: "#65758a",
+    animal_bear: "#b88b5b", animal_panda: "#48505a", animal_raccoon: "#8195a7", animal_wolf: "#65758a", animal_fox: "#d97932",
     animal_lion: "#d99f32", animal_giraffe: "#e8b84f", animal_naga: "#36a781",
     animal_crab: "#e75b49", animal_koala: "#8fa7b2", animal_deer: "#b88557",
     animal_piglet: "#8fc7df", animal_pooh: "#68717b", animal_doraemon: "#a9c8ee",
@@ -63,6 +63,7 @@
     animal_dorami: { label: "สัญลักษณ์สัตว์: ควาย", short: "ควาย", cls: "animal-dorami", art: "animal" },
     animal_kemumaki: { label: "สัตว์ในตำนาน: หัวมังกร", short: "หัวมังกร", cls: "animal-kemumaki", art: "animal" },
     animal_wolf: { label: "สัญลักษณ์สัตว์: หมาป่า", short: "หมาป่า", cls: "animal-wolf", art: "animal" },
+    animal_fox: { label: "สัญลักษณ์สัตว์: จิ้งจอก", short: "จิ้งจอก", cls: "animal-fox", art: "animal" },
     western_zodiac_aries: { label: "ราศีเมษ · Aries", short: "เมษ", cls: "western-zodiac-aries", art: "western_zodiac" },
     western_zodiac_taurus: { label: "ราศีพฤษภ · Taurus", short: "พฤษภ", cls: "western-zodiac-taurus", art: "western_zodiac" },
     western_zodiac_gemini: { label: "ราศีเมถุน · Gemini", short: "เมถุน", cls: "western-zodiac-gemini", art: "western_zodiac" },
@@ -204,7 +205,8 @@
         animal_doraemon: ["🦋", "#a9c8ee", "#536f9c", "#f1f6ff"],
         animal_dorami: ["🐃", "#9a7655", "#59412f", "#f3e5d2"],
         animal_kemumaki: ["🐲", "#36a781", "#145943", "#e2fff3"],
-        animal_wolf: ["🐺", "#65758a", "#303d4b", "#f0f4f8"]
+        animal_wolf: ["🐺", "#65758a", "#303d4b", "#f0f4f8"],
+        animal_fox: ["🦊", "#d97932", "#82401e", "#fff0d8"]
       }[kind] || ["✦", "#e0bd62", "#805c20", "#fff1bc"];
       const [animal, background, edge, highlight] = art;
       add("circle", { cx: "32", cy: "32", r: "29", fill: edge, opacity: ".4" });
@@ -244,6 +246,18 @@
         add("path", { d: "M28 42 Q32 39 36 42 L32 46 Z", fill: "#202a34", stroke: "#101820", "stroke-width": ".8" });
         add("path", { d: "M32 46 L32 49 M27 48 Q32 51 37 48", fill: "none", stroke: "#526171", "stroke-width": "1.2", "stroke-linecap": "round" });
         add("path", { d: "M20 27 L27 24 L32 28 L37 24 L44 27", fill: "none", stroke: "#dce4eb", "stroke-width": "2", "stroke-linecap": "round" });
+      } else if (kind === "animal_fox") {
+        // Fox head portrait: tall pointed ears, warm russet fur, cream cheeks and muzzle.
+        add("path", { d: "M18 27 L8 4 L28 16 Q32 13 36 16 L56 4 L46 27 Q50 39 43 48 Q38 54 32 55 Q26 54 21 48 Q14 39 18 27 Z", fill: "#df843d", stroke: "#82401e", "stroke-width": "2.2", "stroke-linejoin": "round" });
+        add("path", { d: "M12 10 L23 19 L18 26 Z M52 10 L41 19 L46 26 Z", fill: "#f5c7a0", stroke: "#9b5128", "stroke-width": "1.2", "stroke-linejoin": "round" });
+        add("path", { d: "M19 31 Q24 25 29 30 L32 35 L35 30 Q40 25 45 31 L43 40 Q40 47 32 49 Q24 47 21 40 Z", fill: "#f2b16f", stroke: "#a65a2d", "stroke-width": "1.3", "stroke-linejoin": "round" });
+        add("path", { d: "M20 33 L28 31 L30 35 L22 37 Z M44 33 L36 31 L34 35 L42 37 Z", fill: "#f7e5c9", stroke: "#9a5a36", "stroke-width": "1" });
+        add("circle", { cx: "25", cy: "34", r: "1.7", fill: "#34231b" });
+        add("circle", { cx: "39", cy: "34", r: "1.7", fill: "#34231b" });
+        add("path", { d: "M22 41 Q32 36 42 41 Q40 51 32 52 Q24 51 22 41 Z", fill: "#fff0d8", stroke: "#b87548", "stroke-width": "1.3" });
+        add("path", { d: "M28 42 Q32 39 36 42 L32 46 Z", fill: "#38231b", stroke: "#241710", "stroke-width": ".8" });
+        add("path", { d: "M32 46 L32 49 M27 48 Q32 51 37 48", fill: "none", stroke: "#875333", "stroke-width": "1.1", "stroke-linecap": "round" });
+        add("path", { d: "M20 27 L27 24 L32 28 L37 24 L44 27", fill: "none", stroke: "#ffe2bd", "stroke-width": "1.8", "stroke-linecap": "round" });
       } else if (kind === "animal_naga") {
         add("path", { d: "M15 39 C7 29 12 14 25 12 C24 19 29 21 33 15 C37 21 42 20 47 13 C57 24 54 39 43 44 C34 48 22 46 15 39 Z", fill: "#2ca47b", stroke: "#145943", "stroke-width": "2.2", "stroke-linejoin": "round" });
         add("path", { d: "M19 41 C17 51 28 57 41 53 C52 49 52 40 45 36", fill: "none", stroke: "#218b68", "stroke-width": "7", "stroke-linecap": "round" });
