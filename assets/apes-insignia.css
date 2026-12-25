@@ -210,3 +210,7 @@
   overflow:visible!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.72));
 }
 .apes-western-zodiac-avatar-badge .apes-insignia-label{display:none!important}
+
+/* Birthday crown opens a private-safe countdown for the member's friends. */
+.apes-zodiac-avatar-badge,.apes-western-zodiac-avatar-badge{cursor:pointer;touch-action:manipulation}
+.apes-zodiac-avatar-badge:focus-visible,.apes-western-zodiac-avatar-badge:focus-visible{outline:2px solid #f7cc05;outline-offset:2px}
