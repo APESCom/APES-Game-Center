@@ -138,6 +138,21 @@
         }
       }
     });
+    // A member's birth-animal crown is cosmetic; website roles and owner regalia remain higher priority.
+    const decoratedUserId = currentUser?.id;
+    if (decoratedUserId && !isOwner && window.apesInsignia?.loadForUsers) {
+      window.apesInsignia.loadForUsers(client, [decoratedUserId]).then(insignias => {
+        if (currentUser?.id !== decoratedUserId) return;
+        const webRole = insignias.web.get(decoratedUserId);
+        const crownTargets = [ $("topAvatar"), $("profileAvatar"), $("composerAvatar") ].filter(Boolean);
+        crownTargets.forEach(node => {
+          if (node.classList.contains("apes-owner-frame") || node.querySelector(":scope > .apes-insignia-avatar-badge")) return;
+          if (webRole) window.apesInsignia.decorateAvatar(node, webRole, { vip: insignias.vip?.has(decoratedUserId) });
+          else if (insignias.promo.has(decoratedUserId)) window.apesInsignia.decoratePromoAvatar(node, currentOccupationProfile);
+          else if (insignias.zodiac?.has(decoratedUserId)) window.apesInsignia.decorateZodiacAvatar(node, insignias.zodiac.get(decoratedUserId), currentOccupationProfile);
+        });
+      }).catch(error => console.warn("APES member crown load:", error));
+    }
   }
   window.apesRefreshCareerAvatar = async () => {
     if (!currentUser?.id) return;
