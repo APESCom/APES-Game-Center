@@ -61,6 +61,15 @@ body[data-apes-theme="realm-gold"] .neo-card,
 body[data-apes-theme="realm-gold"] .card,
 body[data-apes-theme="realm-gold"] .community-post-card{background:linear-gradient(155deg,var(--realm-panel-raised),var(--realm-panel));border-color:var(--realm-border);box-shadow:var(--realm-shadow)}
 body[data-apes-theme="realm-gold"] .profile-cover{background:radial-gradient(circle at 70% 15%,rgba(255,225,145,.4),transparent 25%),linear-gradient(115deg,#5d3d12,#211707 65%,#a87922)}
+
+/* Sidebar copy uses ivory and muted gold on imperial-dark cards. */
+body[data-apes-theme="realm-gold"] .profile-card>p,
+body[data-apes-theme="realm-gold"] .sticker-card p,
+body[data-apes-theme="realm-gold"] .ad-card p{color:var(--realm-muted)}
+body[data-apes-theme="realm-gold"] .profile-stats b{color:var(--realm-gold-bright)}
+body[data-apes-theme="realm-gold"] .profile-stats span{color:var(--realm-muted)}
+body[data-apes-theme="realm-gold"] .sticker-card .text-link{color:var(--realm-gold-bright)}
+
 body[data-apes-theme="realm-gold"] .profile-avatar,
 body[data-apes-theme="realm-gold"] .avatar,
 body[data-apes-theme="realm-gold"] .avatar-green,
