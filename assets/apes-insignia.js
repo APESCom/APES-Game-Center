@@ -219,7 +219,7 @@
         add("path", { d: "M24 40 Q27 43 29 41 M40 40 Q37 43 35 41", fill: "none", stroke: "#729fba", "stroke-width": "1.4", "stroke-linecap": "round" });
         add("circle", { cx: "26", cy: "29", r: "1.8", fill: "#24384b" });
         add("circle", { cx: "38", cy: "29", r: "1.8", fill: "#24384b" });
-      }      } else if (kind === "animal_dorami") {
+      } else if (kind === "animal_dorami") {
         // Buffalo head icon with curved horns, broad ears, and a rounded muzzle.
         add("path", { d: "M21 19 C13 10 7 10 5 14 C7 22 12 27 20 27 Z", fill: "#9a7655", stroke: "#59412f", "stroke-width": "2", "stroke-linejoin": "round" });
         add("path", { d: "M43 19 C51 10 57 10 59 14 C57 22 52 27 44 27 Z", fill: "#9a7655", stroke: "#59412f", "stroke-width": "2", "stroke-linejoin": "round" });
