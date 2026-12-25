@@ -225,6 +225,14 @@ body.apes-owner-page .owner-rule-dialog form{gap:16px}
   body.apes-owner-page .owner-rule-dialog .hero>.top-actions{justify-content:flex-start}
   body.apes-owner-page .owner-rule-dialog .field-grid.three{grid-template-columns:1fr}
 }
+/* Compact executive crown assignment controls */
+body.apes-owner-page .apes-executive-form{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+body.apes-owner-page .apes-executive-form button{min-height:42px;white-space:nowrap}
+body.apes-owner-page .apes-executive-current{display:grid;gap:8px;margin-top:12px;padding:11px 12px;border:1px solid #E8EEE9;border-radius:10px;background:#FFF9E9}
+body.apes-owner-page .apes-executive-current>strong{font-size:12px;color:#28583C}
+body.apes-owner-page .apes-executive-current-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px}
+body.apes-owner-page .apes-executive-current-row button{padding:7px 10px;font-size:11px;flex:0 0 auto}
+@media(max-width:620px){body.apes-owner-page .apes-executive-form{grid-template-columns:1fr}body.apes-owner-page .apes-executive-form button{width:100%}}
 /* APES ADMINISTRATION combined modal */
 body.apes-owner-page .owner-admin-dialog{
   width:min(820px,calc(100vw - 28px));max-width:820px;max-height:90vh;
@@ -439,9 +447,14 @@ body.apes-owner-page .owner-income-dialog th{position:sticky;top:0;background:#F
           </section>
           <section class="panel owner-admin-section" id="apesExecutivePanel">
             <h2>👑 แต่งตั้งมงกุฎผู้บริหาร APES ONE</h2>
-            <p class="small">เลือกรายชื่อเพื่อนที่ยืนยันแล้ว จากนั้นเลือกสีมงกุฎและตำแหน่งผู้บริหาร การแต่งตั้งและถอดถอนจะตรวจสอบสิทธิ์เจ้าของระบบก่อนบันทึก</p>
+            <p class="small">เลือกเพื่อนที่ยืนยันแล้วและเลือกมงกุฎ/ตำแหน่ง จากนั้นกดแต่งตั้ง</p>
+            <form id="apesExecutiveForm" class="apes-executive-form">
+              <div><label for="apesExecutiveFriend">เลือกเพื่อน</label><select id="apesExecutiveFriend" required><option value="">กำลังโหลดรายชื่อเพื่อน...</option></select></div>
+              <div><label for="apesExecutiveRole">เลือกมงกุฎ / ตำแหน่ง</label><select id="apesExecutiveRole" required></select></div>
+              <button id="apesExecutiveAppoint" type="submit">แต่งตั้งตำแหน่ง</button>
+            </form>
             <div class="status" id="apesExecutiveStatus" role="status">กำลังโหลดรายชื่อเพื่อน...</div>
-            <div id="apesExecutiveList" class="list"><div class="empty">กำลังโหลดรายชื่อ...</div></div>
+            <div id="apesExecutiveCurrent" class="apes-executive-current hidden"></div>
           </section>
         </div>
       </dialog>
@@ -1741,20 +1754,59 @@ el("amathClearButton").addEventListener("click",clearAmathForm);
 
 
 const WEB_EXECUTIVE_ROLES = [
-  {key:"executive",label:"มงกุฎผู้บริหาร APES ONE"},
+  {key:"executive",label:"มงกุฎทอง · ผู้บริหาร APES ONE"},
   {key:"web_auditor",label:"มงกุฎเงิน · ผู้ควบคุม / ตรวจสอบ"},
   {key:"web_marketing",label:"มงกุฎแดง · ฝ่ายขายและการตลาด"},
   {key:"web_accounting",label:"ฝ่ายบัญชี APES · อ่านรายงานเท่านั้น"},
   {key:"web_developer",label:"มงกุฎดำ · ผู้พัฒนา APES"}
 ];
-async function loadWebExecutives() {
+let webExecutiveFriends=[];
+let webExecutiveRoleMap=new Map();
+function renderSelectedExecutiveRoles(){
+  const userId=el("apesExecutiveFriend")?.value;
+  const box=el("apesExecutiveCurrent");
+  if(!box)return;
+  box.replaceChildren();
+  const assigned=webExecutiveRoleMap.get(userId)||[];
+  if(!userId||!assigned.length){box.classList.add("hidden");return;}
+  box.classList.remove("hidden");
+  const title=document.createElement("strong");
+  title.textContent="ตำแหน่งปัจจุบันของเพื่อนคนนี้";
+  box.append(title);
+  assigned.filter(key=>WEB_EXECUTIVE_ROLES.some(role=>role.key===key)).forEach(key=>{
+    const role=WEB_EXECUTIVE_ROLES.find(item=>item.key===key);
+    const row=document.createElement("div");row.className="apes-executive-current-row";
+    const label=document.createElement("span");label.textContent=role.label;
+    const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="ถอดตำแหน่ง";
+    remove.addEventListener("click",async()=>{
+      if(!confirm("ยืนยันถอด "+role.label+" ของเพื่อนคนนี้หรือไม่?"))return;
+      remove.disabled=true;
+      try{
+        const {data:authData,error:authError}=await client.auth.getUser();
+        if(authError||authData?.user?.id!=="619d5c69-c170-485b-917e-3fbdab96db39")throw new Error("ไม่มีสิทธิ์ดำเนินการ");
+        const result=await client.from("apes_web_roles").delete().eq("user_id",userId).eq("role_key",key);
+        if(result.error)throw result.error;
+        setStatus("apesExecutiveStatus","ถอดตำแหน่งเรียบร้อย","good");
+        await loadWebExecutives();
+      }catch(error){setStatus("apesExecutiveStatus","ถอดตำแหน่งไม่สำเร็จ: "+(error.message||"เกิดข้อผิดพลาด"),"bad");remove.disabled=false;}
+    });
+    row.append(label,remove);box.append(row);
+  });
+}
+async function loadWebExecutives(){
   const panel=el("apesExecutivePanel");
   if(currentSession?.user?.id!=="619d5c69-c170-485b-917e-3fbdab96db39"){
     panel?.classList.add("hidden");return;
   }
   panel?.classList.remove("hidden");
-  const box=el("apesExecutiveList");if(!box)return;
-  box.replaceChildren();
+  const friendSelect=el("apesExecutiveFriend"),roleSelect=el("apesExecutiveRole");
+  if(!friendSelect||!roleSelect)return;
+  const previousFriend=friendSelect.value;
+  friendSelect.replaceChildren();
+  roleSelect.replaceChildren();
+  WEB_EXECUTIVE_ROLES.forEach(role=>{
+    const option=document.createElement("option");option.value=role.key;option.textContent=role.label;roleSelect.append(option);
+  });
   setStatus("apesExecutiveStatus","กำลังโหลดรายชื่อเพื่อน...");
   try{
     const {data:friends,error:friendError}=await client.from("profile_friendships")
@@ -1763,69 +1815,50 @@ async function loadWebExecutives() {
     if(friendError)throw friendError;
     const friendIds=(friends||[]).map(row=>row.user_low===currentSession.user.id?row.user_high:row.user_low).filter(Boolean);
     if(!friendIds.length){
-      box.innerHTML='<div class="empty">ยังไม่มีรายชื่อเพื่อนที่ยืนยันแล้ว</div>';
-      setStatus("apesExecutiveStatus","ไม่มีเพื่อนที่ยืนยันแล้ว");return;
+      friendSelect.add(new Option("ยังไม่มีเพื่อนที่ยืนยันแล้ว",""));
+      friendSelect.disabled=true;el("apesExecutiveAppoint").disabled=true;
+      webExecutiveFriends=[];webExecutiveRoleMap.clear();renderSelectedExecutiveRoles();
+      setStatus("apesExecutiveStatus","ไม่มีเพื่อนที่ยืนยันแล้ว","warn");return;
     }
     const [{data:profiles,error:profileError},{data:roles,error:roleError}]=await Promise.all([
       client.from("profiles").select("id,display_name,username").in("id",friendIds),
       client.from("apes_web_roles").select("user_id,role_key").in("user_id",friendIds)
     ]);
     if(profileError)throw profileError;if(roleError)throw roleError;
-    const roleMap=new Map();
-    (roles||[]).forEach(row=>{if(!roleMap.has(row.user_id))roleMap.set(row.user_id,[]);roleMap.get(row.user_id).push(row.role_key);});
-    const sorted=(profiles||[]).sort((a,b)=>(a.display_name||a.username||"").localeCompare(b.display_name||b.username||"","th"));
-    for(const profile of sorted){
-      const row=document.createElement("div");row.className="item";
-      const info=document.createElement("div");info.className="item-main";
-      const name=document.createElement("strong");
-      name.textContent=(profile.display_name||"สมาชิก APES")+(profile.username?" · @"+profile.username:"");
-      info.append(name);
-      const assigned=roleMap.get(profile.id)||[];
-      const current=document.createElement("small");
-      current.textContent=assigned.map(key=>WEB_EXECUTIVE_ROLES.find(role=>role.key===key)?.label).filter(Boolean).join(" · ")||"ยังไม่มีมงกุฎผู้บริหาร";
-      info.append(current);
-      const actions=document.createElement("div");actions.className="item-actions";
-      const select=document.createElement("select");select.setAttribute("aria-label","เลือกมงกุฎและตำแหน่งผู้บริหาร");
-      WEB_EXECUTIVE_ROLES.forEach(role=>{
-        const option=document.createElement("option");option.value=role.key;option.textContent=role.label;select.append(option);
-      });
-      const appoint=document.createElement("button");appoint.textContent="แต่งตั้ง";appoint.type="button";
-      appoint.addEventListener("click",async()=>{
-        appoint.disabled=true;
-        try{
-          const {data:authData,error:authError}=await client.auth.getUser();
-          if(authError||authData?.user?.id!=="619d5c69-c170-485b-917e-3fbdab96db39")throw new Error("ไม่มีสิทธิ์ดำเนินการ");
-          const result=await client.from("apes_web_roles").insert({
-            user_id:profile.id,role_key:select.value,assigned_by:currentSession.user.id
-          });
-          if(result.error&&result.error.code!=="23505")throw result.error;
-          setStatus("apesExecutiveStatus",result.error?.code==="23505"?"สมาชิกนี้ได้รับตำแหน่งนี้อยู่แล้ว":"แต่งตั้งมงกุฎผู้บริหารเรียบร้อย","good");
-          await loadWebExecutives();
-        }catch(error){setStatus("apesExecutiveStatus","แต่งตั้งไม่สำเร็จ: "+(error.message||"เกิดข้อผิดพลาด"),"bad");appoint.disabled=false;}
-      });
-      actions.append(select,appoint);
-      assigned.filter(key=>WEB_EXECUTIVE_ROLES.some(role=>role.key===key)).forEach(key=>{
-        const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="ถอด "+(WEB_EXECUTIVE_ROLES.find(role=>role.key===key)?.label||"ตำแหน่ง");
-        remove.addEventListener("click",async()=>{
-          if(!confirm("ยืนยันถอด "+(WEB_EXECUTIVE_ROLES.find(role=>role.key===key)?.label||"ตำแหน่ง")+" ของ "+(profile.display_name||"สมาชิกนี้")+" ?"))return;
-          remove.disabled=true;
-          try{
-            const {data:authData,error:authError}=await client.auth.getUser();
-            if(authError||authData?.user?.id!=="619d5c69-c170-485b-917e-3fbdab96db39")throw new Error("ไม่มีสิทธิ์ดำเนินการ");
-            const result=await client.from("apes_web_roles").delete().eq("user_id",profile.id).eq("role_key",key);
-            if(result.error)throw result.error;
-            setStatus("apesExecutiveStatus","ถอดตำแหน่งเรียบร้อย","good");await loadWebExecutives();
-          }catch(error){setStatus("apesExecutiveStatus","ถอดตำแหน่งไม่สำเร็จ: "+(error.message||"เกิดข้อผิดพลาด"),"bad");remove.disabled=false;}
-        });
-        actions.append(remove);
-      });
-      row.append(info,actions);box.append(row);
-    }
-    setStatus("apesExecutiveStatus","พบเพื่อนที่ยืนยันแล้ว "+sorted.length+" คน · เลือกตำแหน่งแล้วกดแต่งตั้ง","good");
+    webExecutiveFriends=(profiles||[]).sort((a,b)=>(a.display_name||a.username||"").localeCompare(b.display_name||b.username||"","th"));
+    webExecutiveRoleMap=new Map();
+    (roles||[]).forEach(row=>{if(!webExecutiveRoleMap.has(row.user_id))webExecutiveRoleMap.set(row.user_id,[]);webExecutiveRoleMap.get(row.user_id).push(row.role_key);});
+    friendSelect.add(new Option("— เลือกเพื่อน —",""));
+    webExecutiveFriends.forEach(profile=>{
+      friendSelect.add(new Option((profile.display_name||"สมาชิก APES")+(profile.username?" · @"+profile.username:""),profile.id));
+    });
+    friendSelect.disabled=false;el("apesExecutiveAppoint").disabled=false;
+    if(webExecutiveFriends.some(profile=>profile.id===previousFriend))friendSelect.value=previousFriend;
+    renderSelectedExecutiveRoles();
+    setStatus("apesExecutiveStatus","พบเพื่อนที่ยืนยันแล้ว "+webExecutiveFriends.length+" คน","good");
   }catch(error){
+    friendSelect.replaceChildren(new Option("โหลดรายชื่อไม่สำเร็จ",""));
+    friendSelect.disabled=true;el("apesExecutiveAppoint").disabled=true;
     setStatus("apesExecutiveStatus","โหลดรายชื่อเพื่อนไม่สำเร็จ: "+(error.message||"เกิดข้อผิดพลาด"),"bad");
   }
 }
+el("apesExecutiveFriend")?.addEventListener("change",renderSelectedExecutiveRoles);
+el("apesExecutiveForm")?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const userId=el("apesExecutiveFriend")?.value,roleKey=el("apesExecutiveRole")?.value,button=el("apesExecutiveAppoint");
+  if(!userId||!roleKey){setStatus("apesExecutiveStatus","กรุณาเลือกเพื่อนและตำแหน่งให้ครบ","bad");return;}
+  const profile=webExecutiveFriends.find(item=>item.id===userId);
+  button.disabled=true;
+  try{
+    const {data:authData,error:authError}=await client.auth.getUser();
+    if(authError||authData?.user?.id!=="619d5c69-c170-485b-917e-3fbdab96db39")throw new Error("ไม่มีสิทธิ์ดำเนินการ");
+    const result=await client.from("apes_web_roles").insert({user_id:userId,role_key:roleKey,assigned_by:currentSession.user.id});
+    if(result.error&&result.error.code!=="23505")throw result.error;
+    setStatus("apesExecutiveStatus",result.error?.code==="23505"?"เพื่อนคนนี้ได้รับตำแหน่งนี้อยู่แล้ว":"แต่งตั้ง "+(profile?.display_name||"สมาชิก")+" เรียบร้อย","good");
+    await loadWebExecutives();
+  }catch(error){setStatus("apesExecutiveStatus","แต่งตั้งไม่สำเร็จ: "+(error.message||"เกิดข้อผิดพลาด"),"bad");}
+  finally{button.disabled=false;}
+});
 
 let newMembersPage = 0;
 let newMembersTotalPages = 1;
