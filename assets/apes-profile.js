@@ -365,10 +365,15 @@
       save.textContent = "กำลังบันทึก…";
       status.textContent = "";
       try {
-        const { error } = await client.from("profiles")
+        const { data: savedProfile, error } = await client.from("profiles")
           .update({ occupation_key: key, occupation_label: occupationLabel })
-          .eq("id", currentUser.id);
+          .eq("id", currentUser.id)
+          .select("id,occupation_key,occupation_label")
+          .single();
         if (error) throw error;
+        if (!savedProfile || savedProfile.id !== currentUser.id) {
+          throw new Error("ไม่พบข้อมูลโปรไฟล์ที่บันทึก กรุณาลองอีกครั้ง");
+        }
         await window.apesRefreshCareerAvatar?.();
         notify("บันทึกข้อมูลอาชีพแล้ว");
         await openProfile(currentUser.id);
