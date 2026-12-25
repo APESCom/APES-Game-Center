@@ -2,6 +2,13 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const MINIMUM_AGE = 35;
+const APES_EXECUTIVE_ROLE_KEYS = new Set([
+  "executive",
+  "web_auditor",
+  "web_marketing",
+  "web_accounting",
+  "web_developer",
+]);
 const ALLOWED_ORIGINS = new Set(["https://apesone.com", "https://www.apesone.com", "https://apescom.github.io"]);
 
 function corsHeaders(origin: string | null) {
@@ -64,13 +71,24 @@ Deno.serve(async (req: Request) => {
         reason: ageCheck.reason, minimum_age: MINIMUM_AGE
       }, 200, origin);
     }
-    const [{ data: adminRow, error: adminRoleError }, { data: requestRow, error: requestError }] = await Promise.all([
+    const [
+      { data: adminRow, error: adminRoleError },
+      { data: webRoleRows, error: webRoleError },
+      { data: requestRow, error: requestError }
+    ] = await Promise.all([
       admin.from("coin_admins").select("admin_role").eq("user_id", authData.user.id).maybeSingle(),
+      admin.from("apes_web_roles").select("role_key").eq("user_id", authData.user.id),
       admin.from("hidden_realm_access_requests").select("id,status,conversation_id")
         .eq("user_id", authData.user.id).order("created_at", { ascending: false }).limit(1).maybeSingle()
     ]);
-    if (adminRoleError || requestError) throw adminRoleError || requestError;
-    const passExempt = ["owner", "finance", "moderator"].includes(adminRow?.admin_role || "");
+    if (adminRoleError || webRoleError || requestError) {
+      throw adminRoleError || webRoleError || requestError;
+    }
+    const hasExecutiveCrown = (webRoleRows || []).some((row) =>
+      APES_EXECUTIVE_ROLE_KEYS.has(row.role_key)
+    );
+    const passExempt = ["owner", "finance", "moderator"].includes(adminRow?.admin_role || "") ||
+      hasExecutiveCrown;
     let passGranted = passExempt;
     if (!passExempt) {
       const { data: passRow, error: passError } = await admin.from("hidden_realm_passes")
