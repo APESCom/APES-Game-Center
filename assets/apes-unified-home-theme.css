@@ -1,7 +1,7 @@
 /* APES ONE — unified home-page visual identity for every route.
    Palette source: index.html + assets/apes-one-white-canvas.css.
    Game boards, game pieces, role insignia, Gold/Silver meanings and realm rules are intentionally preserved. */
-:root{
+:root:not(:has(body[data-apes-theme="realm-gold"])){
  color-scheme:light!important;
  --apes-home-yellow:#F7CC05;
  --apes-home-yellow-hover:#E7BD05;
@@ -19,77 +19,77 @@
  --bg:#fff;--panel:#fff;--panel2:#fff;--text:#183326;--muted:#5b6e61;--line:#e8eee9;
  --m-bg:#fff;--m-panel:#fff;--m-panel-2:#fff;--m-text:#183326;--m-muted:#5b6e61;--m-line:#e8eee9;
 }
-html{background:#fff!important;color-scheme:light!important}
-body{
+html:not(:has(body[data-apes-theme="realm-gold"])){background:#fff!important;color-scheme:light!important}
+body:not([data-apes-theme="realm-gold"]){
  background:#fff!important;background-image:none!important;
  color:var(--apes-home-text)!important;color-scheme:light!important;
 }
-body::before,body::after{background-image:none!important;box-shadow:none!important;opacity:0!important;pointer-events:none!important}
-body :where(h1,h2,h3,h4,h5,h6,strong,b){color:inherit}
-body :where(p,small,label,.muted,.eyebrow,.hint,.description){color:var(--apes-home-muted)}
+body:not([data-apes-theme="realm-gold"])::before,body:not([data-apes-theme="realm-gold"])::after{background-image:none!important;box-shadow:none!important;opacity:0!important;pointer-events:none!important}
+body:not([data-apes-theme="realm-gold"]) :where(h1,h2,h3,h4,h5,h6,strong,b){color:inherit}
+body:not([data-apes-theme="realm-gold"]) :where(p,small,label,.muted,.eyebrow,.hint,.description){color:var(--apes-home-muted)}
 body a:not([class*="button"]):not([class*="btn"]){color:var(--apes-home-green)}
 body a:hover{color:var(--apes-home-green-hover)}
 /* Shared navigation and header: APES yellow with dark readable ink. */
-body :where(.topbar,.messenger-header,.market-nav,.page-header,.site-header,.game-header,.realm-header,.admin-header,.nav-bar,.navbar,header:not(.neo-head)){
+body:not([data-apes-theme="realm-gold"]) :where(.topbar,.messenger-header,.market-nav,.page-header,.site-header,.game-header,.realm-header,.admin-header,.nav-bar,.navbar,header:not(.neo-head)){
  background:#F7CC05!important;background-image:none!important;
  border-color:#D4AE00!important;color:#2B2107!important;
  box-shadow:0 2px 12px rgba(107,82,20,.10)!important;
 }
-body :where(.topbar,.messenger-header,.market-nav,.page-header,.site-header,.game-header,.realm-header,.admin-header,.nav-bar,.navbar,header:not(.neo-head)) :where(a,button,strong,b,span,i,small){
+body:not([data-apes-theme="realm-gold"]) :where(.topbar,.messenger-header,.market-nav,.page-header,.site-header,.game-header,.realm-header,.admin-header,.nav-bar,.navbar,header:not(.neo-head)) :where(a,button,strong,b,span,i,small){
  color:inherit;
 }
-body :where(.brand,.market-brand,.messenger-brand,.site-brand){color:#76550B!important}
-body :where(.brand span,.market-brand span){color:#0E7840!important}
+body:not([data-apes-theme="realm-gold"]) :where(.brand,.market-brand,.messenger-brand,.site-brand){color:#76550B!important}
+body:not([data-apes-theme="realm-gold"]) :where(.brand span,.market-brand span){color:#0E7840!important}
 /* Page shells and content cards become clean white surfaces. */
-body :where(main,.page-wrap,.page-container,.content-wrap,.content-container,.market-wrap,.messenger-shell,.messenger-layout,.wallet-wrap,.auth-wrap,.creator-wrap,.studio-wrap,.admin-wrap,.game-wrap,.realm-wrap,.rules-wrap,.catalogue-wrap,.social-wrap){
+body:not([data-apes-theme="realm-gold"]) :where(main,.page-wrap,.page-container,.content-wrap,.content-container,.market-wrap,.messenger-shell,.messenger-layout,.wallet-wrap,.auth-wrap,.creator-wrap,.studio-wrap,.admin-wrap,.game-wrap,.realm-wrap,.rules-wrap,.catalogue-wrap,.social-wrap){
  color:var(--apes-home-text)!important;
 }
-body :where(.panel,.profile-card,.rail-card,.right-card,.ad-card,.market-form-card,.application-status,.sticker-card,.creator-invite,.wallet-panel,.settings-panel,.auth-card,.login-card,.form-card,.game-card,.game-panel,.realm-card,.realm-panel,.rules-card,.catalogue-card,.admin-card,.dashboard-card,.messenger-sidebar,.messenger-chat,.messenger-conversation,.conversation-list,.chat-panel,.message-panel,.section-tabs,.toolbar,.content-panel,.page-panel,.stat-card,.feature-card){
+body:not([data-apes-theme="realm-gold"]) :where(.panel,.profile-card,.rail-card,.right-card,.ad-card,.market-form-card,.application-status,.sticker-card,.creator-invite,.wallet-panel,.settings-panel,.auth-card,.login-card,.form-card,.game-card,.game-panel,.realm-card,.realm-panel,.rules-card,.catalogue-card,.admin-card,.dashboard-card,.messenger-sidebar,.messenger-chat,.messenger-conversation,.conversation-list,.chat-panel,.message-panel,.section-tabs,.toolbar,.content-panel,.page-panel,.stat-card,.feature-card){
  background:#fff!important;background-image:none!important;
  color:var(--apes-home-text)!important;
  border-color:#E8EEE9!important;
  box-shadow:var(--apes-home-shadow)!important;
 }
-body :where(.left-rail,.right-rail,.sidebar,.side-panel,.messenger-sidebar,.market-sidebar,.realm-sidebar){
+body:not([data-apes-theme="realm-gold"]) :where(.left-rail,.right-rail,.sidebar,.side-panel,.messenger-sidebar,.market-sidebar,.realm-sidebar){
  color:var(--apes-home-ink)!important;
 }
-body :where(.left-rail>.profile-card,.left-rail>.rail-card,.left-rail>.ad-card,.sidebar-card,.profile-summary,.account-summary){
+body:not([data-apes-theme="realm-gold"]) :where(.left-rail>.profile-card,.left-rail>.rail-card,.left-rail>.ad-card,.sidebar-card,.profile-summary,.account-summary){
  background:#FFF5D8!important;background-image:none!important;
  border-color:#E2C56B!important;color:#2B2107!important;
 }
-body :where(.profile-display-name-row,.profile-stats,.profile-contact-panel,.search-panel,.sidebar-inner-panel){
+body:not([data-apes-theme="realm-gold"]) :where(.profile-display-name-row,.profile-stats,.profile-contact-panel,.search-panel,.sidebar-inner-panel){
  background:#FFF9E9!important;border-color:#D9BC64!important;color:#2B2107!important;
 }
 /* Buttons: APES green for primary actions; yellow for navigation/action chips. */
-body :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary){
+body:not([data-apes-theme="realm-gold"]) :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary){
  background:#0E7840!important;background-image:none!important;
  border:1px solid #0E7840!important;color:#fff!important;
  box-shadow:none!important;
 }
-body :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary):hover:not(:disabled){
+body:not([data-apes-theme="realm-gold"]) :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary):hover:not(:disabled){
  background:#159653!important;border-color:#159653!important;color:#fff!important;
 }
-body :where(.soft-button,.secondary-button,.btn-secondary,.button-secondary,.outline-button,.back-button,.market-button:not(.primary),.market-links a:not(.primary),.messenger-action-button,.tool-button){
+body:not([data-apes-theme="realm-gold"]) :where(.soft-button,.secondary-button,.btn-secondary,.button-secondary,.outline-button,.back-button,.market-button:not(.primary),.market-links a:not(.primary),.messenger-action-button,.tool-button){
  background:#F3F7F4!important;border:1px solid #DCE8DF!important;color:#28583C!important;
 }
-body :where(.section-tab,.market-tab,.tab-button,.nav-tab,.toolbar-tab){
+body:not([data-apes-theme="realm-gold"]) :where(.section-tab,.market-tab,.tab-button,.nav-tab,.toolbar-tab){
  background:#FFF9E9!important;border-color:#E2C56B!important;color:#493900!important;
 }
-body :where(.section-tab.active,.market-tab[aria-pressed="true"],.tab-button.active,.nav-tab.active,.toolbar-tab.active){
+body:not([data-apes-theme="realm-gold"]) :where(.section-tab.active,.market-tab[aria-pressed="true"],.tab-button.active,.nav-tab.active,.toolbar-tab.active){
  background:#F7CC05!important;border-color:#D4AE00!important;color:#2B2107!important;
 }
 /* Inputs and form controls use the same white/green treatment as the homepage. */
-body :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select){
+body:not([data-apes-theme="realm-gold"]) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select){
  background:#fff!important;color:#183326!important;border-color:#DCE8DF!important;color-scheme:light!important;
 }
-body :where(input,textarea,select)::placeholder{color:#75877B!important;opacity:1!important}
-body :where(input,textarea,select):focus{
+body:not([data-apes-theme="realm-gold"]) :where(input,textarea,select)::placeholder{color:#75877B!important;opacity:1!important}
+body:not([data-apes-theme="realm-gold"]) :where(input,textarea,select):focus{
  border-color:#0E7840!important;outline-color:rgba(14,120,64,.18)!important;
  box-shadow:0 0 0 3px rgba(14,120,64,.10)!important;
 }
 /* APES brand labels and status accents. */
-body :where(.eyebrow,.market-eyebrow,.page-kicker,.section-kicker,.brand-accent,.text-link,.outline-link){color:#147344!important}
-body :where(.tag,.pill,.status-pill,.badge-soft,.market-stats span){
+body:not([data-apes-theme="realm-gold"]) :where(.eyebrow,.market-eyebrow,.page-kicker,.section-kicker,.brand-accent,.text-link,.outline-link){color:#147344!important}
+body:not([data-apes-theme="realm-gold"]) :where(.tag,.pill,.status-pill,.badge-soft,.market-stats span){
  background:#EEF7F0!important;border-color:#DCE8DF!important;color:#17613A!important;
 }
 /* Messenger adopts the homepage palette without changing message data/actions. */
@@ -111,14 +111,14 @@ body.messenger-page .messenger-send-button,body.messenger-page .message-send-but
 #apes-neo-root .neo-form textarea{background:#fff!important;border-color:#DCE8DF!important;color:#183326!important}
 #apes-neo-root .neo-form button,#apes-neo-root .neo-suggestions button{background:#0E7840!important;border-color:#0E7840!important;color:#fff!important}
 /* Keep game playfields, boards, pieces, canvas and role insignia in their original functional colors. */
-body :where(canvas,.game-board,.board,.board-grid,.game-playfield,.playfield,.game-canvas,.game-stage,.game-arena,.othello-board,.amath-board,.crossword-board,.meteor-game,.pokdeng-table,.rummy-table,[data-game-board]){
+body:not([data-apes-theme="realm-gold"]) :where(canvas,.game-board,.board,.board-grid,.game-playfield,.playfield,.game-canvas,.game-stage,.game-arena,.othello-board,.amath-board,.crossword-board,.meteor-game,.pokdeng-table,.rummy-table,[data-game-board]){
  color:initial;
 }
 @media(prefers-reduced-motion:no-preference){
- body :where(.primary-button,.soft-button,.market-button,.section-tab,.market-tab){transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+ body:not([data-apes-theme="realm-gold"]) :where(.primary-button,.soft-button,.market-button,.section-tab,.market-tab){transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 }
 @media(max-width:640px){
- body :where(.page-wrap,.page-container,.content-wrap,.market-wrap,.messenger-shell,.wallet-wrap,.auth-wrap,.creator-wrap,.studio-wrap,.admin-wrap){max-width:100%;min-width:0}
+ body:not([data-apes-theme="realm-gold"]) :where(.page-wrap,.page-container,.content-wrap,.market-wrap,.messenger-shell,.wallet-wrap,.auth-wrap,.creator-wrap,.studio-wrap,.admin-wrap){max-width:100%;min-width:0}
 }
 
 /* High-specificity bridges for legacy route-level dark themes. */
@@ -154,46 +154,29 @@ body.messenger-page .message-bubble:not(.mine){background:#F3F7F4!important;colo
 body.messenger-page .messenger-send-button,
 body.messenger-page .message-send-button,
 body.messenger-page .send-button{background:#0E7840!important;color:#fff!important}
-body[data-apes-theme="realm-gold"],
-body[data-apes-age-gate]{
- background:#fff!important;background-image:none!important;color:#183326!important;color-scheme:light!important;
- --realm-bg:#fff;--realm-bg-glow:rgba(247,204,5,.12);--realm-panel:#fff;--realm-panel-raised:#FFF9E9;--realm-panel-soft:#FFF5D8;
- --realm-text:#183326;--realm-muted:#5B6E61;--realm-gold:#0E7840;--realm-gold-bright:#159653;--realm-gold-deep:#0B6033;--realm-gold-ink:#2B2107;
- --realm-border:#E2C56B;--realm-border-strong:#D4AE00;--realm-button:linear-gradient(135deg,#0E7840,#159653);
- --realm-button-hover:linear-gradient(135deg,#159653,#0E7840);--realm-shadow:var(--apes-home-shadow);
- --bg:#fff;--panel:#fff;--panel2:#FFF9E9;--green:#0E7840;--green2:#159653;--gold:#F7CC05;--text:#183326;--muted:#5B6E61;--line:#E8EEE9;
-}
-body[data-apes-theme="realm-gold"] :where(.topbar,.realm-header,.realm-nav,.realm-topbar,header){
- background:#F7CC05!important;background-image:none!important;border-color:#D4AE00!important;color:#2B2107!important;
-}
-body[data-apes-theme="realm-gold"] :where(.realm-panel,.realm-card,.realm-section,.realm-content,.realm-main,.realm-sidebar,.realm-gate-card,.realm-world-card,.realm-game-card){
- background:#fff!important;background-image:none!important;color:#183326!important;border-color:#E8EEE9!important;box-shadow:var(--apes-home-shadow)!important;
-}
-body[data-apes-theme="realm-gold"] :where(.realm-sidebar,.realm-side-panel){background:#FFF5D8!important;border-color:#E2C56B!important}
-body[data-apes-theme="realm-gold"] :where(.realm-primary,.realm-button,.realm-enter-button){background:#0E7840!important;border-color:#0E7840!important;color:#fff!important}
-body[data-apes-theme="realm-gold"] :where(.realm-tab.active,.realm-nav a.active){background:#F7CC05!important;border-color:#D4AE00!important;color:#2B2107!important}
-body :where(.market-hero,.creator-invite,.creator-share-card){
+/* Hidden Realm keeps its own dark imperial-gold palette. */
+body:not([data-apes-theme="realm-gold"]) :where(.market-hero,.creator-invite,.creator-share-card){
  background:#FFF5D8!important;background-image:none!important;border-color:#E2C56B!important;color:#2B2107!important;
 }
-body :where(.market-hero h1,.market-hero h2,.creator-invite h2,.creator-share-card strong){color:#183326!important}
-body :where(.market-hero p,.creator-invite p,.creator-invite-points,.market-section-head p){color:#5B6E61!important}
-body :where(.sticker-cover){background:#FFF9E9!important;color:#0E7840!important}
-body :where(.market-links a,.market-button){background:#FFF9E9!important;border-color:#D9BC64!important;color:#2B2107!important}
-body :where(.market-links a.primary,.market-button.primary){background:#0E7840!important;border-color:#0E7840!important;color:#fff!important}
+body:not([data-apes-theme="realm-gold"]) :where(.market-hero h1,.market-hero h2,.creator-invite h2,.creator-share-card strong){color:#183326!important}
+body:not([data-apes-theme="realm-gold"]) :where(.market-hero p,.creator-invite p,.creator-invite-points,.market-section-head p){color:#5B6E61!important}
+body:not([data-apes-theme="realm-gold"]) :where(.sticker-cover){background:#FFF9E9!important;color:#0E7840!important}
+body:not([data-apes-theme="realm-gold"]) :where(.market-links a,.market-button){background:#FFF9E9!important;border-color:#D9BC64!important;color:#2B2107!important}
+body:not([data-apes-theme="realm-gold"]) :where(.market-links a.primary,.market-button.primary){background:#0E7840!important;border-color:#0E7840!important;color:#fff!important}
 
 /* Primary actions match the APES homepage header yellow. */
-body :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary){
+body:not([data-apes-theme="realm-gold"]) :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary){
  background:#F7CC05!important;background-image:none!important;
  border:1px solid #D4AE00!important;color:#2B2107!important;
  box-shadow:0 2px 5px rgba(107,82,20,.12)!important;
 }
-body :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary):hover:not(:disabled){
+body:not([data-apes-theme="realm-gold"]) :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary):hover:not(:disabled){
  background:#E7BD05!important;border-color:#C7A600!important;color:#2B2107!important;
 }
-body :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary):active:not(:disabled){
+body:not([data-apes-theme="realm-gold"]) :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary):active:not(:disabled){
  background:#DDB400!important;border-color:#BFA000!important;color:#2B2107!important;
 }
-body :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary):focus-visible{
+body:not([data-apes-theme="realm-gold"]) :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary):focus-visible{
  outline:3px solid rgba(212,174,0,.35)!important;outline-offset:2px!important;
 }
 /* Explicit legacy primary controls that previously retained green fills. */
@@ -212,14 +195,6 @@ body.messenger-page .send-button:hover,
 #apes-neo-root .neo-suggestions button:hover{
  background:#E7BD05!important;border-color:#C7A600!important;color:#2B2107!important;
 }
-
-/* Primary actions match the APES homepage header yellow. */
-body :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary){background:#F7CC05!important;background-image:none!important;border:1px solid #D4AE00!important;color:#2B2107!important;box-shadow:0 2px 5px rgba(107,82,20,.12)!important}
-body :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary):hover:not(:disabled){background:#E7BD05!important;border-color:#C7A600!important;color:#2B2107!important}
-body :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary):active:not(:disabled){background:#DDB400!important;border-color:#BFA000!important;color:#2B2107!important}
-body :where(.primary-button,.community-primary-button,.community-open-button,.creator-submit,.market-button.primary,.btn-primary,.button-primary,button.primary,a.primary,.auth-submit,.login-submit,.wallet-primary,.game-start-button,.realm-primary):focus-visible{outline:3px solid rgba(212,174,0,.35)!important;outline-offset:2px!important}
-body.messenger-page .messenger-send-button,body.messenger-page .message-send-button,body.messenger-page .send-button,#apes-neo-root .neo-form button,#apes-neo-root .neo-suggestions button{background:#F7CC05!important;background-image:none!important;border:1px solid #D4AE00!important;color:#2B2107!important}
-body.messenger-page .messenger-send-button:hover,body.messenger-page .message-send-button:hover,body.messenger-page .send-button:hover,#apes-neo-root .neo-form button:hover,#apes-neo-root .neo-suggestions button:hover{background:#E7BD05!important;border-color:#C7A600!important;color:#2B2107!important}
 
 /* APES FEED BUTTONS — MATCH LEFT RAIL
    Keep this scoped to feed actions; preserve image-tile buttons and layout. */
