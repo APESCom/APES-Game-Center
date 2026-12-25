@@ -16,6 +16,12 @@
     animal_bear: "#b88b5b", animal_panda: "#48505a", animal_raccoon: "#8195a7",
     animal_lion: "#d99f32", animal_giraffe: "#e8b84f", animal_naga: "#36a781",
     animal_crab: "#e75b49", animal_koala: "#8fa7b2", animal_deer: "#b88557",
+    western_zodiac_aries: "#e78c4b", western_zodiac_taurus: "#8f9d55",
+    western_zodiac_gemini: "#d9bd63", western_zodiac_cancer: "#9baed6",
+    western_zodiac_leo: "#d99437", western_zodiac_virgo: "#9dba84",
+    western_zodiac_libra: "#dca8c6", western_zodiac_scorpio: "#ad7185",
+    western_zodiac_sagittarius: "#bc8a53", western_zodiac_capricorn: "#8d9caa",
+    western_zodiac_aquarius: "#73b7bd", western_zodiac_pisces: "#8c91cf",
     group_owner: "#e9c45b", group_admin: "#8fc7ed", group_silver: "#e5ebf0", group_silver_manager: "#8fc7ed",
     group_red: "#ff7777", group_aso: "#ffffff", group_chorb: "#ffe16a",
     group_finance: "#ffe08a", group_kitchen: "#e8edf2", group_store: "#ffdf78",
@@ -49,6 +55,18 @@
     animal_crab: { label: "สัญลักษณ์สัตว์: ปู", short: "ปู", cls: "animal-crab", art: "animal" },
     animal_koala: { label: "สัญลักษณ์สัตว์: โคอาล่า", short: "โคอาล่า", cls: "animal-koala", art: "animal" },
     animal_deer: { label: "สัญลักษณ์สัตว์: กวางเขายาว", short: "กวาง", cls: "animal-deer", art: "animal" },
+    western_zodiac_aries: { label: "ราศีเมษ · Aries", short: "เมษ", cls: "western-zodiac-aries", art: "western_zodiac" },
+    western_zodiac_taurus: { label: "ราศีพฤษภ · Taurus", short: "พฤษภ", cls: "western-zodiac-taurus", art: "western_zodiac" },
+    western_zodiac_gemini: { label: "ราศีเมถุน · Gemini", short: "เมถุน", cls: "western-zodiac-gemini", art: "western_zodiac" },
+    western_zodiac_cancer: { label: "ราศีกรกฎ · Cancer", short: "กรกฎ", cls: "western-zodiac-cancer", art: "western_zodiac" },
+    western_zodiac_leo: { label: "ราศีสิงห์ · Leo", short: "สิงห์", cls: "western-zodiac-leo", art: "western_zodiac" },
+    western_zodiac_virgo: { label: "ราศีกันย์ · Virgo", short: "กันย์", cls: "western-zodiac-virgo", art: "western_zodiac" },
+    western_zodiac_libra: { label: "ราศีตุลย์ · Libra", short: "ตุลย์", cls: "western-zodiac-libra", art: "western_zodiac" },
+    western_zodiac_scorpio: { label: "ราศีพิจิก · Scorpio", short: "พิจิก", cls: "western-zodiac-scorpio", art: "western_zodiac" },
+    western_zodiac_sagittarius: { label: "ราศีธนู · Sagittarius", short: "ธนู", cls: "western-zodiac-sagittarius", art: "western_zodiac" },
+    western_zodiac_capricorn: { label: "ราศีมังกร · Capricorn", short: "มังกร", cls: "western-zodiac-capricorn", art: "western_zodiac" },
+    western_zodiac_aquarius: { label: "ราศีกุมภ์ · Aquarius", short: "กุมภ์", cls: "western-zodiac-aquarius", art: "western_zodiac" },
+    western_zodiac_pisces: { label: "ราศีมีน · Pisces", short: "มีน", cls: "western-zodiac-pisces", art: "western_zodiac" },
     web_owner: { label: "เจ้าของเว็บ APES", short: "OWNER", cls: "owner", art: "crown" },
     web_executive: { label: "ผู้บริหารเว็บ APES", short: "EXECUTIVE", cls: "executive", art: "crown" },
     web_auditor: { label: "ผู้ควบคุม / ตรวจสอบ APES", short: "AUDIT", cls: "auditor", art: "crown" },
@@ -91,7 +109,7 @@
   function svgFor(kind) {
     const symbolId = VECTOR_SYMBOLS[kind];
     const svg = document.createElementNS(SVG_NS, "svg");
-    svg.setAttribute("viewBox", symbolId ? "0 0 128 96" : (kind.startsWith("zodiac_") || kind.startsWith("animal_")) ? "0 0 64 64" : (kind === "promo_crown" || kind.startsWith("web_")) ? "0 0 96 64" : "0 0 32 28");
+    svg.setAttribute("viewBox", symbolId ? "0 0 128 96" : (kind.startsWith("zodiac_") || kind.startsWith("animal_") || kind.startsWith("western_zodiac_")) ? "0 0 64 64" : (kind === "promo_crown" || kind.startsWith("web_")) ? "0 0 96 64" : "0 0 32 28");
     if (symbolId) {
       const use = document.createElementNS(SVG_NS, "use");
       const href = "assets/special-group-insignia.svg?v=2#" + symbolId;
@@ -196,6 +214,33 @@
         animalGlyph.textContent = animal;
         svg.append(animalGlyph);
       }
+    } else if (kind.startsWith("western_zodiac_")) {
+      const art = {
+        western_zodiac_aries: ["♈", "#f2b27f", "#a65327", "#fff0df"],
+        western_zodiac_taurus: ["♉", "#b4c18a", "#64763c", "#f3f8e9"],
+        western_zodiac_gemini: ["♊", "#edda8f", "#9a7a25", "#fff8d9"],
+        western_zodiac_cancer: ["♋", "#c3d2f1", "#6178a7", "#f1f5ff"],
+        western_zodiac_leo: ["♌", "#efbd6d", "#a66b17", "#fff1d2"],
+        western_zodiac_virgo: ["♍", "#c7d9a7", "#6f874a", "#f6fbe9"],
+        western_zodiac_libra: ["♎", "#e9bfd7", "#9e5d83", "#fff0f8"],
+        western_zodiac_scorpio: ["♏", "#d3a1b0", "#8e4d63", "#fff0f3"],
+        western_zodiac_sagittarius: ["♐", "#dfb285", "#92602d", "#fff4e7"],
+        western_zodiac_capricorn: ["♑", "#c4d0d9", "#647783", "#f2f8fb"],
+        western_zodiac_aquarius: ["♒", "#a2d7d9", "#397d84", "#eaffff"],
+        western_zodiac_pisces: ["♓", "#bcbce8", "#65659b", "#f2f1ff"]
+      }[kind] || ["✦", "#e0bd62", "#805c20", "#fff1bc"];
+      const [glyph, background, edge, highlight] = art;
+      add("circle", { cx: "32", cy: "32", r: "29", fill: edge, opacity: ".4" });
+      add("circle", { cx: "32", cy: "30", r: "28", fill: background, stroke: edge, "stroke-width": "3" });
+      add("circle", { cx: "32", cy: "30", r: "23.5", fill: "none", stroke: highlight, "stroke-width": "1.5", opacity: ".95" });
+      const zodiacGlyph = document.createElementNS(SVG_NS, "text");
+      Object.entries({
+        x: "32", y: "32", "font-size": "43", "text-anchor": "middle",
+        "dominant-baseline": "central",
+        "font-family": "'Noto Sans Symbols 2','Segoe UI Symbol','Apple Symbols',serif"
+      }).forEach(([name, value]) => zodiacGlyph.setAttribute(name, value));
+      zodiacGlyph.textContent = glyph;
+      svg.append(zodiacGlyph);
     } else if (kind === "trophy") {
       add("path", { d: "M9 3h14v5c0 5-3 8-7 8s-7-3-7-8V3Z", fill: "currentColor", stroke: "currentColor", "stroke-width": "1.2" });
       add("path", { d: "M9 5H4v3c0 4 2 6 6 6M23 5h5v3c0 4-2 6-6 6", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" });
@@ -358,13 +403,16 @@
   }
   async function loadForUsers(client, userIds) {
     const ids = [...new Set((userIds || []).filter(Boolean))];
-    const result = { web: new Map(), trophies: new Map(), vip: new Set(), promo: new Set(), zodiac: new Map() };
+    const result = {
+      web: new Map(), trophies: new Map(), vip: new Set(), promo: new Set(),
+      zodiac: new Map(), westernZodiac: new Map(), westernZodiacSource: new Map()
+    };
     if (!client || !ids.length) return result;
     const [web, trophies, cosmetics, zodiacCrowns] = await Promise.all([
       client.from("apes_web_insignias").select("user_id,role_key,assigned_by").in("user_id", ids),
       client.from("apes_trophy_holders_public").select("user_id,placement,competition_key").in("user_id", ids),
       client.from("apes_member_cosmetics").select("user_id,cosmetic_key").eq("cosmetic_key", "blue_member_promo").in("user_id", ids),
-      client.from("apes_member_crown_preferences").select("user_id,cosmetic_key").in("user_id", ids)
+      client.from("apes_member_crown_preferences").select("user_id,cosmetic_key,western_zodiac_key,western_zodiac_source").in("user_id", ids)
     ]);
     if (web.error) console.warn("APES web insignias:", web.error);
     else {
@@ -382,6 +430,10 @@
       if (DEFINITIONS[row.cosmetic_key]?.art === "zodiac" || DEFINITIONS[row.cosmetic_key]?.art === "animal") {
         result.zodiac.set(row.user_id, row.cosmetic_key);
       }
+      if (DEFINITIONS[row.western_zodiac_key]?.art === "western_zodiac") {
+        result.westernZodiac.set(row.user_id, row.western_zodiac_key);
+      }
+      if (row.western_zodiac_source) result.westernZodiacSource.set(row.user_id, row.western_zodiac_source);
     });
     if (trophies.error) console.warn("APES trophy insignias:", trophies.error);
     else (trophies.data || []).forEach(row => {
@@ -408,5 +460,21 @@
     badge.querySelector(".apes-insignia-label")?.remove();
     target.append(badge);
   }
-  window.apesInsignia = { createBadge, appendBadges, decorateAvatar, decoratePromoAvatar, decorateZodiacAvatar, bindTooltip, htmlBadges, loadForUsers, definitions: DEFINITIONS };
+  function decorateWesternZodiacAvatar(target, cosmeticKey, profile) {
+    const key = String(cosmeticKey || "").trim().toLowerCase();
+    if (!target || !DEFINITIONS[key] || DEFINITIONS[key].art !== "western_zodiac") return;
+    target.classList.add("apes-zodiac-avatar-host");
+    target.querySelectorAll(":scope > .apes-western-zodiac-avatar-badge").forEach(node => node.remove());
+    const badge = createBadge(key, "", profile);
+    if (!badge) return;
+    badge.classList.add("apes-western-zodiac-avatar-badge");
+    badge.dataset.apesCosmeticKey = key;
+    badge.querySelector(".apes-insignia-label")?.remove();
+    target.append(badge);
+  }
+  window.apesInsignia = {
+    createBadge, appendBadges, decorateAvatar, decoratePromoAvatar,
+    decorateZodiacAvatar, decorateWesternZodiacAvatar, bindTooltip,
+    htmlBadges, loadForUsers, definitions: DEFINITIONS
+  };
 })();
