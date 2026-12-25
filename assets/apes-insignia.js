@@ -16,6 +16,8 @@
     animal_bear: "#b88b5b", animal_panda: "#48505a", animal_raccoon: "#8195a7",
     animal_lion: "#d99f32", animal_giraffe: "#e8b84f", animal_naga: "#36a781",
     animal_crab: "#e75b49", animal_koala: "#8fa7b2", animal_deer: "#b88557",
+    animal_piglet: "#e9a9b8", animal_pooh: "#d9a441", animal_doraemon: "#4aa7dc",
+    animal_dorami: "#e9c84e", animal_kemumaki: "#2d3546",
     western_zodiac_aries: "#e78c4b", western_zodiac_taurus: "#8f9d55",
     western_zodiac_gemini: "#d9bd63", western_zodiac_cancer: "#9baed6",
     western_zodiac_leo: "#d99437", western_zodiac_virgo: "#9dba84",
@@ -55,6 +57,11 @@
     animal_crab: { label: "สัญลักษณ์สัตว์: ปู", short: "ปู", cls: "animal-crab", art: "animal" },
     animal_koala: { label: "สัญลักษณ์สัตว์: โคอาล่า", short: "โคอาล่า", cls: "animal-koala", art: "animal" },
     animal_deer: { label: "สัญลักษณ์สัตว์: กวางเขายาว", short: "กวาง", cls: "animal-deer", art: "animal" },
+    animal_piglet: { label: "ตัวละคร: พิกเล็ต", short: "พิกเล็ต", cls: "animal-piglet", art: "animal" },
+    animal_pooh: { label: "ตัวละคร: หมีพูห์", short: "หมีพูห์", cls: "animal-pooh", art: "animal" },
+    animal_doraemon: { label: "ตัวละคร: โดเรมอน", short: "โดเรมอน", cls: "animal-doraemon", art: "animal" },
+    animal_dorami: { label: "ตัวละคร: โดเรมี่", short: "โดเรมี่", cls: "animal-dorami", art: "animal" },
+    animal_kemumaki: { label: "ตัวละคร: เคมุมากิ", short: "เคมุมากิ", cls: "animal-kemumaki", art: "animal" },
     western_zodiac_aries: { label: "ราศีเมษ · Aries", short: "เมษ", cls: "western-zodiac-aries", art: "western_zodiac" },
     western_zodiac_taurus: { label: "ราศีพฤษภ · Taurus", short: "พฤษภ", cls: "western-zodiac-taurus", art: "western_zodiac" },
     western_zodiac_gemini: { label: "ราศีเมถุน · Gemini", short: "เมถุน", cls: "western-zodiac-gemini", art: "western_zodiac" },
@@ -190,7 +197,12 @@
         animal_naga: ["", "#55b991", "#145943", "#e2fff3"],
         animal_crab: ["🦀", "#e75b49", "#7e2d28", "#ffe4dc"],
         animal_koala: ["🐨", "#a8bdc7", "#546e79", "#f1fbff"],
-        animal_deer: ["🦌", "#b88557", "#68452a", "#fff0d9"]
+        animal_deer: ["🦌", "#b88557", "#68452a", "#fff0d9"],
+        animal_piglet: ["🐷", "#e9a9b8", "#914e68", "#fff0f5"],
+        animal_pooh: ["🧸", "#d9a441", "#805716", "#fff1bd"],
+        animal_doraemon: ["🤖", "#4aa7dc", "#165b8a", "#e8f8ff"],
+        animal_dorami: ["🤖", "#e9c84e", "#9b7410", "#fff8cf"],
+        animal_kemumaki: ["🥷", "#2d3546", "#111827", "#e9eef7"]
       }[kind] || ["✦", "#e0bd62", "#805c20", "#fff1bc"];
       const [animal, background, edge, highlight] = art;
       add("circle", { cx: "32", cy: "32", r: "29", fill: edge, opacity: ".4" });
