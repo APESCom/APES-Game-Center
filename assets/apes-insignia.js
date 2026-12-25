@@ -412,7 +412,7 @@
       client.from("apes_web_insignias").select("user_id,role_key,assigned_by").in("user_id", ids),
       client.from("apes_trophy_holders_public").select("user_id,placement,competition_key").in("user_id", ids),
       client.from("apes_member_cosmetics").select("user_id,cosmetic_key").eq("cosmetic_key", "blue_member_promo").in("user_id", ids),
-      client.from("apes_member_crown_preferences").select("user_id,cosmetic_key,western_zodiac_key,western_zodiac_source").in("user_id", ids)
+      client.from("apes_member_crown_preferences").select("user_id,cosmetic_key,preference_source,western_zodiac_key,western_zodiac_source").in("user_id", ids)
     ]);
     if (web.error) console.warn("APES web insignias:", web.error);
     else {
@@ -428,9 +428,11 @@
     if (zodiacCrowns.error) console.warn("APES member animal symbols:", zodiacCrowns.error);
     else (zodiacCrowns.data || []).forEach(row => {
       // A birthday crown is a single-choice cosmetic, never two markers.
+      // Show a birthday crown only after the member chooses one manually.
+      // A year-derived default is a suggestion, not an automatically worn badge.
       if (row.western_zodiac_source === "user_choice" && DEFINITIONS[row.western_zodiac_key]?.art === "western_zodiac") {
         result.westernZodiac.set(row.user_id, row.western_zodiac_key);
-      } else if (DEFINITIONS[row.cosmetic_key]?.art === "zodiac" || DEFINITIONS[row.cosmetic_key]?.art === "animal") {
+      } else if (row.preference_source === "user_choice" && (DEFINITIONS[row.cosmetic_key]?.art === "zodiac" || DEFINITIONS[row.cosmetic_key]?.art === "animal")) {
         result.zodiac.set(row.user_id, row.cosmetic_key);
       }
     });
