@@ -70,6 +70,16 @@ body[data-apes-theme="realm-gold"] .profile-stats b{color:var(--realm-gold-brigh
 body[data-apes-theme="realm-gold"] .profile-stats span{color:var(--realm-muted)}
 body[data-apes-theme="realm-gold"] .sticker-card .text-link{color:var(--realm-gold-bright)}
 
+body[data-apes-theme="realm-gold"] .ad-orbit{color:var(--realm-gold-bright)!important}
+body[data-apes-theme="realm-gold"] .quick-link i{color:var(--realm-gold)!important}
+body[data-apes-theme="realm-gold"] .right-footer{color:#6b5125!important}
+body[data-apes-theme="realm-gold"] .toast{
+  border-color:var(--realm-border-strong)!important;
+  background:linear-gradient(145deg,#30220f,#120d06)!important;
+  color:#fff0bd!important;
+}
+
+
 body[data-apes-theme="realm-gold"] .profile-avatar,
 body[data-apes-theme="realm-gold"] .avatar,
 body[data-apes-theme="realm-gold"] .avatar-green,
