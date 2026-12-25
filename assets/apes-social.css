@@ -1500,3 +1500,20 @@ body[data-apes-age-gate="realm-world"] .apes-career-label{color:#ffb5e6}
 .apes-profile-birth>h3{margin:0 0 7px;color:#76520a;font-size:12px;font-weight:900}
 .apes-profile-birth>b{display:block;color:#2b2107;font-size:14px;font-weight:900}
 .apes-profile-birth>small{display:block;margin-top:6px;color:#806b3e;font-size:10px;line-height:1.5}
+
+/* Voluntary member animal-symbol wardrobe; separate from APES role crowns. */
+.apes-member-animal-wardrobe{margin:12px 0;padding:13px;border:1px solid rgba(164,125,20,.24);border-radius:13px;background:#fffdf6;color:#2b2107}
+.apes-member-animal-wardrobe>h3{margin:0 0 5px;color:#76520a;font-size:13px;font-weight:900}
+.apes-member-animal-wardrobe>p{margin:0 0 12px;color:#806b3e;font-size:10px;line-height:1.6}
+.apes-animal-wardrobe-group{margin-top:10px}
+.apes-animal-wardrobe-group h4{margin:0 0 7px;color:#80601b;font-size:10px;font-weight:900}
+.apes-animal-wardrobe-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.apes-animal-choice{display:grid;justify-items:center;align-content:center;gap:5px;min-width:0;min-height:78px;padding:7px 3px;border:1px solid #e5dcc2;border-radius:10px;background:#fff;color:#44351c;font:800 10px/1.35 system-ui,sans-serif;cursor:pointer}
+.apes-animal-choice[aria-pressed=true]{border:2px solid #d7a900;background:#fff4c2;box-shadow:0 0 0 2px rgba(247,204,5,.16)}
+.apes-animal-choice:disabled{opacity:.58;cursor:wait}
+.apes-animal-choice-art{display:grid;place-items:center;width:43px;height:43px;border:1px solid rgba(164,125,20,.18);border-radius:50%;background:#fffaf0}
+.apes-animal-choice-art svg{display:block;width:36px;height:36px;max-width:none;overflow:visible}
+.apes-animal-choice-no-art{color:#8a6b29;font:300 32px/1 system-ui,sans-serif}
+.apes-animal-choice-label{display:block;max-width:100%;overflow-wrap:anywhere;text-align:center}
+.apes-animal-wardrobe-status{display:block;margin-top:11px;color:#806b3e;font-size:10px;line-height:1.5}
+@media(max-width:480px){.apes-animal-wardrobe-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.apes-animal-choice{min-height:72px}.apes-animal-choice-art{width:39px;height:39px}.apes-animal-choice-art svg{width:33px;height:33px}}
