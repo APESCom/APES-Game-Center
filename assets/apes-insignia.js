@@ -208,7 +208,17 @@
       add("circle", { cx: "32", cy: "32", r: "29", fill: edge, opacity: ".4" });
       add("circle", { cx: "32", cy: "30", r: "28", fill: background, stroke: edge, "stroke-width": "3" });
       add("circle", { cx: "32", cy: "30", r: "23.5", fill: "none", stroke: highlight, "stroke-width": "1.5", opacity: ".95" });
-      if (kind === "animal_naga") {
+      if (kind === "animal_piglet") {
+        // Elephant head icon: ears, face, eyes, and a short curled trunk.
+        add("path", { d: "M22 17 C13 10 5 16 7 29 C8 38 14 42 22 38 Z", fill: "#8fc7df", stroke: "#416b91", "stroke-width": "2", "stroke-linejoin": "round" });
+        add("path", { d: "M42 17 C51 10 59 16 57 29 C56 38 50 42 42 38 Z", fill: "#8fc7df", stroke: "#416b91", "stroke-width": "2", "stroke-linejoin": "round" });
+        add("path", { d: "M19 19 C20 11 26 8 32 8 C38 8 44 11 45 19 L44 37 C42 46 38 51 32 51 C26 51 22 46 20 37 Z", fill: "#b9ddec", stroke: "#416b91", "stroke-width": "2", "stroke-linejoin": "round" });
+        add("path", { d: "M23 28 Q26 25 29 28 M35 28 Q38 25 41 28", fill: "none", stroke: "#31516e", "stroke-width": "2", "stroke-linecap": "round" });
+        add("circle", { cx: "26", cy: "29", r: "1.8", fill: "#24384b" });
+        add("circle", { cx: "38", cy: "29", r: "1.8", fill: "#24384b" });
+        add("path", { d: "M31 34 C27 39 29 46 34 45 C39 44 38 39 35 38", fill: "none", stroke: "#729fba", "stroke-width": "5", "stroke-linecap": "round" });
+        add("path", { d: "M24 40 Q27 43 29 41 M40 40 Q37 43 35 41", fill: "none", stroke: "#729fba", "stroke-width": "1.4", "stroke-linecap": "round" });
+      } else if (kind === "animal_naga") {
         add("path", { d: "M15 39 C7 29 12 14 25 12 C24 19 29 21 33 15 C37 21 42 20 47 13 C57 24 54 39 43 44 C34 48 22 46 15 39 Z", fill: "#2ca47b", stroke: "#145943", "stroke-width": "2.2", "stroke-linejoin": "round" });
         add("path", { d: "M19 41 C17 51 28 57 41 53 C52 49 52 40 45 36", fill: "none", stroke: "#218b68", "stroke-width": "7", "stroke-linecap": "round" });
         add("path", { d: "M23 43 C29 49 38 49 44 43", fill: "none", stroke: "#b9f5d9", "stroke-width": "1.8", "stroke-linecap": "round" });
