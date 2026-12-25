@@ -10,6 +10,9 @@
   };
   const ROLE_COLORS = {
     promo_blue: "#45b8ff", web_owner: "#f5ce5c", web_executive: "#c9e3f4", web_auditor: "#c7cdd5", web_marketing: "#d62839", web_accounting: "#239b58", web_developer: "#25272d",
+    zodiac_rat: "#9bc9f2", zodiac_ox: "#c58c52", zodiac_tiger: "#e7a12d", zodiac_rabbit: "#e8a9bd",
+    zodiac_dragon: "#55c7ba", zodiac_snake: "#78bc85", zodiac_horse: "#e57e45", zodiac_goat: "#b9a2d7",
+    zodiac_monkey: "#d6a63e", zodiac_rooster: "#d96b70", zodiac_dog: "#83a9d2", zodiac_pig: "#e79ca9",
     group_owner: "#e9c45b", group_admin: "#8fc7ed", group_silver: "#e5ebf0", group_silver_manager: "#8fc7ed",
     group_red: "#ff7777", group_aso: "#ffffff", group_chorb: "#ffe16a",
     group_finance: "#ffe08a", group_kitchen: "#e8edf2", group_store: "#ffdf78",
@@ -22,6 +25,18 @@
   };
   const DEFINITIONS = {
     promo_blue: { label: "ผู้ร่วมพัฒนา APES", short: "ผู้ร่วมพัฒนา", cls: "promo-blue", art: "promo_crown" },
+    zodiac_rat: { label: "มงกุฎปีเกิด: ปีชวด · หนู", short: "หนู", cls: "zodiac-rat", art: "zodiac" },
+    zodiac_ox: { label: "มงกุฎปีเกิด: ปีฉลู · วัว", short: "วัว", cls: "zodiac-ox", art: "zodiac" },
+    zodiac_tiger: { label: "มงกุฎปีเกิด: ปีขาล · เสือ", short: "เสือ", cls: "zodiac-tiger", art: "zodiac" },
+    zodiac_rabbit: { label: "มงกุฎปีเกิด: ปีเถาะ · กระต่าย", short: "กระต่าย", cls: "zodiac-rabbit", art: "zodiac" },
+    zodiac_dragon: { label: "มงกุฎปีเกิด: ปีมะโรง · มังกร", short: "มังกร", cls: "zodiac-dragon", art: "zodiac" },
+    zodiac_snake: { label: "มงกุฎปีเกิด: ปีมะเส็ง · งู", short: "งู", cls: "zodiac-snake", art: "zodiac" },
+    zodiac_horse: { label: "มงกุฎปีเกิด: ปีมะเมีย · ม้า", short: "ม้า", cls: "zodiac-horse", art: "zodiac" },
+    zodiac_goat: { label: "มงกุฎปีเกิด: ปีมะแม · แพะ", short: "แพะ", cls: "zodiac-goat", art: "zodiac" },
+    zodiac_monkey: { label: "มงกุฎปีเกิด: ปีวอก · ลิง", short: "ลิง", cls: "zodiac-monkey", art: "zodiac" },
+    zodiac_rooster: { label: "มงกุฎปีเกิด: ปีระกา · ไก่", short: "ไก่", cls: "zodiac-rooster", art: "zodiac" },
+    zodiac_dog: { label: "มงกุฎปีเกิด: ปีจอ · สุนัข", short: "สุนัข", cls: "zodiac-dog", art: "zodiac" },
+    zodiac_pig: { label: "มงกุฎปีเกิด: ปีกุน · หมู", short: "หมู", cls: "zodiac-pig", art: "zodiac" },
     web_owner: { label: "เจ้าของเว็บ APES", short: "OWNER", cls: "owner", art: "crown" },
     web_executive: { label: "ผู้บริหารเว็บ APES", short: "EXECUTIVE", cls: "executive", art: "crown" },
     web_auditor: { label: "ผู้ควบคุม / ตรวจสอบ APES", short: "AUDIT", cls: "auditor", art: "crown" },
@@ -64,7 +79,7 @@
   function svgFor(kind) {
     const symbolId = VECTOR_SYMBOLS[kind];
     const svg = document.createElementNS(SVG_NS, "svg");
-    svg.setAttribute("viewBox", symbolId ? "0 0 128 96" : (kind === "promo_crown" || kind.startsWith("web_")) ? "0 0 96 64" : "0 0 32 28");
+    svg.setAttribute("viewBox", symbolId ? "0 0 128 96" : (kind === "promo_crown" || kind.startsWith("web_") || kind.startsWith("zodiac_")) ? "0 0 96 64" : "0 0 32 28");
     if (symbolId) {
       const use = document.createElementNS(SVG_NS, "use");
       const href = "assets/special-group-insignia.svg?v=2#" + symbolId;
@@ -122,6 +137,34 @@
       add("circle", { cx: "48", cy: "23", r: "3.3", fill: p.bead, stroke: p.edge, "stroke-width": "1.5" });
       add("circle", { cx: "63", cy: "5", r: "3.3", fill: p.bead, stroke: p.edge, "stroke-width": "1.5" });
       add("circle", { cx: "88", cy: "13", r: "3.3", fill: p.bead, stroke: p.edge, "stroke-width": "1.5" });
+    } else if (kind.startsWith("zodiac_")) {
+      const art = {
+        zodiac_rat: ["🐭", "#9bc9f2", "#416b91", "#e7f5ff"],
+        zodiac_ox: ["🐂", "#c58c52", "#73451f", "#ffe2bd"],
+        zodiac_tiger: ["🐯", "#e7a12d", "#865016", "#fff0a7"],
+        zodiac_rabbit: ["🐰", "#e8a9bd", "#8c4f68", "#fff0f5"],
+        zodiac_dragon: ["🐉", "#55c7ba", "#12675e", "#dffff9"],
+        zodiac_snake: ["🐍", "#78bc85", "#316443", "#e3ffe8"],
+        zodiac_horse: ["🐴", "#e57e45", "#88401e", "#ffe2cd"],
+        zodiac_goat: ["🐐", "#b9a2d7", "#654c87", "#f2eaff"],
+        zodiac_monkey: ["🐵", "#d6a63e", "#795916", "#fff4c2"],
+        zodiac_rooster: ["🐓", "#d96b70", "#812e36", "#ffe4e5"],
+        zodiac_dog: ["🐶", "#83a9d2", "#395a83", "#eaf4ff"],
+        zodiac_pig: ["🐷", "#e79ca9", "#914e5a", "#fff0f3"]
+      }[kind] || ["✦", "#e0bd62", "#805c20", "#fff1bc"];
+      const [animal, metal, edge, jewel] = art;
+      add("path", { d: "M8 16 25 30 33 8 48 25 63 8 71 30 88 16 81 49Q48 58 15 49Z", fill: "#1d1a16", opacity: ".42", transform: "translate(0 3)" });
+      add("path", { d: "M8 13 25 27 33 5 48 23 63 5 71 27 88 13 80 46Q48 55 16 46Z", fill: metal, stroke: edge, "stroke-width": "2.8", "stroke-linejoin": "round" });
+      add("path", { d: "M13 18 25 28 32 10M83 18 71 28 64 10M48 25V43", fill: "none", stroke: jewel, "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", opacity: ".95" });
+      add("path", { d: "M16 39Q48 47 80 39L78 51Q48 59 18 51Z", fill: edge, stroke: metal, "stroke-width": "1.6", "stroke-linejoin": "round" });
+      add("path", { d: "M20 42Q48 49 76 42", fill: "none", stroke: jewel, "stroke-width": "1.6", "stroke-linecap": "round" });
+      add("path", { d: "M48 27 57 36 48 45 39 36Z", fill: jewel, stroke: edge, "stroke-width": "1.7", "stroke-linejoin": "round" });
+      const animalGlyph = document.createElementNS(SVG_NS, "text");
+      Object.entries({ x: "48", y: "37", "font-size": "20", "text-anchor": "middle", "dominant-baseline": "central", "font-family": "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif" })
+        .forEach(([name, value]) => animalGlyph.setAttribute(name, value));
+      animalGlyph.textContent = animal;
+      svg.append(animalGlyph);
+      [[8,13],[33,5],[48,23],[63,5],[88,13]].forEach(([cx,cy]) => add("circle", { cx, cy, r: "3.2", fill: jewel, stroke: edge, "stroke-width": "1.2" }));
     } else if (kind === "trophy") {
       add("path", { d: "M9 3h14v5c0 5-3 8-7 8s-7-3-7-8V3Z", fill: "currentColor", stroke: "currentColor", "stroke-width": "1.2" });
       add("path", { d: "M9 5H4v3c0 4 2 6 6 6M23 5h5v3c0 4-2 6-6 6", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" });
@@ -284,12 +327,13 @@
   }
   async function loadForUsers(client, userIds) {
     const ids = [...new Set((userIds || []).filter(Boolean))];
-    const result = { web: new Map(), trophies: new Map(), vip: new Set(), promo: new Set() };
+    const result = { web: new Map(), trophies: new Map(), vip: new Set(), promo: new Set(), zodiac: new Map() };
     if (!client || !ids.length) return result;
-    const [web, trophies, cosmetics] = await Promise.all([
+    const [web, trophies, cosmetics, zodiacCrowns] = await Promise.all([
       client.from("apes_web_insignias").select("user_id,role_key,assigned_by").in("user_id", ids),
       client.from("apes_trophy_holders_public").select("user_id,placement,competition_key").in("user_id", ids),
-      client.from("apes_member_cosmetics").select("user_id,cosmetic_key").eq("cosmetic_key", "blue_member_promo").in("user_id", ids)
+      client.from("apes_member_cosmetics").select("user_id,cosmetic_key").eq("cosmetic_key", "blue_member_promo").in("user_id", ids),
+      client.from("apes_member_crown_inventory").select("user_id,cosmetic_key").eq("is_equipped", true).in("user_id", ids)
     ]);
     if (web.error) console.warn("APES web insignias:", web.error);
     else {
@@ -302,6 +346,10 @@
     }
     if (cosmetics.error) console.warn("APES member cosmetics:", cosmetics.error);
     else (cosmetics.data || []).forEach(row => result.promo.add(row.user_id));
+    if (zodiacCrowns.error) console.warn("APES zodiac crowns:", zodiacCrowns.error);
+    else (zodiacCrowns.data || []).forEach(row => {
+      if (DEFINITIONS[row.cosmetic_key]?.cls?.startsWith("zodiac-")) result.zodiac.set(row.user_id, row.cosmetic_key);
+    });
     if (trophies.error) console.warn("APES trophy insignias:", trophies.error);
     else (trophies.data || []).forEach(row => {
       if (!result.trophies.has(row.user_id)) result.trophies.set(row.user_id, []);
@@ -313,5 +361,10 @@
     if (!target) return;
     decorateAvatar(target, "promo_blue", profile);
   }
-  window.apesInsignia = { createBadge, appendBadges, decorateAvatar, decoratePromoAvatar, bindTooltip, htmlBadges, loadForUsers, definitions: DEFINITIONS };
+  function decorateZodiacAvatar(target, cosmeticKey, profile) {
+    const key = String(cosmeticKey || "").trim().toLowerCase();
+    if (!target || !key.startsWith("zodiac_") || !DEFINITIONS[key]) return;
+    decorateAvatar(target, key, profile);
+  }
+  window.apesInsignia = { createBadge, appendBadges, decorateAvatar, decoratePromoAvatar, decorateZodiacAvatar, bindTooltip, htmlBadges, loadForUsers, definitions: DEFINITIONS };
 })();
