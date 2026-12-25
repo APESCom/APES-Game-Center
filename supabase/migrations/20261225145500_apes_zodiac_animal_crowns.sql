@@ -145,10 +145,19 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.apes_sync_member_birth_year_crown() FROM PUBLIC, anon, authenticated;
 
-DROP TRIGGER IF EXISTS apes_member_birth_year_crown_sync
+DROP TRIGGER IF EXISTS apes_member_birth_year_crown_insert
   ON public.member_private_details;
-CREATE TRIGGER apes_member_birth_year_crown_sync
-AFTER INSERT OR UPDATE OF birth_date
+DROP TRIGGER IF EXISTS apes_member_birth_year_crown_update
+  ON public.member_private_details;
+
+CREATE TRIGGER apes_member_birth_year_crown_insert
+AFTER INSERT
+ON public.member_private_details
+FOR EACH ROW
+EXECUTE FUNCTION public.apes_sync_member_birth_year_crown();
+
+CREATE TRIGGER apes_member_birth_year_crown_update
+AFTER UPDATE OF birth_date
 ON public.member_private_details
 FOR EACH ROW
 EXECUTE FUNCTION public.apes_sync_member_birth_year_crown();
