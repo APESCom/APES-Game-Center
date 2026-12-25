@@ -471,6 +471,8 @@
     badge.dataset.apesTooltip = "แตะเพื่อดูจำนวนวันที่เหลือก่อนวันเกิด";
     badge.title = "แตะเพื่อดูจำนวนวันที่เหลือก่อนวันเกิด";
     badge.setAttribute("aria-label", badge.title);
+    badge.setAttribute("role", "button");
+    badge.tabIndex = 0;
     const openCountdown = event => {
       event.preventDefault(); event.stopPropagation();
       if (badge.classList.contains("apes-tooltip-open")) {
