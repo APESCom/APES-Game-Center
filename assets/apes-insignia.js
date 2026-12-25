@@ -466,14 +466,16 @@
       event.stopPropagation();
       badge.classList.remove("apes-tooltip-open");
       const userId = target.dataset.apesProfileId || target.dataset.userId || target.dataset.profileId || "";
-      if (userId) window.dispatchEvent(new CustomEvent("apes:birthday-crown-tap", { detail: { userId } }));
+      if (badge.classList.contains("apes-tooltip-open")) { badge.classList.remove("apes-tooltip-open"); return; }
+      if (userId) window.dispatchEvent(new CustomEvent("apes:birthday-crown-tap", { detail: { userId, badge } }));
     });
     badge.addEventListener("keydown", event => {
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
       event.stopPropagation();
       const userId = target.dataset.apesProfileId || target.dataset.userId || target.dataset.profileId || "";
-      if (userId) window.dispatchEvent(new CustomEvent("apes:birthday-crown-tap", { detail: { userId } }));
+      if (badge.classList.contains("apes-tooltip-open")) { badge.classList.remove("apes-tooltip-open"); return; }
+      if (userId) window.dispatchEvent(new CustomEvent("apes:birthday-crown-tap", { detail: { userId, badge } }));
     });
     badge.querySelector(".apes-insignia-label")?.remove();
     target.append(badge);
