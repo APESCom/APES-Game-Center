@@ -192,7 +192,9 @@
 }
 .apes-zodiac-avatar-badge svg{
   display:block!important;width:25px!important;height:25px!important;max-width:none!important;
-  overflow:visible!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.72));
+  aspect-ratio:1/1!important;border-radius:50%!important;
+  clip-path:circle(50% at 50% 50%)!important;
+  overflow:hidden!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.72));
 }
 .apes-zodiac-avatar-badge .apes-insignia-label{display:none!important}
 .apes-zodiac-avatar-badge::after{z-index:1250!important}
