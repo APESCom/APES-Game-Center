@@ -17,7 +17,7 @@
     animal_lion: "#d99f32", animal_giraffe: "#e8b84f", animal_naga: "#36a781",
     animal_crab: "#e75b49", animal_koala: "#8fa7b2", animal_deer: "#b88557",
     animal_piglet: "#8fc7df", animal_pooh: "#68717b", animal_doraemon: "#a9c8ee",
-    animal_dorami: "#d94b36", animal_kemumaki: "#36a781",
+    animal_dorami: "#9a7655", animal_kemumaki: "#36a781",
     western_zodiac_aries: "#e78c4b", western_zodiac_taurus: "#8f9d55",
     western_zodiac_gemini: "#d9bd63", western_zodiac_cancer: "#9baed6",
     western_zodiac_leo: "#d99437", western_zodiac_virgo: "#9dba84",
@@ -60,7 +60,7 @@
     animal_piglet: { label: "สัญลักษณ์สัตว์: ช้าง", short: "ช้าง", cls: "animal-piglet", art: "animal" },
     animal_pooh: { label: "สัญลักษณ์สัตว์: แมงมุม", short: "แมงมุม", cls: "animal-pooh", art: "animal" },
     animal_doraemon: { label: "สัญลักษณ์สัตว์: ผีเสื้อ", short: "ผีเสื้อ", cls: "animal-doraemon", art: "animal" },
-    animal_dorami: { label: "สัตว์ในตำนาน: ฟินิกซ์", short: "ฟินิกซ์", cls: "animal-dorami", art: "animal" },
+    animal_dorami: { label: "สัญลักษณ์สัตว์: ควาย", short: "ควาย", cls: "animal-dorami", art: "animal" },
     animal_kemumaki: { label: "สัตว์ในตำนาน: หัวมังกร", short: "หัวมังกร", cls: "animal-kemumaki", art: "animal" },
     western_zodiac_aries: { label: "ราศีเมษ · Aries", short: "เมษ", cls: "western-zodiac-aries", art: "western_zodiac" },
     western_zodiac_taurus: { label: "ราศีพฤษภ · Taurus", short: "พฤษภ", cls: "western-zodiac-taurus", art: "western_zodiac" },
@@ -201,7 +201,7 @@
         animal_piglet: ["🐘", "#8fc7df", "#416b91", "#e7f5ff"],
         animal_pooh: ["🕷️", "#68717b", "#303944", "#edf1f5"],
         animal_doraemon: ["🦋", "#a9c8ee", "#536f9c", "#f1f6ff"],
-        animal_dorami: ["🐦‍🔥", "#d94b36", "#812b20", "#ffe6c9"],
+        animal_dorami: ["🐃", "#9a7655", "#59412f", "#f3e5d2"],
         animal_kemumaki: ["🐲", "#36a781", "#145943", "#e2fff3"]
       }[kind] || ["✦", "#e0bd62", "#805c20", "#fff1bc"];
       const [animal, background, edge, highlight] = art;
@@ -218,6 +218,17 @@
         add("circle", { cx: "38", cy: "29", r: "1.8", fill: "#24384b" });
         add("path", { d: "M31 34 C27 39 29 46 34 45 C39 44 38 39 35 38", fill: "none", stroke: "#729fba", "stroke-width": "5", "stroke-linecap": "round" });
         add("path", { d: "M24 40 Q27 43 29 41 M40 40 Q37 43 35 41", fill: "none", stroke: "#729fba", "stroke-width": "1.4", "stroke-linecap": "round" });
+      } else if (kind === "animal_dorami") {
+        // Buffalo head icon with curved horns, broad ears, and a rounded muzzle.
+        add("path", { d: "M21 19 C13 10 7 10 5 14 C7 22 12 27 20 27 Z", fill: "#9a7655", stroke: "#59412f", "stroke-width": "2", "stroke-linejoin": "round" });
+        add("path", { d: "M43 19 C51 10 57 10 59 14 C57 22 52 27 44 27 Z", fill: "#9a7655", stroke: "#59412f", "stroke-width": "2", "stroke-linejoin": "round" });
+        add("path", { d: "M20 18 C12 13 12 5 18 5 C22 5 24 10 24 14 M44 18 C52 13 52 5 46 5 C42 5 40 10 40 14", fill: "none", stroke: "#e7d5b8", "stroke-width": "4", "stroke-linecap": "round" });
+        add("path", { d: "M18 20 C18 12 25 9 32 9 C39 9 46 12 46 20 L44 39 C42 47 38 51 32 51 C26 51 22 47 20 39 Z", fill: "#aa8968", stroke: "#59412f", "stroke-width": "2", "stroke-linejoin": "round" });
+        add("circle", { cx: "25", cy: "27", r: "2", fill: "#241b15" });
+        add("circle", { cx: "39", cy: "27", r: "2", fill: "#241b15" });
+        add("ellipse", { cx: "32", cy: "39", rx: "13", ry: "9", fill: "#d8c2a7", stroke: "#59412f", "stroke-width": "1.8" });
+        add("ellipse", { cx: "27", cy: "39", rx: "1.8", ry: "2.3", fill: "#59412f" });
+        add("ellipse", { cx: "37", cy: "39", rx: "1.8", ry: "2.3", fill: "#59412f" });
       } else if (kind === "animal_naga") {
         add("path", { d: "M15 39 C7 29 12 14 25 12 C24 19 29 21 33 15 C37 21 42 20 47 13 C57 24 54 39 43 44 C34 48 22 46 15 39 Z", fill: "#2ca47b", stroke: "#145943", "stroke-width": "2.2", "stroke-linejoin": "round" });
         add("path", { d: "M19 41 C17 51 28 57 41 53 C52 49 52 40 45 36", fill: "none", stroke: "#218b68", "stroke-width": "7", "stroke-linecap": "round" });
