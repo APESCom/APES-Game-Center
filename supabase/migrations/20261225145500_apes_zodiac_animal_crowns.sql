@@ -123,20 +123,20 @@ BEGIN
       AND i.cosmetic_key <> v_cosmetic_key
   ) INTO v_other_equipped;
 
-  INSERT INTO public.apes_member_crown_inventory
+  INSERT INTO public.apes_member_crown_inventory AS current_inventory
     (user_id, cosmetic_key, grant_source, is_equipped)
   VALUES
     (NEW.user_id, v_cosmetic_key, 'birth_year', NOT v_other_equipped)
   ON CONFLICT (user_id, cosmetic_key) DO UPDATE
     SET grant_source = CASE
-          WHEN public.apes_member_crown_inventory.grant_source = 'birth_year'
+          WHEN current_inventory.grant_source = 'birth_year'
             THEN 'birth_year'
-          ELSE public.apes_member_crown_inventory.grant_source
+          ELSE current_inventory.grant_source
         END,
         is_equipped = CASE
-          WHEN public.apes_member_crown_inventory.grant_source = 'birth_year'
+          WHEN current_inventory.grant_source = 'birth_year'
             THEN EXCLUDED.is_equipped
-          ELSE public.apes_member_crown_inventory.is_equipped OR EXCLUDED.is_equipped
+          ELSE current_inventory.is_equipped OR EXCLUDED.is_equipped
         END;
 
   RETURN NEW;
