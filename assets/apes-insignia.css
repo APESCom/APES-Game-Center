@@ -151,7 +151,7 @@
 
 
 /* Every avatar insignia is an image-only ornament; role pill backgrounds stay off the photo. */
-.apes-insignia-avatar-badge.apes-insignia{
+.apes-insignia-avatar-badge.apes-insignia:not(.apes-zodiac-avatar-badge){
   background:transparent!important;
   border:0!important;
   border-radius:0!important;
@@ -159,7 +159,7 @@
   padding:0!important;
   overflow:visible!important;
 }
-.apes-insignia-avatar-badge.apes-insignia svg{
+.apes-insignia-avatar-badge.apes-insignia:not(.apes-zodiac-avatar-badge) svg{
   width:40px!important;
   height:30px!important;
   max-width:none!important;
