@@ -168,7 +168,54 @@
       add("circle", { cx: "63", cy: "5", r: "3.3", fill: p.bead, stroke: p.edge, "stroke-width": "1.5" });
       add("circle", { cx: "88", cy: "13", r: "3.3", fill: p.bead, stroke: p.edge, "stroke-width": "1.5" });
     } else if (kind.startsWith("zodiac_") || kind.startsWith("animal_")) {
-      // Birth-year markers are animal portraits, not crown silhouettes.
+      // Birth-year markers remain the original animal portraits.
+      const art = {
+        zodiac_rat: ["🐭", "#9bc9f2", "#416b91", "#e7f5ff"],
+        zodiac_ox: ["🐂", "#c58c52", "#73451f", "#ffe2bd"],
+        zodiac_tiger: ["🐯", "#e7a12d", "#865016", "#fff0a7"],
+        zodiac_rabbit: ["🐰", "#e8a9bd", "#8c4f68", "#fff0f5"],
+        zodiac_dragon: ["🐉", "#55c7ba", "#12675e", "#dffff9"],
+        zodiac_snake: ["🐍", "#78bc85", "#316443", "#e3ffe8"],
+        zodiac_horse: ["🐴", "#e57e45", "#88401e", "#ffe2cd"],
+        zodiac_goat: ["🐐", "#b9a2d7", "#654c87", "#f2eaff"],
+        zodiac_monkey: ["🐵", "#d6a63e", "#795916", "#fff4c2"],
+        zodiac_rooster: ["🐓", "#d96b70", "#812e36", "#ffe4e5"],
+        zodiac_dog: ["🐶", "#83a9d2", "#395a83", "#eaf4ff"],
+        zodiac_pig: ["🐷", "#e79ca9", "#914e5a", "#fff0f3"],
+        animal_bear: ["🐻", "#b88b5b", "#654323", "#fff0d8"],
+        animal_panda: ["🐼", "#c7d0d5", "#48505a", "#ffffff"],
+        animal_raccoon: ["🦝", "#9aa9b6", "#536677", "#f1f7fb"],
+        animal_lion: ["🦁", "#d99f32", "#815413", "#fff0a8"],
+        animal_giraffe: ["🦒", "#e8b84f", "#8b5c15", "#fff6ce"],
+        animal_naga: ["", "#55b991", "#145943", "#e2fff3"],
+        animal_crab: ["🦀", "#e75b49", "#7e2d28", "#ffe4dc"],
+        animal_koala: ["🐨", "#a8bdc7", "#546e79", "#f1fbff"],
+        animal_deer: ["🦌", "#b88557", "#68452a", "#fff0d9"]
+      }[kind] || ["✦", "#e0bd62", "#805c20", "#fff1bc"];
+      const [animal, background, edge, highlight] = art;
+      add("circle", { cx: "32", cy: "32", r: "29", fill: edge, opacity: ".4" });
+      add("circle", { cx: "32", cy: "30", r: "28", fill: background, stroke: edge, "stroke-width": "3" });
+      add("circle", { cx: "32", cy: "30", r: "23.5", fill: "none", stroke: highlight, "stroke-width": "1.5", opacity: ".95" });
+      if (kind === "animal_naga") {
+        add("path", { d: "M15 39 C7 29 12 14 25 12 C24 19 29 21 33 15 C37 21 42 20 47 13 C57 24 54 39 43 44 C34 48 22 46 15 39 Z", fill: "#2ca47b", stroke: "#145943", "stroke-width": "2.2", "stroke-linejoin": "round" });
+        add("path", { d: "M19 41 C17 51 28 57 41 53 C52 49 52 40 45 36", fill: "none", stroke: "#218b68", "stroke-width": "7", "stroke-linecap": "round" });
+        add("path", { d: "M23 43 C29 49 38 49 44 43", fill: "none", stroke: "#b9f5d9", "stroke-width": "1.8", "stroke-linecap": "round" });
+        add("path", { d: "M20 28 Q25 31 29 27 M29 22 Q34 25 38 21 M18 35 Q23 38 27 34", fill: "none", stroke: "#a8efd0", "stroke-width": "1.5", "stroke-linecap": "round" });
+        add("circle", { cx: "41", cy: "29", r: "2.2", fill: "#ffe88f" });
+        add("circle", { cx: "41.5", cy: "29", r: ".8", fill: "#173b2e" });
+        add("path", { d: "M43 34 Q48 35 50 31", fill: "none", stroke: "#145943", "stroke-width": "1.7", "stroke-linecap": "round" });
+      } else {
+        const animalGlyph = document.createElementNS(SVG_NS, "text");
+        Object.entries({
+          x: "32", y: "33", "font-size": "39", "text-anchor": "middle",
+          "dominant-baseline": "central",
+          "font-family": "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"
+        }).forEach(([name, value]) => animalGlyph.setAttribute(name, value));
+        animalGlyph.textContent = animal;
+        svg.append(animalGlyph);
+      }
+    } else if (kind.startsWith("western_zodiac_")) {
+      // Only Western zodiac signs use the requested deep-purple medallion.
       const art = {
         western_zodiac_aries: ["♈", "#32105F", "#8B63C7", "#E7D8FF"],
         western_zodiac_taurus: ["♉", "#32105F", "#8B63C7", "#E7D8FF"],
