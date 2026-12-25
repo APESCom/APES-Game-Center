@@ -466,6 +466,97 @@
     return section;
   }
 
+  async function memberWesternZodiacWardrobeSection(selectedKey, preferenceSource, hasBirthDate) {
+    const section = el("section", "apes-member-western-zodiac-wardrobe");
+    section.append(
+      el("h3", "", "ราศีประจำวันและเดือนเกิด"),
+      el("p", "", "ระบบแนะนำราศีจากวันและเดือนเกิดของคุณ สมาชิกเลือกเปลี่ยนเป็นราศีอื่นหรือซ่อนได้อย่างอิสระ")
+    );
+    const status = el("small", "apes-western-zodiac-wardrobe-status", "กำลังโหลดราศี...");
+    section.append(status);
+    const { data, error } = await client.from("apes_zodiac_crown_catalog")
+      .select("cosmetic_key,animal_label,symbol_group,is_free")
+      .eq("symbol_group", "western_zodiac")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true });
+    if (error) {
+      status.textContent = "โหลดราศีไม่สำเร็จ: " + (error.message || "กรุณาลองใหม่");
+      return section;
+    }
+
+    const setPreference = async zodiacKey => {
+      const buttons = Array.from(section.querySelectorAll("button"));
+      buttons.forEach(item => { item.disabled = true; });
+      status.textContent = "กำลังบันทึกตัวเลือกราศี...";
+      try {
+        const { error: saveError } = await client.rpc("apes_set_member_western_zodiac_preference", {
+          p_zodiac_key: zodiacKey
+        });
+        if (saveError) throw saveError;
+        notify(zodiacKey === "__auto__"
+          ? "กลับมาใช้ราศีที่คำนวณจากวันเกิดแล้ว"
+          : zodiacKey ? "บันทึกราศีที่เลือกแล้ว" : "ตั้งค่าไม่แสดงราศีแล้ว");
+        await openProfile(currentUser.id, { skipRoute: true });
+      } catch (saveError) {
+        status.textContent = "บันทึกราศีไม่สำเร็จ: " + (saveError.message || "กรุณาลองใหม่");
+        buttons.forEach(item => { item.disabled = false; });
+      }
+    };
+
+    const controls = el("div", "apes-animal-wardrobe-group");
+    controls.append(el("h4", "", "การแสดงผล"));
+    const controlGrid = el("div", "apes-animal-wardrobe-grid");
+    if (hasBirthDate) {
+      const autoButton = el("button", "apes-animal-choice");
+      autoButton.type = "button";
+      autoButton.setAttribute("aria-pressed", String(preferenceSource !== "user_choice"));
+      const autoArt = el("span", "apes-animal-choice-art");
+      const autoBadge = selectedKey && window.apesInsignia?.createBadge(selectedKey);
+      const autoIcon = autoBadge?.querySelector("svg");
+      if (autoIcon) autoArt.append(autoIcon.cloneNode(true));
+      else autoArt.textContent = "✦";
+      autoButton.append(autoArt, el("span", "apes-animal-choice-label", "ตามวันเกิด"));
+      autoButton.addEventListener("click", () => setPreference("__auto__"));
+      controlGrid.append(autoButton);
+    }
+    const noneButton = el("button", "apes-animal-choice apes-animal-choice-none");
+    noneButton.type = "button";
+    noneButton.setAttribute("aria-pressed", String(preferenceSource === "user_choice" && !selectedKey));
+    noneButton.append(el("span", "apes-animal-choice-art apes-animal-choice-no-art", "×"));
+    noneButton.append(el("span", "apes-animal-choice-label", "ไม่แสดง"));
+    noneButton.addEventListener("click", () => setPreference(null));
+    controlGrid.append(noneButton);
+    controls.append(controlGrid);
+    section.append(controls);
+
+    const group = el("div", "apes-animal-wardrobe-group");
+    group.append(el("h4", "", "เลือกจาก 12 ราศี"));
+    const grid = el("div", "apes-animal-wardrobe-grid");
+    (data || []).filter(item => item.is_free).forEach(item => {
+      const button = el("button", "apes-animal-choice");
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(item.cosmetic_key === selectedKey && preferenceSource === "user_choice"));
+      const art = el("span", "apes-animal-choice-art");
+      const badge = window.apesInsignia?.createBadge(item.cosmetic_key);
+      const icon = badge?.querySelector("svg");
+      if (icon) art.append(icon.cloneNode(true));
+      else art.textContent = "✦";
+      button.append(art, el("span", "apes-animal-choice-label", item.animal_label));
+      button.addEventListener("click", () => setPreference(item.cosmetic_key));
+      grid.append(button);
+    });
+    group.append(grid);
+    section.append(group);
+
+    const selectedLabel = (data || []).find(item => item.cosmetic_key === selectedKey)?.animal_label;
+    status.textContent = !selectedKey
+      ? "ขณะนี้เลือกไม่แสดงราศี"
+      : preferenceSource === "user_choice"
+        ? "คุณเลือกราศีเอง: " + (selectedLabel || "ราศีที่เลือก")
+        : "ราศีที่แนะนำจากวันเกิด: " + (selectedLabel || "ราศีที่คำนวณได้");
+    return section;
+  }
+
   async function loadProfileTimeline(userId, container, offset = 0) {
     const pageSize = 30;
     const { data: posts, error } = await client.from("community_feed_posts")
@@ -646,6 +737,7 @@
       else if (insignias.promo?.has(userId) && !isCrownWardrobeOwner) window.apesInsignia?.decoratePromoAvatar(avatarNode, profile);
       // The zodiac marker is additive: members with a web/group crown can display both.
       if (insignias.zodiac?.has(userId)) window.apesInsignia?.decorateZodiacAvatar(avatarNode, insignias.zodiac.get(userId), profile);
+      if (insignias.westernZodiac?.has(userId)) window.apesInsignia?.decorateWesternZodiacAvatar(avatarNode, insignias.westernZodiac.get(userId), profile);
       title.append(profileHeading, el("small", "", profile.username ? "@" + profile.username : "สมาชิก APES"));
       info.append(avatarNode, title);
       const stats = el("div", "apes-view-stats");
@@ -661,7 +753,14 @@
       section.append(contactBox);
       body.replaceChildren(cover, info, stats);
       body.append(careerSection(profile, own));
-      if (own) body.append(await memberAnimalWardrobeSection(insignias.zodiac?.get(userId) || null));
+      if (own) {
+        body.append(await memberAnimalWardrobeSection(insignias.zodiac?.get(userId) || null));
+        body.append(await memberWesternZodiacWardrobeSection(
+          insignias.westernZodiac?.get(userId) || null,
+          insignias.westernZodiacSource?.get(userId) || "birth_date",
+          Boolean(privateDetails?.data?.birth_date)
+        ));
+      }
       if (own) {
         const birthSection = el("section", "apes-profile-birth");
         birthSection.append(el("h3", "", "วันเดือนปีเกิด"));
@@ -794,6 +893,7 @@
         if (webRole && !isWardrobeOwner) window.apesInsignia?.decorateAvatar(memberAvatar, webRole, { ...p, vip: insignias.vip?.has(id) });
         else if (insignias.promo?.has(id) && !isWardrobeOwner) window.apesInsignia?.decoratePromoAvatar(memberAvatar, p);
         if (insignias.zodiac?.has(id)) window.apesInsignia?.decorateZodiacAvatar(memberAvatar, insignias.zodiac.get(id), p);
+        if (insignias.westernZodiac?.has(id)) window.apesInsignia?.decorateWesternZodiacAvatar(memberAvatar, insignias.westernZodiac.get(id), p);
         row.append(memberAvatar);
         const label = el("span", "", p.display_name || "สมาชิก APES");
         const arrow = el("span", "apes-member-arrow", "›");
@@ -1076,6 +1176,7 @@
       if (webRole && !isWardrobeOwner) window.apesInsignia?.decorateAvatar(memberAvatar, webRole, { ...member, vip: searchInsignias.vip?.has(member.id) });
       else if (searchInsignias.promo?.has(member.id) && !isWardrobeOwner) window.apesInsignia?.decoratePromoAvatar(memberAvatar,member);
       if (searchInsignias.zodiac?.has(member.id)) window.apesInsignia?.decorateZodiacAvatar(memberAvatar, searchInsignias.zodiac.get(member.id), member);
+      if (searchInsignias.westernZodiac?.has(member.id)) window.apesInsignia?.decorateWesternZodiacAvatar(memberAvatar, searchInsignias.westernZodiac.get(member.id), member);
       const info = el("span","apes-search-member-info");
       info.append(
         el("strong","",member.display_name || "สมาชิก APES"),
