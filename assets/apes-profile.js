@@ -91,6 +91,8 @@
     const memberId = String(event.detail?.userId || "");
     const badge = event.detail?.badge;
     if (!PROFILE_ID_PATTERN.test(memberId) || !badge) return;
+    const cosmeticKey = String(badge.dataset.apesCosmeticKey || "").trim().toLowerCase();
+    const crownLabel = window.apesInsignia?.definitions?.[cosmeticKey]?.short || "สัญลักษณ์ที่เลือก";
     const showCountdown = message => {
       badge.dataset.apesTooltip = message;
       badge.title = message;
@@ -107,8 +109,8 @@
       if (days === -1) showCountdown("ดูจำนวนวันที่เหลือก่อนวันเกิดได้เฉพาะเพื่อนที่ยืนยันแล้ว");
       else if (days === -2 || data === null) showCountdown("สมาชิกยังไม่ได้บันทึกวันเกิด");
       else if (!Number.isInteger(days) || days < 0) showCountdown("ไม่สามารถตรวจสอบวันเกิดได้ในขณะนี้");
-      else if (days === 0) showCountdown("วันนี้เป็นวันเกิดของสมาชิกคนนี้! 🎂");
-      else showCountdown("เหลืออีก " + days.toLocaleString("th-TH") + " วันจะถึงวันเกิด 🎁");
+      else if (days === 0) showCountdown(crownLabel + "ล้วนๆ วันนี้เป็นวันเกิดแล้ว! 🎂");
+      else showCountdown(crownLabel + "ล้วนๆ อีก " + days.toLocaleString("th-TH") + " วันจะถึงวันเกิด 🎁");
     } catch (error) {
       console.warn("APES birthday countdown:", error);
       showCountdown("ตรวจสอบวันเกิดไม่สำเร็จ กรุณาลองใหม่");
