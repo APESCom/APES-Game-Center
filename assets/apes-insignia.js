@@ -13,6 +13,9 @@
     zodiac_rat: "#9bc9f2", zodiac_ox: "#c58c52", zodiac_tiger: "#e7a12d", zodiac_rabbit: "#e8a9bd",
     zodiac_dragon: "#55c7ba", zodiac_snake: "#78bc85", zodiac_horse: "#e57e45", zodiac_goat: "#b9a2d7",
     zodiac_monkey: "#d6a63e", zodiac_rooster: "#d96b70", zodiac_dog: "#83a9d2", zodiac_pig: "#e79ca9",
+    animal_bear: "#b88b5b", animal_panda: "#48505a", animal_raccoon: "#8195a7",
+    animal_lion: "#d99f32", animal_giraffe: "#e8b84f", animal_naga: "#36a781",
+    animal_crab: "#e75b49", animal_koala: "#8fa7b2", animal_deer: "#b88557",
     group_owner: "#e9c45b", group_admin: "#8fc7ed", group_silver: "#e5ebf0", group_silver_manager: "#8fc7ed",
     group_red: "#ff7777", group_aso: "#ffffff", group_chorb: "#ffe16a",
     group_finance: "#ffe08a", group_kitchen: "#e8edf2", group_store: "#ffdf78",
@@ -37,6 +40,15 @@
     zodiac_rooster: { label: "มงกุฎปีเกิด: ปีระกา · ไก่", short: "ไก่", cls: "zodiac-rooster", art: "zodiac" },
     zodiac_dog: { label: "มงกุฎปีเกิด: ปีจอ · สุนัข", short: "สุนัข", cls: "zodiac-dog", art: "zodiac" },
     zodiac_pig: { label: "มงกุฎปีเกิด: ปีกุน · หมู", short: "หมู", cls: "zodiac-pig", art: "zodiac" },
+    animal_bear: { label: "สัญลักษณ์สัตว์: หมี", short: "หมี", cls: "animal-bear", art: "animal" },
+    animal_panda: { label: "สัญลักษณ์สัตว์: แพนด้า", short: "แพนด้า", cls: "animal-panda", art: "animal" },
+    animal_raccoon: { label: "สัญลักษณ์สัตว์: แรคคูน", short: "แรคคูน", cls: "animal-raccoon", art: "animal" },
+    animal_lion: { label: "สัญลักษณ์สัตว์: สิงโต", short: "สิงโต", cls: "animal-lion", art: "animal" },
+    animal_giraffe: { label: "สัญลักษณ์สัตว์: ยีราฟ", short: "ยีราฟ", cls: "animal-giraffe", art: "animal" },
+    animal_naga: { label: "สัญลักษณ์สัตว์: พญานาค", short: "พญานาค", cls: "animal-naga", art: "animal" },
+    animal_crab: { label: "สัญลักษณ์สัตว์: ปู", short: "ปู", cls: "animal-crab", art: "animal" },
+    animal_koala: { label: "สัญลักษณ์สัตว์: โคอาล่า", short: "โคอาล่า", cls: "animal-koala", art: "animal" },
+    animal_deer: { label: "สัญลักษณ์สัตว์: กวางเขายาว", short: "กวาง", cls: "animal-deer", art: "animal" },
     web_owner: { label: "เจ้าของเว็บ APES", short: "OWNER", cls: "owner", art: "crown" },
     web_executive: { label: "ผู้บริหารเว็บ APES", short: "EXECUTIVE", cls: "executive", art: "crown" },
     web_auditor: { label: "ผู้ควบคุม / ตรวจสอบ APES", short: "AUDIT", cls: "auditor", art: "crown" },
@@ -79,7 +91,7 @@
   function svgFor(kind) {
     const symbolId = VECTOR_SYMBOLS[kind];
     const svg = document.createElementNS(SVG_NS, "svg");
-    svg.setAttribute("viewBox", symbolId ? "0 0 128 96" : kind.startsWith("zodiac_") ? "0 0 64 64" : (kind === "promo_crown" || kind.startsWith("web_")) ? "0 0 96 64" : "0 0 32 28");
+    svg.setAttribute("viewBox", symbolId ? "0 0 128 96" : (kind.startsWith("zodiac_") || kind.startsWith("animal_")) ? "0 0 64 64" : (kind === "promo_crown" || kind.startsWith("web_")) ? "0 0 96 64" : "0 0 32 28");
     if (symbolId) {
       const use = document.createElementNS(SVG_NS, "use");
       const href = "assets/special-group-insignia.svg?v=2#" + symbolId;
@@ -137,7 +149,7 @@
       add("circle", { cx: "48", cy: "23", r: "3.3", fill: p.bead, stroke: p.edge, "stroke-width": "1.5" });
       add("circle", { cx: "63", cy: "5", r: "3.3", fill: p.bead, stroke: p.edge, "stroke-width": "1.5" });
       add("circle", { cx: "88", cy: "13", r: "3.3", fill: p.bead, stroke: p.edge, "stroke-width": "1.5" });
-    } else if (kind.startsWith("zodiac_")) {
+    } else if (kind.startsWith("zodiac_") || kind.startsWith("animal_")) {
       // Birth-year markers are animal portraits, not crown silhouettes.
       const art = {
         zodiac_rat: ["🐭", "#9bc9f2", "#416b91", "#e7f5ff"],
@@ -151,20 +163,39 @@
         zodiac_monkey: ["🐵", "#d6a63e", "#795916", "#fff4c2"],
         zodiac_rooster: ["🐓", "#d96b70", "#812e36", "#ffe4e5"],
         zodiac_dog: ["🐶", "#83a9d2", "#395a83", "#eaf4ff"],
-        zodiac_pig: ["🐷", "#e79ca9", "#914e5a", "#fff0f3"]
+        zodiac_pig: ["🐷", "#e79ca9", "#914e5a", "#fff0f3"],
+        animal_bear: ["🐻", "#b88b5b", "#654323", "#fff0d8"],
+        animal_panda: ["🐼", "#c7d0d5", "#48505a", "#ffffff"],
+        animal_raccoon: ["🦝", "#9aa9b6", "#536677", "#f1f7fb"],
+        animal_lion: ["🦁", "#d99f32", "#815413", "#fff0a8"],
+        animal_giraffe: ["🦒", "#e8b84f", "#8b5c15", "#fff6ce"],
+        animal_naga: ["", "#55b991", "#145943", "#e2fff3"],
+        animal_crab: ["🦀", "#e75b49", "#7e2d28", "#ffe4dc"],
+        animal_koala: ["🐨", "#a8bdc7", "#546e79", "#f1fbff"],
+        animal_deer: ["🦌", "#b88557", "#68452a", "#fff0d9"]
       }[kind] || ["✦", "#e0bd62", "#805c20", "#fff1bc"];
       const [animal, background, edge, highlight] = art;
       add("circle", { cx: "32", cy: "32", r: "29", fill: edge, opacity: ".4" });
       add("circle", { cx: "32", cy: "30", r: "28", fill: background, stroke: edge, "stroke-width": "3" });
       add("circle", { cx: "32", cy: "30", r: "23.5", fill: "none", stroke: highlight, "stroke-width": "1.5", opacity: ".95" });
-      const animalGlyph = document.createElementNS(SVG_NS, "text");
-      Object.entries({
-        x: "32", y: "33", "font-size": "39", "text-anchor": "middle",
-        "dominant-baseline": "central",
-        "font-family": "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"
-      }).forEach(([name, value]) => animalGlyph.setAttribute(name, value));
-      animalGlyph.textContent = animal;
-      svg.append(animalGlyph);
+      if (kind === "animal_naga") {
+        add("path", { d: "M15 39 C7 29 12 14 25 12 C24 19 29 21 33 15 C37 21 42 20 47 13 C57 24 54 39 43 44 C34 48 22 46 15 39 Z", fill: "#2ca47b", stroke: "#145943", "stroke-width": "2.2", "stroke-linejoin": "round" });
+        add("path", { d: "M19 41 C17 51 28 57 41 53 C52 49 52 40 45 36", fill: "none", stroke: "#218b68", "stroke-width": "7", "stroke-linecap": "round" });
+        add("path", { d: "M23 43 C29 49 38 49 44 43", fill: "none", stroke: "#b9f5d9", "stroke-width": "1.8", "stroke-linecap": "round" });
+        add("path", { d: "M20 28 Q25 31 29 27 M29 22 Q34 25 38 21 M18 35 Q23 38 27 34", fill: "none", stroke: "#a8efd0", "stroke-width": "1.5", "stroke-linecap": "round" });
+        add("circle", { cx: "41", cy: "29", r: "2.2", fill: "#ffe88f" });
+        add("circle", { cx: "41.5", cy: "29", r: ".8", fill: "#173b2e" });
+        add("path", { d: "M43 34 Q48 35 50 31", fill: "none", stroke: "#145943", "stroke-width": "1.7", "stroke-linecap": "round" });
+      } else {
+        const animalGlyph = document.createElementNS(SVG_NS, "text");
+        Object.entries({
+          x: "32", y: "33", "font-size": "39", "text-anchor": "middle",
+          "dominant-baseline": "central",
+          "font-family": "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"
+        }).forEach(([name, value]) => animalGlyph.setAttribute(name, value));
+        animalGlyph.textContent = animal;
+        svg.append(animalGlyph);
+      }
     } else if (kind === "trophy") {
       add("path", { d: "M9 3h14v5c0 5-3 8-7 8s-7-3-7-8V3Z", fill: "currentColor", stroke: "currentColor", "stroke-width": "1.2" });
       add("path", { d: "M9 5H4v3c0 4 2 6 6 6M23 5h5v3c0 4-2 6-6 6", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" });
@@ -333,7 +364,7 @@
       client.from("apes_web_insignias").select("user_id,role_key,assigned_by").in("user_id", ids),
       client.from("apes_trophy_holders_public").select("user_id,placement,competition_key").in("user_id", ids),
       client.from("apes_member_cosmetics").select("user_id,cosmetic_key").eq("cosmetic_key", "blue_member_promo").in("user_id", ids),
-      client.from("apes_member_crown_inventory").select("user_id,cosmetic_key").eq("is_equipped", true).in("user_id", ids)
+      client.from("apes_member_crown_preferences").select("user_id,cosmetic_key").in("user_id", ids)
     ]);
     if (web.error) console.warn("APES web insignias:", web.error);
     else {
@@ -346,9 +377,11 @@
     }
     if (cosmetics.error) console.warn("APES member cosmetics:", cosmetics.error);
     else (cosmetics.data || []).forEach(row => result.promo.add(row.user_id));
-    if (zodiacCrowns.error) console.warn("APES zodiac crowns:", zodiacCrowns.error);
+    if (zodiacCrowns.error) console.warn("APES member animal symbols:", zodiacCrowns.error);
     else (zodiacCrowns.data || []).forEach(row => {
-      if (DEFINITIONS[row.cosmetic_key]?.cls?.startsWith("zodiac-")) result.zodiac.set(row.user_id, row.cosmetic_key);
+      if (DEFINITIONS[row.cosmetic_key]?.art === "zodiac" || DEFINITIONS[row.cosmetic_key]?.art === "animal") {
+        result.zodiac.set(row.user_id, row.cosmetic_key);
+      }
     });
     if (trophies.error) console.warn("APES trophy insignias:", trophies.error);
     else (trophies.data || []).forEach(row => {
@@ -363,7 +396,7 @@
   }
   function decorateZodiacAvatar(target, cosmeticKey, profile) {
     const key = String(cosmeticKey || "").trim().toLowerCase();
-    if (!target || !key.startsWith("zodiac_") || !DEFINITIONS[key]) return;
+    if (!target || !DEFINITIONS[key] || !["zodiac", "animal"].includes(DEFINITIONS[key].art)) return;
     // The animal crown is an independent cosmetic marker. Never call decorateAvatar()
     // here because that renderer replaces the member's existing role/group crown.
     target.classList.add("apes-zodiac-avatar-host");

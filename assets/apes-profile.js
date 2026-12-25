@@ -387,6 +387,85 @@
     return section;
   }
 
+  async function memberAnimalWardrobeSection(selectedKey) {
+    const section = el("section", "apes-member-animal-wardrobe");
+    section.append(
+      el("h3", "", "สัญลักษณ์สัตว์ประจำตัว"),
+      el("p", "", "เลือกใช้สัตว์ตามความชอบได้ ไม่จำเป็นต้องตรงกับปีเกิด และเปลี่ยนหรือซ่อนได้ทุกเมื่อ")
+    );
+    const status = el("small", "apes-animal-wardrobe-status", "กำลังโหลดสัญลักษณ์...");
+    section.append(status);
+    const { data, error } = await client.from("apes_zodiac_crown_catalog")
+      .select("cosmetic_key,animal_label,symbol_group,is_free")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true });
+    if (error) {
+      status.textContent = "โหลดคลังสัญลักษณ์ไม่สำเร็จ: " + (error.message || "กรุณาลองใหม่");
+      return section;
+    }
+
+    const groups = [
+      { key: "zodiac", title: "12 นักษัตร" },
+      { key: "animal", title: "สัตว์และสิ่งมีชีวิตเพิ่มเติม" }
+    ];
+    const choose = async (cosmeticKey, button) => {
+      const buttons = Array.from(section.querySelectorAll("button"));
+      buttons.forEach(item => { item.disabled = true; });
+      status.textContent = "กำลังบันทึกตัวเลือก...";
+      try {
+        const { error: saveError } = await client.rpc("apes_set_member_crown_preference", {
+          p_cosmetic_key: cosmeticKey
+        });
+        if (saveError) throw saveError;
+        notify(cosmeticKey ? "บันทึกสัญลักษณ์ประจำตัวแล้ว" : "ตั้งค่าไม่แสดงสัญลักษณ์แล้ว");
+        await openProfile(currentUser.id, { skipRoute: true });
+      } catch (saveError) {
+        status.textContent = "บันทึกไม่สำเร็จ: " + (saveError.message || "กรุณาลองใหม่");
+        buttons.forEach(item => { item.disabled = false; });
+      }
+    };
+
+    const displayGroup = el("div", "apes-animal-wardrobe-group");
+    displayGroup.append(el("h4", "", "การแสดงผล"));
+    const displayGrid = el("div", "apes-animal-wardrobe-grid");
+    const noneButton = el("button", "apes-animal-choice apes-animal-choice-none");
+    noneButton.type = "button";
+    noneButton.setAttribute("aria-pressed", String(!selectedKey));
+    noneButton.append(el("span", "apes-animal-choice-art apes-animal-choice-no-art", "×"));
+    noneButton.append(el("span", "apes-animal-choice-label", "ไม่แสดง"));
+    noneButton.addEventListener("click", () => choose(null, noneButton));
+    displayGrid.append(noneButton);
+    displayGroup.append(displayGrid);
+    section.append(displayGroup);
+
+    groups.forEach(group => {
+      const items = (data || []).filter(item => item.symbol_group === group.key && item.is_free);
+      if (!items.length) return;
+      const groupNode = el("div", "apes-animal-wardrobe-group");
+      groupNode.append(el("h4", "", group.title));
+      const grid = el("div", "apes-animal-wardrobe-grid");
+      items.forEach(item => {
+        const button = el("button", "apes-animal-choice");
+        button.type = "button";
+        button.setAttribute("aria-pressed", String(item.cosmetic_key === selectedKey));
+        const art = el("span", "apes-animal-choice-art");
+        const badge = window.apesInsignia?.createBadge(item.cosmetic_key);
+        const icon = badge?.querySelector("svg");
+        if (icon) art.append(icon.cloneNode(true));
+        else art.textContent = "✦";
+        button.append(art, el("span", "apes-animal-choice-label", item.animal_label));
+        button.addEventListener("click", () => choose(item.cosmetic_key, button));
+        grid.append(button);
+      });
+      groupNode.append(grid);
+      section.append(groupNode);
+    });
+    status.textContent = selectedKey
+      ? "เลือกอยู่: " + ((data || []).find(item => item.cosmetic_key === selectedKey)?.animal_label || "สัญลักษณ์ที่เลือก")
+      : "ขณะนี้เลือกไม่แสดงสัญลักษณ์";
+    return section;
+  }
+
   async function loadProfileTimeline(userId, container, offset = 0) {
     const pageSize = 30;
     const { data: posts, error } = await client.from("community_feed_posts")
@@ -582,6 +661,7 @@
       section.append(contactBox);
       body.replaceChildren(cover, info, stats);
       body.append(careerSection(profile, own));
+      if (own) body.append(await memberAnimalWardrobeSection(insignias.zodiac?.get(userId) || null));
       if (own) {
         const birthSection = el("section", "apes-profile-birth");
         birthSection.append(el("h3", "", "วันเดือนปีเกิด"));
