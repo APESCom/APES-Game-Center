@@ -427,13 +427,14 @@
     else (cosmetics.data || []).forEach(row => result.promo.add(row.user_id));
     if (zodiacCrowns.error) console.warn("APES member animal symbols:", zodiacCrowns.error);
     else (zodiacCrowns.data || []).forEach(row => {
-      if (DEFINITIONS[row.cosmetic_key]?.art === "zodiac" || DEFINITIONS[row.cosmetic_key]?.art === "animal") {
+      // A birthday crown is a single-choice cosmetic, never two markers.
+      if (row.western_zodiac_source === "user_choice") {
+        if (DEFINITIONS[row.western_zodiac_key]?.art === "western_zodiac") {
+          result.westernZodiac.set(row.user_id, row.western_zodiac_key);
+        }
+      } else if (DEFINITIONS[row.cosmetic_key]?.art === "zodiac" || DEFINITIONS[row.cosmetic_key]?.art === "animal") {
         result.zodiac.set(row.user_id, row.cosmetic_key);
       }
-      if (DEFINITIONS[row.western_zodiac_key]?.art === "western_zodiac") {
-        result.westernZodiac.set(row.user_id, row.western_zodiac_key);
-      }
-      if (row.western_zodiac_source) result.westernZodiacSource.set(row.user_id, row.western_zodiac_source);
     });
     if (trophies.error) console.warn("APES trophy insignias:", trophies.error);
     else (trophies.data || []).forEach(row => {
