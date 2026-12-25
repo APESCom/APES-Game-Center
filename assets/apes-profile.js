@@ -89,22 +89,29 @@
 
   window.addEventListener("apes:birthday-crown-tap", async event => {
     const memberId = String(event.detail?.userId || "");
-    if (!PROFILE_ID_PATTERN.test(memberId)) return;
-    notify("กำลังตรวจสอบวันเกิด...");
+    const badge = event.detail?.badge;
+    if (!PROFILE_ID_PATTERN.test(memberId) || !badge) return;
+    const showCountdown = message => {
+      badge.dataset.apesTooltip = message;
+      badge.title = message;
+      badge.setAttribute("aria-label", message);
+      badge.classList.add("apes-tooltip-open");
+    };
+    showCountdown("กำลังตรวจสอบวันเกิด...");
     try {
       const { data, error } = await client.rpc("apes_days_until_member_birthday", {
         p_member_id: memberId
       });
       if (error) throw error;
       const days = Number(data);
-      if (days === -1) notify("ดูจำนวนวันที่เหลือก่อนวันเกิดได้เฉพาะเพื่อนที่ยืนยันแล้ว");
-      else if (days === -2 || data === null) notify("สมาชิกยังไม่ได้บันทึกวันเกิด");
-      else if (!Number.isInteger(days) || days < 0) notify("ไม่สามารถตรวจสอบวันเกิดได้ในขณะนี้");
-      else if (days === 0) notify("วันนี้เป็นวันเกิดของสมาชิกคนนี้! 🎂");
-      else notify("เหลืออีก " + days.toLocaleString("th-TH") + " วันจะถึงวันเกิด 🎁");
+      if (days === -1) showCountdown("ดูจำนวนวันที่เหลือก่อนวันเกิดได้เฉพาะเพื่อนที่ยืนยันแล้ว");
+      else if (days === -2 || data === null) showCountdown("สมาชิกยังไม่ได้บันทึกวันเกิด");
+      else if (!Number.isInteger(days) || days < 0) showCountdown("ไม่สามารถตรวจสอบวันเกิดได้ในขณะนี้");
+      else if (days === 0) showCountdown("วันนี้เป็นวันเกิดของสมาชิกคนนี้! 🎂");
+      else showCountdown("เหลืออีก " + days.toLocaleString("th-TH") + " วันจะถึงวันเกิด 🎁");
     } catch (error) {
       console.warn("APES birthday countdown:", error);
-      notify("ตรวจสอบวันเกิดไม่สำเร็จ กรุณาลองใหม่");
+      showCountdown("ตรวจสอบวันเกิดไม่สำเร็จ กรุณาลองใหม่");
     }
   });
 
