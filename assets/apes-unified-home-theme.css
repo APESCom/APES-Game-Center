@@ -27,8 +27,8 @@ body:not([data-apes-theme="realm-gold"]){
 body:not([data-apes-theme="realm-gold"])::before,body:not([data-apes-theme="realm-gold"])::after{background-image:none!important;box-shadow:none!important;opacity:0!important;pointer-events:none!important}
 body:not([data-apes-theme="realm-gold"]) :where(h1,h2,h3,h4,h5,h6,strong,b){color:inherit}
 body:not([data-apes-theme="realm-gold"]) :where(p,small,label,.muted,.eyebrow,.hint,.description){color:var(--apes-home-muted)}
-body a:not([class*="button"]):not([class*="btn"]){color:var(--apes-home-green)}
-body a:hover{color:var(--apes-home-green-hover)}
+body:not([data-apes-theme="realm-gold"]) a:not([class*="button"]):not([class*="btn"]){color:var(--apes-home-green)}
+body:not([data-apes-theme="realm-gold"]) a:hover{color:var(--apes-home-green-hover)}
 /* Shared navigation and header: APES yellow with dark readable ink. */
 body:not([data-apes-theme="realm-gold"]) :where(.topbar,.messenger-header,.market-nav,.page-header,.site-header,.game-header,.realm-header,.admin-header,.nav-bar,.navbar,header:not(.neo-head)){
  background:#F7CC05!important;background-image:none!important;
