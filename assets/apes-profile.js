@@ -915,16 +915,159 @@
   async function renderContactSettings() {
     const panel = $("profileContactEditor");
     if (!panel) return;
-    panel.replaceChildren(el("p","apes-loading","กำลังโหลดข้อมูลติดต่อ..."));
+    panel.replaceChildren(el("p","apes-loading","กำลังโหลดข้อมูลบัญชีและข้อมูลติดต่อ..."));
     try {
-      const [contacts, privateDetailsResult] = await Promise.all([
+      const [contacts, privateDetailsResult, profile] = await Promise.all([
         getContacts(currentUser.id),
-        client.from("member_private_details").select("address")
-          .eq("user_id", currentUser.id).maybeSingle()
+        client.from("member_private_details").select("birth_date,address")
+          .eq("user_id", currentUser.id).maybeSingle(),
+        getProfile(currentUser.id)
       ]);
       if (privateDetailsResult.error) throw privateDetailsResult.error;
+      if (!profile) throw new Error("ไม่พบข้อมูลโปรไฟล์ของบัญชีนี้");
+      currentProfile = { ...(currentProfile || {}), ...profile };
       const byType = new Map(contacts.map(row => [row.contact_type,row]));
-      panel.replaceChildren();
+
+      // Private account details: birthday and address remain protected by
+      // member_private_details RLS; only the signed-in owner can read or edit them.
+      const accountDetails = el("div","apes-contact-bulk-form");
+      accountDetails.append(
+        el("b","","ข้อมูลบัญชีส่วนตัว"),
+        el("p","apes-contact-note","แก้ไขวันเกิด อาชีพ และที่อยู่ได้ที่นี่ วันเกิดและที่อยู่จะเก็บเป็นข้อมูลส่วนตัว")
+      );
+
+      const birthdayRow = el("div","apes-contact-edit-row");
+      const birthdayLabel = el("label","","วันเกิด");
+      const birthdayInput = el("input","");
+      birthdayInput.type = "date";
+      birthdayInput.name = "birth_date";
+      birthdayInput.min = "1900-01-01";
+      const now = new Date();
+      const today = [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+      birthdayInput.max = today;
+      birthdayInput.required = true;
+      birthdayInput.value = privateDetailsResult.data?.birth_date || "";
+      birthdayLabel.append(birthdayInput);
+      birthdayRow.append(birthdayLabel);
+
+      const career = window.apesCareerDefinitions || {};
+      const occupationRow = el("div","apes-contact-edit-row");
+      const occupationLabel = el("label","","อาชีพ (ไม่บังคับ)");
+      const occupationSelect = el("select","apes-privacy-select");
+      occupationSelect.name = "occupation_key";
+      const noOccupation = el("option","","ยังไม่ระบุอาชีพ");
+      noOccupation.value = "";
+      occupationSelect.append(noOccupation);
+      Object.entries(career).forEach(([key,value]) => {
+        const option = el("option","",value.label);
+        option.value = key;
+        occupationSelect.append(option);
+      });
+      occupationSelect.value = profile.occupation_key || "";
+      occupationLabel.append(occupationSelect);
+      occupationRow.append(occupationLabel);
+
+      const otherOccupationRow = el("div","apes-contact-edit-row");
+      const otherOccupationLabel = el("label","","ระบุอาชีพ");
+      const otherOccupationInput = el("input","");
+      otherOccupationInput.type = "text";
+      otherOccupationInput.name = "occupation_label";
+      otherOccupationInput.maxLength = 60;
+      otherOccupationInput.placeholder = "กรอกอาชีพของคุณ";
+      otherOccupationInput.value = profile.occupation_key === "other" ? (profile.occupation_label || "") : "";
+      otherOccupationLabel.append(otherOccupationInput);
+      otherOccupationRow.append(otherOccupationLabel);
+      otherOccupationRow.hidden = occupationSelect.value !== "other";
+      occupationSelect.addEventListener("change",() => {
+        otherOccupationRow.hidden = occupationSelect.value !== "other";
+        if (occupationSelect.value !== "other") otherOccupationInput.value = "";
+      });
+
+      const addressRow = el("div","apes-contact-edit-row");
+      const addressLabel = el("label","","ที่อยู่ (ข้อมูลส่วนตัว)");
+      const addressInput = el("textarea","");
+      addressInput.name = "address";
+      addressInput.rows = 3;
+      addressInput.maxLength = 500;
+      addressInput.placeholder = "กรอกที่อยู่ของคุณ หรือเว้นว่างไว้";
+      addressInput.value = privateDetailsResult.data?.address || "";
+      addressLabel.append(addressInput);
+      addressRow.append(addressLabel);
+
+      const accountSave = el("button","apes-contact-bulk-save","บันทึกข้อมูลบัญชี");
+      accountSave.type = "button";
+      const accountStatus = el("small","apes-contact-note","อาชีพจะแสดงบนโปรไฟล์ตามข้อมูลที่คุณระบุ ส่วนวันเกิดและที่อยู่เป็นข้อมูลส่วนตัว");
+      accountSave.addEventListener("click",async()=>{
+        const birthDate = birthdayInput.value;
+        const birth = birthDate ? new Date(birthDate + "T00:00:00") : null;
+        if (!birthDate || !birth || Number.isNaN(birth.getTime()) ||
+            birthDate < "1900-01-01" || birthDate > today ||
+            birth.getFullYear() + "-" + String(birth.getMonth()+1).padStart(2,"0") + "-" + String(birth.getDate()).padStart(2,"0") !== birthDate) {
+          notify("กรุณาเลือกวันเกิดที่ถูกต้อง ตั้งแต่ปี 1900 และต้องไม่เป็นวันที่ในอนาคต");
+          birthdayInput.focus();
+          return;
+        }
+        const occupationKey = occupationSelect.value || null;
+        const occupationLabel = !occupationKey ? null
+          : occupationKey === "other"
+            ? otherOccupationInput.value.replace(/[\u0000-\u001f\u007f]/g,"").trim().replace(/\s+/g," ")
+            : career[occupationKey]?.label || null;
+        if (occupationKey && !career[occupationKey]) {
+          notify("กรุณาเลือกอาชีพจากรายการ");
+          occupationSelect.focus();
+          return;
+        }
+        if (occupationKey === "other" && (!occupationLabel || occupationLabel.length > 60)) {
+          notify("กรุณาระบุอาชีพไม่เกิน 60 ตัวอักษร");
+          otherOccupationInput.focus();
+          return;
+        }
+        const address = addressInput.value.replace(/[\u0000-\u001f\u007f]/g,"").trim();
+        if (address.length > 500) {
+          notify("ที่อยู่ต้องมีความยาวไม่เกิน 500 ตัวอักษร");
+          addressInput.focus();
+          return;
+        }
+
+        accountSave.disabled = true;
+        accountSave.textContent = "กำลังบันทึก...";
+        accountStatus.textContent = "";
+        try {
+          const {error: privateError} = await client.from("member_private_details")
+            .upsert({
+              user_id: currentUser.id,
+              birth_date: birthDate,
+              address: address || null,
+              updated_at: new Date().toISOString()
+            },{onConflict:"user_id"});
+          if (privateError) throw privateError;
+
+          const {data: savedProfile,error: profileError} = await client.from("profiles")
+            .update({occupation_key:occupationKey,occupation_label:occupationLabel})
+            .eq("id",currentUser.id)
+            .select("id,occupation_key,occupation_label")
+            .single();
+          if (profileError) throw profileError;
+          if (!savedProfile || savedProfile.id !== currentUser.id) {
+            throw new Error("ไม่พบข้อมูลโปรไฟล์ที่บันทึก กรุณาลองอีกครั้ง");
+          }
+
+          currentProfile = {...(currentProfile || {}),...savedProfile};
+          await window.apesRefreshCareerAvatar?.();
+          if (activeProfileId === currentUser.id) {
+            await openProfile(currentUser.id,{skipRoute:true});
+          }
+          notify("บันทึกวันเกิด อาชีพ และที่อยู่เรียบร้อยแล้ว");
+        } catch (saveError) {
+          accountStatus.textContent = "บันทึกไม่สำเร็จ: " + (saveError.message || "กรุณาลองอีกครั้ง");
+          console.error("APES private account details update:",saveError);
+        } finally {
+          accountSave.disabled = false;
+          accountSave.textContent = "บันทึกข้อมูลบัญชี";
+        }
+      });
+      accountDetails.append(birthdayRow,occupationRow,otherOccupationRow,addressRow,accountSave,accountStatus);
+
       const form = el("div","apes-contact-bulk-form");
       const controls = new Map();
       const emailSearchToggle = el("label","apes-email-search-toggle");
@@ -1008,44 +1151,8 @@
           save.textContent = "บันทึกข้อมูลติดต่อทั้งหมด";
         }
       });
-      const privateAddress = el("div","apes-private-address-editor");
-      const addressRow = el("div","apes-contact-edit-row");
-      const addressLabel = el("label","","ที่อยู่ (ข้อมูลส่วนตัว)");
-      const addressInput = el("textarea","");
-      addressInput.rows = 3;
-      addressInput.maxLength = 500;
-      addressInput.placeholder = "กรอกที่อยู่ของคุณ หรือเว้นว่างไว้";
-      addressInput.value = privateDetailsResult.data?.address || "";
-      addressRow.append(addressLabel,addressInput);
-      const addressNote = el("p","apes-contact-note",
-        "ที่อยู่นี้เก็บเป็นข้อมูลส่วนตัว เห็นได้เฉพาะเจ้าของบัญชี และไม่แสดงบนโปรไฟล์สาธารณะ");
-      const addressSave = el("button","apes-contact-save","บันทึกที่อยู่ส่วนตัว");
-      addressSave.type = "button";
-      addressSave.addEventListener("click",async()=>{
-        const address = addressInput.value
-          .replace(/[\u0000-\u001f\u007f]/g,"").trim();
-        if (address.length > 500) {
-          notify("ที่อยู่ต้องมีความยาวไม่เกิน 500 ตัวอักษร");
-          addressInput.focus();
-          return;
-        }
-        addressSave.disabled = true;
-        addressSave.textContent = "กำลังบันทึก...";
-        try {
-          const {error} = await client.from("member_private_details")
-            .update({address:address||null,updated_at:new Date().toISOString()})
-            .eq("user_id",currentUser.id);
-          if (error) throw error;
-          notify("บันทึกที่อยู่ส่วนตัวเรียบร้อยแล้ว");
-        } catch (saveError) {
-          notify("บันทึกที่อยู่ไม่สำเร็จ: " + (saveError.message || "กรุณาลองอีกครั้ง"));
-        } finally {
-          addressSave.disabled = false;
-          addressSave.textContent = "บันทึกที่อยู่ส่วนตัว";
-        }
-      });
-      privateAddress.append(addressRow,addressNote,addressSave);
-      panel.append(form,note,save,privateAddress);
+      panel.replaceChildren();
+      panel.append(accountDetails,form,note,save);
     } catch (error) {
       panel.replaceChildren(el("p","apes-contact-empty","โหลดข้อมูลติดต่อไม่สำเร็จ: "+(error.message||"เกิดข้อผิดพลาด")));
     }
@@ -1242,7 +1349,7 @@
       currentUser.user_metadata?.full_name || currentUser.email?.split("@")[0] || "สมาชิก APES";
     const avatarUrl = profile?.avatar_url || currentUser.user_metadata?.avatar_url || "";
     const coverUrl = profile?.cover_url || currentUser.user_metadata?.cover_url || "";
-    currentProfile = { id:currentUser.id,display_name:name,avatar_url:avatarUrl,cover_url:coverUrl,allow_email_search:profile?.allow_email_search === true };
+    currentProfile = { id:currentUser.id,display_name:name,avatar_url:avatarUrl,cover_url:coverUrl,display_name_changed_at:profile?.display_name_changed_at || null,occupation_key:profile?.occupation_key || null,occupation_label:profile?.occupation_label || null,allow_email_search:profile?.allow_email_search === true };
     if (profile && (profile.avatar_url !== avatarUrl || profile.cover_url !== coverUrl)) {
       const { error:updateError } = await client.from("profiles")
         .update({avatar_url:avatarUrl || null,cover_url:coverUrl || null}).eq("id",currentUser.id);
