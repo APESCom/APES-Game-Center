@@ -95,7 +95,9 @@
     const crownLabel = window.apesInsignia?.definitions?.[cosmeticKey]?.short || "สัญลักษณ์ที่เลือก";
     const animalNicknames = {
       zodiac_tiger: "เหยื่อจ๋าเสือมาแล้ว",
+      zodiac_ox: "ถึงเป็นวัวแต่ชัวร์เรื่องใจ",
       zodiac_monkey: "ลิงจั๊กๆ",
+      zodiac_rooster: "ไก่ที่ไหนพญาหงส์ชัดๆ",
       animal_tiger: "เหยื่อจ๋าเสือมาแล้ว",
       animal_coffee: "คอกาแฟ",
       animal_chick: "ไก่อ่อน",
