@@ -23,7 +23,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.google.firebase.messaging.FirebaseMessaging
 
-class MainActivity : Activity() {
+open class MainActivity : Activity() {
  companion object {
   const val ACTION_FCM_TOKEN_REFRESHED = "com.apesone.mobile.FCM_TOKEN_REFRESHED"
  }
@@ -47,6 +47,13 @@ class MainActivity : Activity() {
  inner class ApesBridge {
   @JavascriptInterface
   fun installApk(url: String) { runOnUiThread { downloadAndInstallApk(url) } }
+
+  @JavascriptInterface
+  fun openChatApp() {
+   runOnUiThread {
+    startActivity(Intent(this@MainActivity, ChatActivity::class.java))
+   }
+  }
 
   @JavascriptInterface
   fun openExternalBrowser(url: String) {
@@ -185,7 +192,12 @@ class MainActivity : Activity() {
 
   openCall(intent)
   if (savedInstanceState == null && intent?.hasExtra("callId") != true) {
-   web.loadUrl("https://apesone.com/index.html?source=android-native")
+   val entryUrl = if (this is ChatActivity) {
+    "https://apesone.com/chat/index.html?source=android-native-chat"
+   } else {
+    "https://apesone.com/index.html?source=android-native"
+   }
+   web.loadUrl(entryUrl)
   }
  }
 
@@ -252,8 +264,8 @@ class MainActivity : Activity() {
   if (!url.startsWith("https://github.com/APESCom/APES-Game-Center/releases/download/android-latest/")) return
   try {
    val request = DownloadManager.Request(Uri.parse(url))
-    .setTitle("APES ONE Android")
-    .setDescription("ดาวน์โหลดเสร็จแล้วจะเปิดหน้าติดตั้งให้อัตโนมัติ")
+    .setTitle("APES ONE + APES CHAT Android")
+    .setDescription("ติดตั้งครั้งเดียว ได้ไอคอน APES ONE และ APES CHAT")
     .setMimeType("application/vnd.android.package-archive")
     .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
     .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "APES-ONE-Android.apk")
