@@ -93,6 +93,25 @@
     if (!PROFILE_ID_PATTERN.test(memberId) || !badge) return;
     const cosmeticKey = String(badge.dataset.apesCosmeticKey || "").trim().toLowerCase();
     const crownLabel = window.apesInsignia?.definitions?.[cosmeticKey]?.short || "สัญลักษณ์ที่เลือก";
+    const animalNicknames = {
+      animal_bear: "หมีขี้โมโห",
+      animal_panda: "หมีแพนด้าขี้เซา",
+      animal_raccoon: "ตัวแสบจอมขโมย",
+      animal_wolf: "หมาป่าขย้ำใจ",
+      animal_fox: "จิ้งจอกเจ้าเล่ห์",
+      animal_lion: "เจ้าป่าขาโหด",
+      animal_giraffe: "ยีราฟคอยาว",
+      animal_naga: "นาคเล่นน้ำ",
+      animal_crab: "ปูขี้หงุดหงิด",
+      animal_koala: "หมีขี้เซา",
+      animal_deer: "กวางเจ้าชู้",
+      animal_piglet: "ช้างตกมัน",
+      animal_pooh: "นักวางใย",
+      animal_doraemon: "ผีเสื้อราตรี",
+      animal_dorami: "ควายล้วนๆ",
+      animal_kemumaki: "มังกรคลั่ง"
+    };
+    const birthdayNickname = animalNicknames[cosmeticKey] || (crownLabel + "ล้วนๆ");
     const showCountdown = message => {
       badge.dataset.apesTooltip = message;
       badge.title = message;
@@ -109,8 +128,8 @@
       if (days === -1) showCountdown("ดูจำนวนวันที่เหลือก่อนวันเกิดได้เฉพาะเพื่อนที่ยืนยันแล้ว");
       else if (days === -2 || data === null) showCountdown("สมาชิกยังไม่ได้บันทึกวันเกิด");
       else if (!Number.isInteger(days) || days < 0) showCountdown("ไม่สามารถตรวจสอบวันเกิดได้ในขณะนี้");
-      else if (days === 0) showCountdown(crownLabel + "ล้วนๆ วันนี้เป็นวันเกิดแล้ว! 🎂");
-      else showCountdown(crownLabel + "ล้วนๆ อีก " + days.toLocaleString("th-TH") + " วันจะถึงวันเกิด 🎁");
+      else if (days === 0) showCountdown(birthdayNickname + " วันนี้เป็นวันเกิดแล้ว! 🎂");
+      else showCountdown(birthdayNickname + " อีก " + days.toLocaleString("th-TH") + " วันจะถึงวันเกิด 🎁");
     } catch (error) {
       console.warn("APES birthday countdown:", error);
       showCountdown("ตรวจสอบวันเกิดไม่สำเร็จ กรุณาลองใหม่");
