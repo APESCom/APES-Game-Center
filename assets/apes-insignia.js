@@ -232,10 +232,11 @@
         add("circle", { cx: "26", cy: "29", r: "1.8", fill: "#24384b" });
         add("circle", { cx: "38", cy: "29", r: "1.8", fill: "#24384b" });
       } else if (kind === "animal_dorami") {
-        // Buffalo head icon with curved horns, broad ears, and a rounded muzzle.
+        // Buffalo head icon: long, sweeping black horns sit behind the ears.
+        add("path", { d: "M20 22 C13 21 7 18 5 13 C2 7 5 2 10 2 C14 2 16 6 13 10 C11 13 14 17 23 19 Z", fill: "#17120f", stroke: "#090706", "stroke-width": "0.9", "stroke-linejoin": "round" });
+        add("path", { d: "M44 22 C51 21 57 18 59 13 C62 7 59 2 54 2 C50 2 48 6 51 10 C53 13 50 17 41 19 Z", fill: "#17120f", stroke: "#090706", "stroke-width": "0.9", "stroke-linejoin": "round" });
         add("path", { d: "M21 19 C13 10 7 10 5 14 C7 22 12 27 20 27 Z", fill: "#9a7655", stroke: "#59412f", "stroke-width": "2", "stroke-linejoin": "round" });
         add("path", { d: "M43 19 C51 10 57 10 59 14 C57 22 52 27 44 27 Z", fill: "#9a7655", stroke: "#59412f", "stroke-width": "2", "stroke-linejoin": "round" });
-        add("path", { d: "M20 18 C12 13 12 5 18 5 C22 5 24 10 24 14 M44 18 C52 13 52 5 46 5 C42 5 40 10 40 14", fill: "none", stroke: "#17120f", "stroke-width": "4.5", "stroke-linecap": "round" });
         add("path", { d: "M18 20 C18 12 25 9 32 9 C39 9 46 12 46 20 L44 39 C42 47 38 51 32 51 C26 51 22 47 20 39 Z", fill: "#aa8968", stroke: "#59412f", "stroke-width": "2", "stroke-linejoin": "round" });
         add("circle", { cx: "25", cy: "27", r: "2", fill: "#241b15" });
         add("circle", { cx: "39", cy: "27", r: "2", fill: "#241b15" });
