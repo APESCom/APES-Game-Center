@@ -112,7 +112,7 @@ jobs:
           target_commitish: main
           body: |
             Official APES ONE + APES CHAT Android release.
-            App version: 1.0.10 (versionCode 11).
+            App version: 1.0.11 (versionCode 12).
             Updated: 27 December 2026.
             Install or update this APK once to add both APES ONE and APES CHAT launcher icons. APES CHAT opens directly to the chat screen.
             This APK is a release build signed with the persistent APES release key. Verify its APK SHA-256 and signer certificate fingerprint using the attached files and https://apesone.com/android-security.html.
