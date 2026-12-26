@@ -1539,5 +1539,5 @@ body[data-apes-age-gate="realm-world"] .apes-career-label{color:#ffb5e6}
 .apes-signup-welcome-start:hover{filter:brightness(1.04);transform:translateY(-1px)}
 @keyframes apes-welcome-pop{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:520px){#apesSignupWelcome{padding:10px}.apes-signup-welcome-content{width:100%;max-height:calc(100vh - 20px);gap:11px;padding:38px 18px 22px}.apes-signup-welcome-kicker{font-size:8px;letter-spacing:1.5px}#apesSignupWelcomeTitle{font-size:clamp(27px,8vw,36px);letter-spacing:-.5px}.apes-signup-welcome-copy{gap:8px}.apes-signup-welcome-copy p{font-size:13px}.apes-signup-welcome-start{width:100%;max-width:260px}}
-@media(prefers-reduced-motion:reduce){#apesSignupWelcome[open]{animation:none}.apes-signup-welcome-start:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.apes-signup-welcome-content{animation:none}.apes-signup-welcome-start:hover{transform:none}}
 
