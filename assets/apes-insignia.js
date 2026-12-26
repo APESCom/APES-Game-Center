@@ -37,7 +37,7 @@
   const DEFINITIONS = {
     promo_blue: { label: "ผู้ร่วมพัฒนา APES", short: "ผู้ร่วมพัฒนา", cls: "promo-blue", art: "promo_crown" },
     zodiac_rat: { label: "มงกุฎปีเกิด: ปีชวด · หนู", short: "หนู", cls: "zodiac-rat", art: "zodiac" },
-    zodiac_ox: { label: "มงกุฎปีเกิด: ปีฉลู · วัว", short: "วัว", cls: "zodiac-ox", art: "zodiac" },
+    zodiac_ox: { label: "มงกุฎปีเกิด: ปีฉลู · กระทิง", short: "กระทิง", cls: "zodiac-ox", art: "zodiac" },
     zodiac_tiger: { label: "มงกุฎปีเกิด: ปีขาล · เสือ", short: "เสือ", cls: "zodiac-tiger", art: "zodiac" },
     zodiac_rabbit: { label: "มงกุฎปีเกิด: ปีเถาะ · กระต่าย", short: "กระต่าย", cls: "zodiac-rabbit", art: "zodiac" },
     zodiac_dragon: { label: "มงกุฎปีเกิด: ปีมะโรง · มังกร", short: "มังกร", cls: "zodiac-dragon", art: "zodiac" },
@@ -181,7 +181,7 @@
       add("circle", { cx: "63", cy: "5", r: "3.3", fill: p.bead, stroke: p.edge, "stroke-width": "1.5" });
       add("circle", { cx: "88", cy: "13", r: "3.3", fill: p.bead, stroke: p.edge, "stroke-width": "1.5" });
     } else if (kind.startsWith("zodiac_") || kind.startsWith("animal_")) {
-      // Birth-year markers remain the original animal portraits.
+      // Birth-year markers render as distinct animal-head portraits.
       const art = {
         zodiac_rat: ["🐭", "#9bc9f2", "#416b91", "#e7f5ff"],
         zodiac_ox: ["🐂", "#c58c52", "#73451f", "#ffe2bd"],
@@ -243,6 +243,27 @@
         add("ellipse", { cx: "32", cy: "39", rx: "13", ry: "9", fill: "#d8c2a7", stroke: "#59412f", "stroke-width": "1.8" });
         add("ellipse", { cx: "27", cy: "39", rx: "1.8", ry: "2.3", fill: "#59412f" });
         add("ellipse", { cx: "37", cy: "39", rx: "1.8", ry: "2.3", fill: "#59412f" });
+      } else if (kind === "zodiac_ox") {
+        // Year-of-the-Ox emblem: a front-facing bull head with curved ivory horns.
+        add("path", { d: "M23 22 C18 20 14 17 14 12 C14 8 17 6 20 9 C22 11 19 14 22 17 C24 18 26 18 28 18 Z", fill: "#f4dfb4", stroke: "#70441f", "stroke-width": "2", "stroke-linejoin": "round" });
+        add("path", { d: "M41 22 C46 20 50 17 50 12 C50 8 47 6 44 9 C42 11 45 14 42 17 C40 18 38 18 36 18 Z", fill: "#f4dfb4", stroke: "#70441f", "stroke-width": "2", "stroke-linejoin": "round" });
+        add("path", { d: "M17 23 C11 18 7 19 7 24 C11 30 16 31 22 29 Z", fill: "#a96032", stroke: "#63371e", "stroke-width": "1.8", "stroke-linejoin": "round" });
+        add("path", { d: "M47 23 C53 18 57 19 57 24 C53 30 48 31 42 29 Z", fill: "#a96032", stroke: "#63371e", "stroke-width": "1.8", "stroke-linejoin": "round" });
+        add("path", { d: "M18 21 C18 14 25 10 32 10 C39 10 46 14 46 21 L45 36 C44 47 39 53 32 54 C25 53 20 47 19 36 Z", fill: "#a85f32", stroke: "#63371e", "stroke-width": "2.2", "stroke-linejoin": "round" });
+        add("path", { d: "M25 15 C27 11 30 10 32 10 C34 10 37 11 39 15 C36 17 34 18 32 21 C30 18 28 17 25 15 Z", fill: "#e8a052", stroke: "#874a27", "stroke-width": "1.2", "stroke-linejoin": "round" });
+        add("path", { d: "M30 18 Q32 22 32 27", fill: "none", stroke: "#f4d2a0", "stroke-width": "2", "stroke-linecap": "round" });
+        add("path", { d: "M22 28 Q26 25 29 28 M35 28 Q38 25 42 28", fill: "none", stroke: "#63371e", "stroke-width": "1.7", "stroke-linecap": "round" });
+        add("ellipse", { cx: "25.5", cy: "31", rx: "3.1", ry: "3.7", fill: "#fff5e8", stroke: "#63371e", "stroke-width": ".8" });
+        add("ellipse", { cx: "38.5", cy: "31", rx: "3.1", ry: "3.7", fill: "#fff5e8", stroke: "#63371e", "stroke-width": ".8" });
+        add("circle", { cx: "26", cy: "31.5", r: "2.1", fill: "#241912" });
+        add("circle", { cx: "38", cy: "31.5", r: "2.1", fill: "#241912" });
+        add("circle", { cx: "26.7", cy: "30.8", r: ".7", fill: "#ffffff" });
+        add("circle", { cx: "38.7", cy: "30.8", r: ".7", fill: "#ffffff" });
+        add("path", { d: "M19 38 C21 33 26 32 32 33 C38 32 43 33 45 38 C44 47 39 50 32 50 C25 50 20 47 19 38 Z", fill: "#edc99b", stroke: "#70441f", "stroke-width": "1.7", "stroke-linejoin": "round" });
+        add("ellipse", { cx: "32", cy: "40", rx: "11", ry: "6.7", fill: "#f4dfc5", stroke: "#70441f", "stroke-width": "1.4" });
+        add("ellipse", { cx: "27.7", cy: "40", rx: "1.6", ry: "2", fill: "#59351f" });
+        add("ellipse", { cx: "36.3", cy: "40", rx: "1.6", ry: "2", fill: "#59351f" });
+        add("path", { d: "M27 47 Q32 50 37 47", fill: "none", stroke: "#70441f", "stroke-width": "1.4", "stroke-linecap": "round" });
       } else if (kind === "animal_tiger") {
         // Cute tiger head: round face, pink ears, large sparkling eyes, and unmistakable dark stripes.
         add("path", { d: "M19 25 C11 24 9 17 11 10 C18 9 24 14 26 21 Z", fill: "#f3a72f", stroke: "#70420e", "stroke-width": "2", "stroke-linejoin": "round" });
