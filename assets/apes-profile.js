@@ -100,7 +100,7 @@
       animal_chick: "ไก่อ่อน",
       animal_bear: "หมีขี้โมโห",
       animal_panda: "ราชานอนดึก",
-      animal_raccoon: "ตัวแสบจอมขโมย",
+      animal_raccoon: "จอมโจรจอมใจ",
       animal_wolf: "หมาป่ารัตติกาล",
       animal_fox: "จิ้งจอกเจ้าเล่ห์",
       animal_lion: "ราชันล่าเหยื่อ",
