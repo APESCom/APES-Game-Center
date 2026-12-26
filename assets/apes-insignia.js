@@ -241,17 +241,27 @@
         add("ellipse", { cx: "27", cy: "39", rx: "1.8", ry: "2.3", fill: "#59412f" });
         add("ellipse", { cx: "37", cy: "39", rx: "1.8", ry: "2.3", fill: "#59412f" });
       } else if (kind === "animal_tiger") {
-        // Tiger head only: rounded ears, bold stripes, bright cheeks, and a strong muzzle.
-        add("path", { d: "M19 22 C11 20 8 14 10 8 C17 8 23 12 25 18 Z", fill: "#e7a12d", stroke: "#865016", "stroke-width": "2", "stroke-linejoin": "round" });
-        add("path", { d: "M45 22 C53 20 56 14 54 8 C47 8 41 12 39 18 Z", fill: "#e7a12d", stroke: "#865016", "stroke-width": "2", "stroke-linejoin": "round" });
-        add("path", { d: "M18 20 C20 12 26 9 32 9 C38 9 44 12 46 20 L44 37 C42 47 37 52 32 52 C27 52 22 47 20 37 Z", fill: "#f0a832", stroke: "#70420e", "stroke-width": "2.2", "stroke-linejoin": "round" });
-        add("path", { d: "M24 15 L28 22 L31 16 M40 15 L36 22 L33 16 M18 25 L25 28 L21 33 M46 25 L39 28 L43 33", fill: "none", stroke: "#34251a", "stroke-width": "3.2", "stroke-linecap": "round", "stroke-linejoin": "round" });
-        add("path", { d: "M20 34 C23 30 28 31 32 35 C36 31 41 30 44 34 C43 43 38 48 32 48 C26 48 21 43 20 34 Z", fill: "#fff1d4", stroke: "#9b6a24", "stroke-width": "1.4", "stroke-linejoin": "round" });
-        add("path", { d: "M24 29 Q27 27 29 29 M35 29 Q37 27 40 29", fill: "none", stroke: "#2c2119", "stroke-width": "2", "stroke-linecap": "round" });
-        add("circle", { cx: "26.5", cy: "32", r: "1.8", fill: "#241b15" });
-        add("circle", { cx: "37.5", cy: "32", r: "1.8", fill: "#241b15" });
-        add("path", { d: "M28 39 Q32 36 36 39 L34 42 Q32 44 30 42 Z", fill: "#30231b" });
-        add("path", { d: "M32 43 Q29 46 26 44 M32 43 Q35 46 38 44", fill: "none", stroke: "#53351f", "stroke-width": "1.5", "stroke-linecap": "round" });
+        // Cute tiger head: round face, pink ears, large sparkling eyes, and unmistakable dark stripes.
+        add("path", { d: "M19 25 C11 24 9 17 11 10 C18 9 24 14 26 21 Z", fill: "#f3a72f", stroke: "#70420e", "stroke-width": "2", "stroke-linejoin": "round" });
+        add("path", { d: "M45 25 C53 24 55 17 53 10 C46 9 40 14 38 21 Z", fill: "#f3a72f", stroke: "#70420e", "stroke-width": "2", "stroke-linejoin": "round" });
+        add("path", { d: "M32 11 C20 11 13 20 14 33 C15 46 22 54 32 54 C42 54 49 46 50 33 C51 20 44 11 32 11 Z", fill: "#f5b43e", stroke: "#70420e", "stroke-width": "2.2", "stroke-linejoin": "round" });
+        add("path", { d: "M15 17 C18 13 21 15 22 21 L18 23 Z M49 17 C46 13 43 15 42 21 L46 23 Z", fill: "#f3a1a7", stroke: "#a85b62", "stroke-width": "1.2", "stroke-linejoin": "round" });
+        // Four bold forehead stripes and four cheek stripes remain visible above the muzzle.
+        add("path", { d: "M24 13 Q27 17 28 23 Q23 21 21 17 Z M40 13 Q37 17 36 23 Q41 21 43 17 Z M31 12 Q29 16 30 21 L32 23 L34 21 Q35 16 33 12 Z", fill: "#35251d", "stroke-linejoin": "round" });
+        add("path", { d: "M15 29 Q20 29 24 34 L17 35 Z M15 37 Q20 36 24 39 L18 43 Z M49 29 Q44 29 40 34 L47 35 Z M49 37 Q44 36 40 39 L46 43 Z", fill: "#35251d", "stroke-linejoin": "round" });
+        add("path", { d: "M22 27 Q26 24 29 27 M35 27 Q38 24 42 27", fill: "none", stroke: "#70420e", "stroke-width": "1.8", "stroke-linecap": "round" });
+        add("ellipse", { cx: "25.5", cy: "32", rx: "3.1", ry: "3.8", fill: "#ffffff", stroke: "#70420e", "stroke-width": ".8" });
+        add("ellipse", { cx: "38.5", cy: "32", rx: "3.1", ry: "3.8", fill: "#ffffff", stroke: "#70420e", "stroke-width": ".8" });
+        add("circle", { cx: "26", cy: "32.5", r: "2.2", fill: "#2b211c" });
+        add("circle", { cx: "38", cy: "32.5", r: "2.2", fill: "#2b211c" });
+        add("circle", { cx: "26.7", cy: "31.7", r: ".8", fill: "#ffffff" });
+        add("circle", { cx: "38.7", cy: "31.7", r: ".8", fill: "#ffffff" });
+        add("ellipse", { cx: "27.5", cy: "41", rx: "7.5", ry: "6", fill: "#fff2dc", stroke: "#d79a37", "stroke-width": "1" });
+        add("ellipse", { cx: "36.5", cy: "41", rx: "7.5", ry: "6", fill: "#fff2dc", stroke: "#d79a37", "stroke-width": "1" });
+        add("circle", { cx: "21", cy: "39", r: "2.6", fill: "#f39b9d", opacity: ".9" });
+        add("circle", { cx: "43", cy: "39", r: "2.6", fill: "#f39b9d", opacity: ".9" });
+        add("path", { d: "M28 38.5 Q32 36 36 38.5 Q35 42 32 42 Q29 42 28 38.5 Z", fill: "#ef8f9b", stroke: "#a85b62", "stroke-width": "1" });
+        add("path", { d: "M32 42 Q29 45 26.5 43.5 M32 42 Q35 45 37.5 43.5", fill: "none", stroke: "#70420e", "stroke-width": "1.5", "stroke-linecap": "round" });
       } else if (kind === "animal_chick") {
         // Cute baby chick illustration: rounded fluffy body, tiny wings, beak, blush and feet.
         add("path", { d: "M26 17 C22 11 27 7 31 12 C35 6 41 10 37 17", fill: "none", stroke: "#b98221", "stroke-width": "3", "stroke-linecap": "round" });
