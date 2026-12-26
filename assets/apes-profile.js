@@ -113,10 +113,10 @@
       animal_piglet: "ช้างตกมัน",
       animal_pooh: "จอมชักใย",
       animal_doraemon: "ผีเสื้อราตรี",
-      animal_dorami: "ควายล้วนๆ",
+      animal_dorami: "ควาย",
       animal_kemumaki: "เผือกที่แท้ทรู"
     };
-    const birthdayNickname = animalNicknames[cosmeticKey] || (crownLabel + "ล้วนๆ");
+    const birthdayNickname = animalNicknames[cosmeticKey] || crownLabel;
     const showCountdown = message => {
       badge.dataset.apesTooltip = message;
       badge.title = message;
