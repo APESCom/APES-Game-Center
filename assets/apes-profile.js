@@ -102,7 +102,7 @@
       animal_lion: "เจ้าป่าขาโหด",
       animal_giraffe: "คอยืดมาเชียว",
       animal_naga: "นาคเล่นน้ำ",
-      animal_crab: "ปูขี้หงุดหงิด",
+      animal_crab: "ราชาขี้เมา",
       animal_koala: "หมีขี้เซา",
       animal_deer: "กวางเจ้าชู้",
       animal_piglet: "ช้างตกมัน",
