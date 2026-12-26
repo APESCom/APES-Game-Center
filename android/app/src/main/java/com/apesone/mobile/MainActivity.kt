@@ -265,9 +265,16 @@ open class MainActivity : Activity() {
 
 
  private fun downloadAndInstallApk(url: String) {
-  if (!url.startsWith("https://github.com/APESCom/APES-Game-Center/releases/download/android-latest/")) return
+  // Only download the exact official APES installer URL. This also prevents the
+  // JavaScript bridge from being used to fetch arbitrary release assets.
+  if (url.trim() != ApesInstallerDownloads.APK_DOWNLOAD_URL) return
   try {
-   val request = DownloadManager.Request(Uri.parse(url))
+   val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+   // Remove earlier APES installer records/files before creating the next one,
+   // so repeat downloads do not create APES-ONE-Android (1).apk, (2).apk, etc.
+   pendingInstallDownloadId = -1L
+   ApesInstallerDownloads.removePreviousDownloads(this)
+   val request = DownloadManager.Request(Uri.parse(ApesInstallerDownloads.APK_DOWNLOAD_URL))
     .setTitle("APES ONE + APES CHAT Android")
     .setDescription("ติดตั้งครั้งเดียว ได้ไอคอน APES ONE และ APES CHAT")
     .setMimeType("application/vnd.android.package-archive")
@@ -275,8 +282,8 @@ open class MainActivity : Activity() {
     .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "APES-ONE-Android.apk")
     .setAllowedOverMetered(true)
     .setAllowedOverRoaming(false)
-   pendingInstallDownloadId = (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
-  } catch (_: Exception) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+   pendingInstallDownloadId = manager.enqueue(request)
+  } catch (_: Exception) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ApesInstallerDownloads.APK_DOWNLOAD_URL))) }
  }
 
  private fun openDownloadedApk(id: Long) {
