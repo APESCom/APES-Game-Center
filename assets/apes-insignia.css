@@ -186,12 +186,12 @@
 .apes-zodiac-avatar-badge{
   position:absolute!important;left:-8px!important;right:auto!important;bottom:-6px!important;top:auto!important;
   z-index:16!important;display:flex!important;align-items:center!important;justify-content:center!important;
-  width:25px!important;height:25px!important;margin:0!important;padding:0!important;
+  width:clamp(25px,2.1vw,30px)!important;height:clamp(25px,2.1vw,30px)!important;margin:0!important;padding:0!important;
   border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;
   overflow:visible!important;pointer-events:auto!important;
 }
 .apes-zodiac-avatar-badge svg{
-  display:block!important;width:25px!important;height:25px!important;max-width:none!important;
+  display:block!important;width:100%!important;height:100%!important;max-width:none!important;
   aspect-ratio:1/1!important;border-radius:50%!important;
   clip-path:circle(50% at 50% 50%)!important;
   overflow:hidden!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.72));
