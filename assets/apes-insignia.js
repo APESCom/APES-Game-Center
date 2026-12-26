@@ -14,7 +14,7 @@
     zodiac_dragon: "#55c7ba", zodiac_snake: "#78bc85", zodiac_horse: "#e57e45", zodiac_goat: "#b9a2d7",
     zodiac_monkey: "#d6a63e", zodiac_rooster: "#d96b70", zodiac_dog: "#83a9d2", zodiac_pig: "#e79ca9",
     animal_bear: "#b88b5b", animal_panda: "#48505a", animal_raccoon: "#8195a7", animal_wolf: "#65758a", animal_fox: "#d97932",
-    animal_lion: "#d99f32", animal_giraffe: "#e8b84f", animal_naga: "#36a781",
+    animal_lion: "#d99f32", animal_giraffe: "#e8b84f", animal_naga: "#8f999f",
     animal_crab: "#e75b49", animal_koala: "#8fa7b2", animal_deer: "#b88557",
     animal_piglet: "#8fc7df", animal_pooh: "#68717b", animal_doraemon: "#a9c8ee",
     animal_dorami: "#9a7655", animal_kemumaki: "#36a781",
@@ -53,7 +53,7 @@
     animal_raccoon: { label: "สัญลักษณ์สัตว์: แรคคูน", short: "แรคคูน", cls: "animal-raccoon", art: "animal" },
     animal_lion: { label: "สัญลักษณ์สัตว์: สิงโต", short: "สิงโต", cls: "animal-lion", art: "animal" },
     animal_giraffe: { label: "สัญลักษณ์สัตว์: ยีราฟ", short: "ยีราฟ", cls: "animal-giraffe", art: "animal" },
-    animal_naga: { label: "สัญลักษณ์สัตว์: พญานาค", short: "พญานาค", cls: "animal-naga", art: "animal" },
+    animal_naga: { label: "สัญลักษณ์สัตว์: แรด", short: "แรด", cls: "animal-naga", art: "animal" },
     animal_crab: { label: "สัญลักษณ์สัตว์: ปู", short: "ปู", cls: "animal-crab", art: "animal" },
     animal_koala: { label: "สัญลักษณ์สัตว์: โคอาล่า", short: "โคอาล่า", cls: "animal-koala", art: "animal" },
     animal_deer: { label: "สัญลักษณ์สัตว์: กวางเขายาว", short: "กวาง", cls: "animal-deer", art: "animal" },
@@ -196,7 +196,7 @@
         animal_raccoon: ["🦝", "#9aa9b6", "#536677", "#f1f7fb"],
         animal_lion: ["🦁", "#d99f32", "#815413", "#fff0a8"],
         animal_giraffe: ["🦒", "#e8b84f", "#8b5c15", "#fff6ce"],
-        animal_naga: ["", "#55b991", "#145943", "#e2fff3"],
+        animal_naga: ["🦏", "#8f999f", "#4b555b", "#f5f7f8"],
         animal_crab: ["🦀", "#e75b49", "#7e2d28", "#ffe4dc"],
         animal_koala: ["🐨", "#a8bdc7", "#546e79", "#f1fbff"],
         animal_deer: ["🦌", "#b88557", "#68452a", "#fff0d9"],
@@ -235,13 +235,16 @@
         add("ellipse", { cx: "27", cy: "39", rx: "1.8", ry: "2.3", fill: "#59412f" });
         add("ellipse", { cx: "37", cy: "39", rx: "1.8", ry: "2.3", fill: "#59412f" });
       } else if (kind === "animal_naga") {
-        add("path", { d: "M15 39 C7 29 12 14 25 12 C24 19 29 21 33 15 C37 21 42 20 47 13 C57 24 54 39 43 44 C34 48 22 46 15 39 Z", fill: "#2ca47b", stroke: "#145943", "stroke-width": "2.2", "stroke-linejoin": "round" });
-        add("path", { d: "M19 41 C17 51 28 57 41 53 C52 49 52 40 45 36", fill: "none", stroke: "#218b68", "stroke-width": "7", "stroke-linecap": "round" });
-        add("path", { d: "M23 43 C29 49 38 49 44 43", fill: "none", stroke: "#b9f5d9", "stroke-width": "1.8", "stroke-linecap": "round" });
-        add("path", { d: "M20 28 Q25 31 29 27 M29 22 Q34 25 38 21 M18 35 Q23 38 27 34", fill: "none", stroke: "#a8efd0", "stroke-width": "1.5", "stroke-linecap": "round" });
-        add("circle", { cx: "41", cy: "29", r: "2.2", fill: "#ffe88f" });
-        add("circle", { cx: "41.5", cy: "29", r: ".8", fill: "#173b2e" });
-        add("path", { d: "M43 34 Q48 35 50 31", fill: "none", stroke: "#145943", "stroke-width": "1.7", "stroke-linecap": "round" });
+        // Rhino head icon: front-facing head, two ears, and a clear single horn.
+        add("path", { d: "M20 20 C13 11 7 13 8 22 L16 30 L23 27 Z", fill: "#aeb8bd", stroke: "#4b555b", "stroke-width": "2", "stroke-linejoin": "round" });
+        add("path", { d: "M44 20 C51 11 57 13 56 22 L48 30 L41 27 Z", fill: "#aeb8bd", stroke: "#4b555b", "stroke-width": "2", "stroke-linejoin": "round" });
+        add("path", { d: "M18 20 C20 13 26 10 32 10 C38 10 44 13 46 20 L44 38 C42 47 37 51 32 51 C27 51 22 47 20 38 Z", fill: "#c6cfd3", stroke: "#4b555b", "stroke-width": "2", "stroke-linejoin": "round" });
+        add("path", { d: "M28 35 C28 29 31 23 34 18 C38 24 37 30 35 36 Z", fill: "#f4f0df", stroke: "#7c858a", "stroke-width": "1.6", "stroke-linejoin": "round" });
+        add("circle", { cx: "25", cy: "29", r: "1.9", fill: "#303a3f" });
+        add("circle", { cx: "39", cy: "29", r: "1.9", fill: "#303a3f" });
+        add("ellipse", { cx: "32", cy: "41", rx: "12", ry: "7", fill: "#9ca8ae", stroke: "#4b555b", "stroke-width": "1.7" });
+        add("ellipse", { cx: "28", cy: "41", rx: "1.5", ry: "2", fill: "#4b555b" });
+        add("ellipse", { cx: "36", cy: "41", rx: "1.5", ry: "2", fill: "#4b555b" });
       } else {
         const animalGlyph = document.createElementNS(SVG_NS, "text");
         Object.entries({
@@ -274,8 +277,8 @@
       add("circle", { cx: "32", cy: "30", r: "23.5", fill: "none", stroke: highlight, "stroke-width": "1.5", opacity: ".95" });
       const zodiacGlyph = document.createElementNS(SVG_NS, "text");
       Object.entries({
-        x: "32", y: "32", "font-size": "43", "text-anchor": "middle",
-        "dominant-baseline": "central",
+        x: "32", y: "32", "font-size": "43", "font-weight": "700", "text-anchor": "middle",
+        "dominant-baseline": "central", "fill": "#FFFFFF", "stroke": "#FFFFFF", "stroke-width": ".35",
         "font-family": "'Noto Sans Symbols 2','Segoe UI Symbol','Apple Symbols',serif"
       }).forEach(([name, value]) => zodiacGlyph.setAttribute(name, value));
       zodiacGlyph.textContent = glyph;
