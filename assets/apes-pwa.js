@@ -99,7 +99,7 @@
 
     try {
       const target = new URL(messengerInstallLink.href, document.baseURI);
-      if (target.origin !== window.location.origin || target.pathname !== "/chat/index.html") {
+      if (target.origin !== window.location.origin || !["/messenger.html", "/chat/index.html"].includes(target.pathname)) {
         window.alert("ไม่สามารถเปิดหน้าติดตั้ง APES CHAT ได้");
         return;
       }
