@@ -1,0 +1,8 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/apes_launcher_foreground"/>
+    <item
+        android:drawable="@drawable/apes_chat_bubble"
+        android:width="44dp"
+        android:height="44dp"
+        android:gravity="bottom|end"/>
+</layer-list>
