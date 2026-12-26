@@ -39,10 +39,8 @@
   const isStandalone = () =>
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
-  const installActions = installButton.closest(".apes-install-actions");
   const hideApesInstall = () => {
     installButton.hidden = true;
-    installActions?.classList.add("single-action");
   };
   const showCard = () => { card.hidden = false; };
 
@@ -146,27 +144,6 @@
 
   document.getElementById("messengerTopButton")?.addEventListener("click", event => {
     openNativeChat(event);
-  });
-
-  const messengerInstallLink = document.getElementById("apesMessengerInstallLink");
-  messengerInstallLink?.addEventListener("click", event => {
-    if (openNativeChat(event)) return;
-
-    const bridge = window.ApesNative;
-    // Older APES ONE APKs already have the secure APK installer bridge.
-    // Use it once to update the existing app; the update adds the APES CHAT icon.
-    if (bridge && typeof bridge.installApk === "function") {
-      event.preventDefault();
-      bridge.installApk(androidApkUrl);
-      return;
-    }
-
-    // On Android browsers, the same official APK installs both launcher icons.
-    // On desktop and iOS, keep the normal web-chat destination.
-    if (isAndroid) {
-      event.preventDefault();
-      window.location.assign(androidApkUrl);
-    }
   });
 
   closeHelp?.addEventListener("click", () => helpDialog.close());
