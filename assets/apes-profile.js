@@ -105,12 +105,12 @@
       animal_naga: "แรดแต่เริ่ด",
       animal_crab: "ราชาขี้เมา",
       animal_koala: "หมีขี้เซา",
-      animal_deer: "กวางเจ้าชู้",
+      animal_deer: "พี่เสือเหยื่ออยู่นี่",
       animal_piglet: "ช้างตกมัน",
       animal_pooh: "จอมชักใย",
       animal_doraemon: "ผีเสื้อราตรี",
       animal_dorami: "ควายล้วนๆ",
-      animal_kemumaki: "มังกรคลั่ง"
+      animal_kemumaki: "เผือกที่แท้ทรู"
     };
     const birthdayNickname = animalNicknames[cosmeticKey] || (crownLabel + "ล้วนๆ");
     const showCountdown = message => {
