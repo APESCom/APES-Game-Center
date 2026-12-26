@@ -14,7 +14,7 @@
     zodiac_dragon: "#55c7ba", zodiac_snake: "#78bc85", zodiac_horse: "#e57e45", zodiac_goat: "#b9a2d7",
     zodiac_monkey: "#d6a63e", zodiac_rooster: "#d96b70", zodiac_dog: "#83a9d2", zodiac_pig: "#e79ca9",
     animal_bear: "#b88b5b", animal_panda: "#48505a", animal_raccoon: "#8195a7", animal_wolf: "#65758a", animal_fox: "#d97932",
-    animal_lion: "#d99f32", animal_giraffe: "#e8b84f", animal_tiger: "#e7a12d", animal_naga: "#8f999f",
+    animal_lion: "#d99f32", animal_giraffe: "#e8b84f", animal_tiger: "#e7a12d", animal_coffee: "#b77945", animal_naga: "#8f999f",
     animal_crab: "#e75b49", animal_koala: "#8fa7b2", animal_deer: "#b88557",
     animal_piglet: "#8fc7df", animal_pooh: "#68717b", animal_doraemon: "#a9c8ee",
     animal_dorami: "#9a7655", animal_kemumaki: "#9a72b5",
@@ -53,6 +53,7 @@
     animal_raccoon: { label: "สัญลักษณ์สัตว์: แรคคูน", short: "แรคคูน", cls: "animal-raccoon", art: "animal" },
     animal_lion: { label: "สัญลักษณ์สัตว์: สิงโต", short: "สิงโต", cls: "animal-lion", art: "animal" },
     animal_tiger: { label: "สัญลักษณ์สัตว์: เสือ", short: "เสือ", cls: "animal-tiger", art: "animal" },
+    animal_coffee: { label: "สัญลักษณ์เพิ่มเติม: ถ้วยกาแฟ", short: "ถ้วยกาแฟ", cls: "animal-coffee", art: "animal" },
     animal_giraffe: { label: "สัญลักษณ์สัตว์: ยีราฟ", short: "ยีราฟ", cls: "animal-giraffe", art: "animal" },
     animal_naga: { label: "สัญลักษณ์สัตว์: แรด", short: "แรด", cls: "animal-naga", art: "animal" },
     animal_crab: { label: "สัญลักษณ์สัตว์: ปู", short: "ปู", cls: "animal-crab", art: "animal" },
@@ -197,6 +198,7 @@
         animal_raccoon: ["🦝", "#9aa9b6", "#536677", "#f1f7fb"],
         animal_lion: ["🦁", "#d99f32", "#815413", "#fff0a8"],
         animal_tiger: ["🐯", "#e7a12d", "#865016", "#fff0a7"],
+        animal_coffee: ["☕", "#d5a36c", "#754629", "#fff0d8"],
         animal_giraffe: ["🦒", "#e8b84f", "#8b5c15", "#fff6ce"],
         animal_naga: ["🦏", "#8f999f", "#4b555b", "#f5f7f8"],
         animal_crab: ["🦀", "#263D68", "#14233F", "#EAF2FF"],
@@ -248,6 +250,15 @@
         add("circle", { cx: "37.5", cy: "32", r: "1.8", fill: "#241b15" });
         add("path", { d: "M28 39 Q32 36 36 39 L34 42 Q32 44 30 42 Z", fill: "#30231b" });
         add("path", { d: "M32 43 Q29 46 26 44 M32 43 Q35 46 38 44", fill: "none", stroke: "#53351f", "stroke-width": "1.5", "stroke-linecap": "round" });
+      } else if (kind === "animal_coffee") {
+        // Coffee cup insignia: steaming ceramic mug, visible handle, coffee surface, and saucer.
+        add("path", { d: "M21 12 C17 7 24 5 20 1 M32 12 C28 7 35 5 31 1 M43 12 C39 7 46 5 42 1", fill: "none", stroke: "#fff0d8", "stroke-width": "2.2", "stroke-linecap": "round" });
+        add("path", { d: "M43 22 H47 C57 22 57 40 45 42 H42", fill: "none", stroke: "#754629", "stroke-width": "5", "stroke-linecap": "round", "stroke-linejoin": "round" });
+        add("path", { d: "M15 18 H45 L42 43 C41 48 37 51 31 51 H28 C22 51 18 48 17 43 Z", fill: "#f4dfbf", stroke: "#754629", "stroke-width": "2.2", "stroke-linejoin": "round" });
+        add("ellipse", { cx: "30", cy: "19", rx: "15", ry: "4", fill: "#754629", stroke: "#5b3422", "stroke-width": "1.4" });
+        add("path", { d: "M23 19 C25 15 33 15 36 19 C34 22 27 23 23 19 Z", fill: "#b77945", stroke: "#f2c58f", "stroke-width": "1" });
+        add("path", { d: "M12 51 Q30 57 48 51", fill: "none", stroke: "#f4dfbf", "stroke-width": "3.2", "stroke-linecap": "round" });
+        add("path", { d: "M22 29 Q30 33 38 29 M23 36 Q30 40 37 36", fill: "none", stroke: "#d2aa7e", "stroke-width": "1.2", "stroke-linecap": "round" });
       } else if (kind === "animal_naga") {
         // Rhino head icon: front-facing head, two ears, and a clear single horn.
         add("path", { d: "M20 20 C13 11 7 13 8 22 L16 30 L23 27 Z", fill: "#aeb8bd", stroke: "#4b555b", "stroke-width": "2", "stroke-linejoin": "round" });
