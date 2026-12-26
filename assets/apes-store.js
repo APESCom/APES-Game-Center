@@ -62,6 +62,8 @@ async function init(){
  $("cartCheckout").addEventListener("click",startCheckout);
  $("checkoutForm").addEventListener("submit",submitCheckout);
  $("checkoutCancel").addEventListener("click",()=> $("checkoutDialog").close());
+ $("productImageClose").addEventListener("click",()=> $("productImageDialog").close());
+ $("productImageDialog").addEventListener("click",event=>{if(event.target===$("productImageDialog"))$("productImageDialog").close();});
  $("searchProducts").addEventListener("input",renderProducts);
  $("categoryFilter").addEventListener("change",renderProducts);
  await loadProducts();
@@ -75,6 +77,13 @@ async function loadProducts(){
  $("storeStatus").textContent=products.length?"พบสินค้า "+products.length+" รายการ":"ร้านค้ากำลังเตรียมสินค้าใหม่";
  renderProducts();renderCart();
 }
+function openProductImage(product){
+ const dialog=$("productImageDialog"),image=$("productImageFull");
+ image.src=product.image_url;
+ image.alt=product.title||"ภาพสินค้า APES ONE";
+ $("productImageTitle").textContent=product.title||"ภาพสินค้า";
+ if(!dialog.open)dialog.showModal();
+}
 function renderProducts(){
  const q=$("searchProducts").value.trim().toLowerCase(),cat=$("categoryFilter").value;
  const rows=products.filter(p=>(!cat||p.category===cat)&&(!q||(p.title+" "+(p.description||"")).toLowerCase().includes(q)));
@@ -83,8 +92,14 @@ function renderProducts(){
  rows.forEach(p=>{
   const price=discountedPrice(p);
   const card=document.createElement("article");card.className="product-card";
-  const img=document.createElement("div");img.className="product-image";
-  if(p.image_url){const image=document.createElement("img");image.src=p.image_url;image.alt=p.title;image.loading="lazy";img.append(image);}else img.textContent="🐵";
+  let img;
+  if(p.image_url){
+   img=document.createElement("button");img.type="button";img.className="product-image product-image-trigger";
+   img.setAttribute("aria-label","ดูภาพเต็มของ "+p.title);img.title="คลิกเพื่อดูภาพเต็ม";
+   const image=document.createElement("img");image.src=p.image_url;image.alt=p.title;image.loading="lazy";image.decoding="async";
+   const hint=document.createElement("span");hint.className="product-image-zoom-hint";hint.textContent="ดูภาพเต็ม ⤢";
+   img.append(image,hint);img.addEventListener("click",()=>openProductImage(p));
+  }else{img=document.createElement("div");img.className="product-image";img.textContent="🐵";}
   const body=document.createElement("div");body.className="product-body";
   body.innerHTML='<span class="eyebrow">'+esc(categoryNames[p.category]||"สินค้า APES ONE")+'</span><h3>'+esc(p.title)+'</h3><p class="product-description">'+esc(p.description||"สินค้า APES ONE")+'</p><div class="price-row"><strong class="price-current">'+fmt(price)+' Gold</strong>'+(blueCrown?'<span class="price-old">'+fmt(p.price_gold)+' Gold</span><span class="discount-tag">มงกุฎฟ้า −20%</span>':"")+'</div><span class="stock-note">'+(p.stock===null?"พร้อมจำหน่าย":p.stock>0?"คงเหลือ "+fmt(p.stock)+" ชิ้น":"สินค้าหมด")+'</span>';
   const row=document.createElement("div");row.className="buy-row";
