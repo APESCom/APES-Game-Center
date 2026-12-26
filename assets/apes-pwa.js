@@ -44,6 +44,9 @@
   } else if (isAndroid) {
     installButton.textContent = "ติดตั้ง 2 แอป";
     installButton.setAttribute("aria-label", "ติดตั้ง APES ONE และ APES CHAT");
+  } else {
+    installButton.textContent = "APES ONE";
+    installButton.setAttribute("aria-label", "ติดตั้ง APES ONE");
   }
   showCard();
 
