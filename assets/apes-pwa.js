@@ -11,7 +11,7 @@
   let deferredPrompt = null;
   const isAndroid = /Android/i.test(navigator.userAgent);
   const isNativeApes = !!(window.ApesNative && typeof window.ApesNative.getFcmToken === "function");
-  const latestAndroidVersion = "1.0.10";
+  const latestAndroidVersion = "1.0.11";
   const androidUpdatedAt = "27 ธ.ค. 2569";
   const androidApkUrl = "https://github.com/APESCom/APES-Game-Center/releases/download/android-latest/APES-ONE-Android.apk";
   const versionInfo = document.getElementById("apesAndroidVersionInfo");
@@ -51,7 +51,7 @@
       helpSteps.innerHTML = "<li>เปิด APES ด้วย <b>Safari</b> (หากเปิดจากแอปอื่น ให้เลือกเปิดใน Safari)</li><li>แตะปุ่ม <b>แชร์</b> รูปลูกศรออกจากกรอบ</li><li>เลื่อนเมนูแล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</b></li><li>แตะ <b>เพิ่ม (Add)</b> มุมขวาบน</li>";
     } else {
       helpTitle.textContent = "ติดตั้ง APES ONE + APES CHAT";
-      helpSteps.innerHTML = "<li>แตะดาวน์โหลดแพ็กเกจ APES ONE + APES CHAT เพียงไฟล์เดียว</li><li>เปิดไฟล์ที่ดาวน์โหลด แล้วแตะ <b>ติดตั้ง/อัปเดต</b></li><li>หาก Android ขออนุญาต ให้เปิด <b>อนุญาตจากแหล่งที่มานี้</b> แล้วกลับมาติดตั้ง</li><li>เสร็จแล้วจะมีไอคอน <b>APES ONE</b> และ <b>APES CHAT</b> แยกกันบนหน้าจอ</li>";
+      helpSteps.innerHTML = "<li>แตะดาวน์โหลดแพ็กเกจ APES ONE + APES CHAT เพียงไฟล์เดียว</li><li>เปิดไฟล์ที่ดาวน์โหลด แล้วแตะ <b>ติดตั้ง/อัปเดต</b></li><li>หาก Android ขออนุญาต ให้เปิด <b>อนุญาตจากแหล่งที่มานี้</b> แล้วกลับมาติดตั้ง</li><li>เสร็จแล้วจะมีไอคอน <b>APES ONE</b> และ <b>APES CHAT</b> แยกกันบนหน้าจอ</li><li>เมื่ออัปเดตสำเร็จ APES จะลบไฟล์ติดตั้งที่ดาวน์โหลดผ่านแอปให้เอง และลบไฟล์ APK ทางการเก่าก่อนดาวน์โหลดรุ่นใหม่</li>";
     }
     if (typeof helpDialog.showModal === "function") helpDialog.showModal();
     else helpDialog.setAttribute("open", "");
