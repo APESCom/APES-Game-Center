@@ -97,6 +97,7 @@
       zodiac_tiger: "เหยื่อจ๋าเสือมาแล้ว",
       animal_tiger: "เหยื่อจ๋าเสือมาแล้ว",
       animal_coffee: "คอกาแฟ",
+      animal_chick: "ไก่อ่อน",
       animal_bear: "หมีขี้โมโห",
       animal_panda: "ราชานอนดึก",
       animal_raccoon: "ตัวแสบจอมขโมย",
