@@ -11,7 +11,29 @@
   let deferredPrompt = null;
   const isAndroid = /Android/i.test(navigator.userAgent);
   const isNativeApes = !!(window.ApesNative && typeof window.ApesNative.getFcmToken === "function");
+  const latestAndroidVersion = "1.0.10";
+  const androidUpdatedAt = "27 ธ.ค. 2569";
   const androidApkUrl = "https://github.com/APESCom/APES-Game-Center/releases/download/android-latest/APES-ONE-Android.apk";
+  const versionInfo = document.getElementById("apesAndroidVersionInfo");
+  let installedAndroidVersion = "";
+  try {
+    if (isNativeApes && typeof window.ApesNative.getAppVersionName === "function") {
+      installedAndroidVersion = String(window.ApesNative.getAppVersionName() || "").trim();
+    }
+  } catch (error) {
+    console.warn("Could not read installed APES Android version.", error);
+  }
+  const compareVersions = (left, right) => {
+    const a = String(left).split(".").map(part => Number(part) || 0);
+    const b = String(right).split(".").map(part => Number(part) || 0);
+    for (let index = 0; index < Math.max(a.length, b.length); index += 1) {
+      const difference = (a[index] || 0) - (b[index] || 0);
+      if (difference) return difference;
+    }
+    return 0;
+  };
+  const installedIsCurrent = !!installedAndroidVersion &&
+    compareVersions(installedAndroidVersion, latestAndroidVersion) >= 0;
   const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const isStandalone = () =>
@@ -37,9 +59,26 @@
     else helpDialog.setAttribute("open", "");
   }
 
-  // Keep the shared install card available so members can install Messenger
-  // even when the main APES app is already installed.
-  if (isNativeApes || isStandalone()) {
+  // Report the actual installed native version when the APK exposes it.
+  // Older APKs cannot report it, so keep the update action visible until upgraded.
+  if (versionInfo) {
+    if (isNativeApes && installedAndroidVersion) {
+      versionInfo.textContent = installedIsCurrent
+        ? `รุ่นในเครื่อง v${installedAndroidVersion} · รุ่นล่าสุดแล้ว · อัปเดต ${androidUpdatedAt}`
+        : `รุ่นในเครื่อง v${installedAndroidVersion} · มีรุ่นใหม่ v${latestAndroidVersion} · อัปเดต ${androidUpdatedAt}`;
+    } else if (isNativeApes) {
+      versionInfo.textContent = `ตรวจสอบรุ่นในเครื่องไม่ได้ · รุ่นล่าสุด v${latestAndroidVersion} · อัปเดต ${androidUpdatedAt}`;
+    } else {
+      versionInfo.textContent = `รุ่นล่าสุด Android v${latestAndroidVersion} · อัปเดต ${androidUpdatedAt}`;
+    }
+  }
+
+  if (isNativeApes && installedIsCurrent) {
+    hideApesInstall();
+  } else if (isNativeApes) {
+    installButton.textContent = `อัปเดตเป็น v${latestAndroidVersion}`;
+    installButton.setAttribute("aria-label", `อัปเดต APES ONE และ APES CHAT เป็นเวอร์ชัน ${latestAndroidVersion}`);
+  } else if (isStandalone()) {
     hideApesInstall();
   } else if (isAndroid) {
     installButton.textContent = "ติดตั้ง 2 แอป";
@@ -53,8 +92,12 @@
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
     deferredPrompt = event;
-    installButton.textContent = isAndroid ? "ติดตั้ง 2 แอป" : "APES ONE";
-    installButton.setAttribute("aria-label", isAndroid ? "ติดตั้ง APES ONE และ APES CHAT" : "ติดตั้ง APES ONE");
+    installButton.textContent = isNativeApes
+      ? `อัปเดตเป็น v${latestAndroidVersion}`
+      : (isAndroid ? "ติดตั้ง 2 แอป" : "APES ONE");
+    installButton.setAttribute("aria-label", isNativeApes
+      ? `อัปเดต APES ONE และ APES CHAT เป็นเวอร์ชัน ${latestAndroidVersion}`
+      : (isAndroid ? "ติดตั้ง APES ONE และ APES CHAT" : "ติดตั้ง APES ONE"));
     showCard();
   });
 
@@ -70,7 +113,9 @@
       }
       window.setTimeout(() => {
         installButton.disabled = false;
-        installButton.textContent = "ติดตั้ง 2 แอป";
+        installButton.textContent = isNativeApes
+          ? `อัปเดตเป็น v${latestAndroidVersion}`
+          : "ติดตั้ง 2 แอป";
       }, 2500);
       return;
     }

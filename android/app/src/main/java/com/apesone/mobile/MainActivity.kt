@@ -83,6 +83,10 @@ open class MainActivity : Activity() {
    getSharedPreferences("apes_native", MODE_PRIVATE).getString("fcm_token", "") ?: ""
 
   @JavascriptInterface
+  fun getAppVersionName(): String =
+   runCatching { packageManager.getPackageInfo(packageName, 0).versionName ?: "" }.getOrDefault("")
+
+  @JavascriptInterface
   fun areNotificationsEnabled(): Boolean =
    androidx.core.app.NotificationManagerCompat.from(this@MainActivity).areNotificationsEnabled()
 
