@@ -197,7 +197,7 @@
         animal_lion: ["🦁", "#d99f32", "#815413", "#fff0a8"],
         animal_giraffe: ["🦒", "#e8b84f", "#8b5c15", "#fff6ce"],
         animal_naga: ["🦏", "#8f999f", "#4b555b", "#f5f7f8"],
-        animal_crab: ["🦀", "#e75b49", "#7e2d28", "#ffe4dc"],
+        animal_crab: ["🦀", "#263D68", "#14233F", "#EAF2FF"],
         animal_koala: ["🐨", "#a8bdc7", "#546e79", "#f1fbff"],
         animal_deer: ["🦌", "#b88557", "#68452a", "#fff0d9"],
         animal_piglet: ["🐘", "#8fc7df", "#416b91", "#e7f5ff"],
