@@ -16,6 +16,7 @@
   <activity android:name=".ChatActivity" android:exported="true" android:label="APES CHAT" android:icon="@mipmap/ic_launcher_chat" android:roundIcon="@mipmap/ic_launcher_chat" android:launchMode="singleTask" android:taskAffinity="com.apesone.mobile.chat" android:showWhenLocked="true" android:turnScreenOn="true" android:windowSoftInputMode="adjustResize">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
   </activity>
+  <receiver android:name=".ApesInstallerCleanupReceiver" android:enabled="true" android:exported="false"><intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>
   <service android:name=".ApesMessagingService" android:exported="false"><intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter></service>
   <service android:name=".ApesRingtoneService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
  </application>
