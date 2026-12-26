@@ -14,7 +14,7 @@
     zodiac_dragon: "#55c7ba", zodiac_snake: "#78bc85", zodiac_horse: "#e57e45", zodiac_goat: "#b9a2d7",
     zodiac_monkey: "#d6a63e", zodiac_rooster: "#d96b70", zodiac_dog: "#83a9d2", zodiac_pig: "#e79ca9",
     animal_bear: "#b88b5b", animal_panda: "#48505a", animal_raccoon: "#8195a7", animal_wolf: "#65758a", animal_fox: "#d97932",
-    animal_lion: "#d99f32", animal_giraffe: "#e8b84f", animal_tiger: "#e7a12d", animal_coffee: "#b77945", animal_naga: "#8f999f",
+    animal_lion: "#d99f32", animal_giraffe: "#e8b84f", animal_tiger: "#e7a12d", animal_coffee: "#b77945", animal_chick: "#f2c94c", animal_naga: "#8f999f",
     animal_crab: "#e75b49", animal_koala: "#8fa7b2", animal_deer: "#b88557",
     animal_piglet: "#8fc7df", animal_pooh: "#68717b", animal_doraemon: "#a9c8ee",
     animal_dorami: "#9a7655", animal_kemumaki: "#9a72b5",
@@ -54,6 +54,7 @@
     animal_lion: { label: "สัญลักษณ์สัตว์: สิงโต", short: "สิงโต", cls: "animal-lion", art: "animal" },
     animal_tiger: { label: "สัญลักษณ์สัตว์: เสือ", short: "เสือ", cls: "animal-tiger", art: "animal" },
     animal_coffee: { label: "สัญลักษณ์เพิ่มเติม: ถ้วยกาแฟ", short: "ถ้วยกาแฟ", cls: "animal-coffee", art: "animal" },
+    animal_chick: { label: "สัญลักษณ์สัตว์: ลูกไก่", short: "ลูกไก่", cls: "animal-chick", art: "animal" },
     animal_giraffe: { label: "สัญลักษณ์สัตว์: ยีราฟ", short: "ยีราฟ", cls: "animal-giraffe", art: "animal" },
     animal_naga: { label: "สัญลักษณ์สัตว์: แรด", short: "แรด", cls: "animal-naga", art: "animal" },
     animal_crab: { label: "สัญลักษณ์สัตว์: ปู", short: "ปู", cls: "animal-crab", art: "animal" },
@@ -199,6 +200,7 @@
         animal_lion: ["🦁", "#d99f32", "#815413", "#fff0a8"],
         animal_tiger: ["🐯", "#e7a12d", "#865016", "#fff0a7"],
         animal_coffee: ["☕", "#d5a36c", "#754629", "#fff0d8"],
+        animal_chick: ["🐥", "#f9df86", "#a97927", "#fff8dc"],
         animal_giraffe: ["🦒", "#e8b84f", "#8b5c15", "#fff6ce"],
         animal_naga: ["🦏", "#8f999f", "#4b555b", "#f5f7f8"],
         animal_crab: ["🦀", "#263D68", "#14233F", "#EAF2FF"],
@@ -250,6 +252,20 @@
         add("circle", { cx: "37.5", cy: "32", r: "1.8", fill: "#241b15" });
         add("path", { d: "M28 39 Q32 36 36 39 L34 42 Q32 44 30 42 Z", fill: "#30231b" });
         add("path", { d: "M32 43 Q29 46 26 44 M32 43 Q35 46 38 44", fill: "none", stroke: "#53351f", "stroke-width": "1.5", "stroke-linecap": "round" });
+      } else if (kind === "animal_chick") {
+        // Cute baby chick illustration: rounded fluffy body, tiny wings, beak, blush and feet.
+        add("path", { d: "M26 17 C22 11 27 7 31 12 C35 6 41 10 37 17", fill: "none", stroke: "#b98221", "stroke-width": "3", "stroke-linecap": "round" });
+        add("ellipse", { cx: "32", cy: "34", rx: "18", ry: "19", fill: "#ffd95e", stroke: "#a97927", "stroke-width": "2.2" });
+        add("path", { d: "M15 35 C8 27 10 22 15 24 C20 25 22 30 22 34 Z", fill: "#ffe991", stroke: "#a97927", "stroke-width": "1.6", "stroke-linejoin": "round" });
+        add("path", { d: "M49 35 C56 27 54 22 49 24 C44 25 42 30 42 34 Z", fill: "#ffe991", stroke: "#a97927", "stroke-width": "1.6", "stroke-linejoin": "round" });
+        add("circle", { cx: "25", cy: "32", r: "2.3", fill: "#3d3020" });
+        add("circle", { cx: "39", cy: "32", r: "2.3", fill: "#3d3020" });
+        add("circle", { cx: "24.2", cy: "31.2", r: ".7", fill: "#ffffff" });
+        add("circle", { cx: "38.2", cy: "31.2", r: ".7", fill: "#ffffff" });
+        add("path", { d: "M28 36 L36 36 L32 42 Z", fill: "#f28b31", stroke: "#b45b1d", "stroke-width": "1.2", "stroke-linejoin": "round" });
+        add("circle", { cx: "20", cy: "38", r: "2.4", fill: "#f5a0a0", opacity: ".85" });
+        add("circle", { cx: "44", cy: "38", r: "2.4", fill: "#f5a0a0", opacity: ".85" });
+        add("path", { d: "M25 51 L23 55 M39 51 L41 55 M20 55 H26 M38 55 H44", fill: "none", stroke: "#d77925", "stroke-width": "2.2", "stroke-linecap": "round" });
       } else if (kind === "animal_coffee") {
         // Coffee cup insignia: steaming ceramic mug, visible handle, coffee surface, and saucer.
         add("path", { d: "M21 12 C17 7 24 5 20 1 M32 12 C28 7 35 5 31 1 M43 12 C39 7 46 5 42 1", fill: "none", stroke: "#fff0d8", "stroke-width": "2.2", "stroke-linecap": "round" });
