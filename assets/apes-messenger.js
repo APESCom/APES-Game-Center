@@ -908,6 +908,33 @@ const showCallSystemNotification=async(payload,c)=>{
  }
 };
 const callState={channel:null,pc:null,local:null,remote:null,callId:null,role:null,kind:null,conversationId:null,otherId:null,pendingIce:[],muted:false,cameraOff:false,accepted:false,timer:null};
+const callSetPeerAvatar=person=>{
+ const node=$("apesCallAvatar");
+ if(!node)return;
+ const name=String(person?.display_name||"สมาชิก APES").trim()||"สมาชิก APES";
+ node.hidden=false;
+ node.replaceChildren();
+ const rawUrl=typeof person?.avatar_url==="string"?person.avatar_url.trim():"";
+ let photoUrl="";
+ if(rawUrl){
+  try{const parsed=new URL(rawUrl,location.href);if(parsed.protocol==="https:")photoUrl=parsed.href}catch(error){}
+ }
+ if(photoUrl){
+  const image=document.createElement("img");
+  image.alt="";
+  image.decoding="async";
+  image.referrerPolicy="no-referrer";
+  image.addEventListener("error",()=>{node.replaceChildren(document.createTextNode(initials(name)));node.classList.remove("has-photo")},{once:true});
+  image.src=photoUrl;
+  node.append(image);
+  node.classList.add("has-photo");
+ }else{
+  node.textContent=initials(name);
+  node.classList.remove("has-photo");
+ }
+ node.setAttribute("role","img");
+ node.setAttribute("aria-label","รูปโปรไฟล์ "+name);
+};
 const stopNativeRingtone=()=>{const id=callState.callId;if(!id||!window.ApesNative?.stopIncomingRingtone)return;try{window.ApesNative.stopIncomingRingtone(id)}catch(error){console.warn("APES native ringtone stop:",error)}};
 let callSessionsChannel=null;
 let incomingCallRecoveryBusy=false;
@@ -934,8 +961,7 @@ const callBuildPeer=()=>{
  callState.remote=new MediaStream();
  $("apesRemoteVideo").srcObject=callState.remote;
  $("apesRemoteVideo").style.display=callState.kind==="video"?"block":"none";
- $("apesCallAvatar").hidden=false;
- $("apesCallAvatar").textContent=callState.kind==="video"?"รอภาพจากคู่สนทนา":"กำลังเชื่อมต่อเสียง";
+ callSetPeerAvatar(profile(callState.otherId));
  callState.local.getTracks().forEach(track=>pc.addTrack(track,callState.local));
  pc.ontrack=event=>{
   const incoming=event.streams[0]?.getTracks?.()||[event.track].filter(Boolean);
@@ -985,7 +1011,7 @@ const callStart=async(kind)=>{
  try{
   callState.callId=crypto.randomUUID();callState.role="caller";callState.kind=kind;callState.conversationId=c.id;callState.otherId=other.user_id;callState.accepted=false;
   callState.local=await callSetupMedia(kind);callAttachLocal(callState.local);
-  $("apesCallTitle").textContent=conversationName(c);$("apesCallAvatar").textContent=initials(conversationName(c));callVisible();callStatus("กำลังเรียก...");
+  const peer=profile(other.user_id);$("apesCallTitle").textContent=peer.display_name||conversationName(c);callSetPeerAvatar(peer);callVisible();callStatus("กำลังเรียก...");
   if(callState.channel){await db.removeChannel(callState.channel);callState.channel=null;}
   callState.channel=await callJoin(c.id,async(event,p)=>{
    if(p.callId!==callState.callId||p.from===state.user.id)return;
@@ -1072,7 +1098,7 @@ const callShowIncoming=async(payload,c)=>{
   callState.callId=payload.callId;callState.role="callee";callState.kind=payload.kind==="video"?"video":"audio";callState.conversationId=c.id;callState.otherId=payload.from;callState.accepted=false;
   callActionConsumed=false;
  }
- $("apesCallTitle").textContent=conversationName(c);$("apesCallAvatar").textContent=initials(conversationName(c));
+ const peer=profile(callState.otherId);$("apesCallTitle").textContent=peer.display_name||conversationName(c);callSetPeerAvatar(peer);
  $("apesCallAccept").disabled=!callChannelReady;$("apesCallAccept").hidden=false;
  $("apesCallDecline").disabled=false;$("apesCallDecline").hidden=false;
  $("apesCallHangup").hidden=true;$("apesCallMute").hidden=true;$("apesCallCamera").hidden=true;
