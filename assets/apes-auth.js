@@ -71,11 +71,14 @@
     } catch(_) {}
     return APP_URL;
   }
-  function enterApp() {
+  function enterApp(isNewSignup = false) {
     if(redirecting) return;
     redirecting=true;
     showMessage("เข้าสู่ระบบสำเร็จ กำลังเข้าสู่ APES…","success");
-    location.replace(safeNextUrl());
+    const destination = isNewSignup
+      ? new URL("index.html?welcome=signup", location.href).href
+      : safeNextUrl();
+    location.replace(destination);
   }
   function errorText(error) {
     const value=String(error?.message||"").toLowerCase();
@@ -102,7 +105,7 @@
         panels("reset");
         showMessage("ยืนยันตัวตนแล้ว กรุณาตั้งรหัสผ่านใหม่","success");
       } else {
-        enterApp();
+        enterApp(event === "SIGNED_IN" && registrationInFlight);
       }
     })().catch(error=>{
       panels("login");
@@ -348,7 +351,7 @@
             occupation_key:occupationKey||null,
             occupation_label:occupationKey==="other"?occupationOther:null
           },
-          emailRedirectTo:new URL("index.html",location.href).href
+          emailRedirectTo:new URL("index.html?welcome=signup",location.href).href
         }
       });
       if(error) throw error;
@@ -365,8 +368,8 @@
       registerForm.reset();
       syncOtherOccupationField();
       dialog.close();
-      if(data.session) enterApp();
-      else showMessage("ส่งคำขอสมัครสมาชิกแล้ว กรุณาเปิดอีเมลเพื่อยืนยันบัญชีก่อนเข้าสู่ระบบ","success");
+      if(data.session) enterApp(true);
+      else showMessage("สมัครสมาชิกสำเร็จแล้ว กรุณาเปิดอีเมลเพื่อยืนยันบัญชี เมื่อยืนยันเรียบร้อยจะพบข้อความต้อนรับจาก APES","success");
     } catch(error) {
       formMessage.textContent=errorText(error);
     } finally {

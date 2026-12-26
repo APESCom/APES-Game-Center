@@ -26,7 +26,7 @@
 #apesInstallHelpClose{margin-top:16px;padding:10px 16px;border:0;border-radius:9px;background:#8cffad;color:#052d17;font-weight:800}
 @media(max-width:560px){.apes-install-card{align-items:stretch;flex-direction:column;gap:12px;padding:14px}.apes-install-copy{width:100%}#apesInstallCard .apes-install-actions{display:flex;width:100%;justify-content:flex-start;gap:10px;flex:0 0 auto}#apesInstallCard #apesInstallButton,#apesInstallCard .apes-install-messenger-link{width:120px;min-width:120px;min-height:44px;padding:10px 8px;font-size:12px}.apes-install-icon{width:42px;height:42px;flex-basis:42px}}
 </style>
-<link rel="stylesheet" href="assets/apes-social.css?v=215">
+<link rel="stylesheet" href="assets/apes-social.css?v=216">
 <link rel="stylesheet" href="assets/apes-insignia.css?v=30">
 <link rel="stylesheet" href="assets/apes-community.css?v=48">
 <link rel="stylesheet" href="assets/apes-notifications.css?v=2">
@@ -416,12 +416,29 @@
         <img class="neo-character-image" src="assets/neo-mascot.webp?v=1" alt="หุ่นยนต์ NEO สีเขียว" width="120" height="204" loading="eager" decoding="async">
       </div>
 </div>
+<!-- APES welcome appears only after a newly created account has an authenticated session. -->
+<dialog id="apesSignupWelcome" aria-labelledby="apesSignupWelcomeTitle" class="apes-signup-welcome">
+  <canvas id="apesSignupFireworks" aria-hidden="true"></canvas>
+  <div class="apes-signup-welcome-content">
+    <button id="apesSignupWelcomeClose" class="apes-signup-welcome-close" type="button" aria-label="ปิดข้อความต้อนรับ">×</button>
+    <span class="apes-signup-welcome-kicker">APES ONE · CONNECT • PLAY • CREATE</span>
+    <h2 id="apesSignupWelcomeTitle">ยินดีต้อนรับสู่เส้นทางรวย</h2>
+    <div class="apes-signup-welcome-copy">
+      <p>สร้างรายได้จาก 0 ด้วยการแข่งขันเกม</p>
+      <p>โพสต์ขายของ เก็บเหรียญเพื่อแลกส่วนลด</p>
+      <p>เปิดร้านค้ากับเรา สร้างสติ๊กเกอร์ให้สมาชิกดาวน์โหลด</p>
+      <p>หรือจะโพสต์ให้มันสะใจก็ทำได้!</p>
+    </div>
+    <button id="apesSignupWelcomeStart" class="apes-signup-welcome-start" type="button">เริ่มต้นใช้งาน APES</button>
+  </div>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="assets/apes-presence.js?v=1"></script>
 <script src="assets/apes-route-guard.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
 <script src="assets/apes-insignia.js?v=47"></script>
 <script src="assets/apes-social.js?v=81"></script>
+<script src="assets/apes-welcome.js?v=1"></script>
 <script src="assets/apes-call-push.js?v=12"></script>
 <script src="assets/apes-site-promotions.js?v=1"></script>
 <script src="assets/apes-crown-wardrobe.js?v=23"></script>
