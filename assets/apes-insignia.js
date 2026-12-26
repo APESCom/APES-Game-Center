@@ -17,7 +17,7 @@
     animal_lion: "#d99f32", animal_giraffe: "#e8b84f", animal_naga: "#8f999f",
     animal_crab: "#e75b49", animal_koala: "#8fa7b2", animal_deer: "#b88557",
     animal_piglet: "#8fc7df", animal_pooh: "#68717b", animal_doraemon: "#a9c8ee",
-    animal_dorami: "#9a7655", animal_kemumaki: "#36a781",
+    animal_dorami: "#9a7655", animal_kemumaki: "#9a72b5",
     western_zodiac_aries: "#e78c4b", western_zodiac_taurus: "#8f9d55",
     western_zodiac_gemini: "#d9bd63", western_zodiac_cancer: "#9baed6",
     western_zodiac_leo: "#d99437", western_zodiac_virgo: "#9dba84",
@@ -56,12 +56,12 @@
     animal_naga: { label: "สัญลักษณ์สัตว์: แรด", short: "แรด", cls: "animal-naga", art: "animal" },
     animal_crab: { label: "สัญลักษณ์สัตว์: ปู", short: "ปู", cls: "animal-crab", art: "animal" },
     animal_koala: { label: "สัญลักษณ์สัตว์: โคอาล่า", short: "โคอาล่า", cls: "animal-koala", art: "animal" },
-    animal_deer: { label: "สัญลักษณ์สัตว์: กวางเขายาว", short: "กวาง", cls: "animal-deer", art: "animal" },
+    animal_deer: { label: "สัญลักษณ์สัตว์: หัวกวาง", short: "หัวกวาง", cls: "animal-deer", art: "animal" },
     animal_piglet: { label: "สัญลักษณ์สัตว์: ช้าง", short: "ช้าง", cls: "animal-piglet", art: "animal" },
     animal_pooh: { label: "สัญลักษณ์สัตว์: แมงมุม", short: "แมงมุม", cls: "animal-pooh", art: "animal" },
     animal_doraemon: { label: "สัญลักษณ์สัตว์: ผีเสื้อ", short: "ผีเสื้อ", cls: "animal-doraemon", art: "animal" },
     animal_dorami: { label: "สัญลักษณ์สัตว์: ควาย", short: "ควาย", cls: "animal-dorami", art: "animal" },
-    animal_kemumaki: { label: "สัตว์ในตำนาน: หัวมังกร", short: "หัวมังกร", cls: "animal-kemumaki", art: "animal" },
+    animal_kemumaki: { label: "สัญลักษณ์: หัวเผือก", short: "เผือก", cls: "animal-kemumaki", art: "animal" },
     animal_wolf: { label: "สัญลักษณ์สัตว์: หมาป่า", short: "หมาป่า", cls: "animal-wolf", art: "animal" },
     animal_fox: { label: "สัญลักษณ์สัตว์: จิ้งจอก", short: "จิ้งจอก", cls: "animal-fox", art: "animal" },
     western_zodiac_aries: { label: "ราศีเมษ · Aries", short: "เมษ", cls: "western-zodiac-aries", art: "western_zodiac" },
@@ -199,12 +199,12 @@
         animal_naga: ["🦏", "#8f999f", "#4b555b", "#f5f7f8"],
         animal_crab: ["🦀", "#263D68", "#14233F", "#EAF2FF"],
         animal_koala: ["🐨", "#a8bdc7", "#546e79", "#f1fbff"],
-        animal_deer: ["🦌", "#b88557", "#68452a", "#fff0d9"],
+        animal_deer: ["🦌", "#d9b36c", "#70451f", "#fff0d9"],
         animal_piglet: ["🐘", "#8fc7df", "#416b91", "#e7f5ff"],
         animal_pooh: ["🕷️", "#68717b", "#303944", "#edf1f5"],
         animal_doraemon: ["🦋", "#a9c8ee", "#536f9c", "#f1f6ff"],
         animal_dorami: ["🐃", "#9a7655", "#59412f", "#f3e5d2"],
-        animal_kemumaki: ["🐲", "#36a781", "#145943", "#e2fff3"],
+        animal_kemumaki: ["🥔", "#9a72b5", "#533a68", "#f2e7fa"],
         animal_wolf: ["🐺", "#65758a", "#303d4b", "#f0f4f8"],
         animal_fox: ["🦊", "#d97932", "#82401e", "#fff0d8"]
       }[kind] || ["✦", "#e0bd62", "#805c20", "#fff1bc"];
@@ -245,6 +245,26 @@
         add("ellipse", { cx: "32", cy: "41", rx: "12", ry: "7", fill: "#9ca8ae", stroke: "#4b555b", "stroke-width": "1.7" });
         add("ellipse", { cx: "28", cy: "41", rx: "1.5", ry: "2", fill: "#4b555b" });
         add("ellipse", { cx: "36", cy: "41", rx: "1.5", ry: "2", fill: "#4b555b" });
+      } else if (kind === "animal_deer") {
+        // Deer head only: branching antlers, ears, face, eyes, and muzzle.
+        add("path", { d: "M24 25 C19 21 17 16 17 9 M18 16 L10 12 M18 19 L10 22 M40 25 C45 21 47 16 47 9 M46 16 L54 12 M46 19 L54 22", fill: "none", stroke: "#70451f", "stroke-width": "3.4", "stroke-linecap": "round", "stroke-linejoin": "round" });
+        add("path", { d: "M22 24 C15 17 10 18 8 22 C12 29 17 31 24 31 Z", fill: "#d9b36c", stroke: "#70451f", "stroke-width": "1.8", "stroke-linejoin": "round" });
+        add("path", { d: "M42 24 C49 17 54 18 56 22 C52 29 47 31 40 31 Z", fill: "#d9b36c", stroke: "#70451f", "stroke-width": "1.8", "stroke-linejoin": "round" });
+        add("path", { d: "M20 22 C22 15 27 13 32 13 C37 13 42 15 44 22 L42 39 C40 47 36 51 32 51 C28 51 24 47 22 39 Z", fill: "#c58f4d", stroke: "#70451f", "stroke-width": "2", "stroke-linejoin": "round" });
+        add("path", { d: "M25 37 C27 33 37 33 39 37 C39 43 36 46 32 46 C28 46 25 43 25 37 Z", fill: "#f2d7ad", stroke: "#8a5c30", "stroke-width": "1.4" });
+        add("circle", { cx: "26.5", cy: "29", r: "1.8", fill: "#30251c" });
+        add("circle", { cx: "37.5", cy: "29", r: "1.8", fill: "#30251c" });
+        add("ellipse", { cx: "32", cy: "40", rx: "2.4", ry: "1.8", fill: "#59351f" });
+        add("path", { d: "M28 45 Q32 47 36 45", fill: "none", stroke: "#8a5c30", "stroke-width": "1.2", "stroke-linecap": "round" });
+      } else if (kind === "animal_kemumaki") {
+        // Taro-root head only: earthy tuber silhouette, lavender cut crown, and a friendly face.
+        add("path", { d: "M25 16 C20 10 22 5 27 7 C31 2 36 6 37 11 C43 7 47 12 42 18", fill: "none", stroke: "#6f9b54", "stroke-width": "3", "stroke-linecap": "round" });
+        add("path", { d: "M18 20 C16 14 22 10 28 12 C34 8 43 12 46 19 C52 27 48 41 42 48 C37 55 27 54 21 47 C14 40 12 28 18 20 Z", fill: "#9a795f", stroke: "#533a68", "stroke-width": "2.2", "stroke-linejoin": "round" });
+        add("path", { d: "M23 16 C27 11 38 11 42 16 C39 21 27 22 23 16 Z", fill: "#c8a5d9", stroke: "#76548b", "stroke-width": "1.5" });
+        add("path", { d: "M21 25 Q24 23 26 25 M39 25 Q42 23 44 25 M18 33 Q21 31 23 33 M42 35 Q45 33 47 35", fill: "none", stroke: "#d9c0a8", "stroke-width": "1.4", "stroke-linecap": "round" });
+        add("circle", { cx: "26", cy: "32", r: "1.8", fill: "#30251c" });
+        add("circle", { cx: "38", cy: "32", r: "1.8", fill: "#30251c" });
+        add("path", { d: "M29 40 Q32 43 35 40", fill: "none", stroke: "#533a68", "stroke-width": "1.8", "stroke-linecap": "round" });
       } else {
         const animalGlyph = document.createElementNS(SVG_NS, "text");
         Object.entries({
