@@ -1535,7 +1535,7 @@ body[data-apes-age-gate="realm-world"] .apes-career-label{color:#ffb5e6}
 #apesSignupWelcomeTitle{max-width:100%;margin:3px 0 2px;color:#6B4500;font-size:clamp(29px,5.5vw,48px);font-weight:1000;line-height:1.18;letter-spacing:-.8px;text-wrap:balance;text-shadow:0 2px 0 rgba(255,255,255,.8),0 5px 24px rgba(214,165,25,.22)}
 .apes-signup-welcome-copy{display:grid;gap:7px;margin:4px 0 7px}
 .apes-signup-welcome-copy p{margin:0;color:#493716;font-size:clamp(13px,2.1vw,16px);font-weight:750;line-height:1.6}
-.apes-signup-welcome-start{min-width:190px;padding:12px 24px;border:1px solid #B78C00;border-radius:999px;background:linear-gradient(135deg,#FFE36B,#F7CC05);color:#392900;font:inherit;font-size:14px;font-weight:1000;box-shadow:0 7px 22px rgba(151,106,0,.2);cursor:pointer}
+.apes-signup-welcome-start{min-width:190px;padding:12px 24px;border:1px solid #B78C00;border-radius:999px;background:#F7CC05;color:#392900;font:inherit;font-size:14px;font-weight:1000;box-shadow:0 7px 22px rgba(151,106,0,.2);cursor:pointer}
 .apes-signup-welcome-start:hover{filter:brightness(1.04);transform:translateY(-1px)}
 @keyframes apes-welcome-pop{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:520px){#apesSignupWelcome{padding:10px}.apes-signup-welcome-content{width:100%;max-height:calc(100vh - 20px);gap:11px;padding:38px 18px 22px}.apes-signup-welcome-kicker{font-size:8px;letter-spacing:1.5px}#apesSignupWelcomeTitle{font-size:clamp(27px,8vw,36px);letter-spacing:-.5px}.apes-signup-welcome-copy{gap:8px}.apes-signup-welcome-copy p{font-size:13px}.apes-signup-welcome-start{width:100%;max-width:260px}}
