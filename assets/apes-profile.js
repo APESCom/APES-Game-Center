@@ -94,14 +94,15 @@
     const cosmeticKey = String(badge.dataset.apesCosmeticKey || "").trim().toLowerCase();
     const crownLabel = window.apesInsignia?.definitions?.[cosmeticKey]?.short || "สัญลักษณ์ที่เลือก";
     const animalNicknames = {
+      zodiac_tiger: "เหยื่อจ๋าเสือมาแล้ว",
       animal_bear: "หมีขี้โมโห",
       animal_panda: "ราชานอนดึก",
       animal_raccoon: "ตัวแสบจอมขโมย",
       animal_wolf: "หมาป่ารัตติกาล",
       animal_fox: "จิ้งจอกเจ้าเล่ห์",
-      animal_lion: "เจ้าป่าขาโหด",
+      animal_lion: "ราชันล่าเหยื่อ",
       animal_giraffe: "คอยืดมาเชียว",
-      animal_naga: "นาคเล่นน้ำ",
+      animal_naga: "แรดแต่เริ่ด",
       animal_crab: "ราชาขี้เมา",
       animal_koala: "หมีขี้เซา",
       animal_deer: "กวางเจ้าชู้",
