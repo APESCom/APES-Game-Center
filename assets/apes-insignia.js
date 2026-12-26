@@ -559,12 +559,17 @@
     else (cosmetics.data || []).forEach(row => result.promo.add(row.user_id));
     if (zodiacCrowns.error) console.warn("APES member animal symbols:", zodiacCrowns.error);
     else (zodiacCrowns.data || []).forEach(row => {
-      // A birthday crown is a single-choice cosmetic, never two markers.
-      // Show a birthday crown only after the member chooses one manually.
-      // A year-derived default is a suggestion, not an automatically worn badge.
+      // A member's explicit selection overrides the automatic birth-year crown.
+      // An explicit "no display" choice remains authoritative because its preference_source
+      // is user_choice with a null cosmetic_key; a manually selected animal still displays.
+      // Otherwise, show the 12-animal zodiac crown assigned from the member's birth year.
       if (row.western_zodiac_source === "user_choice" && DEFINITIONS[row.western_zodiac_key]?.art === "western_zodiac") {
         result.westernZodiac.set(row.user_id, row.western_zodiac_key);
-      } else if (row.preference_source === "user_choice" && (DEFINITIONS[row.cosmetic_key]?.art === "zodiac" || DEFINITIONS[row.cosmetic_key]?.art === "animal")) {
+      } else if (row.preference_source === "user_choice") {
+        if (DEFINITIONS[row.cosmetic_key]?.art === "zodiac" || DEFINITIONS[row.cosmetic_key]?.art === "animal") {
+          result.zodiac.set(row.user_id, row.cosmetic_key);
+        }
+      } else if (row.preference_source === "birth_year" && DEFINITIONS[row.cosmetic_key]?.art === "zodiac") {
         result.zodiac.set(row.user_id, row.cosmetic_key);
       }
     });
