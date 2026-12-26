@@ -96,6 +96,7 @@
     const animalNicknames = {
       zodiac_tiger: "เหยื่อจ๋าเสือมาแล้ว",
       animal_tiger: "เหยื่อจ๋าเสือมาแล้ว",
+      animal_coffee: "คอกาแฟ",
       animal_bear: "หมีขี้โมโห",
       animal_panda: "ราชานอนดึก",
       animal_raccoon: "ตัวแสบจอมขโมย",
