@@ -559,13 +559,12 @@
     else (cosmetics.data || []).forEach(row => result.promo.add(row.user_id));
     if (zodiacCrowns.error) console.warn("APES member animal symbols:", zodiacCrowns.error);
     else (zodiacCrowns.data || []).forEach(row => {
-      // A member's explicit choice always takes priority over the automatic birth-year crown.
-      // Keep an explicit "no display" choice authoritative; otherwise show the year-derived
-      // 12-animal zodiac crown that the database assigned from the member's date of birth.
-      if (row.western_zodiac_source === "user_choice") {
-        if (DEFINITIONS[row.western_zodiac_key]?.art === "western_zodiac") {
-          result.westernZodiac.set(row.user_id, row.western_zodiac_key);
-        }
+      // A member's explicit selection overrides the automatic birth-year crown.
+      // An explicit "no display" choice remains authoritative because its preference_source
+      // is user_choice with a null cosmetic_key; a manually selected animal still displays.
+      // Otherwise, show the 12-animal zodiac crown assigned from the member's birth year.
+      if (row.western_zodiac_source === "user_choice" && DEFINITIONS[row.western_zodiac_key]?.art === "western_zodiac") {
+        result.westernZodiac.set(row.user_id, row.western_zodiac_key);
       } else if (row.preference_source === "user_choice") {
         if (DEFINITIONS[row.cosmetic_key]?.art === "zodiac" || DEFINITIONS[row.cosmetic_key]?.art === "animal") {
           result.zodiac.set(row.user_id, row.cosmetic_key);
