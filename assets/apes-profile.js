@@ -109,6 +109,7 @@
       animal_crab: "ราชาขี้เมา",
       animal_koala: "หมีขี้เซา",
       animal_deer: "พี่เสือเหยื่ออยู่นี่",
+      animal_dog: "ปากดีขี้เหงาเอาแต่ใจ",
       animal_piglet: "ช้างตกมัน",
       animal_pooh: "จอมชักใย",
       animal_doraemon: "ผีเสื้อราตรี",

@@ -15,7 +15,7 @@
     zodiac_monkey: "#d6a63e", zodiac_rooster: "#d96b70", zodiac_dog: "#83a9d2", zodiac_pig: "#e79ca9",
     animal_bear: "#b88b5b", animal_panda: "#48505a", animal_raccoon: "#8195a7", animal_wolf: "#65758a", animal_fox: "#d97932",
     animal_lion: "#d99f32", animal_giraffe: "#e8b84f", animal_tiger: "#e7a12d", animal_coffee: "#b77945", animal_chick: "#f2c94c", animal_naga: "#8f999f",
-    animal_crab: "#e75b49", animal_koala: "#8fa7b2", animal_deer: "#b88557",
+    animal_crab: "#e75b49", animal_koala: "#8fa7b2", animal_deer: "#b88557", animal_dog: "#dca85d",
     animal_piglet: "#8fc7df", animal_pooh: "#68717b", animal_doraemon: "#a9c8ee",
     animal_dorami: "#9a7655", animal_kemumaki: "#9a72b5",
     western_zodiac_aries: "#e78c4b", western_zodiac_taurus: "#8f9d55",
@@ -60,6 +60,7 @@
     animal_crab: { label: "สัญลักษณ์สัตว์: ปู", short: "ปู", cls: "animal-crab", art: "animal" },
     animal_koala: { label: "สัญลักษณ์สัตว์: โคอาล่า", short: "โคอาล่า", cls: "animal-koala", art: "animal" },
     animal_deer: { label: "สัญลักษณ์สัตว์: กวาง", short: "กวาง", cls: "animal-deer", art: "animal" },
+    animal_dog: { label: "สัญลักษณ์สัตว์: หมาโกลเด้น", short: "หมา", cls: "animal-dog", art: "animal" },
     animal_piglet: { label: "สัญลักษณ์สัตว์: ช้าง", short: "ช้าง", cls: "animal-piglet", art: "animal" },
     animal_pooh: { label: "สัญลักษณ์สัตว์: แมงมุม", short: "แมงมุม", cls: "animal-pooh", art: "animal" },
     animal_doraemon: { label: "สัญลักษณ์สัตว์: ผีเสื้อ", short: "ผีเสื้อ", cls: "animal-doraemon", art: "animal" },
@@ -206,6 +207,7 @@
         animal_crab: ["🦀", "#263D68", "#14233F", "#EAF2FF"],
         animal_koala: ["🐨", "#a8bdc7", "#546e79", "#f1fbff"],
         animal_deer: ["🦌", "#d9b36c", "#70451f", "#fff0d9"],
+        animal_dog: ["🐶", "#e8bd78", "#895b2e", "#fff1d6"],
         animal_piglet: ["🐘", "#8fc7df", "#416b91", "#e7f5ff"],
         animal_pooh: ["🕷️", "#68717b", "#303944", "#edf1f5"],
         animal_doraemon: ["🦋", "#a9c8ee", "#536f9c", "#f1f6ff"],
@@ -296,6 +298,18 @@
         add("ellipse", { cx: "32", cy: "41", rx: "12", ry: "7", fill: "#9ca8ae", stroke: "#4b555b", "stroke-width": "1.7" });
         add("ellipse", { cx: "28", cy: "41", rx: "1.5", ry: "2", fill: "#4b555b" });
         add("ellipse", { cx: "36", cy: "41", rx: "1.5", ry: "2", fill: "#4b555b" });
+      } else if (kind === "animal_dog") {
+        // Golden retriever head only: floppy golden ears, soft cream muzzle, bright eyes, and a friendly smile.
+        add("path", { d: "M20 17 C12 9 7 15 8 27 C9 39 15 43 22 38 Z M44 17 C52 9 57 15 56 27 C55 39 49 43 42 38 Z", fill: "#b87935", stroke: "#75471f", "stroke-width": "2", "stroke-linejoin": "round" });
+        add("path", { d: "M18 20 C20 12 26 10 32 10 C38 10 44 12 46 20 L45 36 C44 46 39 52 32 52 C25 52 20 46 19 36 Z", fill: "#e8bd78", stroke: "#895b2e", "stroke-width": "2", "stroke-linejoin": "round" });
+        add("path", { d: "M20 37 C22 31 27 30 32 32 C37 30 42 31 44 37 C43 45 38 48 32 48 C26 48 21 45 20 37 Z", fill: "#fff0d2", stroke: "#c18d4e", "stroke-width": "1.4", "stroke-linejoin": "round" });
+        add("circle", { cx: "25.5", cy: "27", r: "2.1", fill: "#302219" });
+        add("circle", { cx: "38.5", cy: "27", r: "2.1", fill: "#302219" });
+        add("circle", { cx: "26.2", cy: "26.3", r: "0.7", fill: "#ffffff" });
+        add("circle", { cx: "39.2", cy: "26.3", r: "0.7", fill: "#ffffff" });
+        add("ellipse", { cx: "32", cy: "36", rx: "4.2", ry: "3.1", fill: "#38251b" });
+        add("path", { d: "M32 39 L32 42 M27 43 Q32 47 37 43", fill: "none", stroke: "#75471f", "stroke-width": "1.5", "stroke-linecap": "round" });
+        add("path", { d: "M29 46 Q32 49 35 46", fill: "#e77f88", stroke: "#a94d5a", "stroke-width": "1", "stroke-linejoin": "round" });
       } else if (kind === "animal_deer") {
         // Deer head only: branching antlers, ears, face, eyes, and muzzle.
         add("path", { d: "M24 25 C19 21 17 16 17 9 M18 16 L10 12 M18 19 L10 22 M40 25 C45 21 47 16 47 9 M46 16 L54 12 M46 19 L54 22", fill: "none", stroke: "#70451f", "stroke-width": "3.4", "stroke-linecap": "round", "stroke-linejoin": "round" });
