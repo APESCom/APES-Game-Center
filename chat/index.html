@@ -210,10 +210,12 @@ html.realm-messenger .messenger-brand img{padding:0;background:transparent;objec
   if (window.ApesChatInstall?.available()) {
     showAutomaticInstall();
   } else if (isAndroid) {
-    button.disabled = true;
-    button.textContent = "กำลังเตรียมปุ่มติดตั้ง…";
+    // The first tap counts as browser engagement when Chrome has not released
+    // the install prompt yet. Keep the button actionable instead of requiring
+    // users to find Chrome's menu immediately.
+    button.disabled = false;
+    button.textContent = "ติดตั้ง APES CHAT";
     button.dataset.installMode = "waiting";
-    fallbackTimer = window.setTimeout(showManualFallback, 45000);
   } else {
     showManualFallback();
   }
@@ -226,8 +228,21 @@ html.realm-messenger .messenger-brand img{padding:0;background:transparent;objec
   });
 
   button.addEventListener("click", async () => {
-    if (button.dataset.installMode === "manual" || !window.ApesChatInstall?.available()) {
+    if (button.dataset.installMode === "manual") {
       showInstallHelp();
+      return;
+    }
+    if (!window.ApesChatInstall?.available()) {
+      if (isAndroid) {
+        // Chrome may wait for engagement before dispatching beforeinstallprompt.
+        // The first tap activates this page; enable automatic installation as soon
+        // as the browser supplies its one-use prompt event.
+        button.disabled = true;
+        button.textContent = "กำลังเตรียมหน้าต่างติดตั้ง…";
+        if (!fallbackTimer) fallbackTimer = window.setTimeout(showManualFallback, 45000);
+      } else {
+        showInstallHelp();
+      }
       return;
     }
 
