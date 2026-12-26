@@ -256,13 +256,21 @@ body.messenger-page .apes-call-video-stage{
 body.messenger-page .apes-call-avatar{
   display:grid!important;
   place-items:center!important;
-  width:92px!important;height:92px!important;
-  border:1px solid #DCE8DF!important;
+  width:112px!important;height:112px!important;
+  overflow:hidden!important;
+  border:3px solid #F7CC05!important;
   border-radius:50%!important;
-  background:linear-gradient(145deg,#FFFFFF,#EEF7F0)!important;
-  color:#0E7840!important;
-  box-shadow:0 8px 24px rgba(20,55,32,.12)!important;
+  background:#F7CC05!important;
+  color:#3A2A12!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.24)!important;
+  font-size:32px!important;
 }
+body.messenger-page .apes-call-avatar img{
+  display:block!important;
+  width:100%!important;height:100%!important;
+  object-fit:cover!important;
+}
+body.messenger-page .apes-call-avatar[hidden]{display:none!important}
 body.messenger-page .apes-call-actions{
   display:flex!important;
   flex:0 0 auto!important;
