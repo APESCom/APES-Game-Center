@@ -86,27 +86,36 @@
     } finally { installButton.disabled = false; }
   });
 
+  const openNativeChat = event => {
+    const bridge = window.ApesNative;
+    if (!bridge || typeof bridge.openChatApp !== "function") return false;
+    event.preventDefault();
+    bridge.openChatApp();
+    return true;
+  };
+
+  document.getElementById("messengerTopButton")?.addEventListener("click", event => {
+    openNativeChat(event);
+  });
+
   const messengerInstallLink = document.getElementById("apesMessengerInstallLink");
   messengerInstallLink?.addEventListener("click", event => {
-    const bridge = window.ApesNative;
-    if (!bridge) return;
+    if (openNativeChat(event)) return;
 
-    event.preventDefault();
-    if (typeof bridge.openExternalBrowser !== "function") {
-      window.alert("กรุณาใช้ APES ONE Android เวอร์ชัน 1.0.5 ขึ้นไปก่อนติดตั้ง APES CHAT");
+    const bridge = window.ApesNative;
+    // Older APES ONE APKs already have the secure APK installer bridge.
+    // Use it once to update the existing app; the update adds the APES CHAT icon.
+    if (bridge && typeof bridge.installApk === "function") {
+      event.preventDefault();
+      bridge.installApk(androidApkUrl);
       return;
     }
 
-    try {
-      const target = new URL(messengerInstallLink.href, document.baseURI);
-      if (target.origin !== window.location.origin || !["/messenger.html", "/chat/index.html"].includes(target.pathname)) {
-        window.alert("ไม่สามารถเปิดหน้าติดตั้ง APES CHAT ได้");
-        return;
-      }
-      bridge.openExternalBrowser(target.href);
-    } catch (error) {
-      console.warn("Could not open APES CHAT in the Android browser.", error);
-      window.alert("เปิดเบราว์เซอร์เพื่อติดตั้ง APES CHAT ไม่สำเร็จ กรุณาลองอีกครั้ง");
+    // On Android browsers, the same official APK installs both launcher icons.
+    // On desktop and iOS, keep the normal web-chat destination.
+    if (isAndroid) {
+      event.preventDefault();
+      window.location.assign(androidApkUrl);
     }
   });
 

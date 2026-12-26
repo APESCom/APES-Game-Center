@@ -100,7 +100,11 @@
     }
 
     if (action === "messenger") {
-      window.location.assign(new URL("messenger.html", window.location.href).href);
+      if (window.ApesNative && typeof window.ApesNative.openChatApp === "function") {
+        window.ApesNative.openChatApp();
+      } else {
+        window.location.assign(new URL("chat/index.html", window.location.href).href);
+      }
     } else if (action === "more") {
       openMoreMenu();
     }

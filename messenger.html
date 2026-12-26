@@ -1,7 +1,7 @@
 <!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>เปิด APES CHAT</title><script>
 (() => {
-  const params = new URLSearchParams(location.search);
-  const target = params.get("source") === "install-portal" ? "/chat/install.html" : "/chat/index.html";
-  location.replace(target + location.search + location.hash);
+  // Keep all legacy Messenger entry points on the chat itself. Native APES CHAT
+  // has its own launcher activity, so this route is only the web fallback.
+  location.replace("/chat/index.html" + location.search + location.hash);
 })();
 </script></head><body><p>กำลังเปิด APES CHAT… <a href="/chat/index.html">แตะที่นี่</a></p></body></html>

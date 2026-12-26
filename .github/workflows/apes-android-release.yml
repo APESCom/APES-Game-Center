@@ -111,7 +111,8 @@ jobs:
           name: APES ONE Android Installer
           target_commitish: main
           body: |
-            Official APES ONE Android release.
+            Official APES ONE + APES CHAT Android release.
+            Install or update this APK once to add both APES ONE and APES CHAT launcher icons. APES CHAT opens directly to the chat screen.
             This APK is a release build signed with the persistent APES release key. Verify its APK SHA-256 and signer certificate fingerprint using the attached files and https://apesone.com/android-security.html.
             Never install an APK if its source, signature, or verification values do not match the official APES release.
           files: |
