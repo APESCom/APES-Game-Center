@@ -30,8 +30,8 @@
       helpTitle.textContent = "เพิ่ม APES ไปยังหน้าจอโฮม";
       helpSteps.innerHTML = "<li>เปิด APES ด้วย <b>Safari</b> (หากเปิดจากแอปอื่น ให้เลือกเปิดใน Safari)</li><li>แตะปุ่ม <b>แชร์</b> รูปลูกศรออกจากกรอบ</li><li>เลื่อนเมนูแล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</b></li><li>แตะ <b>เพิ่ม (Add)</b> มุมขวาบน</li>";
     } else {
-      helpTitle.textContent = "ติดตั้ง APES Android";
-      helpSteps.innerHTML = "<li>แตะดาวน์โหลด แล้วรอให้ Chrome ดาวน์โหลด APK เสร็จ</li><li>แตะแถบแจ้งเตือน <b>ดาวน์โหลดเสร็จแล้ว</b> เพื่อเปิดตัวติดตั้งทันที</li><li>หาก Android ขออนุญาต ให้เปิด <b>อนุญาตจากแหล่งที่มานี้</b> แล้วกลับมาติดตั้ง</li><li>แตะ <b>ติดตั้ง</b> เพื่อเสร็จสิ้น ไม่ต้องค้นหาไฟล์ในโฟลเดอร์</li>";
+      helpTitle.textContent = "ติดตั้ง APES ONE + APES CHAT";
+      helpSteps.innerHTML = "<li>แตะดาวน์โหลดแพ็กเกจ APES ONE + APES CHAT เพียงไฟล์เดียว</li><li>เปิดไฟล์ที่ดาวน์โหลด แล้วแตะ <b>ติดตั้ง/อัปเดต</b></li><li>หาก Android ขออนุญาต ให้เปิด <b>อนุญาตจากแหล่งที่มานี้</b> แล้วกลับมาติดตั้ง</li><li>เสร็จแล้วจะมีไอคอน <b>APES ONE</b> และ <b>APES CHAT</b> แยกกันบนหน้าจอ</li>";
     }
     if (typeof helpDialog.showModal === "function") helpDialog.showModal();
     else helpDialog.setAttribute("open", "");
@@ -42,14 +42,16 @@
   if (isNativeApes || isStandalone()) {
     hideApesInstall();
   } else if (isAndroid) {
-    installButton.textContent = "APES ONE";
+    installButton.textContent = "ติดตั้ง 2 แอป";
+    installButton.setAttribute("aria-label", "ติดตั้ง APES ONE และ APES CHAT");
   }
   showCard();
 
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
     deferredPrompt = event;
-    installButton.textContent = "APES ONE";
+    installButton.textContent = isAndroid ? "ติดตั้ง 2 แอป" : "APES ONE";
+    installButton.setAttribute("aria-label", isAndroid ? "ติดตั้ง APES ONE และ APES CHAT" : "ติดตั้ง APES ONE");
     showCard();
   });
 
@@ -65,7 +67,7 @@
       }
       window.setTimeout(() => {
         installButton.disabled = false;
-        installButton.textContent = "ติดตั้ง APES Android";
+        installButton.textContent = "ติดตั้ง 2 แอป";
       }, 2500);
       return;
     }
