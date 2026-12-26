@@ -59,7 +59,7 @@
     animal_naga: { label: "สัญลักษณ์สัตว์: แรด", short: "แรด", cls: "animal-naga", art: "animal" },
     animal_crab: { label: "สัญลักษณ์สัตว์: ปู", short: "ปู", cls: "animal-crab", art: "animal" },
     animal_koala: { label: "สัญลักษณ์สัตว์: โคอาล่า", short: "โคอาล่า", cls: "animal-koala", art: "animal" },
-    animal_deer: { label: "สัญลักษณ์สัตว์: หัวกวาง", short: "หัวกวาง", cls: "animal-deer", art: "animal" },
+    animal_deer: { label: "สัญลักษณ์สัตว์: กวาง", short: "กวาง", cls: "animal-deer", art: "animal" },
     animal_piglet: { label: "สัญลักษณ์สัตว์: ช้าง", short: "ช้าง", cls: "animal-piglet", art: "animal" },
     animal_pooh: { label: "สัญลักษณ์สัตว์: แมงมุม", short: "แมงมุม", cls: "animal-pooh", art: "animal" },
     animal_doraemon: { label: "สัญลักษณ์สัตว์: ผีเสื้อ", short: "ผีเสื้อ", cls: "animal-doraemon", art: "animal" },
@@ -233,7 +233,7 @@
         // Buffalo head icon with curved horns, broad ears, and a rounded muzzle.
         add("path", { d: "M21 19 C13 10 7 10 5 14 C7 22 12 27 20 27 Z", fill: "#9a7655", stroke: "#59412f", "stroke-width": "2", "stroke-linejoin": "round" });
         add("path", { d: "M43 19 C51 10 57 10 59 14 C57 22 52 27 44 27 Z", fill: "#9a7655", stroke: "#59412f", "stroke-width": "2", "stroke-linejoin": "round" });
-        add("path", { d: "M20 18 C12 13 12 5 18 5 C22 5 24 10 24 14 M44 18 C52 13 52 5 46 5 C42 5 40 10 40 14", fill: "none", stroke: "#e7d5b8", "stroke-width": "4", "stroke-linecap": "round" });
+        add("path", { d: "M20 18 C12 13 12 5 18 5 C22 5 24 10 24 14 M44 18 C52 13 52 5 46 5 C42 5 40 10 40 14", fill: "none", stroke: "#17120f", "stroke-width": "4.5", "stroke-linecap": "round" });
         add("path", { d: "M18 20 C18 12 25 9 32 9 C39 9 46 12 46 20 L44 39 C42 47 38 51 32 51 C26 51 22 47 20 39 Z", fill: "#aa8968", stroke: "#59412f", "stroke-width": "2", "stroke-linejoin": "round" });
         add("circle", { cx: "25", cy: "27", r: "2", fill: "#241b15" });
         add("circle", { cx: "39", cy: "27", r: "2", fill: "#241b15" });
