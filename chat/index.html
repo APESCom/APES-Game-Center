@@ -8,6 +8,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7CC05">
 <link rel="manifest" href="/chat/manifest.webmanifest?v=2">
+<script>
+(() => {
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    deferredPrompt = event;
+    window.dispatchEvent(new Event("apes:chat-install-available"));
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    window.dispatchEvent(new Event("apes:chat-install-complete"));
+  });
+  window.ApesChatInstall = {
+    available: () => typeof navigator.install === "function" || !!deferredPrompt,
+    async prompt() {
+      if (typeof navigator.install === "function") {
+        await navigator.install();
+        return { outcome: "accepted" };
+      }
+      const event = deferredPrompt;
+      if (!event) return null;
+      deferredPrompt = null;
+      await event.prompt();
+      return await event.userChoice;
+    }
+  };
+})();
+</script>
 <link rel="apple-touch-icon" href="assets/apes-messenger-app-icon.svg?v=5">
 <meta name="description" content="APES MESSENGER — พูดคุยกับเพื่อนในชุมชน APES">
 <title>APES MESSENGER</title>
@@ -141,7 +169,6 @@ html.realm-messenger .messenger-brand img{padding:0;background:transparent;objec
       .catch(error => console.warn("APES Messenger background support could not be registered:", error));
   }
 
-  let installPrompt = null;
   const button = document.getElementById("messengerInstallButton");
   if (!button) return;
   const params = new URLSearchParams(location.search);
@@ -149,13 +176,13 @@ html.realm-messenger .messenger-brand img{padding:0;background:transparent;objec
   const isInstalledMessenger = isStandalone && params.get("source") === "installed-messenger";
   if (isInstalledMessenger) return;
 
-  // Do not hide this control merely because the page is inside another app shell.
-  // The APES ONE Android APK opens this URL in Chrome through its native bridge.
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  let fallbackTimer = null;
   button.hidden = false;
 
   function showInstallHelp() {
     if (/Android/i.test(navigator.userAgent)) {
-      window.alert("ติดตั้ง APES CHAT ผ่าน Google Chrome: แตะเมนู ⋮ แล้วเลือก “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก” จากนั้นยืนยันการติดตั้ง");
+      window.alert("ติดตั้ง APES CHAT ผ่าน Google Chrome: เปิดเมนู ⋮ แล้วเลือก “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก” จากนั้นยืนยันการติดตั้ง");
     } else if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
       window.alert("ติดตั้ง APES CHAT: เปิดหน้านี้ใน Safari แตะปุ่มแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”");
     } else {
@@ -163,41 +190,85 @@ html.realm-messenger .messenger-brand img{padding:0;background:transparent;objec
     }
   }
 
-  window.addEventListener("beforeinstallprompt", event => {
-    event.preventDefault();
-    installPrompt = event;
+  function showAutomaticInstall() {
+    if (!window.ApesChatInstall?.available()) return;
+    if (fallbackTimer) window.clearTimeout(fallbackTimer);
     button.hidden = false;
+    button.disabled = false;
+    button.textContent = "ติดตั้ง APES CHAT";
+    button.dataset.installMode = "automatic";
+  }
+
+  function showManualFallback() {
+    if (window.ApesChatInstall?.available()) return;
+    button.hidden = false;
+    button.disabled = false;
+    button.textContent = "วิธีติดตั้ง APES CHAT";
+    button.dataset.installMode = "manual";
+  }
+
+  if (window.ApesChatInstall?.available()) {
+    showAutomaticInstall();
+  } else if (isAndroid) {
+    // The first tap counts as browser engagement when Chrome has not released
+    // the install prompt yet. Keep the button actionable instead of requiring
+    // users to find Chrome's menu immediately.
+    button.disabled = false;
+    button.textContent = "ติดตั้ง APES CHAT";
+    button.dataset.installMode = "waiting";
+  } else {
+    showManualFallback();
+  }
+
+  window.addEventListener("apes:chat-install-available", showAutomaticInstall);
+  window.addEventListener("apes:chat-install-complete", () => {
+    if (fallbackTimer) window.clearTimeout(fallbackTimer);
+    button.hidden = true;
+    button.disabled = false;
   });
+
   button.addEventListener("click", async () => {
-    const promptEvent = installPrompt;
-    if (!promptEvent) {
+    if (button.dataset.installMode === "manual") {
       showInstallHelp();
       return;
     }
-    installPrompt = null;
+    if (!window.ApesChatInstall?.available()) {
+      if (isAndroid) {
+        // Chrome may wait for engagement before dispatching beforeinstallprompt.
+        // The first tap activates this page; enable automatic installation as soon
+        // as the browser supplies its one-use prompt event.
+        button.disabled = true;
+        button.textContent = "กำลังเตรียมหน้าต่างติดตั้ง…";
+        if (!fallbackTimer) fallbackTimer = window.setTimeout(showManualFallback, 45000);
+      } else {
+        showInstallHelp();
+      }
+      return;
+    }
+
     button.disabled = true;
     button.textContent = "กำลังติดตั้ง…";
     try {
-      await promptEvent.prompt();
-      const choice = await promptEvent.userChoice;
+      const choice = await window.ApesChatInstall.prompt();
       if (choice?.outcome === "accepted") {
         button.hidden = true;
       } else {
-        button.textContent = "ติดตั้ง APES CHAT";
+        button.textContent = "วิธีติดตั้ง APES CHAT";
+        button.dataset.installMode = "manual";
+        button.disabled = false;
       }
     } catch (error) {
       console.warn("APES CHAT install prompt failed:", error);
-      button.textContent = "ติดตั้ง APES CHAT";
-      showInstallHelp();
-    } finally {
+      button.textContent = "วิธีติดตั้ง APES CHAT";
+      button.dataset.installMode = "manual";
       button.disabled = false;
+      showInstallHelp();
     }
   });
+
   window.addEventListener("appinstalled", () => {
-    installPrompt = null;
+    if (fallbackTimer) window.clearTimeout(fallbackTimer);
     button.hidden = true;
   });
 })();
 </script>
-</body>
-</html>
