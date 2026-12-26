@@ -105,7 +105,7 @@
         panels("reset");
         showMessage("ยืนยันตัวตนแล้ว กรุณาตั้งรหัสผ่านใหม่","success");
       } else {
-        enterApp();
+        enterApp(event === "SIGNED_IN" && registrationInFlight);
       }
     })().catch(error=>{
       panels("login");
