@@ -95,18 +95,18 @@
     const crownLabel = window.apesInsignia?.definitions?.[cosmeticKey]?.short || "สัญลักษณ์ที่เลือก";
     const animalNicknames = {
       animal_bear: "หมีขี้โมโห",
-      animal_panda: "หมีแพนด้าขี้เซา",
+      animal_panda: "ราชานอนดึก",
       animal_raccoon: "ตัวแสบจอมขโมย",
-      animal_wolf: "หมาป่าขย้ำใจ",
+      animal_wolf: "หมาป่ารัตติกาล",
       animal_fox: "จิ้งจอกเจ้าเล่ห์",
       animal_lion: "เจ้าป่าขาโหด",
-      animal_giraffe: "ยีราฟคอยาว",
+      animal_giraffe: "คอยืดมาเชียว",
       animal_naga: "นาคเล่นน้ำ",
       animal_crab: "ปูขี้หงุดหงิด",
       animal_koala: "หมีขี้เซา",
       animal_deer: "กวางเจ้าชู้",
       animal_piglet: "ช้างตกมัน",
-      animal_pooh: "นักวางใย",
+      animal_pooh: "จอมชักใย",
       animal_doraemon: "ผีเสื้อราตรี",
       animal_dorami: "ควายล้วนๆ",
       animal_kemumaki: "มังกรคลั่ง"
