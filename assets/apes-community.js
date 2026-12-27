@@ -11,6 +11,32 @@
   let user = null;
   let activeGroupId = null;
   let loadSequence = 0;
+  const groupSyncChannel = typeof BroadcastChannel === "function"
+    ? new BroadcastChannel("apes-community-group-sync")
+    : null;
+  function broadcastGroupPostDeleted(groupId) {
+    const update = { type: "post-deleted", groupId, nonce: Date.now() + "-" + Math.random() };
+    groupSyncChannel?.postMessage(update);
+    try { localStorage.setItem("apes-community-group-sync", JSON.stringify(update)); } catch (_) {}
+  }
+  async function refreshGroupAfterDeniedWrite(error) {
+    if (error?.code !== "42501" || !activeGroupId) return false;
+    const groupId = activeGroupId;
+    await loadGroup(groupId);
+    notify("โพสต์ถูกลบหรือสิทธิ์สมาชิกเปลี่ยนแปลง ระบบอัปเดตข้อมูลกลุ่มแล้ว");
+    return true;
+  }
+  groupSyncChannel?.addEventListener("message", event => {
+    const update = event.data;
+    if (update?.type === "post-deleted" && update.groupId === activeGroupId) loadGroup(activeGroupId);
+  });
+  window.addEventListener("storage", event => {
+    if (event.key !== "apes-community-group-sync" || !event.newValue) return;
+    try {
+      const update = JSON.parse(event.newValue);
+      if (update?.type === "post-deleted" && update.groupId === activeGroupId) loadGroup(activeGroupId);
+    } catch (_) {}
+  });
   let profileName = "สมาชิก APES";
   const GROUP_IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
   const TAKA_KLA_GROUP_ID = "7e3a9065-123d-446f-a35d-df27d6c7e237";
@@ -2671,8 +2697,8 @@
     if (error || !data) {
       const failure = error || new Error("ไม่สามารถยืนยันข้อมูลความคิดเห็นที่บันทึกได้");
       console.error("APES comment create failed:", failure);
-      notify("ส่งความคิดเห็นไม่สำเร็จ: " + failure.message);
       callbacks?.onError?.(pendingComment, content);
+      if (!(await refreshGroupAfterDeniedWrite(failure))) notify("ส่งความคิดเห็นไม่สำเร็จ: " + failure.message);
       button.disabled = false;
       return false;
     }
@@ -2715,7 +2741,9 @@
     if (response.error) {
       console.error("APES comment reaction failed:", response.error);
       onChange?.(currentReaction);
-      notify("บันทึกความรู้สึกคอมเมนต์ไม่สำเร็จ: " + response.error.message);
+      if (!(await refreshGroupAfterDeniedWrite(response.error))) {
+        notify("บันทึกความรู้สึกคอมเมนต์ไม่สำเร็จ: " + response.error.message);
+      }
       button.disabled = false;
       return false;
     }
@@ -2765,9 +2793,11 @@
     if (response.error) {
       console.error("APES reaction write failed:", response.error);
       onChange?.(currentReaction);
-      notify("บันทึกความรู้สึกไม่สำเร็จ: " + response.error.message);
+      if (!(await refreshGroupAfterDeniedWrite(response.error))) {
+        notify("บันทึกความรู้สึกไม่สำเร็จ: " + response.error.message);
+      }
       button.disabled = false;
-      return;
+      return false;
     }
     button.disabled = false;
   }
@@ -2848,7 +2878,10 @@
     }
     const { error } = await client.from("community_group_posts").delete().eq("id", postId);
     if (error) notify("ลบโพสต์ไม่สำเร็จ: " + error.message);
-    else notify("ลบโพสต์และไฟล์แนบแล้ว");
+    else {
+      notify("ลบโพสต์และไฟล์แนบแล้ว");
+      broadcastGroupPostDeleted(groupId);
+    }
     await loadGroup(groupId);
   }
 
