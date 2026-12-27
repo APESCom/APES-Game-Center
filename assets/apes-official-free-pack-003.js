@@ -8,22 +8,22 @@
     basePath: "assets/apes-sticker-free-003/",
     parts: ["atlas-00.b64","atlas-01.b64","atlas-02.b64","atlas-03.b64","atlas-04.b64","atlas-05.b64","atlas-06.b64","atlas-07.b64"],
     stickers: [
-      { name: "เยี่ยมเลย!", row: 1, col: 0 },
-      { name: "ขอบคุณนะ", row: 1, col: 1 },
-      { name: "555+", row: 1, col: 2 },
-      { name: "รับทราบครับ!", row: 1, col: 3 },
-      { name: "ฝันดีนะ", row: 2, col: 0 },
-      { name: "เศร้าเลย", row: 2, col: 1 },
-      { name: "โกรธแล้วนะ!", row: 2, col: 2 },
-      { name: "สู้ๆ นะ!", row: 2, col: 3 },
-      { name: "พักก่อนนะ", row: 3, col: 0 },
-      { name: "จุ๊บๆ", row: 3, col: 1 },
-      { name: "หืม?", row: 3, col: 2 },
-      { name: "โอเคเลย", row: 3, col: 3 },
-      { name: "ไปก่อนนะ!", row: 4, col: 0 },
-      { name: "รอแป๊บนะ", row: 4, col: 1 },
-      { name: "รักนะ", row: 4, col: 2 },
-      { name: "เท่เลย!", row: 4, col: 3 }
+      { name: "สุขสันต์วันเกิด", row: 1, col: 0 },
+      { name: "ขอให้โชคดีตลอดปี", row: 1, col: 1 },
+      { name: "สวัสดีปีใหม่", row: 1, col: 2 },
+      { name: "สุขสันต์วันสงกรานต์", row: 1, col: 3 },
+      { name: "สุขสันต์วันคริสต์มาส", row: 2, col: 0 },
+      { name: "สุขสันต์วันวาเลนไทน์", row: 2, col: 1 },
+      { name: "สุขสันต์วันแม่", row: 2, col: 2 },
+      { name: "สุขสันต์วันพ่อ", row: 2, col: 3 },
+      { name: "ขอให้สุขภาพแข็งแรง", row: 3, col: 0 },
+      { name: "ขอให้ร่ำรวย", row: 3, col: 1 },
+      { name: "ขอให้สมหวังทุกประการ", row: 3, col: 2 },
+      { name: "ขอแสดงความยินดี", row: 3, col: 3 },
+      { name: "ขอให้เดินทางปลอดภัย", row: 4, col: 0 },
+      { name: "เริ่มต้นใหม่อย่างสดใส", row: 4, col: 1 },
+      { name: "ขอให้มีความสุขทุกวัน", row: 4, col: 2 },
+      { name: "บุญรักษาพระคุ้มครอง", row: 4, col: 3 }
     ]
   };
 
