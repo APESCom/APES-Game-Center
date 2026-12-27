@@ -25,7 +25,9 @@
     if (error?.code !== "42501" || !activeGroupId) return false;
     const groupId = activeGroupId;
     await loadGroup(groupId);
-    notify("โพสต์ถูกลบหรือสิทธิ์สมาชิกเปลี่ยนแปลง ระบบอัปเดตข้อมูลกลุ่มแล้ว");
+    if (activeGroupId === groupId) {
+      notify("โพสต์ถูกลบหรือสิทธิ์สมาชิกเปลี่ยนแปลง ระบบอัปเดตข้อมูลกลุ่มแล้ว");
+    }
     return true;
   }
   groupSyncChannel?.addEventListener("message", event => {
