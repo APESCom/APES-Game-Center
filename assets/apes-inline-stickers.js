@@ -9,6 +9,10 @@
       base: "assets/apes-sticker-free-002/",
       parts: ["atlas.avif"]
     },
+    "003": {
+      base: "assets/apes-sticker-free-003/",
+      parts: ["atlas-00.b64","atlas-01.b64","atlas-02.b64","atlas-03.b64","atlas-04.b64","atlas-05.b64","atlas-06.b64","atlas-07.b64"]
+    },
   };
   const STICKERS_001 = [
     ["สุขสันต์วันเกิด",1,0],["สุดยอด",1,1],["เยี่ยมเลย",1,2],["ยินดีด้วยน๊าาา",1,3],
@@ -22,7 +26,13 @@
     ["พักก่อนนะ",3,0],["จุ๊บๆ",3,1],["หืม?",3,2],["โอเคเลย",3,3],
     ["ไปก่อนนะ!",4,0],["รอแป๊บนะ",4,1],["รักนะ",4,2],["เท่เลย!",4,3]
   ].map(([label,row,col],index)=>({value:"apes-free-002-"+String(index+1).padStart(2,"0"),label,row,col,kind:"official",packId:"002"}));
-  const STICKERS = [...STICKERS_001,...STICKERS_002];
+  const STICKERS_003 = [
+    ["สุขสันต์วันเกิด",1,0],["ขอให้โชคดีตลอดปี",1,1],["สวัสดีปีใหม่",1,2],["สุขสันต์วันสงกรานต์",1,3],
+    ["สุขสันต์วันคริสต์มาส",2,0],["สุขสันต์วันวาเลนไทน์",2,1],["สุขสันต์วันแม่",2,2],["สุขสันต์วันพ่อ",2,3],
+    ["ขอให้สุขภาพแข็งแรง",3,0],["ขอให้ร่ำรวย",3,1],["ขอให้สมหวังทุกประการ",3,2],["ขอแสดงความยินดี",3,3],
+    ["ขอให้เดินทางปลอดภัย",4,0],["เริ่มต้นใหม่อย่างสดใส",4,1],["ขอให้มีความสุขทุกวัน",4,2],["บุญรักษาพระคุ้มครอง",4,3]
+  ].map(([label,row,col],index)=>({value:"apes-free-003-"+String(index+1).padStart(2,"0"),label,row,col,kind:"official",packId:"003"}));
+  const STICKERS = [...STICKERS_001,...STICKERS_002,...STICKERS_003];
   const atlasPromises=new Map();
   const imageCache=new Map();
   const atlasObjectUrls=new Set();
@@ -159,7 +169,7 @@
     wrap.append(toggle,picker);return wrap;
   }
   function parse(body){
-    const m=String(body||"").trim().match(/^\[\[APES_STICKER:(apes-free-(?:001-(?:0[1-9]|1[0-3])|002-(?:0[1-9]|1[0-6]))|[0-9a-f-]{36})\]\]$/i);
+    const m=String(body||"").trim().match(/^\[\[APES_STICKER:(apes-free-(?:001-(?:0[1-9]|1[0-3])|002-(?:0[1-9]|1[0-6])|003-(?:0[1-9]|1[0-6]))|[0-9a-f-]{36})\]\]$/i);
     if(!m)return null;
     const local=STICKERS.find(x=>x.value===m[1]);return local||{value:m[1],label:"สติกเกอร์",kind:"market"};
   }

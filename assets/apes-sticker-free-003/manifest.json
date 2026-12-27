@@ -1,0 +1,48 @@
+{
+  "id": "apes-official-free-003",
+  "title": "น้องปันปัน · คำอวยพร",
+  "description": "16 transparent baby-photo greeting stickers for APES ONE",
+  "format": "AVIF RGBA atlas encoded as base64 text shards",
+  "atlas": {
+    "width": 900,
+    "height": 780,
+    "columns": 4,
+    "rows": 4,
+    "cellWidth": 225,
+    "cellHeight": 195,
+    "background": "transparent"
+  },
+  "runtime": {
+    "cropWidth": 300,
+    "cropHeight": 260,
+    "cache": "browser force-cache",
+    "shards": [
+      "atlas-00.b64",
+      "atlas-01.b64",
+      "atlas-02.b64",
+      "atlas-03.b64",
+      "atlas-04.b64",
+      "atlas-05.b64",
+      "atlas-06.b64",
+      "atlas-07.b64"
+    ]
+  },
+  "stickers": [
+    "สุขสันต์วันเกิด",
+    "ขอให้โชคดีตลอดปี",
+    "สวัสดีปีใหม่",
+    "สุขสันต์วันสงกรานต์",
+    "สุขสันต์วันคริสต์มาส",
+    "สุขสันต์วันวาเลนไทน์",
+    "สุขสันต์วันแม่",
+    "สุขสันต์วันพ่อ",
+    "ขอให้สุขภาพแข็งแรง",
+    "ขอให้ร่ำรวย",
+    "ขอให้สมหวังทุกประการ",
+    "ขอแสดงความยินดี",
+    "ขอให้เดินทางปลอดภัย",
+    "เริ่มต้นใหม่อย่างสดใส",
+    "ขอให้มีความสุขทุกวัน",
+    "บุญรักษาพระคุ้มครอง"
+  ]
+}
