@@ -16,8 +16,10 @@
     : null;
   function broadcastGroupPostDeleted(groupId) {
     const update = { type: "post-deleted", groupId, nonce: Date.now() + "-" + Math.random() };
-    groupSyncChannel?.postMessage(update);
-    try { localStorage.setItem("apes-community-group-sync", JSON.stringify(update)); } catch (_) {}
+    if (groupSyncChannel) groupSyncChannel.postMessage(update);
+    else {
+      try { localStorage.setItem("apes-community-group-sync", JSON.stringify(update)); } catch (_) {}
+    }
   }
   async function refreshGroupAfterDeniedWrite(error) {
     if (error?.code !== "42501" || !activeGroupId) return false;
