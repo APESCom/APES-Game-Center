@@ -825,6 +825,9 @@
     if (canPost) {
       const composer = el("form", "community-post-composer");
       composer.id = "communityPostComposer";
+      // Mount the composer immediately so a later optional widget cannot prevent
+      // the basic text-post form from appearing in the group.
+      feed.append(composer);
       const textarea = el("textarea", "", "");
       textarea.maxLength = 3000;
       textarea.rows = 2;
@@ -852,11 +855,18 @@
       attachButton.title = "JPG, PNG หรือ WebP ไม่เกิน 5 MB ต่อรูป";
       attachVideoButton.title = "MP4 / WebM ไม่เกิน 50 MB และ 60 วินาที";
       composerTools.append(attachmentActions, attachmentHint);
-      const postStickerComposer=window.apesStickers?.createPicker({
-        client,buttonLabel:"🎨 สติ๊กเกอร์",
-        onChoose:sticker=>createGroupPost(group.id,window.apesStickers.stickerBody(sticker),[],submit,announcementToggle)
-      });
-      if(postStickerComposer)composerTools.append(postStickerComposer);
+      try {
+        const postStickerComposer = window.apesStickers?.createPicker({
+          client,
+          buttonLabel: "🎨 สติ๊กเกอร์",
+          onChoose: sticker => createGroupPost(
+            group.id, window.apesStickers.stickerBody(sticker), [], submit, announcementToggle
+          )
+        });
+        if (postStickerComposer) composerTools.append(postStickerComposer);
+      } catch (error) {
+        console.error("APES group sticker picker failed:", error);
+      }
       let announcementToggle = null;
       if (canPublishSpecialAnnouncement) {
         const announcementRow = el("div", "community-composer-announcement-row");
@@ -966,7 +976,6 @@
         event.preventDefault();
         createGroupPost(group.id, textarea.value, selectedMedia, submit, announcementToggle);
       });
-      feed.append(composer);
     } else if (member && !group.allow_member_posts && !manager) {
       feed.append(el("p", "community-note", "กลุ่มนี้ปิดการสร้างโพสต์สำหรับสมาชิกทั่วไป"));
     } else if (!member) {
