@@ -745,12 +745,20 @@
     if (canPost) {
       const writePost = actionButton("＋ เขียนโพสต์", "write-post", "community-primary-button");
       writePost.addEventListener("click", () => {
-        postsTab.click();
-        const textarea = detail.querySelector("#communityPostComposer textarea");
-        if (textarea) {
-          textarea.scrollIntoView({ behavior: "smooth", block: "center" });
-          textarea.focus({ preventScroll: true });
+        // Open the posts panel directly, then reveal the composer before scrolling.
+        selectGroupTab("posts");
+        const composer = detail.querySelector("#communityPostComposer");
+        const textarea = composer?.querySelector("textarea");
+        if (!composer || !textarea) {
+          notify("ไม่พบช่องเขียนโพสต์ กรุณารีเฟรชหน้า หากยังไม่พบให้แจ้งผู้ดูแล");
+          return;
         }
+        feed.hidden = false;
+        composer.hidden = false;
+        requestAnimationFrame(() => {
+          composer.scrollIntoView({ behavior: "smooth", block: "center" });
+          window.setTimeout(() => textarea.focus({ preventScroll: true }), 250);
+        });
       });
       topActions.append(writePost);
     }
