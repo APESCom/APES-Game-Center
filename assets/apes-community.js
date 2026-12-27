@@ -815,9 +815,14 @@
       return;
     }
 
+    const tabContent = el("div", "community-group-tab-content");
     const feed = el("section", "community-feed-section community-group-tab-panel");
     feed.dataset.groupPanel = "posts";
     feed.id = "communityPostFeed";
+    // Attach the posts panel immediately. If later member/admin widgets fail
+    // during rendering, the post composer remains present and usable.
+    tabContent.append(feed);
+    detail.append(tabContent);
     const feedHeading = el("div", "community-feed-heading");
     feedHeading.append(el("div", "community-type", "GROUP DISCUSSION"),
       el("h3", "", "โพสต์และการพูดคุย"));
@@ -1025,8 +1030,7 @@
         "เข้าร่วมกลุ่มก่อนเพื่อดูรายชื่อสมาชิก"));
     }
 
-    const tabContent = el("div", "community-group-tab-content");
-    tabContent.append(feed, membersPanel);
+    tabContent.append(membersPanel);
 
     if (owner || specialManager || canManageVillageRegistry) {
       const adminPanel = el("section", "community-group-tab-panel");
