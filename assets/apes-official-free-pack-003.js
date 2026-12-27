@@ -5,8 +5,12 @@
     id: "apes-official-free-003",
     title: "น้องปันปัน · คำอวยพร",
     description: "16 สติกเกอร์คำอวยพรจากน้องปันปัน ใช้ฟรีใน APES ONE",
-    basePath: "assets/apes-sticker-free-003/",
-    parts: ["atlas-00.b64","atlas-01.b64","atlas-02.b64","atlas-03.b64","atlas-04.b64","atlas-05.b64","atlas-06.b64","atlas-07.b64"],
+    basePath: "assets/apes-sticker-free-003-hi/",
+    parts: ["atlas.avif"],
+    atlasWidth: 1520,
+    atlasHeight: 1080,
+    cellWidth: 380,
+    cellHeight: 270,
     stickers: [
       { name: "สุขสันต์วันเกิด", row: 1, col: 0 },
       { name: "ขอให้โชคดีตลอดปี", row: 1, col: 1 },
@@ -38,12 +42,17 @@
       const parts = await Promise.all(PACK.parts.map(async name => {
         const response = await fetch(PACK.basePath + name, { cache: "force-cache" });
         if (!response.ok) throw new Error("โหลดภาพสติกเกอร์ไม่สำเร็จ: " + name);
-        return (await response.text()).trim();
+        return name.endsWith(".avif") ? await response.blob() : (await response.text()).trim();
       }));
-      const binary = atob(parts.join(""));
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      const blob = new Blob([bytes], { type: "image/avif" });
+      let blob;
+      if (parts.length === 1 && parts[0] instanceof Blob) {
+        blob = parts[0];
+      } else {
+        const binary = atob(parts.join(""));
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        blob = new Blob([bytes], { type: "image/avif" });
+      }
       const url = URL.createObjectURL(blob);
       atlasObjectUrl = url;
       const image = new Image();
@@ -52,7 +61,7 @@
         image.onerror = () => reject(new Error("เบราว์เซอร์ไม่สามารถเปิดภาพสติกเกอร์ได้"));
         image.src = url;
       });
-      if (image.naturalWidth !== 900 || image.naturalHeight !== 780) {
+      if (image.naturalWidth !== PACK.atlasWidth || image.naturalHeight !== PACK.atlasHeight) {
         throw new Error("ขนาดภาพต้นฉบับไม่ถูกต้อง");
       }
       return image;
@@ -66,12 +75,12 @@
   async function makeStickerBlob(item) {
     const source = await loadAtlas();
     const canvas = document.createElement("canvas");
-    canvas.width = 300;
-    canvas.height = 260;
+    canvas.width = PACK.cellWidth;
+    canvas.height = PACK.cellHeight;
     const context = canvas.getContext("2d", { alpha: true });
     if (!context) throw new Error("เบราว์เซอร์ไม่รองรับ Canvas");
     context.clearRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(source, item.col * 225, (item.row - 1) * 195, 225, 195, 0, 0, 300, 260);
+    context.drawImage(source, item.col * PACK.cellWidth, (item.row - 1) * PACK.cellHeight, PACK.cellWidth, PACK.cellHeight, 0, 0, PACK.cellWidth, PACK.cellHeight);
     return new Promise((resolve, reject) => {
       canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("แปลงภาพ PNG ไม่สำเร็จ")), "image/png");
     });
@@ -120,7 +129,7 @@
         const card = make("article", "");
         card.style.cssText = "background:#fff9e9;border:1px solid #e8eee9;border-radius:12px;padding:9px;text-align:center;min-width:0";
         const preview = make("div", "");
-        preview.style.cssText = "aspect-ratio:300/260;display:grid;place-items:center;background:#ffffff;border-radius:8px;overflow:hidden";
+        preview.style.cssText = "aspect-ratio:380/270;display:grid;place-items:center;background:#ffffff;border-radius:8px;overflow:hidden";
         const label = make("div", "", item.name);
         label.style.cssText = "font-size:12px;font-weight:900;color:#2b2107;margin:8px 0;min-height:20px";
         const button = make("div", "apes-sticker-ready-badge", "✓ พร้อมใช้ใน APES");

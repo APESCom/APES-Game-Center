@@ -10,8 +10,14 @@
       parts: ["atlas.avif"]
     },
     "003": {
-      base: "assets/apes-sticker-free-003/",
-      parts: ["atlas-00.b64","atlas-01.b64","atlas-02.b64","atlas-03.b64","atlas-04.b64","atlas-05.b64","atlas-06.b64","atlas-07.b64"]
+      base: "assets/apes-sticker-free-003-hi/",
+      parts: ["atlas.avif"],
+      atlasWidth: 1520,
+      atlasHeight: 1080,
+      cellWidth: 380,
+      cellHeight: 270,
+      outputWidth: 380,
+      outputHeight: 270
     },
   };
   const STICKERS_001 = [
@@ -58,7 +64,14 @@
         atlasObjectUrls.add(url);
         const image=new Image();
         return new Promise((resolve,reject)=>{
-          image.onload=()=>resolve({image,url});
+          image.onload=()=>{
+            if((pack.atlasWidth&&image.naturalWidth!==pack.atlasWidth)||(pack.atlasHeight&&image.naturalHeight!==pack.atlasHeight)){
+              URL.revokeObjectURL(url);atlasObjectUrls.delete(url);
+              reject(new Error("ขนาดภาพสติกเกอร์ APES ไม่ถูกต้อง"));
+              return;
+            }
+            resolve({image,url});
+          };
           image.onerror=()=>{URL.revokeObjectURL(url);atlasObjectUrls.delete(url);reject(new Error("เปิดภาพสติกเกอร์ APES ไม่ได้"))};
           image.src=url;
         });
@@ -69,14 +82,16 @@
   }
   function stickerImage(item){
     const packId=item.packId||"001";
+    const pack=PACKS[packId]||PACKS["001"];
+    const cellWidth=pack.cellWidth||225,cellHeight=pack.cellHeight||195;
+    const outputWidth=pack.outputWidth||300,outputHeight=pack.outputHeight||260;
     const cacheKey=String(item.value);
     if(!imageCache.has(cacheKey))imageCache.set(cacheKey,loadAtlas(packId).then(({image})=>{
-      const outputWidth=300,outputHeight=260;
       const canvas=document.createElement("canvas");canvas.width=outputWidth;canvas.height=outputHeight;
       const ctx=canvas.getContext("2d",{alpha:true});
       if(!ctx)throw new Error("Canvas ไม่พร้อมใช้งาน");
       ctx.clearRect(0,0,canvas.width,canvas.height);
-      ctx.drawImage(image,item.col*225,(item.row-1)*195,225,195,0,0,outputWidth,outputHeight);
+      ctx.drawImage(image,item.col*cellWidth,(item.row-1)*cellHeight,cellWidth,cellHeight,0,0,outputWidth,outputHeight);
       return canvas.toDataURL("image/png");
     }));
     return imageCache.get(cacheKey);
