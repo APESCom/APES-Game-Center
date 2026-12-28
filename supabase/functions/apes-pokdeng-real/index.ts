@@ -50,6 +50,18 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || "");
+    // Othello presence is only an authenticated self-presence upsert.
+    // It must not trigger the unrelated Pok Deng observer, age, or pass checks.
+    if (action === "presence_heartbeat") {
+      const now = new Date().toISOString();
+      const { error } = await admin.from("othello_presence").upsert(
+        { user_id: user.id, last_seen: now },
+        { onConflict: "user_id" }
+      );
+      if (error) throw error;
+      return reply({ ok: true, last_seen: now });
+    }
+
     const observerRole = await getPokdengObserverRole(admin, user.id);
     const observerOnlyActions = ["lobby", "observe", "observer_ping", "observer_leave", "state"];
     const privilegedObserverRequest = observerRole.allowed && observerOnlyActions.includes(action);
@@ -65,16 +77,6 @@ Deno.serve(async (req: Request) => {
         if (realmPassError) throw realmPassError;
         if (!realmPass) return reply({ error: "hidden_realm_pass_required", minimum_age: 35 }, 403);
       }
-    }
-
-    if (action === "presence_heartbeat") {
-      const now = new Date().toISOString();
-      const { error } = await admin.from("othello_presence").upsert(
-        { user_id: user.id, last_seen: now },
-        { onConflict: "user_id" }
-      );
-      if (error) throw error;
-      return reply({ ok: true, last_seen: now });
     }
 
     // Invite redemption is the only action available before membership is allowlisted.
