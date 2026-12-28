@@ -24,7 +24,15 @@
   async function refreshGroupAfterDeniedWrite(error) {
     if (error?.code !== "42501" || !activeGroupId) return false;
     const groupId = activeGroupId;
-    await loadGroup(groupId);
+    try {
+      await loadGroup(groupId);
+    } catch (refreshError) {
+      console.error("APES group refresh after denied write failed:", refreshError);
+      if (activeGroupId === groupId) {
+        notify("ระบบปฏิเสธการบันทึกและโหลดกลุ่มใหม่ไม่สำเร็จ กรุณารีเฟรชหน้า");
+      }
+      return true;
+    }
     if (activeGroupId === groupId) {
       notify("โพสต์ถูกลบหรือสิทธิ์สมาชิกเปลี่ยนแปลง ระบบอัปเดตข้อมูลกลุ่มแล้ว");
     }
