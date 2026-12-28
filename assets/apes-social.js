@@ -211,7 +211,6 @@
     setAvatar(user.user_metadata?.avatar_url || "", name);
     setCover(user.user_metadata?.cover_url || "");
     await loadWalletSummary(user.id);
-    await loadCommunityData();
   });
   async function loadWalletSummary(userId) {
     const { data, error } = await client.from("wallets").select("*").eq("user_id", userId).maybeSingle();
@@ -1703,12 +1702,6 @@
       submit.textContent = "สร้างเพจ";
     }
   });
-  loadCommunityData().catch(error => {
-    console.error("Load APES community failed:", error);
-    communityEmpty(communityGroupList, "โหลดข้อมูลกลุ่มไม่สำเร็จ กรุณารีเฟรชหน้า");
-    communityEmpty(communityPageList, "โหลดข้อมูลเพจไม่สำเร็จ กรุณารีเฟรชหน้า");
-  });
-
   document.querySelectorAll(".section-tab").forEach(button => button.addEventListener("click", () => {
     // Switching home sections must close any previously opened central-frame page.
     if (centralFrame && !centralFrame.hidden) {
