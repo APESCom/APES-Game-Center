@@ -304,9 +304,12 @@
     setTimeout(() => document.getElementById("profileFriendRequestsButton")?.click(), 250);
   }
 
-  db.auth.getUser().then(async ({ data, error }) => {
-    if (error || !data.user) return;
-    user = data.user;
+  const verifiedUser = typeof window.apesGetVerifiedUser === "function"
+    ? window.apesGetVerifiedUser()
+    : db.auth.getUser().then(({ data, error }) => error ? null : data?.user || null);
+  verifiedUser.then(async verifiedUserData => {
+    if (!verifiedUserData) return;
+    user = verifiedUserData;
     await maybeShowPushOnboarding();
     await refresh();
     channel = db.channel("apes-notifications-" + user.id)
@@ -316,7 +319,7 @@
       }, payload => onNewNotification(payload.new))
       .subscribe();
     refreshTimer = setInterval(refresh, 60000);
-  });
+  }).catch(error => console.warn("APES notification account verification failed:", error));
   window.addEventListener("beforeunload", () => {
     if (channel) db.removeChannel(channel);
     if (refreshTimer) clearInterval(refreshTimer);
