@@ -21,6 +21,30 @@
     }
     return verifiedUserPromise;
   };
+  let communityModulePromise = null;
+  window.apesLoadCommunityModule = () => {
+    if (typeof window.apesOpenCommunityGroup === "function") return Promise.resolve();
+    if (!communityModulePromise) {
+      communityModulePromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "assets/apes-community.js?v=73";
+        script.async = true;
+        script.onload = () => {
+          if (typeof window.apesOpenCommunityGroup === "function") resolve();
+          else {
+            communityModulePromise = null;
+            reject(new Error("ระบบกลุ่มโหลดไม่ครบ กรุณาลองใหม่"));
+          }
+        };
+        script.onerror = () => {
+          communityModulePromise = null;
+          reject(new Error("โหลดระบบกลุ่มไม่สำเร็จ กรุณาตรวจการเชื่อมต่อแล้วลองใหม่"));
+        };
+        document.head.append(script);
+      });
+    }
+    return communityModulePromise;
+  };
   const $ = id => document.getElementById(id);
   let currentUser = null;
   let currentWebRole = null;
@@ -1729,10 +1753,14 @@
     document.querySelectorAll(".section-tab").forEach(x=>x.classList.toggle("active",x===button));
     document.querySelectorAll(".view-panel").forEach(panel=>panel.classList.toggle("active",panel.id==="view-"+button.dataset.view));
     window.scrollTo({top:0,behavior:"smooth"});
-    if (button.dataset.view === "groups" || button.dataset.view === "pages") {
+    if (button.dataset.view === "groups") {
+      window.apesLoadCommunityModule().then(() => loadCommunityData()).catch(error => {
+        console.error("Community module or directory failed:", error);
+        communityEmpty(communityGroupList, error.message || "โหลดระบบกลุ่มไม่สำเร็จ กรุณาลองใหม่");
+      });
+    } else if (button.dataset.view === "pages") {
       loadCommunityData().catch(error => {
-        console.error("Community refresh failed:", error);
-        communityEmpty(communityGroupList, "โหลดข้อมูลกลุ่มไม่สำเร็จ กรุณาลองใหม่");
+        console.error("Community pages refresh failed:", error);
         communityEmpty(communityPageList, "โหลดข้อมูลเพจไม่สำเร็จ กรุณาลองใหม่");
       });
     }
@@ -1751,6 +1779,10 @@
       window.apesOpenCommunityGroup(groupId);
     } else {
       window.location.hash = "group=" + encodeURIComponent(groupId);
+      window.apesLoadCommunityModule().catch(error => {
+        console.error("Open APES group failed:", error);
+        toast(error.message || "เปิดกลุ่มไม่สำเร็จ กรุณาลองใหม่");
+      });
     }
   });
   $("globalSearch").addEventListener("input", event => {
@@ -1761,4 +1793,7 @@
       item.hidden = !!term && !item.textContent.toLowerCase().includes(term);
     });
   });
+  if (window.location.hash.startsWith("#group=")) {
+    window.apesLoadCommunityModule().catch(error => console.warn("APES group route:", error));
+  }
 })();
