@@ -381,9 +381,11 @@
   async function init(){
     pageDetail=$("communityPageDetail");pageList=$("communityPageList");
     if(!pageDetail||!pageList)return;
-    const {data,error}=await client.auth.getUser();
-    if(error||!data.user)return;
-    user=data.user;
+    const verifiedUser = typeof window.apesGetVerifiedUser === "function"
+      ? await window.apesGetVerifiedUser()
+      : (await client.auth.getUser()).data?.user;
+    if(!verifiedUser)return;
+    user=verifiedUser;
     pageList.addEventListener("click",event=>{
       const card=event.target.closest("[data-page-id]");
       if(!card||event.target.closest("button,a,input"))return;
