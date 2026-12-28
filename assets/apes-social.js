@@ -6,6 +6,21 @@
     auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, experimental: { recoveryCodes: true } }
   });
   window.apesSupabaseClient = client;
+  let verifiedUserPromise = null;
+  window.apesGetVerifiedUser = () => {
+    if (!verifiedUserPromise) {
+      verifiedUserPromise = client.auth.getUser()
+        .then(({ data, error }) => {
+          if (error) throw error;
+          return data?.user || null;
+        })
+        .catch(error => {
+          verifiedUserPromise = null;
+          throw error;
+        });
+    }
+    return verifiedUserPromise;
+  };
   const $ = id => document.getElementById(id);
   let currentUser = null;
   let currentWebRole = null;
@@ -185,9 +200,9 @@
     node.textContent = message;
     node.dataset.kind = kind || "info";
   }
-  client.auth.getUser().then(async ({data,error}) => {
-    if (error || !data.user) return;
-    currentUser = data.user;
+  window.apesGetVerifiedUser().then(async verifiedUser => {
+    if (!verifiedUser) return;
+    currentUser = verifiedUser;
     const user = currentUser;
     try {
       const roleResponse = await client.from("apes_web_insignias").select("role_key,assigned_by").eq("user_id", user.id);
@@ -211,7 +226,7 @@
     setAvatar(user.user_metadata?.avatar_url || "", name);
     setCover(user.user_metadata?.cover_url || "");
     await loadWalletSummary(user.id);
-  });
+  }).catch(error => console.warn("APES account verification failed:", error));
   async function loadWalletSummary(userId) {
     const { data, error } = await client.from("wallets").select("*").eq("user_id", userId).maybeSingle();
     if (error || !data) return;
