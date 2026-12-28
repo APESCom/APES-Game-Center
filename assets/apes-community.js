@@ -2961,8 +2961,9 @@
   }
 
   async function syncUser() {
-    const { data, error } = await client.auth.getUser();
-    user = !error ? data.user : null;
+    user = typeof window.apesGetVerifiedUser === "function"
+      ? await window.apesGetVerifiedUser()
+      : await client.auth.getUser().then(({ data, error }) => error ? null : data?.user || null);
     if (user) {
       profileName = user.user_metadata?.display_name || user.user_metadata?.full_name ||
         user.email?.split("@")[0] || "สมาชิก APES";

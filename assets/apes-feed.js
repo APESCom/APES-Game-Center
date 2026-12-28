@@ -565,9 +565,11 @@
     }finally{button.disabled=false;button.textContent="โพสต์";}
   }
   async function init() {
-    const {data,error}=await client.auth.getUser();
-    if(error||!data.user){byId("memberFeedList")?.replaceChildren(node("p","apes-feed-empty","กรุณาเข้าสู่ระบบเพื่อดูฟีดสมาชิก"));return;}
-    user=data.user;
+    const verifiedUser = typeof window.apesGetVerifiedUser === "function"
+      ? await window.apesGetVerifiedUser()
+      : (await client.auth.getUser()).data?.user;
+    if(!verifiedUser){byId("memberFeedList")?.replaceChildren(node("p","apes-feed-empty","กรุณาเข้าสู่ระบบเพื่อดูฟีดสมาชิก"));return;}
+    user=verifiedUser;
     const profileResult=await client.from("profiles").select("id,display_name,avatar_url").eq("id",user.id).maybeSingle();
     profile=profileResult.data||{display_name:user.user_metadata?.display_name||user.email?.split("@")[0]||"สมาชิก APES"};
     const avatar=byId("composerAvatar");
