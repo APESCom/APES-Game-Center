@@ -211,7 +211,6 @@
     setAvatar(user.user_metadata?.avatar_url || "", name);
     setCover(user.user_metadata?.cover_url || "");
     await loadWalletSummary(user.id);
-    await loadCommunityData();
   });
   async function loadWalletSummary(userId) {
     const { data, error } = await client.from("wallets").select("*").eq("user_id", userId).maybeSingle();
@@ -1703,12 +1702,6 @@
       submit.textContent = "สร้างเพจ";
     }
   });
-  loadCommunityData().catch(error => {
-    console.error("Load APES community failed:", error);
-    communityEmpty(communityGroupList, "โหลดข้อมูลกลุ่มไม่สำเร็จ กรุณารีเฟรชหน้า");
-    communityEmpty(communityPageList, "โหลดข้อมูลเพจไม่สำเร็จ กรุณารีเฟรชหน้า");
-  });
-
   document.querySelectorAll(".section-tab").forEach(button => button.addEventListener("click", () => {
     // Switching home sections must close any previously opened central-frame page.
     if (centralFrame && !centralFrame.hidden) {
@@ -1721,7 +1714,13 @@
     document.querySelectorAll(".section-tab").forEach(x=>x.classList.toggle("active",x===button));
     document.querySelectorAll(".view-panel").forEach(panel=>panel.classList.toggle("active",panel.id==="view-"+button.dataset.view));
     window.scrollTo({top:0,behavior:"smooth"});
-    if (button.dataset.view === "groups" || button.dataset.view === "pages") loadCommunityData().catch(error => console.error("Community refresh failed:", error));
+    if (button.dataset.view === "groups" || button.dataset.view === "pages") {
+      loadCommunityData().catch(error => {
+        console.error("Community refresh failed:", error);
+        communityEmpty(communityGroupList, "โหลดข้อมูลกลุ่มไม่สำเร็จ กรุณาลองใหม่");
+        communityEmpty(communityPageList, "โหลดข้อมูลเพจไม่สำเร็จ กรุณาลองใหม่");
+      });
+    }
   }));
   document.querySelectorAll(".like-button").forEach(button => button.addEventListener("click", () => {
     const count = button.querySelector("b");
