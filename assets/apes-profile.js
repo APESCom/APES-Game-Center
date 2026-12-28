@@ -1336,9 +1336,11 @@
 
   async function init() {
     ensureLayers();
-    const { data, error } = await client.auth.getUser();
-    if (error || !data.user) return;
-    currentUser = data.user;
+    const user = typeof window.apesGetVerifiedUser === "function"
+      ? await window.apesGetVerifiedUser()
+      : (await client.auth.getUser()).data?.user;
+    if (!user) return;
+    currentUser = user;
     try {
       await requireBirthDate(currentUser.id);
     } catch (birthError) {
