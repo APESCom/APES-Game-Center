@@ -1714,7 +1714,13 @@
     document.querySelectorAll(".section-tab").forEach(x=>x.classList.toggle("active",x===button));
     document.querySelectorAll(".view-panel").forEach(panel=>panel.classList.toggle("active",panel.id==="view-"+button.dataset.view));
     window.scrollTo({top:0,behavior:"smooth"});
-    if (button.dataset.view === "groups" || button.dataset.view === "pages") loadCommunityData().catch(error => console.error("Community refresh failed:", error));
+    if (button.dataset.view === "groups" || button.dataset.view === "pages") {
+      loadCommunityData().catch(error => {
+        console.error("Community refresh failed:", error);
+        communityEmpty(communityGroupList, "โหลดข้อมูลกลุ่มไม่สำเร็จ กรุณาลองใหม่");
+        communityEmpty(communityPageList, "โหลดข้อมูลเพจไม่สำเร็จ กรุณาลองใหม่");
+      });
+    }
   }));
   document.querySelectorAll(".like-button").forEach(button => button.addEventListener("click", () => {
     const count = button.querySelector("b");
