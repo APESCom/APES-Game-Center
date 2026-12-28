@@ -2596,6 +2596,7 @@
     button.disabled = true;
     button.textContent = scheduledAt ? "กำลังตั้งเวลา..." : "กำลังเผยแพร่...";
     let postId = null;
+    let savedPost = null;
     const uploadedPaths = [];
     const hasVideo = attachments.some(item => item.kind === "video");
     try {
@@ -2607,6 +2608,7 @@
           .select("id,status,scheduled_at").single();
         if (postError) throw postError;
         postId = post.id;
+        savedPost = post;
         const mediaRows = [];
         for (const item of attachments) {
           const file = item.file;
@@ -2671,7 +2673,8 @@
       }
 
       notify(scheduledAt
-        ? "บันทึกโพสต์แล้ว จะเผยแพร่ตามเวลาที่ตั้งไว้"
+        ? "บันทึกโพสต์แล้ว จะเผยแพร่ตามเวลาที่ตั้งไว้" + (savedPost.status === "pending" ? " หลังผู้ดูแลอนุมัติ" : "")
+        : savedPost.status === "pending" ? "ส่งโพสต์เข้าคิวรอผู้ดูแลอนุมัติแล้ว"
         : hasVideo ? "เผยแพร่โพสต์พร้อมวิดีโอแล้ว"
         : attachments.length ? "เผยแพร่โพสต์พร้อมรูปภาพแล้ว" : "ส่งโพสต์เข้ากลุ่มแล้ว");
       attachments.forEach(item => { if (item.previewUrl) URL.revokeObjectURL(item.previewUrl); });
