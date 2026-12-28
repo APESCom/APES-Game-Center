@@ -164,18 +164,33 @@ function ensureButton(){
  launch.type="button";launch.addEventListener("click",open);
  document.querySelector(".profile-image-actions").append(launch);
 }
+let activatedUserId=null,activationPromise=null;
 async function activate(user){
  if(!user?.id)return;
- try{
-  const data=await invoke("my_web_roles");
-  roles=data.roles||[];
+ const requestUserId=user.id;
+ if(activatedUserId===requestUserId&&activationPromise)return activationPromise;
+ activatedUserId=requestUserId;
+ activationPromise=(async()=>{
+  const c=client();
+  if(!c?.from)return;
+  const {data,error}=await c.from("apes_web_roles")
+   .select("role_key")
+   .eq("user_id",requestUserId)
+   .in("role_key",["web_auditor","web_marketing","web_accounting","web_developer"]);
+  if(error)throw error;
+  if(activatedUserId!==requestUserId)return;
+  roles=[...new Set((data||[]).map(row=>row.role_key))];
   if(roles.length){styles();ensureButton();}
- }catch(_){}
+ })().catch(error=>{
+  if(activatedUserId===requestUserId){activatedUserId=null;activationPromise=null;}
+  throw error;
+ });
+ return activationPromise.catch(()=>{});
 }
 const c=client();
 if(c?.auth?.getSession){
  c.auth.getSession().then(({data,error})=>{if(!error)activate(data?.session?.user);}).catch(()=>{});
- c.auth.onAuthStateChange?.((_event,session)=>{if(session?.user)activate(session.user);else{launch?.remove();launch=null;roles=[];}});
+ c.auth.onAuthStateChange?.((_event,session)=>{if(session?.user)activate(session.user);else{activatedUserId=null;activationPromise=null;launch?.remove();launch=null;roles=[];}});
 }
 window.apesWebRoleWorkspace={refresh:()=>activate(null),open};
 })();
