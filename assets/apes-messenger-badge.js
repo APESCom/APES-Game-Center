@@ -6,8 +6,11 @@ const client=window.supabase.createClient(url,key,{auth:{persistSession:true,aut
 const badge=document.getElementById("messengerUnreadBadge");
 if(!badge)return;
 let timer=null;
+const verifiedUserPromise = typeof window.apesGetVerifiedUser === "function"
+ ? window.apesGetVerifiedUser()
+ : client.auth.getUser().then(({data,error})=>error?null:data?.user||null);
 async function refresh(){
- const {data:{user}}=await client.auth.getUser();
+ const user=await verifiedUserPromise;
  if(!user){badge.hidden=true;return}
  const {data:members,error}=await client.from("apes_conversation_members").select("conversation_id,last_read_at").eq("user_id",user.id);
  if(error||!members?.length){badge.hidden=true;return}
@@ -21,7 +24,7 @@ async function refresh(){
  badge.hidden=total===0;
 }
 function schedule(){clearTimeout(timer);timer=setTimeout(refresh,450)}
-client.auth.getUser().then(refresh);
+refresh().catch(error=>console.warn("APES messenger badge:",error));
 client.channel("apes-messenger-badge").on("postgres_changes",{event:"INSERT",schema:"public",table:"apes_messages"},schedule).subscribe();
 })();
 
@@ -47,10 +50,15 @@ function installMessengerDock(){
  `;
  document.head.appendChild(style);
  const dock=document.createElement("section");dock.id="apesMessengerDock";
- dock.innerHTML='<div class="apes-dock-bar" id="apesMessengerDragHandle"><strong>✉ APES MESSENGER</strong><div class="apes-dock-controls"><button type="button" id="apesMessengerMinimize" title="ย่อหน้าต่าง" aria-label="ย่อหน้าต่าง">−</button><button type="button" id="apesMessengerClose" title="ปิดหน้าต่าง" aria-label="ปิดหน้าต่าง">×</button></div></div><iframe title="APES MESSENGER" loading="eager" allow="camera; microphone; autoplay; clipboard-read; clipboard-write"></iframe>';
- document.body.appendChild(dock);dock.querySelector("iframe").src=frameUrl.href;
+ dock.innerHTML='<div class="apes-dock-bar" id="apesMessengerDragHandle"><strong>✉ APES MESSENGER</strong><div class="apes-dock-controls"><button type="button" id="apesMessengerMinimize" title="ย่อหน้าต่าง" aria-label="ย่อหน้าต่าง">−</button><button type="button" id="apesMessengerClose" title="ปิดหน้าต่าง" aria-label="ปิดหน้าต่าง">×</button></div></div><iframe title="APES MESSENGER" loading="lazy" allow="camera; microphone; autoplay; clipboard-read; clipboard-write"></iframe>';
+ document.body.appendChild(dock);
+ const iframe=dock.querySelector("iframe");
+ let messengerLoaded=false;
  const restore=document.createElement("button");restore.id="apesMessengerRestore";restore.type="button";restore.setAttribute("aria-label","เปิด APES MESSENGER");restore.textContent="✉";document.body.appendChild(restore);
- function show(){dock.classList.add("is-open");restore.classList.remove("is-visible")}
+ function show(){
+  dock.classList.add("is-open");restore.classList.remove("is-visible");
+  if(!messengerLoaded){iframe.src=frameUrl.href;messengerLoaded=true;}
+ }
  function hide(){dock.classList.remove("is-open");restore.classList.remove("is-visible")}
  function minimize(){dock.classList.remove("is-open");restore.classList.add("is-visible")}
  launch.addEventListener("click",event=>{event.preventDefault();dock.classList.contains("is-open")?hide():show()});
