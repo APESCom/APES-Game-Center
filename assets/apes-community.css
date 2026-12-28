@@ -375,6 +375,8 @@
 .community-sticker-option small{color:#43576c;font-size:9px;font-weight:800}
 .community-comment-sticker{
   display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:88px;width:fit-content;max-width:min(230px,72vw);margin-top:5px;
+}
+.community-comment-sticker:not(.apes-official-comment-sticker){
   padding:7px 12px;border:1px solid #efd4df;border-radius:15px;
   background:linear-gradient(145deg,#fff8fb,#fff0f5);box-shadow:0 3px 9px rgba(110,49,76,.08)
 }
