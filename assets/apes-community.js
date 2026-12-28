@@ -11,6 +11,44 @@
   let user = null;
   let activeGroupId = null;
   let loadSequence = 0;
+  const groupSyncChannel = typeof BroadcastChannel === "function"
+    ? new BroadcastChannel("apes-community-group-sync")
+    : null;
+  function broadcastGroupPostDeleted(groupId) {
+    const update = { type: "post-deleted", groupId, nonce: Date.now() + "-" + Math.random() };
+    if (groupSyncChannel) groupSyncChannel.postMessage(update);
+    else {
+      try { localStorage.setItem("apes-community-group-sync", JSON.stringify(update)); } catch (_) {}
+    }
+  }
+  async function refreshGroupAfterDeniedWrite(error) {
+    if (error?.code !== "42501" || !activeGroupId) return false;
+    const groupId = activeGroupId;
+    try {
+      await loadGroup(groupId);
+    } catch (refreshError) {
+      console.error("APES group refresh after denied write failed:", refreshError);
+      if (activeGroupId === groupId) {
+        notify("ระบบปฏิเสธการบันทึกและโหลดกลุ่มใหม่ไม่สำเร็จ กรุณารีเฟรชหน้า");
+      }
+      return true;
+    }
+    if (activeGroupId === groupId) {
+      notify("โพสต์ถูกลบหรือสิทธิ์สมาชิกเปลี่ยนแปลง ระบบอัปเดตข้อมูลกลุ่มแล้ว");
+    }
+    return true;
+  }
+  groupSyncChannel?.addEventListener("message", event => {
+    const update = event.data;
+    if (update?.type === "post-deleted" && update.groupId === activeGroupId) loadGroup(activeGroupId);
+  });
+  window.addEventListener("storage", event => {
+    if (event.key !== "apes-community-group-sync" || !event.newValue) return;
+    try {
+      const update = JSON.parse(event.newValue);
+      if (update?.type === "post-deleted" && update.groupId === activeGroupId) loadGroup(activeGroupId);
+    } catch (_) {}
+  });
   let profileName = "สมาชิก APES";
   const GROUP_IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
   const TAKA_KLA_GROUP_ID = "7e3a9065-123d-446f-a35d-df27d6c7e237";
@@ -2566,86 +2604,99 @@
     button.disabled = true;
     button.textContent = scheduledAt ? "กำลังตั้งเวลา..." : "กำลังเผยแพร่...";
     let postId = null;
+    let savedPost = null;
     const uploadedPaths = [];
+    const hasVideo = attachments.some(item => item.kind === "video");
     try {
-      const { data: post, error: postError } = await client.from("community_group_posts")
-        .insert({ group_id: groupId, author_id: user.id, body: content, scheduled_at: scheduledAt, publish_ready: !(scheduledAt && attachments.length) })
-        .select("id,status,scheduled_at").single();
-      if (postError) throw postError;
-      postId = post.id;
-      const mediaRows = [];
-      for (const item of attachments) {
-        const file = item.file;
-        const isVideo = GROUP_VIDEO_MIME_TYPES.includes(file.type);
-        const allowedTypes = isVideo ? GROUP_VIDEO_MIME_TYPES : GROUP_IMAGE_MIME_TYPES;
-        if (!allowedTypes.includes(file.type)) throw new Error("พบไฟล์แนบที่ไม่รองรับ");
-        const maxBytes = isVideo ? MAX_GROUP_POST_VIDEO_BYTES : 5 * 1024 * 1024;
-        if (file.size < 1 || file.size > maxBytes) {
-          throw new Error(isVideo ? "วิดีโอต้องมีขนาดไม่เกิน 50 MB" : "แต่ละรูปต้องมีขนาดไม่เกิน 5 MB");
+      // Keep persistence failures separate from a later UI refresh failure.
+      // A successful post must never be deleted just because rendering the feed fails.
+      try {
+        const { data: post, error: postError } = await client.from("community_group_posts")
+          .insert({ group_id: groupId, author_id: user.id, body: content, scheduled_at: scheduledAt, publish_ready: !(scheduledAt && attachments.length) })
+          .select("id,status,scheduled_at").single();
+        if (postError) throw postError;
+        postId = post.id;
+        savedPost = post;
+        const mediaRows = [];
+        for (const item of attachments) {
+          const file = item.file;
+          const isVideo = GROUP_VIDEO_MIME_TYPES.includes(file.type);
+          const allowedTypes = isVideo ? GROUP_VIDEO_MIME_TYPES : GROUP_IMAGE_MIME_TYPES;
+          if (!allowedTypes.includes(file.type)) throw new Error("พบไฟล์แนบที่ไม่รองรับ");
+          const maxBytes = isVideo ? MAX_GROUP_POST_VIDEO_BYTES : 5 * 1024 * 1024;
+          if (file.size < 1 || file.size > maxBytes) {
+            throw new Error(isVideo ? "วิดีโอต้องมีขนาดไม่เกิน 50 MB" : "แต่ละรูปต้องมีขนาดไม่เกิน 5 MB");
+          }
+          if (isVideo) {
+            const duration = await getVideoDurationSeconds(file);
+            if (!duration || duration > MAX_GROUP_POST_VIDEO_SECONDS) {
+              throw new Error("วิดีโอต้องเล่นได้และมีความยาวไม่เกิน 60 วินาที");
+            }
+          }
+          const extension = file.type === "image/jpeg" ? "jpg"
+            : file.type === "image/png" ? "png"
+            : file.type === "image/webp" ? "webp"
+            : file.type === "video/mp4" ? "mp4" : "webm";
+          const fileName = crypto.randomUUID() + "." + extension;
+          const objectPath = groupId + "/" + postId + "/" + fileName;
+          const { error: uploadError } = await client.storage.from("apes-group-media").upload(objectPath, file, {
+            cacheControl: "3600", upsert: false, contentType: file.type
+          });
+          if (uploadError) throw uploadError;
+          uploadedPaths.push(objectPath);
+          mediaRows.push({
+            post_id: postId, group_id: groupId, uploaded_by: user.id,
+            object_path: objectPath, mime_type: file.type, byte_size: file.size
+          });
         }
-        if (isVideo) {
-          const duration = await getVideoDurationSeconds(file);
-          if (!duration || duration > MAX_GROUP_POST_VIDEO_SECONDS) {
-            throw new Error("วิดีโอต้องเล่นได้และมีความยาวไม่เกิน 60 วินาที");
+        if (mediaRows.length) {
+          const { error: mediaError } = await client.from("community_group_post_media").insert(mediaRows);
+          if (mediaError) throw mediaError;
+          if (scheduledAt) {
+            const { error: readyError } = await client.rpc("mark_community_group_post_ready", { p_post_id: postId });
+            if (readyError) throw readyError;
           }
         }
-        const extension = file.type === "image/jpeg" ? "jpg"
-          : file.type === "image/png" ? "png"
-          : file.type === "image/webp" ? "webp"
-          : file.type === "video/mp4" ? "mp4" : "webm";
-        const fileName = crypto.randomUUID() + "." + extension;
-        const objectPath = groupId + "/" + postId + "/" + fileName;
-        const { error: uploadError } = await client.storage.from("apes-group-media").upload(objectPath, file, {
-          cacheControl: "3600", upsert: false, contentType: file.type
-        });
-        if (uploadError) throw uploadError;
-        uploadedPaths.push(objectPath);
-        mediaRows.push({
-          post_id: postId, group_id: groupId, uploaded_by: user.id,
-          object_path: objectPath, mime_type: file.type, byte_size: file.size
-        });
-      }
-      if (mediaRows.length) {
-        const { error: mediaError } = await client.from("community_group_post_media").insert(mediaRows);
-        if (mediaError) throw mediaError;
-        if (scheduledAt) {
-          const { error: readyError } = await client.rpc("mark_community_group_post_ready", { p_post_id: postId });
-          if (readyError) throw readyError;
+        if (announcementInput?.checked) {
+          if (post.status !== "published") throw new Error("โพสต์นี้ยังไม่เผยแพร่ จึงยังเพิ่มในกล่องประกาศไม่ได้");
+          const { error: announcementError } = await client.from("apes_special_group_announcements").insert({
+            post_id: postId, group_id: groupId,
+            position_title: announcementInput.dataset.positionTitle || "ประกาศจากผู้นำ",
+            announced_by: user.id
+          });
+          if (announcementError) throw announcementError;
         }
+      } catch (error) {
+        console.error("Create APES group post persistence failed:", error);
+        if (uploadedPaths.length) {
+          const { error: cleanupError } = await client.storage.from("apes-group-media").remove(uploadedPaths);
+          if (cleanupError) console.error("Could not clean up failed group media:", cleanupError);
+        }
+        if (postId) {
+          const { error: cleanupPostError } = await client.from("community_group_posts").delete().eq("id", postId);
+          if (cleanupPostError) console.error("Could not clean up failed group post:", cleanupPostError);
+        }
+        notify(error?.message || "เผยแพร่โพสต์ไม่สำเร็จ");
+        return false;
       }
-      const hasVideo = attachments.some(item => item.kind === "video");
-      if (announcementInput?.checked) {
-        if (post.status !== "published") throw new Error("โพสต์นี้ยังไม่เผยแพร่ จึงยังเพิ่มในกล่องประกาศไม่ได้");
-        const { error: announcementError } = await client.from("apes_special_group_announcements").insert({
-          post_id: postId, group_id: groupId,
-          position_title: announcementInput.dataset.positionTitle || "ประกาศจากผู้นำ",
-          announced_by: user.id
-        });
-        if (announcementError) throw announcementError;
-      }
+
       notify(scheduledAt
-        ? "บันทึกโพสต์แล้ว จะเผยแพร่ตามเวลาที่ตั้งไว้" + (post.status === "pending" ? " หลังผู้ดูแลอนุมัติ" : "")
-        : post.status === "pending" ? "ส่งโพสต์เข้าคิวรอผู้ดูแลอนุมัติแล้ว"
+        ? "บันทึกโพสต์แล้ว จะเผยแพร่ตามเวลาที่ตั้งไว้" + (savedPost.status === "pending" ? " หลังผู้ดูแลอนุมัติ" : "")
+        : savedPost.status === "pending" ? "ส่งโพสต์เข้าคิวรอผู้ดูแลอนุมัติแล้ว"
         : hasVideo ? "เผยแพร่โพสต์พร้อมวิดีโอแล้ว"
         : attachments.length ? "เผยแพร่โพสต์พร้อมรูปภาพแล้ว" : "ส่งโพสต์เข้ากลุ่มแล้ว");
       attachments.forEach(item => { if (item.previewUrl) URL.revokeObjectURL(item.previewUrl); });
       const scheduleInput = detail.querySelector(".apes-schedule-input");
       if (scheduleInput) { scheduleInput.value = ""; setupScheduleInput(scheduleInput); }
       if (announcementInput) announcementInput.checked = false;
-      await loadGroup(groupId);
+
+      try {
+        await loadGroup(groupId);
+      } catch (refreshError) {
+        console.error("APES group post saved, but refreshing the group view failed:", refreshError);
+        notify("โพสต์บันทึกแล้ว แต่โหลดรายการใหม่ไม่สำเร็จ กรุณารีเฟรชหน้า โพสต์จะไม่ถูกลบ");
+      }
       return true;
-    } catch (error) {
-      console.error("Create APES group post failed:", error);
-      if (uploadedPaths.length) {
-        const { error: cleanupError } = await client.storage.from("apes-group-media").remove(uploadedPaths);
-        if (cleanupError) console.error("Could not clean up failed group media:", cleanupError);
-      }
-      if (postId) {
-        const { error: cleanupPostError } = await client.from("community_group_posts").delete().eq("id", postId);
-        if (cleanupPostError) console.error("Could not clean up failed group post:", cleanupPostError);
-      }
-      notify(error?.message || "เผยแพร่โพสต์ไม่สำเร็จ");
-      return false;
     } finally {
       button.disabled = false;
       button.textContent = "เผยแพร่โพสต์";
@@ -2671,8 +2722,8 @@
     if (error || !data) {
       const failure = error || new Error("ไม่สามารถยืนยันข้อมูลความคิดเห็นที่บันทึกได้");
       console.error("APES comment create failed:", failure);
-      notify("ส่งความคิดเห็นไม่สำเร็จ: " + failure.message);
       callbacks?.onError?.(pendingComment, content);
+      if (!(await refreshGroupAfterDeniedWrite(failure))) notify("ส่งความคิดเห็นไม่สำเร็จ: " + failure.message);
       button.disabled = false;
       return false;
     }
@@ -2715,7 +2766,9 @@
     if (response.error) {
       console.error("APES comment reaction failed:", response.error);
       onChange?.(currentReaction);
-      notify("บันทึกความรู้สึกคอมเมนต์ไม่สำเร็จ: " + response.error.message);
+      if (!(await refreshGroupAfterDeniedWrite(response.error))) {
+        notify("บันทึกความรู้สึกคอมเมนต์ไม่สำเร็จ: " + response.error.message);
+      }
       button.disabled = false;
       return false;
     }
@@ -2765,9 +2818,11 @@
     if (response.error) {
       console.error("APES reaction write failed:", response.error);
       onChange?.(currentReaction);
-      notify("บันทึกความรู้สึกไม่สำเร็จ: " + response.error.message);
+      if (!(await refreshGroupAfterDeniedWrite(response.error))) {
+        notify("บันทึกความรู้สึกไม่สำเร็จ: " + response.error.message);
+      }
       button.disabled = false;
-      return;
+      return false;
     }
     button.disabled = false;
   }
@@ -2848,7 +2903,10 @@
     }
     const { error } = await client.from("community_group_posts").delete().eq("id", postId);
     if (error) notify("ลบโพสต์ไม่สำเร็จ: " + error.message);
-    else notify("ลบโพสต์และไฟล์แนบแล้ว");
+    else {
+      notify("ลบโพสต์และไฟล์แนบแล้ว");
+      broadcastGroupPostDeleted(groupId);
+    }
     await loadGroup(groupId);
   }
 
