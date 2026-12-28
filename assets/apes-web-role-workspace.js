@@ -169,6 +169,9 @@ async function activate(user){
  if(!user?.id)return;
  const requestUserId=user.id;
  if(activatedUserId===requestUserId&&activationPromise)return activationPromise;
+ if(activatedUserId!==requestUserId){
+  roles=[];launch?.remove();launch=null;
+ }
  activatedUserId=requestUserId;
  activationPromise=(async()=>{
   const c=client();
@@ -181,8 +184,11 @@ async function activate(user){
   if(activatedUserId!==requestUserId)return;
   roles=[...new Set((data||[]).map(row=>row.role_key))];
   if(roles.length){styles();ensureButton();}
+  else{launch?.remove();launch=null;}
  })().catch(error=>{
-  if(activatedUserId===requestUserId){activatedUserId=null;activationPromise=null;}
+  if(activatedUserId===requestUserId){
+   activatedUserId=null;activationPromise=null;roles=[];launch?.remove();launch=null;
+  }
   throw error;
  });
  return activationPromise.catch(()=>{});
