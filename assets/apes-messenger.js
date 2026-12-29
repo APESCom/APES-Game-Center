@@ -881,6 +881,76 @@ const apesRingtone=(()=>{
  }
  return {start,stop,unlock,getStatus:()=>({audioContextState:context?.state||"not-created",playing:!!source,roundsPlayed,maxRounds:MAX_ROUNDS,lastError})};
 })();
+/* Outgoing-call ringback: standard 2s tone / 4s pause, local to the caller. */
+const apesRingback=(()=>{
+ let context=null;
+ let timer=null;
+ let active=false;
+ let activeOscillators=[];
+ let activeGain=null;
+ const stop=()=>{
+  active=false;
+  if(timer){clearTimeout(timer);timer=null;}
+  activeOscillators.forEach(oscillator=>{
+   try{oscillator.stop()}catch(error){}
+   try{oscillator.disconnect()}catch(error){}
+  });
+  activeOscillators=[];
+  if(activeGain){try{activeGain.disconnect()}catch(error){}activeGain=null;}
+ };
+ const unlock=()=>{
+  try{
+   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+   if(!AudioContextClass)return false;
+   if(!context)context=new AudioContextClass();
+   if(context.state==="suspended")context.resume().catch(error=>console.warn("APES ringback audio resume:",error));
+   return true;
+  }catch(error){
+   console.warn("APES ringback audio unlock:",error);
+   return false;
+  }
+ };
+ const start=()=>{
+  stop();
+  if(!unlock())return false;
+  active=true;
+  const playTone=()=>{
+   if(!active||!context)return;
+   try{
+    const now=context.currentTime;
+    const gain=context.createGain();
+    activeGain=gain;
+    gain.gain.setValueAtTime(0.0001,now);
+    gain.gain.linearRampToValueAtTime(0.13,now+0.08);
+    gain.gain.setValueAtTime(0.13,now+1.75);
+    gain.gain.linearRampToValueAtTime(0.0001,now+1.95);
+    gain.connect(context.destination);
+    [440,480].forEach(frequency=>{
+     const oscillator=context.createOscillator();
+     oscillator.type="sine";
+     oscillator.frequency.value=frequency;
+     activeOscillators.push(oscillator);
+     oscillator.connect(gain);
+     oscillator.start(now);
+     oscillator.stop(now+2);
+     oscillator.onended=()=>{
+      try{oscillator.disconnect()}catch(error){}
+      activeOscillators=activeOscillators.filter(item=>item!==oscillator);
+     };
+    });
+    setTimeout(()=>{try{gain.disconnect()}catch(error){}if(activeGain===gain)activeGain=null;},2200);
+   }catch(error){
+    console.warn("APES ringback playback:",error);
+    stop();
+    return;
+   }
+   timer=setTimeout(playTone,6000);
+  };
+  playTone();
+  return true;
+ };
+ return {unlock,start,stop};
+})();
 const showCallSystemNotification=async(payload,c)=>{
  if(!("Notification" in window)||Notification.permission!=="granted"||!("serviceWorker" in navigator))return false;
  try{
@@ -975,7 +1045,7 @@ const callBuildPeer=()=>{
 };
 const callFlushIce=async()=>{if(!callState.pc?.remoteDescription)return;for(const candidate of callState.pendingIce.splice(0)){try{await callState.pc.addIceCandidate(candidate)}catch(error){console.warn("ICE candidate:",error)}}};
 const callEnd=async(notify=true,finishEvent="end")=>{
- apesRingtone.stop();stopNativeRingtone();
+ apesRingtone.stop();apesRingback.stop();stopNativeRingtone();
  callChannelReady=false;
  if(callState.timer)clearTimeout(callState.timer);
  if(notify&&callState.callId)window.apesCallPush?.finish?.(callState.callId,finishEvent);
@@ -1008,6 +1078,8 @@ const callStart=async(kind)=>{
  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){toast("อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับการโทร");return}
  const other=c.members.find(m=>m.user_id!==state.user.id);if(!other){toast("ไม่พบสมาชิกปลายทาง");return}
  $("voiceCallButton").disabled=true;$("videoCallButton").disabled=true;
+ // Unlock Web Audio during the original tap gesture; playback begins only after invite is sent.
+ apesRingback.unlock();
  try{
   callState.callId=crypto.randomUUID();callState.role="caller";callState.kind=kind;callState.conversationId=c.id;callState.otherId=other.user_id;callState.accepted=false;
   callState.local=await callSetupMedia(kind);callAttachLocal(callState.local);
@@ -1015,7 +1087,7 @@ const callStart=async(kind)=>{
   if(callState.channel){await db.removeChannel(callState.channel);callState.channel=null;}
   callState.channel=await callJoin(c.id,async(event,p)=>{
    if(p.callId!==callState.callId||p.from===state.user.id)return;
-   if(event==="accept"&&callState.role==="caller"){callState.accepted=true;if(callState.timer)clearTimeout(callState.timer);await callCreateOffer()}
+   if(event==="accept"&&callState.role==="caller"){apesRingback.stop();callState.accepted=true;if(callState.timer)clearTimeout(callState.timer);await callCreateOffer()}
    if(event==="reject"||event==="end"){toast(event==="reject"?"อีกฝ่ายปฏิเสธสาย":"การโทรสิ้นสุดแล้ว");await callEnd(false)}
    if(event==="answer"&&callState.role==="caller"&&callState.pc){await callState.pc.setRemoteDescription(p.description);await callFlushIce();callStatus("กำลังเชื่อมต่อ...")}
    if(event==="ice"&&callState.pc&&p.candidate){const candidate=new RTCIceCandidate(p.candidate);if(callState.pc.remoteDescription)await callState.pc.addIceCandidate(candidate);else callState.pendingIce.push(candidate)}
@@ -1035,6 +1107,7 @@ const callStart=async(kind)=>{
    }
   }catch(pushError){console.warn("APES background call notification unavailable:",pushError);callStatus("กำลังเรียก — แจ้งเตือนเบื้องหลังขัดข้อง");}
   await callSend("invite",{kind,displayName:profile(state.user.id).display_name});
+  if(!callState.accepted)apesRingback.start();
   callState.timer=setTimeout(()=>{if(callState.role==="caller"&&!callState.accepted){toast("ไม่มีผู้รับสาย");callEnd(true,"expire")}},90000);
  }catch(error){await callEnd(false);showError(error,"เริ่มโทรไม่สำเร็จ ตรวจสอบสิทธิ์ไมโครโฟน/กล้อง")}
 };
@@ -1050,7 +1123,7 @@ const callAccept=async()=>{
  }catch(error){showError(error,"ไม่สามารถเปิดไมโครโฟนหรือกล้องได้");await callEnd(true)}
  finally{$("apesCallAccept").disabled=false}
 };
-const callDecline=async()=>{apesRingtone.stop();stopNativeRingtone();try{await callSend("reject")}catch(error){}await window.apesCallPush?.finish?.(callState.callId,"reject");await callEnd(false)};
+const callDecline=async()=>{apesRingtone.stop();apesRingback.stop();stopNativeRingtone();try{await callSend("reject")}catch(error){}await window.apesCallPush?.finish?.(callState.callId,"reject");await callEnd(false)};
 $("voiceCallButton").addEventListener("click",()=>callStart("audio"));
 $("videoCallButton").addEventListener("click",()=>callStart("video"));
 $("apesCallSound").addEventListener("click",async()=>{
