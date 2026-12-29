@@ -886,9 +886,17 @@ const apesRingback=(()=>{
  let context=null;
  let timer=null;
  let active=false;
+ let activeOscillators=[];
+ let activeGain=null;
  const stop=()=>{
   active=false;
   if(timer){clearTimeout(timer);timer=null;}
+  activeOscillators.forEach(oscillator=>{
+   try{oscillator.stop()}catch(error){}
+   try{oscillator.disconnect()}catch(error){}
+  });
+  activeOscillators=[];
+  if(activeGain){try{activeGain.disconnect()}catch(error){}activeGain=null;}
  };
  const unlock=()=>{
   try{
@@ -911,6 +919,7 @@ const apesRingback=(()=>{
    try{
     const now=context.currentTime;
     const gain=context.createGain();
+    activeGain=gain;
     gain.gain.setValueAtTime(0.0001,now);
     gain.gain.linearRampToValueAtTime(0.13,now+0.08);
     gain.gain.setValueAtTime(0.13,now+1.75);
@@ -920,12 +929,16 @@ const apesRingback=(()=>{
      const oscillator=context.createOscillator();
      oscillator.type="sine";
      oscillator.frequency.value=frequency;
+     activeOscillators.push(oscillator);
      oscillator.connect(gain);
      oscillator.start(now);
      oscillator.stop(now+2);
-     oscillator.onended=()=>{try{oscillator.disconnect()}catch(error){}};
+     oscillator.onended=()=>{
+      try{oscillator.disconnect()}catch(error){}
+      activeOscillators=activeOscillators.filter(item=>item!==oscillator);
+     };
     });
-    setTimeout(()=>{try{gain.disconnect()}catch(error){}},2200);
+    setTimeout(()=>{try{gain.disconnect()}catch(error){}if(activeGain===gain)activeGain=null;},2200);
    }catch(error){
     console.warn("APES ringback playback:",error);
     stop();
