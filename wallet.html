@@ -1052,8 +1052,9 @@ footer{margin-top:28px}
                     <label for="worldChatCoinType">เหรียญที่ต้องการ</label>
                     <select id="worldChatCoinType">
                       <option value="silver">เหรียญเงิน (จากการเล่นเกม)</option>
+                      <option value="gold">เหรียญทอง (จากยอด Gold ที่เติมหรือได้รับ)</option>
                     </select>
-                    <small>ตอนนี้เปิดรับความช่วยเหลือเป็นเหรียญเงินก่อน ส่วนเหรียญทองพักการโอนระหว่างสมาชิกไว้ชั่วคราว</small>
+                    <small>เลือกได้ทั้ง Silver และ Gold • จำกัด Silver 100,000 และ Gold 1,000 เหรียญต่อประกาศ</small>
                     <label for="worldChatCoinAmount">จำนวนที่ต้องการ</label>
                     <input id="worldChatCoinAmount" type="number" min="1" max="100000" step="1" value="10">
                   </div>
@@ -1072,11 +1073,12 @@ footer{margin-top:28px}
                   <input id="transferRecipient" type="text" maxlength="21" placeholder="@username" required>
                   <label for="transferCoinType">เลือกเหรียญ</label>
                   <select id="transferCoinType">
-                    <option value="silver">เหรียญเงิน</option>
+                    <option value="silver">เหรียญเงิน Silver</option>
+                    <option value="gold">เหรียญทอง Gold</option>
                   </select>
-                  <small>โอนเหรียญเงินได้ทันที ไม่มีค่าธรรมเนียม • เหรียญทองยังไม่เปิดให้โอนระหว่างสมาชิก</small>
+                  <small>โอนได้ทั้ง Silver และ Gold โดยไม่มีค่าธรรมเนียม • Silver สูงสุด 100,000 และ Gold สูงสุด 1,000 เหรียญต่อรายการ</small>
                   <label for="transferAmount">จำนวนเหรียญ</label>
-                  <input id="transferAmount" type="number" min="1" step="1" required>
+                  <input id="transferAmount" type="number" min="1" max="100000" step="1" required>
                   <label for="transferNote">หมายเหตุ (ไม่บังคับ)</label>
                   <input id="transferNote" type="text" maxlength="160" placeholder="ส่งกำลังใจให้กัน">
                   <button id="transferSubmitButton" type="submit">ยืนยันส่งเหรียญ</button>
@@ -1657,7 +1659,7 @@ async function sendCoins(payload, button = null) {
         amount_exceeds_request: "จำนวนเหรียญเกินกว่ายอดที่ยังขอรับ",
         invalid_recipient_username: "รูปแบบ @username ไม่ถูกต้อง",
         invalid_transfer_request: "ข้อมูลการโอนไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง",
-        coin_transfer_not_available: "ขณะนี้เปิดให้โอนเฉพาะเหรียญเงินเท่านั้น"
+        idempotency_key_conflict: "รายการส่งซ้ำมีข้อมูลไม่ตรงกัน กรุณาเริ่มรายการใหม่"
       };
       throw new Error(messages[code] || "โอนเหรียญไม่สำเร็จ กรุณาลองใหม่");
     }
@@ -1668,7 +1670,7 @@ async function sendCoins(payload, button = null) {
     }
     const reused = Boolean(data.result?.reused);
     coinTransferStatus.textContent = reused
-      ? "รายการโอนนี้สำเร็จไปก่อนหน้านี้แล้ว จำนวน " + formatCoins(data.result?.amount) + " เหรียญเงิน ระบบไม่หักซ้ำ"
+      ? "รายการโอนนี้สำเร็จไปก่อนหน้านี้แล้ว จำนวน " + formatCoins(data.result?.amount) + " " + currency + " ระบบไม่หักซ้ำ"
       : "โอนเหรียญสำเร็จ";
     worldChatPostStatus.textContent = "ประกาศการโอนลง World Chat แล้ว";
     try {
@@ -1676,7 +1678,7 @@ async function sendCoins(payload, button = null) {
     } catch (_) {
       coinTransferStatus.textContent = "โอนสำเร็จแล้ว แต่รีเฟรชยอดหรือ World Chat ไม่สำเร็จ กรุณากดรีเฟรช";
     }
-    return { ok: true, reused, amount: data.result?.amount };
+    return { ok: true, reused, amount: data.result?.amount, coin_bucket: data.result?.coin_bucket };
   } catch (error) {
     if (payload.request_post_id) worldChatStatus.textContent = error.message;
     else coinTransferStatus.textContent = error.message;
@@ -1835,7 +1837,7 @@ async function loadCoinCenter(requestId=memberRequestId) {
   const wallet=data.wallet;
   if (!wallet) {walletBalance.textContent="—";walletNote.textContent="ยังไม่พบกระเป๋าเหรียญ ติดต่อผู้ดูแลระบบ";return;}
   walletBalance.textContent=formatCoins(wallet.earned_balance)+" เงิน  |  "+formatCoins(wallet.paid_balance)+" ทอง";
-  walletNote.textContent="100 เหรียญเงิน = 1 เหรียญทอง • Gold ใช้ซื้อสินค้า APES หรือขอขายคืนให้แอดมินผ่าน LINE";
+  walletNote.textContent="100 เหรียญเงิน = 1 เหรียญทอง • Gold ใช้ซื้อสินค้า APES และโอนให้สมาชิกได้";
   coinEarnedBalance.textContent=formatCoins(wallet.earned_balance);
   coinPaidBalance.textContent=formatCoins(wallet.paid_balance);
   coinPromoBalance.textContent=formatCoins(wallet.promo_balance);
@@ -2167,6 +2169,19 @@ memberUsernameForm.addEventListener("submit", async event => {
   }
 });
 
+function updatePeerTransferAmountLimit(input, coinType) {
+  const maximum = coinType === "gold" ? 1000 : 100000;
+  input.max = String(maximum);
+  if (Number(input.value) > maximum) input.value = String(maximum);
+}
+const transferCoinTypeInput = document.getElementById("transferCoinType");
+const transferAmountInput = document.getElementById("transferAmount");
+transferCoinTypeInput.addEventListener("change", () => {
+  updatePeerTransferAmountLimit(transferAmountInput, transferCoinTypeInput.value);
+});
+worldChatCoinType.addEventListener("change", () => {
+  updatePeerTransferAmountLimit(worldChatCoinAmount, worldChatCoinType.value);
+});
 worldChatType.addEventListener("change", () => {
   const isRequest = worldChatType.value === "help_request";
   worldChatRequestFields.hidden = !isRequest;
@@ -2236,9 +2251,10 @@ coinTransferForm.addEventListener("submit", async event => {
   if (transfer?.ok) {
     document.getElementById("transferAmount").value = "";
     document.getElementById("transferNote").value = "";
+    const currency = coinType === "gold" ? "เหรียญทอง" : "เหรียญเงิน";
     coinTransferStatus.textContent = transfer.reused
-      ? "รายการโอนนี้สำเร็จไปก่อนหน้านี้แล้ว จำนวน " + formatCoins(transfer.amount) + " เหรียญเงิน ระบบไม่หักซ้ำ"
-      : "ส่งเหรียญสำเร็จ และประกาศใน World Chat แล้ว";
+      ? "รายการโอนนี้สำเร็จไปก่อนหน้านี้แล้ว จำนวน " + formatCoins(transfer.amount) + " " + currency + " ระบบไม่หักซ้ำ"
+      : "ส่ง " + currency + " สำเร็จ และประกาศใน World Chat แล้ว";
   }
 });
 refreshWorldChatButton.addEventListener("click", () => loadWorldChat(memberRequestId));
