@@ -1613,8 +1613,11 @@ async function sendCoins(payload, button = null) {
       }
       return;
     }
+    const transferScope = payload.request_post_id
+      ? "request:" + payload.request_post_id
+      : "direct:" + String(payload.recipient_username || "").trim().replace(/^@/, "").toLowerCase();
     const transferStorageKey = "apes-coin-transfer:" + currentMemberUserId + ":" +
-      (payload.request_post_id || "direct");
+      transferScope + ":" + payload.coin_type + ":" + String(payload.amount);
     let idempotencyKey = "";
     try { idempotencyKey = sessionStorage.getItem(transferStorageKey) || ""; } catch (_) {}
     if (!idempotencyKey) idempotencyKey = button?.dataset?.coinTransferKey || "";
