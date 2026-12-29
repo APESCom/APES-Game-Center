@@ -68,7 +68,7 @@ This is a conservative launch setting, not a permanent exchange valuation. Revie
 - `apes-coins` returns `503 payment_provider_not_configured` for order creation.
 - The owner dashboard cannot activate coin packages. Payment sales remain disabled until a provider is onboarded and a signed webhook adapter is implemented and verified.
 - Actual shop discounts and item rewards must be based on APES-approved products, services, prices, and redemption conditions. Do not populate placeholder discounts as if they were real offers.
-- Peer-to-peer transfer is implemented for earned Silver only. Authenticated `send_coins` calls the server-side `transfer_member_coins` transaction; sender identity comes from the verified JWT, wallet rows are locked, both ledger entries are written atomically, and idempotency/rate/amount limits are enforced. Gold, promo, and legacy-bucket transfers remain disabled. Silver staking/wagering remains disabled pending Thai legal review.
+- Peer-to-peer transfer is enabled for earned Silver (`earned_balance`) and paid Gold (`paid_balance`) only. Authenticated `send_coins` calls the server-side `transfer_member_coins` transaction; sender identity comes from the verified JWT, wallet rows are locked, both ledger entries are written atomically, and idempotency/rate/amount limits are enforced. Per-transfer limits are 100,000 Silver or 1,000 Gold, with 10 transfers per sender per minute. Promo and legacy buckets remain non-transferable. Gold transfer is internal APES credit movement, not a cash-withdrawal feature; because Gold can be pre-funded and used as store value, assess BOT Payment Systems Act / e-money applicability before broad commercial rollout. Silver staking/wagering remains disabled pending legal review.
 
 ## Security model
 
