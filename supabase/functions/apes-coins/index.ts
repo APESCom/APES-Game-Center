@@ -216,11 +216,13 @@ Deno.serve(async (req: Request) => {
       };
       if (messageType === "help_request") {
         const amount = body.coin_amount;
-        if (body.coin_type !== "silver" || !Number.isSafeInteger(amount) ||
-            amount < 1 || amount > 100000) {
+        const coinType = body.coin_type;
+        const maximum = coinType === "gold" ? 1000 : 100000;
+        if (!["silver", "gold"].includes(coinType) ||
+            !Number.isSafeInteger(amount) || amount < 1 || amount > maximum) {
           return jsonResponse({ error: "invalid_help_request" }, 400);
         }
-        message.coin_bucket = "earned";
+        message.coin_bucket = coinType === "gold" ? "paid" : "earned";
         message.coin_amount = amount;
         message.request_status = "open";
       }
@@ -247,11 +249,14 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "send_coins") {
-      if (body.coin_type !== "silver") {
-        return jsonResponse({ error: "coin_transfer_not_available" }, 422);
+      const coinType = body.coin_type;
+      if (!["silver", "gold"].includes(coinType)) {
+        return jsonResponse({ error: "invalid_transfer_request" }, 400);
       }
+      const coinBucket = coinType === "gold" ? "paid" : "earned";
+      const maximum = coinType === "gold" ? 1000 : 100000;
       const amount = body.amount;
-      if (!Number.isSafeInteger(amount) || amount < 1 || amount > 100000) {
+      if (!Number.isSafeInteger(amount) || amount < 1 || amount > maximum) {
         return jsonResponse({ error: "invalid_transfer_request" }, 400);
       }
       const requestMessageId = body.request_post_id == null ? null : body.request_post_id;
@@ -280,7 +285,7 @@ Deno.serve(async (req: Request) => {
       const { data, error } = await admin.rpc("transfer_member_coins", {
         p_sender_user_id: user.id,
         p_recipient_username: recipientUsername,
-        p_coin_bucket: "earned",
+        p_coin_bucket: coinBucket,
         p_amount: amount,
         p_note: note,
         p_idempotency_key: idempotencyKey,
@@ -289,10 +294,10 @@ Deno.serve(async (req: Request) => {
       if (error) {
         const message = String(error.message || "");
         const known = [
-          "insufficient_silver", "recipient_not_found", "self_transfer_not_allowed",
-          "transfer_rate_limited", "request_not_open", "request_bucket_mismatch",
-          "amount_exceeds_request", "invalid_recipient_username",
-          "invalid_transfer_request", "coin_transfer_not_available", "wallet_not_found",
+          "insufficient_silver", "insufficient_gold", "recipient_not_found",
+          "self_transfer_not_allowed", "transfer_rate_limited", "request_not_open",
+          "request_bucket_mismatch", "amount_exceeds_request", "invalid_recipient_username",
+          "invalid_transfer_request", "idempotency_key_conflict", "wallet_not_found",
         ];
         const code = known.find((item) => message.includes(item));
         if (code) return jsonResponse({ error: code }, 422);
