@@ -1,6 +1,6 @@
 # APES Coins — implementation status
 
-Last updated: 2026-12-07
+Last updated: 2026-12-29
 
 ## Product model
 
@@ -68,7 +68,7 @@ This is a conservative launch setting, not a permanent exchange valuation. Revie
 - `apes-coins` returns `503 payment_provider_not_configured` for order creation.
 - The owner dashboard cannot activate coin packages. Payment sales remain disabled until a provider is onboarded and a signed webhook adapter is implemented and verified.
 - Actual shop discounts and item rewards must be based on APES-approved products, services, prices, and redemption conditions. Do not populate placeholder discounts as if they were real offers.
-- No user-to-user coin transfer or stake/wager feature is implemented. Keep it disabled pending Thai legal review.
+- Peer-to-peer transfer is implemented for earned Silver only. Authenticated `send_coins` calls the server-side `transfer_member_coins` transaction; sender identity comes from the verified JWT, wallet rows are locked, both ledger entries are written atomically, and idempotency/rate/amount limits are enforced. Gold, promo, and legacy-bucket transfers remain disabled. Silver staking/wagering remains disabled pending Thai legal review.
 
 ## Security model
 
