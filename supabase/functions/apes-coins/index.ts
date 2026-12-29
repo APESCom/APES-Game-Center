@@ -66,6 +66,29 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: "invalid_request" }, 400);
     }
 
+    if (body.action === "set_username") {
+      const username = typeof body.username === "string"
+        ? body.username.trim().replace(/^@/, "").toLowerCase()
+        : "";
+      if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+        return jsonResponse({ error: "invalid_username" }, 400);
+      }
+
+      const { data, error } = await admin.from("profiles")
+        .update({ username })
+        .eq("id", user.id)
+        .select("id,username,display_name")
+        .maybeSingle();
+
+      if (error?.code === "23505") {
+        return jsonResponse({ error: "username_taken" }, 409);
+      }
+      if (error) throw error;
+      if (!data) return jsonResponse({ error: "profile_not_found" }, 404);
+
+      return jsonResponse({ ok: true, profile: data });
+    }
+
     if (body.action === "wallet") {
       const [walletResult, ledgerResult, orderResult, redemptionResult, rewardResult, packageResult] =
         await Promise.all([
