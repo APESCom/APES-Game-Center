@@ -909,14 +909,15 @@ const showCallSystemNotification=async(payload,c)=>{
 };
 // Outgoing-call ringback is generated locally; it is separate from the callee's ringtone.
 const apesRingback=(()=>{
- let context=null,oscillators=[],gain=null,timer=null,active=false;
+ let context=null,oscillators=[],gain=null,timer=null,offTimer=null,active=false;
  const setLevel=value=>{if(!gain||!context)return;gain.gain.setTargetAtTime(value,context.currentTime,0.025)};
  function stop(){
   active=false;
   if(timer){clearInterval(timer);timer=null}
+  if(offTimer){clearTimeout(offTimer);offTimer=null}
   setLevel(0);
   oscillators.forEach(osc=>{try{osc.stop()}catch(error){}try{osc.disconnect()}catch(error){}});
-  oscillators=[];gain=null;
+  oscillators=[];try{gain?.disconnect()}catch(error){}gain=null;
  }
  function start(){
   stop();
@@ -932,7 +933,8 @@ const apesRingback=(()=>{
    // Resume is invoked synchronously from the call button gesture, before any await.
    const resume=context.state==="running"?Promise.resolve():context.resume();
    active=true;setLevel(0.16);
-   timer=setInterval(()=>{if(!active)return;setLevel(gain?.gain.value>0.01?0:0.16)},4000);
+   offTimer=setTimeout(()=>{offTimer=null;setLevel(0)},2000);
+   timer=setInterval(()=>{if(!active)return;setLevel(0.16);offTimer=setTimeout(()=>{offTimer=null;if(active)setLevel(0)},2000)},6000);
    resume.catch(error=>console.warn("APES ringback audio resume:",error));
    return true;
   }catch(error){console.warn("APES ringback start:",error);stop();return false}
