@@ -1613,7 +1613,15 @@ async function sendCoins(payload, button = null) {
       }
       return;
     }
-    const idempotencyKey = button?.dataset?.coinTransferKey || crypto.randomUUID();
+    const transferStorageKey = "apes-coin-transfer:" + currentMemberUserId + ":" +
+      (payload.request_post_id || "direct");
+    let idempotencyKey = "";
+    try { idempotencyKey = sessionStorage.getItem(transferStorageKey) || ""; } catch (_) {}
+    if (!idempotencyKey) idempotencyKey = button?.dataset?.coinTransferKey || "";
+    if (!idempotencyKey) {
+      idempotencyKey = crypto.randomUUID();
+      try { sessionStorage.setItem(transferStorageKey, idempotencyKey); } catch (_) {}
+    }
     if (button?.dataset) button.dataset.coinTransferKey = idempotencyKey;
     const { data, error } = await apesSupabase.functions.invoke("apes-coins", {
       body: {
@@ -1645,6 +1653,7 @@ async function sendCoins(payload, button = null) {
       };
       throw new Error(messages[code] || "โอนเหรียญไม่สำเร็จ กรุณาลองใหม่");
     }
+    try { sessionStorage.removeItem(transferStorageKey); } catch (_) {}
     if (button?.dataset) delete button.dataset.coinTransferKey;
     const reused = Boolean(data.result?.reused);
     coinTransferStatus.textContent = reused
