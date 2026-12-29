@@ -879,7 +879,66 @@ const apesRingtone=(()=>{
    gain=null;
   }
  }
- return {start,stop,unlock,getStatus:()=>({audioContextState:context?.state||"not-created",playing:!!source,roundsPlayed,maxRounds:MAX_ROUNDS,lastError})};
+ let ringbackOscillators=[];
+ let ringbackGain=null;
+ let ringbackTimer=null;
+ let ringbackOffTimer=null;
+ function stopRingback(){
+  if(ringbackTimer){clearInterval(ringbackTimer);ringbackTimer=null;}
+  if(ringbackOffTimer){clearTimeout(ringbackOffTimer);ringbackOffTimer=null;}
+  ringbackOscillators.forEach(oscillator=>{
+   try{oscillator.stop()}catch(error){}
+   try{oscillator.disconnect()}catch(error){}
+  });
+  ringbackOscillators=[];
+  try{ringbackGain?.disconnect()}catch(error){}
+  ringbackGain=null;
+ }
+ function startRingback(){
+  stopRingback();
+  try{
+   const audioContext=ensureContext();
+   // Reuse the same AudioContext that APES unlocks on pointer/touch/keyboard
+   // gestures. This avoids a second, independently locked context in WebView.
+   const resumePromise=audioContext.state==="running"?Promise.resolve():audioContext.resume();
+   ringbackGain=audioContext.createGain();
+   ringbackGain.gain.value=0;
+   ringbackGain.connect(audioContext.destination);
+   [440,480].forEach(frequency=>{
+    const oscillator=audioContext.createOscillator();
+    oscillator.type="sine";
+    oscillator.frequency.value=frequency;
+    oscillator.connect(ringbackGain);
+    oscillator.start();
+    ringbackOscillators.push(oscillator);
+   });
+   const setLevel=value=>{
+    if(!ringbackGain||audioContext.state==="closed")return;
+    ringbackGain.gain.cancelScheduledValues(audioContext.currentTime);
+    ringbackGain.gain.setTargetAtTime(value,audioContext.currentTime,0.035);
+   };
+   setLevel(0.22);
+   ringbackOffTimer=setTimeout(()=>{
+    ringbackOffTimer=null;
+    setLevel(0);
+   },2000);
+   ringbackTimer=setInterval(()=>{
+    setLevel(0.22);
+    ringbackOffTimer=setTimeout(()=>{
+     ringbackOffTimer=null;
+     setLevel(0);
+    },2000);
+   },6000);
+   resumePromise.catch(error=>console.warn("APES ringback AudioContext resume:",error));
+   console.info("APES outgoing ringback started; AudioContext:",audioContext.state);
+   return true;
+  }catch(error){
+   console.warn("APES outgoing ringback failed:",error);
+   stopRingback();
+   return false;
+  }
+ }
+ return {start,stop,unlock,startRingback,stopRingback,getStatus:()=>({audioContextState:context?.state||"not-created",playing:!!source,ringbackPlaying:ringbackOscillators.length>0,roundsPlayed,maxRounds:MAX_ROUNDS,lastError})};
 })();
 const showCallSystemNotification=async(payload,c)=>{
  if(!("Notification" in window)||Notification.permission!=="granted"||!("serviceWorker" in navigator))return false;
@@ -907,40 +966,6 @@ const showCallSystemNotification=async(payload,c)=>{
   return false;
  }
 };
-// Outgoing-call ringback is generated locally; it is separate from the callee's ringtone.
-const apesRingback=(()=>{
- let context=null,oscillators=[],gain=null,timer=null,offTimer=null,active=false;
- const setLevel=value=>{if(!gain||!context)return;gain.gain.setTargetAtTime(value,context.currentTime,0.025)};
- function stop(){
-  active=false;
-  if(timer){clearInterval(timer);timer=null}
-  if(offTimer){clearTimeout(offTimer);offTimer=null}
-  setLevel(0);
-  oscillators.forEach(osc=>{try{osc.stop()}catch(error){}try{osc.disconnect()}catch(error){}});
-  oscillators=[];try{gain?.disconnect()}catch(error){}gain=null;
- }
- function start(){
-  stop();
-  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-  if(!AudioContextClass){console.warn("APES ringback: Web Audio unavailable");return false}
-  try{
-   context=context||new AudioContextClass();
-   gain=context.createGain();gain.gain.value=0;gain.connect(context.destination);
-   [440,480].forEach(frequency=>{
-    const oscillator=context.createOscillator();oscillator.type="sine";oscillator.frequency.value=frequency;
-    oscillator.connect(gain);oscillator.start();oscillators.push(oscillator);
-   });
-   // Resume is invoked synchronously from the call button gesture, before any await.
-   const resume=context.state==="running"?Promise.resolve():context.resume();
-   active=true;setLevel(0.16);
-   offTimer=setTimeout(()=>{offTimer=null;setLevel(0)},2000);
-   timer=setInterval(()=>{if(!active)return;setLevel(0.16);offTimer=setTimeout(()=>{offTimer=null;if(active)setLevel(0)},2000)},6000);
-   resume.catch(error=>console.warn("APES ringback audio resume:",error));
-   return true;
-  }catch(error){console.warn("APES ringback start:",error);stop();return false}
- }
- return {start,stop};
-})();
 const callState={channel:null,pc:null,local:null,remote:null,callId:null,role:null,kind:null,conversationId:null,otherId:null,pendingIce:[],muted:false,cameraOff:false,accepted:false,timer:null};
 const callSetPeerAvatar=person=>{
  const node=$("apesCallAvatar");
@@ -1009,7 +1034,7 @@ const callBuildPeer=()=>{
 };
 const callFlushIce=async()=>{if(!callState.pc?.remoteDescription)return;for(const candidate of callState.pendingIce.splice(0)){try{await callState.pc.addIceCandidate(candidate)}catch(error){console.warn("ICE candidate:",error)}}};
 const callEnd=async(notify=true,finishEvent="end")=>{
- apesRingtone.stop();apesRingback.stop();stopNativeRingtone();
+ apesRingtone.stop();apesRingtone.stopRingback();stopNativeRingtone();
  callChannelReady=false;
  if(callState.timer)clearTimeout(callState.timer);
  if(notify&&callState.callId)window.apesCallPush?.finish?.(callState.callId,finishEvent);
@@ -1043,7 +1068,7 @@ const callStart=async(kind)=>{
  const other=c.members.find(m=>m.user_id!==state.user.id);if(!other){toast("ไม่พบสมาชิกปลายทาง");return}
  $("voiceCallButton").disabled=true;$("videoCallButton").disabled=true;
  // Start the audible ringback immediately from the user tap, before async media setup.
- apesRingback.start();
+ apesRingtone.startRingback();
  try{
   callState.callId=crypto.randomUUID();callState.role="caller";callState.kind=kind;callState.conversationId=c.id;callState.otherId=other.user_id;callState.accepted=false;
   callState.local=await callSetupMedia(kind);callAttachLocal(callState.local);
@@ -1051,7 +1076,7 @@ const callStart=async(kind)=>{
   if(callState.channel){await db.removeChannel(callState.channel);callState.channel=null;}
   callState.channel=await callJoin(c.id,async(event,p)=>{
    if(p.callId!==callState.callId||p.from===state.user.id)return;
-   if(event==="accept"&&callState.role==="caller"){callState.accepted=true;apesRingback.stop();if(callState.timer)clearTimeout(callState.timer);await callCreateOffer()}
+   if(event==="accept"&&callState.role==="caller"){callState.accepted=true;apesRingtone.stopRingback();if(callState.timer)clearTimeout(callState.timer);await callCreateOffer()}
    if(event==="reject"||event==="end"){toast(event==="reject"?"อีกฝ่ายปฏิเสธสาย":"การโทรสิ้นสุดแล้ว");await callEnd(false)}
    if(event==="answer"&&callState.role==="caller"&&callState.pc){await callState.pc.setRemoteDescription(p.description);await callFlushIce();callStatus("กำลังเชื่อมต่อ...")}
    if(event==="ice"&&callState.pc&&p.candidate){const candidate=new RTCIceCandidate(p.candidate);if(callState.pc.remoteDescription)await callState.pc.addIceCandidate(candidate);else callState.pendingIce.push(candidate)}
