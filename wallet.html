@@ -1601,7 +1601,7 @@ async function closeHelpRequest(messageId,button) {
 }
 
 async function sendCoins(payload, button = null) {
-  if (!apesSupabase || !currentMemberUserId) return;
+  if (!apesSupabase || !currentMemberUserId) return false;
   if (button) { button.disabled = true; button.textContent = "กำลังโอน..."; }
   try {
     const currency = payload.coin_type === "gold" ? "เหรียญทอง" : "เหรียญเงิน";
@@ -1613,11 +1613,13 @@ async function sendCoins(payload, button = null) {
       }
       return;
     }
+    const idempotencyKey = button?.dataset?.coinTransferKey || crypto.randomUUID();
+    if (button?.dataset) button.dataset.coinTransferKey = idempotencyKey;
     const { data, error } = await apesSupabase.functions.invoke("apes-coins", {
       body: {
         action: "send_coins",
         ...payload,
-        idempotency_key: crypto.randomUUID()
+        idempotency_key: idempotencyKey
       }
     });
     if (error || !data?.ok) {
@@ -1643,10 +1645,18 @@ async function sendCoins(payload, button = null) {
       };
       throw new Error(messages[code] || "โอนเหรียญไม่สำเร็จ กรุณาลองใหม่");
     }
-    coinTransferStatus.textContent = "โอนเหรียญสำเร็จ";
+    if (button?.dataset) delete button.dataset.coinTransferKey;
+    const reused = Boolean(data.result?.reused);
+    coinTransferStatus.textContent = reused
+      ? "รายการโอนนี้สำเร็จไปก่อนหน้านี้แล้ว จำนวน " + formatCoins(data.result?.amount) + " เหรียญเงิน ระบบไม่หักซ้ำ"
+      : "โอนเหรียญสำเร็จ";
     worldChatPostStatus.textContent = "ประกาศการโอนลง World Chat แล้ว";
-    await Promise.all([loadCoinCenter(memberRequestId),loadWorldChat(memberRequestId)]);
-    return true;
+    try {
+      await Promise.all([loadCoinCenter(memberRequestId),loadWorldChat(memberRequestId)]);
+    } catch (_) {
+      coinTransferStatus.textContent = "โอนสำเร็จแล้ว แต่รีเฟรชยอดหรือ World Chat ไม่สำเร็จ กรุณากดรีเฟรช";
+    }
+    return { ok: true, reused, amount: data.result?.amount };
   } catch (error) {
     if (payload.request_post_id) worldChatStatus.textContent = error.message;
     else coinTransferStatus.textContent = error.message;
@@ -2197,16 +2207,18 @@ coinTransferForm.addEventListener("submit", async event => {
     coinTransferStatus.textContent = "กรุณาตรวจสอบ @username และจำนวนเหรียญ";
     return;
   }
-  const ok = await sendCoins({
+  const transfer = await sendCoins({
     recipient_username: username,
     coin_type: coinType,
     amount,
     note: document.getElementById("transferNote").value.trim()
   }, transferSubmitButton);
-  if (ok) {
+  if (transfer?.ok) {
     document.getElementById("transferAmount").value = "";
     document.getElementById("transferNote").value = "";
-    coinTransferStatus.textContent = "ส่งเหรียญสำเร็จ และประกาศใน World Chat แล้ว";
+    coinTransferStatus.textContent = transfer.reused
+      ? "รายการโอนนี้สำเร็จไปก่อนหน้านี้แล้ว จำนวน " + formatCoins(transfer.amount) + " เหรียญเงิน ระบบไม่หักซ้ำ"
+      : "ส่งเหรียญสำเร็จ และประกาศใน World Chat แล้ว";
   }
 });
 refreshWorldChatButton.addEventListener("click", () => loadWorldChat(memberRequestId));
