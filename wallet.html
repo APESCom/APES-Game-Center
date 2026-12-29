@@ -1607,7 +1607,10 @@ async function sendCoins(payload, button = null) {
     const currency = payload.coin_type === "gold" ? "เหรียญทอง" : "เหรียญเงิน";
     const destination = payload.request_post_id ? "เพื่อช่วยเหลือสมาชิก" : "ให้ @" + payload.recipient_username;
     if (!window.confirm("ยืนยันส่ง " + formatCoins(payload.amount) + " " + currency + " " + destination + " หรือไม่?\nการโอนสำเร็จแล้วจะย้อนกลับอัตโนมัติไม่ได้")) {
-      if (button) { button.disabled = false; button.textContent = "ช่วยเหลือ"; }
+      if (button) {
+        button.disabled = false;
+        button.textContent = payload.request_post_id ? "ช่วยเหลือ" : "ยืนยันส่งเหรียญ";
+      }
       return;
     }
     const { data, error } = await apesSupabase.functions.invoke("apes-coins", {
@@ -1634,7 +1637,9 @@ async function sendCoins(payload, button = null) {
         request_not_open: "คำขอรับความช่วยเหลือนี้ปิดแล้ว",
         request_bucket_mismatch: "ชนิดเหรียญไม่ตรงกับคำขอ",
         amount_exceeds_request: "จำนวนเหรียญเกินกว่ายอดที่ยังขอรับ",
-        invalid_recipient_username: "รูปแบบ @username ไม่ถูกต้อง"
+        invalid_recipient_username: "รูปแบบ @username ไม่ถูกต้อง",
+        invalid_transfer_request: "ข้อมูลการโอนไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง",
+        coin_transfer_not_available: "ขณะนี้เปิดให้โอนเฉพาะเหรียญเงินเท่านั้น"
       };
       throw new Error(messages[code] || "โอนเหรียญไม่สำเร็จ กรุณาลองใหม่");
     }

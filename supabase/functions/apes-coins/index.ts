@@ -141,6 +141,143 @@ Deno.serve(async (req: Request) => {
     }
 
 
+
+    if (body.action === "world_chat") {
+      const { data: rows, error: chatError } = await admin
+        .from("world_chat_messages")
+        .select("id,user_id,recipient_user_id,content,message_type,coin_bucket,coin_amount,amount_received,request_status,created_at")
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (chatError) throw chatError;
+
+      const messagesNewestFirst = rows || [];
+      const senderIds = [...new Set(messagesNewestFirst.map((row) => row.user_id))];
+      let profiles: Array<{ id: string; display_name: string | null; username: string | null }> = [];
+      if (senderIds.length) {
+        const profileResult = await admin.from("profiles")
+          .select("id,display_name,username").in("id", senderIds);
+        if (profileResult.error) throw profileResult.error;
+        profiles = profileResult.data || [];
+      }
+      const profileMap = new Map(profiles.map((profile) => [profile.id, profile]));
+      const messages = messagesNewestFirst.reverse().map((row) => {
+        const profile = profileMap.get(row.user_id);
+        return {
+          ...row,
+          sender_name: profile?.display_name || profile?.username || "สมาชิก APES",
+          sender_username: profile?.username || "",
+        };
+      });
+      return jsonResponse({ ok: true, messages });
+    }
+
+    if (body.action === "post_chat") {
+      const messageType = body.message_type;
+      const content = typeof body.content === "string" ? body.content.trim() : "";
+      if (!["message", "help_request"].includes(messageType) ||
+          content.length < 1 || content.length > 400) {
+        return jsonResponse({ error: "invalid_chat_message" }, 400);
+      }
+
+      const since = new Date(Date.now() - 60_000).toISOString();
+      const { count, error: rateError } = await admin.from("world_chat_messages")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id).gte("created_at", since);
+      if (rateError) throw rateError;
+      if ((count || 0) >= 6) return jsonResponse({ error: "chat_rate_limited" }, 429);
+
+      const message: Record<string, unknown> = {
+        user_id: user.id,
+        content,
+        message_type: messageType,
+      };
+      if (messageType === "help_request") {
+        const amount = body.coin_amount;
+        if (body.coin_type !== "silver" || !Number.isSafeInteger(amount) ||
+            amount < 1 || amount > 100000) {
+          return jsonResponse({ error: "invalid_help_request" }, 400);
+        }
+        message.coin_bucket = "earned";
+        message.coin_amount = amount;
+        message.request_status = "open";
+      }
+
+      const { data, error } = await admin.from("world_chat_messages")
+        .insert(message).select("id,created_at").single();
+      if (error) throw error;
+      return jsonResponse({ ok: true, message: data });
+    }
+
+    if (body.action === "close_help_request") {
+      const messageId = body.message_id;
+      if (typeof messageId !== "string" || !UUID_RE.test(messageId)) {
+        return jsonResponse({ error: "invalid_help_request" }, 400);
+      }
+      const { data, error } = await admin.from("world_chat_messages")
+        .update({ request_status: "closed", updated_at: new Date().toISOString() })
+        .eq("id", messageId).eq("user_id", user.id)
+        .eq("message_type", "help_request").eq("request_status", "open")
+        .select("id").maybeSingle();
+      if (error) throw error;
+      if (!data) return jsonResponse({ error: "request_not_open" }, 409);
+      return jsonResponse({ ok: true, message_id: data.id });
+    }
+
+    if (body.action === "send_coins") {
+      if (body.coin_type !== "silver") {
+        return jsonResponse({ error: "coin_transfer_not_available" }, 422);
+      }
+      const amount = body.amount;
+      if (!Number.isSafeInteger(amount) || amount < 1 || amount > 100000) {
+        return jsonResponse({ error: "invalid_transfer_request" }, 400);
+      }
+      const requestMessageId = body.request_post_id == null ? null : body.request_post_id;
+      if (requestMessageId !== null &&
+          (typeof requestMessageId !== "string" || !UUID_RE.test(requestMessageId))) {
+        return jsonResponse({ error: "invalid_transfer_request" }, 400);
+      }
+
+      let recipientUsername: string | null = null;
+      if (requestMessageId === null) {
+        recipientUsername = typeof body.recipient_username === "string"
+          ? body.recipient_username.trim().replace(/^@/, "")
+          : "";
+        if (!/^[a-zA-Z0-9_]{3,20}$/.test(recipientUsername)) {
+          return jsonResponse({ error: "invalid_recipient_username" }, 400);
+        }
+      }
+
+      const idempotencyKey = body.idempotency_key;
+      if (typeof idempotencyKey !== "string" ||
+          idempotencyKey.length < 12 || idempotencyKey.length > 128) {
+        return jsonResponse({ error: "invalid_transfer_request" }, 400);
+      }
+      const note = typeof body.note === "string" ? body.note.trim().slice(0, 160) : null;
+
+      const { data, error } = await admin.rpc("transfer_member_coins", {
+        p_sender_user_id: user.id,
+        p_recipient_username: recipientUsername,
+        p_coin_bucket: "earned",
+        p_amount: amount,
+        p_note: note,
+        p_idempotency_key: idempotencyKey,
+        p_request_message_id: requestMessageId,
+      });
+      if (error) {
+        const message = String(error.message || "");
+        const known = [
+          "insufficient_silver", "recipient_not_found", "self_transfer_not_allowed",
+          "transfer_rate_limited", "request_not_open", "request_bucket_mismatch",
+          "amount_exceeds_request", "invalid_recipient_username",
+          "invalid_transfer_request", "coin_transfer_not_available", "wallet_not_found",
+        ];
+        const code = known.find((item) => message.includes(item));
+        if (code) return jsonResponse({ error: code }, 422);
+        throw error;
+      }
+      return jsonResponse({ ok: true, result: data });
+    }
+
     async function requireTopupOwner() {
       const { data: roleRow, error: roleError } = await admin
         .from("coin_admins").select("admin_role").eq("user_id", user.id).maybeSingle();
