@@ -1616,16 +1616,21 @@ async function sendCoins(payload, button = null) {
     const transferScope = payload.request_post_id
       ? "request:" + payload.request_post_id
       : "direct:" + String(payload.recipient_username || "").trim().replace(/^@/, "").toLowerCase();
-    const transferStorageKey = "apes-coin-transfer:" + currentMemberUserId + ":" +
-      transferScope + ":" + payload.coin_type + ":" + String(payload.amount);
+    const transferIdentity = transferScope + ":" + payload.coin_type + ":" + String(payload.amount);
+    const transferStorageKey = "apes-coin-transfer:" + currentMemberUserId + ":" + transferIdentity;
     let idempotencyKey = "";
     try { idempotencyKey = sessionStorage.getItem(transferStorageKey) || ""; } catch (_) {}
-    if (!idempotencyKey) idempotencyKey = button?.dataset?.coinTransferKey || "";
+    if (!idempotencyKey && button?.dataset?.coinTransferScope === transferIdentity) {
+      idempotencyKey = button.dataset.coinTransferKey || "";
+    }
     if (!idempotencyKey) {
       idempotencyKey = crypto.randomUUID();
       try { sessionStorage.setItem(transferStorageKey, idempotencyKey); } catch (_) {}
     }
-    if (button?.dataset) button.dataset.coinTransferKey = idempotencyKey;
+    if (button?.dataset) {
+      button.dataset.coinTransferKey = idempotencyKey;
+      button.dataset.coinTransferScope = transferIdentity;
+    }
     const { data, error } = await apesSupabase.functions.invoke("apes-coins", {
       body: {
         action: "send_coins",
@@ -1657,7 +1662,10 @@ async function sendCoins(payload, button = null) {
       throw new Error(messages[code] || "โอนเหรียญไม่สำเร็จ กรุณาลองใหม่");
     }
     try { sessionStorage.removeItem(transferStorageKey); } catch (_) {}
-    if (button?.dataset) delete button.dataset.coinTransferKey;
+    if (button?.dataset) {
+      delete button.dataset.coinTransferKey;
+      delete button.dataset.coinTransferScope;
+    }
     const reused = Boolean(data.result?.reused);
     coinTransferStatus.textContent = reused
       ? "รายการโอนนี้สำเร็จไปก่อนหน้านี้แล้ว จำนวน " + formatCoins(data.result?.amount) + " เหรียญเงิน ระบบไม่หักซ้ำ"
