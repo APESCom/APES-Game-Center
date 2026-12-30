@@ -183,16 +183,24 @@
       window.apesInsignia.loadForUsers(client, [decoratedUserId]).then(insignias => {
         if (currentUser?.id !== decoratedUserId) return;
         const webRole = insignias.web.get(decoratedUserId);
+        const birthdayProfile = { ...(currentOccupationProfile || {}), id: decoratedUserId };
         const crownTargets = [ $("topAvatar"), $("profileAvatar"), $("composerAvatar") ].filter(Boolean);
         crownTargets.forEach(node => {
           if (!node) return;
+          // Birthday badge clicks must carry the member UUID; the avatar elements
+          // themselves do not have an account ID in the homepage markup.
+          node.dataset.apesProfileId = decoratedUserId;
           if (!node.querySelector(":scope > .apes-insignia-avatar-badge") && webRole) {
             window.apesInsignia.decorateAvatar(node, webRole, { vip: insignias.vip?.has(decoratedUserId) });
           } else if (!node.querySelector(":scope > .apes-insignia-avatar-badge") && insignias.promo.has(decoratedUserId)) {
-            window.apesInsignia.decoratePromoAvatar(node, currentOccupationProfile);
+            window.apesInsignia.decoratePromoAvatar(node, birthdayProfile);
           }
-          if (insignias.zodiac?.has(decoratedUserId)) {
-            window.apesInsignia.decorateZodiacAvatar(node, insignias.zodiac.get(decoratedUserId), currentOccupationProfile);
+          const animalKey = insignias.zodiac?.get(decoratedUserId);
+          const westernKey = insignias.westernZodiac?.get(decoratedUserId);
+          if (animalKey) {
+            window.apesInsignia.decorateZodiacAvatar(node, animalKey, birthdayProfile);
+          } else if (westernKey) {
+            window.apesInsignia.decorateWesternZodiacAvatar(node, westernKey, birthdayProfile);
           }
         });
       }).catch(error => console.warn("APES member crown load:", error));
