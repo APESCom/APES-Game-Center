@@ -1,6 +1,8 @@
 /* APES ONE — Hidden Realm: Celestial Kingdom visual system
    One page-scoped layer for the world and game catalogue. Existing app logic is untouched. */
 body[data-apes-theme="realm-gold"]{
+  background-image:linear-gradient(180deg,rgba(8,20,39,.50),rgba(8,20,39,.88)),url("hidden-realm-celestial-kingdom.svg")!important;
+  background-size:cover!important;background-position:center top!important;background-repeat:no-repeat!important;
   --realm-sky:#142d55;--realm-sky-deep:#081326;--realm-aqua:#35b8c1;
   --realm-rose:#ef9bb7;--realm-ivory:#fff4d4;--realm-gold:#f7cc05;
   background:
@@ -41,10 +43,9 @@ body[data-apes-theme="realm-gold"] .welcome-strip{
   padding:clamp(24px,4vw,48px)!important;overflow:hidden;
   border:1px solid rgba(255,226,157,.7)!important;border-radius:26px!important;
   background:
-    radial-gradient(circle at 78% 23%,rgba(255,239,185,.9) 0 3%,rgba(255,218,125,.35) 4%,transparent 19%),
-    radial-gradient(ellipse at 78% 110%,rgba(58,195,205,.48),transparent 37%),
-    radial-gradient(ellipse at 12% 105%,rgba(237,131,171,.4),transparent 38%),
-    linear-gradient(120deg,#203d69 0%,#315a80 44%,#173655 100%)!important;
+    linear-gradient(90deg,rgba(7,20,39,.76) 0%,rgba(7,20,39,.25) 48%,rgba(7,20,39,.05) 100%),
+    linear-gradient(180deg,rgba(10,24,42,.08) 55%,rgba(7,20,39,.62) 100%),
+    url("hidden-realm-celestial-kingdom.svg") center 46%/cover no-repeat!important;
   box-shadow:0 24px 70px #020b1b99,inset 0 1px 0 #fff7d2aa;
 }
 body[data-apes-theme="realm-gold"] .welcome-strip:before{
