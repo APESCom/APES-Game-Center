@@ -197,3 +197,12 @@ body[data-apes-theme="realm-gold"] .central-frame{
  .realm-hero-actions{gap:12px}.realm-hero-note{font-size:8px;letter-spacing:2px}
 }
 @media(prefers-reduced-motion:reduce){body[data-apes-theme="realm-gold"] *{animation:none!important;transition:none!important}}
+
+/* Explicitly render the kingdom illustration; do not rely on CSS background loading. */
+html,body[data-apes-theme="realm-gold"]{background-color:#071326!important}
+body[data-apes-theme="realm-gold"]{min-height:100vh!important;background-image:linear-gradient(180deg,rgba(5,17,36,.08),rgba(5,17,36,.72)),url("hidden-realm-celestial-kingdom.svg")!important;background-position:center top!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
+body[data-apes-theme="realm-gold"] .welcome-strip{isolation:isolate!important;background:#102c48!important}
+body[data-apes-theme="realm-gold"] .welcome-strip .realm-scenery-image{position:absolute!important;inset:0!important;z-index:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center 46%!important;opacity:1!important;pointer-events:none!important}
+body[data-apes-theme="realm-gold"] .welcome-strip:before{z-index:1!important;background:linear-gradient(90deg,rgba(4,17,37,.78),rgba(4,17,37,.28) 58%,rgba(4,17,37,.04)),linear-gradient(0deg,rgba(4,17,37,.36),transparent 65%)!important}
+body[data-apes-theme="realm-gold"] .welcome-strip>div,body[data-apes-theme="realm-gold"] .welcome-strip>.realm-crest-hero{position:relative!important;z-index:2!important}
+@media(max-width:620px){body[data-apes-theme="realm-gold"] .welcome-strip{min-height:470px!important}body[data-apes-theme="realm-gold"] .welcome-strip .realm-scenery-image{object-position:55% center!important}}
