@@ -3,7 +3,7 @@
   const SUPABASE_URL = "https://kjnhcsyknsmaxvhylzup.supabase.co";
   const SUPABASE_KEY = "sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, experimental: { recoveryCodes: true } }
+    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, experimental: { recoveryCodes: true } }
   });
   window.apesSupabaseClient = client;
   let verifiedUserPromise = null;
@@ -241,9 +241,9 @@
           (roleResponse.data || []).some(row => row.role_key === "executive" && row.assigned_by);
       }
     } catch (roleError) { console.warn("APES web role lookup:", roleError); }
-    const profileResponse = await client.from("profiles").select("occupation_key,occupation_label").eq("id", user.id).maybeSingle();
+    const profileResponse = await client.from("profiles").select("display_name,occupation_key,occupation_label").eq("id", user.id).maybeSingle();
     if (!profileResponse.error) currentOccupationProfile = profileResponse.data || null;
-    const name = user.user_metadata?.display_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "สมาชิก APES";
+    const name = profileResponse.data?.display_name || user.user_metadata?.display_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "สมาชิก APES";
     $("topName").textContent = name;
     $("leftName").textContent = name;
     $("leftEmail").textContent = user.email || "สมาชิก APES";
