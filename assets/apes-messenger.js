@@ -5,6 +5,8 @@ const SUPABASE_KEY="sb_publishable_ivNMNX9_Sl-wrBONFbvE_Q_linepRyq";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 window.apesSupabaseClient=db;
 const APES_OWNER_USER_ID="619d5c69-c170-485b-917e-3fbdab96db39";
+const FREE_STICKER_ID_PATTERN=/^apes-free-(?:001-(?:0[1-9]|1[0-3])|002-(?:0[1-9]|1[0-6])|003-(?:0[1-9]|1[0-6]))$/i;
+const STICKER_BODY_PATTERN=/^\[\[APES_STICKER:([0-9a-f-]{36}|apes-free-(?:001-(?:0[1-9]|1[0-3])|002-(?:0[1-9]|1[0-6])|003-(?:0[1-9]|1[0-6])))\]\]$/i;
 const $=id=>document.getElementById(id);
 const setCallButtonLabel=(id,label)=>{
  const button=$(id);if(!button)return;
@@ -363,7 +365,7 @@ function reactionMarkup(messageId){
 function messagePreviewText(message){
  if(!message)return "";
  if(message.deleted_at)return "ข้อความนี้ถูกลบแล้ว";
- if(/^\[\[APES_STICKER:(?:[0-9a-f-]{36}|apes-free-(?:001-(?:0[1-9]|1[0-3])|002-(?:0[1-9]|1[0-6])))\]\]$/i.test(String(message.body||"")))return "สติกเกอร์";
+ if(STICKER_BODY_PATTERN.test(String(message.body||"")))return "สติกเกอร์";
  const attachment=parseAttachmentBody(message.body);if(attachment)return "📎 "+attachment.name;
  return String(message.body||"").slice(0,110);
 }
@@ -385,7 +387,7 @@ function renderMessages(){
   .filter(item=>!!item.person.avatar_url):[];
  $("messageList").innerHTML=state.messages.map(m=>{
   const mine=m.sender_id===state.user.id,p=profile(m.sender_id),reply=state.messages.find(x=>x.id===m.reply_to_id),deleted=!!m.deleted_at;
-  const stickerMatch=!deleted&&String(m.body||"").match(/^\[\[APES_STICKER:([0-9a-f-]{36}|apes-free-(?:001-(?:0[1-9]|1[0-3])|002-(?:0[1-9]|1[0-6])))\]\]$/i);
+  const stickerMatch=!deleted&&String(m.body||"").match(STICKER_BODY_PATTERN);
   const attachment=!deleted?parseAttachmentBody(m.body):null;
   const body=deleted?'<span class="message-deleted">ข้อความนี้ถูกลบแล้ว</span>':stickerMatch?'<span class="apes-sticker-message-loading">กำลังโหลดสติกเกอร์…</span>':attachment?'<span class="apes-attachment-loading">กำลังโหลดไฟล์แนบ…</span>':esc(m.body);
   return '<article class="message-row '+(mine?"mine":"")+'" data-message-row="'+m.id+'">'+(mine?"":avatarMarkup(p,"message-avatar"))+'<div class="message-content">'+(mine?"":'<div class="message-sender">'+esc(p.display_name)+'</div>')+'<div class="message-bubble" data-message-bubble="'+m.id+'">'+(!deleted&&reply?'<div class="message-reply" role="button" tabindex="0" data-reply-target="'+reply.id+'" title="ไปยังข้อความต้นฉบับ">↳ '+esc(messagePreviewText(reply))+'</div>':"")+body+'</div>'+(deleted?"":reactionMarkup(m.id))+'<div class="message-meta"><time>'+timeLabel(m.created_at)+'</time></div>'+(mine&&m.id===lastMine?.id&&readers.length?'<div class="message-read-receipts" aria-label="สมาชิกที่อ่านข้อความแล้ว">'+readers.map(({person})=>avatarMarkup(person,"message-read-avatar")).join("")+'</div>':"")+'</div></article>';
@@ -394,7 +396,7 @@ function renderMessages(){
  state.messages.forEach((message,index)=>{
   const bubble=messageBubbles[index];if(!bubble||message.deleted_at)return;
   const replyNode=bubble.querySelector(".message-reply");
-  const stickerMatch=String(message.body||"").match(/^\[\[APES_STICKER:([0-9a-f-]{36}|apes-free-(?:001-(?:0[1-9]|1[0-3])|002-(?:0[1-9]|1[0-6])))\]\]$/i);
+  const stickerMatch=String(message.body||"").match(STICKER_BODY_PATTERN);
   if(stickerMatch){renderStickerMessage(stickerMatch[1],bubble,replyNode);return;}
   const attachment=parseAttachmentBody(message.body);if(attachment){renderAttachmentMessage(attachment,bubble,replyNode);return;}
   const richText=window.apesCreateRichText?.(message.body,"apes-messenger-rich-text");
@@ -634,7 +636,7 @@ async function sendSticker(itemId){
  if(!state.user){toast("กรุณาเข้าสู่ระบบก่อนส่งสติกเกอร์");return false}
  if(!conversation||$("messageForm").hidden){toast("กรุณาเปิดบทสนทนาที่ต้องการส่งก่อน");return false}
  if($("messageInput").disabled){toast("คำขอข้อความนี้ยังรอการตอบรับ จึงยังส่งสติกเกอร์ไม่ได้");return false}
- const isFree=/^apes-free-(?:001-(?:0[1-9]|1[0-3])|002-(?:0[1-9]|1[0-6]))$/.test(String(itemId));
+ const isFree=FREE_STICKER_ID_PATTERN.test(String(itemId));
  const isCreator=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(itemId));
  if(!isFree&&!isCreator){toast("รหัสสติกเกอร์ไม่ถูกต้อง กรุณาเลือกใหม่");return false}
  const opener=$("composerStickerButton");opener.disabled=true;
