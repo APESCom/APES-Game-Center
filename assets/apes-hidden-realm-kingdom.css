@@ -1,142 +1,199 @@
-/* APES ONE — Hidden Realm: Celestial Kingdom visual system
-   One page-scoped layer for the world and game catalogue. Existing app logic is untouched. */
+/* APES ONE — Hidden Realm: full fantasy-world presentation
+   Replaces the previous theme patch with a single page-scoped design system. */
+:root{
+  color-scheme:dark;
+  --realm-ink:#101b32;--realm-night:#081326;--realm-gold:#f7cc05;
+  --realm-cream:#fff4d7;--realm-muted:#cbd9e8;--realm-line:rgba(255,222,153,.34);
+}
 body[data-apes-theme="realm-gold"]{
-  --realm-sky:#142d55;--realm-sky-deep:#081326;--realm-aqua:#35b8c1;
-  --realm-rose:#ef9bb7;--realm-ivory:#fff4d4;--realm-gold:#f7cc05;
-  background:
-    linear-gradient(180deg,rgba(8,20,39,.30),rgba(8,20,39,.82)),
-    url("hidden-realm-celestial-kingdom.svg") center top/cover no-repeat,
-    linear-gradient(180deg,#142d55 0%,#172e50 34%,#10233c 70%,#091628 100%)!important;
-  background-attachment:fixed!important;
+  min-height:100vh!important;color:var(--realm-cream)!important;
+  background:#09162b url("hidden-realm-celestial-kingdom.svg") center top/cover fixed no-repeat!important;
+  position:relative;isolation:isolate;
 }
-body[data-apes-theme="realm-gold"]::before{
-  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.42;
-  background-image:radial-gradient(2px 2px at 12% 17%,#fff5ca 98%,transparent),
-    radial-gradient(1px 1px at 77% 13%,#fff 98%,transparent),
-    radial-gradient(2px 2px at 88% 48%,#ffe6a8 98%,transparent),
-    radial-gradient(1px 1px at 33% 62%,#fff 98%,transparent),
-    radial-gradient(1px 1px at 62% 83%,#ffe6a8 98%,transparent);
-  background-size:240px 220px,310px 270px,380px 330px,290px 310px,410px 370px;
+body[data-apes-theme="realm-gold"]:before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(5,17,36,.10) 0%,rgba(5,17,36,.62) 46%,#071326 100%),
+  radial-gradient(ellipse at 50% 24%,rgba(255,216,125,.16),transparent 40%);
 }
-body[data-apes-theme="realm-gold"]>.topbar,
-body[data-apes-theme="realm-gold"]>.page-grid{position:relative;z-index:1}
 body[data-apes-theme="realm-gold"]>.topbar{
-  background:linear-gradient(180deg,rgba(13,27,51,.97),rgba(12,24,44,.93))!important;
-  border-bottom:1px solid rgba(255,220,143,.58)!important;
+  position:sticky;top:0;z-index:50;min-height:66px;padding:10px clamp(14px,4vw,56px);
+  background:rgba(6,18,37,.82)!important;backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--realm-line)!important;box-shadow:0 8px 35px #02091766;
 }
-body[data-apes-theme="realm-gold"] .section-tabs{
-  background:linear-gradient(120deg,rgba(16,35,61,.96),rgba(28,47,70,.94))!important;
-  border:1px solid rgba(255,220,143,.42)!important;
-  box-shadow:0 12px 32px #020b1b88;
+body[data-apes-theme="realm-gold"] .brand-mark{
+  border:1px solid #ffe7a0;box-shadow:0 0 24px #f7cc0555;
 }
-body[data-apes-theme="realm-gold"] .section-tab{color:#f8e9c5}
-body[data-apes-theme="realm-gold"] .section-tab.active{
-  background:linear-gradient(135deg,#fff0b9,#f7cc05 55%,#d99b19)!important;
-  color:#382407!important;border-color:#fff0b9!important;
-}
-body[data-apes-theme="realm-gold"] .welcome-strip{
-  min-height:clamp(230px,29vw,350px)!important;position:relative;isolation:isolate;
-  display:flex;align-items:center;justify-content:space-between;gap:24px;
-  padding:clamp(24px,4vw,48px)!important;overflow:hidden;
-  border:1px solid rgba(255,226,157,.7)!important;border-radius:26px!important;
-  background:
-    linear-gradient(90deg,rgba(7,20,39,.76) 0%,rgba(7,20,39,.25) 48%,rgba(7,20,39,.05) 100%),
-    linear-gradient(180deg,rgba(10,24,42,.08) 55%,rgba(7,20,39,.62) 100%),
-    url("hidden-realm-celestial-kingdom.svg") center 46%/cover no-repeat!important;
-  box-shadow:0 24px 70px #020b1b99,inset 0 1px 0 #fff7d2aa;
-}
-body[data-apes-theme="realm-gold"] .welcome-strip:before{
-  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.9;
-  background:
-    linear-gradient(180deg,transparent 55%,rgba(7,24,38,.6)),
-    radial-gradient(ellipse at 52% 115%,#163b3b 0 15%,transparent 15.5%),
-    radial-gradient(ellipse at 72% 112%,#204b4c 0 18%,transparent 18.5%),
-    radial-gradient(ellipse at 92% 112%,#183b48 0 20%,transparent 20.5%);
-}
-body[data-apes-theme="realm-gold"] .welcome-strip:after{
-  content:"✦";position:absolute;right:31%;top:8%;width:auto;height:auto;
-  border:0;border-radius:0;box-shadow:none;background:none;
-  color:#fff0bb;font-size:clamp(30px,5vw,64px);opacity:.7;
-  text-shadow:0 0 28px #fff1ba;pointer-events:none;
-}
-body[data-apes-theme="realm-gold"] .welcome-strip h1{
-  color:#fff5d9!important;font-size:clamp(27px,4vw,44px);
-  text-shadow:0 3px 18px #07172d;
-}
-body[data-apes-theme="realm-gold"] .welcome-strip h1 em{color:#ffe28a!important}
-body[data-apes-theme="realm-gold"] .welcome-strip p{max-width:620px;color:#f7e9d0!important;font-size:clamp(12px,1.3vw,15px)}
-body[data-apes-theme="realm-gold"] .realm-crest-hero{
-  width:clamp(104px,15vw,170px)!important;height:clamp(104px,15vw,170px)!important;
-  border-radius:28px!important;transform:none!important;
-  border:2px solid #ffe8a4!important;box-shadow:0 0 0 8px #ffe8a422,0 16px 42px #06152b99!important;
-}
-body[data-apes-theme="realm-gold"] .profile-card,
-body[data-apes-theme="realm-gold"] .rail-card,
-body[data-apes-theme="realm-gold"] .ad-card,
-body[data-apes-theme="realm-gold"] .right-card,
-body[data-apes-theme="realm-gold"] .neo-card,
-body[data-apes-theme="realm-gold"] .card,
-body[data-apes-theme="realm-gold"] .community-post-card{
-  background:linear-gradient(150deg,rgba(30,48,68,.97),rgba(13,27,44,.98))!important;
-  border-color:rgba(255,220,143,.36)!important;
-  box-shadow:0 14px 36px #020b1b66,inset 0 1px 0 #fff5d21a!important;
-}
-body[data-apes-theme="realm-gold"] .feed-heading h2,
-body[data-apes-theme="realm-gold"] .view-heading h2{color:#fff0c7!important}
-body[data-apes-theme="realm-gold"] .feed-heading .eyebrow,
-body[data-apes-theme="realm-gold"] .view-heading .eyebrow{color:#ffe28a!important}
-body[data-apes-theme="realm-gold"] .view-heading p{color:#d8e5ec!important}
-body[data-apes-theme="realm-gold"] .realm-game-intro{
-  background:linear-gradient(120deg,rgba(34,67,91,.96),rgba(17,34,56,.96))!important;
-  border-color:#f7cc0577!important;
-}
-body[data-apes-theme="realm-gold"] .realm-game-feature{
-  background:linear-gradient(155deg,#254a65,#10243c)!important;
-  border-color:#f7cc0566!important;
-}
-body[data-apes-theme="realm-gold"] .realm-game-feature h3{color:#ffe8a6!important}
-body[data-apes-theme="realm-gold"] .realm-game-feature p{color:#d8e5ec!important}
-body[data-apes-theme="realm-gold"] .realm-game-feature a,
-body[data-apes-theme="realm-gold"] .inline-cta{color:#ffe28a!important}
-body[data-apes-theme="realm-gold"] .realm-kingdom-footer{
-  color:#f4dfaa!important;border-color:#f7cc0544!important;
-}
-body[data-apes-theme="realm-gold"].realm-catalogue{
-  min-height:100vh;background:
-    radial-gradient(ellipse at 50% 0%,rgba(255,219,137,.2),transparent 32%),
-    radial-gradient(ellipse at 10% 80%,rgba(239,155,183,.14),transparent 30%),
-    linear-gradient(180deg,#142d55,#091628)!important;
-}
-body[data-apes-theme="realm-gold"].realm-catalogue .gate{
-  background:linear-gradient(145deg,rgba(31,57,81,.98),rgba(12,27,44,.99))!important;
-  border-color:#f7cc0588!important;box-shadow:0 30px 90px #020b1b99!important;
-}
-body[data-apes-theme="realm-gold"].realm-catalogue .lead,
-body[data-apes-theme="realm-gold"].realm-catalogue .fine,
-body[data-apes-theme="realm-gold"].realm-catalogue .realm-game-copy p{color:#d9e7ec!important}
-body[data-apes-theme="realm-gold"].realm-catalogue .status,
-body[data-apes-theme="realm-gold"].realm-catalogue .catalogue{
-  background:rgba(7,20,35,.65)!important;border-color:#f7cc0555!important;color:#f8ebcf!important;
-}
-body[data-apes-theme="realm-gold"].realm-catalogue .realm-game-card{
-  background:linear-gradient(125deg,#254a65,#10243c)!important;
-  border-color:#f7cc0577!important;box-shadow:0 16px 40px #020b1b88!important;
-}
-body[data-apes-theme="realm-gold"].realm-catalogue .realm-game-icon{
-  background:linear-gradient(145deg,#fff0b9,#f7cc05 60%,#c68a1c)!important;color:#392407!important;
-}
-body[data-apes-theme="realm-gold"] .realm-return-link,
+body[data-apes-theme="realm-gold"] .brand-word{color:#fff4d7!important;letter-spacing:2px}
+body[data-apes-theme="realm-gold"] .brand-word span{color:#f7d77e!important}
+body[data-apes-theme="realm-gold"] .global-search{background:#10233b;border:1px solid #e8ca8055}
 body[data-apes-theme="realm-gold"] .coin-chip,
 body[data-apes-theme="realm-gold"] .profile-pill,
-body[data-apes-theme="realm-gold"] .icon-button{background:rgba(17,35,55,.94)!important}
-@media(max-width:760px){
- body[data-apes-theme="realm-gold"] .welcome-strip{min-height:190px!important;padding:20px!important;gap:12px}
- body[data-apes-theme="realm-gold"] .realm-crest-hero{width:82px!important;height:82px!important;border-radius:18px!important}
- body[data-apes-theme="realm-gold"] .welcome-strip:after{right:27%;top:4%}
+body[data-apes-theme="realm-gold"] .icon-button,
+body[data-apes-theme="realm-gold"] .social-count-chip,
+body[data-apes-theme="realm-gold"] .apes-notifications-button,
+body[data-apes-theme="realm-gold"] .messenger-top-link{
+  background:rgba(16,35,59,.9)!important;border:1px solid #e8ca8055!important;color:#fff1c8!important;
 }
-@media(max-width:480px){
- body[data-apes-theme="realm-gold"] .welcome-strip{align-items:flex-start}
- body[data-apes-theme="realm-gold"] .welcome-strip h1{font-size:25px}
- body[data-apes-theme="realm-gold"] .realm-crest-hero{width:64px!important;height:64px!important}
+body[data-apes-theme="realm-gold"] .realm-return-link{background:#f7cc05!important;color:#2a2107!important;border:0!important}
+body[data-apes-theme="realm-gold"] .page-grid.realm-page-grid{
+  display:block!important;width:min(1240px,calc(100% - 34px))!important;
+  max-width:1240px!important;margin:0 auto!important;padding:34px 0 80px!important;
+}
+body[data-apes-theme="realm-gold"] .left-rail,
+body[data-apes-theme="realm-gold"] .right-rail{display:none!important}
+body[data-apes-theme="realm-gold"] .main-column.realm-main-column{
+  display:flex!important;flex-direction:column!important;gap:22px!important;
+  width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;
+}
+body[data-apes-theme="realm-gold"] .welcome-strip{
+  min-height:clamp(310px,42vw,510px)!important;position:relative;isolation:isolate;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:28px!important;padding:clamp(26px,5vw,66px)!important;overflow:hidden!important;
+  border:1px solid rgba(255,231,174,.72)!important;border-radius:34px!important;
+  background:
+    linear-gradient(90deg,rgba(5,17,37,.92) 0%,rgba(5,17,37,.64) 44%,rgba(5,17,37,.05) 100%),
+    linear-gradient(0deg,rgba(5,17,37,.62),transparent 55%),
+    url("hidden-realm-celestial-kingdom.svg") center 47%/cover no-repeat!important;
+  box-shadow:0 30px 90px #020817aa,inset 0 1px 0 #fff9df!important;
+}
+body[data-apes-theme="realm-gold"] .welcome-strip:before{
+  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 82% 24%,#fff2b866 0 2px,transparent 3px),
+  radial-gradient(circle at 72% 48%,#fff2b866 0 2px,transparent 3px),
+  radial-gradient(circle at 92% 62%,#fff2b866 0 2px,transparent 3px);
+  background-size:170px 150px,230px 190px,270px 220px;
+}
+body[data-apes-theme="realm-gold"] .welcome-strip:after{
+  content:"";position:absolute;inset:auto 0 0;height:3px;
+  background:linear-gradient(90deg,transparent,#f7cc05,#fff2c0,#f7cc05,transparent);
+}
+body[data-apes-theme="realm-gold"] .welcome-strip>div{max-width:690px;position:relative;z-index:2}
+body[data-apes-theme="realm-gold"] .welcome-strip .eyebrow{
+  color:#ffe59b!important;font-size:11px!important;letter-spacing:4px!important;font-weight:900;
+}
+body[data-apes-theme="realm-gold"] .welcome-strip h1{
+  max-width:700px;margin:14px 0!important;color:#fff8e8!important;
+  font-size:clamp(34px,6vw,68px)!important;line-height:1.12!important;
+  letter-spacing:-1.5px;text-shadow:0 5px 28px #020817;
+}
+body[data-apes-theme="realm-gold"] .welcome-strip h1 em{
+  color:#ffdf79!important;font-style:normal;text-shadow:0 0 26px #ffcf5b66;
+}
+body[data-apes-theme="realm-gold"] .welcome-strip p{
+  max-width:600px;color:#e6edf5!important;font-size:clamp(14px,1.5vw,18px)!important;line-height:1.9!important;
+}
+body[data-apes-theme="realm-gold"] .realm-crest-hero{
+  width:clamp(100px,16vw,190px)!important;height:clamp(100px,16vw,190px)!important;
+  border-radius:34px!important;border:2px solid #ffe7a0!important;
+  box-shadow:0 0 0 12px #f7cc051c,0 0 65px #f7cc0580,0 25px 50px #020817aa!important;
+  animation:realmCrestFloat 6s ease-in-out infinite;
+}
+.realm-hero-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:26px}
+.realm-enter-link{
+  display:inline-flex;align-items:center;gap:22px;padding:15px 22px;border-radius:999px;
+  background:linear-gradient(135deg,#fff1b8,#f7cc05 55%,#c98b18);color:#2d2105!important;
+  font-weight:1000;text-decoration:none;box-shadow:0 8px 30px #f7cc0544,inset 0 1px 0 #fff;
+}
+.realm-enter-link span{font-size:20px}.realm-hero-note{font-size:10px;letter-spacing:3px;color:#ffe6a1}
+body[data-apes-theme="realm-gold"] .section-tabs{
+  position:sticky!important;top:76px!important;z-index:30;display:flex!important;gap:9px!important;
+  padding:10px!important;border:1px solid var(--realm-line)!important;border-radius:18px!important;
+  background:rgba(7,20,41,.88)!important;backdrop-filter:blur(18px);
+  box-shadow:0 15px 38px #02081788!important;
+}
+body[data-apes-theme="realm-gold"] .section-tab{
+  flex:1 1 0;min-height:48px;border-radius:12px!important;color:#e9e4d5!important;
+  background:transparent!important;border:1px solid transparent!important;font-weight:850!important;
+}
+body[data-apes-theme="realm-gold"] .section-tab.active{
+  color:#2d2105!important;background:linear-gradient(135deg,#fff1b8,#f7cc05 65%,#d99b19)!important;
+  box-shadow:0 5px 20px #f7cc0533!important;
+}
+body[data-apes-theme="realm-gold"] .view-panel{
+  padding:clamp(18px,3vw,34px)!important;border:1px solid rgba(255,222,153,.26)!important;
+  border-radius:28px!important;background:linear-gradient(145deg,rgba(10,29,53,.91),rgba(5,17,34,.94))!important;
+  box-shadow:0 24px 65px #02081788,inset 0 1px 0 #fff1c01a!important;
+}
+body[data-apes-theme="realm-gold"] #view-feed{display:none!important}
+body[data-apes-theme="realm-gold"] .view-heading{text-align:center;margin:4px auto 28px!important}
+body[data-apes-theme="realm-gold"] .view-heading .eyebrow{color:#ffdf83!important;letter-spacing:4px}
+body[data-apes-theme="realm-gold"] .view-heading h2{font-size:clamp(26px,4vw,42px)!important;color:#fff4d7!important}
+body[data-apes-theme="realm-gold"] .view-heading p{color:#cbd9e8!important;font-size:14px}
+body[data-apes-theme="realm-gold"] .mini-game-grid,
+body[data-apes-theme="realm-gold"] .realm-game-grid{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important;
+}
+body[data-apes-theme="realm-gold"] .realm-game-feature{
+  min-height:260px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
+  padding:26px!important;border-radius:22px!important;overflow:hidden;
+  border:1px solid #f7cc0566!important;
+  background:linear-gradient(145deg,rgba(34,71,99,.97),rgba(8,26,48,.98))!important;
+  box-shadow:0 18px 42px #02081777!important;transition:transform .22s,border-color .22s,box-shadow .22s;
+}
+body[data-apes-theme="realm-gold"] .realm-game-feature:hover{
+  transform:translateY(-6px);border-color:#ffe49a!important;box-shadow:0 25px 55px #020817aa,0 0 28px #f7cc0522!important;
+}
+body[data-apes-theme="realm-gold"] .realm-game-feature>span{font-size:42px;margin-bottom:18px;filter:drop-shadow(0 5px 12px #0008)}
+body[data-apes-theme="realm-gold"] .realm-game-feature h3{font-size:16px;color:#ffe8a6!important;letter-spacing:.5px}
+body[data-apes-theme="realm-gold"] .realm-game-feature p{color:#d9e5ed!important;line-height:1.75}
+body[data-apes-theme="realm-gold"] .realm-game-feature a{
+  display:inline-flex;margin-top:auto;padding:10px 14px;border:1px solid #f7cc0577;border-radius:10px;
+  color:#ffdf83!important;background:#f7cc0512;text-decoration:none;font-weight:900;
+}
+body[data-apes-theme="realm-gold"] .community-grid,
+body[data-apes-theme="realm-gold"] .community-page-list,
+body[data-apes-theme="realm-gold"] .market-grid{gap:16px}
+body[data-apes-theme="realm-gold"] .card,
+body[data-apes-theme="realm-gold"] .community-post-card,
+body[data-apes-theme="realm-gold"] .community-create-form,
+body[data-apes-theme="realm-gold"] .community-group-detail,
+body[data-apes-theme="realm-gold"] .community-page-detail,
+body[data-apes-theme="realm-gold"] .community-action-bar{
+  background:linear-gradient(145deg,rgba(25,52,75,.96),rgba(8,24,44,.98))!important;
+  border:1px solid rgba(255,222,153,.28)!important;color:#fff4d7!important;
+  box-shadow:0 12px 34px #02081755!important;
+}
+body[data-apes-theme="realm-gold"] input,
+body[data-apes-theme="realm-gold"] textarea,
+body[data-apes-theme="realm-gold"] select{
+  background:#07182d!important;color:#fff4d7!important;border-color:#d7b85d66!important;
+}
+body[data-apes-theme="realm-gold"] .primary-button,
+body[data-apes-theme="realm-gold"] .community-primary-button,
+body[data-apes-theme="realm-gold"] .community-open-button{
+  background:linear-gradient(135deg,#fff1b8,#f7cc05 60%,#d99b19)!important;color:#2d2105!important;border:0!important;
+}
+body[data-apes-theme="realm-gold"] .realm-kingdom-footer{
+  color:#e7d8b5!important;border-color:#f7cc0544!important;
+}
+body[data-apes-theme="realm-gold"] .central-frame{
+  border:1px solid #f7cc0566!important;background:#07182d!important;border-radius:20px!important;
+}
+@keyframes realmCrestFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@media(max-width:850px){
+ body[data-apes-theme="realm-gold"] .welcome-strip{min-height:350px!important}
+ body[data-apes-theme="realm-gold"] .realm-crest-hero{width:100px!important;height:100px!important}
+ body[data-apes-theme="realm-gold"] .mini-game-grid,
+ body[data-apes-theme="realm-gold"] .realm-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:620px){
+ body[data-apes-theme="realm-gold"]>.topbar{padding:9px 12px;gap:8px}
+ body[data-apes-theme="realm-gold"] .global-search{display:none!important}
+ body[data-apes-theme="realm-gold"] .page-grid.realm-page-grid{width:calc(100% - 20px)!important;padding:14px 0 42px!important}
+ body[data-apes-theme="realm-gold"] .welcome-strip{
+  min-height:420px!important;align-items:flex-start!important;flex-direction:column-reverse!important;
+  justify-content:flex-end!important;gap:14px!important;padding:22px!important;border-radius:22px!important;
+  background-position:center,center,58% center!important;
+ }
+ body[data-apes-theme="realm-gold"] .realm-crest-hero{width:76px!important;height:76px!important;border-radius:18px!important}
+ body[data-apes-theme="realm-gold"] .welcome-strip h1{font-size:36px!important}
+ body[data-apes-theme="realm-gold"] .welcome-strip p{font-size:13px!important}
+ body[data-apes-theme="realm-gold"] .section-tabs{top:65px!important;gap:5px!important;padding:6px!important;overflow-x:auto}
+ body[data-apes-theme="realm-gold"] .section-tab{min-width:70px;padding:9px 7px!important;font-size:11px!important}
+ body[data-apes-theme="realm-gold"] .view-panel{padding:14px!important;border-radius:20px!important}
+ body[data-apes-theme="realm-gold"] .mini-game-grid,
+ body[data-apes-theme="realm-gold"] .realm-game-grid{grid-template-columns:1fr!important}
+ body[data-apes-theme="realm-gold"] .realm-game-feature{min-height:0;padding:20px!important}
+ .realm-hero-actions{gap:12px}.realm-hero-note{font-size:8px;letter-spacing:2px}
 }
 @media(prefers-reduced-motion:reduce){body[data-apes-theme="realm-gold"] *{animation:none!important;transition:none!important}}
