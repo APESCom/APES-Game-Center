@@ -90,22 +90,6 @@
 .chat-call-actions button{width:36px;height:36px;border:0;border-radius:50%;background:#e7f3ff;color:#0866ff;font-size:18px;font-weight:800;cursor:pointer}
 .chat-call-actions button:disabled{opacity:.35;cursor:not-allowed}
 .chat-secure-label{margin-left:8px}
-.apes-call-dialog[hidden]{display:none!important}
-.apes-call-dialog{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.62)}
-.apes-call-card{width:min(440px,100%);overflow:hidden;border-radius:18px;background:#fff;box-shadow:0 20px 70px rgba(0,0,0,.3);color:#1c1e21}
-.apes-call-card>header{display:flex;align-items:center;justify-content:space-between;padding:14px 17px;border-bottom:1px solid #e4e6eb}
-.apes-call-card>header div{display:flex;flex-direction:column;gap:4px}
-.apes-call-card>header b{font-size:15px}.apes-call-card>header small{font-size:12px;color:#65676b}
-.apes-call-card>header button{border:0;background:#f0f2f5;border-radius:50%;width:30px;height:30px;font-size:21px}
-.apes-call-video-stage{height:330px;position:relative;display:grid;place-items:center;background:#111}
-#apesRemoteVideo{width:100%;height:100%;object-fit:cover}
-#apesLocalVideo{position:absolute;right:12px;bottom:12px;width:105px;height:140px;object-fit:cover;border:2px solid white;border-radius:12px;background:#333}
-#apesLocalVideo:not([src]){display:none}
-.apes-call-avatar{position:absolute;color:white;font-size:28px;font-weight:800}
-.apes-call-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;padding:16px}
-.apes-call-actions button{border:0;border-radius:22px;padding:11px 15px;background:#e7f3ff;color:#0866ff;font-weight:800}
-.apes-call-actions button.hangup{background:#e53935;color:white}
-@media(max-width:620px){.chat-call-actions{gap:4px}.chat-call-actions button{width:32px;height:32px}.chat-secure-label{display:none}.apes-call-video-stage{height:min(58dvh,420px)}#apesLocalVideo{width:84px;height:112px}}
 /* APES brand correction: restore the forest-green, emerald and gold identity. */
 :root{
  color-scheme:dark;
@@ -147,13 +131,6 @@ body.messenger-page{background:radial-gradient(ellipse at 55% -15%,rgba(49,161,9
 .accept-request-button{background:linear-gradient(135deg,#62efa4,#25b976);color:#062315}
 .decline-request-button{background:#332820;color:#f0c6ae;border-color:rgba(240,198,174,.2)!important}
 .request-heading,.sent-request-heading{color:#f4ca58}
-.apes-call-dialog{background:rgba(0,0,0,.76)}
-.apes-call-card{background:#10251a;border:1px solid rgba(99,255,145,.25);color:#f2fff7}
-.apes-call-card>header{border-color:rgba(194,235,208,.14)}
-.apes-call-card>header small{color:#91ad9c}
-.apes-call-card>header button{background:#1b3b29;color:#f2fff7}
-.apes-call-actions button{background:#174b31;color:#bff6d5;border:1px solid rgba(99,255,145,.25)}
-.apes-call-actions button.hangup{background:#7d2929;color:#fff;border-color:#a83a3a}
 @media(max-width:620px){
  .chat-header{gap:7px;padding:0 9px}
  .chat-heading{min-width:0;flex:1}
@@ -278,38 +255,6 @@ html.realm-messenger .message-avatar{
 .message-bubble .apes-youtube-player{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:9px;background:#000}
 .message-bubble .apes-youtube-player[hidden]{display:none!important}
 .message-bubble .apes-youtube-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-
-
-/* Call window must fit inside the compact Messenger iframe dock. */
-.apes-call-dialog{padding:8px!important}
-.apes-call-card{
-  display:flex!important;flex-direction:column!important;
-  width:min(440px,100%)!important;
-  max-height:calc(100dvh - 16px)!important;
-}
-.apes-call-card>header{flex:0 0 auto;padding:10px 13px!important}
-.apes-call-video-stage{
-  height:auto!important;min-height:120px!important;
-  flex:1 1 auto!important;max-height:min(42dvh,245px)!important;
-}
-.apes-call-actions{
-  flex:0 0 auto!important;gap:7px!important;
-  padding:9px!important;
-}
-.apes-call-actions button{
-  min-height:38px!important;padding:9px 12px!important;
-  font-size:12px!important;white-space:nowrap;
-}
-.apes-call-actions button[hidden]{display:none!important}
-#apesCallHangup{background:#d92f36!important;color:#fff!important}
-#apesCallCamera[hidden]{display:none!important}
-#apesCallMute[hidden]{display:none!important}
-@media(max-height:560px){
-  .apes-call-video-stage{max-height:34dvh!important;min-height:105px!important}
-  .apes-call-card>header{padding:7px 11px!important}
-  .apes-call-actions{padding:6px!important;gap:5px!important}
-  .apes-call-actions button{min-height:34px!important;padding:7px 10px!important}
-}
 
 
 /* =========================================================
