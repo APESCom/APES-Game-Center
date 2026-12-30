@@ -17,7 +17,7 @@
         auth: {
           autoRefreshToken: true,
           persistSession: true,
-          detectSessionInUrl: true,
+          detectSessionInUrl: false,
         },
       });
       window.apesSupabaseClient = fallbackClient;
