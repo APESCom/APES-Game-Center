@@ -4,9 +4,8 @@ body[data-apes-theme="realm-gold"]{
   --realm-sky:#142d55;--realm-sky-deep:#081326;--realm-aqua:#35b8c1;
   --realm-rose:#ef9bb7;--realm-ivory:#fff4d4;--realm-gold:#f7cc05;
   background:
-    radial-gradient(ellipse at 50% 2%,rgba(255,218,125,.22),transparent 25%),
-    radial-gradient(ellipse at 12% 16%,rgba(239,155,183,.17),transparent 24%),
-    radial-gradient(ellipse at 90% 24%,rgba(53,184,193,.17),transparent 25%),
+    linear-gradient(180deg,rgba(8,20,39,.30),rgba(8,20,39,.82)),
+    url("hidden-realm-celestial-kingdom.svg") center top/cover no-repeat,
     linear-gradient(180deg,#142d55 0%,#172e50 34%,#10233c 70%,#091628 100%)!important;
   background-attachment:fixed!important;
 }
@@ -36,15 +35,14 @@ body[data-apes-theme="realm-gold"] .section-tab.active{
   color:#382407!important;border-color:#fff0b9!important;
 }
 body[data-apes-theme="realm-gold"] .welcome-strip{
-  min-height:clamp(230px,29vw,350px)!important;isolation:isolate;
+  min-height:clamp(230px,29vw,350px)!important;position:relative;isolation:isolate;
   display:flex;align-items:center;justify-content:space-between;gap:24px;
   padding:clamp(24px,4vw,48px)!important;overflow:hidden;
   border:1px solid rgba(255,226,157,.7)!important;border-radius:26px!important;
   background:
-    radial-gradient(circle at 78% 23%,rgba(255,239,185,.9) 0 3%,rgba(255,218,125,.35) 4%,transparent 19%),
-    radial-gradient(ellipse at 78% 110%,rgba(58,195,205,.48),transparent 37%),
-    radial-gradient(ellipse at 12% 105%,rgba(237,131,171,.4),transparent 38%),
-    linear-gradient(120deg,#203d69 0%,#315a80 44%,#173655 100%)!important;
+    linear-gradient(90deg,rgba(7,20,39,.76) 0%,rgba(7,20,39,.25) 48%,rgba(7,20,39,.05) 100%),
+    linear-gradient(180deg,rgba(10,24,42,.08) 55%,rgba(7,20,39,.62) 100%),
+    url("hidden-realm-celestial-kingdom.svg") center 46%/cover no-repeat!important;
   box-shadow:0 24px 70px #020b1b99,inset 0 1px 0 #fff7d2aa;
 }
 body[data-apes-theme="realm-gold"] .welcome-strip:before{

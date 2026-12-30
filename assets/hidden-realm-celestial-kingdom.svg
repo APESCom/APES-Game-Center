@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Celestial golden palace floating above clouds">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1264a4"/><stop offset=".48" stop-color="#78c8e9"/><stop offset="1" stop-color="#f6b6cf"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fffbd4"/><stop offset=".48" stop-color="#ffe58a"/><stop offset="1" stop-color="#f5a72b" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff4b5"/><stop offset=".38" stop-color="#ffd34f"/><stop offset="1" stop-color="#a95a13"/></linearGradient>
+ <linearGradient id="rock" x2="0" y2="1"><stop stop-color="#638b9b"/><stop offset="1" stop-color="#182e55"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#68d5df"/><stop offset="1" stop-color="#14517b"/></linearGradient>
+ <linearGradient id="cloud"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9d8ee"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="18"/></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="5"/></filter>
+ <g id="spire"><path d="M0 0 L-24 36 L-11 34 L-11 70 L11 70 L11 34 L24 36Z" fill="url(#gold)" stroke="#8d4c16" stroke-width="3"/><path d="M0 -30 L-5 0 L5 0Z" fill="#fff0a2"/><path d="M-17 44H17M-17 58H17" stroke="#fff2b0" stroke-width="4"/></g>
+ <g id="lotus"><path d="M0 0Q-28 -26 -30 -4Q-22 14 0 10Q22 14 30 -4Q28 -26 0 0Z" fill="#ff8fbe" stroke="#ffe0ed" stroke-width="2"/><path d="M0 4Q-10 -23 0 -31Q10 -23 0 4Z" fill="#ffd0e3"/></g>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<circle cx="850" cy="170" r="210" fill="url(#sun)"/><circle cx="850" cy="170" r="92" fill="#fff0b0" opacity=".92"/>
+<g fill="#fff" opacity=".65"><path d="M0 360Q110 270 235 350T490 335T720 350V460H0Z"/><path d="M1010 350Q1140 265 1280 342T1600 320V475H1010Z"/></g>
+<g fill="#345e82" opacity=".55"><path d="M0 500L130 315 225 470 330 280 470 510Z"/><path d="M1120 480L1280 260 1390 460 1495 230 1600 465Z"/></g>
+<!-- floating side islands -->
+<g>
+ <path d="M130 360L180 285 270 278 340 345 315 430 235 480 170 430Z" fill="url(#rock)"/><path d="M160 340Q245 300 322 345L310 370Q230 350 150 375Z" fill="#397c66"/>
+ <path d="M1260 300L1330 210 1430 205 1510 285 1480 380 1380 430 1295 370Z" fill="url(#rock)"/><path d="M1280 285Q1390 225 1495 290L1475 320Q1370 285 1270 330Z" fill="#3e8065"/>
+ <g transform="translate(230 260) scale(.65)"><use href="#spire"/></g><g transform="translate(1390 190) scale(.8)"><use href="#spire"/></g>
+</g>
+<!-- main floating island -->
+<path d="M290 490Q430 390 610 420Q800 350 1000 420Q1180 390 1320 490L1240 625Q1040 690 800 675Q540 690 360 620Z" fill="url(#rock)" stroke="#a5d3d8" stroke-width="5"/>
+<path d="M340 480Q520 410 650 445Q800 395 960 445Q1120 410 1280 485L1250 520Q1060 485 800 520Q550 485 350 525Z" fill="#347a64"/>
+<!-- waterfalls -->
+<path d="M490 510Q500 620 455 790L520 790Q540 620 530 510Z" fill="#a8eff5" opacity=".9"/><path d="M1080 510Q1090 630 1150 790L1215 790Q1150 625 1120 500Z" fill="#a8eff5" opacity=".9"/>
+<path d="M650 520Q650 630 635 740L670 740Q690 620 680 520Z" fill="#d7fbff" opacity=".75"/>
+<!-- palace platform -->
+<path d="M470 460H1130L1080 520H520Z" fill="#f8cc54" stroke="#8d4c16" stroke-width="8"/>
+<path d="M530 450H1070L1020 405H580Z" fill="#fff0ae" stroke="#b46d1e" stroke-width="7"/>
+<!-- palace main body -->
+<path d="M600 410V280H1000V410Z" fill="#ffe6a0" stroke="#a75b17" stroke-width="9"/>
+<path d="M570 300L800 150L1030 300Z" fill="url(#gold)" stroke="#8b4c15" stroke-width="10"/>
+<path d="M640 290L800 190L960 290Z" fill="#b96a1c" stroke="#fff0a5" stroke-width="8"/>
+<path d="M690 280L800 220L910 280Z" fill="#f9d15e" stroke="#a75b17" stroke-width="6"/>
+<path d="M735 410V325Q800 255 865 325V410Z" fill="#a65d20" stroke="#fff0a5" stroke-width="8"/>
+<path d="M770 410V345Q800 305 830 345V410Z" fill="#12395e"/>
+<g stroke="#a75b17" stroke-width="7" fill="#ffeab0"><path d="M625 410V315H680V410Z"/><path d="M920 410V315H975V410Z"/></g>
+<g fill="#1d4163"><path d="M642 410V340Q652 320 663 340V410Z"/><path d="M937 410V340Q948 320 959 340V410Z"/></g>
+<g transform="translate(800 150)"><use href="#spire" transform="scale(1.45)"/></g>
+<g transform="translate(600 280) scale(.95)"><use href="#spire"/></g><g transform="translate(1000 280) scale(.95)"><use href="#spire"/></g>
+<g transform="translate(690 250) scale(.62)"><use href="#spire"/></g><g transform="translate(910 250) scale(.62)"><use href="#spire"/></g>
+<!-- golden stairs -->
+<path d="M730 410H870L920 465H680Z" fill="#ffe69a" stroke="#a75b17" stroke-width="6"/>
+<path d="M710 425H890M695 440H905M680 455H920" stroke="#b46d1e" stroke-width="5"/>
+<!-- blossom trees -->
+<g fill="#f18bb8" stroke="#ffd2e6" stroke-width="3"><circle cx="430" cy="410" r="32"/><circle cx="455" cy="385" r="28"/><circle cx="1170" cy="405" r="34"/><circle cx="1140" cy="380" r="28"/><circle cx="380" cy="445" r="23"/><circle cx="1215" cy="445" r="24"/></g>
+<g stroke="#75452a" stroke-width="13" fill="none"><path d="M440 465Q420 420 450 385M1160 465Q1180 420 1140 380"/></g>
+<!-- foreground clouds -->
+<g fill="url(#cloud)" opacity=".92"><ellipse cx="180" cy="730" rx="240" ry="90"/><ellipse cx="390" cy="770" rx="260" ry="95"/><ellipse cx="1230" cy="740" rx="290" ry="110"/><ellipse cx="1500" cy="790" rx="220" ry="90"/></g>
+<!-- lake -->
+<path d="M0 790Q400 740 800 785Q1200 740 1600 790V900H0Z" fill="url(#water)" opacity=".85"/>
+<g stroke="#b5f6f2" stroke-width="4" opacity=".5"><path d="M80 825Q300 805 520 830M1020 835Q1240 805 1500 830M600 870Q800 850 1000 870"/></g>
+<g transform="translate(260 800) scale(1.1)"><use href="#lotus"/></g><g transform="translate(1350 825) scale(.9)"><use href="#lotus"/></g><g transform="translate(1100 790) scale(.65)"><use href="#lotus"/></g>
+<g fill="#fff5bd" opacity=".9"><circle cx="180" cy="200" r="4"/><circle cx="400" cy="160" r="3"/><circle cx="1220" cy="150" r="4"/><circle cx="1460" cy="520" r="3"/><circle cx="320" cy="600" r="3"/><circle cx="970" cy="110" r="4"/></g>
+</svg>
