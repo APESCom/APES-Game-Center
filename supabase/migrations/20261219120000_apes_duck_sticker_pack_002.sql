@@ -22,8 +22,9 @@ begin
     raise exception 'sticker_sender_mismatch';
   end if;
 
-  if new.body ~ '^\\[\\[APES_STICKER:apes-free-001-(0[1-9]|1[0-3])\\]\\]$'
-     or new.body ~ '^\\[\\[APES_STICKER:apes-free-002-(0[1-9]|1[0-6])\\]\\]$' then
+  if new.body ~ '^\[\[APES_STICKER:apes-free-001-(0[1-9]|1[0-3])\]\]$'
+     or new.body ~ '^\[\[APES_STICKER:apes-free-002-(0[1-9]|1[0-6])\]\]$'
+     or new.body ~ '^\[\[APES_STICKER:apes-free-003-(0[1-9]|1[0-6])\]\]$' then
     return new;
   end if;
 
