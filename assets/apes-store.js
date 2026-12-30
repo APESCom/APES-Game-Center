@@ -63,6 +63,8 @@ async function init(){
  $("checkoutForm").addEventListener("submit",submitCheckout);
  $("checkoutCancel").addEventListener("click",()=> $("checkoutDialog").close());
  $("productImageClose").addEventListener("click",()=> $("productImageDialog").close());
+ $("productDetailsClose").addEventListener("click",()=> $("productDetailsDialog").close());
+ $("productDetailsDialog").addEventListener("click",event=>{if(event.target===$("productDetailsDialog"))$("productDetailsDialog").close();});
  $("productImageDialog").addEventListener("click",event=>{if(event.target===$("productImageDialog"))$("productImageDialog").close();});
  $("searchProducts").addEventListener("input",renderProducts);
  $("categoryFilter").addEventListener("change",renderProducts);
@@ -84,6 +86,12 @@ function openProductImage(product){
  $("productImageTitle").textContent=product.title||"ภาพสินค้า";
  if(!dialog.open)dialog.showModal();
 }
+function openProductDetails(product){
+ const dialog=$("productDetailsDialog");
+ $("productDetailsTitle").textContent=product.title||"รายละเอียดสินค้า";
+ $("productDetailsDescription").textContent=String(product.description||"สินค้านี้ยังไม่มีรายละเอียดเพิ่มเติม");
+ if(!dialog.open)dialog.showModal();
+}
 function renderProducts(){
  const q=$("searchProducts").value.trim().toLowerCase(),cat=$("categoryFilter").value;
  const rows=products.filter(p=>(!cat||p.category===cat)&&(!q||(p.title+" "+(p.description||"")).toLowerCase().includes(q)));
@@ -101,7 +109,9 @@ function renderProducts(){
    img.append(image,hint);img.addEventListener("click",()=>openProductImage(p));
   }else{img=document.createElement("div");img.className="product-image";img.textContent="🐵";}
   const body=document.createElement("div");body.className="product-body";
-  body.innerHTML='<span class="eyebrow">'+esc(categoryNames[p.category]||"สินค้า APES ONE")+'</span><h3>'+esc(p.title)+'</h3><p class="product-description">'+esc(p.description||"สินค้า APES ONE")+'</p><div class="price-row"><strong class="price-current">'+fmt(price)+' Gold</strong>'+(blueCrown?'<span class="price-old">'+fmt(p.price_gold)+' Gold</span><span class="discount-tag">มงกุฎฟ้า −20%</span>':"")+'</div><span class="stock-note">'+(p.stock===null?"พร้อมจำหน่าย":p.stock>0?"คงเหลือ "+fmt(p.stock)+" ชิ้น":"สินค้าหมด")+'</span>';
+  body.innerHTML='<span class="eyebrow">'+esc(categoryNames[p.category]||"สินค้า APES ONE")+'</span><h3>'+esc(p.title)+'</h3><p class="product-description">'+esc(p.description||"สินค้า APES ONE")+'</p><div class="price-row"><strong class="price-current">'+fmt(price)+' Gold</strong><div class="price-meta">'+(blueCrown?'<span class="price-old">'+fmt(p.price_gold)+' Gold</span><span class="discount-tag">มงกุฎฟ้า −20%</span>':"")+'</div></div><span class="stock-note">'+(p.stock===null?"พร้อมจำหน่าย":p.stock>0?"คงเหลือ "+fmt(p.stock)+" ชิ้น":"สินค้าหมด")+'</span>';
+  const details=document.createElement("button");details.type="button";details.className="product-details-button";details.textContent="อ่านรายละเอียด";details.setAttribute("aria-label","อ่านรายละเอียดสินค้า "+p.title);details.addEventListener("click",()=>openProductDetails(p));
+  body.insertBefore(details,body.querySelector(".price-row"));
   const row=document.createElement("div");row.className="buy-row";
   const qty=document.createElement("input");qty.className="qty";qty.type="number";qty.min="1";qty.max=String(Math.max(1,Math.min(10,p.stock??10)));qty.value="1";qty.setAttribute("aria-label","จำนวนสินค้า "+p.title);
   const btn=document.createElement("button");btn.className="buy-button";btn.textContent="เพิ่มลงตะกร้า";btn.disabled=p.stock===0;
