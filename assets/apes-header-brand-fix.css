@@ -40,6 +40,8 @@ html body.messenger-page header.messenger-topbar .messenger-brand .messenger-bra
   background:transparent!important;object-fit:cover;
   filter:none!important;
 }
+/* Preserve compact APES mark after the shared desktop branding rule. */
+@media(max-width:760px){body.apes-one-home .topbar .brand-mark{width:32px;height:32px;flex:0 0 32px}}
 html body.messenger-page header.messenger-topbar .messenger-request-toggle{
   background:rgba(255,255,255,.42)!important;
   border-color:rgba(43,33,7,.18)!important;color:#2B2107!important;
