@@ -1079,7 +1079,7 @@ const callEnd=async(notify=true,finishEvent="end")=>{
  $("apesRemoteVideo").srcObject=null;$("apesLocalVideo").srcObject=null;
  $("apesCallDialog").hidden=true;delete $("apesCallDialog").dataset.callState;delete $("apesCallDialog").dataset.callKind;
  callStatus("กำลังเชื่อมต่อ...");
- $("apesCallAccept").hidden=true;$("apesCallDecline").hidden=true;$("apesCallSound").hidden=true;$("apesCallSound").disabled=false;$("apesCallMute").hidden=false;$("apesCallCamera").hidden=false;
+ $("apesCallAccept").hidden=true;$("apesCallDecline").hidden=true;$("apesCallSound").hidden=true;$("apesCallHangup").hidden=false;$("apesCallSound").disabled=false;$("apesCallMute").hidden=false;$("apesCallCamera").hidden=false;
  setCallButtonLabel("apesCallMute","ปิดไมค์");setCallButtonLabel("apesCallCamera","ปิดกล้อง");$("apesCallMute").setAttribute("aria-pressed","false");$("apesCallCamera").setAttribute("aria-pressed","false");
  $("voiceCallButton").disabled=false;$("videoCallButton").disabled=false;
  const selected=state.selected;
