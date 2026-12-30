@@ -1347,6 +1347,26 @@ body[data-apes-age-gate="realm-world"] .apes-career-label{color:#ffb5e6}
 }
 
 
+/* iOS Safari: sticky elements with nested overflow can fail to respond to touch. */
+@supports (-webkit-touch-callout:none){
+  @media (min-width:761px) and (orientation:landscape) and (max-height:700px){
+    .left-rail{
+      position:relative!important;
+      top:auto!important;
+      height:calc(100vh - 16px)!important;
+      height:calc(100svh - 16px)!important;
+      max-height:calc(100vh - 16px)!important;
+      max-height:calc(100svh - 16px)!important;
+      min-height:0!important;
+      overflow-y:scroll!important;
+      overflow-x:hidden!important;
+      -webkit-overflow-scrolling:touch!important;
+      overscroll-behavior-y:contain;
+      touch-action:pan-y;
+    }
+  }
+}
+
 /* The profile card is moved into the mobile More sheet by apes-mobile-app.js. */
 
 /* Plain-text friend and follower totals directly beneath the profile avatar. */
