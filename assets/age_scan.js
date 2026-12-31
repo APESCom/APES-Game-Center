@@ -149,7 +149,13 @@
         }
 
         if (mode === "redirect") {
-          location.replace("hidden-realm-rules.html");
+          if (result.pass_granted) {
+            location.replace("hidden-realm-world.html");
+          } else if (sessionStorage.getItem("apesHiddenRealmRulesAccepted")) {
+            location.replace("hidden-realm-games.html");
+          } else {
+            location.replace("hidden-realm-rules.html");
+          }
           return;
         }
 
