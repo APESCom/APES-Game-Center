@@ -1346,6 +1346,7 @@ html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-room-choice-action
 </style>
 
 <link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=3">
+<link rel="stylesheet" href="assets/apes-hidden-realm-nav.css?v=1">
 </head>
 <body data-apes-theme="realm-gold" data-apes-crown-zone="hidden-realm" data-apes-age-gate="launch-script">
 <div id="apesPokdengAgeGate" class="apes-age-gate" role="dialog" aria-modal="true" aria-labelledby="apesPokdengAgeTitle">
@@ -1354,14 +1355,14 @@ html body[data-apes-theme="realm-gold"] #realRoomsPanel .real-room-choice-action
     <h1 id="apesPokdengAgeTitle">🃏 POK DENG BATTLE</h1>
     <p id="apesPokdengAgeMessage" role="status" aria-live="polite">กำลังตรวจสอบอายุสมาชิก APES…</p>
     <div class="apes-age-gate-actions">
-      <a id="apesPokdengAgeLogin" href="login.html?next=pokdeng.html" hidden>เข้าสู่ระบบ APES</a>
+      
       <button id="apesPokdengAgeRetry" type="button">ตรวจสอบอีกครั้ง</button>
-      <a href="index.html" class="apes-age-gate-back">กลับหน้าหลัก</a>
+      <a href="hidden-realm-world.html" class="apes-age-gate-back">กลับแดนลับแล</a>
     </div>
     <small>เกมนี้อยู่ในแดนลับแล • อายุขั้นต่ำ 35 ปีบริบูรณ์</small>
   </section>
 </div>
-<header><a class="brand" href="index.html">APES <span>GAME CENTER</span></a><nav class="nav"><a href="index.html">หน้าแรก</a><a href="games.html">รวมเกม</a><a href="othello.html">Othello</a></nav></header>
+<header class="realm-page-topbar"><span class="realm-page-brand">APES ONE • HIDDEN REALM • POK DENG</span><nav class="realm-page-actions"><a href="hidden-realm-games.html?play=1">กลับหน้าเลือกเกม</a><a class="realm-exit-link" href="index.html">กลับไป APES ONE</a></nav></header>
 <main>
 <section class="hero"><div class="kicker">APES CARD GAME • LIVE ARENA</div><h1>🃏 POK <span>DENG</span> BATTLE</h1><p>เลือกห้องแข่งขัน Silver หรือ Gold • ห้องทดลองกับ NEO AI แยกจากกระเป๋าจริง</p>
 </section>
@@ -2449,7 +2450,8 @@ $("leavePracticeRoomBtn").addEventListener("click",()=>{
 })();
 
 </script>
-<script src="assets/age_scan.js?v=6"></script>
+<script src="assets/apes-route-guard.js?v=3"></script>
+<script src="assets/age_scan.js?v=8"></script>
 
 
 
