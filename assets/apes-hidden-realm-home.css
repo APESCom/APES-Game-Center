@@ -76,7 +76,7 @@ body{
   body{overflow-x:hidden;overflow-y:auto}
   .realm-home-root{min-height:100svh;padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
   .realm-scene-stage{display:block;width:100%;height:auto;overflow:hidden}
-  .realm-artboard{width:100vw;max-width:none;max-height:none;aspect-ratio:1672/770;box-shadow:none}
+  .realm-artboard{width:100vw;max-width:none;max-height:none;aspect-ratio:1672/758;box-shadow:none}
   .realm-scene-image{width:100%;height:auto;max-width:none;object-fit:initial}
   .realm-start-hitbox{left:72.5%;top:80.5%;width:26%;height:18%;border-radius:50px}
   .realm-desktop-hotspots{display:none}
