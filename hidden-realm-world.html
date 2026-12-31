@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://d2ol7oe51mr4n9.cloudfront.net">
   <link rel="preload" as="image" href="https://d2ol7oe51mr4n9.cloudfront.net/user_3O8p7mhvd3yTCHqVXLOZ667m9vV/b2c6c1ef-ce54-43b0-88f2-800794d6c19f.webp">
   <link rel="stylesheet" href="assets/apes-hidden-realm-home.css?v=2">
+  <link rel="stylesheet" href="assets/apes-hidden-realm-nav.css?v=1">
 </head>
 <body data-apes-theme="realm-home" data-apes-age-gate="realm-world">
   <section class="realm-access-screen" id="realmAccessScreen" aria-live="polite">
@@ -19,7 +20,7 @@
       <h1>กำลังเปิดประตูแดนลับแล</h1>
       <p id="ageStatus">กำลังตรวจสอบอายุและบัตรผ่านสมาชิก APES…</p>
       <div class="realm-access-actions">
-        <a id="apesPokdengAgeLogin" href="login.html" hidden>เข้าสู่ระบบ APES</a>
+        
         <button id="retryButton" type="button" hidden>ตรวจสอบอีกครั้ง</button>
       </div>
     </div>
@@ -31,6 +32,7 @@
       <span><strong>เลือกเกม</strong><small>ดูเกมทั้งหมดที่เล่นได้</small></span>
       <span class="realm-desktop-game-arrow" aria-hidden="true">↗</span>
     </a>
+    <a class="realm-home-exit" href="index.html">↩ กลับไป APES ONE</a>
     <section class="realm-scene-stage" aria-label="อาณาจักรแดนลับแล">
       <div class="realm-artboard">
         <img class="realm-scene-image"
@@ -42,12 +44,12 @@
 
         <nav class="realm-desktop-hotspots" aria-label="เมนูแดนลับแล">
           <button class="realm-hotspot hotspot-ranking" type="button" data-realm-ranking aria-label="อันดับผู้เล่น" title="อันดับผู้เล่น"></button>
-          <a class="realm-hotspot hotspot-rewards" href="wallet.html" aria-label="รางวัล" title="รางวัล"></a>
-          <a class="realm-hotspot hotspot-shop" href="store.html" aria-label="ร้านค้า" title="ร้านค้า"></a>
+          <button class="realm-hotspot hotspot-rewards realm-feature-trigger" type="button" data-realm-feature="rewards" aria-label="รางวัล" title="รางวัล"></button>
+          <button class="realm-hotspot hotspot-shop realm-feature-trigger" type="button" data-realm-feature="shop" aria-label="ร้านค้า" title="ร้านค้า"></button>
           <a class="realm-hotspot hotspot-missions" href="hidden-realm-games.html?play=1" aria-label="คลังเกมแดนลับแล" title="เลือกเกม"></a>
-          <a class="realm-hotspot hotspot-promotions" href="store.html" aria-label="โปรโมชั่น" title="โปรโมชั่น"></a>
-          <a class="realm-hotspot hotspot-settings" href="index.html" aria-label="ตั้งค่าบัญชี APES" title="ตั้งค่า"></a>
-          <a class="realm-hotspot hotspot-help" href="messenger.html?realm=hidden" aria-label="ช่วยเหลือผ่าน APES CHAT" title="ช่วยเหลือ"></a>
+          <button class="realm-hotspot hotspot-promotions realm-feature-trigger" type="button" data-realm-feature="promotions" aria-label="โปรโมชั่น" title="โปรโมชั่น"></button>
+          <button class="realm-hotspot hotspot-settings realm-feature-trigger" type="button" data-realm-feature="settings" aria-label="ตั้งค่าแดนลับแล" title="ตั้งค่า"></button>
+          <button class="realm-hotspot hotspot-help realm-feature-trigger" type="button" data-realm-feature="help" aria-label="ช่วยเหลือในแดนลับแล" title="ช่วยเหลือ"></button>
         </nav>
       </div>
     </section>
@@ -61,12 +63,12 @@
 
     <nav class="realm-mobile-nav" aria-label="เมนูหลักแดนลับแล">
       <button type="button" data-realm-ranking><span aria-hidden="true">🏆</span><small>อันดับ</small></button>
-      <a href="wallet.html"><span aria-hidden="true">🎁</span><small>รางวัล</small></a>
-      <a href="store.html"><span aria-hidden="true">🏪</span><small>ร้านค้า</small></a>
+      <button type="button" data-realm-feature="rewards"><span aria-hidden="true">🎁</span><small>รางวัล</small></button>
+      <button type="button" data-realm-feature="shop"><span aria-hidden="true">🏪</span><small>ร้านค้า</small></button>
       <a class="is-current" href="hidden-realm-games.html?play=1" aria-current="page"><span aria-hidden="true">🎮</span><small>เกม</small></a>
-      <a href="store.html"><span aria-hidden="true">🎀</span><small>โปรโมชั่น</small></a>
-      <a href="index.html"><span aria-hidden="true">⚙️</span><small>ตั้งค่า</small></a>
-      <a href="messenger.html?realm=hidden"><span aria-hidden="true">❔</span><small>ช่วยเหลือ</small></a>
+      <button type="button" data-realm-feature="promotions"><span aria-hidden="true">🎀</span><small>โปรโมชั่น</small></button>
+      <button type="button" data-realm-feature="settings"><span aria-hidden="true">⚙️</span><small>ตั้งค่า</small></button>
+      <button type="button" data-realm-feature="help"><span aria-hidden="true">❔</span><small>ช่วยเหลือ</small></button>
     </nav>
   </main>
 
@@ -77,7 +79,18 @@
       <p class="realm-access-kicker">HIDDEN REALM • LEADERBOARD</p>
       <h2 id="realmRankingTitle">อันดับผู้เล่น</h2>
       <p>เตรียมพื้นที่เมนูอันดับไว้แล้ว แต่ยังไม่มีตารางคะแนนกลางของเกมแดนลับแลที่ยืนยันได้ จึงยังไม่แสดงคะแนนหรืออันดับที่สร้างขึ้นเอง</p>
-      <a href="games.html">ดูคลังเกม APES</a>
+      <a href="hidden-realm-games.html?play=1">ไปหน้าเลือกเกมแดนลับแล</a>
+    </form>
+  </dialog>
+
+
+  <dialog class="realm-ranking-dialog realm-feature-dialog" id="realmFeatureDialog" aria-labelledby="realmFeatureTitle">
+    <form method="dialog" class="realm-dialog-card">
+      <button class="realm-dialog-close" type="submit" aria-label="ปิด">×</button>
+      <span class="realm-dialog-icon" id="realmFeatureIcon" aria-hidden="true">✦</span>
+      <p class="realm-access-kicker">HIDDEN REALM • IN-WORLD MENU</p>
+      <h2 id="realmFeatureTitle">เมนูแดนลับแล</h2>
+      <p id="realmFeatureMessage">เมนูนี้จะใช้งานภายในแดนลับแล</p>
     </form>
   </dialog>
 
