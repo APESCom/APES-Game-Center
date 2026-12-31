@@ -217,10 +217,24 @@ body{background:radial-gradient(ellipse at 50% -12%,rgba(174,119,28,.24),transpa
       <button class="section-tab" data-view="market"><span>✦</span> ตลาด</button>
     </nav>
 
-    <section class="welcome-strip" id="welcomeStrip">
-      <img class="realm-scenery-image" src="assets/hidden-realm-celestial-kingdom.svg?v=1" alt="" aria-hidden="true" fetchpriority="high">
-      <div><span class="eyebrow">A SECRET WORLD • BEYOND THE CLOUDS</span><h1>ประตูสู่ <em>อาณาจักรเหนือเมฆ</em></h1><p>ดินแดนที่ซ่อนอยู่เหนือกาลเวลา เปิดต้อนรับผู้ได้รับเลือกให้เข้ามาสำรวจ พบปะ และท้าทายตำนานบทใหม่</p><div class="realm-hero-actions"><a href="#view-games" class="realm-enter-link" data-realm-jump="games">เข้าสู่อาณาจักร <span>↗</span></a><span class="realm-hero-note">✦ THE CELESTIAL KINGDOM ✦</span></div></div>
-      <img class="realm-crest-hero" src="assets/hidden-realm-royal-crest.svg?v=1" alt="ตราประจำแดนลับแล">
+    <section class="welcome-strip realm-hero-stage" id="welcomeStrip" aria-labelledby="realmHeroTitle">
+      <div class="realm-scene-art-slot" data-art-slot="kingdom-background" aria-hidden="true">
+        <img class="realm-scenery-image" src="assets/hidden-realm-celestial-kingdom.svg?v=1" alt="" fetchpriority="high">
+        <span class="realm-scene-light"></span>
+        <span class="realm-scene-particles"></span>
+      </div>
+      <div class="realm-hero-copy" data-layout-slot="hero-copy">
+        <span class="eyebrow">A SECRET WORLD • BEYOND THE CLOUDS</span>
+        <h1 id="realmHeroTitle">ประตูสู่ <em>อาณาจักรเหนือเมฆ</em></h1>
+        <p>ดินแดนที่ซ่อนอยู่เหนือกาลเวลา เปิดต้อนรับผู้ได้รับเลือกให้เข้ามาสำรวจ พบปะ และท้าทายตำนานบทใหม่</p>
+        <div class="realm-hero-actions">
+          <a href="#view-games" class="realm-enter-link" data-realm-jump="games">เข้าสู่อาณาจักร <span>↗</span></a>
+          <span class="realm-hero-note">✦ THE CELESTIAL KINGDOM ✦</span>
+        </div>
+      </div>
+      <div class="realm-hero-emblem-slot" data-art-slot="royal-emblem">
+        <img class="realm-crest-hero" src="assets/hidden-realm-royal-crest.svg?v=1" alt="ตราประจำแดนลับแล">
+      </div>
     </section>
 
     <section class="view-panel" id="view-feed">
