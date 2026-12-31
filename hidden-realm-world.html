@@ -208,7 +208,7 @@ body{background:radial-gradient(ellipse at 50% -12%,rgba(174,119,28,.24),transpa
     <div class="left-footer">© 2026 APES ONE • HIDDEN REALM<br><span>HONOR • TRUST • PLAY</span></div>
   </aside>
 
-  <main class="main-column">
+  <main class="main-column realm-main-column">
     <nav class="section-tabs" aria-label="เมนูหลัก">
       <button class="section-tab" data-view="feed"><span>◉</span> ฟีด</button>
       <button class="section-tab active" data-view="games"><span>✧</span> เกม</button>
@@ -217,7 +217,7 @@ body{background:radial-gradient(ellipse at 50% -12%,rgba(174,119,28,.24),transpa
       <button class="section-tab" data-view="market"><span>✦</span> ตลาด</button>
     </nav>
 
-    <section class="welcome-strip">
+    <section class="welcome-strip" id="welcomeStrip">
       <img class="realm-scenery-image" src="assets/hidden-realm-celestial-kingdom.svg?v=1" alt="" aria-hidden="true" fetchpriority="high">
       <div><span class="eyebrow">A SECRET WORLD • BEYOND THE CLOUDS</span><h1>ประตูสู่ <em>อาณาจักรเหนือเมฆ</em></h1><p>ดินแดนที่ซ่อนอยู่เหนือกาลเวลา เปิดต้อนรับผู้ได้รับเลือกให้เข้ามาสำรวจ พบปะ และท้าทายตำนานบทใหม่</p><div class="realm-hero-actions"><a href="#view-games" class="realm-enter-link" data-realm-jump="games">เข้าสู่อาณาจักร <span>↗</span></a><span class="realm-hero-note">✦ THE CELESTIAL KINGDOM ✦</span></div></div>
       <img class="realm-crest-hero" src="assets/hidden-realm-royal-crest.svg?v=1" alt="ตราประจำแดนลับแล">
@@ -396,11 +396,21 @@ body{background:radial-gradient(ellipse at 50% -12%,rgba(174,119,28,.24),transpa
 </div>
 <dialog id="apesInstallHelp" aria-labelledby="apesInstallHelpTitle"><h2 id="apesInstallHelpTitle">เพิ่ม APES ไปยังหน้าจอโฮม</h2><ol id="apesInstallHelpSteps"></ol><button type="button" id="apesInstallHelpClose">เข้าใจแล้ว</button></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<nav class="realm-bottom-nav" aria-label="เมนูหลักแดนลับแล">
+  <button class="realm-bottom-item section-tab" type="button" data-view="feed"><span aria-hidden="true">◉</span><small>ฟีด</small></button>
+  <button class="realm-bottom-item section-tab active" type="button" data-view="games"><span aria-hidden="true">✧</span><small>เกม</small></button>
+  <button class="realm-bottom-item section-tab" type="button" data-view="groups"><span aria-hidden="true">♧</span><small>กลุ่ม</small></button>
+  <button class="realm-bottom-item section-tab" type="button" data-view="pages"><span aria-hidden="true">▣</span><small>เพจ</small></button>
+  <button class="realm-bottom-item section-tab" type="button" data-view="market"><span aria-hidden="true">✦</span><small>ตลาด</small></button>
+  <a class="realm-bottom-item" href="sticker-shop.html" target="_top"><span aria-hidden="true">❀</span><small>สติกเกอร์</small></a>
+  <a class="realm-bottom-item" href="messenger.html?realm=hidden" target="_top"><span aria-hidden="true">✉</span><small>แชต</small></a>
+</nav>
+\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/apes-route-guard.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
 <script src="assets/apes-insignia.js?v=30"></script>
 <script src="assets/apes-social.js?v=77"></script>
+<script src="assets/apes-hidden-realm-scene.js?v=1"></script>
 <script src="assets/apes-crown-wardrobe.js?v=11"></script>
 <script src="assets/apes-youtube-preview.js?v=1"></script>
 <script src="assets/apes-profile.js?v=37"></script>
@@ -415,5 +425,6 @@ body{background:radial-gradient(ellipse at 50% -12%,rgba(174,119,28,.24),transpa
 <script src="assets/apes-seasonal-theme.js?v=3"></script>
 <script src="assets/apes-gold-topup-modal.js?v=1"></script>
 <script src="assets/apes-pwa.js?v=3"></script>
-</body>
+
+\n</body>
 </html>

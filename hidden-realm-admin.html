@@ -44,6 +44,16 @@
   <nav class="nav"><a href="owner.html">หน้าบริหารเจ้าของเว็บ</a><a href="messenger.html">APES Messenger</a><a href="index.html">กลับหน้าเว็บ</a></nav>
 </header>
 <main>
+  <section class="panel" id="realmSceneManager" hidden style="margin-bottom:18px">
+    <h2>🖼️ จัดการภาพฉากแดนลับแล</h2>
+    <p>เปลี่ยนภาพฉากหลักให้สมาชิกทุกคนเห็นได้จากหน้านี้ รองรับ PNG, JPG และ WebP ขนาดไม่เกิน 20 MB ภาพเดิมจะถูกแทนที่โดยไม่ต้องแก้โค้ดหน้าเว็บ</p>
+    <img id="realmScenePreview" alt="ตัวอย่างภาพฉากแดนลับแล" style="display:block;width:100%;max-height:280px;object-fit:cover;border:1px solid var(--line);border-radius:12px;background:#100b05;margin:12px 0">
+    <label for="realmSceneFile">เลือกภาพฉากใหม่</label>
+    <input id="realmSceneFile" type="file" accept="image/png,image/jpeg,image/webp">
+    <div class="toolbar"><button type="button" id="realmSceneSave">อัปโหลดและเปลี่ยนภาพ</button></div>
+    <div id="realmSceneStatus" class="status" role="status" aria-live="polite">เฉพาะเจ้าของ APES เท่านั้นที่เปลี่ยนภาพได้</div>
+  </section>
+
   <section class="panel">
     <h1>🗝️ จัดการบัตรผ่านแดนลับแล</h1>
     <p>ลำดับอนุมัติ: รับคำขอและบันทึกข้อมูล → ส่งกติกาให้ผู้ขออ่านและยืนยัน → แอดมินตรวจประวัติและบันทึกผลผ่าน → ตรวจทรัพย์สินครั้งแรกว่ามี Gold อย่างน้อย 100 และ Silver อย่างน้อย 1,000 เหรียญ (ต้องผ่านทั้งสองข้อ) → ออกบัตรผ่านตลอดชีพโดยไม่หักเหรียญ บัตรจะผูกกับบัญชีและไม่ต้องตรวจซ้ำเมื่อกลับเข้าแดนลับแล</p>
