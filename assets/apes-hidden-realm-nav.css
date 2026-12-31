@@ -1,0 +1,38 @@
+/* APES ONE • Hidden Realm navigation boundary shared by every in-realm page. */
+.realm-page-topbar{
+  position:sticky!important;top:0;z-index:60;width:100%;min-height:66px;
+  display:flex!important;align-items:center;justify-content:space-between;gap:14px;
+  padding:10px clamp(14px,4vw,42px)!important;
+  background:linear-gradient(105deg,rgba(37,27,12,.98),rgba(8,20,42,.98))!important;
+  border-bottom:1px solid rgba(255,224,151,.48)!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.35)!important;
+}
+.realm-page-brand{color:#ffe6a1!important;font-size:12px;font-weight:1000;letter-spacing:2.4px;white-space:nowrap}
+.realm-page-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.realm-page-topbar a{
+  display:inline-flex!important;align-items:center;justify-content:center;min-height:40px;
+  padding:9px 13px!important;border:1px solid rgba(255,224,151,.42)!important;border-radius:11px!important;
+  background:rgba(255,255,255,.06)!important;color:#fff0c6!important;
+  font:inherit;font-size:12px;font-weight:900;text-decoration:none!important;
+}
+.realm-page-topbar a.realm-exit-link{
+  border-color:#fff0ad!important;background:linear-gradient(135deg,#fff0b4,#f7cc05 65%,#d49b1a)!important;
+  color:#2b2107!important;box-shadow:0 4px 16px rgba(247,204,5,.22);
+}
+.realm-page-topbar a:hover{filter:brightness(1.1)}
+.realm-home-exit{
+  position:fixed;left:18px;top:18px;z-index:45;display:inline-flex;align-items:center;justify-content:center;
+  min-height:46px;padding:10px 16px;border:1px solid #fff0ad;border-radius:14px;
+  background:linear-gradient(135deg,rgba(255,240,180,.98),rgba(247,204,5,.97) 65%,#d49b1a);
+  color:#2b2107;text-decoration:none;font-size:12px;font-weight:1000;
+  box-shadow:0 8px 25px #0007,0 0 16px #f7cc0533;
+}
+.realm-feature-trigger{cursor:pointer}
+.realm-mobile-nav button{font-family:inherit}
+@media(max-width:760px) and (orientation:portrait){
+  .realm-home-exit{position:relative;top:auto;left:auto;z-index:auto;margin:10px 14px 0;min-height:40px;width:calc(100% - 28px);border-radius:12px}
+  .realm-page-topbar{min-height:58px;padding:8px 10px!important}
+  .realm-page-brand{font-size:10px;letter-spacing:1.2px}
+  .realm-page-actions{gap:5px}
+  .realm-page-topbar a{min-height:36px;padding:7px 9px!important;font-size:10px}
+}
