@@ -53,6 +53,14 @@ body{
   cursor:pointer;outline-offset:3px;transition:background .16s,box-shadow .16s,transform .16s;
 }
 .realm-hotspot:hover{background:rgba(255,210,53,.15);box-shadow:0 0 28px rgba(255,206,55,.52),inset 0 0 18px rgba(255,240,180,.18);transform:scale(1.035)}
+.realm-scene-shortcut{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  padding:6px;border:1px solid rgba(255,239,180,.98);
+  border-radius:48%;background:radial-gradient(circle at 34% 24%,#fff1c2 0%,#e4b64a 42%,#9a6017 76%,#4b2a0c 100%);
+  color:#352006;text-decoration:none;box-shadow:0 7px 18px #0009,inset 0 2px 5px #fff9,inset 0 -3px 7px #4a260a99;
+}
+.realm-scene-shortcut svg{width:clamp(22px,2.1vw,34px);height:clamp(22px,2.1vw,34px);fill:none;stroke:#402707;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #fff8)}
+.realm-scene-shortcut span{font-size:clamp(8px,.75vw,12px);font-weight:1000;letter-spacing:.25px;line-height:1;text-shadow:0 1px 1px #fff9;white-space:nowrap}
 .realm-hotspot:focus-visible,.realm-start-hitbox:focus-visible,.realm-mobile-nav a:focus-visible,.realm-mobile-nav button:focus-visible{
   outline:3px solid #fff2a8;outline-offset:3px;
 }
@@ -103,27 +111,11 @@ body{
     font:inherit;text-decoration:none;cursor:pointer;
   }
   .realm-mobile-nav a>span,.realm-mobile-nav button>span{font-size:17px;line-height:1.1}
+  .realm-mobile-nav .realm-mobile-special-link{border:1px solid rgba(255,231,165,.78);background:linear-gradient(145deg,#fff0b4,#e3b33b 66%,#9b6418);color:#342000;box-shadow:0 0 12px #e5b63e44}
+  .realm-mobile-nav .realm-mobile-special-link svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .realm-mobile-nav small{font-size:8px;font-weight:900;white-space:nowrap}
   .realm-mobile-nav .is-current{background:linear-gradient(145deg,#fff0a9,#f6c900 65%,#b87911);color:#342000;box-shadow:0 0 18px #f7cc0555}
   .realm-ranking-dialog{max-width:calc(100% - 26px)}
 }
 @media(prefers-reduced-motion:reduce){.realm-hotspot{transition:none}}
 
-
-/* Clear desktop entry into the game catalogue. The artwork remains the home scene. */
-.realm-desktop-game-cta{
-  position:fixed;top:18px;right:20px;z-index:45;display:flex;align-items:center;gap:11px;
-  min-height:60px;padding:9px 16px 9px 10px;border:1px solid rgba(255,235,167,.92);
-  border-radius:17px;background:linear-gradient(135deg,rgba(42,29,11,.94),rgba(8,17,38,.96));
-  color:#fff1c3;text-decoration:none;box-shadow:0 10px 34px #0008,0 0 24px #f7cc0533;
-  backdrop-filter:blur(14px);transition:transform .16s,box-shadow .16s,border-color .16s;
-}
-.realm-desktop-game-cta:hover{transform:translateY(-2px);border-color:#fff6c8;box-shadow:0 14px 38px #0009,0 0 30px #f7cc0566}
-.realm-desktop-game-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#fff0b4,#f7cc05);font-size:21px}
-.realm-desktop-game-cta strong,.realm-desktop-game-cta small{display:block}
-.realm-desktop-game-cta strong{font-size:14px;font-weight:1000;color:#ffe9a4}
-.realm-desktop-game-cta small{margin-top:2px;font-size:10px;color:#d6c8a4}
-.realm-desktop-game-arrow{margin-left:4px;color:#f7cc05;font-size:20px;font-weight:1000}
-.realm-mobile-intro>a{font-size:16px;letter-spacing:.1px}
-@media(max-width:760px) and (orientation:portrait){.realm-desktop-game-cta{display:none}}
-@media(max-width:760px) and (orientation:landscape){.realm-desktop-game-cta{top:10px;right:10px;min-height:46px;padding:6px 10px}.realm-desktop-game-icon{width:32px;height:32px}.realm-desktop-game-cta small{display:none}}
