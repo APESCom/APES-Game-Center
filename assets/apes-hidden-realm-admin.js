@@ -162,9 +162,52 @@
       status(friendly(e.message),"bad");
     }finally{$("refreshRealmRequests").disabled=false;}
   }
+
+  const OWNER_ID = "619d5c69-c170-485b-917e-3fbdab96db39";
+  const SCENE_BUCKET = "apes-hidden-realm-scenes";
+  const SCENE_KEY = "hidden-realm/kingdom-scene";
+  async function setupSceneManager(user) {
+    const panel = $("realmSceneManager");
+    if (!panel || user?.id !== OWNER_ID) return;
+    panel.hidden = false;
+    const fileInput = $("realmSceneFile");
+    const preview = $("realmScenePreview");
+    const sceneStatus = $("realmSceneStatus");
+    const saveButton = $("realmSceneSave");
+    const storage = db.storage.from(SCENE_BUCKET);
+    const publicUrl = () => storage.getPublicUrl(SCENE_KEY).data.publicUrl + "?v=" + Date.now();
+    preview.src = publicUrl();
+    preview.onerror = () => { preview.removeAttribute("src"); };
+    saveButton.addEventListener("click", async () => {
+      const file = fileInput.files?.[0];
+      if (!file) { sceneStatus.textContent = "กรุณาเลือกภาพ PNG, JPG หรือ WebP ก่อน"; return; }
+      if (!["image/png","image/jpeg","image/webp"].includes(file.type)) {
+        sceneStatus.textContent = "รองรับเฉพาะไฟล์ PNG, JPG และ WebP"; return;
+      }
+      if (file.size > 20 * 1024 * 1024) {
+        sceneStatus.textContent = "ไฟล์มีขนาดเกิน 20 MB"; return;
+      }
+      if (!confirm("ยืนยันเปลี่ยนภาพฉากหลักแดนลับแลให้สมาชิกทุกคนเห็นหรือไม่?")) return;
+      saveButton.disabled = true;
+      sceneStatus.textContent = "กำลังอัปโหลดและเปลี่ยนภาพฉาก...";
+      try {
+        const { error } = await storage.upload(SCENE_KEY, file, {
+          upsert: true, cacheControl: "0", contentType: file.type
+        });
+        if (error) throw error;
+        preview.src = publicUrl();
+        fileInput.value = "";
+        sceneStatus.textContent = "เปลี่ยนภาพสำเร็จ สมาชิกทุกคนจะเห็นภาพใหม่เมื่อเปิดหน้าแดนลับแล";
+      } catch (error) {
+        sceneStatus.textContent = error?.message || "อัปโหลดไม่สำเร็จ กรุณาตรวจสิทธิ์และลองใหม่";
+      } finally { saveButton.disabled = false; }
+    });
+  }
+
   $("refreshRealmRequests").addEventListener("click",load);
   db.auth.getSession().then(({data,error})=>{
     if(error||!data.session){status("กรุณาเข้าสู่ระบบ APES ก่อนใช้งาน","bad");return;}
+    setupSceneManager(data.session.user);
     load();
   });
 })();
