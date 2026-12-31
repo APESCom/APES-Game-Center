@@ -6,6 +6,7 @@
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
   });
+  window.apesSupabaseClient = client;
 
   async function check() {
     const { data, error } = await client.auth.getSession();
@@ -114,6 +115,8 @@
       document.getElementById("apesPokdengAgeRetry");
     const login = document.getElementById("apesPokdengAgeLogin");
     const overlay = document.getElementById("apesPokdengAgeGate");
+    const realmHomeRoot = document.getElementById("realmHomeRoot");
+    const realmAccessScreen = document.getElementById("realmAccessScreen");
 
     if (requestButton) {
       requestButton.addEventListener("click", () => openRealmChat(requestButton, status));
@@ -123,6 +126,10 @@
       if (content) content.hidden = true;
       if (requestPanel) requestPanel.hidden = true;
       if (overlay) overlay.hidden = false;
+      if (mode === "realm-world") {
+        if (realmHomeRoot) realmHomeRoot.hidden = true;
+        if (realmAccessScreen) realmAccessScreen.hidden = false;
+      }
       if (retry) retry.disabled = true;
       if (status) status.textContent = "กำลังตรวจสอบสิทธิ์สมาชิก APES…";
       try {
@@ -130,6 +137,7 @@
         if (!result.age_eligible) {
           showStatus(status, result.reason || "minimum_age_not_met");
           if (login) login.hidden = result.reason !== "authentication_required";
+          if (mode === "realm-world" && retry) retry.hidden = false;
           return;
         }
 
@@ -160,10 +168,19 @@
             menu.title = "คุณอยู่ในแดนลับแล";
           }
           document.body.removeAttribute("data-apes-age-gate");
+          if (realmAccessScreen) realmAccessScreen.hidden = true;
+          if (realmHomeRoot) realmHomeRoot.hidden = false;
           return;
         }
 
         if (mode === "catalogue" && result.pass_granted) {
+          const playMode = new URLSearchParams(location.search).get("play") === "1";
+          if (playMode) {
+            if (status) status.textContent = "ตรวจสอบบัตรผ่านสำเร็จ ยินดีต้อนรับสู่สนามเกมแดนลับแล";
+            if (content) content.hidden = false;
+            if (overlay) overlay.hidden = true;
+            return;
+          }
           location.replace("hidden-realm-world.html");
           return;
         }
@@ -204,6 +221,11 @@
       } catch (error) {
         console.error("APES age scan:", error);
         if (status) status.textContent = "ตรวจสอบสิทธิ์ไม่สำเร็จ กรุณาลองอีกครั้ง";
+        if (mode === "realm-world") {
+          if (realmHomeRoot) realmHomeRoot.hidden = true;
+          if (realmAccessScreen) realmAccessScreen.hidden = false;
+          if (retry) retry.hidden = false;
+        }
       } finally {
         if (retry) retry.disabled = false;
       }

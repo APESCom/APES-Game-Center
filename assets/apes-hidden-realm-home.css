@@ -1,0 +1,110 @@
+:root{
+  color-scheme:dark;
+  --realm-gold:#f7cc05;
+  --realm-cream:#fff0c6;
+  --realm-night:#080d24;
+}
+*{box-sizing:border-box}
+html,body{width:100%;min-height:100%;margin:0}
+body{
+  min-height:100svh;
+  overflow:hidden;
+  background:radial-gradient(ellipse at 50% 0%,#243b75 0%,#101a42 42%,#070b20 100%);
+  color:var(--realm-cream);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+[hidden]{display:none!important}
+.realm-access-screen{
+  position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+  padding:22px;background:radial-gradient(ellipse at 50% 0%,#263e78 0%,#10172f 56%,#070b18 100%);
+}
+.realm-access-card{
+  width:min(100%,440px);padding:34px 28px;text-align:center;
+  border:1px solid rgba(255,218,126,.55);border-radius:26px;
+  background:linear-gradient(145deg,rgba(62,42,20,.96),rgba(13,15,35,.98));
+  box-shadow:0 28px 90px #0009,inset 0 1px #fff3;
+}
+.realm-access-mark{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 15px;border-radius:50%;background:linear-gradient(145deg,#fff2b7,#d99b16);color:#402400;font-size:28px}
+.realm-access-kicker{margin:0 0 8px;color:#f6d979;font-size:10px;font-weight:950;letter-spacing:3px}
+.realm-access-card h1{margin:0;color:#fff0bb;font-size:clamp(23px,5vw,31px)}
+.realm-access-card #ageStatus{margin:14px 0 0;color:#eadbb7;font-size:14px;line-height:1.8}
+.realm-access-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.realm-access-actions a,.realm-access-actions button{
+  padding:11px 16px;border:1px solid #f6d979;border-radius:12px;
+  background:linear-gradient(135deg,#fff0b4,#e6b82e);color:#302000;
+  font:inherit;font-weight:900;text-decoration:none;cursor:pointer;
+}
+.realm-home-root{min-height:100svh}
+.realm-scene-stage{width:100vw;height:100svh;display:grid;place-items:center;overflow:hidden}
+.realm-artboard{
+  position:relative;width:min(100vw,calc(100svh * 1672 / 941));
+  max-height:100svh;aspect-ratio:1672/941;overflow:hidden;
+  box-shadow:0 0 90px rgba(0,0,0,.38);
+}
+.realm-scene-image{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:fill}
+.realm-start-hitbox{
+  position:absolute;z-index:4;left:72.7%;top:66.5%;width:25%;height:15%;
+  border-radius:80px;background:transparent;outline-offset:4px;
+}
+.realm-start-hitbox:hover{background:rgba(255,217,60,.12);box-shadow:0 0 28px rgba(255,203,40,.55),inset 0 0 16px rgba(255,238,160,.2)}
+.realm-desktop-hotspots{position:absolute;inset:0;z-index:5}
+.realm-hotspot{
+  position:absolute;display:block;border:0;border-radius:50%;background:transparent;
+  cursor:pointer;outline-offset:3px;transition:background .16s,box-shadow .16s,transform .16s;
+}
+.realm-hotspot:hover{background:rgba(255,210,53,.15);box-shadow:0 0 28px rgba(255,206,55,.52),inset 0 0 18px rgba(255,240,180,.18);transform:scale(1.035)}
+.realm-hotspot:focus-visible,.realm-start-hitbox:focus-visible,.realm-mobile-nav a:focus-visible,.realm-mobile-nav button:focus-visible{
+  outline:3px solid #fff2a8;outline-offset:3px;
+}
+.hotspot-ranking{left:6.5%;top:81%;width:10.7%;height:15.5%}
+.hotspot-rewards{left:19.8%;top:81%;width:10.7%;height:15.5%}
+.hotspot-shop{left:32.4%;top:81%;width:10.7%;height:15.5%}
+.hotspot-missions{left:44.6%;top:80.2%;width:10.8%;height:16.6%}
+.hotspot-promotions{left:56.5%;top:81%;width:10.7%;height:15.5%}
+.hotspot-settings{left:69%;top:81%;width:10.7%;height:15.5%}
+.hotspot-help{left:81.9%;top:81%;width:10.7%;height:15.5%}
+.realm-mobile-intro,.realm-mobile-nav{display:none}
+.realm-ranking-dialog{width:min(440px,calc(100% - 30px));padding:0;border:1px solid rgba(255,220,130,.7);border-radius:24px;background:transparent;color:#fff0c6;box-shadow:0 24px 90px #000b}
+.realm-ranking-dialog::backdrop{background:rgba(3,7,22,.76);backdrop-filter:blur(8px)}
+.realm-dialog-card{position:relative;padding:32px 26px;text-align:center;border-radius:24px;background:linear-gradient(150deg,#322316,#0b132b)}
+.realm-dialog-close{position:absolute;top:10px;right:12px;width:34px;height:34px;border:1px solid #ffffff35;border-radius:50%;background:#ffffff10;color:#fff;font-size:22px;cursor:pointer}
+.realm-dialog-icon{display:block;margin-bottom:12px;font-size:42px}
+.realm-dialog-card h2{margin:4px 0 12px;color:#ffe48c;font-size:28px}
+.realm-dialog-card>p:not(.realm-access-kicker){color:#e3d8bd;font-size:14px;line-height:1.8}
+.realm-dialog-card>a{display:inline-flex;margin-top:10px;padding:12px 18px;border-radius:12px;background:linear-gradient(135deg,#fff0b4,#f7cc05);color:#302000;font-weight:950;text-decoration:none}
+@media(max-width:760px) and (orientation:portrait){
+  body{overflow-x:hidden;overflow-y:auto}
+  .realm-home-root{min-height:100svh;padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+  .realm-scene-stage{display:block;width:100%;height:auto;overflow:hidden}
+  .realm-artboard{width:100vw;max-width:none;max-height:none;aspect-ratio:1672/770;box-shadow:none}
+  .realm-scene-image{width:100%;height:auto;max-width:none;object-fit:initial}
+  .realm-start-hitbox{left:72.5%;top:80.5%;width:26%;height:18%;border-radius:50px}
+  .realm-desktop-hotspots{display:none}
+  .realm-mobile-intro{
+    display:block;margin:14px 14px 20px;padding:18px 16px 20px;text-align:center;
+    border:1px solid rgba(255,218,126,.42);border-radius:20px;
+    background:linear-gradient(145deg,rgba(39,31,47,.96),rgba(9,17,42,.98));
+    box-shadow:0 15px 36px #0006;
+  }
+  .realm-mobile-intro>span{color:#ffe28a;font-size:10px;font-weight:950;letter-spacing:3px}
+  .realm-mobile-intro h1{margin:6px 0;color:#ffe48a;font-size:32px;text-shadow:0 3px 16px #d58c20}
+  .realm-mobile-intro p{margin:0 0 15px;color:#eee0c3;font-size:13px}
+  .realm-mobile-intro>a{display:flex;align-items:center;justify-content:center;gap:14px;min-height:49px;border:1px solid #fff0a0;border-radius:14px;background:linear-gradient(135deg,#fff1b1,#f7c800 58%,#d98c11);color:#3b2200;font-size:19px;font-weight:1000;text-decoration:none;box-shadow:0 7px 22px #e6a51c55}
+  .realm-mobile-nav{
+    position:fixed;inset:auto 0 0;z-index:40;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+    gap:2px;padding:7px 4px calc(7px + env(safe-area-inset-bottom,0px));
+    border-top:1px solid rgba(255,224,151,.55);
+    background:linear-gradient(180deg,rgba(44,27,13,.97),rgba(9,12,28,.99));
+    box-shadow:0 -12px 35px #0008;backdrop-filter:blur(14px);
+  }
+  .realm-mobile-nav a,.realm-mobile-nav button{
+    display:flex;min-width:0;min-height:58px;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    padding:4px 1px;border:0;border-radius:11px;background:transparent;color:#f8e9c4;
+    font:inherit;text-decoration:none;cursor:pointer;
+  }
+  .realm-mobile-nav a>span,.realm-mobile-nav button>span{font-size:17px;line-height:1.1}
+  .realm-mobile-nav small{font-size:8px;font-weight:900;white-space:nowrap}
+  .realm-mobile-nav .is-current{background:linear-gradient(145deg,#fff0a9,#f6c900 65%,#b87911);color:#342000;box-shadow:0 0 18px #f7cc0555}
+  .realm-ranking-dialog{max-width:calc(100% - 26px)}
+}
+@media(prefers-reduced-motion:reduce){.realm-hotspot{transition:none}}
