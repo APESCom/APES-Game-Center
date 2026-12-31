@@ -108,3 +108,22 @@ body{
   .realm-ranking-dialog{max-width:calc(100% - 26px)}
 }
 @media(prefers-reduced-motion:reduce){.realm-hotspot{transition:none}}
+
+
+/* Clear desktop entry into the game catalogue. The artwork remains the home scene. */
+.realm-desktop-game-cta{
+  position:fixed;top:18px;right:20px;z-index:45;display:flex;align-items:center;gap:11px;
+  min-height:60px;padding:9px 16px 9px 10px;border:1px solid rgba(255,235,167,.92);
+  border-radius:17px;background:linear-gradient(135deg,rgba(42,29,11,.94),rgba(8,17,38,.96));
+  color:#fff1c3;text-decoration:none;box-shadow:0 10px 34px #0008,0 0 24px #f7cc0533;
+  backdrop-filter:blur(14px);transition:transform .16s,box-shadow .16s,border-color .16s;
+}
+.realm-desktop-game-cta:hover{transform:translateY(-2px);border-color:#fff6c8;box-shadow:0 14px 38px #0009,0 0 30px #f7cc0566}
+.realm-desktop-game-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#fff0b4,#f7cc05);font-size:21px}
+.realm-desktop-game-cta strong,.realm-desktop-game-cta small{display:block}
+.realm-desktop-game-cta strong{font-size:14px;font-weight:1000;color:#ffe9a4}
+.realm-desktop-game-cta small{margin-top:2px;font-size:10px;color:#d6c8a4}
+.realm-desktop-game-arrow{margin-left:4px;color:#f7cc05;font-size:20px;font-weight:1000}
+.realm-mobile-intro>a{font-size:16px;letter-spacing:.1px}
+@media(max-width:760px) and (orientation:portrait){.realm-desktop-game-cta{display:none}}
+@media(max-width:760px) and (orientation:landscape){.realm-desktop-game-cta{top:10px;right:10px;min-height:46px;padding:6px 10px}.realm-desktop-game-icon{width:32px;height:32px}.realm-desktop-game-cta small{display:none}}
