@@ -206,3 +206,33 @@ body[data-apes-theme="realm-gold"] .welcome-strip .realm-scenery-image{position:
 body[data-apes-theme="realm-gold"] .welcome-strip:before{z-index:1!important;background:linear-gradient(90deg,rgba(4,17,37,.78),rgba(4,17,37,.28) 58%,rgba(4,17,37,.04)),linear-gradient(0deg,rgba(4,17,37,.36),transparent 65%)!important}
 body[data-apes-theme="realm-gold"] .welcome-strip>div,body[data-apes-theme="realm-gold"] .welcome-strip>.realm-crest-hero{position:relative!important;z-index:2!important}
 @media(max-width:620px){body[data-apes-theme="realm-gold"] .welcome-strip{min-height:470px!important}body[data-apes-theme="realm-gold"] .welcome-strip .realm-scenery-image{object-position:55% center!important}}
+
+
+/* Primary mobile game navigation — part of the Hidden Realm layout system. */
+.realm-bottom-nav{display:none}
+@media(max-width:760px){
+  body[data-apes-theme="realm-gold"]{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+  body[data-apes-theme="realm-gold"] .realm-bottom-nav{
+    position:fixed;inset:auto 10px calc(8px + env(safe-area-inset-bottom,0px));z-index:140;
+    display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;
+    padding:8px 5px;border:1px solid rgba(255,222,153,.48);border-radius:18px;
+    background:rgba(15,25,37,.94);backdrop-filter:blur(18px);
+    box-shadow:0 12px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,244,215,.14);
+  }
+  body[data-apes-theme="realm-gold"] .realm-bottom-item{
+    min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    padding:5px 1px;border:0;border-radius:11px;background:transparent;color:#f2dfb5;
+    text-decoration:none;font:inherit;cursor:pointer;
+  }
+  body[data-apes-theme="realm-gold"] .realm-bottom-item>span{font-size:18px;line-height:1.1}
+  body[data-apes-theme="realm-gold"] .realm-bottom-item>small{font-size:9px;font-weight:850;white-space:nowrap}
+  body[data-apes-theme="realm-gold"] .realm-bottom-item.active{
+    color:#2d2105;background:linear-gradient(135deg,#fff1b8,#f7cc05 65%,#d99b19);
+    box-shadow:0 4px 14px rgba(247,204,5,.25);
+  }
+  body[data-apes-theme="realm-gold"] .section-tabs{display:none!important}
+}
+@media(max-width:390px){
+  body[data-apes-theme="realm-gold"] .realm-bottom-nav{inset-inline:5px;padding-inline:3px}
+  body[data-apes-theme="realm-gold"] .realm-bottom-item>small{font-size:8px}
+}
