@@ -31,11 +31,12 @@ button.secondary{background:#211707;color:#f8e5b3;border-color:#80602b}button:di
 @media(max-width:620px){header{padding:12px}.rules{grid-template-columns:1fr}.playing-card{width:41px;height:59px;padding:4px}.playing-card .rank{font-size:15px}.playing-card .suit{font-size:16px}.table{border-width:5px;border-radius:20px}}
 </style>
 <link rel="stylesheet" href="assets/apes-unified-home-theme.css?v=3">
+<link rel="stylesheet" href="assets/apes-hidden-realm-nav.css?v=1">
 </head>
 <body data-apes-theme="realm-gold" data-apes-age-gate="launch-script">
-<header><a class="brand" href="hidden-realm-world.html">✦ HIDDEN REALM</a><a href="hidden-realm-world.html">↩ กลับแดนลับแล</a></header>
+<header class="realm-page-topbar"><span class="realm-page-brand">APES ONE • HIDDEN REALM • RUMMY</span><nav class="realm-page-actions"><a href="hidden-realm-games.html?play=1">กลับหน้าเลือกเกม</a><a class="realm-exit-link" href="index.html">กลับไป APES ONE</a></nav></header>
 <main>
-<section id="apesPokdengAgeGate" class="panel gate"><div class="eyebrow">ROYAL ACCESS CHECK</div><h1>APES RUMMY</h1><p id="apesPokdengAgeMessage">กำลังตรวจสอบบัตรผ่านแดนลับแล…</p><button id="apesPokdengAgeRetry" class="secondary" type="button">ตรวจสอบอีกครั้ง</button><p><a href="login.html" id="apesPokdengAgeLogin" class="hidden">เข้าสู่ระบบ APES</a></p></section>
+<section id="apesPokdengAgeGate" class="panel gate"><div class="eyebrow">ROYAL ACCESS CHECK</div><h1>APES RUMMY</h1><p id="apesPokdengAgeMessage">กำลังตรวจสอบบัตรผ่านแดนลับแล…</p><button id="apesPokdengAgeRetry" class="secondary" type="button">ตรวจสอบอีกครั้ง</button><p></p></section>
 <section id="rummyApp" class="hidden">
 <div class="hero"><div class="eyebrow">HIDDEN REALM • CLASSIC CARD TABLE</div><h1>APES RUMMY</h1><p>ดัมมี่ไทย • ห้องฝึกกับ NEO AI</p></div>
 <div class="panel" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span>โหมด: <b>ฝึกเดี่ยวกับ NEO AI</b></span><span>Gold: <b>ไม่ใช้เหรียญในห้องฝึก</b></span><span class="small">แต้มและผลเป็นการฝึกเท่านั้น</span></div>
@@ -178,6 +179,6 @@ $("playerHand").addEventListener("dragend",()=>{dragId=null;render();});
 $("rummyApp").classList.remove("hidden");$("apesPokdengAgeGate").classList.add("hidden");if(restoreGame()){render();if(turn==="ai"&&!ended)setTimeout(aiTurn,120);}else start();
 })();
 </script>
-<script src="assets/age_scan.js?v=6"></script>
+<script src="assets/age_scan.js?v=8"></script>
 <script src="assets/apes-seasonal-theme.js?v=2"></script>
 </body></html>
