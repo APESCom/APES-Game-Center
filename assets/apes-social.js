@@ -1758,7 +1758,7 @@
       contentFrame.src = "about:blank";
       currentFrameUrl = "";
     }
-    document.querySelectorAll(".section-tab").forEach(x=>x.classList.toggle("active",x===button));
+    document.querySelectorAll(".section-tab").forEach(x=>x.classList.toggle("active",x.dataset.view===button.dataset.view));
     document.querySelectorAll(".view-panel").forEach(panel=>panel.classList.toggle("active",panel.id==="view-"+button.dataset.view));
     window.scrollTo({top:0,behavior:"smooth"});
     if (button.dataset.view === "groups") {
