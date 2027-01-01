@@ -105,11 +105,11 @@
   </div>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/apes-auth.js?v=15"></script>
+<script src="assets/apes-auth.js?v=16"></script>
 <script>
 (() => {
   "use strict";
-  document.querySelectorAll('#loginPassword, #registerPassword, #confirmPassword').forEach((input) => {
+  document.querySelectorAll('#loginPassword, #registerPassword, #confirmPassword, #passwordRecoveryForm input[name="password"], #passwordRecoveryForm input[name="confirm"]').forEach((input) => {
     if (!input || input.dataset.visibilityToggle === "ready") return;
     input.dataset.visibilityToggle = "ready";
     const wrap = document.createElement("div");
