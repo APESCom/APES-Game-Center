@@ -87,6 +87,7 @@
   function errorText(error) {
     const value=String(error?.message||"").toLowerCase();
     if(value.includes("weak_password")||value.includes("weak password")) return "รหัสผ่านไม่ผ่านเงื่อนไขของ Supabase Auth ฝั่งเซิร์ฟเวอร์ กรุณาตรวจสอบการตั้งค่า Password Strength ให้กำหนดขั้นต่ำ 8 ตัวอักษรและไม่บังคับชนิดอักขระ";
+    if(value.includes("same_password")||value.includes("new password should be different from the old password")) return "รหัสผ่านนี้ตรงกับรหัสผ่านปัจจุบันแล้วครับ หากจำรหัสผ่านนี้ได้ ให้กลับไปเข้าสู่ระบบด้วยรหัสนี้ได้เลย";
     if(value.includes("invalid login credentials")) return "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
     if(value.includes("email not confirmed")) return "กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ";
     if(value.includes("already registered")) return "อีเมลนี้สมัครสมาชิกไว้แล้ว กรุณาเข้าสู่ระบบ";
