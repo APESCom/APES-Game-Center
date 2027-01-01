@@ -11,9 +11,13 @@
   const dialog = $("registerDialog");
   const registerForm = $("registerForm");
   const params = new URLSearchParams(location.search);
+  const hashParams = new URLSearchParams(location.hash.replace(/^#/, ""));
   let redirecting = false;
   let registrationInFlight = false;
-  let recoveryMode = params.get("flow") === "recovery";
+  let recoveryMode =
+    params.get("flow") === "recovery" ||
+    params.get("type") === "recovery" ||
+    hashParams.get("type") === "recovery";
   let challengeFactorId = null;
   let authCheck = null;
   if (!window.supabase?.createClient) {
@@ -72,7 +76,7 @@
     return APP_URL;
   }
   function enterApp(isNewSignup = false) {
-    if(redirecting) return;
+    if(redirecting || recoveryMode) return;
     redirecting=true;
     showMessage("เข้าสู่ระบบสำเร็จ กำลังเข้าสู่ APES…","success");
     const destination = isNewSignup
@@ -95,7 +99,12 @@
     if(!session||redirecting) return;
     if(authCheck) return authCheck;
     authCheck=(async()=>{
-      if(event==="PASSWORD_RECOVERY"||params.get("flow")==="recovery") recoveryMode=true;
+      if(
+        event==="PASSWORD_RECOVERY" ||
+        params.get("flow")==="recovery" ||
+        params.get("type")==="recovery" ||
+        hashParams.get("type")==="recovery"
+      ) recoveryMode=true;
       const {data,error}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
       if(error) throw error;
       const needsMfa=data.nextLevel==="aal2"&&data.currentLevel!=="aal2";
@@ -216,8 +225,9 @@
     submit.disabled=true;
     try {
       const email=form.elements.email.value.trim();
-      const redirectTo=new URL("login.html",location.href).href;
-      const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo});
+      const recoveryRedirect = new URL("login.html", location.href);
+      recoveryRedirect.searchParams.set("flow", "recovery");
+      const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:recoveryRedirect.href});
       if(error) throw error;
       panels("login");
       showMessage("หากอีเมลนี้ลงทะเบียนไว้ ระบบจะส่งลิงก์กู้คืนให้ กรุณาตรวจสอบกล่องจดหมายและ Spam","success");
