@@ -18,6 +18,9 @@
     params.get("flow") === "recovery" ||
     params.get("type") === "recovery" ||
     hashParams.get("type") === "recovery";
+  // Once the password is updated, this page must not re-enter recovery mode
+  // when the user signs in from the same URL.
+  let recoveryCompleted = false;
   let challengeFactorId = null;
   let authCheck = null;
   if (!window.supabase?.createClient) {
@@ -100,12 +103,12 @@
     if(!session||redirecting) return;
     if(authCheck) return authCheck;
     authCheck=(async()=>{
-      if(
+      if(!recoveryCompleted && (
         event==="PASSWORD_RECOVERY" ||
         params.get("flow")==="recovery" ||
         params.get("type")==="recovery" ||
         hashParams.get("type")==="recovery"
-      ) recoveryMode=true;
+      )) recoveryMode=true;
       const {data,error}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
       if(error) throw error;
       const needsMfa=data.nextLevel==="aal2"&&data.currentLevel!=="aal2";
@@ -250,8 +253,19 @@
     try {
       const {error}=await supabase.auth.updateUser({password});
       if(error) throw error;
-      await supabase.auth.signOut({scope:"global"});
+      // Clear the recovery marker after the password is saved. Otherwise, a
+      // later SIGNED_IN event on this page would incorrectly show the reset form again.
+      recoveryCompleted=true;
       recoveryMode=false;
+      params.delete("flow");
+      if(params.get("type")==="recovery") params.delete("type");
+      hashParams.delete("type");
+      const cleanUrl=new URL(location.href);
+      cleanUrl.searchParams.delete("flow");
+      if(cleanUrl.searchParams.get("type")==="recovery") cleanUrl.searchParams.delete("type");
+      cleanUrl.hash="";
+      history.replaceState(history.state,"",cleanUrl.href);
+      await supabase.auth.signOut({scope:"global"});
       panels("login");
       showMessage("เปลี่ยนรหัสผ่านเรียบร้อยแล้ว กรุณาเข้าสู่ระบบใหม่","success");
     } catch(error) { showMessage("เปลี่ยนรหัสผ่านไม่สำเร็จ: "+errorText(error),"error"); }
