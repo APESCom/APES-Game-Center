@@ -11,8 +11,8 @@
   let deferredPrompt = null;
   const isAndroid = /Android/i.test(navigator.userAgent);
   const isNativeApes = !!(window.ApesNative && typeof window.ApesNative.getFcmToken === "function");
-  const latestAndroidVersion = "1.0.11";
-  const androidUpdatedAt = "27 ธ.ค. 2569";
+  const latestAndroidVersion = "1.0.12";
+  const androidUpdatedAt = "2 ม.ค. 2570";
   const androidApkUrl = "https://github.com/APESCom/APES-Game-Center/releases/download/android-latest/APES-ONE-Android.apk";
   const versionInfo = document.getElementById("apesAndroidVersionInfo");
   let installedAndroidVersion = "";
