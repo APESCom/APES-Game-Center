@@ -168,9 +168,9 @@ h1{color:#183326!important;text-shadow:none!important}
 .hero p{color:#5B6E61!important}
 .stat{background:#fff!important;border:1px solid #E8EEE9!important;box-shadow:0 3px 14px rgba(20,55,32,.055)}
 .stat small{color:#5B6E61!important}.stat b{color:#0E7840!important;text-shadow:none!important}
-.game-shell{background:#fff!important;border:1px solid #E8EEE9!important;box-shadow:0 8px 26px rgba(20,55,32,.08)!important}
-.board{background:linear-gradient(145deg,#10271C,#07170F)!important;border:2px solid #17452D!important;box-shadow:inset 0 3px 12px rgba(0,0,0,.55),0 4px 14px rgba(20,55,32,.16)!important}
-.cell{background:linear-gradient(145deg,#C8D9CA,#B7CCBA)!important;border:1px solid #9FB9A4!important;box-shadow:inset 0 1px 2px #ffffffa0, inset 0 -2px 3px rgba(24,51,38,.08)!important}
+.game-shell{background:linear-gradient(145deg,#FFFFFF,#FFF9E9)!important;border:1px solid #E7D7B2!important;box-shadow:0 12px 34px rgba(107,82,20,.12),inset 0 1px #fff!important}
+.board{background:linear-gradient(145deg,#F8F0E1,#EADDC3)!important;border:2px solid #D9C18B!important;box-shadow:inset 0 2px 8px rgba(116,83,31,.12),0 7px 18px rgba(107,82,20,.13)!important}
+.cell{background:linear-gradient(145deg,#FFF9EC,#F0E5D1)!important;border:1px solid #D8C6A4!important;box-shadow:inset 0 1px 2px #ffffffa0,inset 0 -2px 3px rgba(90,65,30,.08)!important}
 .cell.filled{background:linear-gradient(145deg,color-mix(in srgb,var(--cell-color,#21c477) 82%,white),var(--cell-color,#21c477) 55%,color-mix(in srgb,var(--cell-color,#21c477) 65%,#183326))!important;border:1px solid #ffffffb0!important}
 .cell.preview{background:linear-gradient(145deg,#D9F4C8,#45D989)!important;border:1px solid #fff!important}
 .cell.invalid{background:linear-gradient(145deg,#FFB7A8,#D85C52)!important}
@@ -579,7 +579,7 @@ main{
   const boardEl=root.getElementById('board'), piecesEl=root.getElementById('pieces');
   const scoreEl=root.getElementById('score'), bestEl=root.getElementById('best'), clearsEl=root.getElementById('clears'), comboEl=root.getElementById('combo'), comboStat=root.getElementById('comboStat'), hint=root.getElementById('hint');
   const over=root.getElementById('gameOver');
-  const N=10, colors=['#00E676','#00B8FF','#FFD600','#B14CFF','#FF3D8D','#FF6D00','#00E5FF'];
+  const N=10, colors=['#FF6B6B','#FF9D43','#F5C542','#28C98B','#32A7F0','#8B72EA','#E56BC1'];
   const shapes=[
     [[0,0]],[[0,0],[0,1]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[1,1]],[[0,0],[0,1],[1,0],[1,1]],
     [[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,0],[1,0],[2,0],[3,0]],
@@ -589,7 +589,7 @@ main{
     [[0,0],[0,1],[0,2],[0,3],[0,4]],[[0,0],[1,0],[2,0],[1,1],[1,2]]
   ];
   let grid, hand, selected=-1, score=0, clears=0, combo=0, ended=false, best=0;
-  let boardCanvas=null,boardCtx=null,boardCanvasWidth=0,boardCanvasHeight=0,boardCanvasDpr=1,boardCanvasGap=5,previewState=null,clearFx=null,clearFxFrame=0;
+  let boardCanvas=null,boardCtx=null,boardCanvasWidth=0,boardCanvasHeight=0,boardCanvasDpr=1,boardCanvasGap=5,previewState=null,clearFx=null,clearFxFrame=0,placeFx=null,placeFxFrame=0,placeEffectVersion=0;
   let comboOverlay=null,comboTitle=null,comboValue=null,comboReward=null,comboSparks=null,comboEffectTimer=0;
   try{best=Math.max(0,Number(localStorage.getItem('apesBlockBlastBest'))||0)}catch(_){}
   bestEl.textContent=best;
@@ -792,12 +792,15 @@ main{
     const bursting=!!fx&&elapsed>=fx.shakeMs;
     const burstProgress=bursting?Math.min(1,(elapsed-fx.shakeMs)/fx.burstMs):0;
     const burstEase=1-Math.pow(1-burstProgress,3);
+    const placement=placeFx;
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,boardCanvasWidth,boardCanvasHeight);
     for(let r=0;r<N;r++)for(let c=0;c<N;c++){
       const x=c*stepX,y=r*stepY,value=grid[r][c];
-      const isClearing=!!fx&&fx.cellKeys.has(key(r,c));
-      let offsetX=0,offsetY=0,tileScale=1,opacity=1;
+      const cellKey=key(r,c);
+      const isClearing=!!fx&&fx.cellKeys.has(cellKey);
+      const isPlaced=!!placement&&placement.cellKeys.has(cellKey);
+      let offsetX=0,offsetY=0,tileScale=1,opacity=1,placementProgress=1;
       if(isClearing&&shaking){
         const envelope=Math.sin(Math.min(1,elapsed/fx.shakeMs)*Math.PI);
         offsetX=Math.sin(elapsed*.095+r*7+c*3)*3.1*envelope;
@@ -805,6 +808,12 @@ main{
       }else if(isClearing&&bursting){
         tileScale=Math.max(.025,1-burstEase*.96);
         opacity=1-burstEase;
+      }else if(isPlaced){
+        const delay=(placement.order.get(cellKey)||0)*8;
+        placementProgress=Math.min(1,Math.max(0,(now-placement.started-delay)/placement.duration));
+        const popEase=1-Math.pow(1-placementProgress,3);
+        tileScale=.72+.28*popEase+Math.sin(placementProgress*Math.PI)*.075;
+        opacity=Math.min(1,placementProgress*4);
       }
       ctx.save();
       ctx.globalAlpha=opacity;
@@ -812,11 +821,22 @@ main{
       ctx.scale(tileScale,tileScale);
       if(value){
         drawCachedBlockTile(ctx,-cellW/2,-cellH/2,cellW,cellH,value);
+        if(isPlaced&&placementProgress<1){
+          const glow=(1-placementProgress)*.72;
+          ctx.save();ctx.globalAlpha=glow;
+          roundedPath(ctx,-cellW*.47,-cellH*.47,cellW*.94,cellH*.94,Math.min(6,cellW*.17));
+          ctx.strokeStyle='rgba(255,255,255,.98)';ctx.lineWidth=Math.max(1.3,cellW*.075);
+          ctx.shadowColor=placement.color||'#F7CC05';ctx.shadowBlur=cellW*.34;ctx.stroke();
+          ctx.restore();
+        }
       }else if(!value){
         roundedPath(ctx,-cellW/2,-cellH/2,cellW,cellH,Math.min(5,cellW*.14));
-        ctx.fillStyle='#153424';ctx.fill();
-        ctx.strokeStyle='rgba(108,156,119,.24)';
-        ctx.lineWidth=1;ctx.stroke();
+        const slotGradient=ctx.createLinearGradient(-cellW/2,-cellH/2,cellW/2,cellH/2);
+        slotGradient.addColorStop(0,'#FFF9ED');slotGradient.addColorStop(.55,'#F3E9D7');slotGradient.addColorStop(1,'#E8DCC5');
+        ctx.fillStyle=slotGradient;ctx.fill();
+        ctx.strokeStyle='rgba(151,119,66,.28)';ctx.lineWidth=1;ctx.stroke();
+        roundedPath(ctx,-cellW/2+1.1,-cellH/2+1.1,cellW-2.2,cellH-2.2,Math.min(4,cellW*.12));
+        ctx.strokeStyle='rgba(255,255,255,.58)';ctx.lineWidth=.8;ctx.stroke();
       }
       if(isClearing&&shaking){
         const pulse=.18+.27*(.5+.5*Math.sin(elapsed*.055+r+c));
@@ -1173,7 +1193,17 @@ main{
     if(document.hidden)cancelDrag(null,'ยกเลิกการลากเมื่อสลับหน้าจอ');
   });
   window.addEventListener('pagehide',()=>cancelDrag(null,'ยกเลิกการลากเมื่อออกจากหน้าเกม'));
-  function updateStats(){scoreEl.textContent=score;clearsEl.textContent=clears;bestEl.textContent=best;comboEl.textContent=combo?'×'+Math.min(combo,5):'—';comboStat.classList.toggle('combo-active',combo>0);}
+  function updateStats(){
+    const previousScore=Number(String(scoreEl.textContent).replace(/,/g,''))||0;
+    scoreEl.textContent=score.toLocaleString('en-US');
+    clearsEl.textContent=clears.toLocaleString('en-US');
+    bestEl.textContent=best.toLocaleString('en-US');
+    comboEl.textContent=combo?'×'+Math.min(combo,5):'—';
+    comboStat.classList.toggle('combo-active',combo>0);
+    if(score>previousScore&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof scoreEl.animate==='function'){
+      scoreEl.animate([{transform:'scale(1)'},{transform:'scale(1.24)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1)'});
+    }
+  }
   function showComboEffect(multiplier,points,lineCount){
     if(!comboOverlay)return;
     if(comboEffectTimer){window.clearTimeout(comboEffectTimer);comboEffectTimer=0;}
@@ -1252,13 +1282,36 @@ main{
     if(lineCount>=2)playClip(clearBoing,.38);
   }
   let clearEffectVersion=0;
+  function cancelPlacementEffect(){
+    placeEffectVersion+=1;
+    if(placeFxFrame){cancelAnimationFrame(placeFxFrame);placeFxFrame=0;}
+    placeFx=null;
+  }
+  function runPlacementEffect(indices,color){
+    cancelPlacementEffect();
+    if(!Array.isArray(indices)||!indices.length)return;
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){drawBoardCanvas();return;}
+    const effectVersion=++placeEffectVersion;
+    const started=performance.now();
+    const duration=220,stagger=Math.max(0,indices.length-1)*8;
+    placeFx={started,duration,order:new Map(indices.map((cell,index)=>[cell,index])),cellKeys:new Set(indices),color};
+    function animatePlacement(now){
+      if(effectVersion!==placeEffectVersion||!placeFx)return;
+      drawBoardCanvas(now);
+      if(now<started+duration+stagger){placeFxFrame=requestAnimationFrame(animatePlacement);return;}
+      placeFxFrame=0;placeFx=null;drawBoardCanvas();
+    }
+    placeFxFrame=requestAnimationFrame(animatePlacement);
+  }
   function cancelClearEffect(){
     clearEffectVersion+=1;
     if(clearFxFrame){cancelAnimationFrame(clearFxFrame);clearFxFrame=0;}
     clearFx=null;
+    cancelPlacementEffect();
     boardEl.classList.remove('board-shaking');
   }
   function runClearEffect(clearSet,color,lineCount,onComplete){
+    cancelPlacementEffect();
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
       playClearSound(lineCount);onComplete();return;
     }
@@ -1269,7 +1322,7 @@ main{
     const stepX=cellW+boardCanvasGap,stepY=cellH+boardCanvasGap;
     const particles=[];
     let centerX=0,centerY=0;
-    const palette=['#FFD21A','#FFF3A0','#FFFFFF','#FF9D00','#FFFBE0','#F7CC05'];
+    const palette=['#FFD21A','#FFF3A0','#FFFFFF','#FF9D00','#FFFBE0','#F7CC05','#FF8B7B','#54D9B1','#7BC8FF','#B69BFF'];
     for(const cellKey of clearSet){
       const r=Math.floor(cellKey/N),c=cellKey%N;
       const x=c*stepX+cellW/2,y=r*stepY+cellH/2;
@@ -1292,7 +1345,7 @@ main{
     clearFx={
       started:performance.now(),shakeMs:260,burstMs:760,
       cellKeys:new Set(clearSet),particles,lines,centerX:centerX/count,centerY:centerY/count,
-      color:'#FFD21A',soundPlayed:false
+      color:color||'#F7CC05',soundPlayed:false
     };
     boardEl.classList.remove('board-shaking');
     void boardEl.offsetWidth;
@@ -1345,6 +1398,7 @@ main{
       return;
     }
     finishPlacement(0,placedIndices);
+    runPlacementEffect(placedIndices,p.color);
   }
   function finishPlacement(total,changedIndices){
     let comboAward=0;
