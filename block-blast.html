@@ -406,9 +406,70 @@ main{
   .controls button.action{min-height:29px}
 }
 
+
+/* Immersive APES game launch and full-viewport play mode. */
+#gameIntro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 22%,#fff4bf 0,#f7cc05 28%,#b87908 72%,#382509 100%);color:#392807;text-align:center}
+#gameIntro .intro-card{width:min(100%,520px);padding:clamp(25px,6vw,48px) 24px;border:2px solid #fff1a6;border-radius:30px;background:linear-gradient(155deg,#fffdf3f5,#fff0c9f5);box-shadow:0 24px 80px #35230070,inset 0 1px #fff}
+#gameIntro .intro-mark{font-size:clamp(52px,12vw,84px);line-height:1.1;filter:drop-shadow(0 8px 5px #8b5d2555)}
+#gameIntro .intro-kicker{margin-top:12px;color:#88600b;font-size:11px;font-weight:1000;letter-spacing:4px}
+#gameIntro h1{margin:8px 0;color:#593b05;font-size:clamp(32px,8vw,54px);font-weight:1000;letter-spacing:1px;text-shadow:0 2px #fff}
+#gameIntro p{margin:8px auto 23px;max-width:360px;color:#765b27;font-size:14px;line-height:1.7}
+#enterGame{min-height:54px;min-width:min(100%,250px);padding:14px 28px;border:2px solid #fff6c7;border-radius:16px;background:linear-gradient(180deg,#ffe987,#e8a91c);color:#422c04;font-size:17px;font-weight:1000;box-shadow:0 5px 0 #98640c,0 12px 25px #8a5b2638;cursor:pointer}
+#enterGame:active{transform:translateY(3px);box-shadow:0 2px 0 #98640c}
+#gameIntro .intro-note{display:block;margin-top:18px;color:#987b43;font-size:10px}
+#exitGame{display:none}
+body.game-active{width:100%;height:100%;height:100dvh;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 0,#fff4ce,#e9d9b5 72%,#d7c39a)!important}
+body.game-active .top,body.game-active .hero,body.game-active .leaderboard,body.game-active .rules{display:none!important}
+body.game-active main{width:100%;max-width:1100px;height:100%;height:100dvh;min-height:0;margin:0 auto;padding:calc(6px + env(safe-area-inset-top,0px)) 10px max(6px,env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stats" "game";gap:7px;overflow:hidden}
+body.game-active .game-info{display:contents}
+body.game-active .stats{grid-area:stats;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0;padding:5px;border:1px solid #e2c56b;border-radius:11px;background:#fff9e9}
+body.game-active .stats .stat{min-width:0;padding:5px 3px;border-radius:7px}
+body.game-active .stats .stat small{font-size:clamp(8px,1.3vw,11px)}
+body.game-active .stats .stat b{font-size:clamp(14px,2.3vw,22px)}
+body.game-active .game-shell{grid-area:game;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto;align-content:stretch;min-height:0;width:100%;padding:clamp(5px,1vw,12px);border-radius:16px;overflow:hidden}
+body.game-active .board{justify-self:center;align-self:center;width:min(100%,calc(100dvh - 205px),calc(100vw - 34px));max-width:100%;max-height:100%;min-width:0;height:auto;aspect-ratio:1}
+body.game-active .pieces{width:min(100%,720px);max-width:100%;min-height:48px;margin:5px auto 0;gap:clamp(3px,1vw,9px)}
+body.game-active .piece{min-height:48px;padding:3px}
+body.game-active .piece-grid{grid-template-columns:repeat(5,clamp(10px,2.3vw,18px));grid-template-rows:repeat(5,clamp(10px,2.3vw,18px));gap:2px}
+body.game-active .piece-cell{width:clamp(10px,2.3vw,18px);height:clamp(10px,2.3vw,18px)}
+body.game-active .hint{min-height:0;margin:5px 2px 0;font-size:11px}
+body.game-active .controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+body.game-active .controls button.action{width:100%;min-width:0;min-height:36px;padding:6px 4px;font-size:clamp(9px,1.5vw,12px);white-space:normal}
+body.game-active #exitGame{display:block}
+@media(max-width:899px){
+ body.game-active main{padding:calc(4px + env(safe-area-inset-top,0px)) 5px max(4px,env(safe-area-inset-bottom,0px));gap:4px}
+ body.game-active .game-shell{padding:4px;border-radius:11px}
+ body.game-active .board{width:min(100%,calc(100vw - 20px),calc(100dvh - 190px));padding:4px;gap:clamp(1px,.5vw,3px)}
+ body.game-active .pieces{width:min(100%,calc(100vw - 18px));min-height:42px;gap:2px;margin-top:3px}
+ body.game-active .piece{min-height:42px;padding:1px}
+ body.game-active .piece-grid{grid-template-columns:repeat(5,clamp(9px,3.2vw,13px));grid-template-rows:repeat(5,clamp(9px,3.2vw,13px));gap:1px}
+ body.game-active .piece-cell{width:clamp(9px,3.2vw,13px);height:clamp(9px,3.2vw,13px)}
+ body.game-active .hint{font-size:9px}
+ body.game-active .controls{gap:3px;margin-top:3px}
+ body.game-active .controls button.action{min-height:31px;font-size:8px;padding:4px 2px}
+}
+@media(max-height:560px){
+ body.game-active .board{width:min(100%,calc(100vw - 22px),calc(100dvh - 155px))}
+ body.game-active .pieces{min-height:34px;margin-top:1px}
+ body.game-active .piece{min-height:34px}
+ body.game-active .hint{display:none}
+ body.game-active .controls button.action{min-height:27px}
+}
+@media(prefers-reduced-motion:reduce){#gameIntro *{transition:none!important}}
+
 </style>
 </head>
 <body>
+<div id="gameIntro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <div class="intro-card">
+    <div class="intro-mark" aria-hidden="true">🧩</div>
+    <div class="intro-kicker">APES GAME CENTER</div>
+    <h1 id="introTitle">BLOCK BLAST</h1>
+    <p>พร้อมหรือยัง? เข้าสู่สนามวางบล็อก เคลียร์แถว ทำคอมโบ และพิชิตคะแนนสูงสุด</p>
+    <button id="enterGame" type="button">▶ เข้าเล่นเกม</button>
+    <small class="intro-note">เกมจะขยายเต็มหน้าจอเมื่อเบราว์เซอร์อนุญาต</small>
+  </div>
+</div>
 <header class="top"><a class="brand" href="index.html">APES <span>GAME CENTER</span></a><a href="games.html">← กลับคลังเกม</a></header>
 <main>
   <section class="hero"><div class="eyebrow">APES GAME CENTER • PUZZLE</div><h1>🧩 BLOCK BLAST</h1><p>วางบล็อกให้เต็มแถวหรือคอลัมน์ เคลียร์กระดานและทำคะแนนให้สูงที่สุด!</p></section>
@@ -438,7 +499,7 @@ main{
     <div id="board" class="board" role="grid" aria-label="กระดาน 10 คูณ 10"></div>
     <div id="pieces" class="pieces" aria-label="บล็อกที่เลือกวาง"></div>
     <p id="hint" class="hint" aria-live="polite">เลือกบล็อกด้านล่าง แล้วแตะช่องบนกระดานเพื่อวาง</p>
-    <div class="controls"><button id="newGame" class="action" type="button">เริ่มเกมใหม่</button><button id="deselect" class="action secondary" type="button">ยกเลิกการเลือก</button><button id="musicToggle" class="action secondary" type="button" aria-pressed="true">♫ ดนตรี: เปิด</button></div>
+    <div class="controls"><button id="newGame" class="action" type="button">เริ่มเกมใหม่</button><button id="deselect" class="action secondary" type="button">ยกเลิกการเลือก</button><button id="musicToggle" class="action secondary" type="button" aria-pressed="true">♫ ดนตรี: เปิด</button><button id="exitGame" class="action secondary" type="button">ออกจากเกม</button></div>
   </section>
 </main>
 <div class="overlay" id="gameOver" role="dialog" aria-modal="true" aria-labelledby="overTitle">
@@ -1445,6 +1506,29 @@ main{
   root.getElementById('newGame').addEventListener('click',newGame);
   root.getElementById('playAgain').addEventListener('click',newGame);
   root.getElementById('deselect').addEventListener('click',()=>{cleanupDrag({resetSelection:false});selected=-1;renderPieces();hint.textContent='ยกเลิกการเลือกแล้ว';});
+
+  const gameIntro=root.getElementById('gameIntro');
+  const enterGameBtn=root.getElementById('enterGame');
+  const exitGameBtn=root.getElementById('exitGame');
+  function enterImmersiveGame(){
+    document.body.classList.add('game-active');
+    if(gameIntro)gameIntro.remove();
+    // Fullscreen is optional: the in-page layout remains full-viewport if unsupported or denied.
+    if(document.documentElement.requestFullscreen){
+      const request=document.documentElement.requestFullscreen();
+      if(request&&typeof request.catch==='function')request.catch(()=>{});
+    }
+    window.setTimeout(()=>{drawBoardCanvas();},80);
+  }
+  function leaveImmersiveGame(){
+    document.body.classList.remove('game-active');
+    if(document.fullscreenElement&&document.exitFullscreen){
+      const exit=document.exitFullscreen();if(exit&&typeof exit.catch==='function')exit.catch(()=>{});
+    }
+  }
+  if(enterGameBtn)enterGameBtn.addEventListener('click',enterImmersiveGame);
+  if(exitGameBtn)exitGameBtn.addEventListener('click',leaveImmersiveGame);
+  document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.body.classList.contains('game-active'))leaveImmersiveGame();});
   newGame();
 })();
 </script>
