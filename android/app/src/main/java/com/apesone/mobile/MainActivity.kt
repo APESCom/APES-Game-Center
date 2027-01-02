@@ -12,6 +12,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
@@ -33,6 +35,37 @@ open class MainActivity : Activity() {
  private val FILE_CHOOSER_REQUEST_CODE = 703
  private var tokenReceiverRegistered = false
  private var pendingInstallDownloadId = -1L
+ private var lastMainFrameUrl: String? = null
+ private var mainFrameRetryCount = 0
+ private var pendingMainFrameRetry: Runnable? = null
+ private val mainFrameRetryHandler = Handler(Looper.getMainLooper())
+
+ private fun cancelPendingMainFrameRetry() {
+  pendingMainFrameRetry?.let(mainFrameRetryHandler::removeCallbacks)
+  pendingMainFrameRetry = null
+ }
+
+ private fun retryMainFrameLoad(view: WebView, failedUrl: String, reason: String) {
+  val uri = runCatching { Uri.parse(failedUrl) }.getOrNull() ?: return
+  if (uri.scheme != "https" || uri.host !in setOf("apesone.com", "www.apesone.com")) return
+  if (pendingMainFrameRetry != null) return
+  if (mainFrameRetryCount >= 2) {
+   android.util.Log.w("APES_WEBVIEW", "Home page load failed after retries: $reason")
+   return
+  }
+
+  mainFrameRetryCount += 1
+  val retryNumber = mainFrameRetryCount
+  val delayMs = 900L * retryNumber
+  android.util.Log.w("APES_WEBVIEW", "Main-frame load failed; retry $retryNumber/2 in ${delayMs}ms: $reason")
+  val retry = Runnable {
+   pendingMainFrameRetry = null
+   if (!::web.isInitialized || view !== web || isFinishing || isDestroyed || view.url != failedUrl) return@Runnable
+   view.loadUrl(failedUrl, mapOf("Cache-Control" to "no-cache"))
+  }
+  pendingMainFrameRetry = retry
+  mainFrameRetryHandler.postDelayed(retry, delayMs)
+ }
  private var installReceiverRegistered = false
  private val installDownloadReceiver = object : BroadcastReceiver() {
   override fun onReceive(context: Context?, intent: Intent?) {
@@ -127,8 +160,37 @@ open class MainActivity : Activity() {
     } catch (_: Exception) { true }
    }
 
+   override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
+    if (url != lastMainFrameUrl) {
+     cancelPendingMainFrameRetry()
+     lastMainFrameUrl = url
+     mainFrameRetryCount = 0
+    }
+   }
+
    override fun onPageFinished(view: WebView, url: String) {
+    if (pendingMainFrameRetry == null) mainFrameRetryCount = 0
     view.evaluateJavascript("window.dispatchEvent(new Event('apes:native-ready'))", null)
+   }
+
+   override fun onReceivedError(
+    view: WebView,
+    request: WebResourceRequest,
+    error: android.webkit.WebResourceError
+   ) {
+    if (request.isForMainFrame) {
+     retryMainFrameLoad(view, request.url.toString(), error.description?.toString() ?: "network error ${error.errorCode}")
+    }
+   }
+
+   override fun onReceivedHttpError(
+    view: WebView,
+    request: WebResourceRequest,
+    errorResponse: android.webkit.WebResourceResponse
+   ) {
+    if (request.isForMainFrame && errorResponse.statusCode >= 500) {
+     retryMainFrameLoad(view, request.url.toString(), "HTTP ${errorResponse.statusCode}")
+    }
    }
   }
   web.webChromeClient = object : WebChromeClient() {
@@ -194,15 +256,29 @@ open class MainActivity : Activity() {
 
   syncFcmToken()
 
-  openCall(intent)
-  if (savedInstanceState == null && intent?.hasExtra("callId") != true) {
-   val entryUrl = if (this is ChatActivity) {
-    "https://apesone.com/chat/index.html?source=android-native-chat"
-   } else {
-    "https://apesone.com/index.html?source=android-native"
+  val hasCallIntent = !intent?.getStringExtra("callId").isNullOrBlank() &&
+   !intent?.getStringExtra("conversationId").isNullOrBlank()
+  if (hasCallIntent) {
+   openCall(intent)
+  } else {
+   // The WebView is newly created above on every Activity recreation. Restore its
+   // own saved navigation state when possible; otherwise always load the entry page.
+   // Skipping loadUrl just because savedInstanceState exists leaves a blank WebView.
+   val restored = savedInstanceState?.let { web.restoreState(it) } != null
+   if (!restored) {
+    val entryUrl = if (this is ChatActivity) {
+     "https://apesone.com/chat/index.html?source=android-native-chat"
+    } else {
+     "https://apesone.com/index.html?source=android-native"
+    }
+    web.loadUrl(entryUrl)
    }
-   web.loadUrl(entryUrl)
   }
+ }
+
+ override fun onSaveInstanceState(outState: Bundle) {
+  if (::web.isInitialized) web.saveState(outState)
+  super.onSaveInstanceState(outState)
  }
 
  override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
