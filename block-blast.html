@@ -1010,14 +1010,14 @@ main{
   function renderPieces(){
     piecesEl.innerHTML='';
     hand.forEach((p,i)=>{
-      const btn=document.createElement('button');btn.type='button';btn.className='piece';btn.disabled=!p||ended;btn.setAttribute('aria-pressed',String(selected===i));btn.setAttribute('aria-label',p?'เลือกบล็อก '+(i+1):'ใช้บล็อกแล้ว');
+      const btn=document.createElement('button');btn.type='button';btn.className='piece';btn.disabled=!p||ended||clearing;btn.setAttribute('aria-pressed',String(selected===i));btn.setAttribute('aria-label',p?'เลือกบล็อก '+(i+1):'ใช้บล็อกแล้ว');
       const box=document.createElement('span');box.className='piece-grid';
       const maxR=p?Math.max(...p.cells.map(x=>x[0])):0,maxC=p?Math.max(...p.cells.map(x=>x[1])):0;
       for(let r=0;r<5;r++)for(let c=0;c<5;c++){const sq=document.createElement('i');sq.className='piece-cell'+(p&&p.cells.some(x=>x[0]===r&&x[1]===c)?'':' empty');if(p&&p.cells.some(x=>x[0]===r&&x[1]===c))sq.style.setProperty('--piece-color',p.color);box.append(sq);}
       btn.append(box);
       btn.addEventListener('pointerdown',ev=>startDrag(ev,i,btn));
       btn.addEventListener('lostpointercapture',ev=>cancelDrag(ev));
-      btn.addEventListener('click',()=>{if(activeDrag)return;if(suppressPieceClick){suppressPieceClick=false;return;}if(!p||ended)return;clearPreview();selected=selected===i?-1:i;renderPieces();hint.textContent=selected<0?'ยกเลิกการเลือกแล้ว':'เลือกบล็อกแล้ว แตะตำแหน่งที่ต้องการบนกระดาน';});
+      btn.addEventListener('click',()=>{if(activeDrag)return;if(suppressPieceClick){suppressPieceClick=false;return;}if(clearing||!p||ended)return;clearPreview();selected=selected===i?-1:i;renderPieces();hint.textContent=selected<0?'ยกเลิกการเลือกแล้ว':'เลือกบล็อกแล้ว แตะตำแหน่งที่ต้องการบนกระดาน';});
       piecesEl.append(btn);
     });
   }
@@ -1029,7 +1029,7 @@ main{
   });
   piecesEl.addEventListener('dragstart',ev=>ev.preventDefault());
   function startDrag(ev,index,button){
-    if(ended||!hand[index]||ev.button!==0||ev.isPrimary===false)return;
+    if(clearing||ended||!hand[index]||ev.button!==0||ev.isPrimary===false)return;
     // Ignore additional pointers until the current press/drag has ended.
     if(activeDrag||pendingPress)return;
     cleanupDrag({resetSelection:false});
@@ -1040,7 +1040,7 @@ main{
   }
   function beginDrag(ev,press){
     const index=press.index,button=press.button,piece=hand[index];
-    if(ended||!piece||!button||!button.isConnected)return;
+    if(clearing||ended||!piece||!button||!button.isConnected)return;
     selected=index;
     const boardCell=boardEl.children[0];
     const cellRect=boardCell.getBoundingClientRect(),boardStyle=getComputedStyle(boardEl);
@@ -1372,7 +1372,8 @@ main{
   function place(r,c){
     if(clearing)return;
     if(ended||selected<0||!hand[selected]){hint.textContent='กรุณาเลือกบล็อกก่อน';return;}
-    const p=hand[selected];if(!fits(p,r,c)){showPreview(r,c);if(previewTimer)clearTimeout(previewTimer);previewTimer=window.setTimeout(()=>{previewTimer=0;clearPreview();},650);hint.textContent='วางตรงนี้ไม่ได้: บล็อกทั้งชิ้นอาจชนช่องที่มีบล็อกอยู่ หรือบางส่วนเกินขอบกระดาน';return;}
+    const usedIndex=selected;
+    const p=hand[usedIndex];if(!fits(p,r,c)){showPreview(r,c);if(previewTimer)clearTimeout(previewTimer);previewTimer=window.setTimeout(()=>{previewTimer=0;clearPreview();},650);hint.textContent='วางตรงนี้ไม่ได้: บล็อกทั้งชิ้นอาจชนช่องที่มีบล็อกอยู่ หรือบางส่วนเกินขอบกระดาน';return;}
     clearPreview();
     playPlacementSound();
     const placedIndices=[];
@@ -1385,9 +1386,15 @@ main{
     const rows=[],cols=[];
     for(let y=0;y<N;y++){if(grid[y].every(Boolean))rows.push(y);if(grid.every(row=>row[y]))cols.push(y);}
     const total=rows.length+cols.length;
+    // Consume the exact piece that was placed before any clear animation starts.
+    // This prevents re-selection/re-drag and keeps the hand index stable during the effect.
+    hand[usedIndex]=null;
+    selected=-1;
+    if(total)clearing=true;
+    cleanupDrag({resetSelection:false});
+    renderPieces();
     if(total){
       const clearSet=new Set();rows.forEach(y=>{for(let x=0;x<N;x++)clearSet.add(key(y,x));});cols.forEach(x=>{for(let y=0;y<N;y++)clearSet.add(key(y,x));});
-      clearing=true;
       hint.textContent='✨ POP! เคลียร์ได้ '+total+' แถว/คอลัมน์';
       runClearEffect(clearSet,p.color,total,()=>{
         clearSet.forEach(k=>{const y=Math.floor(k/N),x=k%N;grid[y][x]=0;});
@@ -1411,7 +1418,7 @@ main{
       hint.textContent='🔥 COMBO ×'+combo+'! เคลียร์ '+total+' แถว/คอลัมน์ รับโบนัสคอมโบ +'+comboBonus+' คะแนน';
     }
     else{combo=0;hint.textContent='วางสำเร็จ! คอมโบรีเซ็ต เลือกบล็อกชิ้นต่อไป';}
-    hand[selected]=null;selected=-1;clearing=false;
+    clearing=false;
     if(hand.every(x=>!x))deal();else renderPieces();
     if(score>best){best=score;try{localStorage.setItem('apesBlockBlastBest',String(best))}catch(_){}}
     renderChangedCells(changedIndices);updateStats();
