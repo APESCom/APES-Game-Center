@@ -48,9 +48,9 @@ if(player.alive){ctx.fillStyle='#f3c65d';ctx.beginPath();ctx.arc(player.x,player
 for(let s of shots){ctx.fillStyle=s.team?'#ff9a76':'#9ee2ff';ctx.beginPath();ctx.arc(s.x,s.y,4,0,7);ctx.fill()}for(let f of fx){ctx.strokeStyle='#ffe39a';ctx.globalAlpha=Math.min(1,f.t*2);ctx.lineWidth=4;ctx.beginPath();ctx.arc(f.x,f.y,f.ring||18,0,7);ctx.stroke();ctx.globalAlpha=1}}
 function loop(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}
 window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();if(e.key.toLowerCase()==='q')cast(0);if(e.key.toLowerCase()==='e')cast(1);if(e.key.toLowerCase()==='r')cast(2)});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-c.addEventListener('pointerdown',e=>{let r=c.getBoundingClientRect();mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height;let target=nearest(player.x,player.y,0,180);if(target){let dx=target.x-player.x,dy=target.y-player.y,L=Math.hypot(dx,dy)||1;player.x+=dx/L*10;damage(target,65,0)}});
+c.addEventListener('pointerdown',e=>{let r=c.getBoundingClientRect();mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height;let target=nearest(mouse.x,mouse.y,0,42);if(target){damage(target,65,0)}else{player.x=Math.max(35,Math.min(925,mouse.x));player.y=Math.max(55,Math.min(485,mouse.y))}});
 ['q','e','r'].forEach((id,i)=>$(id).addEventListener('click',()=>cast(i)));
-$('start').onclick=()=>{$('intro').classList.add('hidden');setup()};$('restart').onclick=()=>setup();$('again').onclick=()=>{setup();$('result').classList.add('hidden')};setup();$('intro').classList.remove('hidden');requestAnimationFrame(loop);
+$('start').onclick=()=>{$('intro').classList.add('hidden');setup()};$('restart').onclick=()=>setup();$('again').onclick=()=>{setup();$('result').classList.add('hidden')};setup();running=false;$('intro').classList.remove('hidden');requestAnimationFrame(loop);
 })();
 </script>
 </body></html>
